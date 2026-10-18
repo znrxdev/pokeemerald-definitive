@@ -249,7 +249,14 @@ static u32 GetPoolSeed(const struct Trainer *trainer)
         seed = B_POOL_SETTING_FIXED_SEED;
     else
         seed = READ_OTID_FROM_SAVE;
+#ifdef PORTABLE
+    // Preserve entropy from the complete host address instead of silently
+    // truncating a 64-bit pointer to the GBA-sized seed.
+    uintptr_t trainerAddress = (uintptr_t)trainer;
+    seed ^= (u32)(trainerAddress ^ (trainerAddress >> 32));
+#else
     seed ^= (u32)trainer;
+#endif
     return seed;
 }
 

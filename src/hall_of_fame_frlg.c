@@ -1116,10 +1116,18 @@ static void HallOfFame_PrintPlayerInfo(u8 unused1, u8 unused2)
 
 static void ClearVramOamPltt_LoadHofPal(void)
 {
+#ifdef PORTABLE
+    u8 *vramOffset, *oamOffset, *plttOffset;
+#else
     u32 vramOffset, oamOffset, plttOffset;
+#endif
     u32 vramSize, oamSize, plttSize;
 
-    vramOffset = (VRAM);
+#ifdef PORTABLE
+    vramOffset = (void *)VRAM;
+#else
+    vramOffset = VRAM;
+#endif
     vramSize = VRAM_SIZE;
     while (TRUE)
     {

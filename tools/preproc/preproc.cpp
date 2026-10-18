@@ -155,9 +155,9 @@ void PreprocAsmFile(std::string filename, bool isStdin, bool doEnum, bool doSize
     }
 }
 
-void PreprocCFile(const char * filename, bool isStdin, const char * graphicsRoot)
+void PreprocCFile(const char * filename, bool isStdin, const char * graphicsRoot, bool portableSections)
 {
-    CFile cFile(filename, isStdin, graphicsRoot);
+    CFile cFile(filename, isStdin, graphicsRoot, portableSections);
     cFile.Preproc();
 }
 
@@ -184,7 +184,7 @@ const char* GetFileExtension(const char* filename)
 
 static void UsageAndExit(const char *program)
 {
-    std::fprintf(stderr, "Usage: %s [-i] [-e] [-g PATH] [-s] SRC_FILE CHARMAP_FILE\nwhere -i denotes if input is from stdin\n      -e enables enum handling\n      -g specifies the root for INCGFX\n      -s enables '.size' handling\n", program);
+    std::fprintf(stderr, "Usage: %s [-i] [-e] [-g PATH] [-s] [-p] SRC_FILE CHARMAP_FILE\nwhere -i denotes if input is from stdin\n      -e enables enum handling\n      -g specifies the root for INCGFX\n      -s enables '.size' handling\n      -p emits portable object-file sections\n", program);
     std::exit(EXIT_FAILURE);
 }
 
@@ -197,9 +197,10 @@ int main(int argc, char **argv)
     bool doEnum = false;
     const char *graphicsRoot = "";
     bool doSize = false;
+    bool portableSections = false;
 
     /* preproc [-i] [-e] [-s] SRC_FILE CHARMAP_FILE */
-    while ((opt = getopt(argc, argv, "ieg:s")) != -1)
+    while ((opt = getopt(argc, argv, "ieg:sp")) != -1)
     {
         switch (opt)
         {
@@ -214,6 +215,9 @@ int main(int argc, char **argv)
             break;
         case 'g':
             graphicsRoot = optarg;
+            break;
+        case 'p':
+            portableSections = true;
             break;
         default:
             UsageAndExit(argv[0]);
@@ -247,7 +251,7 @@ int main(int argc, char **argv)
     {
         if (doEnum)
             FATAL_ERROR("-e is invalid for C sources\n");
-        PreprocCFile(source, isStdin, graphicsRoot);
+        PreprocCFile(source, isStdin, graphicsRoot, portableSections);
     }
     else
     {

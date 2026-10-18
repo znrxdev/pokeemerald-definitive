@@ -1,5 +1,8 @@
 #include <stdarg.h>
 #include <stdio.h>
+#ifdef PORTABLE
+#include <stdlib.h>
+#endif
 #include "gba/gba.h"
 #include "config/general.h"
 #include "malloc.h"
@@ -215,13 +218,20 @@ void NoCashGBAAssert(const char *pFile, s32 nLine, const char *pExpression, bool
 
 bool32 MgbaOpen(void)
 {
+#ifdef PORTABLE
+    // mGBA's debug registers only exist inside the emulator.
+    return FALSE;
+#else
     *REG_DEBUG_ENABLE = 0xC0DE;
     return *REG_DEBUG_ENABLE == 0x1DEA;
+#endif
 }
 
 void MgbaClose(void)
 {
+#ifndef PORTABLE
     *REG_DEBUG_ENABLE = 0;
+#endif
 }
 
 void MgbaPrintf(s32 level, const char *ptr, ...)
@@ -230,6 +240,11 @@ void MgbaPrintf(s32 level, const char *ptr, ...)
 
     level &= 0x7;
     va_start(args, ptr);
+#ifdef PORTABLE
+    (void)level;
+    vfprintf(stderr, ptr, args);
+    fputc('\n', stderr);
+#else
     #if (PRETTY_PRINT_HANDLER == PRETTY_PRINT_MINI_PRINTF)
     mini_vsnprintf(REG_DEBUG_STRING, MGBA_REG_DEBUG_MAX, ptr, args);
     #elif (PRETTY_PRINT_HANDLER == PRETTY_PRINT_LIBC)
@@ -237,8 +252,11 @@ void MgbaPrintf(s32 level, const char *ptr, ...)
     #else
     #error "unspecified pretty printing handler."
     #endif
+#endif
     va_end(args);
+#ifndef PORTABLE
     *REG_DEBUG_FLAGS = level | 0x100;
+#endif
 }
 
 void MgbaAssert(const char *pFile, s32 nLine, const char *pExpression, bool32 nStopProgram)
@@ -246,7 +264,11 @@ void MgbaAssert(const char *pFile, s32 nLine, const char *pExpression, bool32 nS
     if (nStopProgram)
     {
         MgbaPrintf(MGBA_LOG_ERROR, "ASSERTION FAILED  FILE=[%s] LINE=[%d]  EXP=[%s]", pFile, nLine, pExpression);
+#ifdef PORTABLE
+        abort();
+#else
         asm(".hword 0xEFFF");
+#endif
     }
     else
     {

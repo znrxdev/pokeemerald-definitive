@@ -25,7 +25,7 @@ struct ScriptContext
     const u8 *stack[SCRIPT_STACK_SIZE];
     ScrCmdFunc *cmdTable;
     ScrCmdFunc *cmdTableEnd;
-    u32 data[4];
+    uintptr_t data[4];
 };
 
 #define ScriptReadByte(ctx) (*(ctx->scriptPtr++))
@@ -67,6 +67,9 @@ u16 ScriptReadHalfword(struct ScriptContext *ctx);
 u16 ScriptPeekHalfword(struct ScriptContext *ctx);
 u32 ScriptReadWord(struct ScriptContext *ctx);
 u32 ScriptPeekWord(struct ScriptContext *ctx);
+u64 ScriptReadQuadWord(struct ScriptContext *ctx);
+uintptr_t ScriptReadPointer(struct ScriptContext *ctx);
+uintptr_t ScriptPeekPointer(struct ScriptContext *ctx);
 void LockPlayerFieldControls(void);
 void UnlockPlayerFieldControls(void);
 bool8 ArePlayerFieldControlsLocked(void);
@@ -164,6 +167,25 @@ static inline bool32 Script_IsAnalyzingEffects(void)
     return gScriptEffectContext != NULL;
 }
 
+static inline bool32 Script_IsEffectInstrumentedAddress(uintptr_t address)
+{
+#ifdef PORTABLE
+    return (address & 1) != 0;
+#else
+    // In ROM mirror 1.
+    return (address & 0xE000000) == 0xA000000;
+#endif
+}
+
+static inline uintptr_t Script_GetCallableAddress(uintptr_t address)
+{
+#ifdef PORTABLE
+    return address & ~(uintptr_t)1;
+#else
+    return address;
+#endif
+}
+
 #define RunScriptImmediatelyUntilEffect(effects, ptr, ctx) \
     ({ \
         _Static_assert((effects) & 0x80000000, "RunScriptImmediatelyUntilEffect requires an effects version"); \
@@ -194,22 +216,19 @@ static inline void Script_CheckEffectInstrumentedSpecial(u32 specialId)
 {
     typedef u16 (*SpecialFunc)(void);
     extern const SpecialFunc gSpecials[];
-    // In ROM mirror 1.
-    if (Script_IsAnalyzingEffects() && (((uintptr_t)gSpecials[specialId]) & 0xE000000) != 0xA000000)
+    if (Script_IsAnalyzingEffects() && !Script_IsEffectInstrumentedAddress((uintptr_t)gSpecials[specialId]))
         Script_GotoBreak_Internal();
 }
 
 static inline void Script_CheckEffectInstrumentedGotoNative(bool8 (*func)(void))
 {
-    // In ROM mirror 1.
-    if (Script_IsAnalyzingEffects() && (((uintptr_t)func) & 0xE000000) != 0xA000000)
+    if (Script_IsAnalyzingEffects() && !Script_IsEffectInstrumentedAddress((uintptr_t)func))
         Script_GotoBreak_Internal();
 }
 
 static inline void Script_CheckEffectInstrumentedCallNative(void (*func)(struct ScriptContext *))
 {
-    // In ROM mirror 1.
-    if (Script_IsAnalyzingEffects() && (((uintptr_t)func) & 0xE000000) != 0xA000000)
+    if (Script_IsAnalyzingEffects() && !Script_IsEffectInstrumentedAddress((uintptr_t)func))
         Script_GotoBreak_Internal();
 }
 

@@ -2216,7 +2216,7 @@ static void ResetHPTaskData(u8 taskId, u8 caseId, u32 hp)
         tPartyId = hp;
         break;
     case 5:
-        SetTaskFuncWithFollowupFunc(taskId, Task_PartyMenuModifyHP, (TaskFunc)hp); // >casting hp as a taskfunc
+        SetTaskFuncWithFollowupFunc(taskId, Task_PartyMenuModifyHP, (TaskFunc)(uintptr_t)hp); // >casting hp as a taskfunc
         break;
     }
 }
@@ -6379,7 +6379,7 @@ bool32 TryItemUseFusionChange(u8 taskId, TaskFunc task)
     if (targetSpecies != SPECIES_NONE)
     {
         gPartyMenuUseExitCallback = TRUE;
-        SetWordTaskArg(taskId, tNextFunc, (u32)task);
+        SetWordTaskArg(taskId, tNextFunc, (uintptr_t)task);
         gTasks[taskId].func = Task_TryItemUseFusionChange;
         gTasks[taskId].tState = 0;
         gTasks[taskId].tTargetSpecies = targetSpecies;
@@ -6832,7 +6832,7 @@ bool32 TryItemUseFormChange(u8 taskId, TaskFunc task)
     if (TryFormChange(mon, FORM_CHANGE_ITEM_USE, B_TRAINER_PLAYER))
     {
         gPartyMenuUseExitCallback = TRUE;
-        SetWordTaskArg(taskId, tNextFunc, (u32)task);
+        SetWordTaskArg(taskId, tNextFunc, (uintptr_t)task);
         gTasks[taskId].func = Task_TryItemUseFormChange;
         gTasks[taskId].tState = 0;
         gTasks[taskId].tTargetSpecies = GetMonData(mon, MON_DATA_SPECIES);
@@ -6882,7 +6882,7 @@ bool32 TryMultichoiceFormChange(u8 taskId)
     if (TryFormChange(mon, FORM_CHANGE_ITEM_USE_MULTICHOICE, B_TRAINER_PLAYER))
     {
         gPartyMenuUseExitCallback = TRUE;
-        SetWordTaskArg(taskId, tNextFunc, (u32)Task_ClosePartyMenuAfterText);
+        SetWordTaskArg(taskId, tNextFunc, (uintptr_t)Task_ClosePartyMenuAfterText);
         gTasks[taskId].func = Task_TryItemUseFormChange;
         gTasks[taskId].tState = 0;
         gTasks[taskId].tTargetSpecies = GetMonData(mon, MON_DATA_SPECIES);

@@ -6,9 +6,13 @@
 	.macro script_cmd_table_entry constant:req, value:req, requests_effects=0
 	.if ALLOCATE_SCRIPT_CMD_TABLE
 	.if \requests_effects == 0
-	.4byte \value
+	ptrvalue \value
 	.else
-	.4byte \value + ROM_SIZE
+	.if VER_64BIT == 1
+	ptrvalue \value + 1
+	.else
+	ptrvalue \value + ROM_SIZE
+	.endif
 	.endif
 	.else
 	enum \constant
@@ -19,7 +23,7 @@
 
 	enum_start
 	.if ALLOCATE_SCRIPT_CMD_TABLE
-	.align 2
+	ptr_align
 gScriptCmdTable::
 	.endif
 	script_cmd_table_entry SCR_OP_NOP                           ScrCmd_nop,                         requests_effects=1  @ 0x00
@@ -256,5 +260,5 @@ gScriptCmdTable::
 
 	.if ALLOCATE_SCRIPT_CMD_TABLE
 gScriptCmdTableEnd::
-	.4byte ScrCmd_nop
+	ptrvalue ScrCmd_nop
 	.endif

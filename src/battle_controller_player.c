@@ -2226,6 +2226,11 @@ static void PlayerHandleStatusXor(enum BattlerId battler)
 
 static void PlayerHandleDMA3Transfer(enum BattlerId battler)
 {
+#ifdef PORTABLE
+    // This unused legacy command serializes a destination pointer into four bytes.
+    // A native 64-bit pointer cannot be reconstructed from that representation.
+    BtlController_Complete(battler);
+#else
     u32 dstArg = gBattleResources->bufferA[battler][1]
             | (gBattleResources->bufferA[battler][2] << 8)
             | (gBattleResources->bufferA[battler][3] << 16)
@@ -2234,6 +2239,7 @@ static void PlayerHandleDMA3Transfer(enum BattlerId battler)
 
     DmaCopyLarge16(3, &gBattleResources->bufferA[battler][7], (void *)dstArg, sizeArg, 0x1000);
     BtlController_Complete(battler);
+#endif
 }
 
 static void PlayerHandlePlayBGM(enum BattlerId battler)

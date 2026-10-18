@@ -138,18 +138,26 @@ void TaskDummy(u8 taskId)
 
 void SetTaskFuncWithFollowupFunc(u8 taskId, TaskFunc func, TaskFunc followupFunc)
 {
+#ifdef PORTABLE
+    gTasks[taskId].followupFunc = followupFunc;
+#else
     u8 followupFuncIndex = NUM_TASK_DATA - 2; // Should be const.
 
     gTasks[taskId].data[followupFuncIndex] = (s16)((u32)followupFunc);
     gTasks[taskId].data[followupFuncIndex + 1] = (s16)((u32)followupFunc >> 16); // Store followupFunc as two half-words in the data array.
+#endif
     gTasks[taskId].func = func;
 }
 
 void SwitchTaskToFollowupFunc(u8 taskId)
 {
+#ifdef PORTABLE
+    gTasks[taskId].func = gTasks[taskId].followupFunc;
+#else
     u8 followupFuncIndex = NUM_TASK_DATA - 2; // Should be const.
 
     gTasks[taskId].func = (TaskFunc)((u16)(gTasks[taskId].data[followupFuncIndex]) | (gTasks[taskId].data[followupFuncIndex + 1] << 16));
+#endif
 }
 
 bool8 FuncIsActiveTask(TaskFunc func)
@@ -174,6 +182,20 @@ u8 FindTaskIdByFunc(TaskFunc func)
     return TASK_NONE; // No task was found.
 }
 
+#ifdef PORTABLE
+void SetWordTaskArg(u8 taskId, u8 dataElem, uintptr_t value)
+{
+    if (dataElem < NUM_TASK_DATA)
+        gTasks[taskId].ptr.intPtr[dataElem] = value;
+}
+
+uintptr_t GetWordTaskArg(u8 taskId, u8 dataElem)
+{
+    if (dataElem < NUM_TASK_DATA)
+        return gTasks[taskId].ptr.intPtr[dataElem];
+    return 0;
+}
+#else
 void SetWordTaskArg(u8 taskId, u8 dataElem, u32 value)
 {
     if (dataElem < NUM_TASK_DATA - 1)
@@ -190,3 +212,4 @@ u32 GetWordTaskArg(u8 taskId, u8 dataElem)
     else
         return 0;
 }
+#endif

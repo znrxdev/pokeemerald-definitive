@@ -39,8 +39,7 @@ bool8 FldEff_Defog(void)
 {
     u8 taskId = CreateFieldMoveTask();
 
-    gTasks[taskId].data[8] = (uintptr_t)FieldMove_Defog>> 16;
-    gTasks[taskId].data[9] = (uintptr_t)FieldMove_Defog;
+    SetFieldMoveCallback(taskId, FieldMove_Defog);
     return FALSE;
 }
 

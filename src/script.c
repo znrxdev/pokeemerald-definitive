@@ -126,7 +126,8 @@ bool8 RunScriptCommand(struct ScriptContext *ctx)
                 return FALSE;
             }
 
-            if ((*func)(ctx) == TRUE)
+            ScrCmdFunc callable = (ScrCmdFunc)Script_GetCallableAddress((uintptr_t)*func);
+            if (callable(ctx) == TRUE)
                 return TRUE;
         }
     }
@@ -240,6 +241,33 @@ u32 ScriptPeekWord(struct ScriptContext *ctx)
     u32 value2 = *(ctx->scriptPtr + 2);
     u32 value3 = *(ctx->scriptPtr + 3);
     return (((((value3 << 8) + value2) << 8) + value1) << 8) + value0;
+}
+
+u64 ScriptReadQuadWord(struct ScriptContext *ctx)
+{
+    u64 value = ReadUnalignedU64(ctx->scriptPtr);
+    ctx->scriptPtr += sizeof(value);
+    return value;
+}
+
+uintptr_t ScriptReadPointer(struct ScriptContext *ctx)
+{
+#ifdef VER_64BIT
+    uintptr_t value = ReadUnalignedU64(ctx->scriptPtr);
+#else
+    uintptr_t value = T2_READ_32(ctx->scriptPtr);
+#endif
+    ctx->scriptPtr += DSIZEPTR;
+    return value;
+}
+
+uintptr_t ScriptPeekPointer(struct ScriptContext *ctx)
+{
+#ifdef VER_64BIT
+    return ReadUnalignedU64(ctx->scriptPtr);
+#else
+    return T2_READ_32(ctx->scriptPtr);
+#endif
 }
 
 void LockPlayerFieldControls(void)
@@ -382,7 +410,7 @@ const u8 *MapHeaderGetScriptTable(u8 tag)
             mapScripts++;
             return T2_READ_PTR(mapScripts);
         }
-        mapScripts += 5;
+        mapScripts += DSIZEPTR + 1;
     }
 }
 
@@ -423,7 +451,7 @@ const u8 *MapHeaderCheckScriptTable(u8 tag)
                 return mapScript;
         }
 
-        ptr += 4;
+        ptr += DSIZEPTR;
     }
 }
 
@@ -611,8 +639,7 @@ struct ScriptEffectContext *gScriptEffectContext = NULL;
 
 static bool32 Script_IsEffectInstrumentedCommand(ScrCmdFunc func)
 {
-    // In ROM mirror 1.
-    return (((uintptr_t)func) & 0xE000000) == 0xA000000;
+    return Script_IsEffectInstrumentedAddress((uintptr_t)func);
 }
 
 /* 'setjmp' and 'longjmp' cause link errors, so we use
@@ -644,7 +671,8 @@ static bool32 RunScriptImmediatelyUntilEffect_InternalLoop(struct ScriptContext 
                 return TRUE;
 
             // Command which waits for a frame.
-            if ((*func)(ctx))
+            ScrCmdFunc callable = (ScrCmdFunc)Script_GetCallableAddress((uintptr_t)*func);
+            if (callable(ctx))
             {
                 gScriptEffectContext->nextCmd = ctx->scriptPtr;
                 return TRUE;
@@ -714,10 +742,19 @@ bool32 Script_MatchesCallNative(const u8 *script, void *funcPtr, bool32 requestE
 {
     if (script[0] != SCR_OP_CALLNATIVE)
         return FALSE;
-    u32 callnativeFunc = (((((script[4] << 8) + script[3]) << 8) + script[2]) << 8) + script[1];
-    u32 targetFunc = (u32)funcPtr;
+    uintptr_t callnativeFunc;
+#ifdef VER_64BIT
+    callnativeFunc = ReadUnalignedU64(script + 1);
+#else
+    callnativeFunc = T2_READ_32(script + 1);
+#endif
+    uintptr_t targetFunc = (uintptr_t)funcPtr;
     if (requestEffects)
+#ifdef PORTABLE
+        targetFunc |= 1;
+#else
         targetFunc |= 0xA000000;
+#endif
     if (callnativeFunc == targetFunc)
         return TRUE;
     return FALSE;
@@ -730,7 +767,7 @@ bool32 Script_MatchesSpecial(const u8 *script, void *funcPtr)
     typedef u16 (*SpecialFunc)(void);
     extern const SpecialFunc gSpecials[];
     SpecialFunc specialFunc = gSpecials[(script[2] << 8) + script[1]];
-    if ((u32)specialFunc == ((u32)funcPtr))
+    if (Script_GetCallableAddress((uintptr_t)specialFunc) == (uintptr_t)funcPtr)
         return TRUE;
     return FALSE;
 }

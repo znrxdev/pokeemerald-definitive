@@ -500,7 +500,11 @@ struct SpeciesInfo /*0xC4*/
     s8 enemyShadowYOffset; // This determines the Y-offset for an enemy Pokémon's shadow during battle; negative values point up, positive values point down.
     u16 enemyShadowSize:3; // This determines the size of the shadow sprite used for an enemy Pokémon's front sprite during battle.
     u16 suppressEnemyShadow:1; // If set to true, then a shadow will not be drawn beneath an enemy Pokémon's front sprite during battle.
+#ifdef PORTABLE
+    u16 eggId:12;
+#else
     enum EggIds eggId:12;
+#endif
     // Move Data
     const struct LevelUpMove *levelUpLearnset;
     const u16 *teachableLearnset;
@@ -646,7 +650,11 @@ struct LevelUpMove
 
 struct FormChange
 {
+#ifdef PORTABLE
+    u16 method:16;
+#else
     enum FormChanges method:16;
+#endif
     enum Species targetSpecies;
     u16 param1;
     u16 param2;
@@ -656,7 +664,11 @@ struct FormChange
 
 struct FormChangeContext
 {
+#ifdef PORTABLE
+    u16 method:16;
+#else
     enum FormChanges method:16;
+#endif
     enum Species currentSpecies;
     enum Item partyItemUsed;
     u16 multichoiceSelection;

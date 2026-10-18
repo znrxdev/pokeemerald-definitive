@@ -866,7 +866,11 @@ static void AnimSuperpowerRock(struct Sprite *sprite)
     sprite->y = 120;
 
     sprite->data[0] = gBattleAnimArgs[3];
+#ifdef PORTABLE
+    StorePointerInVars((uintptr_t *)&sprite->ptr.intPtr, (void *)(intptr_t)(sprite->y << 8));
+#else
     StorePointerInVars(&sprite->data[4], &sprite->data[5], (void *)(sprite->y << 8));
+#endif
 
     sprite->data[6] = gBattleAnimArgs[1];
     sprite->oam.tileNum += gBattleAnimArgs[2] * 4;
@@ -880,9 +884,17 @@ static void AnimSuperpowerRock_Step1(struct Sprite *sprite)
 
     if (sprite->data[0] != 0)
     {
+#ifdef PORTABLE
+        var0 = LoadPointerFromVars(sprite->ptr.intPtr);
+#else
         var0 = LoadPointerFromVars(sprite->data[4], sprite->data[5]);
+#endif
         var0 -= sprite->data[6];
+#ifdef PORTABLE
+        StorePointerInVars((uintptr_t *)&sprite->ptr.intPtr, var0);
+#else
         StorePointerInVars(&sprite->data[4], &sprite->data[5], var0);
+#endif
 
         var0 = (void *)(((intptr_t)var0) >> 8);
         sprite->y = (intptr_t)var0;

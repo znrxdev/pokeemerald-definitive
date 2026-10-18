@@ -1,6 +1,6 @@
 # Expansion native Windows port: progress record
 
-Status date: 2026-10-17
+Status date: 2026-10-18
 
 This document separates verified results from work that is still only planned
 or under investigation.  A successful title probe is not treated as a
@@ -89,24 +89,70 @@ Verified on Windows:
 This bootstrap proves the native compiler/SDL/asset/input path only.  It must
 not be described as a playable native build.
 
+## Native runtime milestone
+
+`make native-windows` now builds `pokeemerald-native.exe` from the real
+Expansion engine.  The current artifact is PE32+ x86-64, 45,014,567 bytes,
+has 14 PE sections, and has SHA-256
+`5947A2A5F439CF1689B25F819DC7C453C064EB9EE417ED2FA3149762E1AA76B5`.
+SDL2 and its support libraries are statically linked; the import table contains
+only Windows system/UCRT DLLs.
+
+The port preserves pointer-sized values in Expansion's generated scripts and
+tables instead of truncating host pointers to GBA `u32`.  A small PE linker
+script also groups the thousands of compound-literal read-only sections emitted
+by current binutils; without it Windows rejects the image before entry point.
+
+Verified on Windows:
+
+| Check | Result | Evidence/limit |
+| --- | --- | --- |
+| Native x64 compile and link | PASS | `native-runtime-build-67.txt` |
+| Real window starts | PASS | SDL window captured while the intro/title animation was running |
+| Copyright, Expansion intro and Emerald title render | PASS | deterministic PNG frames under `headless-title-r6-shots` |
+| Keyboard START/input path | PASS | title transitions to `NEW GAME / OPTION` |
+| New Game/Birch/name screens | PASS | entered the name `Haaaaaa` and completed confirmation |
+| First overworld maps | PASS | moving truck `[25,40]` to Littleroot `[0,9]`; player input caused the transition |
+| Expansion physical/special split | PASS (isolated engine test) | Waterfall selects Attack; Shadow Ball selects Sp. Attack |
+| Audio mixer produces changing output | PASS (pipeline only) | deterministic WAV/audio hashes change during intro and music |
+| Deterministic regression | PASS | two 9,106-frame exploration runs have identical SHA-256 `44407DDE5804BAD837B6A9213A635F096EBD5D910E1D2ED0734A6983D8DFFF6D` |
+| In-game battle demonstrating physical/special | PENDING | isolated calculation is not a full battle validation |
+| Save, restart and load | PENDING | save file remains empty before the first manual save point |
+| Audio heard and judged in a normal session | PENDING | generated samples/hashes are verified, subjective playback is not |
+| Mega Evolution | PENDING | do not start until battle and save/load baselines pass |
+| Followers and day/night | PENDING | evaluation follows the core runtime baseline |
+
+Native-specific failures found and fixed during this milestone:
+
+- active-low GBA key input made every frame look like the soft-reset chord;
+- RTC and mGBA logging touched GBA hardware addresses;
+- RFU detection initialized an absent wireless adapter and hardware timers;
+- a new-game front-sprite animation dereferenced a null battle allocation;
+- naming-screen sprites outlived their freed screen state for one host frame;
+- a synchronous background-DMA wait could never progress in the monothreaded
+  host loop;
+- the PE linker created more than 9,000 orphan sections until they were grouped.
+
 ## Runtime port backlog
 
 | Subsystem | State | Main dependency/risk |
 | --- | --- | --- |
-| x64 build graph and assembled-data response files | In progress | command length and pointer-sized relocations |
-| GBA memory/register model, BIOS and DMA | Pending | integrate Native platform files with current Expansion globals |
-| SDL renderer and real game main loop | Pending | GBA RAM sections, callbacks, palette/OAM compatibility |
-| Expansion script data on x64 | Pending | pointer-sized encodings and alignment in newer macros |
-| Saves and RTC | Pending | keep GBA-compatible serialized layout despite host pointers |
-| Audio | Pending | newer Expansion music tables and 64-bit alignment |
-| Headless regression harness | Pending | adapt Native scenarios to Expansion startup/configuration |
-| Battle, exploration, save/load, sound regression | Pending | requires the real runtime, not the title probe |
+| x64 build graph and PE link | Verified for current tree | warning cleanup and packaging remain |
+| GBA memory/register model, BIOS and DMA | Partially verified | more screens may expose hardware-only wait paths |
+| SDL renderer, input and real game main loop | Verified through initial overworld | broader map/UI regression pending |
+| Expansion script data on x64 | Verified through startup and initial map scripts | battle/contest/late-game scripts pending |
+| RTC | Verified at startup with deterministic test clock | day/night behavior pending |
+| Save storage | Compiles, not functionally verified | manual save, restart, corruption handling |
+| Audio | Pipeline verified | audible playback and broader song/SFX coverage |
+| Headless regression harness | Operational | add battle, save/load and feature scenarios |
+| Battle regression | Pending | first mandatory gate before Mega Evolution |
 
 ## Interim base recommendation
 
-Keep `pokeemerald-expansion` as the definitive base.  The shared ancestor and
-the isolated SDL milestone show that Native's host layer can be used as a
-reference, while the 109 whole-tree merge conflicts show why moving Expansion
-features back into Native is the higher-risk direction.  This recommendation
-remains interim until the real Expansion main loop reaches title/gameplay and
-save/load has passed regression tests.
+Keep `pokeemerald-expansion` as the definitive base.  This is now supported by
+more than the isolated probe: the real Expansion engine reaches its title,
+main menu, new-game flow and initial overworld maps as a native Windows x64
+process.  Native remains the reference for platform behavior, while the 109
+whole-tree merge conflicts show why moving Expansion mechanics back into Native
+is the higher-risk direction.  The recommendation remains provisional only
+because battle and save/load have not yet passed their required regressions.

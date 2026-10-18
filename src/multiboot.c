@@ -2,7 +2,9 @@
 #include "gba/gba.h"
 #include "multiboot.h"
 
-static u16 MultiBoot_required_data[MULTIBOOT_NCHILD];
+static u16 UNUSED MultiBoot_required_data[MULTIBOOT_NCHILD];
+
+#ifndef PORTABLE
 
 static int MultiBootSend(struct MultiBootParam *mp, u16 data);
 static int MultiBootHandShake(struct MultiBootParam *mp);
@@ -469,3 +471,4 @@ static void MultiBootWaitSendDone(void)
 
     MultiBootWaitCycles(600);
 }
+#endif

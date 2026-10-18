@@ -489,7 +489,9 @@ enum BackAnim GetSpeciesBackAnimSet(enum Species species)
 // as 0xFFFFXXXX instead of the desired 0x02YYXXXX.
 // By dumb luck, this is not an issue in vanilla. However,
 // changing the link order revealed this bug.
-#if MODERN || defined(BUGFIX)
+#ifdef PORTABLE
+#define ANIM_SPRITE(taskId)   (gTasks[taskId].ptr.spritePtr)
+#elif MODERN || defined(BUGFIX)
 #define ANIM_SPRITE(taskId)   ((struct Sprite *)((gTasks[taskId].tPtrHi << 16) | ((u16)gTasks[taskId].tPtrLo)))
 #else
 #define ANIM_SPRITE(taskId)   ((struct Sprite *)((gTasks[taskId].tPtrHi << 16) | (gTasks[taskId].tPtrLo)))
@@ -527,7 +529,9 @@ static void Task_HandleMonAnimation(u8 taskId)
         // Task_HandleMonAnimation handles more than just KO animations,
         // but if the counter is non-zero then only KO animations are running.
         // This assumption is not checked.
-        if (gBattleStruct->battlerKOAnimsRunning > 0)
+        // Front-sprite animations are also used by non-battle scenes such as
+        // Birch's new-game introduction, where no BattleStruct is allocated.
+        if (gBattleStruct != NULL && gBattleStruct->battlerKOAnimsRunning > 0)
             gBattleStruct->battlerKOAnimsRunning--;
         DestroyTask(taskId);
     }
@@ -536,8 +540,12 @@ static void Task_HandleMonAnimation(u8 taskId)
 void LaunchAnimationTaskForFrontSprite(struct Sprite *sprite, enum AnimFunctionIDs frontAnimId)
 {
     u8 taskId = CreateTask(Task_HandleMonAnimation, 128);
+#ifdef PORTABLE
+    gTasks[taskId].ptr.spritePtr = sprite;
+#else
     gTasks[taskId].tPtrHi = (u32)(sprite) >> 16;
     gTasks[taskId].tPtrLo = (u32)(sprite);
+#endif
     gTasks[taskId].tAnimId = frontAnimId;
 }
 
@@ -554,8 +562,12 @@ void LaunchAnimationTaskForBackSprite(struct Sprite *sprite, enum BackAnim backA
     enum AnimFunctionIDs animId;
 
     taskId = CreateTask(Task_HandleMonAnimation, 128);
+#ifdef PORTABLE
+    gTasks[taskId].ptr.spritePtr = sprite;
+#else
     gTasks[taskId].tPtrHi = (u32)(sprite) >> 16;
     gTasks[taskId].tPtrLo = (u32)(sprite);
+#endif
 
     battler = sprite->data[0];
     nature = GetNature(GetBattlerMon(battler));

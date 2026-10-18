@@ -1269,7 +1269,11 @@ static void Task_ExecuteFuncAfterButtonPress(u8 taskId)
 {
     if (JOY_NEW(A_BUTTON) || JOY_NEW(B_BUTTON))
     {
+#ifdef PORTABLE
+        gApprenticeFunc = gTasks[taskId].ptr.funcPtr;
+#else
         gApprenticeFunc = (void *)(u32)(((u16)gTasks[taskId].data[0] | (gTasks[taskId].data[1] << 16)));
+#endif
         gApprenticeFunc();
         DestroyTask(taskId);
     }
@@ -1278,8 +1282,12 @@ static void Task_ExecuteFuncAfterButtonPress(u8 taskId)
 static void ExecuteFuncAfterButtonPress(void (*func)(void))
 {
     u8 taskId = CreateTask(Task_ExecuteFuncAfterButtonPress, 1);
+#ifdef PORTABLE
+    gTasks[taskId].ptr.funcPtr = func;
+#else
     gTasks[taskId].data[0] = (u32)(func);
     gTasks[taskId].data[1] = (u32)(func) >> 16;
+#endif
 }
 
 static void UNUSED ExecuteFollowupFuncAfterButtonPress(TaskFunc task)

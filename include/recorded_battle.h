@@ -7,7 +7,17 @@
 
 #define BATTLER_RECORD_SIZE 388
 
-struct RecordedBattleSave
+#ifdef PORTABLE
+// This structure is written verbatim to a GBA save sector. Win64 gives it
+// 8-byte aggregate alignment because it contains u64 values, adding four
+// bytes of tail padding even though every serialized member has the expected
+// offset. Keep the original 4-byte aggregate alignment on native builds.
+#define RECORDED_BATTLE_SAVE_LAYOUT __attribute__((packed, aligned(4)))
+#else
+#define RECORDED_BATTLE_SAVE_LAYOUT
+#endif
+
+struct RECORDED_BATTLE_SAVE_LAYOUT RecordedBattleSave
 {
     struct Pokemon parties[MAX_BATTLE_TRAINERS][PARTY_SIZE];
     u8 playersName[MAX_LINK_PLAYERS][PLAYER_NAME_LENGTH + 1];
@@ -37,6 +47,8 @@ struct RecordedBattleSave
     u8 battleRecord[MAX_BATTLERS_COUNT][BATTLER_RECORD_SIZE];
     u32 checksum;
 };
+
+#undef RECORDED_BATTLE_SAVE_LAYOUT
 
 enum
 {

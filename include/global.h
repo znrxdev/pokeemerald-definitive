@@ -1,8 +1,15 @@
 #ifndef GUARD_GLOBAL_H
 #define GUARD_GLOBAL_H
 
+#include <stdio.h>
 #include <string.h>
 #include <limits.h>
+
+#ifdef PORTABLE
+#define DBGPRINTF(...) printf(__VA_ARGS__)
+#else
+#define DBGPRINTF(...)
+#endif
 #include "config/general.h" // we need to define config before gba headers as print stuff needs the functions nulled before defines.
 #include "gba/gba.h"
 #include "assertf.h"
@@ -39,7 +46,7 @@
 #endif
 
 /// IDE support
-#if defined(__APPLE__) || defined(__CYGWIN__) || defined(__INTELLISENSE__)
+#if (!defined(PORTABLE) && (defined(__APPLE__) || defined(__CYGWIN__))) || defined(__INTELLISENSE__)
 // We define these when using certain IDEs to fool preproc
 #define _(x)        {x}
 #define __(x)       {x}
@@ -92,6 +99,12 @@
 // intended, and a%n for powers of 2 isn't always optimized to use &.
 #define MOD(a, n) (((n) & ((n)-1)) ? ((a) % (n)) : ((a) & ((n)-1)))
 
+#ifdef UBFIX
+#define SAFE_MOD(a, b) ((b) ? (a) % (b) : 0)
+#else
+#define SAFE_MOD(a, b) ((a) % (b))
+#endif
+
 // Increments 'a' by 1, wrapping back to 0 when it reaches 'n'. If 'n' is a power of two,
 // the wrap is implemented using a bit mask: (a + 1) & (n - 1), which is slightly faster.
 // This is intended to be used when 'n' is known at compile time.
@@ -110,16 +123,47 @@
 // as these below. Because of this, there is a theory (Two Team Theory) that states that these
 // programming projects had more than 1 "programming team" which utilized different macros for
 // each of the files that were worked on.
+#ifdef PORTABLE
+static inline u64 ReadUnalignedU64(const void *ptr)
+{
+    u64 value;
+    memcpy(&value, ptr, sizeof(value));
+    return value;
+}
+#else
+#define ReadUnalignedU64(ptr) (*(u64 *)(ptr))
+#endif
+
 #define T1_READ_8(ptr)  ((ptr)[0])
 #define T1_READ_16(ptr) ((ptr)[0] | ((ptr)[1] << 8))
 #define T1_READ_32(ptr) ((ptr)[0] | ((ptr)[1] << 8) | ((ptr)[2] << 16) | ((ptr)[3] << 24))
+#define T1_READ_64(ptr) ReadUnalignedU64(ptr)
+#ifdef VER_64BIT
+#define T1_READ_PTR(ptr) (u8 *) T1_READ_64(ptr)
+#define T1_READ_PTRSIZE(ptr) T1_READ_64(ptr)
+#else
 #define T1_READ_PTR(ptr) (u8 *) T1_READ_32(ptr)
+#define T1_READ_PTRSIZE(ptr) T1_READ_32(ptr)
+#endif
 
 // T2_READ_8 is a duplicate to remain consistent with each group.
 #define T2_READ_8(ptr)  ((ptr)[0])
 #define T2_READ_16(ptr) ((ptr)[0] + ((ptr)[1] << 8))
 #define T2_READ_32(ptr) ((ptr)[0] + ((ptr)[1] << 8) + ((ptr)[2] << 16) + ((ptr)[3] << 24))
+#define T2_READ_64(ptr) ReadUnalignedU64(ptr)
+#ifdef VER_64BIT
+#define T2_READ_PTR(ptr) (void *) T2_READ_64(ptr)
+#define T2_READ_PTRSIZE(ptr) T2_READ_64(ptr)
+#else
 #define T2_READ_PTR(ptr) (void *) T2_READ_32(ptr)
+#define T2_READ_PTRSIZE(ptr) T2_READ_32(ptr)
+#endif
+
+#define DSIZE8BIT 1
+#define DSIZE16BIT 2
+#define DSIZE32BIT 4
+#define DSIZE64BIT 8
+#define DSIZEPTR (sizeof(void *))
 
 #define PACK(data, shift, mask)   ( ((data) << (shift)) & (mask) )
 #define UNPACK(data, shift, mask) ( ((data) & (mask)) >> (shift) )

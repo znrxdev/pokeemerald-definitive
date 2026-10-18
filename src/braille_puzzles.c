@@ -263,15 +263,9 @@ bool8 FldEff_UsePuzzleEffect(void)
     u8 taskId = CreateFieldMoveTask();
 
     if (sIsRegisteelPuzzle == TRUE)
-    {
-        gTasks[taskId].data[8] = (u32)UseRegisteelHm_Callback >> 16;
-        gTasks[taskId].data[9] = (u32)UseRegisteelHm_Callback;
-    }
+        SetFieldMoveCallback(taskId, UseRegisteelHm_Callback);
     else
-    {
-        gTasks[taskId].data[8] = (u32)UseRegirockHm_Callback >> 16;
-        gTasks[taskId].data[9] = (u32)UseRegirockHm_Callback;
-    }
+        SetFieldMoveCallback(taskId, UseRegirockHm_Callback);
     return FALSE;
 }
 

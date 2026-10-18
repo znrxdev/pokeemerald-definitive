@@ -587,14 +587,24 @@ bool32 SetWindowAttribute(u32 windowId, u32 attributeId, u32 value)
         gWindows[windowId].window.baseBlock = value;
         return FALSE;
     case WINDOW_TILE_DATA:
+#ifdef PORTABLE
+        return TRUE;
+#else
         gWindows[windowId].tileData = (u8 *)(value);
         return TRUE;
+#endif
     case WINDOW_BG:
     case WINDOW_WIDTH:
     case WINDOW_HEIGHT:
     default:
         return TRUE;
     }
+}
+
+bool32 SetWindowTileData(u32 windowId, u8 *tileData)
+{
+    gWindows[windowId].tileData = tileData;
+    return TRUE;
 }
 
 u32 GetWindowAttribute(u32 windowId, u32 attributeId)
@@ -616,10 +626,19 @@ u32 GetWindowAttribute(u32 windowId, u32 attributeId)
     case WINDOW_BASE_BLOCK:
         return gWindows[windowId].window.baseBlock;
     case WINDOW_TILE_DATA:
+#ifdef PORTABLE
+        return 0;
+#else
         return (u32)(gWindows[windowId].tileData);
+#endif
     default:
         return 0;
     }
+}
+
+u8 *GetWindowTileData(u32 windowId)
+{
+    return gWindows[windowId].tileData;
 }
 
 static u32 GetNumActiveWindowsOnBg(u32 bgId)

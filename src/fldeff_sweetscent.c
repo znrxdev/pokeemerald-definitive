@@ -44,8 +44,7 @@ bool8 FldEff_SweetScent(void)
 
     SetWeatherScreenFadeOut();
     taskId = CreateFieldMoveTask();
-    gTasks[taskId].data[8] = (u32)StartSweetScentFieldEffect >> 16;
-    gTasks[taskId].data[9] = (u32)StartSweetScentFieldEffect;
+    SetFieldMoveCallback(taskId, StartSweetScentFieldEffect);
     return FALSE;
 }
 
@@ -65,16 +64,24 @@ void StartSweetScentFieldEffect(void)
     BeginNormalPaletteFade(palettes, 4, 0, 8, RGB_RED);
     taskId = CreateTask(TrySweetScentEncounter, 0);
     gTasks[taskId].data[0] = 0;
-    StoreWordInTwoHalfwords((u16 *)&gTasks[taskId].tPalBuffer1, (u32) palBuffer);
+#ifdef PORTABLE
+    gTasks[taskId].ptr.genericPtr[0] = palBuffer;
+#else
+    StoreWordInTwoHalfwords((u16 *)&gTasks[taskId].tPalBuffer1, (u32)palBuffer);
+#endif
     FieldEffectActiveListRemove(FLDEFF_SWEET_SCENT);
 }
 
 static void *GetPalBufferPtr(u32 taskId)
 {
+#ifdef PORTABLE
+    return gTasks[taskId].ptr.genericPtr[0];
+#else
     u32 palBuffer;
 
     LoadWordFromTwoHalfwords((u16 *)&gTasks[taskId].tPalBuffer1, &palBuffer);
     return (void *) palBuffer;
+#endif
 }
 
 static void FreeDestroyTask(u32 taskId)

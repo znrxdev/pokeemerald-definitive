@@ -46,6 +46,10 @@ LTO          ?= 0
 # Makes an optimized build for release, also enabling NDEBUG macro and disabling other debugging features
 # Enables LTO by default, but can be changed in the config.mk file
 RELEASE      ?= 0
+# Builds the Expansion engine as a native 64-bit Windows program.
+PORTABLE     ?= 0
+TARGET_OS    ?= NONE
+IS64BIT      ?= 1
 
 ifeq (compare,$(MAKECMDGOALS))
   COMPARE := 1
@@ -58,6 +62,10 @@ ifeq (debug,$(MAKECMDGOALS))
 endif
 ifneq (,$(filter release tidyrelease,$(MAKECMDGOALS)))
   RELEASE := 1
+endif
+ifneq (,$(filter native-windows tidy-native,$(MAKECMDGOALS)))
+  PORTABLE := 1
+  TARGET_OS := WINDOWS
 endif
 
 include config.mk
@@ -79,11 +87,16 @@ ifneq (,$(TOOLCHAIN))
   endif
 endif
 
-PREFIX := arm-none-eabi-
+ifeq ($(PORTABLE),1)
+  PREFIX :=
+else
+  PREFIX := arm-none-eabi-
+endif
 OBJCOPY := $(PREFIX)objcopy
 OBJDUMP := $(PREFIX)objdump
 AS := $(PREFIX)as
 LD := $(PREFIX)ld
+WINDRES := $(PREFIX)windres
 
 EXE :=
 ifeq ($(OS),Windows_NT)
@@ -101,6 +114,8 @@ OBJ_DIR_NAME := $(BUILD_DIR)/$(BUILD_NAME)
 OBJ_DIR_NAME_TEST := $(BUILD_DIR)/$(BUILD_NAME)-test
 OBJ_DIR_NAME_DEBUG := $(BUILD_DIR)/$(BUILD_NAME)-debug
 OBJ_DIR_NAME_RELEASE := $(BUILD_DIR)/$(BUILD_NAME)-release
+NATIVE_ROM_NAME := poke$(BUILD_NAME)-native.exe
+NATIVE_OBJ_DIR_NAME := $(BUILD_DIR)/$(BUILD_NAME)-native-win64
 ASSETS_DIR_NAME := $(BUILD_DIR)/assets
 
 ELF_NAME := $(ROM_NAME:.gba=.elf)
@@ -110,6 +125,10 @@ HEADLESSELF := $(ROM_NAME:.gba=-test-headless.elf)
 
 # Pick our active variables
 ROM := $(ROM_NAME)
+ifeq ($(PORTABLE),1)
+  ROM := $(NATIVE_ROM_NAME)
+  OBJ_DIR := $(NATIVE_OBJ_DIR_NAME)
+else
 ifeq ($(TESTELF),$(MAKECMDGOALS))
   TEST := 1
 endif
@@ -123,6 +142,7 @@ ifeq ($(DEBUG),1)
 endif
 ifeq ($(RELEASE),1)
   OBJ_DIR := $(OBJ_DIR_NAME_RELEASE)
+endif
 endif
 ELF := $(ROM:.gba=.elf)
 MAP := $(ROM:.gba=.map)
@@ -145,7 +165,17 @@ TEST_BUILDDIR = $(OBJ_DIR)/$(TEST_SUBDIR)
 SHELL := bash -o pipefail
 
 # Set flags for tools
+ifeq ($(PORTABLE),1)
+ASFLAGS := --64 --defsym VER_64BIT=1 --defsym MODERN=1 --defsym PORTABLE=1 --defsym UBFIX=1 --defsym $(GAME_VERSION)=1
+ASM_PSEUDO_OP_CONV := sed -E -e 's/(^|[[:space:]])@.*$$//' -e 's/\.4byte/\.int/g' -e 's/\.2byte/\.short/g' -e 's/,[[:space:]]*%progbits//g' -e 's/\.size[[:space:]][^;]*;//g' -e '/^[[:space:]]*\.size[[:space:]]/d'
+FIX_ASM_OBJECT := $(OBJCOPY)
+PREPROC_C_FLAGS := -p
+else
 ASFLAGS := -mcpu=arm7tdmi -march=armv4t -meabi=5 --defsym MODERN=1 --defsym $(GAME_VERSION)=1
+ASM_PSEUDO_OP_CONV := cat
+FIX_ASM_OBJECT := $(OBJCOPY)
+PREPROC_C_FLAGS :=
+endif
 
 INCLUDE_DIRS := include
 INCLUDE_CPP_ARGS := $(INCLUDE_DIRS:%=-iquote %)
@@ -157,6 +187,10 @@ else
 O_LEVEL ?= 2
 endif
 CPPFLAGS := $(INCLUDE_CPP_ARGS) -Wno-trigraphs -DMODERN=1 -DTESTING=$(TEST) -D$(GAME_VERSION) -std=gnu17
+ifeq ($(PORTABLE),1)
+  CPPFLAGS += -DPORTABLE -DUBFIX -DVER_64BIT
+  CPPFLAGS += $(shell pkg-config --cflags sdl2)
+endif
 ifeq ($(RELEASE),1)
 	override CPPFLAGS += -DRELEASE
 	ifeq ($(USE_LTO_ON_RELEASE),1)
@@ -167,7 +201,14 @@ ARMCC := $(PREFIX)gcc
 PATH_ARMCC := PATH="$(PATH)" $(ARMCC)
 CC1 := $(shell $(PATH_ARMCC) --print-prog-name=cc1) -quiet
 
+ifeq ($(PORTABLE),1)
+override CFLAGS += -m64 -msse3 -O3 -std=gnu17 -fshort-enums -mno-ms-bitfields -Wall -Wextra -Wimplicit -Wparentheses -Wunused
+override CFLAGS += -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=int-conversion
+override CFLAGS += -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Wno-trigraphs -Wno-unused-function
+override CFLAGS += -fno-common -fno-builtin -fno-dce -ffp-contract=off -Wno-stringop-overflow
+else
 override CFLAGS += -mthumb -mthumb-interwork -O$(O_LEVEL) -mabi=apcs-gnu -mtune=arm7tdmi -march=armv4t -Wno-pointer-to-int-cast -std=gnu17 -Werror -Wall -Wno-strict-aliasing -Wno-attribute-alias -Woverride-init -Wnonnull -Wenum-conversion
+endif
 
 ifneq ($(LTO),0)
   ifneq ($(TEST),1)
@@ -191,8 +232,10 @@ ifeq ($(DEPRECATED_ERROR),0)
   endif
 endif
 
+ifneq ($(PORTABLE),1)
 LIBPATH := -L "$(dir $(shell $(PATH_ARMCC) -mthumb -print-file-name=libgcc.a))" -L "$(dir $(shell $(PATH_ARMCC) -mthumb -print-file-name=libnosys.a))" -L "$(dir $(shell $(PATH_ARMCC) -mthumb -print-file-name=libc.a))"
 LIB := $(LIBPATH) -lc -lnosys -lgcc -L../../libagbsyscall -lagbsyscall
+endif
 # Enable debug info if set
 ifeq ($(DINFO),1)
   override CFLAGS += -g
@@ -268,8 +311,8 @@ MAKEFLAGS += --no-print-directory
 # Delete files that weren't built properly
 .DELETE_ON_ERROR:
 
-RULES_NO_SCAN += libagbsyscall clean clean-assets tidy tidymodern tidycheck tidyrelease generated clean-generated clean-teachables clean-teachables_intermediates native-title-probe
-.PHONY: all rom agbcc modern compare check debug release native-title-probe
+RULES_NO_SCAN += libagbsyscall clean clean-assets tidy tidymodern tidycheck tidyrelease tidy-native generated clean-generated clean-teachables clean-teachables_intermediates native-title-probe
+.PHONY: all rom agbcc modern compare check debug release native-windows tidy-native native-title-probe
 .PHONY: $(RULES_NO_SCAN)
 
 infoshell = $(foreach line, $(shell $1 | sed "s/ /__SPACE__/g"), $(info $(subst __SPACE__, ,$(line))))
@@ -305,6 +348,10 @@ endif
 # Collect sources
 C_SRCS_IN := $(wildcard $(C_SUBDIR)/*.c $(C_SUBDIR)/*/*.c $(C_SUBDIR)/*/*/*.c)
 C_SRCS := $(foreach src,$(C_SRCS_IN),$(if $(findstring .inc.c,$(src)),,$(src)))
+PORTABLE_ONLY_C_SRCS := $(C_SUBDIR)/music_player.c $(C_SUBDIR)/sound_mixer.c $(C_SUBDIR)/stub.c $(wildcard $(C_SUBDIR)/platform/*.c)
+ifneq ($(PORTABLE),1)
+  C_SRCS := $(filter-out $(PORTABLE_ONLY_C_SRCS),$(C_SRCS))
+endif
 C_OBJS := $(patsubst $(C_SUBDIR)/%.c,$(C_BUILDDIR)/%.o,$(C_SRCS))
 
 TEST_SRCS_IN := $(wildcard $(TEST_SUBDIR)/*.c $(TEST_SUBDIR)/*/*.c $(TEST_SUBDIR)/*/*/*.c)
@@ -324,7 +371,11 @@ DATA_ASM_OBJS := $(patsubst $(DATA_ASM_SUBDIR)/%.s,$(DATA_ASM_BUILDDIR)/%.o,$(DA
 MID_SRCS := $(wildcard $(MID_SUBDIR)/*.mid)
 MID_OBJS := $(patsubst $(MID_SUBDIR)/%.mid,$(MID_BUILDDIR)/%.o,$(MID_SRCS))
 
+ifeq ($(PORTABLE),1)
+OBJS     := $(C_OBJS) $(ASM_OBJS) $(DATA_ASM_OBJS) $(MID_OBJS)
+else
 OBJS     := $(C_OBJS) $(C_ASM_OBJS) $(ASM_OBJS) $(DATA_ASM_OBJS) $(MID_OBJS)
+endif
 OBJS_REL := $(patsubst $(OBJ_DIR)/%,%,$(OBJS))
 
 SUBDIRS  := $(sort $(dir $(OBJS) $(dir $(TEST_OBJS))))
@@ -335,6 +386,7 @@ modern: all
 compare: all
 debug: all
 release: all
+native-windows: all
 # Uncomment the next line, and then comment the 4 lines after it to reenable agbcc.
 #agbcc: all
 agbcc:
@@ -386,7 +438,7 @@ clean-assets:
 	find . \( -iname '*.1bpp' -o -iname '*.4bpp' -o -iname '*.8bpp' -o -iname '*.gbapal' -o -iname '*.lz' -o -iname '*.smol' -o -iname '*.fastSmol' -o -iname '*.smolTM' -o -iname '*.rl' -o -iname '*.latfont' -o -iname '*.hwjpnfont' -o -iname '*.fwjpnfont' \) -exec rm {} +
 	find $(DATA_ASM_SUBDIR)/maps \( -iname 'connections.inc' -o -iname 'events.inc' -o -iname 'header.inc' \) -exec rm {} +
 
-tidy: tidymodern tidycheck tidydebug tidyrelease
+tidy: tidymodern tidycheck tidydebug tidyrelease tidy-native
 
 tidymodern:
 	rm -f poke*.gba poke*.elf poke*.map
@@ -406,6 +458,10 @@ else # Manually remove the release files on clean/tidy
 	rm -f $(FILE_NAME)-release.gba $(FILE_NAME)-release.elf $(FILE_NAME)-release.map
 endif
 	rm -rf $(OBJ_DIR_NAME_RELEASE)
+
+tidy-native:
+	rm -f $(NATIVE_ROM_NAME)
+	rm -rf $(NATIVE_OBJ_DIR_NAME)
 
 # Other rules
 include graphics_file_rules.mk
@@ -458,10 +514,12 @@ clean-teachables: clean-teachables_intermediates
 	rm -f $(ALL_LEARNABLES_JSON)
 	@touch $(C_SUBDIR)/pokemon.c
 
+ifneq ($(PORTABLE),1)
 $(C_BUILDDIR)/librfu_intr.o: CFLAGS := -mthumb-interwork -O2 -mabi=apcs-gnu -mtune=arm7tdmi -march=armv4t -fno-toplevel-reorder -Wno-pointer-to-int-cast
 $(C_BUILDDIR)/berry_crush.o: override CFLAGS += -Wno-address-of-packed-member
 $(C_BUILDDIR)/agb_flash.o: override CFLAGS += -fno-toplevel-reorder
 $(C_BUILDDIR)/pokedex_plus_hgss.o: CFLAGS := -mthumb -mthumb-interwork -O2 -mabi=apcs-gnu -mtune=arm7tdmi -march=armv4t -Wno-pointer-to-int-cast -std=gnu17 -Werror -Wall -Wno-strict-aliasing -Wno-attribute-alias -Woverride-init
+endif
 # Annoyingly we can't turn this on just for src/data/trainers.h
 $(C_BUILDDIR)/data.o: CFLAGS += -fno-show-column -fno-diagnostics-show-caret
 
@@ -476,15 +534,28 @@ $(C_BUILDDIR)/pokemon.o: $(C_SUBDIR)/pokemon.c $(DATA_SRC_SUBDIR)/pokemon/teacha
 # As a side effect, they're evaluated immediately instead of when the rule is invoked.
 # It doesn't look like $(shell) can be deferred so there might not be a better way (Icedude_907: there is soon).
 
+ifeq ($(PORTABLE),1)
+# Keep emulated GBA RAM separate so a soft reset can clear it without touching
+# the SDL/platform state.
+GAME_RAM_SECTION = $(OBJCOPY) --rename-section .bss=gba_ram $@
+$(C_BUILDDIR)/platform/%.o: GAME_RAM_SECTION =
+# SDL and Win32 headers require the platform's normal four-byte enum ABI. Keep
+# the game-facing feature checks in native_feature_tests.c, which retains the
+# short-enum ABI used by Expansion data structures.
+$(addprefix $(C_BUILDDIR)/platform/,sdl2.o settings.o system.o): override CFLAGS := $(filter-out -fshort-enums,$(CFLAGS))
+endif
+
 $(C_BUILDDIR)/%.o: $(C_SUBDIR)/%.c
 ifneq ($(KEEP_TEMPS),1)
 	@echo "$(CC1) <flags> -o $@ $<"
-	@$(CPP) $(CPPFLAGS) $< | $(PREPROC) -i -g $(ASSETS_DIR_NAME) $< charmap.txt | $(CC1) $(CFLAGS) -o - - | cat - <(echo -e ".text\n\t.align\t2, 0") | $(AS) $(ASFLAGS) -o $@ -
+	@$(CPP) $(CPPFLAGS) $< | $(PREPROC) $(PREPROC_C_FLAGS) -i -g $(ASSETS_DIR_NAME) $< charmap.txt | $(CC1) $(CFLAGS) -o - - | cat - <(echo -e ".text\n\t.align\t2, 0") | $(AS) $(ASFLAGS) -o $@ -
+	@$(GAME_RAM_SECTION)
 else
 	@$(CPP) $(CPPFLAGS) $< -o $(C_BUILDDIR)/$*.i
-	@$(PREPROC) -g $(ASSETS_DIR_NAME) $(C_BUILDDIR)/$*.i charmap.txt | $(CC1) $(CFLAGS) -o $(C_BUILDDIR)/$*.s
+	@$(PREPROC) $(PREPROC_C_FLAGS) -g $(ASSETS_DIR_NAME) $(C_BUILDDIR)/$*.i charmap.txt | $(CC1) $(CFLAGS) -o $(C_BUILDDIR)/$*.s
 	@echo -e ".text\n\t.align\t2, 0\n" >> $(C_BUILDDIR)/$*.s
 	$(AS) $(ASFLAGS) -o $@ $(C_BUILDDIR)/$*.s
+	@$(GAME_RAM_SECTION)
 endif
 
 $(C_BUILDDIR)/%.d: $(C_SUBDIR)/%.c
@@ -498,7 +569,7 @@ endif
 ifeq ($(TEST),1)
 $(TEST_BUILDDIR)/%.o: $(TEST_SUBDIR)/%.c
 	@echo "$(CC1) <flags> -o $@ $<"
-	@$(CPP) $(CPPFLAGS) $< | $(PREPROC) -i -g $(ASSETS_DIR_NAME) $< charmap.txt | $(CC1) $(CFLAGS) -o - - | cat - <(echo -e ".text\n\t.align\t2, 0") | $(AS) $(ASFLAGS) -o $@ -
+	@$(CPP) $(CPPFLAGS) $< | $(PREPROC) $(PREPROC_C_FLAGS) -i -g $(ASSETS_DIR_NAME) $< charmap.txt | $(CC1) $(CFLAGS) -o - - | cat - <(echo -e ".text\n\t.align\t2, 0") | $(AS) $(ASFLAGS) -o $@ -
 
 $(TEST_BUILDDIR)/%.d: $(TEST_SUBDIR)/%.c
 	$(SCANINC) -M $@ -g $(ASSETS_DIR_NAME) $(INCLUDE_SCANINC_ARGS) -I tools/agbcc/include $<
@@ -509,7 +580,8 @@ endif
 endif
 
 $(ASM_BUILDDIR)/%.o: $(ASM_SUBDIR)/%.s
-	$(AS) $(ASFLAGS) -o $@ $<
+	$(ASM_PSEUDO_OP_CONV) $< | $(AS) $(ASFLAGS) -o $@
+	$(FIX_ASM_OBJECT) $@
 
 $(ASM_BUILDDIR)/%.d: $(ASM_SUBDIR)/%.s
 	$(SCANINC) -M $@ -g $(ASSETS_DIR_NAME) $(INCLUDE_SCANINC_ARGS) -I "" $<
@@ -529,7 +601,8 @@ ifneq ($(NODEP),1)
 endif
 
 $(DATA_ASM_BUILDDIR)/%.o: $(DATA_ASM_SUBDIR)/%.s
-	$(PREPROC) -s $< charmap.txt | $(CPP) $(CPPFLAGS) $(INCLUDE_SCANINC_ARGS) - | $(PREPROC) -ie $< charmap.txt | $(AS) $(ASFLAGS) -o $@
+	$(PREPROC) -s $< charmap.txt | $(CPP) $(CPPFLAGS) $(INCLUDE_SCANINC_ARGS) - | $(PREPROC) -ie $< charmap.txt | $(ASM_PSEUDO_OP_CONV) | $(AS) $(ASFLAGS) -o $@
+	$(FIX_ASM_OBJECT) $@
 
 $(DATA_ASM_BUILDDIR)/%.d: $(DATA_ASM_SUBDIR)/%.s
 	$(SCANINC) -M $@ -g $(ASSETS_DIR_NAME) $(INCLUDE_SCANINC_ARGS) -I "" $<
@@ -572,6 +645,11 @@ LD_SCRIPT := ld_script_modern.ld
 
 # Final rules
 
+ifeq ($(PORTABLE),1)
+$(ROM): $(OBJS)
+	$(file >$(OBJ_DIR)/link.rsp,$^)
+	$(ARMCC) $(CFLAGS) -Wl,--demangle -Wl,-T,native/windows.ld @$(OBJ_DIR)/link.rsp -static-libgcc -static $$(pkg-config --static --libs sdl2) -o $@
+else
 libagbsyscall:
 	@$(MAKE) -C libagbsyscall TOOLCHAIN=$(TOOLCHAIN) MODERN=1
 
@@ -596,10 +674,13 @@ endif
 $(ROM): $(ELF)
 	$(OBJCOPY) -O binary $< $@
 	$(FIX) $@ -p --silent
+endif
 
 emerald: all
 firered: all
 leafgreen: all
 # Symbol file (`make syms`)
+ifneq ($(PORTABLE),1)
 $(SYM): $(ELF)
 	$(OBJDUMP) -t $< | sort -u | grep -E "^0[2389]" | $(PERL) -p -e 's/^(\w{8}) (\w).{6} \S+\t(\w{8}) (\S+)$$/\1 \2 \3 \4/g' > $@
+endif

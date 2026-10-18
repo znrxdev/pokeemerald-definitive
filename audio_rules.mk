@@ -13,11 +13,21 @@ SPECIAL_OUTDIRS := $(MID_ASM_DIR) $(CRY_BIN_DIR)
 SPECIAL_OUTDIRS += $(SOUND_BIN_DIR) $(SOUND_BIN_DIR)/direct_sound_samples/phonemes $(SOUND_BIN_DIR)/direct_sound_samples/cries
 $(shell mkdir -p $(SPECIAL_OUTDIRS) )
 
+MPLAYDEF_INCLUDE := -I sound
+ifeq ($(PORTABLE),1)
+PORTABLE_MPLAYDEF := $(OBJ_DIR)/sound/MPlayDef.s
+MPLAYDEF_INCLUDE := -I $(OBJ_DIR)/sound -I sound
+
+$(PORTABLE_MPLAYDEF): sound/MPlayDef.s
+	mkdir -p $(@D)
+	$(ASM_PSEUDO_OP_CONV) $< > $@
+endif
+
 # Assembly song compilation
-$(SONG_BUILDDIR)/%.o: $(SONG_SUBDIR)/%.s $(EXPANSION_BATTLE_CONFIG)
-	$(AS) $(ASFLAGS) -I sound -o $@ $<
-$(MID_BUILDDIR)/%.o: $(MID_ASM_DIR)/%.s
-	$(AS) $(ASFLAGS) -I sound -o $@ $<
+$(SONG_BUILDDIR)/%.o: $(SONG_SUBDIR)/%.s $(EXPANSION_BATTLE_CONFIG) $(PORTABLE_MPLAYDEF)
+	$(ASM_PSEUDO_OP_CONV) $< | $(AS) $(ASFLAGS) $(MPLAYDEF_INCLUDE) -o $@
+$(MID_BUILDDIR)/%.o: $(MID_ASM_DIR)/%.s $(PORTABLE_MPLAYDEF)
+	$(ASM_PSEUDO_OP_CONV) $< | $(AS) $(ASFLAGS) $(MPLAYDEF_INCLUDE) -o $@
 
 # Compressed cries
 $(CRY_BIN_DIR)/%.bin: $(CRY_SUBDIR)/%.wav

@@ -1,4 +1,8 @@
+#ifdef PORTABLE
+#define alloca __builtin_alloca
+#else
 #include <alloca.h>
+#endif
 #include <stdarg.h>
 #include "global.h"
 #include "bg.h"
@@ -347,6 +351,12 @@ static void CrashScreen(enum Mode mode, const void *return1, const void *return0
     // Allocate on stack if possible.
     if (!backup)
     {
+#ifdef PORTABLE
+        // The native process has no GBA IWRAM boundary symbol. Its regular
+        // stack is large enough for this fixed-size crash-screen backup.
+        backup = alloca(sizeof(*backup));
+        backup->onHeap = FALSE;
+#else
         extern char __iwram_end[];
         size_t stack_free = (char *)__builtin_frame_address(0) - __iwram_end;
         if (stack_free > sizeof(*backup) + 128)
@@ -354,6 +364,7 @@ static void CrashScreen(enum Mode mode, const void *return1, const void *return0
             backup = alloca(sizeof(*backup));
             backup->onHeap = FALSE;
         }
+#endif
     }
 
     if (!backup)

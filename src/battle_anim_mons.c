@@ -329,14 +329,22 @@ u8 GetAnimBattlerSpriteId(enum AnimBattler animBattler)
 
 void StoreSpriteCallbackInData6(struct Sprite *sprite, void (*callback)(struct Sprite *))
 {
+#ifdef PORTABLE
+    sprite->ptr.spriteFuncPtr = callback;
+#else
     sprite->data[6] = (u32)(callback) & 0xffff;
     sprite->data[7] = (u32)(callback) >> 16;
+#endif
 }
 
 void SetCallbackToStoredInData6(struct Sprite *sprite)
 {
+#ifdef PORTABLE
+    sprite->callback = sprite->ptr.spriteFuncPtr;
+#else
     u32 callback = (u16)sprite->data[6] | (sprite->data[7] << 16);
     sprite->callback = (void (*)(struct Sprite *))callback;
+#endif
 }
 
 // Sprite data for TranslateSpriteInCircle/Ellipse and related
@@ -1755,13 +1763,21 @@ void PrepareAffineAnimInTaskData(struct Task *task, u8 spriteId, const union Aff
     task->data[10] = 0x100;
     task->data[11] = 0x100;
     task->data[12] = 0;
+#ifdef PORTABLE
+    StorePointerInVars(&task->ptr.intPtr[0], affineAnimCmds);
+#else
     StorePointerInVars(&task->data[13], &task->data[14], affineAnimCmds);
+#endif
     PrepareBattlerSpriteForRotScale(spriteId, ST_OAM_OBJ_NORMAL);
 }
 
 bool8 RunAffineAnimFromTaskData(struct Task *task)
 {
+#ifdef PORTABLE
+    sAnimTaskAffineAnim = &((union AffineAnimCmd *)LoadPointerFromVars(task->ptr.intPtr[0]))[task->data[7]];
+#else
     sAnimTaskAffineAnim = &((union AffineAnimCmd *)LoadPointerFromVars(task->data[13], task->data[14]))[task->data[7]];
+#endif
     switch (sAnimTaskAffineAnim->type)
     {
     default:
@@ -1890,6 +1906,17 @@ static u16 GetBattlerYDeltaFromSpriteId(u8 spriteId)
     return MON_PIC_HEIGHT;
 }
 
+#ifdef PORTABLE
+void StorePointerInVars(uintptr_t *dest, const void *ptr)
+{
+    *dest = (uintptr_t)ptr;
+}
+
+void *LoadPointerFromVars(intptr_t ptr)
+{
+    return (void *)ptr;
+}
+#else
 void StorePointerInVars(s16 *lo, s16 *hi, const void *ptr)
 {
     *lo = ((intptr_t) ptr) & 0xffff;
@@ -1900,6 +1927,7 @@ void *LoadPointerFromVars(s16 lo, s16 hi)
 {
     return (void *)((u16)lo | ((u16)hi << 16));
 }
+#endif
 
 void PrepareEruptAnimTaskData(struct Task *task, u8 spriteId, s16 xScaleStart, s16 yScaleStart, s16 xScaleEnd, s16 yScaleEnd, u16 duration)
 {

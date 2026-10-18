@@ -33,7 +33,7 @@
 #include "string_parser.h"
 #include "io.h"
 
-CFile::CFile(const char * filenameCStr, bool isStdin, const char * graphicsRootCStr)
+CFile::CFile(const char * filenameCStr, bool isStdin, const char * graphicsRootCStr, bool portableSections)
 {
     if (isStdin)
         m_location.filename = std::string{"<stdin>/"}.append(filenameCStr);
@@ -46,6 +46,7 @@ CFile::CFile(const char * filenameCStr, bool isStdin, const char * graphicsRootC
 
     m_pos = 0;
     m_isStdin = isStdin;
+    m_portableSections = portableSections;
     m_graphicsRoot = graphicsRootCStr;
     if (m_graphicsRoot.empty()) m_graphicsRoot = "./";
     if (m_graphicsRoot[m_graphicsRoot.length() - 1] != '/') m_graphicsRoot.push_back('/');
@@ -57,6 +58,7 @@ CFile::CFile(CFile&& other) : m_location(std::move(other.m_location))
     m_pos = other.m_pos;
     m_size = other.m_size;
     m_isStdin = other.m_isStdin;
+    m_portableSections = other.m_portableSections;
 
     other.m_buffer = NULL;
 }
@@ -207,7 +209,10 @@ linemarker_error:
         // would have put after the section name.
         // This will not work with Clang, see
         // https://discourse.llvm.org/t/creating-shf-merge-shf-strings-section/86399
-        std::printf("static const unsigned char __attribute__((section(\".rodata.compound_string.%016" PRIx64 ",\\\"aM\\\",%%progbits,%zu @\"))) sCompoundString_%016" PRIx64 "[] = {", it.second, it.first.size(), it.second);
+        if (m_portableSections)
+            std::printf("static const unsigned char __attribute__((section(\".rdata.compound_string.%016" PRIx64 "\"))) sCompoundString_%016" PRIx64 "[] = {", it.second, it.second);
+        else
+            std::printf("static const unsigned char __attribute__((section(\".rodata.compound_string.%016" PRIx64 ",\\\"aM\\\",%%progbits,%zu @\"))) sCompoundString_%016" PRIx64 "[] = {", it.second, it.first.size(), it.second);
         if (it.first.size() > 0)
         {
             std::printf(" 0x%02X", it.first[0]);

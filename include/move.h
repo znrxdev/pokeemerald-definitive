@@ -235,11 +235,13 @@ extern const struct BattleMoveEffect gBattleMoveEffects[];
 
 // The argument field in MovesInfo is limited to 4 bytes on purpose to not waste space unnecessarily.
 // Downstream projects are free to remove this limitation.
+#ifndef PORTABLE
 _Static_assert(sizeof(gMovesInfo[0].argument) == 4, "MovesInfo argument does not fit into 4 bytes");
 
 // The additional effect argument field is limited to 6 bytes on purpose to not waste space unnecessarily.
 // Downstream projects are free to remove this limitation.
 _Static_assert(sizeof(gMovesInfo[0].additionalEffects[0].argument) == 3, "AdditionalEffect argument does not fit into 6 bytes");
+#endif
 
 static inline enum Move SanitizeMoveId(enum Move moveId)
 {

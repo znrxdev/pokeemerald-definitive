@@ -212,6 +212,15 @@ struct Sprite
     // general purpose data fields
     /*0x2E*/ s16 data[8];
 
+#ifdef PORTABLE
+    union
+    {
+        void *genericPtr;
+        void (*spriteFuncPtr)(struct Sprite *);
+        intptr_t intPtr;
+    } ptr;
+#endif
+
     /*0x3E*/ u16 inUse:1;                   //1
              u16 coordOffsetEnabled:1;      //2
              u16 invisible:1;               //4

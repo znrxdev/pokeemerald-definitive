@@ -695,14 +695,22 @@ static bool8 MainState_Exit(void)
 {
     if (!gPaletteFade.active)
     {
+#ifndef PORTABLE // Native TID generation is handled without GBA hardware timers.
         if (sNamingScreen->templateNum == NAMING_SCREEN_PLAYER)
             SeedRngAndSetTrainerId();
+#endif
         if (sNamingScreen->templateNum == NAMING_SCREEN_CAUGHT_MON
          && CalculatePlayerPartyCount() < PARTY_SIZE)
             SetMainCallback2(BattleMainCB2);
         else
             SetMainCallback2(sNamingScreen->returnCallback);
         DestroyTask(FindTaskIdByFunc(Task_NamingScreen));
+#ifdef PORTABLE
+        // Sprite callbacks can run once more during the native frame after
+        // this state frees sNamingScreen. Remove them before freeing it.
+        ResetVHBlank();
+        ResetSpriteData();
+#endif
         FreeAllWindowBuffers();
         FREE_AND_SET_NULL(sNamingScreen);
     }

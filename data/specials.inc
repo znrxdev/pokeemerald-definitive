@@ -3,9 +3,13 @@
 	.global SPECIAL_\ptr
 	.set SPECIAL_\ptr, __special__
 	.if \requests_effects == 0
-		.4byte \ptr
+		ptrvalue \ptr
 	.else
-		.4byte \ptr + ROM_SIZE
+		.if VER_64BIT == 1
+			ptrvalue \ptr + 1
+		.else
+			ptrvalue \ptr + ROM_SIZE
+		.endif
 	.endif
 .endif
 .set SPECIAL_WAITSTATE_\ptr, \waitstate
@@ -14,7 +18,7 @@
 
 .set __special__, 0
 .if ALLOCATE_SPECIAL_TABLE
-		.align 2
+		ptr_align
 gSpecials::
 .endif
 	def_special HealPlayerParty

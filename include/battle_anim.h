@@ -147,8 +147,13 @@ void AnimTravelDiagonally(struct Sprite *sprite);
 void InitAnimLinearTranslation(struct Sprite *sprite);
 void AnimTranslateLinear_WithFollowup(struct Sprite *sprite);
 u8 GetBattlerSpriteBGPriority(enum BattlerId battler);
+#ifdef PORTABLE
+void *LoadPointerFromVars(intptr_t ptr);
+void StorePointerInVars(uintptr_t *dest, const void *ptr);
+#else
 void *LoadPointerFromVars(s16 lo, s16 hi);
 void StorePointerInVars(s16 *lo, s16 *hi, const void *ptr);
+#endif
 void InitPrioritiesForVisibleBattlers(void);
 void GetBattleAnimBg1Data(struct BattleAnimBgData *out);
 void GetBattleAnimBgData(struct BattleAnimBgData *out, u32 bgId);

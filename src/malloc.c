@@ -35,8 +35,13 @@ static void *AllocInternal(void *heapStart, u32 size, const char *location)
     u32 foundBlockSize;
 
     // Alignment
+#ifdef PORTABLE
+    // Host allocations can contain 64-bit pointers and must remain naturally aligned.
+    size = (size + 7) & ~7;
+#else
     if (size & 3)
         size = 4 * ((size / 4) + 1);
+#endif
 
     for (;;)
     {
@@ -222,5 +227,10 @@ const char *MemBlockLocation(const struct MemBlock *block)
     if (!block->allocated)
         return NULL;
 
+#ifdef PORTABLE
+    // The compact GBA header only retains 25 address bits; it cannot encode a host pointer.
+    return NULL;
+#else
     return (const char *)(ROM_START | (block->locationHi << 14) | block->locationLo);
+#endif
 }
