@@ -936,7 +936,7 @@ void process_layouts(string layouts_filepath, string output_asm, string output_c
     write_text_file(output_c + "layouts.h", layouts_constants_text);
 }
 
-int main(int argc, char *argv[]) {
+static int MapJsonMain(int argc, char *argv[]) {
     if (argc < 3)
         FATAL_ERROR("USAGE: mapjson <mode> <game-version> [options]\n");
 
@@ -1009,4 +1009,30 @@ int main(int argc, char *argv[]) {
     }
 
     return 0;
+}
+
+int main(int argc, char *argv[]) {
+    vector<string> expanded_args;
+    expanded_args.push_back(argv[0]);
+
+    for (int i = 1; i < argc; i++) {
+        string argument(argv[i]);
+        if (argument.size() > 1 && argument[0] == '@') {
+            ifstream response_file(argument.substr(1));
+            if (!response_file.is_open())
+                FATAL_ERROR("Cannot open response file %s for reading.\n", argument.substr(1).c_str());
+
+            while (response_file >> argument)
+                expanded_args.push_back(argument);
+        }
+        else {
+            expanded_args.push_back(argument);
+        }
+    }
+
+    vector<char *> expanded_argv;
+    for (auto &argument : expanded_args)
+        expanded_argv.push_back(argument.data());
+
+    return MapJsonMain(expanded_argv.size(), expanded_argv.data());
 }
