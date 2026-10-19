@@ -204,6 +204,11 @@ The controller trace is compiled only into the test executable under
 `NATIVE_BATTLE_TEST`; production objects and the production executable remain
 unmodified by these diagnostics.
 
+The r30 multi-turn run additionally records PP and status fields. Shadow Ball
+was selected twice as slot 1 and the battle consumed PP (`15 -> 14`) while the
+opponent's HP progressed through `102 -> 51 -> 35 -> 17 -> 0`. This is an
+integrated controller/engine result, not an isolated damage-function probe.
+
 ## Phase 2.3 advanced native battle validation (2026-10-18)
 
 The deterministic target was raised to level 50 so the opponent survives
