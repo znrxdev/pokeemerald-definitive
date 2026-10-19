@@ -32,7 +32,7 @@ BUILD_DIR := build
 # The battle fixture is a separate native test executable.  It is never
 # enabled by the normal `native-windows` target or by the shipped executable.
 NATIVE_BATTLE_TEST ?= 0
-ifneq (,$(filter native-battle-test,$(MAKECMDGOALS)))
+ifneq (,$(filter native-battle-test native-test,$(MAKECMDGOALS)))
   BUILD_NAME := emerald-battle-test
   FILE_NAME := poke$(BUILD_NAME)
   NATIVE_BATTLE_TEST := 1
@@ -72,7 +72,7 @@ endif
 ifneq (,$(filter release tidyrelease,$(MAKECMDGOALS)))
   RELEASE := 1
 endif
-ifneq (,$(filter native-windows native-battle-test tidy-native,$(MAKECMDGOALS)))
+ifneq (,$(filter native-windows native-battle-test native-test tidy-native,$(MAKECMDGOALS)))
   PORTABLE := 1
   TARGET_OS := WINDOWS
 endif
@@ -324,7 +324,7 @@ MAKEFLAGS += --no-print-directory
 .DELETE_ON_ERROR:
 
 RULES_NO_SCAN += libagbsyscall clean clean-assets tidy tidymodern tidycheck tidyrelease tidy-native generated clean-generated clean-teachables clean-teachables_intermediates native-title-probe
-.PHONY: all rom agbcc modern compare check debug release native-windows tidy-native native-title-probe
+.PHONY: all rom agbcc modern compare check debug release native-windows native-battle-test native-test tidy-native native-title-probe
 .PHONY: $(RULES_NO_SCAN)
 
 infoshell = $(foreach line, $(shell $1 | sed "s/ /__SPACE__/g"), $(info $(subst __SPACE__, ,$(line))))
@@ -400,6 +400,9 @@ debug: all
 release: all
 native-windows: all
 native-battle-test: all
+NATIVE_TEST_OUTPUT ?= ../evidence-phase2/native-regression-suite
+native-test: native-battle-test
+	powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/native/run_native_regression.ps1 -Executable ./pokeemerald-battle-test-native.exe -OutputDirectory $(NATIVE_TEST_OUTPUT)
 # Uncomment the next line, and then comment the 4 lines after it to reenable agbcc.
 #agbcc: all
 agbcc:

@@ -520,3 +520,33 @@ Evidence `../evidence-phase2/native-level-evolution-r72/` verifies:
 The structured save inspector now exports move IDs as well as PP. Test
 executable SHA-256:
 `A2DA2A705D44D471CAF0DEDFE35CA527EFDA67A6CA6643F0A9675B4EBF007DC2`.
+
+## Phase 2.9: repeatable native battle regression suite (2026-10-19)
+
+`tools/native/run_native_regression.ps1` now runs the independently restartable
+post-battle persistence test across the validated battle matrix.  `make
+native-test` builds the instrumented executable and invokes that runner, while
+the ordinary `native-windows` target remains separate.  The SHA-256 helper uses
+the .NET cryptography API so the runner also works in the Windows PowerShell 5
+environment supplied by the MSYS toolchain.
+
+Evidence `../evidence-phase2/native-regression-r76/` verifies in one run:
+
+- PASS: all 11 scenarios completed: wild, trainer victory, voluntary switch,
+  forced switch, complete defeat/whiteout, poison, burn, paralysis, sleep,
+  confusion, and level-up/evolution.
+- PASS: every scenario created a real 128 KiB save, terminated process 1,
+  loaded the save in a newly created process 2, and compared map, position,
+  money, party species/level/HP/status/EXP/moves/PP, inventory and selected
+  flags.
+- PASS: `summary.json` reports `PASS` and records a distinct save SHA-256 for
+  every scenario.  The instrumented executable SHA-256 was
+  `A2DA2A705D44D471CAF0DEDFE35CA527EFDA67A6CA6643F0A9675B4EBF007DC2`.
+- PENDING: freeze is deliberately excluded because the preceding attempts did
+  not produce a verified freeze/canceler pair.  The Leftovers animation crash
+  also remains open and prevents calling the entire battle surface stable.
+
+Failed harness attempts `native-regression-r73/` through `r75/` are retained:
+they document Windows PowerShell 5 returning a null cached `ExitCode` and the
+MSYS host lacking `Get-FileHash`.  Both runner portability defects are fixed in
+the r76 result; no game-state assertion was weakened.

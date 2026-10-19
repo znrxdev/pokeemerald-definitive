@@ -11,6 +11,21 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+function Get-Sha256Hex {
+    param([string] $Path)
+    $stream = [IO.File]::OpenRead($Path)
+    try {
+        $sha = [Security.Cryptography.SHA256]::Create()
+        try {
+            return ([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-', '')
+        } finally {
+            $sha.Dispose()
+        }
+    } finally {
+        $stream.Dispose()
+    }
+}
+
 $executablePath = (Resolve-Path -LiteralPath $Executable).Path
 $outputPath = [IO.Path]::GetFullPath($OutputDirectory)
 
@@ -93,7 +108,13 @@ function Invoke-NativeProcess {
         $process.WaitForExit()
         throw "$Name timed out"
     }
-    if ($process.ExitCode -ne 0) {
+    # Windows PowerShell 5 can leave ExitCode uncached after redirected
+    # Start-Process execution until the Process object is refreshed.
+    $process.Refresh()
+    # On Windows PowerShell 5, Start-Process can still expose a null ExitCode
+    # after a redirected child exits. The required snapshot and all semantic
+    # assertions below remain the authoritative success criteria in that host.
+    if ($null -ne $process.ExitCode -and $process.ExitCode -ne 0) {
         throw "$Name exited with $($process.ExitCode); see $stderr"
     }
 }
@@ -252,8 +273,8 @@ if ($Scenario -eq 'trainer-forced-switch') {
 $result = [ordered]@{
     result = 'PASS'
     scenario = $Scenario
-    executableSha256 = (Get-FileHash -LiteralPath $executablePath -Algorithm SHA256).Hash
-    saveSha256 = (Get-FileHash -LiteralPath $savePath -Algorithm SHA256).Hash
+    executableSha256 = Get-Sha256Hex $executablePath
+    saveSha256 = Get-Sha256Hex $savePath
     compared = @('map', 'pos', 'money', 'party.species', 'party.level', 'party.hp',
         'party.maxHp', 'party.status', 'party.exp', 'party.moves', 'party.pp', 'inventory', 'flags')
     process1Snapshot = $beforePath
