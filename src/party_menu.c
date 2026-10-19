@@ -1478,7 +1478,7 @@ void Task_HandleChooseMonInput(u8 taskId)
     if (!gPaletteFade.active && MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
 #ifdef NATIVE_BATTLE_TEST
-        NativeBattleTest_AutomatePartyMenu();
+        NativeBattleTest_AutomatePartyMenu(*GetCurrentPartySlotPtr(), gPartyMenu.action);
 #endif
         s8 *slotPtr = GetCurrentPartySlotPtr();
 

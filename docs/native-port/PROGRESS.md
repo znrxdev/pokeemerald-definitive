@@ -381,3 +381,29 @@ Evidence `../evidence-phase2/native-voluntary-switch-r55/` verifies:
 
 The test executable used for this evidence has SHA-256
 `96726B4550375E817A125A09ADE47405FF492EEDB255A43190A926AD42CEA876`.
+
+## Phase 2.8: forced switch after production faint (2026-10-19)
+
+The independent `trainer-forced-switch` fixture starts with a legal level-1
+Wurmple whose only useful action is Growl, followed by level-8 Mudkip and
+Torchic. Calvin's unmodified Poochyena therefore supplies all HP loss. The
+test-side party-menu driver observes the real `PARTY_ACTION_SEND_OUT` state,
+navigates to a living member, and confirms the existing `SEND OUT` callback.
+
+Evidence `../evidence-phase2/native-forced-switch-r57/` verifies:
+
+- PASS: AI Tackle reduces Wurmple `11 -> 3 -> 0`; the fixture never writes
+  battle HP after initialization.
+- PASS: the normal faint sequence opens the mandatory party menu; production
+  code sends Mudkip (`258`) out with 26 HP.
+- PASS: Mudkip receives another real AI Tackle (`26 -> 23`), then selects and
+  executes moves; its Tackle PP reaches 33.
+- PASS: the battle finishes normally, sets Calvin's flag, awards money and
+  raises Mudkip EXP `314 -> 354` while fainted Wurmple remains at 0 HP.
+- PASS: a separate process reloads the three-member party, including exact
+  fainted HP, replacement HP, PP, EXP, money, map and flag values.
+- PENDING: a complete team defeat and its whiteout/recovery path remain to be
+  exercised.
+
+Test executable SHA-256:
+`22BA992C141A3EA4D0B15B96650BB6B0A331C73B9896190615D8CAFD035E5057`.

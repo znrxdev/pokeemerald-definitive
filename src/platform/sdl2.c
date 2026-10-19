@@ -687,20 +687,29 @@ static bool ParseArgs(int argc, char **argv)
             {
                 NativeBattleTest_SetTrainerMode(FALSE);
                 NativeBattleTest_SetMultiPartyMode(FALSE);
+                NativeBattleTest_SetForcedSwitchMode(FALSE);
             }
             else if (strcmp(value, "trainer") == 0)
             {
                 NativeBattleTest_SetTrainerMode(TRUE);
                 NativeBattleTest_SetMultiPartyMode(FALSE);
+                NativeBattleTest_SetForcedSwitchMode(FALSE);
             }
             else if (strcmp(value, "trainer-switch") == 0)
             {
                 NativeBattleTest_SetTrainerMode(TRUE);
                 NativeBattleTest_SetMultiPartyMode(TRUE);
+                NativeBattleTest_SetForcedSwitchMode(FALSE);
+            }
+            else if (strcmp(value, "trainer-forced-switch") == 0)
+            {
+                NativeBattleTest_SetTrainerMode(TRUE);
+                NativeBattleTest_SetMultiPartyMode(TRUE);
+                NativeBattleTest_SetForcedSwitchMode(TRUE);
             }
             else
             {
-                fprintf(stderr, "Unknown battle scenario %s (expected wild, trainer, or trainer-switch)\n", value);
+                fprintf(stderr, "Unknown battle scenario %s (expected wild, trainer, trainer-switch, or trainer-forced-switch)\n", value);
                 return false;
             }
         }
@@ -929,7 +938,9 @@ static int RunTestMode(void)
             fprintf(stderr, "NATIVE_BATTLE save status=%u frame=%u\n", saveStatus, sTestFrame);
             if (saveStatus != SAVE_STATUS_OK
              || (NativeBattleTest_IsTrainerMode() && !NativeBattleTest_DidObserveAiOffense())
-             || (NativeBattleTest_IsMultiPartyMode() && !NativeBattleTest_DidObserveSwitchAndMove()))
+             || (NativeBattleTest_IsForcedSwitchMode() && !NativeBattleTest_DidObserveForcedSwitch())
+             || (NativeBattleTest_IsMultiPartyMode() && !NativeBattleTest_IsForcedSwitchMode()
+              && !NativeBattleTest_DidObserveSwitchAndMove()))
                 result = 1;
             else
                 WriteSaveInspection(sBattleSaveSnapshot, sTestFrame);

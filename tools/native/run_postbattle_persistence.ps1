@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $OutputDirectory,
 
-    [ValidateSet('wild', 'trainer', 'trainer-switch')]
+    [ValidateSet('wild', 'trainer', 'trainer-switch', 'trainer-forced-switch')]
     [string] $Scenario = 'wild'
 )
 
@@ -148,21 +148,37 @@ if ($Scenario -ne 'wild') {
     if ([int]$after.money -le $initialMoney) {
         throw "Trainer reward was not applied: money=$($after.money)"
     }
-    if ([int]$after.party[0].exp -le $initialExp) {
+    if ($Scenario -eq 'trainer-forced-switch') {
+        $replacement = @($after.party | Where-Object { [int]$_.species -eq 258 })
+        if ($replacement.Count -ne 1 -or [int]$replacement[0].exp -le 314) {
+            throw 'Trainer experience was not applied to the replacement Pokemon'
+        }
+    } elseif ([int]$after.party[0].exp -le $initialExp) {
         throw "Trainer experience was not applied: exp=$($after.party[0].exp)"
     }
 }
-if ($Scenario -eq 'trainer-switch') {
+if ($Scenario -in @('trainer-switch', 'trainer-forced-switch')) {
+    $switchKind = if ($Scenario -eq 'trainer-switch') { 'voluntary' } else { 'forced' }
     if ($after.party.Count -ne 3) {
         throw "Expected three persisted party members, got $($after.party.Count)"
     }
     if (-not (Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') -Quiet `
-            -Pattern 'NATIVE_BATTLE voluntary-switch .*')) {
-        throw 'No voluntary switch was observed'
+            -Pattern "NATIVE_BATTLE $switchKind-switch .*")) {
+        throw "No $Scenario switch was observed"
     }
     if (-not (Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') -Quiet `
             -Pattern 'NATIVE_BATTLE post-battle .* moveAfterSwitch=1')) {
         throw 'No move was selected after the voluntary switch'
+    }
+}
+if ($Scenario -eq 'trainer-forced-switch') {
+    if (-not (Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') -Quiet `
+            -Pattern 'NATIVE_BATTLE player-fainted .* cause=production-damage')) {
+        throw 'The initial Pokemon did not faint from production battle damage'
+    }
+    $faintedWurmple = @($after.party | Where-Object { [int]$_.species -eq 265 -and [int]$_.hp -eq 0 })
+    if ($faintedWurmple.Count -ne 1) {
+        throw 'Expected exactly one fainted Wurmple after the forced switch battle'
     }
 }
 

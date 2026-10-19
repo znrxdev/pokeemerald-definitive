@@ -21,14 +21,17 @@ void NativeBattleTest_Tick(u32 frame);
 bool32 NativeBattleTest_IsFinished(void);
 void NativeBattleTest_SetTrainerMode(bool32 enabled);
 void NativeBattleTest_SetMultiPartyMode(bool32 enabled);
+void NativeBattleTest_SetForcedSwitchMode(bool32 enabled);
 bool32 NativeBattleTest_IsTrainerMode(void);
 bool32 NativeBattleTest_IsMultiPartyMode(void);
+bool32 NativeBattleTest_IsForcedSwitchMode(void);
 bool32 NativeBattleTest_DidObserveAiOffense(void);
 bool32 NativeBattleTest_DidObserveSwitchAndMove(void);
+bool32 NativeBattleTest_DidObserveForcedSwitch(void);
 void NativeBattleTest_RecordAiChoice(enum BattlerId battler, u32 moveIndex, enum BattlerId target);
 void NativeBattleTest_RecordPlayerMove(enum Species species);
 void NativeBattleTest_AutomateActionMenu(void);
-void NativeBattleTest_AutomatePartyMenu(void);
+void NativeBattleTest_AutomatePartyMenu(s8 slot, u8 action);
 void NativeBattleTest_AutomatePartySelectionMenu(void);
 #endif
 
