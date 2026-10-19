@@ -35,6 +35,34 @@ FCC documenta OpenRouter con `open_router/openrouter/free` y NVIDIA NIM con mode
 
 RTK y Headroom quedan desactivados inicialmente. Deben activarse sólo después de una prueba comparativa que confirme que no ocultan diagnósticos de compilación o regresión.
 
-## Estado
+## Estado verificado (2026-10-19)
 
-`fcc-doctor` ejecutó correctamente y detectó Codex CLI `0.163.0-alpha.10.2`. `fcc-server` arrancó y respondió en `http://127.0.0.1:8082/admin`; después se detuvo el proceso de prueba. No hay proveedor configurado (`configuration.status=missing`, `model_discovery=unavailable`). Por tanto, el enrutamiento a un modelo gratuito y una solicitud real siguen **PENDING**: requieren que el usuario configure una clave propia en Admin UI.
+`fcc-doctor` PASS con Codex CLI `0.163.0-alpha.10.2`. La configuración activa usa
+únicamente NVIDIA NIM:
+
+- `model_routing.model=nvidia_nim/nvidia/nemotron-3-super-120b-a12b`.
+- `model_fallbacks=null`.
+- OpenAI, Anthropic y los demás proveedores de nube aparecen sin configurar.
+- `model_discovery=nvidia_nim:ready` y `errors=[]`.
+
+Se ejecutó una solicitud real mediante un proceso `fcc-codex` independiente en el
+directorio aislado `C:\Users\PC\Documents\Codex\fcc-provider-smoke`. El modelo
+leyó `input.txt`, creó `result.txt` con `PASS-FCC-TOOL-TEST` y ejecutó un comando
+de terminal para imprimirlo. Los logs de `C:\Users\PC\.fcc\logs\server.log`
+registraron `provider_id=nvidia_nim`, el modelo anterior y respuestas HTTP `200`
+de `https://integrate.api.nvidia.com/v1/chat/completions`. Resultado: **PASS**;
+no se observó fallback a OpenAI ni a un proveedor de pago.
+
+La primera inferencia tardó aproximadamente 15 s y las siguientes entre 1,2 y
+8 s. Son mediciones de esta prueba, no una garantía de disponibilidad o coste:
+NVIDIA puede aplicar límites y cambiar sus condiciones. La conversación actual de
+Codex no se migró; sólo se validó el proceso separado `fcc-codex exec`.
+
+Para iniciar una sesión posterior a través de FCC:
+
+```powershell
+$env:PATH = "C:\Users\PC\.local\bin;$env:PATH"
+fcc-codex
+```
+
+La clave no está almacenada en este repositorio ni aparece en los logs publicados.

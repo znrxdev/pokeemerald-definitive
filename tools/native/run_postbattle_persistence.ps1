@@ -225,7 +225,7 @@ if ($Scenario -eq 'wild-mega') {
 if ($Scenario -eq 'wild-mega-switch') {
     $traceText = Get-Content -LiteralPath $tracePath -Raw
     if ($traceText -notmatch 'mega-transformed') { throw 'Mega transformation was not observed before switch' }
-    if ($traceText -notmatch 'switched=1 moveAfterSwitch=1') { throw 'Voluntary switch after Mega was not observed' }
+    if ($traceText -notmatch 'switched=[1-9]\d* moveAfterSwitch=1') { throw 'Voluntary switch after Mega was not observed' }
 }
 if ($Scenario -eq 'wild-mega-no-stone' -or $Scenario -eq 'wild-mega-wrong-item' -or $Scenario -eq 'wild-mega-no-ring') {
     $traceText = Get-Content -LiteralPath $tracePath -Raw

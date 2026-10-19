@@ -741,7 +741,7 @@ El target `native-battle-test` compiló localmente tras corregir el PATH. Ejecut
 
 Resultados actuales: `wild-mega-no-stone`, `wild-mega-wrong-item` y `wild-mega-no-ring` **PASS** con cierre/reinicio y comparación exacta de snapshots. Todos usaron el ejecutable SHA-256 `A9152316EF85872BA461202F50DE30FDF1CA953DDD3B1D75F3B9BA59BC250F20`; los saves de evidencia fueron `059B54ADAD3A3A2831993DBB1FDD622F837DB1110AB45AD7AD905E10A105DA74`, `87418201DE99458A57EB081736A556207974C0CEB4FD0B7D171B14601C811FC7` y `56C6CDAD8CDC3EA6075CCEBFCA5139C0376ED04422274D6C9FEB697A114F96F2`. `wild-mega-switch` quedó **FAIL/PENDING**: el fixture no completa el combate antes de agotar la secuencia de entradas y permanece en el menú/turno posterior al cambio. No se alteraron HP, especies ni flags artificialmente.
 
-Respaldo verificado: `definitive/phase2/native-runtime` apunta a `50fb65a986da141a12e145737ce3087b0834186d`; `main` remoto permanece en `ec53dc56de0a43396cdee3f23524268be294e63c`. Se publicaron sin sobrescritura los tags `native-runtime-v0.1.0-rc1` y `phase3/native-mega-blaziken`.
+Respaldo verificado: `definitive/phase2/native-runtime` apunta a `0c2265b425e98471811cbecdead872dd989eb242`; `main` remoto permanece en `ec53dc56de0a43396cdee3f23524268be294e63c`. Se publicaron sin sobrescritura los tags `native-runtime-v0.1.0-rc1` y `phase3/native-mega-blaziken`.
 
 - Implementados en el target exclusivo `native-battle-test` tres escenarios de rechazo legítimo: `wild-mega-no-stone`, `wild-mega-wrong-item` y `wild-mega-no-ring`.
 - Cada escenario reutiliza `CanMegaEvolve`, `AssignUsableGimmicks` y el menú de combate de producción; no se alteran HP, especies ni flags para fabricar un resultado.
@@ -750,4 +750,53 @@ Respaldo verificado: `definitive/phase2/native-runtime` apunta a `50fb65a986da14
 - Estado de verificación: **PENDING**. La compilación no pudo ejecutarse en este entorno porque faltan `gcc`, `cpp`, `pkg-config` y `arm-none-eabi-gcc` en el runtime MSYS2 disponible. El intento reproducible fue `make native-battle-test -j2`.
 - El cambio de equipo después de Mega queda pendiente de una compilación válida del fixture para ajustar la temporización de menús sin introducir atajos.
 - Añadido el escenario `wild-mega-switch`, que combina el menú legítimo de Mega con el equipo de tres Pokémon y exige cambio voluntario y movimiento posterior; queda **PENDING** hasta compilarlo y ejecutarlo.
+
+## Fase 3.1 — cambio de equipo tras Mega y regresión (2026-10-19)
+
+Se completó la automatización exclusiva de `native-battle-test` para continuar
+por los menús de producción después de una transformación Mega. El fixture ahora
+selecciona FIGHT antes de Mega, deja que Expansion transforme la especie y luego
+selecciona POKÉMON, confirma el reemplazo y ejecuta un movimiento real con el
+segundo Pokémon. El cambio de Mega (`257 -> 928`) no se cuenta erróneamente como
+el cambio voluntario; el registro exige el cambio posterior (`928 -> 252`) y un
+movimiento de Treecko.
+
+Resultado **PASS** en `evidence-phase3.1-r13/wild-mega-switch`: se observaron
+`mega-transformed`, `voluntary-switch count=2 from=928 to=252`, movimientos
+posteriores, victoria, guardado, cierre y recarga en un segundo proceso. La
+comparación post-reinicio cubrió mapa, posición, dinero, especies, niveles, HP,
+estados, experiencia, objetos, movimientos, PP, inventario y flags.
+
+Ejecutable de pruebas: `pokeemerald-battle-test-native.exe`, SHA-256
+`628927C5CBBE7519AAFD01BC071B42E307B147A93F142A4E5D6B317D6780B760`.
+Guardado de la prueba: SHA-256 `DC170754C520D1A4F9C88ED637B46926F6E7D0CC4870298DE448B885AEBB6F15`.
+
+La regresión completa `evidence-phase3.1-r14` terminó **PASS** en los 17
+escenarios habilitados, incluyendo `wild-mega-switch`, combates de entrenador,
+cambios voluntarios/forzados, estados alterados, evolución y persistencia.
+El log de compilación queda en `build/native-battle-test-fcc-switch.log`.
+
+Se recompiló también el target de producción `native-windows` con log en
+`build/native-windows-fcc-switch.log`. Su ejecutable limpio
+`pokeemerald-native.exe` tiene SHA-256
+`511E08C14B5C2ACB9E3C706381DB96C838AF3554BEDB7C575F3604DDA99557F6` y la
+inspección de cadenas no encontró `NATIVE_BATTLE`, `NativeBattleTest`,
+`wild-mega` ni `--battle-scenario`. La instrumentación permanece restringida a
+`NATIVE_BATTLE_TEST`.
+
+## FCC/NVIDIA NIM (verificación de infraestructura, 2026-10-19)
+
+Se verificó el checkout externo de Free Claude Code en commit
+`f919f46de3aef9b1602e2dc6c164219d4b87a684`, versión instalada
+`6.16.16.dev1+gf919f46de`, fuera del árbol del juego. `fcc-doctor` reportó
+`configuration.status=available`, NIM listo, sin errores y sin fallbacks.
+El modelo configurado es `nvidia/nemotron-3-super-120b-a12b` mediante
+`nvidia_nim`.
+
+Una sesión separada `fcc-codex exec` ejecutó una prueba de herramienta en el
+directorio aislado `C:\Users\PC\Documents\Codex\fcc-provider-smoke`: leyó un
+archivo, escribió `result.txt` y lo imprimió desde terminal. **PASS**. El log de
+FCC registró `provider_id=nvidia_nim`, respuestas HTTP 200 del endpoint NIM y
+`outcome=success`; no se observó proveedor alternativo. Esto valida el enrutamiento
+real del proceso FCC, pero no migra automáticamente esta conversación de Codex.
 

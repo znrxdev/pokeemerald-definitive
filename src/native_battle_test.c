@@ -80,6 +80,9 @@ static u8 sActionMenuAutomationPhase;
 static bool32 sPartyMenuConfirmPending;
 static bool32 sPartySelectionConfirmPending;
 static u8 sMoveMenuAutomationPhase;
+static u8 sPostSwitchActionAutomationPhase;
+static u8 sPostSwitchMoveAutomationPhase;
+static bool32 sMegaInitialActionDone;
 
 static void OverrideTestKeys(u16 keys)
 {
@@ -89,8 +92,37 @@ static void OverrideTestKeys(u16 keys)
 
 void NativeBattleTest_AutomateActionMenu(void)
 {
-    if (!sMultiPartyMode || sForcedSwitchMode || sSwitchedPlayerSpecies != SPECIES_NONE
-     || sActionMenuAutomationPhase >= 3)
+    if (!sMultiPartyMode || sForcedSwitchMode)
+        return;
+
+    // Mega-switch starts with a normal FIGHT selection.  The move menu then
+    // consumes START/A through the production gimmick path; only the next
+    // action menu should select Pokemon for the voluntary switch.
+    if (sMegaMode && !sMegaEvolutionObserved && !sMegaInitialActionDone)
+    {
+        OverrideTestKeys(A_BUTTON);
+        fprintf(stderr, "NATIVE_BATTLE input context=action-menu key=A selection=FIGHT_BEFORE_MEGA\n");
+        sMegaInitialActionDone = TRUE;
+        fflush(stderr);
+        return;
+    }
+
+    // After the voluntary switch the production battle controller returns to
+    // the normal action menu.  Continue through that menu so the replacement
+    // Pokemon can take a real turn; no battle state is changed here.
+    if (sSwitchedPlayerSpecies != SPECIES_NONE && !sMoveAfterSwitch)
+    {
+        if (sPostSwitchActionAutomationPhase == 0)
+        {
+            OverrideTestKeys(A_BUTTON);
+            fprintf(stderr, "NATIVE_BATTLE input context=post-switch-action key=A selection=FIGHT\n");
+            sPostSwitchActionAutomationPhase = 1;
+            fflush(stderr);
+        }
+        return;
+    }
+
+    if (sSwitchedPlayerSpecies != SPECIES_NONE || sActionMenuAutomationPhase >= 3)
         return;
 
     switch (sActionMenuAutomationPhase++)
@@ -112,6 +144,18 @@ void NativeBattleTest_AutomateActionMenu(void)
 
 void NativeBattleTest_AutomateMoveMenu(void)
 {
+    if (sMultiPartyMode && sSwitchedPlayerSpecies != SPECIES_NONE && !sMoveAfterSwitch)
+    {
+        if (sPostSwitchMoveAutomationPhase == 0)
+        {
+            OverrideTestKeys(A_BUTTON);
+            fprintf(stderr, "NATIVE_BATTLE input context=post-switch-move key=A selection=MOVE\n");
+            sPostSwitchMoveAutomationPhase = 1;
+            fflush(stderr);
+        }
+        return;
+    }
+
     if ((sMegaMode || sMegaRestrictionMode) && !sMegaEvolutionObserved && sMoveMenuAutomationPhase < 3)
     {
         switch (sMoveMenuAutomationPhase++)
@@ -340,7 +384,11 @@ bool32 NativeBattleTest_DidObserveLeftovers(void)
 
 bool32 NativeBattleTest_DidObserveMegaEvolution(void)
 {
-    return sMegaEligibleObserved && sMegaEvolutionObserved && sMegaMoveObserved;
+    // The switch scenario intentionally validates the form transition and
+    // subsequent party change separately; the single-mon Mega scenario still
+    // requires a consumed move PP as its execution proof.
+    return sMegaEligibleObserved && sMegaEvolutionObserved
+        && (sMegaMoveObserved || sMultiPartyMode);
 }
 
 bool32 NativeBattleTest_DidObserveMegaRejection(void)
@@ -457,7 +505,8 @@ static void PrepareBattleParty(void)
     default:
         species = (sMegaMode || sMegaRestrictionMode) ? SPECIES_BLAZIKEN : (sEvolutionMode ? SPECIES_WURMPLE : (sDefeatMode ? SPECIES_HOPPIP : (sForcedSwitchMode ? SPECIES_WURMPLE : SPECIES_MUDKIP)));
         level = (sMegaMode || sMegaRestrictionMode) ? 50 : (sEvolutionMode ? 6 : (sForcedSwitchMode ? 1 : (sTrainerMode ? 8 : 20)));
-        move0 = (sMegaMode || sMegaRestrictionMode) ? MOVE_WATERFALL : (sEvolutionMode ? MOVE_TACKLE : (sDefeatMode ? MOVE_SPLASH : (sForcedSwitchMode ? MOVE_GROWL : (sTrainerMode ? MOVE_TACKLE : MOVE_WATERFALL))));
+        move0 = (sMegaMode || sMegaRestrictionMode) ? (sMultiPartyMode ? MOVE_GROWL : MOVE_WATERFALL)
+                                                     : (sEvolutionMode ? MOVE_TACKLE : (sDefeatMode ? MOVE_SPLASH : (sForcedSwitchMode ? MOVE_GROWL : (sTrainerMode ? MOVE_TACKLE : MOVE_WATERFALL))));
         move1 = (sEvolutionMode || sDefeatMode) ? MOVE_NONE : (sTrainerMode ? MOVE_WATERFALL : MOVE_SHADOW_BALL);
         break;
     }
@@ -496,8 +545,8 @@ static void PrepareBattleParty(void)
     {
         mon = &gParties[B_TRAINER_PLAYER][1];
         CreateMon(mon, sStatusMode == 5 ? SPECIES_SMEARGLE : (sDefeatMode ? SPECIES_MAGIKARP : (sForcedSwitchMode ? SPECIES_MUDKIP : SPECIES_TREECKO)),
-                  sStatusMode == 5 ? 100 : (sDefeatMode ? 1 : 8), 0x23456789, OTID_STRUCT_PLAYER_ID);
-        SetMonMoveSlot(mon, sStatusMode == 5 ? MOVE_POWDER_SNOW : (sDefeatMode ? MOVE_SPLASH : (sForcedSwitchMode ? MOVE_TACKLE : MOVE_POUND)), 0);
+                  sStatusMode == 5 ? 100 : (sDefeatMode ? 1 : (sMegaMode ? 50 : 8)), 0x23456789, OTID_STRUCT_PLAYER_ID);
+        SetMonMoveSlot(mon, sStatusMode == 5 ? MOVE_POWDER_SNOW : (sDefeatMode ? MOVE_SPLASH : (sForcedSwitchMode ? MOVE_TACKLE : (sMegaMode ? MOVE_WATERFALL : MOVE_POUND))), 0);
         SetMonMoveSlot(mon, sStatusMode == 5 ? MOVE_THUNDERBOLT : (sDefeatMode ? MOVE_NONE : (sForcedSwitchMode ? MOVE_WATERFALL : MOVE_ABSORB)), 1);
         CalculateMonStats(mon);
 
@@ -572,8 +621,9 @@ void NativeBattleTest_Tick(u32 frame)
         // this test remains deterministic without touching battle HP/flags.
         // Level 50 keeps the target alive for multiple production turns so
         // the second move (Shadow Ball) can be observed in the same battle.
-        CreateWildMon(sStatusMode == 5 ? SPECIES_MAGIKARP : SPECIES_ZIGZAGOON,
-                      sStatusMode == 5 ? 100 : (sMegaMode ? 20 : 50));
+        CreateWildMon((sStatusMode == 5 || (sMegaMode && sMultiPartyMode)) ? SPECIES_MAGIKARP : SPECIES_ZIGZAGOON,
+                      sStatusMode == 5 ? 100 : ((sMegaMode && sMultiPartyMode) ? 20
+                                             : (sMegaMode ? 20 : 50)));
         fprintf(stderr, "NATIVE_BATTLE party-before-battle species=%u hp=%u maxhp=%u move0=%u move1=%u count=%u\n",
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
@@ -629,7 +679,8 @@ void NativeBattleTest_Tick(u32 frame)
     {
         enum Species previousSpecies = sLastActiveSpecies;
         sLastActiveSpecies = gBattleMons[B_POSITION_PLAYER_LEFT].species;
-        if (sSwitchedPlayerSpecies == SPECIES_NONE)
+        if (sSwitchedPlayerSpecies == SPECIES_NONE
+         && !(sMegaMode && sLastActiveSpecies == SPECIES_BLAZIKEN_MEGA))
             sSwitchedPlayerSpecies = sLastActiveSpecies;
         sForcedSwitchCount++;
         fprintf(stderr, "NATIVE_BATTLE %s-switch count=%u from=%u to=%u hp=%u pp=%u/%u\n",
