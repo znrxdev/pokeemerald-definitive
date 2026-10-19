@@ -33,6 +33,10 @@
 #include "util.h"
 #include "window.h"
 #include "line_break.h"
+
+#ifdef NATIVE_BATTLE_TEST
+#include <stdio.h>
+#endif
 #include "constants/battle_anim.h"
 #include "constants/battle_move_effects.h"
 #include "constants/battle_partner.h"
@@ -310,6 +314,10 @@ static void HandleInputChooseAction(enum BattlerId battler)
         switch (gActionSelectionCursor[battler])
         {
         case 0: // Top left
+#ifdef NATIVE_BATTLE_TEST
+            fprintf(stderr, "NATIVE_BATTLE action battler=%u action=FIGHT frame-input\n", battler);
+            fflush(stderr);
+#endif
             BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_USE_MOVE, 0);
             break;
         case 1: // Top right
@@ -688,6 +696,14 @@ void HandleInputChooseMove(enum BattlerId battler)
     {
         TryToHideMoveInfoWindow();
         PlaySE(SE_SELECT);
+
+#ifdef NATIVE_BATTLE_TEST
+        fprintf(stderr, "NATIVE_BATTLE move-select battler=%u slot=%u move=%u category=%u\n",
+                battler, gMoveSelectionCursor[battler],
+                moveInfo->moves[gMoveSelectionCursor[battler]],
+                GetMoveCategory(moveInfo->moves[gMoveSelectionCursor[battler]]));
+        fflush(stderr);
+#endif
 
         enum MoveTarget moveTarget = GetBattlerMoveSelectionTargetType(battler, moveInfo->moves[gMoveSelectionCursor[battler]]);
         bool32 isUserOrAlly = moveTarget == TARGET_USER || moveTarget == TARGET_USER_OR_ALLY || moveTarget == TARGET_USER_AND_ALLY;

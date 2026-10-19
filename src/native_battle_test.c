@@ -5,6 +5,7 @@
 
 #include "global.h"
 #include "battle.h"
+#include "battle_controllers.h"
 #include "battle_setup.h"
 #include "constants/maps.h"
 #include "constants/map_groups.h"
@@ -14,6 +15,7 @@
 #include "overworld.h"
 #include "pokemon.h"
 #include "platform.h"
+#include "wild_encounter.h"
 
 // This fixture is compiled only by `make native-battle-test`.  It uses the
 // production warp and battle setup paths, then leaves the battle callbacks and
@@ -34,6 +36,9 @@ static void PrepareBattleParty(void)
     CreateMon(mon, SPECIES_MUDKIP, 20, 0x12345678, OTID_STRUCT_PLAYER_ID);
     SetMonMoveSlot(mon, MOVE_WATERFALL, 0);
     SetMonMoveSlot(mon, MOVE_SHADOW_BALL, 1);
+    // CreateMon deliberately leaves battle stats uncalculated; production
+    // callers normally calculate them while constructing a party.
+    CalculateMonStats(mon);
     gPartiesCount[B_TRAINER_PLAYER] = 1;
 }
 
@@ -46,7 +51,6 @@ void NativeBattleTest_Tick(u32 frame)
      && gMain.callback2 == CB2_Overworld
      && !gMain.inBattle)
     {
-        PrepareBattleParty();
         // Route 102 has no introductory Birch rescue script, so the battle
         // request cannot race a map-script transition.
         SetWarpDestination(MAP_GROUP(MAP_ROUTE102), MAP_NUM(MAP_ROUTE102), WARP_ID_NONE, 10, 10);
@@ -64,6 +68,23 @@ void NativeBattleTest_Tick(u32 frame)
      && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_ROUTE102)
      && !gMain.inBattle)
     {
+        // Prepare the party only after the production map-loading path has
+        // completed. This avoids the warp/save-block initialization path
+        // replacing the test party before BattleSetup_StartWildBattle().
+        PrepareBattleParty();
+        // The production BattleSetup_StartWildBattle path expects the
+        // encounter generator to have populated the opponent party first.
+        // Use the same production constructor with a fixed species/level so
+        // this test remains deterministic without touching battle HP/flags.
+        CreateWildMon(SPECIES_ZIGZAGOON, 5);
+        fprintf(stderr, "NATIVE_BATTLE party-before-battle species=%u hp=%u maxhp=%u move0=%u move1=%u count=%u\n",
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_MAX_HP),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_MOVE1),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_MOVE2),
+                gPartiesCount[B_TRAINER_PLAYER]);
+        fflush(stderr);
         BattleSetup_StartWildBattle();
         sBattleTestState = BATTLE_TEST_WAIT_BATTLE;
         printf("NATIVE_BATTLE wild-request frame=%u\n", frame);
@@ -79,13 +100,38 @@ void NativeBattleTest_Tick(u32 frame)
         return;
     }
 
+    if (sBattleTestState == BATTLE_TEST_IN_BATTLE && frame % 120 == 0)
+    {
+        fprintf(stderr, "NATIVE_BATTLE battle-state frame=%u mons=%u:%u/%u,%u:%u/%u party=%u enemy=%u flags=%08x main=%p player-controller=%p opponent-controller=%p\n",
+                frame, gBattleMons[B_POSITION_PLAYER_LEFT].hp,
+                gBattleMons[B_POSITION_PLAYER_LEFT].species,
+                gBattleMons[B_POSITION_PLAYER_LEFT].maxHP,
+                gBattleMons[B_POSITION_OPPONENT_LEFT].hp,
+                gBattleMons[B_POSITION_OPPONENT_LEFT].species,
+                gBattleMons[B_POSITION_OPPONENT_LEFT].maxHP,
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
+                GetMonData(&gEnemyParty[0], MON_DATA_HP),
+                (unsigned)gBattleControllerExecFlags, (void *)gBattleMainFunc,
+                (void *)gBattlerControllerFuncs[B_POSITION_PLAYER_LEFT],
+                (void *)gBattlerControllerFuncs[B_POSITION_OPPONENT_LEFT]);
+        fflush(stderr);
+    }
+
     if (sBattleTestState == BATTLE_TEST_IN_BATTLE
      && !gMain.inBattle
      && gMain.callback2 == CB2_Overworld)
     {
         printf("NATIVE_BATTLE returned-to-overworld frame=%u map=%u,%u\n",
                frame, gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
+        fprintf(stderr, "NATIVE_BATTLE post-battle species=%u hp=%u maxhp=%u level=%u exp=%u money=%u\n",
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_MAX_HP),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_LEVEL),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_EXP),
+                gSaveBlock1Ptr->money);
         fflush(stdout);
+        fflush(stderr);
         sBattleTestState = BATTLE_TEST_FINISHED;
     }
 }

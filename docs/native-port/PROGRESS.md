@@ -116,7 +116,7 @@ Verified on Windows:
 | Expansion physical/special split | PASS (isolated engine test) | Waterfall selects Attack; Shadow Ball selects Sp. Attack |
 | Audio mixer produces changing output | PASS (pipeline only) | deterministic WAV/audio hashes change during intro and music |
 | Deterministic regression | PASS | two 9,106-frame exploration runs have identical SHA-256 `44407DDE5804BAD837B6A9213A635F096EBD5D910E1D2ED0734A6983D8DFFF6D` |
-| In-game battle demonstrating physical/special | PENDING | isolated calculation is not a full battle validation |
+| In-game battle demonstrating physical/special | PARTIAL | Native wild fixture now starts a production battle, selects FIGHT, executes Waterfall (move 127, category `DAMAGE_CATEGORY_PHYSICAL`), applies HP damage `19 -> 0`, and returns to overworld; Shadow Ball execution and trainer AI remain pending |
 | Save to native flash file | PASS | `headless-save-r30.sav`, 131072 bytes, 56403 non-FF bytes; no process error |
 | Restart and load saved map | PASS | `headless-load-r31.state.txt` starts at saved map `[1,0]`, position `[8,7]` |
 | Audio heard and judged in a normal session | PENDING | generated samples/hashes are verified, subjective playback is not |
@@ -171,6 +171,38 @@ by the isolated engine test at this checkpoint.
 
 Audio hashes and generated WAV samples remain reproducible.  Manual listening
 through a normal Windows session is still pending.
+
+## Phase 2.2 native battle runtime checkpoint (2026-10-18)
+
+The test-only `NATIVE_BATTLE_TEST` fixture was corrected to prepare the player
+party after the production map-load path and to populate the opponent through
+the production `CreateWildMon` constructor. `CreateMon` is followed by
+`CalculateMonStats`, because the former intentionally leaves HP/stat fields
+uninitialized. Evidence `../evidence-phase2/native-wild-battle-r27.*` was run
+with `pokeemerald-native-battle-test.exe` (SHA-256
+  `1FD34AFA9A0394E415CB89036311B08ED63B894CA98579E584C68A8C508AD46A`).
+
+Observed in the native executable:
+
+- PASS: production warp and `BattleSetup_StartWildBattle` reach a real battle;
+  player Mudkip is `50/50`, opponent Zigzagoon is `19/19`.
+- PASS: the player controller reaches the action menu and emits `FIGHT`.
+- PASS: the move controller selects slot 0, move `127` (Waterfall), category
+  `1` (`DAMAGE_CATEGORY_PHYSICAL`).
+- PASS: the battle engine applies real damage (`gBattleMons[0].hp` `50 -> 47`
+  and opponent `19 -> 0`) and completes the faint/return sequence.
+- PASS: `gMain.inBattle` clears and the production callback returns to the
+  overworld at map `[0,17]` without an access violation.
+- PARTIAL: the post-battle fixture logs HP/level/EXP/money (`50 -> 47` HP,
+  EXP `5477` in evidence `native-wild-battle-r27.stderr.txt`), but a separate
+  restart-and-load assertion for this exact post-combat save is still pending.
+- PENDING: Shadow Ball must be selected and executed in a second real turn;
+  trainer battles, status effects, switching and multi-session persistence are
+  not claimed by this checkpoint.
+
+The controller trace is compiled only into the test executable under
+`NATIVE_BATTLE_TEST`; production objects and the production executable remain
+unmodified by these diagnostics.
 
 ## Interim base recommendation
 
