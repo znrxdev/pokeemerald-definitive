@@ -735,6 +735,12 @@ Fecha: 2026-10-19
 
 Respaldo: se añadió el remoto privado `definitive` apuntando a `https://github.com/znrxdev/pokeemerald-definitive.git`. La rama remota `main` (commit `ec53dc56de0a43396cdee3f23524268be294e63c`) se conservó intacta y no comparte historia con este checkout. El primer `git push` de la historia completa fue iniciado, pero se interrumpió al solicitarse detener la ejecución; `git ls-remote` confirmó que todavía no hay una rama de respaldo publicada. Queda pendiente reanudarlo.
 
+En una comprobación posterior se confirmó que Windows sí dispone de MSYS2 UCRT64: `C:\msys64\ucrt64\bin` contiene GCC, CPP, pkg-config y arm-none-eabi-gcc. El build reproducible debe iniciar MSYS2 con `export PATH=/ucrt64/bin:/usr/bin:$PATH`.
+
+El target `native-battle-test` compiló localmente tras corregir el PATH. Ejecutable generado: `pokeemerald-battle-test-native.exe`, SHA-256 `A9152316EF85872BA461202F50DE30FDF1CA953DDD3B1D75F3B9BA59BC250F20`.
+
+Resultados iniciales de los nuevos escenarios: las restricciones sin piedra, objeto incorrecto y sin Mega Ring llegan a guardar/cargar, pero sus aserciones del script aún requieren ajuste de trazas (`mega-rejected` puede registrar el battler ya limpiado). `wild-mega-switch` quedó **FAIL/PENDING**: el fixture no completa el combate antes de agotar la secuencia de entradas y permanece en el menú/turno posterior al cambio. No se alteraron HP, especies ni flags artificialmente.
+
 - Implementados en el target exclusivo `native-battle-test` tres escenarios de rechazo legítimo: `wild-mega-no-stone`, `wild-mega-wrong-item` y `wild-mega-no-ring`.
 - Cada escenario reutiliza `CanMegaEvolve`, `AssignUsableGimmicks` y el menú de combate de producción; no se alteran HP, especies ni flags para fabricar un resultado.
 - El fixture registra `mega-rejected` y la compuerta de finalización exige que no haya transformación.

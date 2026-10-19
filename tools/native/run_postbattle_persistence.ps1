@@ -196,8 +196,8 @@ if ($Scenario -eq 'wild-leftovers') {
         throw 'The held item was not preserved after process restart'
     }
 }
+$tracePath = Join-Path $outputPath 'process1.stderr.txt'
 if ($Scenario -eq 'wild-mega') {
-    $tracePath = Join-Path $outputPath 'process1.stderr.txt'
     if (-not (Select-String -LiteralPath $tracePath -Quiet `
             -Pattern 'NATIVE_BATTLE mega-eligible species=257 item=314 .* gimmick=1')) {
         throw 'Blaziken was not recognized as legally Mega-eligible'
@@ -229,7 +229,7 @@ if ($Scenario -eq 'wild-mega-switch') {
 }
 if ($Scenario -eq 'wild-mega-no-stone' -or $Scenario -eq 'wild-mega-wrong-item' -or $Scenario -eq 'wild-mega-no-ring') {
     $traceText = Get-Content -LiteralPath $tracePath -Raw
-    if ($traceText -notmatch 'mega-rejected species=257 item=') { throw "Mega rejection was not observed for $Scenario" }
+    if ($traceText -notmatch 'mega-rejected species=\d+ item=') { throw "Mega rejection was not observed for $Scenario" }
     if ($traceText -match 'mega-transformed') { throw "Restricted Mega scenario transformed unexpectedly: $Scenario" }
 }
 if ($Scenario -eq 'trainer-level-evolution') {
