@@ -550,3 +550,53 @@ Failed harness attempts `native-regression-r73/` through `r75/` are retained:
 they document Windows PowerShell 5 returning a null cached `ExitCode` and the
 MSYS host lacking `Get-FileHash`.  Both runner portability defects are fixed in
 the r76 result; no game-state assertion was weakened.
+
+## Phase 2.9: corrupt-save safety and backup recovery (2026-10-19)
+
+The first exit-code-correct negative run (`native-save-corruption-r80`) exposed
+a real production crash: an 8 KiB save terminated with Windows exception
+`0xC0000005`.  The instrumented executable placed the fault at
+`LoadGameSave+0x252`, where an erased sector id (`0xFFFF`) was used to index
+`gRamSaveSectorLocations`.
+
+Two related native safety defects were corrected:
+
+- `Platform_ReadFlash` now reads the emulated flash buffer initialized by
+  `ReadSaveFile`; missing host-file bytes therefore have the erased-flash value
+  `0xFF` instead of leaving the destination buffer uninitialized.
+- `GetSaveValidStatus` and `CopySaveSlotData` validate every disk-supplied
+  section id before indexing the 14-entry location table.
+
+`tools/native/run_native_save_corruption.ps1` generates all mutations in an
+isolated output directory and retains the exact files, state streams, stdout,
+stderr and structured summary. Evidence
+`../evidence-phase2/native-save-corruption-r87/` verifies:
+
+- PASS: valid 128 KiB save loads normally.
+- PASS/process safety: 8 KiB truncation, 64 KiB partial write, invalid section
+  checksum and a cleared section all fall back without an access violation.
+- PASS: 131071-byte and 135168-byte size variants do not crash; their intact
+  128 KiB flash content remains readable where applicable.
+- PASS/backup recovery: a separate fixture run produced two complete slots
+  with counters 1 and 2.  After corrupting section 0 of counter 2, the clean
+  production executable loaded the older counter-1 slot at Route 102
+  `[0,17]`, position `[33,17]` and reached an unlocked overworld.
+- PASS: every r87 process returned exit code 0 and emitted no stderr.
+
+The PowerShell runners now materialize the child process handle before waiting.
+This is required for Windows PowerShell 5 to retain the exit code of these
+short-lived GUI-subsystem executables; negative tests no longer accept a null
+exit code.
+
+Post-fix evidence `../evidence-phase2/native-regression-r88/` repeats all 11
+battle/persistence scenarios with real exit-code enforcement. All report PASS.
+The executable hashes for this run are:
+
+- production `pokeemerald-native.exe`:
+  `6906C31266CF40E562DD8627C24565BCB07A9FF074DC8583BB3E6490A7BD05F9`;
+- instrumented `pokeemerald-battle-test-native.exe`:
+  `49B766CD2584BFD4859F207E06C54A5A519F02C4B12FFA8E40E4FC555CAE8600`.
+
+The clean production binary remains PE32+ x86-64.  String inspection finds none
+of `--inspect-save`, `--battle-save-snapshot`, `--battle-scenario`,
+`NATIVE_BATTLE`, `NativeBattleTest` or `WriteSaveInspection`.

@@ -324,24 +324,22 @@ void Platform_StoreSaveFile(void)
 
 void Platform_ReadFlash(u16 sectorNum, u32 offset, u8 *dest, u32 size)
 {
+    size_t start;
+
     DBGPRINTF("ReadFlash(sectorNum=0x%04X,offset=0x%08X,size=0x%02X)\n",sectorNum,offset,size);
-    FILE * savefile = fopen(sSavePath, "r+b");
-    if (savefile == NULL)
+
+    // ReadSaveFile has already copied the host file into the emulated flash
+    // array and filled every missing byte with erased-flash 0xFF. Reading the
+    // host file again here made short/partially-written saves leave `dest`
+    // untouched, so the save scanner interpreted uninitialized stack data as
+    // sector metadata and could dereference invalid pointers on x64.
+    start = ((size_t)sectorNum << gFlash->sector.shift) + offset;
+    if (start > sizeof(FLASH_BASE) || size > sizeof(FLASH_BASE) - start)
     {
-        puts("Error opening save file.");
+        memset(dest, 0xFF, size);
         return;
     }
-    if (fseek(savefile, (sectorNum << gFlash->sector.shift) + offset, SEEK_SET))
-    {
-        fclose(savefile);
-        return;
-    }
-    if (fread(dest, 1, size, savefile) != size)
-    {
-        fclose(savefile);
-        return;
-    }
-    fclose(savefile);
+    memcpy(dest, FLASH_BASE + start, size);
 }
 
 static u64 HashBytes(u64 hash, const void *data, size_t size)

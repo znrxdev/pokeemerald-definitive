@@ -103,18 +103,17 @@ function Invoke-NativeProcess {
         -RedirectStandardError $stderr `
         -PassThru
 
+    # Materialize the native handle before this short-lived GUI-subsystem
+    # process exits. Windows PowerShell 5 otherwise loses the exit code.
+    $null = $process.Handle
+
     if (-not $process.WaitForExit(120000)) {
         $process.Kill()
         $process.WaitForExit()
         throw "$Name timed out"
     }
-    # Windows PowerShell 5 can leave ExitCode uncached after redirected
-    # Start-Process execution until the Process object is refreshed.
     $process.Refresh()
-    # On Windows PowerShell 5, Start-Process can still expose a null ExitCode
-    # after a redirected child exits. The required snapshot and all semantic
-    # assertions below remain the authoritative success criteria in that host.
-    if ($null -ne $process.ExitCode -and $process.ExitCode -ne 0) {
+    if ($process.ExitCode -ne 0) {
         throw "$Name exited with $($process.ExitCode); see $stderr"
     }
 }
