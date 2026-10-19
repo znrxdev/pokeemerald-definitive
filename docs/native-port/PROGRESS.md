@@ -236,6 +236,21 @@ This checkpoint deliberately leaves Mega Evolution, followers and day/night
 untouched. The Shadow Ball and multi-turn results are automated traces; no
 manual audiovisual validation is claimed here.
 
+## Follow-up audit: trainer and persistence gates (2026-10-19)
+
+The trainer path was audited without introducing a shortcut. `BattleSetup_StartTrainerBattle`
+does not construct a battle from only a trainer ID: it requires a populated
+`TrainerBattleParameter`, script-return pointers, approaching-trainer state and
+the normal script context. Calling it from the current overworld fixture with
+zeroed parameters would be an invalid production context, so no trainer PASS
+is claimed. A dedicated script-driven fixture is still required.
+
+Likewise, the current fixture writes a save after combat but reinitializes its
+party on startup. It cannot be used as the second-process persistence oracle
+without first adding a load-only test mode that observes the loaded party
+before any fixture mutation. Exact post-combat persistence therefore remains
+PENDING rather than being inferred from file size or process exit status.
+
 ## Interim base recommendation
 
 Keep `pokeemerald-expansion` as the definitive base.  This is now supported by
