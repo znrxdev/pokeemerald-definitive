@@ -720,3 +720,12 @@ The production executable remains the clean r91 artifact with SHA-256
 `E454563F90CB8C718CC50CBB4B5A63C2BB875787D5C12D5EE8F0248122208CCC`:
 all Mega fixture code and command-line selection are guarded by
 `NATIVE_BATTLE_TEST`, and no production source changed after that clean build.
+
+Audiovisual evidence `../evidence-phase2/native-mega-av-r97/` adds 31 periodic
+frame captures, deterministic frame/audio hashes and a 49,916,852-byte WAV;
+the process exits with code 0. Visual inspection of frames 7200, 7500 and 8100
+shows the normal Blaziken back sprite and battle UI, the Blazikenite reaction
+message, then the distinct Mega Blaziken back sprite and confirmation message.
+The background, opponent sprite and HP/name boxes show no evident corruption
+in those captures. Graphics for this specific transformation are PASS; human
+listening quality remains MANUAL PENDING.
