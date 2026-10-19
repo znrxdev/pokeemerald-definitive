@@ -733,6 +733,8 @@ listening quality remains MANUAL PENDING.
 
 Fecha: 2026-10-19
 
+Respaldo: se añadió el remoto privado `definitive` apuntando a `https://github.com/znrxdev/pokeemerald-definitive.git`. La rama remota `main` (commit `ec53dc56de0a43396cdee3f23524268be294e63c`) se conservó intacta y no comparte historia con este checkout. El primer `git push` de la historia completa fue iniciado, pero se interrumpió al solicitarse detener la ejecución; `git ls-remote` confirmó que todavía no hay una rama de respaldo publicada. Queda pendiente reanudarlo.
+
 - Implementados en el target exclusivo `native-battle-test` tres escenarios de rechazo legítimo: `wild-mega-no-stone`, `wild-mega-wrong-item` y `wild-mega-no-ring`.
 - Cada escenario reutiliza `CanMegaEvolve`, `AssignUsableGimmicks` y el menú de combate de producción; no se alteran HP, especies ni flags para fabricar un resultado.
 - El fixture registra `mega-rejected` y la compuerta de finalización exige que no haya transformación.
