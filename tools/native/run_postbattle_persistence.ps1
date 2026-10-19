@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $OutputDirectory,
 
-    [ValidateSet('wild', 'wild-leftovers', 'wild-mega', 'wild-mega-no-stone', 'wild-mega-wrong-item', 'wild-mega-no-ring', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat', 'trainer-status-poison', 'trainer-status-burn', 'trainer-status-paralysis', 'trainer-status-sleep', 'trainer-status-confusion', 'wild-status-freeze', 'trainer-level-evolution')]
+    [ValidateSet('wild', 'wild-leftovers', 'wild-mega', 'wild-mega-switch', 'wild-mega-no-stone', 'wild-mega-wrong-item', 'wild-mega-no-ring', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat', 'trainer-status-poison', 'trainer-status-burn', 'trainer-status-paralysis', 'trainer-status-sleep', 'trainer-status-confusion', 'wild-status-freeze', 'trainer-level-evolution')]
     [string] $Scenario = 'wild'
 )
 
@@ -221,6 +221,11 @@ if ($Scenario -eq 'wild-mega') {
     if ($megaRing.Count -ne 1) {
         throw 'Mega Ring did not persist in the key-item pocket'
     }
+}
+if ($Scenario -eq 'wild-mega-switch') {
+    $traceText = Get-Content -LiteralPath $tracePath -Raw
+    if ($traceText -notmatch 'mega-transformed') { throw 'Mega transformation was not observed before switch' }
+    if ($traceText -notmatch 'switched=1 moveAfterSwitch=1') { throw 'Voluntary switch after Mega was not observed' }
 }
 if ($Scenario -eq 'wild-mega-no-stone' -or $Scenario -eq 'wild-mega-wrong-item' -or $Scenario -eq 'wild-mega-no-ring') {
     $traceText = Get-Content -LiteralPath $tracePath -Raw

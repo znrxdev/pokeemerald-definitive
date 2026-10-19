@@ -767,10 +767,10 @@ static bool ParseArgs(int argc, char **argv)
                 NativeBattleTest_SetEvolutionMode(FALSE);
                 NativeBattleTest_SetHeldItemMode(TRUE);
             }
-            else if (strcmp(value, "wild-mega") == 0)
+            else if (strcmp(value, "wild-mega") == 0 || strcmp(value, "wild-mega-switch") == 0)
             {
                 NativeBattleTest_SetTrainerMode(FALSE);
-                NativeBattleTest_SetMultiPartyMode(FALSE);
+                NativeBattleTest_SetMultiPartyMode(strcmp(value, "wild-mega-switch") == 0);
                 NativeBattleTest_SetForcedSwitchMode(FALSE);
                 NativeBattleTest_SetDefeatMode(FALSE);
                 NativeBattleTest_SetStatusMode(0);

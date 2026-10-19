@@ -9,6 +9,7 @@ param(
         'wild',
         'wild-leftovers',
         'wild-mega',
+        'wild-mega-switch',
         'wild-mega-no-stone',
         'wild-mega-wrong-item',
         'wild-mega-no-ring',

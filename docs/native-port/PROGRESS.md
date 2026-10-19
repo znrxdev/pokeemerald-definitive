@@ -739,4 +739,5 @@ Fecha: 2026-10-19
 - Los scripts de persistencia y regresión ya aceptan y asertan los tres escenarios.
 - Estado de verificación: **PENDING**. La compilación no pudo ejecutarse en este entorno porque faltan `gcc`, `cpp`, `pkg-config` y `arm-none-eabi-gcc` en el runtime MSYS2 disponible. El intento reproducible fue `make native-battle-test -j2`.
 - El cambio de equipo después de Mega queda pendiente de una compilación válida del fixture para ajustar la temporización de menús sin introducir atajos.
+- Añadido el escenario `wild-mega-switch`, que combina el menú legítimo de Mega con el equipo de tres Pokémon y exige cambio voluntario y movimiento posterior; queda **PENDING** hasta compilarlo y ejecutarlo.
 
