@@ -92,11 +92,13 @@ void WriteSaveInspection(FILE *file, u32 frame)
     for (u32 i = 0; i < gSaveBlock1Ptr->playerPartyCount && i < PARTY_SIZE; i++)
     {
         struct Pokemon *mon = &gSaveBlock1Ptr->playerParty[i];
-        fprintf(file, "%s{\"species\":%u,\"level\":%u,\"hp\":%u,\"maxHp\":%u,\"status\":%u,\"exp\":%u,\"pp\":[%u,%u,%u,%u]}",
+        fprintf(file, "%s{\"species\":%u,\"level\":%u,\"hp\":%u,\"maxHp\":%u,\"status\":%u,\"exp\":%u,\"moves\":[%u,%u,%u,%u],\"pp\":[%u,%u,%u,%u]}",
                 i == 0 ? "" : ",",
                 GetMonData(mon, MON_DATA_SPECIES), GetMonData(mon, MON_DATA_LEVEL),
                 GetMonData(mon, MON_DATA_HP), GetMonData(mon, MON_DATA_MAX_HP),
                 GetMonData(mon, MON_DATA_STATUS), GetMonData(mon, MON_DATA_EXP),
+                GetMonData(mon, MON_DATA_MOVE1), GetMonData(mon, MON_DATA_MOVE2),
+                GetMonData(mon, MON_DATA_MOVE3), GetMonData(mon, MON_DATA_MOVE4),
                 GetMonData(mon, MON_DATA_PP1), GetMonData(mon, MON_DATA_PP2),
                 GetMonData(mon, MON_DATA_PP3), GetMonData(mon, MON_DATA_PP4));
     }

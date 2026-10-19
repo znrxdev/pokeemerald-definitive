@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $OutputDirectory,
 
-    [ValidateSet('wild', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat', 'trainer-status-poison', 'trainer-status-burn', 'trainer-status-paralysis', 'trainer-status-sleep', 'trainer-status-confusion', 'wild-status-freeze')]
+    [ValidateSet('wild', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat', 'trainer-status-poison', 'trainer-status-burn', 'trainer-status-paralysis', 'trainer-status-sleep', 'trainer-status-confusion', 'wild-status-freeze', 'trainer-level-evolution')]
     [string] $Scenario = 'wild'
 )
 
@@ -139,7 +139,8 @@ if ($Scenario -like 'trainer*') {
     }
     $initialExp = [int]$initialLine.Matches[0].Groups[1].Value
     $initialMoney = [int]$initialLine.Matches[0].Groups[2].Value
-    if ($Scenario -notlike 'trainer-status-*' -and -not (Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') -Quiet `
+    if ($Scenario -notlike 'trainer-status-*' -and $Scenario -ne 'trainer-level-evolution' `
+        -and -not (Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') -Quiet `
             -Pattern 'NATIVE_BATTLE ai-result .* result=applied')) {
         throw 'No observable offensive AI result was recorded'
     }
@@ -163,6 +164,29 @@ if ($Scenario -like 'trainer*') {
     } elseif ($Scenario -ne 'trainer-defeat' -and $Scenario -notlike 'trainer-status-*' `
             -and [int]$after.party[0].exp -le $initialExp) {
         throw "Trainer experience was not applied: exp=$($after.party[0].exp)"
+    }
+}
+if ($Scenario -eq 'trainer-level-evolution') {
+    $initialLine = Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') `
+        -Pattern 'NATIVE_BATTLE initial-state species=265 level=6 hp=(\d+) exp=(\d+)' | Select-Object -First 1
+    if (-not $initialLine) {
+        throw 'Missing level/evolution initial state'
+    }
+    if ([int]$after.party[0].level -lt 7) {
+        throw "Expected level 7 after battle, got $($after.party[0].level)"
+    }
+    if ([int]$after.party[0].species -notin @(266, 268)) {
+        throw "Expected Silcoon or Cascoon after evolution, got species $($after.party[0].species)"
+    }
+    if ([int]$after.party[0].exp -le [int]$initialLine.Matches[0].Groups[2].Value) {
+        throw 'Experience did not increase before evolution'
+    }
+    if ([int]$after.party[0].moves[1] -eq 0) {
+        throw 'Evolution/level-up completed without the expected learned move'
+    }
+    if (-not (Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') -Quiet `
+            -Pattern 'NATIVE_BATTLE post-battle .* evolutionMode=1 evolved=1')) {
+        throw 'Production evolution sequence did not complete'
     }
 }
 if ($Scenario -like '*-status-*') {
@@ -231,7 +255,7 @@ $result = [ordered]@{
     executableSha256 = (Get-FileHash -LiteralPath $executablePath -Algorithm SHA256).Hash
     saveSha256 = (Get-FileHash -LiteralPath $savePath -Algorithm SHA256).Hash
     compared = @('map', 'pos', 'money', 'party.species', 'party.level', 'party.hp',
-        'party.maxHp', 'party.status', 'party.exp', 'party.pp', 'inventory', 'flags')
+        'party.maxHp', 'party.status', 'party.exp', 'party.moves', 'party.pp', 'inventory', 'flags')
     process1Snapshot = $beforePath
     process2Snapshot = $afterPath
 }

@@ -493,3 +493,30 @@ The final regression run `native-status-paralysis-r69` uses test executable
 SHA-256 `4C795C80D18C0F3598DCB334967092554186809B6E710C097697922A7798F2BC`.
 Dedicated freeze validation remains the only missing requested status among
 poison, burn, paralysis, sleep, freeze and confusion.
+
+## Phase 2.8: level-up, learned move and ordinary evolution (2026-10-19)
+
+The `trainer-level-evolution` fixture creates a valid level-6 Wurmple and,
+before battle initialization, sets its total EXP to one point below the normal
+level-7 table threshold. No EXP, level, species, stats or moves are changed by
+the fixture after the battle starts.
+
+Evidence `../evidence-phase2/native-level-evolution-r72/` verifies:
+
+- PASS: initial Wurmple state is level 6, EXP 342, HP 21/21, Tackle with 35 PP.
+- PASS: four production Tackle selections consume PP `35 -> 31` and defeat
+  Calvin's Poochyena.
+- PASS: awarded EXP raises the total `342 -> 392`, crosses the normal threshold
+  and raises Wurmple to level 7.
+- PASS: the production evolution sequence selects Cascoon (`species=268`) from
+  the fixed personality, recalculates max HP `21 -> 24`, and learns Harden
+  (`move=106`, 30 PP) in the second move slot.
+- PASS: victory money and Calvin's flag are applied, the game returns to Route
+  102, and a separate process reloads exact species, level, HP, EXP, moves, PP,
+  money, map, inventory and flags.
+- PENDING: a four-move replacement prompt was not exercised because this
+  fixture had an empty move slot.
+
+The structured save inspector now exports move IDs as well as PP. Test
+executable SHA-256:
+`A2DA2A705D44D471CAF0DEDFE35CA527EFDA67A6CA6643F0A9675B4EBF007DC2`.

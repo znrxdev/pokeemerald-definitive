@@ -39,6 +39,7 @@ static bool32 sMultiPartyMode;
 static bool32 sForcedSwitchMode;
 static bool32 sDefeatMode;
 static u8 sStatusMode;
+static bool32 sEvolutionMode;
 static bool32 sAiChoicePending;
 static bool32 sAiOffenseObserved;
 static u32 sAiTurn;
@@ -197,6 +198,11 @@ void NativeBattleTest_SetStatusMode(u8 mode)
     sStatusMode = mode;
 }
 
+void NativeBattleTest_SetEvolutionMode(bool32 enabled)
+{
+    sEvolutionMode = enabled;
+}
+
 bool32 NativeBattleTest_IsTrainerMode(void)
 {
     return sTrainerMode;
@@ -220,6 +226,11 @@ bool32 NativeBattleTest_IsDefeatMode(void)
 bool32 NativeBattleTest_IsStatusMode(void)
 {
     return sStatusMode != 0;
+}
+
+bool32 NativeBattleTest_IsEvolutionMode(void)
+{
+    return sEvolutionMode;
 }
 
 bool32 NativeBattleTest_DidObserveAiOffense(void)
@@ -247,6 +258,14 @@ bool32 NativeBattleTest_DidObserveStatusEffect(void)
     if (sStatusMode <= 2)
         return sStatusApplied && sStatusResidualObserved;
     return sStatusApplied && sStatusBehaviorObserved;
+}
+
+bool32 NativeBattleTest_DidObserveEvolution(void)
+{
+    enum Species species = GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES);
+    return sEvolutionMode
+        && GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_LEVEL) >= 7
+        && (species == SPECIES_SILCOON || species == SPECIES_CASCOON);
 }
 
 void NativeBattleTest_RecordStatusPrevention(u8 mode, enum BattlerId battler)
@@ -343,16 +362,21 @@ static void PrepareBattleParty(void)
         move1 = MOVE_SHADOW_BALL;
         break;
     default:
-        species = sDefeatMode ? SPECIES_HOPPIP : (sForcedSwitchMode ? SPECIES_WURMPLE : SPECIES_MUDKIP);
-        level = sForcedSwitchMode ? 1 : (sTrainerMode ? 8 : 20);
-        move0 = sDefeatMode ? MOVE_SPLASH : (sForcedSwitchMode ? MOVE_GROWL : (sTrainerMode ? MOVE_TACKLE : MOVE_WATERFALL));
-        move1 = sDefeatMode ? MOVE_NONE : (sTrainerMode ? MOVE_WATERFALL : MOVE_SHADOW_BALL);
+        species = sEvolutionMode ? SPECIES_WURMPLE : (sDefeatMode ? SPECIES_HOPPIP : (sForcedSwitchMode ? SPECIES_WURMPLE : SPECIES_MUDKIP));
+        level = sEvolutionMode ? 6 : (sForcedSwitchMode ? 1 : (sTrainerMode ? 8 : 20));
+        move0 = sEvolutionMode ? MOVE_TACKLE : (sDefeatMode ? MOVE_SPLASH : (sForcedSwitchMode ? MOVE_GROWL : (sTrainerMode ? MOVE_TACKLE : MOVE_WATERFALL)));
+        move1 = (sEvolutionMode || sDefeatMode) ? MOVE_NONE : (sTrainerMode ? MOVE_WATERFALL : MOVE_SHADOW_BALL);
         break;
     }
 
     CreateMon(mon, species, level, 0x12345678, OTID_STRUCT_PLAYER_ID);
     SetMonMoveSlot(mon, move0, 0);
     SetMonMoveSlot(mon, move1, 1);
+    if (sEvolutionMode)
+    {
+        u32 exp = gExperienceTables[gSpeciesInfo[SPECIES_WURMPLE].growthRate][7] - 1;
+        SetMonData(mon, MON_DATA_EXP, &exp);
+    }
     // CreateMon deliberately leaves battle stats uncalculated; production
     // callers normally calculate them while constructing a party.
     CalculateMonStats(mon);
@@ -610,7 +634,7 @@ void NativeBattleTest_Tick(u32 frame)
     {
         printf("NATIVE_BATTLE returned-to-overworld frame=%u map=%u,%u\n",
                frame, gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
-        fprintf(stderr, "NATIVE_BATTLE post-battle species=%u hp=%u maxhp=%u level=%u exp=%u money=%u pp=%u/%u status=%08x trainer=%u trainerFlag=%u aiOffense=%u switched=%u moveAfterSwitch=%u initialFainted=%u defeat=%u forcedSwitches=%u statusMode=%u statusApplied=%u residual=%u behavior=%u\n",
+        fprintf(stderr, "NATIVE_BATTLE post-battle species=%u hp=%u maxhp=%u level=%u exp=%u money=%u pp=%u/%u status=%08x trainer=%u trainerFlag=%u aiOffense=%u switched=%u moveAfterSwitch=%u initialFainted=%u defeat=%u forcedSwitches=%u statusMode=%u statusApplied=%u residual=%u behavior=%u evolutionMode=%u evolved=%u\n",
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_MAX_HP),
@@ -625,7 +649,8 @@ void NativeBattleTest_Tick(u32 frame)
                 sAiOffenseObserved, sSwitchedPlayerSpecies, sMoveAfterSwitch,
                 sInitialMonFainted, sDefeatObserved, sForcedSwitchCount,
                 sStatusMode, sStatusApplied, sStatusResidualObserved,
-                sStatusBehaviorObserved);
+                sStatusBehaviorObserved, sEvolutionMode,
+                NativeBattleTest_DidObserveEvolution());
         fflush(stdout);
         fflush(stderr);
         sBattleTestState = BATTLE_TEST_FINISHED;
