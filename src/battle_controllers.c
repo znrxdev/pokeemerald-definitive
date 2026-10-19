@@ -35,6 +35,9 @@
 #include "constants/songs.h"
 #include "test/battle.h"
 #include "test/test.h"
+#ifdef NATIVE_BATTLE_TEST
+#include "platform.h"
+#endif
 
 static EWRAM_DATA u8 sLinkSendTaskId = 0;
 static EWRAM_DATA u8 sLinkReceiveTaskId = 0;
@@ -3413,6 +3416,10 @@ void SetFinalChosenTarget(enum BattlerId battler, bool32 checkPartner)
     }
 
     gBattlerTarget = chosenTarget;
+
+#ifdef NATIVE_BATTLE_TEST
+    NativeBattleTest_RecordAiChoice(battler, chosenMoveIndex, chosenTarget);
+#endif
 
     enum Gimmick usableGimmick = gBattleStruct->gimmick.usableGimmick[battler];
     bool32 isAIUsingGimmick = gAiBattleData->aiUsingGimmick & (1u << battler);

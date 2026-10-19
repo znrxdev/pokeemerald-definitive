@@ -16,6 +16,7 @@
 #include "constants/species.h"
 #include "main.h"
 #include "money.h"
+#include "move.h"
 #include "overworld.h"
 #include "pokemon.h"
 #include "platform.h"
@@ -33,19 +34,52 @@ static enum
     BATTLE_TEST_FINISHED,
 } sBattleTestState;
 static bool32 sTrainerMode;
+static bool32 sAiChoicePending;
+static bool32 sAiOffenseObserved;
+static u32 sAiTurn;
+static enum Move sAiMove;
+static enum DamageCategory sAiMoveCategory;
+static enum BattlerId sAiTarget;
+static u16 sPlayerHpBeforeAi;
+static u32 sPlayerStatusBeforeAi;
 
 void NativeBattleTest_SetTrainerMode(bool32 enabled)
 {
     sTrainerMode = enabled;
 }
 
+bool32 NativeBattleTest_IsTrainerMode(void)
+{
+    return sTrainerMode;
+}
+
+bool32 NativeBattleTest_DidObserveAiOffense(void)
+{
+    return sAiOffenseObserved;
+}
+
+void NativeBattleTest_RecordAiChoice(enum BattlerId battler, u32 moveIndex, enum BattlerId target)
+{
+    sAiTurn++;
+    sAiMove = gBattleMons[battler].moves[moveIndex];
+    sAiMoveCategory = GetMoveCategory(sAiMove);
+    sAiTarget = target;
+    sPlayerHpBeforeAi = gBattleMons[B_POSITION_PLAYER_LEFT].hp;
+    sPlayerStatusBeforeAi = gBattleMons[B_POSITION_PLAYER_LEFT].status1;
+    sAiChoicePending = TRUE;
+    fprintf(stderr, "NATIVE_BATTLE ai-choice turn=%u battler=%u slot=%u move=%u category=%u target=%u pp=%u playerHp=%u playerStatus=%08x\n",
+            sAiTurn, battler, moveIndex, sAiMove, sAiMoveCategory, target,
+            gBattleMons[battler].pp[moveIndex], sPlayerHpBeforeAi, sPlayerStatusBeforeAi);
+    fflush(stderr);
+}
+
 static void PrepareBattleParty(void)
 {
     struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][0];
 
-    CreateMon(mon, SPECIES_MUDKIP, 20, 0x12345678, OTID_STRUCT_PLAYER_ID);
-    SetMonMoveSlot(mon, MOVE_WATERFALL, 0);
-    SetMonMoveSlot(mon, MOVE_SHADOW_BALL, 1);
+    CreateMon(mon, SPECIES_MUDKIP, sTrainerMode ? 8 : 20, 0x12345678, OTID_STRUCT_PLAYER_ID);
+    SetMonMoveSlot(mon, sTrainerMode ? MOVE_TACKLE : MOVE_WATERFALL, 0);
+    SetMonMoveSlot(mon, sTrainerMode ? MOVE_WATERFALL : MOVE_SHADOW_BALL, 1);
     // CreateMon deliberately leaves battle stats uncalculated; production
     // callers normally calculate them while constructing a party.
     CalculateMonStats(mon);
@@ -86,6 +120,18 @@ void NativeBattleTest_Tick(u32 frame)
         // completed. This avoids the warp/save-block initialization path
         // replacing the test party before BattleSetup_StartWildBattle().
         PrepareBattleParty();
+        fprintf(stderr, "NATIVE_BATTLE initial-state species=%u level=%u hp=%u exp=%u money=%u move0=%u move1=%u pp=%u/%u count=%u\n",
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_LEVEL),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_EXP),
+                GetMoney(&gSaveBlock1Ptr->money),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_MOVE1),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_MOVE2),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_PP1),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_PP2),
+                gPartiesCount[B_TRAINER_PLAYER]);
+        fflush(stderr);
         if (sTrainerMode)
         {
             sBattleTestState = BATTLE_TEST_WAIT_BATTLE;
@@ -144,13 +190,27 @@ void NativeBattleTest_Tick(u32 frame)
         fflush(stderr);
     }
 
+    if (sBattleTestState == BATTLE_TEST_IN_BATTLE && sAiChoicePending
+     && sAiMoveCategory != DAMAGE_CATEGORY_STATUS
+     && (gBattleMons[B_POSITION_PLAYER_LEFT].hp != sPlayerHpBeforeAi
+      || gBattleMons[B_POSITION_PLAYER_LEFT].status1 != sPlayerStatusBeforeAi))
+    {
+        fprintf(stderr, "NATIVE_BATTLE ai-result turn=%u move=%u target=%u hp=%u->%u status=%08x->%08x result=applied\n",
+                sAiTurn, sAiMove, sAiTarget, sPlayerHpBeforeAi,
+                gBattleMons[B_POSITION_PLAYER_LEFT].hp, sPlayerStatusBeforeAi,
+                gBattleMons[B_POSITION_PLAYER_LEFT].status1);
+        fflush(stderr);
+        sAiChoicePending = FALSE;
+        sAiOffenseObserved = TRUE;
+    }
+
     if (sBattleTestState == BATTLE_TEST_IN_BATTLE
      && !gMain.inBattle
      && gMain.callback2 == CB2_Overworld)
     {
         printf("NATIVE_BATTLE returned-to-overworld frame=%u map=%u,%u\n",
                frame, gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
-        fprintf(stderr, "NATIVE_BATTLE post-battle species=%u hp=%u maxhp=%u level=%u exp=%u money=%u pp=%u/%u status=%08x trainer=%u trainerFlag=%u\n",
+        fprintf(stderr, "NATIVE_BATTLE post-battle species=%u hp=%u maxhp=%u level=%u exp=%u money=%u pp=%u/%u status=%08x trainer=%u trainerFlag=%u aiOffense=%u\n",
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_MAX_HP),
@@ -161,7 +221,8 @@ void NativeBattleTest_Tick(u32 frame)
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_PP2),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_STATUS),
                 sTrainerMode ? TRAINER_CALVIN_1 : 0,
-                sTrainerMode ? HasTrainerBeenFought(TRAINER_CALVIN_1) : 0);
+                sTrainerMode ? HasTrainerBeenFought(TRAINER_CALVIN_1) : 0,
+                sAiOffenseObserved);
         fflush(stdout);
         fflush(stderr);
         sBattleTestState = BATTLE_TEST_FINISHED;

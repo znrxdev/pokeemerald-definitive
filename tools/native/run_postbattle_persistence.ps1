@@ -106,13 +106,24 @@ if ($beforeCanonical -cne $afterCanonical) {
 }
 
 if ($Scenario -eq 'trainer') {
+    $initialLine = Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') `
+        -Pattern 'NATIVE_BATTLE initial-state .* exp=(\d+) money=(\d+)' | Select-Object -First 1
+    if (-not $initialLine) {
+        throw 'Missing initial trainer fixture state'
+    }
+    $initialExp = [int]$initialLine.Matches[0].Groups[1].Value
+    $initialMoney = [int]$initialLine.Matches[0].Groups[2].Value
+    if (-not (Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') -Quiet `
+            -Pattern 'NATIVE_BATTLE ai-result .* result=applied')) {
+        throw 'No observable offensive AI result was recorded'
+    }
     if (-not $after.flags.trainerCalvin) {
         throw 'Trainer battle completed without persisting Calvin defeated flag'
     }
-    if ([int]$after.money -le 2840) {
+    if ([int]$after.money -le $initialMoney) {
         throw "Trainer reward was not applied: money=$($after.money)"
     }
-    if ([int]$after.party[0].exp -le 5460) {
+    if ([int]$after.party[0].exp -le $initialExp) {
         throw "Trainer experience was not applied: exp=$($after.party[0].exp)"
     }
 }

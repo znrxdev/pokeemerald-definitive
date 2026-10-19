@@ -321,3 +321,31 @@ Artifacts from the final builds:
   position `[8,7]` (`production-load-regression-r49.state.txt`).
 
 Mega Evolution, followers and day/night remain intentionally untouched.
+
+## Phase 2.8: observable trainer AI offense (2026-10-19)
+
+The Calvin event fixture now uses a level-8 Mudkip with Tackle so the real
+level-5 Poochyena survives long enough to act.  No HP or status is changed by
+the fixture after battle initialization.  Test-only instrumentation records
+the AI's final move slot and target at `SetFinalChosenTarget`, then observes the
+resulting production HP/status transition.  Only damaging moves can satisfy
+the automatic offense assertion, preventing battle cleanup from masquerading
+as damage.
+
+Evidence `../evidence-phase2/native-ai-offense-r51/` verifies:
+
+- PASS: Calvin starts through `Route102_EventScript_Calvin` and the normal
+  approaching-trainer path.
+- PASS: AI turn 1 selects slot 0, Tackle (`move=33`, physical), target 0, with
+  35 PP; the engine applies `26 -> 23` HP.
+- PASS: AI turn 2 selects the same legal move with 34 PP and applies
+  `23 -> 20` HP.
+- PASS: player input continues, Tackle PP changes `35 -> 32`, Calvin is
+  defeated, and the battle returns to Route 102.
+- PASS: EXP changes `314 -> 354`, money `3000 -> 3080`, and Calvin's flag is
+  set.
+- PASS: process 2 loads the saved HP 20, EXP 354, money 3080, PP and flag
+  exactly; `result.json` reports PASS.
+
+Test executable SHA-256:
+`9D681BC94C2A530995953DDC5D7A16BEA684214DE97FCB4E4F7C3AED14470011`.

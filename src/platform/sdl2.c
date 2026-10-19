@@ -916,7 +916,8 @@ static int RunTestMode(void)
             u8 saveStatus = TrySavingData(SAVE_NORMAL);
 
             fprintf(stderr, "NATIVE_BATTLE save status=%u frame=%u\n", saveStatus, sTestFrame);
-            if (saveStatus != SAVE_STATUS_OK)
+            if (saveStatus != SAVE_STATUS_OK
+             || (NativeBattleTest_IsTrainerMode() && !NativeBattleTest_DidObserveAiOffense()))
                 result = 1;
             else
                 WriteSaveInspection(sBattleSaveSnapshot, sTestFrame);
