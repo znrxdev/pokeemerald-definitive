@@ -6,8 +6,12 @@
 #include "global.h"
 #include "battle.h"
 #include "battle_controllers.h"
+#include "battle_gimmick.h"
 #include "battle_setup.h"
+#include "battle_util.h"
 #include "event_data.h"
+#include "item.h"
+#include "constants/abilities.h"
 #include "constants/flags.h"
 #include "constants/items.h"
 #include "constants/maps.h"
@@ -43,6 +47,12 @@ static u8 sStatusMode;
 static bool32 sEvolutionMode;
 static bool32 sHeldItemMode;
 static bool32 sLeftoversObserved;
+static bool32 sMegaMode;
+static bool32 sMegaEligibleObserved;
+static bool32 sMegaEvolutionObserved;
+static bool32 sMegaMoveObserved;
+static u16 sMegaBaseAttack;
+static u16 sMegaInitialPp;
 static bool32 sAiChoicePending;
 static bool32 sAiOffenseObserved;
 static u32 sAiTurn;
@@ -100,6 +110,26 @@ void NativeBattleTest_AutomateActionMenu(void)
 
 void NativeBattleTest_AutomateMoveMenu(void)
 {
+    if (sMegaMode && !sMegaEvolutionObserved && sMoveMenuAutomationPhase < 3)
+    {
+        switch (sMoveMenuAutomationPhase++)
+        {
+        case 0:
+            OverrideTestKeys(START_BUTTON);
+            fprintf(stderr, "NATIVE_BATTLE input context=move-menu key=START selection=MEGA\n");
+            break;
+        case 1:
+            OverrideTestKeys(0);
+            break;
+        case 2:
+            OverrideTestKeys(A_BUTTON);
+            fprintf(stderr, "NATIVE_BATTLE input context=move-menu key=A selection=MOVE_WITH_MEGA\n");
+            break;
+        }
+        fflush(stderr);
+        return;
+    }
+
     if (sStatusMode < 3 || !sStatusBehaviorObserved || sMoveMenuAutomationPhase >= 3)
         return;
 
@@ -211,6 +241,11 @@ void NativeBattleTest_SetHeldItemMode(bool32 enabled)
     sHeldItemMode = enabled;
 }
 
+void NativeBattleTest_SetMegaMode(bool32 enabled)
+{
+    sMegaMode = enabled;
+}
+
 bool32 NativeBattleTest_IsTrainerMode(void)
 {
     return sTrainerMode;
@@ -244,6 +279,11 @@ bool32 NativeBattleTest_IsEvolutionMode(void)
 bool32 NativeBattleTest_IsHeldItemMode(void)
 {
     return sHeldItemMode;
+}
+
+bool32 NativeBattleTest_IsMegaMode(void)
+{
+    return sMegaMode;
 }
 
 bool32 NativeBattleTest_DidObserveAiOffense(void)
@@ -284,6 +324,11 @@ bool32 NativeBattleTest_DidObserveEvolution(void)
 bool32 NativeBattleTest_DidObserveLeftovers(void)
 {
     return sLeftoversObserved;
+}
+
+bool32 NativeBattleTest_DidObserveMegaEvolution(void)
+{
+    return sMegaEligibleObserved && sMegaEvolutionObserved && sMegaMoveObserved;
 }
 
 void NativeBattleTest_RecordLeftovers(enum BattlerId battler)
@@ -392,9 +437,9 @@ static void PrepareBattleParty(void)
         move1 = MOVE_SHADOW_BALL;
         break;
     default:
-        species = sEvolutionMode ? SPECIES_WURMPLE : (sDefeatMode ? SPECIES_HOPPIP : (sForcedSwitchMode ? SPECIES_WURMPLE : SPECIES_MUDKIP));
-        level = sEvolutionMode ? 6 : (sForcedSwitchMode ? 1 : (sTrainerMode ? 8 : 20));
-        move0 = sEvolutionMode ? MOVE_TACKLE : (sDefeatMode ? MOVE_SPLASH : (sForcedSwitchMode ? MOVE_GROWL : (sTrainerMode ? MOVE_TACKLE : MOVE_WATERFALL)));
+        species = sMegaMode ? SPECIES_BLAZIKEN : (sEvolutionMode ? SPECIES_WURMPLE : (sDefeatMode ? SPECIES_HOPPIP : (sForcedSwitchMode ? SPECIES_WURMPLE : SPECIES_MUDKIP)));
+        level = sMegaMode ? 50 : (sEvolutionMode ? 6 : (sForcedSwitchMode ? 1 : (sTrainerMode ? 8 : 20)));
+        move0 = sMegaMode ? MOVE_WATERFALL : (sEvolutionMode ? MOVE_TACKLE : (sDefeatMode ? MOVE_SPLASH : (sForcedSwitchMode ? MOVE_GROWL : (sTrainerMode ? MOVE_TACKLE : MOVE_WATERFALL))));
         move1 = (sEvolutionMode || sDefeatMode) ? MOVE_NONE : (sTrainerMode ? MOVE_WATERFALL : MOVE_SHADOW_BALL);
         break;
     }
@@ -414,6 +459,13 @@ static void PrepareBattleParty(void)
     {
         u16 item = ITEM_LEFTOVERS;
         SetMonData(mon, MON_DATA_HELD_ITEM, &item);
+    }
+    if (sMegaMode)
+    {
+        u16 item = ITEM_BLAZIKENITE;
+        SetMonData(mon, MON_DATA_HELD_ITEM, &item);
+        AddBagItem(ITEM_MEGA_RING, 1);
+        sMegaInitialPp = GetMonData(mon, MON_DATA_PP1) + GetMonData(mon, MON_DATA_PP2);
     }
     gPartiesCount[B_TRAINER_PLAYER] = 1;
 
@@ -438,6 +490,8 @@ static void PrepareBattleParty(void)
 
 void NativeBattleTest_Tick(u32 frame)
 {
+    enum BattlerId playerBattler = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+
     if (sBattleTestState == BATTLE_TEST_FINISHED)
         return;
 
@@ -496,7 +550,7 @@ void NativeBattleTest_Tick(u32 frame)
         // Level 50 keeps the target alive for multiple production turns so
         // the second move (Shadow Ball) can be observed in the same battle.
         CreateWildMon(sStatusMode == 5 ? SPECIES_MAGIKARP : SPECIES_ZIGZAGOON,
-                      sStatusMode == 5 ? 100 : 50);
+                      sStatusMode == 5 ? 100 : (sMegaMode ? 20 : 50));
         fprintf(stderr, "NATIVE_BATTLE party-before-battle species=%u hp=%u maxhp=%u move0=%u move1=%u count=%u\n",
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
@@ -664,12 +718,62 @@ void NativeBattleTest_Tick(u32 frame)
     }
 
     if (sBattleTestState == BATTLE_TEST_IN_BATTLE
+     && sMegaMode && !sMegaEligibleObserved
+     && gBattleStruct->gimmick.usableGimmick[playerBattler] == GIMMICK_MEGA
+     && CanMegaEvolve(playerBattler))
+    {
+        sMegaEligibleObserved = TRUE;
+        sMegaBaseAttack = gBattleMons[B_POSITION_PLAYER_LEFT].attack;
+        fprintf(stderr, "NATIVE_BATTLE mega-eligible species=%u item=%u attack=%u ability=%u types=%u/%u gimmick=%u\n",
+                gBattleMons[B_POSITION_PLAYER_LEFT].species,
+                gBattleMons[B_POSITION_PLAYER_LEFT].item,
+                gBattleMons[B_POSITION_PLAYER_LEFT].attack,
+                GetBattlerAbility(playerBattler),
+                gBattleMons[B_POSITION_PLAYER_LEFT].types[0],
+                gBattleMons[B_POSITION_PLAYER_LEFT].types[1],
+                gBattleStruct->gimmick.usableGimmick[playerBattler]);
+        fflush(stderr);
+    }
+
+    if (sBattleTestState == BATTLE_TEST_IN_BATTLE
+     && sMegaMode && !sMegaEvolutionObserved
+     && gBattleMons[B_POSITION_PLAYER_LEFT].species == SPECIES_BLAZIKEN_MEGA)
+    {
+        sMegaEvolutionObserved = TRUE;
+        fprintf(stderr, "NATIVE_BATTLE mega-transformed species=%u attack=%u ability=%u types=%u/%u active=%u\n",
+                gBattleMons[B_POSITION_PLAYER_LEFT].species,
+                gBattleMons[B_POSITION_PLAYER_LEFT].attack,
+                GetBattlerAbility(playerBattler),
+                gBattleMons[B_POSITION_PLAYER_LEFT].types[0],
+                gBattleMons[B_POSITION_PLAYER_LEFT].types[1],
+                GetActiveGimmick(playerBattler));
+        fflush(stderr);
+    }
+
+    if (sBattleTestState == BATTLE_TEST_IN_BATTLE
+     && sMegaMode && sMegaEvolutionObserved && !sMegaMoveObserved
+     && gBattleMons[B_POSITION_PLAYER_LEFT].species == SPECIES_BLAZIKEN_MEGA
+     && gBattleMons[B_POSITION_PLAYER_LEFT].pp[0] + gBattleMons[B_POSITION_PLAYER_LEFT].pp[1] < sMegaInitialPp)
+    {
+        sMegaMoveObserved = TRUE;
+        fprintf(stderr, "NATIVE_BATTLE mega-move species=%u moves=%u/%u pp=%u->%u/%u attack=%u increased=%u\n",
+                gBattleMons[B_POSITION_PLAYER_LEFT].species,
+                gBattleMons[B_POSITION_PLAYER_LEFT].moves[0],
+                gBattleMons[B_POSITION_PLAYER_LEFT].moves[1], sMegaInitialPp,
+                gBattleMons[B_POSITION_PLAYER_LEFT].pp[0],
+                gBattleMons[B_POSITION_PLAYER_LEFT].pp[1],
+                gBattleMons[B_POSITION_PLAYER_LEFT].attack,
+                gBattleMons[B_POSITION_PLAYER_LEFT].attack > sMegaBaseAttack);
+        fflush(stderr);
+    }
+
+    if (sBattleTestState == BATTLE_TEST_IN_BATTLE
      && !gMain.inBattle
      && gMain.callback2 == CB2_Overworld)
     {
         printf("NATIVE_BATTLE returned-to-overworld frame=%u map=%u,%u\n",
                frame, gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
-        fprintf(stderr, "NATIVE_BATTLE post-battle species=%u hp=%u maxhp=%u level=%u exp=%u money=%u pp=%u/%u status=%08x trainer=%u trainerFlag=%u aiOffense=%u switched=%u moveAfterSwitch=%u initialFainted=%u defeat=%u forcedSwitches=%u statusMode=%u statusApplied=%u residual=%u behavior=%u evolutionMode=%u evolved=%u\n",
+        fprintf(stderr, "NATIVE_BATTLE post-battle species=%u hp=%u maxhp=%u level=%u exp=%u money=%u pp=%u/%u status=%08x trainer=%u trainerFlag=%u aiOffense=%u switched=%u moveAfterSwitch=%u initialFainted=%u defeat=%u forcedSwitches=%u statusMode=%u statusApplied=%u residual=%u behavior=%u evolutionMode=%u evolved=%u megaMode=%u mega=%u\n",
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_MAX_HP),
@@ -685,7 +789,8 @@ void NativeBattleTest_Tick(u32 frame)
                 sInitialMonFainted, sDefeatObserved, sForcedSwitchCount,
                 sStatusMode, sStatusApplied, sStatusResidualObserved,
                 sStatusBehaviorObserved, sEvolutionMode,
-                NativeBattleTest_DidObserveEvolution());
+                NativeBattleTest_DidObserveEvolution(), sMegaMode,
+                NativeBattleTest_DidObserveMegaEvolution());
         fflush(stdout);
         fflush(stderr);
         sBattleTestState = BATTLE_TEST_FINISHED;

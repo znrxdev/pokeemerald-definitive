@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $OutputDirectory,
 
-    [ValidateSet('wild', 'wild-leftovers', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat', 'trainer-status-poison', 'trainer-status-burn', 'trainer-status-paralysis', 'trainer-status-sleep', 'trainer-status-confusion', 'wild-status-freeze', 'trainer-level-evolution')]
+    [ValidateSet('wild', 'wild-leftovers', 'wild-mega', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat', 'trainer-status-poison', 'trainer-status-burn', 'trainer-status-paralysis', 'trainer-status-sleep', 'trainer-status-confusion', 'wild-status-freeze', 'trainer-level-evolution')]
     [string] $Scenario = 'wild'
 )
 
@@ -194,6 +194,32 @@ if ($Scenario -eq 'wild-leftovers') {
     }
     if ([int]$after.party[0].heldItem -eq 0) {
         throw 'The held item was not preserved after process restart'
+    }
+}
+if ($Scenario -eq 'wild-mega') {
+    $tracePath = Join-Path $outputPath 'process1.stderr.txt'
+    if (-not (Select-String -LiteralPath $tracePath -Quiet `
+            -Pattern 'NATIVE_BATTLE mega-eligible species=257 item=314 .* gimmick=1')) {
+        throw 'Blaziken was not recognized as legally Mega-eligible'
+    }
+    if (-not (Select-String -LiteralPath $tracePath -Quiet `
+            -Pattern 'NATIVE_BATTLE mega-transformed species=928 .* active=1')) {
+        throw 'The production Mega Evolution transformation was not observed'
+    }
+    if (-not (Select-String -LiteralPath $tracePath -Quiet `
+            -Pattern 'NATIVE_BATTLE mega-move species=928 moves=127/247 pp=30->\d+/\d+ .* increased=1')) {
+        throw 'No production move was executed after Mega Evolution'
+    }
+    if (-not (Select-String -LiteralPath $tracePath -Quiet `
+            -Pattern 'NATIVE_BATTLE post-battle species=257 .* megaMode=1 mega=1')) {
+        throw 'Mega Blaziken did not revert to its persistent base form'
+    }
+    if ([int]$after.party[0].species -ne 257 -or [int]$after.party[0].heldItem -ne 314) {
+        throw 'Base Blaziken or Blazikenite did not persist after restart'
+    }
+    $megaRing = @($after.inventory.keyItems | Where-Object { [int]$_.item -eq 703 -and [int]$_.quantity -ge 1 })
+    if ($megaRing.Count -ne 1) {
+        throw 'Mega Ring did not persist in the key-item pocket'
     }
 }
 if ($Scenario -eq 'trainer-level-evolution') {

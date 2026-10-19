@@ -672,3 +672,51 @@ fall back safely, and the damaged newest slot recovers the older valid slot.
 
 The remaining fundamental limitation is deterministic freeze behavior
 coverage; it remains PENDING and is not represented as a runtime failure.
+
+## Phase 3.0: first authentic native Mega Evolution (2026-10-19)
+
+The `wild-mega` fixture prepares a level-50 Blaziken with Blazikenite and adds
+the Mega Ring to the normal key-item pocket before invoking the existing wild
+battle setup. It does not change form, battle stats, ability, type, PP, EXP or
+outcome. The player controller receives a real START press on the production
+move menu followed by an A press on Waterfall. Expansion's own gimmick,
+form-change, battle-script, animation and end-battle reversion paths perform
+the transformation.
+
+Evidence `../evidence-phase2/native-mega-r95/` verifies:
+
+- PASS: `CanMegaEvolve` and `AssignUsableGimmicks` recognize base Blaziken
+  (`257`) holding Blazikenite (`314`) with the Mega Ring (`703`).
+- PASS: the controller selects Mega Evolution and the production engine
+  transforms the active battler to Mega Blaziken (`928`). Attack changes
+  `125 -> 165`, ability changes Blaze (`66`) -> Speed Boost (`3`), and its
+  Fire/Fighting types remain `11/2` as defined by the species data.
+- PASS: Mega Blaziken executes Waterfall through the normal turn engine; PP
+  changes `15 -> 14`, the wild opponent is defeated and total EXP changes
+  `117360 -> 117430`.
+- PASS: end-battle form handling restores species `928 -> 257` before the
+  overworld save. The persistent object remains Blazikenite.
+- PASS: an independent second process reloads exactly the base species, level,
+  HP, EXP, moves, PP, held item, Mega Ring, inventory, money, flags and Route
+  102 position from the 128 KiB save.
+
+The instrumented executable SHA-256 is
+`90539772393F235A6AB11ED4B6521C69F747D3A4167A94AA1E5ADCD33A8EAF26`;
+the save SHA-256 is
+`0EA8BD82C8F8AB9210D504451820691882207922ACFA4EE03157CBA97D030660`.
+This validates one item-driven species and one normal single wild battle; the
+wrong-item/no-item restrictions, post-Mega switching and other Mega species
+remain PENDING rather than implied by this result.
+
+Post-Mega evidence `../evidence-phase2/native-regression-r96/summary.json`
+reports PASS for all 13 enabled scenarios. This repeats wild battle,
+Leftovers, trainer AI/victory, voluntary and forced switches, complete defeat,
+five validated status behaviors and level/evolution, while adding the authentic
+Mega scenario. Every case includes save, process termination, independent
+reload and structured comparison. The suite executable SHA-256 is
+`90539772393F235A6AB11ED4B6521C69F747D3A4167A94AA1E5ADCD33A8EAF26`.
+
+The production executable remains the clean r91 artifact with SHA-256
+`E454563F90CB8C718CC50CBB4B5A63C2BB875787D5C12D5EE8F0248122208CCC`:
+all Mega fixture code and command-line selection are guarded by
+`NATIVE_BATTLE_TEST`, and no production source changed after that clean build.

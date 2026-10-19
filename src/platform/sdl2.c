@@ -767,6 +767,16 @@ static bool ParseArgs(int argc, char **argv)
                 NativeBattleTest_SetEvolutionMode(FALSE);
                 NativeBattleTest_SetHeldItemMode(TRUE);
             }
+            else if (strcmp(value, "wild-mega") == 0)
+            {
+                NativeBattleTest_SetTrainerMode(FALSE);
+                NativeBattleTest_SetMultiPartyMode(FALSE);
+                NativeBattleTest_SetForcedSwitchMode(FALSE);
+                NativeBattleTest_SetDefeatMode(FALSE);
+                NativeBattleTest_SetStatusMode(0);
+                NativeBattleTest_SetEvolutionMode(FALSE);
+                NativeBattleTest_SetMegaMode(TRUE);
+            }
             else if (strcmp(value, "trainer-level-evolution") == 0)
             {
                 NativeBattleTest_SetTrainerMode(TRUE);
@@ -1012,6 +1022,7 @@ static int RunTestMode(void)
              || (NativeBattleTest_IsStatusMode() && !NativeBattleTest_DidObserveStatusEffect())
              || (NativeBattleTest_IsEvolutionMode() && !NativeBattleTest_DidObserveEvolution())
              || (NativeBattleTest_IsHeldItemMode() && !NativeBattleTest_DidObserveLeftovers())
+             || (NativeBattleTest_IsMegaMode() && !NativeBattleTest_DidObserveMegaEvolution())
              || (NativeBattleTest_IsDefeatMode() && !NativeBattleTest_DidObserveDefeat())
              || (NativeBattleTest_IsForcedSwitchMode() && !NativeBattleTest_IsDefeatMode()
               && !NativeBattleTest_IsStatusMode()
