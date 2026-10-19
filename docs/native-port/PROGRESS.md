@@ -642,3 +642,33 @@ The expanded regression evidence
 two independent processes, now also comparing the held item. The test
 executable SHA-256 is
 `BD51045860E5991666F5B5F096799588F767D74ED42F8B9A7E7A6DB1330B7463`.
+
+## Phase 2.9 release-candidate production verification (2026-10-19)
+
+A `make tidy-native` followed by `make native-windows -j2` rebuilt the
+production target from an empty native object directory. Evidence
+`../evidence-phase2/native-production-r91/` verifies:
+
+- PASS: the output is a 45,015,349-byte PE32+ x86-64 executable with SHA-256
+  `E454563F90CB8C718CC50CBB4B5A63C2BB875787D5C12D5EE8F0248122208CCC`.
+- PASS: binary string inspection finds none of `--inspect-save`,
+  `--battle-save-snapshot`, `--battle-scenario`, `NATIVE_BATTLE`,
+  `NativeBattleTest` or `WriteSaveInspection`.
+- PASS: the clean executable loads a trainer-test save in an independent
+  process, reaches Route 102 `[0,17]` at `[33,17]`, returns to unlocked
+  overworld control, keeps exploration BGM `359` active, writes a 48,851,332
+  byte audio capture and exits with code 0.
+- AUTOMATED PASS / MANUAL PENDING: audio samples were produced by the Windows
+  mixer and state tracing observed active BGM; human listening quality is not
+  claimed by this automated run.
+
+Fresh corruption evidence
+`../evidence-phase2/native-save-corruption-r92/summary.json` exercises this
+exact production executable. All eight cases return exit code 0 with empty
+stderr: valid, 8 KiB truncation, 131071-byte size, 64 KiB partial write,
+invalid checksum, cleared section, 135168-byte oversized file and two-slot
+backup recovery. The valid/size-tolerated cases load Route 102, invalid saves
+fall back safely, and the damaged newest slot recovers the older valid slot.
+
+The remaining fundamental limitation is deterministic freeze behavior
+coverage; it remains PENDING and is not represented as a runtime failure.
