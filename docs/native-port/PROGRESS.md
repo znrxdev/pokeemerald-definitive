@@ -407,3 +407,27 @@ Evidence `../evidence-phase2/native-forced-switch-r57/` verifies:
 
 Test executable SHA-256:
 `22BA992C141A3EA4D0B15B96650BB6B0A331C73B9896190615D8CAFD035E5057`.
+
+## Phase 2.8: complete defeat and whiteout recovery (2026-10-19)
+
+The `trainer-defeat` fixture uses three distinct level-1 Pokemon with their
+legal non-damaging Splash move: Hoppip, Magikarp and Feebas. It drives both
+mandatory replacements through the production party menu and lets Calvin's
+AI supply all damage. This avoids direct HP writes and prevents the fixture
+from defeating the trainer accidentally.
+
+Evidence `../evidence-phase2/native-defeat-r59/` verifies:
+
+- PASS: Hoppip falls `11 -> 2 -> 0`; the mandatory menu sends Magikarp.
+- PASS: Magikarp falls `11 -> 5 -> 0`; a second mandatory menu sends Feebas.
+- PASS: Feebas falls `11 -> 2 -> 0`; before recovery, all three persistent
+  party HP values are 0 and `gBattleOutcome` is `B_OUTCOME_LOST` (`2`).
+- PASS: the normal whiteout returns to map `[0,0]` at `[10,19]`, heals all
+  three members to 11 HP, deducts money `3000 -> 2992`, and leaves Calvin's
+  flag clear so the trainer remains available.
+- PASS: the process exits without an access violation, saves through the
+  production serializer, and an independent process reloads the exact healed
+  party, money, map, PP, inventory and flags.
+
+Test executable SHA-256:
+`521D582716E5FE7EE5E42A6ADAF269B5BAC72BC15253E6A794D719A6A350AF35`.

@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $OutputDirectory,
 
-    [ValidateSet('wild', 'trainer', 'trainer-switch', 'trainer-forced-switch')]
+    [ValidateSet('wild', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat')]
     [string] $Scenario = 'wild'
 )
 
@@ -142,22 +142,28 @@ if ($Scenario -ne 'wild') {
             -Pattern 'NATIVE_BATTLE ai-result .* result=applied')) {
         throw 'No observable offensive AI result was recorded'
     }
-    if (-not $after.flags.trainerCalvin) {
-        throw 'Trainer battle completed without persisting Calvin defeated flag'
-    }
-    if ([int]$after.money -le $initialMoney) {
-        throw "Trainer reward was not applied: money=$($after.money)"
+    if ($Scenario -eq 'trainer-defeat') {
+        if ($after.flags.trainerCalvin) {
+            throw 'A lost trainer battle incorrectly persisted Calvin defeated flag'
+        }
+    } else {
+        if (-not $after.flags.trainerCalvin) {
+            throw 'Trainer battle completed without persisting Calvin defeated flag'
+        }
+        if ([int]$after.money -le $initialMoney) {
+            throw "Trainer reward was not applied: money=$($after.money)"
+        }
     }
     if ($Scenario -eq 'trainer-forced-switch') {
         $replacement = @($after.party | Where-Object { [int]$_.species -eq 258 })
         if ($replacement.Count -ne 1 -or [int]$replacement[0].exp -le 314) {
             throw 'Trainer experience was not applied to the replacement Pokemon'
         }
-    } elseif ([int]$after.party[0].exp -le $initialExp) {
+    } elseif ($Scenario -ne 'trainer-defeat' -and [int]$after.party[0].exp -le $initialExp) {
         throw "Trainer experience was not applied: exp=$($after.party[0].exp)"
     }
 }
-if ($Scenario -in @('trainer-switch', 'trainer-forced-switch')) {
+if ($Scenario -in @('trainer-switch', 'trainer-forced-switch', 'trainer-defeat')) {
     $switchKind = if ($Scenario -eq 'trainer-switch') { 'voluntary' } else { 'forced' }
     if ($after.party.Count -ne 3) {
         throw "Expected three persisted party members, got $($after.party.Count)"
@@ -169,6 +175,17 @@ if ($Scenario -in @('trainer-switch', 'trainer-forced-switch')) {
     if (-not (Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') -Quiet `
             -Pattern 'NATIVE_BATTLE post-battle .* moveAfterSwitch=1')) {
         throw 'No move was selected after the voluntary switch'
+    }
+}
+if ($Scenario -eq 'trainer-defeat') {
+    $tracePath = Join-Path $outputPath 'process1.stderr.txt'
+    if (-not (Select-String -LiteralPath $tracePath -Quiet `
+            -Pattern 'NATIVE_BATTLE complete-defeat outcome=2 switches=2 partyHp=0/0/0')) {
+        throw 'Complete three-member defeat was not observed before recovery'
+    }
+    if (-not (Select-String -LiteralPath $tracePath -Quiet `
+            -Pattern 'NATIVE_BATTLE post-battle .* defeat=1 forcedSwitches=2')) {
+        throw 'Defeat did not complete through the overworld recovery path'
     }
 }
 if ($Scenario -eq 'trainer-forced-switch') {

@@ -37,6 +37,7 @@ static enum
 static bool32 sTrainerMode;
 static bool32 sMultiPartyMode;
 static bool32 sForcedSwitchMode;
+static bool32 sDefeatMode;
 static bool32 sAiChoicePending;
 static bool32 sAiOffenseObserved;
 static u32 sAiTurn;
@@ -50,9 +51,12 @@ static enum Species sInitialPlayerSpecies;
 static enum Species sSwitchedPlayerSpecies;
 static bool32 sMoveAfterSwitch;
 static bool32 sInitialMonFainted;
+static bool32 sDefeatObserved;
+static u32 sForcedSwitchCount;
+static enum Species sLastActiveSpecies;
 static u8 sActionMenuAutomationPhase;
 static bool32 sPartyMenuConfirmPending;
-static u8 sPartySelectionAutomationPhase;
+static bool32 sPartySelectionConfirmPending;
 
 static void OverrideTestKeys(u16 keys)
 {
@@ -87,7 +91,7 @@ void NativeBattleTest_AutomatePartyMenu(s8 slot, u8 action)
 {
     bool32 targetSlot;
 
-    if (!sMultiPartyMode || sSwitchedPlayerSpecies != SPECIES_NONE)
+    if (!sMultiPartyMode || (!sDefeatMode && sSwitchedPlayerSpecies != SPECIES_NONE))
         return;
 
     if (sForcedSwitchMode)
@@ -113,24 +117,26 @@ void NativeBattleTest_AutomatePartyMenu(s8 slot, u8 action)
         OverrideTestKeys(A_BUTTON);
         fprintf(stderr, "NATIVE_BATTLE input context=party-menu key=A slot=%d action=%u\n", slot, action);
         sPartyMenuConfirmPending = FALSE;
+        sPartySelectionConfirmPending = FALSE;
     }
     fflush(stderr);
 }
 
 void NativeBattleTest_AutomatePartySelectionMenu(void)
 {
-    if (!sMultiPartyMode || sSwitchedPlayerSpecies != SPECIES_NONE || sPartySelectionAutomationPhase >= 2)
+    if (!sMultiPartyMode || (!sDefeatMode && sSwitchedPlayerSpecies != SPECIES_NONE))
         return;
 
-    switch (sPartySelectionAutomationPhase++)
+    if (!sPartySelectionConfirmPending)
     {
-    case 0:
         OverrideTestKeys(0);
-        break;
-    case 1:
+        sPartySelectionConfirmPending = TRUE;
+    }
+    else
+    {
         OverrideTestKeys(A_BUTTON);
         fprintf(stderr, "NATIVE_BATTLE input context=party-action key=A selection=SHIFT\n");
-        break;
+        sPartySelectionConfirmPending = FALSE;
     }
     fflush(stderr);
 }
@@ -150,6 +156,11 @@ void NativeBattleTest_SetForcedSwitchMode(bool32 enabled)
     sForcedSwitchMode = enabled;
 }
 
+void NativeBattleTest_SetDefeatMode(bool32 enabled)
+{
+    sDefeatMode = enabled;
+}
+
 bool32 NativeBattleTest_IsTrainerMode(void)
 {
     return sTrainerMode;
@@ -165,6 +176,11 @@ bool32 NativeBattleTest_IsForcedSwitchMode(void)
     return sForcedSwitchMode;
 }
 
+bool32 NativeBattleTest_IsDefeatMode(void)
+{
+    return sDefeatMode;
+}
+
 bool32 NativeBattleTest_DidObserveAiOffense(void)
 {
     return sAiOffenseObserved;
@@ -178,6 +194,11 @@ bool32 NativeBattleTest_DidObserveSwitchAndMove(void)
 bool32 NativeBattleTest_DidObserveForcedSwitch(void)
 {
     return sInitialMonFainted && sSwitchedPlayerSpecies != SPECIES_NONE && sMoveAfterSwitch;
+}
+
+bool32 NativeBattleTest_DidObserveDefeat(void)
+{
+    return sDefeatObserved && sForcedSwitchCount >= 2;
 }
 
 void NativeBattleTest_RecordPlayerMove(enum Species species)
@@ -206,11 +227,11 @@ static void PrepareBattleParty(void)
 {
     struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][0];
 
-    CreateMon(mon, sForcedSwitchMode ? SPECIES_WURMPLE : SPECIES_MUDKIP,
+    CreateMon(mon, sDefeatMode ? SPECIES_HOPPIP : (sForcedSwitchMode ? SPECIES_WURMPLE : SPECIES_MUDKIP),
               sForcedSwitchMode ? 1 : (sTrainerMode ? 8 : 20),
               0x12345678, OTID_STRUCT_PLAYER_ID);
-    SetMonMoveSlot(mon, sForcedSwitchMode ? MOVE_GROWL : (sTrainerMode ? MOVE_TACKLE : MOVE_WATERFALL), 0);
-    SetMonMoveSlot(mon, sTrainerMode ? MOVE_WATERFALL : MOVE_SHADOW_BALL, 1);
+    SetMonMoveSlot(mon, sDefeatMode ? MOVE_SPLASH : (sForcedSwitchMode ? MOVE_GROWL : (sTrainerMode ? MOVE_TACKLE : MOVE_WATERFALL)), 0);
+    SetMonMoveSlot(mon, sDefeatMode ? MOVE_NONE : (sTrainerMode ? MOVE_WATERFALL : MOVE_SHADOW_BALL), 1);
     // CreateMon deliberately leaves battle stats uncalculated; production
     // callers normally calculate them while constructing a party.
     CalculateMonStats(mon);
@@ -219,15 +240,17 @@ static void PrepareBattleParty(void)
     if (sMultiPartyMode)
     {
         mon = &gParties[B_TRAINER_PLAYER][1];
-        CreateMon(mon, sForcedSwitchMode ? SPECIES_MUDKIP : SPECIES_TREECKO, 8, 0x23456789, OTID_STRUCT_PLAYER_ID);
-        SetMonMoveSlot(mon, sForcedSwitchMode ? MOVE_TACKLE : MOVE_POUND, 0);
-        SetMonMoveSlot(mon, sForcedSwitchMode ? MOVE_WATERFALL : MOVE_ABSORB, 1);
+        CreateMon(mon, sDefeatMode ? SPECIES_MAGIKARP : (sForcedSwitchMode ? SPECIES_MUDKIP : SPECIES_TREECKO),
+                  sDefeatMode ? 1 : 8, 0x23456789, OTID_STRUCT_PLAYER_ID);
+        SetMonMoveSlot(mon, sDefeatMode ? MOVE_SPLASH : (sForcedSwitchMode ? MOVE_TACKLE : MOVE_POUND), 0);
+        SetMonMoveSlot(mon, sDefeatMode ? MOVE_NONE : (sForcedSwitchMode ? MOVE_WATERFALL : MOVE_ABSORB), 1);
         CalculateMonStats(mon);
 
         mon = &gParties[B_TRAINER_PLAYER][2];
-        CreateMon(mon, SPECIES_TORCHIC, 8, 0x3456789A, OTID_STRUCT_PLAYER_ID);
-        SetMonMoveSlot(mon, MOVE_SCRATCH, 0);
-        SetMonMoveSlot(mon, MOVE_EMBER, 1);
+        CreateMon(mon, sDefeatMode ? SPECIES_FEEBAS : SPECIES_TORCHIC,
+                  sDefeatMode ? 1 : 8, 0x3456789A, OTID_STRUCT_PLAYER_ID);
+        SetMonMoveSlot(mon, sDefeatMode ? MOVE_SPLASH : MOVE_SCRATCH, 0);
+        SetMonMoveSlot(mon, sDefeatMode ? MOVE_NONE : MOVE_EMBER, 1);
         CalculateMonStats(mon);
         gPartiesCount[B_TRAINER_PLAYER] = 3;
     }
@@ -335,21 +358,25 @@ void NativeBattleTest_Tick(u32 frame)
      && gBattleMons[B_POSITION_PLAYER_LEFT].species != SPECIES_NONE)
     {
         sInitialPlayerSpecies = gBattleMons[B_POSITION_PLAYER_LEFT].species;
+        sLastActiveSpecies = sInitialPlayerSpecies;
         fprintf(stderr, "NATIVE_BATTLE initial-active species=%u hp=%u\n",
                 sInitialPlayerSpecies, gBattleMons[B_POSITION_PLAYER_LEFT].hp);
         fflush(stderr);
     }
     else if (sBattleTestState == BATTLE_TEST_IN_BATTLE
      && sMultiPartyMode
-     && sSwitchedPlayerSpecies == SPECIES_NONE
      && sInitialPlayerSpecies != SPECIES_NONE
      && gBattleMons[B_POSITION_PLAYER_LEFT].species != SPECIES_NONE
-     && gBattleMons[B_POSITION_PLAYER_LEFT].species != sInitialPlayerSpecies)
+     && gBattleMons[B_POSITION_PLAYER_LEFT].species != sLastActiveSpecies)
     {
-        sSwitchedPlayerSpecies = gBattleMons[B_POSITION_PLAYER_LEFT].species;
-        fprintf(stderr, "NATIVE_BATTLE %s-switch from=%u to=%u hp=%u pp=%u/%u\n",
+        enum Species previousSpecies = sLastActiveSpecies;
+        sLastActiveSpecies = gBattleMons[B_POSITION_PLAYER_LEFT].species;
+        if (sSwitchedPlayerSpecies == SPECIES_NONE)
+            sSwitchedPlayerSpecies = sLastActiveSpecies;
+        sForcedSwitchCount++;
+        fprintf(stderr, "NATIVE_BATTLE %s-switch count=%u from=%u to=%u hp=%u pp=%u/%u\n",
                 sForcedSwitchMode ? "forced" : "voluntary",
-                sInitialPlayerSpecies, sSwitchedPlayerSpecies,
+                sForcedSwitchCount, previousSpecies, sLastActiveSpecies,
                 gBattleMons[B_POSITION_PLAYER_LEFT].hp,
                 gBattleMons[B_POSITION_PLAYER_LEFT].pp[0],
                 gBattleMons[B_POSITION_PLAYER_LEFT].pp[1]);
@@ -390,6 +417,18 @@ void NativeBattleTest_Tick(u32 frame)
         sPlayerStatusBeforeAi = gBattleMons[B_POSITION_PLAYER_LEFT].status1;
     }
 
+    if (sBattleTestState == BATTLE_TEST_IN_BATTLE && sDefeatMode
+     && !sDefeatObserved && gBattleOutcome == B_OUTCOME_LOST)
+    {
+        sDefeatObserved = TRUE;
+        fprintf(stderr, "NATIVE_BATTLE complete-defeat outcome=%u switches=%u partyHp=%u/%u/%u\n",
+                gBattleOutcome, sForcedSwitchCount,
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
+                GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HP),
+                GetMonData(&gParties[B_TRAINER_PLAYER][2], MON_DATA_HP));
+        fflush(stderr);
+    }
+
     if (sBattleTestState == BATTLE_TEST_IN_BATTLE && sAiChoicePending
      && sAiMoveCategory != DAMAGE_CATEGORY_STATUS
      && (gBattleMons[B_POSITION_PLAYER_LEFT].hp != sPlayerHpBeforeAi
@@ -410,7 +449,7 @@ void NativeBattleTest_Tick(u32 frame)
     {
         printf("NATIVE_BATTLE returned-to-overworld frame=%u map=%u,%u\n",
                frame, gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
-        fprintf(stderr, "NATIVE_BATTLE post-battle species=%u hp=%u maxhp=%u level=%u exp=%u money=%u pp=%u/%u status=%08x trainer=%u trainerFlag=%u aiOffense=%u switched=%u moveAfterSwitch=%u initialFainted=%u\n",
+        fprintf(stderr, "NATIVE_BATTLE post-battle species=%u hp=%u maxhp=%u level=%u exp=%u money=%u pp=%u/%u status=%08x trainer=%u trainerFlag=%u aiOffense=%u switched=%u moveAfterSwitch=%u initialFainted=%u defeat=%u forcedSwitches=%u\n",
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_MAX_HP),
@@ -423,7 +462,7 @@ void NativeBattleTest_Tick(u32 frame)
                 sTrainerMode ? TRAINER_CALVIN_1 : 0,
                 sTrainerMode ? HasTrainerBeenFought(TRAINER_CALVIN_1) : 0,
                 sAiOffenseObserved, sSwitchedPlayerSpecies, sMoveAfterSwitch,
-                sInitialMonFainted);
+                sInitialMonFainted, sDefeatObserved, sForcedSwitchCount);
         fflush(stdout);
         fflush(stderr);
         sBattleTestState = BATTLE_TEST_FINISHED;

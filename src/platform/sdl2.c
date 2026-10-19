@@ -688,28 +688,39 @@ static bool ParseArgs(int argc, char **argv)
                 NativeBattleTest_SetTrainerMode(FALSE);
                 NativeBattleTest_SetMultiPartyMode(FALSE);
                 NativeBattleTest_SetForcedSwitchMode(FALSE);
+                NativeBattleTest_SetDefeatMode(FALSE);
             }
             else if (strcmp(value, "trainer") == 0)
             {
                 NativeBattleTest_SetTrainerMode(TRUE);
                 NativeBattleTest_SetMultiPartyMode(FALSE);
                 NativeBattleTest_SetForcedSwitchMode(FALSE);
+                NativeBattleTest_SetDefeatMode(FALSE);
             }
             else if (strcmp(value, "trainer-switch") == 0)
             {
                 NativeBattleTest_SetTrainerMode(TRUE);
                 NativeBattleTest_SetMultiPartyMode(TRUE);
                 NativeBattleTest_SetForcedSwitchMode(FALSE);
+                NativeBattleTest_SetDefeatMode(FALSE);
             }
             else if (strcmp(value, "trainer-forced-switch") == 0)
             {
                 NativeBattleTest_SetTrainerMode(TRUE);
                 NativeBattleTest_SetMultiPartyMode(TRUE);
                 NativeBattleTest_SetForcedSwitchMode(TRUE);
+                NativeBattleTest_SetDefeatMode(FALSE);
+            }
+            else if (strcmp(value, "trainer-defeat") == 0)
+            {
+                NativeBattleTest_SetTrainerMode(TRUE);
+                NativeBattleTest_SetMultiPartyMode(TRUE);
+                NativeBattleTest_SetForcedSwitchMode(TRUE);
+                NativeBattleTest_SetDefeatMode(TRUE);
             }
             else
             {
-                fprintf(stderr, "Unknown battle scenario %s (expected wild, trainer, trainer-switch, or trainer-forced-switch)\n", value);
+                fprintf(stderr, "Unknown battle scenario %s (expected wild, trainer, trainer-switch, trainer-forced-switch, or trainer-defeat)\n", value);
                 return false;
             }
         }
@@ -938,7 +949,9 @@ static int RunTestMode(void)
             fprintf(stderr, "NATIVE_BATTLE save status=%u frame=%u\n", saveStatus, sTestFrame);
             if (saveStatus != SAVE_STATUS_OK
              || (NativeBattleTest_IsTrainerMode() && !NativeBattleTest_DidObserveAiOffense())
-             || (NativeBattleTest_IsForcedSwitchMode() && !NativeBattleTest_DidObserveForcedSwitch())
+             || (NativeBattleTest_IsDefeatMode() && !NativeBattleTest_DidObserveDefeat())
+             || (NativeBattleTest_IsForcedSwitchMode() && !NativeBattleTest_IsDefeatMode()
+              && !NativeBattleTest_DidObserveForcedSwitch())
              || (NativeBattleTest_IsMultiPartyMode() && !NativeBattleTest_IsForcedSwitchMode()
               && !NativeBattleTest_DidObserveSwitchAndMove()))
                 result = 1;
