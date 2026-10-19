@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $OutputDirectory,
 
-    [ValidateSet('wild', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat')]
+    [ValidateSet('wild', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat', 'trainer-status-poison', 'trainer-status-burn')]
     [string] $Scenario = 'wild'
 )
 
@@ -55,7 +55,8 @@ if ($Scenario -eq 'trainer-switch') {
     }
 } else {
     $battleLines.Add('600 -')
-    for ($i = 0; $i -lt 800; $i++) {
+    $pulseCount = if ($Scenario -like 'trainer-status-*') { 1600 } else { 800 }
+    for ($i = 0; $i -lt $pulseCount; $i++) {
         $battleLines.Add('1 A')
         $battleLines.Add('30 -')
     }
@@ -138,7 +139,7 @@ if ($Scenario -ne 'wild') {
     }
     $initialExp = [int]$initialLine.Matches[0].Groups[1].Value
     $initialMoney = [int]$initialLine.Matches[0].Groups[2].Value
-    if (-not (Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') -Quiet `
+    if ($Scenario -notlike 'trainer-status-*' -and -not (Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') -Quiet `
             -Pattern 'NATIVE_BATTLE ai-result .* result=applied')) {
         throw 'No observable offensive AI result was recorded'
     }
@@ -159,8 +160,21 @@ if ($Scenario -ne 'wild') {
         if ($replacement.Count -ne 1 -or [int]$replacement[0].exp -le 314) {
             throw 'Trainer experience was not applied to the replacement Pokemon'
         }
-    } elseif ($Scenario -ne 'trainer-defeat' -and [int]$after.party[0].exp -le $initialExp) {
+    } elseif ($Scenario -ne 'trainer-defeat' -and $Scenario -notlike 'trainer-status-*' `
+            -and [int]$after.party[0].exp -le $initialExp) {
         throw "Trainer experience was not applied: exp=$($after.party[0].exp)"
+    }
+}
+if ($Scenario -like 'trainer-status-*') {
+    $statusMode = if ($Scenario -eq 'trainer-status-poison') { 1 } else { 2 }
+    $tracePath = Join-Path $outputPath 'process1.stderr.txt'
+    if (-not (Select-String -LiteralPath $tracePath -Quiet `
+            -Pattern "NATIVE_BATTLE status-applied mode=$statusMode status=[0-9a-f]+ hp=")) {
+        throw "The requested status was not applied in $Scenario"
+    }
+    if (-not (Select-String -LiteralPath $tracePath -Quiet `
+            -Pattern "NATIVE_BATTLE status-residual mode=$statusMode .* hp=\d+->\d+")) {
+        throw "No residual HP effect was observed in $Scenario"
     }
 }
 if ($Scenario -in @('trainer-switch', 'trainer-forced-switch', 'trainer-defeat')) {

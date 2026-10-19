@@ -689,6 +689,7 @@ static bool ParseArgs(int argc, char **argv)
                 NativeBattleTest_SetMultiPartyMode(FALSE);
                 NativeBattleTest_SetForcedSwitchMode(FALSE);
                 NativeBattleTest_SetDefeatMode(FALSE);
+                NativeBattleTest_SetStatusMode(0);
             }
             else if (strcmp(value, "trainer") == 0)
             {
@@ -696,6 +697,7 @@ static bool ParseArgs(int argc, char **argv)
                 NativeBattleTest_SetMultiPartyMode(FALSE);
                 NativeBattleTest_SetForcedSwitchMode(FALSE);
                 NativeBattleTest_SetDefeatMode(FALSE);
+                NativeBattleTest_SetStatusMode(0);
             }
             else if (strcmp(value, "trainer-switch") == 0)
             {
@@ -703,6 +705,7 @@ static bool ParseArgs(int argc, char **argv)
                 NativeBattleTest_SetMultiPartyMode(TRUE);
                 NativeBattleTest_SetForcedSwitchMode(FALSE);
                 NativeBattleTest_SetDefeatMode(FALSE);
+                NativeBattleTest_SetStatusMode(0);
             }
             else if (strcmp(value, "trainer-forced-switch") == 0)
             {
@@ -710,6 +713,7 @@ static bool ParseArgs(int argc, char **argv)
                 NativeBattleTest_SetMultiPartyMode(TRUE);
                 NativeBattleTest_SetForcedSwitchMode(TRUE);
                 NativeBattleTest_SetDefeatMode(FALSE);
+                NativeBattleTest_SetStatusMode(0);
             }
             else if (strcmp(value, "trainer-defeat") == 0)
             {
@@ -717,10 +721,20 @@ static bool ParseArgs(int argc, char **argv)
                 NativeBattleTest_SetMultiPartyMode(TRUE);
                 NativeBattleTest_SetForcedSwitchMode(TRUE);
                 NativeBattleTest_SetDefeatMode(TRUE);
+                NativeBattleTest_SetStatusMode(0);
+            }
+            else if (strcmp(value, "trainer-status-poison") == 0
+                  || strcmp(value, "trainer-status-burn") == 0)
+            {
+                NativeBattleTest_SetTrainerMode(TRUE);
+                NativeBattleTest_SetMultiPartyMode(FALSE);
+                NativeBattleTest_SetForcedSwitchMode(FALSE);
+                NativeBattleTest_SetDefeatMode(FALSE);
+                NativeBattleTest_SetStatusMode(strcmp(value, "trainer-status-poison") == 0 ? 1 : 2);
             }
             else
             {
-                fprintf(stderr, "Unknown battle scenario %s (expected wild, trainer, trainer-switch, trainer-forced-switch, or trainer-defeat)\n", value);
+                fprintf(stderr, "Unknown battle scenario %s\n", value);
                 return false;
             }
         }
@@ -948,7 +962,9 @@ static int RunTestMode(void)
 
             fprintf(stderr, "NATIVE_BATTLE save status=%u frame=%u\n", saveStatus, sTestFrame);
             if (saveStatus != SAVE_STATUS_OK
-             || (NativeBattleTest_IsTrainerMode() && !NativeBattleTest_DidObserveAiOffense())
+             || (NativeBattleTest_IsTrainerMode() && !NativeBattleTest_IsStatusMode()
+              && !NativeBattleTest_DidObserveAiOffense())
+             || (NativeBattleTest_IsStatusMode() && !NativeBattleTest_DidObserveStatusEffect())
              || (NativeBattleTest_IsDefeatMode() && !NativeBattleTest_DidObserveDefeat())
              || (NativeBattleTest_IsForcedSwitchMode() && !NativeBattleTest_IsDefeatMode()
               && !NativeBattleTest_DidObserveForcedSwitch())

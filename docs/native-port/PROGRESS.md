@@ -431,3 +431,31 @@ Evidence `../evidence-phase2/native-defeat-r59/` verifies:
 
 Test executable SHA-256:
 `521D582716E5FE7EE5E42A6ADAF269B5BAC72BC15253E6A794D719A6A350AF35`.
+
+## Phase 2.8: poison and burn behavior (2026-10-19)
+
+Two script-driven Calvin scenarios use a level-20 Gengar and legal status
+moves. They execute the normal accuracy/effect scripts repeatedly; the fixture
+does not write status bits or opponent HP. The acceptance gate requires both a
+nonzero engine status and a later HP reduction while that status remains.
+
+- PASS (`native-status-poison-r61`): Toxic (`move=92`) applies toxic poison
+  (`status=0x80`) at 18 HP, and the end-of-turn engine reduces HP `18 -> 17`.
+  The increasing toxic counter bits are deliberately masked when tracking the
+  persistent poison bit.
+- PASS (`native-status-burn-r62`): Will-O-Wisp (`move=261`) applies burn
+  (`status=0x10`) at 18 HP, and burn damage reduces HP `18 -> 17`.
+- PASS: both residual effects eventually defeat Poochyena through production
+  scripts, return to Route 102, award money, set Calvin's flag and save/load
+  exactly in an independent process.
+- PARTIAL: Calvin's Yawn also produced observable sleep counters on Gengar and
+  the resulting persistent sleep value survives save/load, but this scenario
+  does not yet assert prevented actions and wake-up duration as a dedicated
+  sleep test.
+- INVESTIGATE: Gengar's total EXP remains 5460 when Poochyena faints solely
+  from poison or burn, although money and trainer progress are awarded. This
+  is recorded rather than treated as an EXP PASS.
+- PENDING: dedicated paralysis, sleep, freeze and confusion behavior tests.
+
+Both final status runs use test executable SHA-256
+`92233A3280CB5BF7D43FF2A38C2694A9A644CC6E0F0C88034A3FB4077DF82D72`.
