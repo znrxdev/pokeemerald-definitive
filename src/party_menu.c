@@ -47,6 +47,9 @@
 #include "overworld.h"
 #include "palette.h"
 #include "party_menu.h"
+#ifdef NATIVE_BATTLE_TEST
+#include "platform.h"
+#endif
 #include "player_pc.h"
 #include "pokemon.h"
 #include "pokemon_icon.h"
@@ -1474,6 +1477,9 @@ void Task_HandleChooseMonInput(u8 taskId)
 {
     if (!gPaletteFade.active && MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
+#ifdef NATIVE_BATTLE_TEST
+        NativeBattleTest_AutomatePartyMenu();
+#endif
         s8 *slotPtr = GetCurrentPartySlotPtr();
 
         switch (PartyMenuButtonHandler(slotPtr))
@@ -3091,6 +3097,9 @@ static void Task_HandleSelectionMenuInput(u8 taskId)
 {
     if (!gPaletteFade.active && MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
+#ifdef NATIVE_BATTLE_TEST
+        NativeBattleTest_AutomatePartySelectionMenu();
+#endif
         s8 input;
         s16 *data = gTasks[taskId].data;
 

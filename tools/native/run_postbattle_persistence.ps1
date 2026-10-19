@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $OutputDirectory,
 
-    [ValidateSet('wild', 'trainer')]
+    [ValidateSet('wild', 'trainer', 'trainer-switch')]
     [string] $Scenario = 'wild'
 )
 
@@ -30,10 +30,35 @@ $afterPath = Join-Path $outputPath 'process2-loaded.json'
 
 # A is pulsed instead of held because the production menus consume JOY_NEW.
 $battleLines = [Collections.Generic.List[string]]::new()
-$battleLines.Add('600 -')
-for ($i = 0; $i -lt 800; $i++) {
+if ($Scenario -eq 'trainer-switch') {
+    $battleLines.Add('600 -')
+    for ($i = 0; $i -lt 225; $i++) {
+        $battleLines.Add('1 A')
+        $battleLines.Add('30 -')
+    }
+    $battleLines.Add('300 -')
+    for ($i = 0; $i -lt 12; $i++) {
+        $battleLines.Add('1 DOWN')
+        $battleLines.Add('15 -')
+    }
     $battleLines.Add('1 A')
+    $battleLines.Add('300 -')
+    $battleLines.Add('1 DOWN')
     $battleLines.Add('30 -')
+    $battleLines.Add('1 A')
+    $battleLines.Add('60 -')
+    $battleLines.Add('1 A')
+    $battleLines.Add('400 -')
+    for ($i = 0; $i -lt 500; $i++) {
+        $battleLines.Add('1 A')
+        $battleLines.Add('30 -')
+    }
+} else {
+    $battleLines.Add('600 -')
+    for ($i = 0; $i -lt 800; $i++) {
+        $battleLines.Add('1 A')
+        $battleLines.Add('30 -')
+    }
 }
 [IO.File]::WriteAllLines($battleInput, $battleLines)
 
@@ -79,8 +104,8 @@ $process1Arguments = @(
     '--test-input', $battleInput,
     '--battle-save-snapshot', $beforePath
 )
-if ($Scenario -eq 'trainer') {
-    $process1Arguments += @('--battle-scenario', 'trainer')
+if ($Scenario -ne 'wild') {
+    $process1Arguments += @('--battle-scenario', $Scenario)
 }
 Invoke-NativeProcess -Name 'process1' -Arguments $process1Arguments
 
@@ -105,7 +130,7 @@ if ($beforeCanonical -cne $afterCanonical) {
     throw "Post-battle state differs after process restart.`nBEFORE=$beforeCanonical`nAFTER=$afterCanonical"
 }
 
-if ($Scenario -eq 'trainer') {
+if ($Scenario -ne 'wild') {
     $initialLine = Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') `
         -Pattern 'NATIVE_BATTLE initial-state .* exp=(\d+) money=(\d+)' | Select-Object -First 1
     if (-not $initialLine) {
@@ -125,6 +150,19 @@ if ($Scenario -eq 'trainer') {
     }
     if ([int]$after.party[0].exp -le $initialExp) {
         throw "Trainer experience was not applied: exp=$($after.party[0].exp)"
+    }
+}
+if ($Scenario -eq 'trainer-switch') {
+    if ($after.party.Count -ne 3) {
+        throw "Expected three persisted party members, got $($after.party.Count)"
+    }
+    if (-not (Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') -Quiet `
+            -Pattern 'NATIVE_BATTLE voluntary-switch .*')) {
+        throw 'No voluntary switch was observed'
+    }
+    if (-not (Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') -Quiet `
+            -Pattern 'NATIVE_BATTLE post-battle .* moveAfterSwitch=1')) {
+        throw 'No move was selected after the voluntary switch'
     }
 }
 

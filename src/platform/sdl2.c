@@ -684,12 +684,23 @@ static bool ParseArgs(int argc, char **argv)
         {
             sTestMode = true;
             if (strcmp(value, "wild") == 0)
+            {
                 NativeBattleTest_SetTrainerMode(FALSE);
+                NativeBattleTest_SetMultiPartyMode(FALSE);
+            }
             else if (strcmp(value, "trainer") == 0)
+            {
                 NativeBattleTest_SetTrainerMode(TRUE);
+                NativeBattleTest_SetMultiPartyMode(FALSE);
+            }
+            else if (strcmp(value, "trainer-switch") == 0)
+            {
+                NativeBattleTest_SetTrainerMode(TRUE);
+                NativeBattleTest_SetMultiPartyMode(TRUE);
+            }
             else
             {
-                fprintf(stderr, "Unknown battle scenario %s (expected wild or trainer)\n", value);
+                fprintf(stderr, "Unknown battle scenario %s (expected wild, trainer, or trainer-switch)\n", value);
                 return false;
             }
         }
@@ -917,7 +928,8 @@ static int RunTestMode(void)
 
             fprintf(stderr, "NATIVE_BATTLE save status=%u frame=%u\n", saveStatus, sTestFrame);
             if (saveStatus != SAVE_STATUS_OK
-             || (NativeBattleTest_IsTrainerMode() && !NativeBattleTest_DidObserveAiOffense()))
+             || (NativeBattleTest_IsTrainerMode() && !NativeBattleTest_DidObserveAiOffense())
+             || (NativeBattleTest_IsMultiPartyMode() && !NativeBattleTest_DidObserveSwitchAndMove()))
                 result = 1;
             else
                 WriteSaveInspection(sBattleSaveSnapshot, sTestFrame);

@@ -349,3 +349,35 @@ Evidence `../evidence-phase2/native-ai-offense-r51/` verifies:
 
 Test executable SHA-256:
 `9D681BC94C2A530995953DDC5D7A16BEA684214DE97FCB4E4F7C3AED14470011`.
+
+## Phase 2.8: three-member party and voluntary switch (2026-10-19)
+
+The `trainer-switch` scenario constructs Mudkip, Treecko and Torchic through
+the production Pokemon constructors. Test-only input automation is invoked
+only from the real action-menu and party-menu handlers: it presses Down/A to
+emit `B_ACTION_SWITCH`, selects party slot 1 and accepts the normal `SHIFT`
+action. It does not call the switch callback directly and does not write
+battle HP, party order or the selected-mon result.
+
+Evidence `../evidence-phase2/native-voluntary-switch-r55/` verifies:
+
+- PASS: the initial saved-party count is 3 and Mudkip is the initial active
+  species (`258`).
+- PASS: the production menus switch to Treecko (`252`), whose battle HP and
+  moves are loaded normally; the trace records `voluntary-switch from=258
+  to=252`.
+- PASS: after the switch, the player controller selects a real Treecko move;
+  Pound PP changes `35 -> 32` during the completed trainer battle.
+- PASS: the pending AI target baseline follows the real switch from Mudkip to
+  Treecko, then observes Tackle reducing Treecko from 24 to 20 HP; Treecko
+  eventually reaches 9/24 HP without fixture writes to HP.
+- PASS: victory returns to Route 102, awards EXP to Mudkip and Treecko, awards
+  money, and sets Calvin's trainer flag.
+- PASS: an independent second process loads all three members with exact
+  species, level, HP, status, EXP and PP equality. Map, money, inventory and
+  selected flags also match; `result.json` reports PASS.
+- PENDING: forced switching after a faint and complete player defeat are not
+  covered by this scenario.
+
+The test executable used for this evidence has SHA-256
+`96726B4550375E817A125A09ADE47405FF492EEDB255A43190A926AD42CEA876`.

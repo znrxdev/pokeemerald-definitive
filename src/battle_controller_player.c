@@ -36,6 +36,7 @@
 
 #ifdef NATIVE_BATTLE_TEST
 #include <stdio.h>
+#include "platform.h"
 #endif
 #include "constants/battle_anim.h"
 #include "constants/battle_move_effects.h"
@@ -238,6 +239,10 @@ static enum Item GetNextBall(enum Item ballId)
 static void HandleInputChooseAction(enum BattlerId battler)
 {
     enum Item itemId = gBattleResources->bufferA[battler][2] | (gBattleResources->bufferA[battler][3] << 8);
+
+#ifdef NATIVE_BATTLE_TEST
+    NativeBattleTest_AutomateActionMenu();
+#endif
 
     DoBounceEffect(battler, BOUNCE_HEALTHBOX, 7, 1);
     DoBounceEffect(battler, BOUNCE_MON, 7, 1);
@@ -698,11 +703,12 @@ void HandleInputChooseMove(enum BattlerId battler)
         PlaySE(SE_SELECT);
 
 #ifdef NATIVE_BATTLE_TEST
-        fprintf(stderr, "NATIVE_BATTLE move-select battler=%u slot=%u move=%u category=%u\n",
-                battler, gMoveSelectionCursor[battler],
+        fprintf(stderr, "NATIVE_BATTLE move-select battler=%u species=%u slot=%u move=%u category=%u\n",
+                battler, gBattleMons[battler].species, gMoveSelectionCursor[battler],
                 moveInfo->moves[gMoveSelectionCursor[battler]],
                 GetMoveCategory(moveInfo->moves[gMoveSelectionCursor[battler]]));
         fflush(stderr);
+        NativeBattleTest_RecordPlayerMove(gBattleMons[battler].species);
 #endif
 
         enum MoveTarget moveTarget = GetBattlerMoveSelectionTargetType(battler, moveInfo->moves[gMoveSelectionCursor[battler]]);
