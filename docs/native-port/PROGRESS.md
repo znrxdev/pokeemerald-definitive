@@ -158,11 +158,16 @@ claim that corruption recovery semantics match the GBA implementation.
 
 The full Expansion battle test runner was also invoked with controlled move
 filters.  It began compiling the ARM test image, but it is an mGBA/GBA test
-artifact rather than the native Windows executable and did not provide native
-battle evidence.  The native headless runtime has not yet completed a real
-wild or trainer battle; therefore physical/special behavior remains verified
-only by the isolated engine test until a battle fixture can drive
-`CB2_InitBattle` and the battle callbacks on the SDL runtime.
+artifact rather than the native Windows executable.  A separate
+`NATIVE_BATTLE_TEST` fixture now uses the production warp and
+`BattleSetup_StartWildBattle` paths in a test-only executable.  Evidence
+`../evidence-phase2/native-wild-battle-r13.state.txt` reaches Route 102 with
+`battle: 1` after the transition and no access violation.  The transition
+callback lifetime bug that caused the earlier `0xC0000005` was fixed by
+clearing native VBlank/HBlank callbacks before releasing transition state.
+Selection of a move, HP change, battle completion and return to the overworld
+are still pending; physical/special behavior therefore remains verified only
+by the isolated engine test at this checkpoint.
 
 Audio hashes and generated WAV samples remain reproducible.  Manual listening
 through a normal Windows session is still pending.

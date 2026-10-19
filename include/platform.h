@@ -16,5 +16,8 @@ void Platform_SetDateTime(struct SiiRtcInfo *rtc);
 void Platform_GetTime(struct SiiRtcInfo *rtc);
 void Platform_SetTime(struct SiiRtcInfo *rtc);
 void Platform_SetAlarm(u8 *alarmData);
+#ifdef NATIVE_BATTLE_TEST
+void NativeBattleTest_Tick(u32 frame);
+#endif
 
 #endif

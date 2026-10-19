@@ -29,6 +29,15 @@ KEEP_TEMPS  ?= 0
 FILE_NAME := poke$(BUILD_NAME)
 BUILD_DIR := build
 
+# The battle fixture is a separate native test executable.  It is never
+# enabled by the normal `native-windows` target or by the shipped executable.
+NATIVE_BATTLE_TEST ?= 0
+ifneq (,$(filter native-battle-test,$(MAKECMDGOALS)))
+  BUILD_NAME := emerald-battle-test
+  FILE_NAME := poke$(BUILD_NAME)
+  NATIVE_BATTLE_TEST := 1
+endif
+
 # Compares the ROM to a checksum of the original - only makes sense using when non-modern
 COMPARE     ?= 0
 # Executes the Test Runner System that checks that all mechanics work as expected
@@ -63,7 +72,7 @@ endif
 ifneq (,$(filter release tidyrelease,$(MAKECMDGOALS)))
   RELEASE := 1
 endif
-ifneq (,$(filter native-windows tidy-native,$(MAKECMDGOALS)))
+ifneq (,$(filter native-windows native-battle-test tidy-native,$(MAKECMDGOALS)))
   PORTABLE := 1
   TARGET_OS := WINDOWS
 endif
@@ -190,6 +199,9 @@ CPPFLAGS := $(INCLUDE_CPP_ARGS) -Wno-trigraphs -DMODERN=1 -DTESTING=$(TEST) -D$(
 ifeq ($(PORTABLE),1)
   CPPFLAGS += -DPORTABLE -DUBFIX -DVER_64BIT
   CPPFLAGS += $(shell pkg-config --cflags sdl2)
+endif
+ifeq ($(NATIVE_BATTLE_TEST),1)
+  CPPFLAGS += -DNATIVE_BATTLE_TEST
 endif
 ifeq ($(RELEASE),1)
 	override CPPFLAGS += -DRELEASE
@@ -387,6 +399,7 @@ compare: all
 debug: all
 release: all
 native-windows: all
+native-battle-test: all
 # Uncomment the next line, and then comment the 4 lines after it to reenable agbcc.
 #agbcc: all
 agbcc:

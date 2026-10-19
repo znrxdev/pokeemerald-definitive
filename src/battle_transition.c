@@ -1022,6 +1022,14 @@ bool8 IsBattleTransitionDone(void)
     if (gTasks[taskId].tTransitionDone)
     {
         DestroyTask(taskId);
+#ifdef PORTABLE
+        // The native host services VBlank callbacks independently of the
+        // game callback. Clear transition callbacks before releasing the
+        // transition heap block so a final host frame cannot dereference the
+        // now-invalid sTransitionData pointer.
+        SetVBlankCallback(NULL);
+        SetHBlankCallback(NULL);
+#endif
         FREE_AND_SET_NULL(sTransitionData);
         return TRUE;
     }

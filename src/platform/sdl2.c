@@ -82,6 +82,21 @@ static void FindDataFiles(void);
 static void ToggleFullscreen(void);
 static int RunTestMode(void);
 
+#ifdef NATIVE_BATTLE_TEST
+static LONG WINAPI NativeBattleCrashFilter(EXCEPTION_POINTERS *info)
+{
+    fprintf(stderr, "NATIVE_BATTLE exception=0x%08lX address=%p\n",
+            info->ExceptionRecord->ExceptionCode,
+            info->ExceptionRecord->ExceptionAddress);
+    fprintf(stderr, "NATIVE_BATTLE module=%p\n", (void *)GetModuleHandleA(NULL));
+#if defined(_M_X64) || defined(__x86_64__)
+    fprintf(stderr, "NATIVE_BATTLE rip=%p\n", (void *)info->ContextRecord->Rip);
+#endif
+    fflush(stderr);
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+#endif
+
 int main(int argc, char **argv)
 {
     if (!ParseArgs(argc, argv))
@@ -809,6 +824,9 @@ static int RunTestMode(void)
     static uint16_t image[DISPLAY_WIDTH * DISPLAY_HEIGHT];
 
     cgb_audio_init(AUDIO_SAMPLE_RATE);
+#ifdef NATIVE_BATTLE_TEST
+    SetUnhandledExceptionFilter(NativeBattleCrashFilter);
+#endif
     AgbMain();
 
     for (sTestFrame = 0; ReadTestInput(&sTestButtons); sTestFrame++)
@@ -816,6 +834,9 @@ static int RunTestMode(void)
         bool ranFrame;
 
         ENTER_VBLANK();
+#ifdef NATIVE_BATTLE_TEST
+        NativeBattleTest_Tick(sTestFrame);
+#endif
         ranFrame = RunMainLoop();
         memset(image, 0, sizeof(image));
         DrawFrame(image);
