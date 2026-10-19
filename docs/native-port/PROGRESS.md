@@ -260,3 +260,64 @@ process.  Native remains the reference for platform behavior, while the 109
 whole-tree merge conflicts show why moving Expansion mechanics back into Native
 is the higher-risk direction.  The recommendation remains provisional only
 because battle and save/load have not yet passed their required regressions.
+
+## Native save inspection and script-driven trainer fixture (2026-10-19)
+
+The test executable now has two mutually separate persistence roles.  With
+`--battle-save-snapshot`, process 1 waits for the production battle callbacks
+to return to the field, saves through `TrySavingData(SAVE_NORMAL)`, writes a
+structured snapshot and exits.  With `--inspect-save`, process 2 disables
+`NativeBattleTest_Tick`, follows the normal Continue/load path, waits for
+`CB2_Overworld`, and only then observes the loaded save.  It never calls
+`PrepareBattleParty` or changes the loaded party, bag, money or flags.
+
+`tools/native/run_postbattle_persistence.ps1` creates an isolated directory,
+starts both processes independently, checks the 128 KiB save, removes only the
+nonpersistent frame counter, and compares the complete JSON snapshots.  The
+snapshot uses the production decryption accessors for money and bag quantities;
+an initial raw-field implementation was rejected when it exposed different
+ciphertexts across loads.
+
+The trainer scenario does not call `BattleSetup_StartTrainerBattle` itself. It
+warps through the normal map loader to Route 102 at `(33,17)`, inside the sight
+line of the existing Calvin object event. Field control detects the trainer,
+runs `Route102_EventScript_Calvin`, and that script supplies the trainer battle
+parameters and return context. Evidence is under
+`../evidence-phase2/native-trainer-r49/`.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Load-only inspector avoids party fixture | PASS | process 2 reaches frame 1143 with no `NATIVE_BATTLE` fixture trace |
+| Process 1 battle, production save, exit | PASS | `process1.stderr.txt`: save status 1; `postbattle.sav`: 131072 bytes |
+| Independent process 2 load | PASS | `process2.stdout.txt` reads flash sectors; `process2-loaded.json` emitted after overworld |
+| Exact semantic comparison after restart | PASS | `result.json`; map, position, money, party, HP/status/EXP/PP, inventory and selected flags match |
+| Existing trainer event/script initialization | PASS | Calvin sight event; battle starts at frame 7232 and returns at 9800 |
+| Trainer victory effects | PASS | EXP `5460 -> 5477`, money `2840 -> 3080`, PP `15 -> 14`, Calvin flag `0 -> 1` |
+| Trainer state persistence | PASS | both snapshots contain EXP 5477, money 3080, PP 14 and `trainerCalvin:1` |
+| Opponent controller/AI participation | PARTIAL | opponent controller is active, but the level-5 Poochyena is defeated before a damaging AI action is observed |
+| Multi-Pokemon voluntary/forced switching | PENDING | not implemented by this checkpoint |
+
+Reproduction commands (PowerShell from the repository root):
+
+```powershell
+& C:\msys64\usr\bin\bash.exe -lc 'export PATH=/ucrt64/bin:/usr/bin:$PATH; make native-battle-test -j2'
+.\tools\native\run_postbattle_persistence.ps1 `
+  -Executable .\pokeemerald-battle-test-native.exe `
+  -OutputDirectory ..\evidence-phase2\native-trainer-r49 `
+  -Scenario trainer
+& C:\msys64\usr\bin\bash.exe -lc 'export PATH=/ucrt64/bin:/usr/bin:$PATH; make tidy-native; make native-windows -j2'
+```
+
+Artifacts from the final builds:
+
+- `pokeemerald-battle-test-native.exe`: SHA-256
+  `656A52CFDCA0EBAAE3B1CAD7500FA39C2A5F7416C677A03C8317CD7D83A816E7`.
+- `pokeemerald-native.exe`: clean PE32+ x86-64 production build, SHA-256
+  `4A3302ABC1C624CE62DB2D56AD7A9CA7453396A6DEA61D1362986D7537F89706`.
+- Production string/symbol inspection finds none of `--inspect-save`,
+  `--battle-save-snapshot`, `--battle-scenario`, `NATIVE_BATTLE`,
+  `NativeBattleTest` or `WriteSaveInspection`.
+- The production load regression exits 0 and retains saved map `[1,0]`,
+  position `[8,7]` (`production-load-regression-r49.state.txt`).
+
+Mega Evolution, followers and day/night remain intentionally untouched.

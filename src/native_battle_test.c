@@ -7,11 +7,15 @@
 #include "battle.h"
 #include "battle_controllers.h"
 #include "battle_setup.h"
+#include "event_data.h"
+#include "constants/flags.h"
 #include "constants/maps.h"
 #include "constants/map_groups.h"
 #include "constants/moves.h"
+#include "constants/opponents.h"
 #include "constants/species.h"
 #include "main.h"
+#include "money.h"
 #include "overworld.h"
 #include "pokemon.h"
 #include "platform.h"
@@ -28,6 +32,12 @@ static enum
     BATTLE_TEST_IN_BATTLE,
     BATTLE_TEST_FINISHED,
 } sBattleTestState;
+static bool32 sTrainerMode;
+
+void NativeBattleTest_SetTrainerMode(bool32 enabled)
+{
+    sTrainerMode = enabled;
+}
 
 static void PrepareBattleParty(void)
 {
@@ -53,7 +63,11 @@ void NativeBattleTest_Tick(u32 frame)
     {
         // Route 102 has no introductory Birch rescue script, so the battle
         // request cannot race a map-script transition.
-        SetWarpDestination(MAP_GROUP(MAP_ROUTE102), MAP_NUM(MAP_ROUTE102), WARP_ID_NONE, 10, 10);
+        // Calvin is a real Route 102 object event at (33,14), facing down with
+        // sight range 3. Trainer mode lands in that sight line and lets field
+        // control discover and run Route102_EventScript_Calvin.
+        SetWarpDestination(MAP_GROUP(MAP_ROUTE102), MAP_NUM(MAP_ROUTE102), WARP_ID_NONE,
+                           sTrainerMode ? 33 : 10, sTrainerMode ? 17 : 10);
         WarpIntoMap();
         SetMainCallback2(CB2_LoadMap);
         sBattleTestState = BATTLE_TEST_WAIT_ROUTE;
@@ -72,6 +86,13 @@ void NativeBattleTest_Tick(u32 frame)
         // completed. This avoids the warp/save-block initialization path
         // replacing the test party before BattleSetup_StartWildBattle().
         PrepareBattleParty();
+        if (sTrainerMode)
+        {
+            sBattleTestState = BATTLE_TEST_WAIT_BATTLE;
+            printf("NATIVE_BATTLE trainer-event-ready frame=%u trainer=CALVIN_1 map=ROUTE102 pos=33,17\n", frame);
+            fflush(stdout);
+            return;
+        }
         // The production BattleSetup_StartWildBattle path expects the
         // encounter generator to have populated the opponent party first.
         // Use the same production constructor with a fixed species/level so
@@ -129,20 +150,27 @@ void NativeBattleTest_Tick(u32 frame)
     {
         printf("NATIVE_BATTLE returned-to-overworld frame=%u map=%u,%u\n",
                frame, gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
-        fprintf(stderr, "NATIVE_BATTLE post-battle species=%u hp=%u maxhp=%u level=%u exp=%u money=%u pp=%u/%u status=%08x\n",
+        fprintf(stderr, "NATIVE_BATTLE post-battle species=%u hp=%u maxhp=%u level=%u exp=%u money=%u pp=%u/%u status=%08x trainer=%u trainerFlag=%u\n",
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_MAX_HP),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_LEVEL),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_EXP),
-                gSaveBlock1Ptr->money,
+                GetMoney(&gSaveBlock1Ptr->money),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_PP1),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_PP2),
-                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_STATUS));
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_STATUS),
+                sTrainerMode ? TRAINER_CALVIN_1 : 0,
+                sTrainerMode ? HasTrainerBeenFought(TRAINER_CALVIN_1) : 0);
         fflush(stdout);
         fflush(stderr);
         sBattleTestState = BATTLE_TEST_FINISHED;
     }
+}
+
+bool32 NativeBattleTest_IsFinished(void)
+{
+    return sBattleTestState == BATTLE_TEST_FINISHED;
 }
 
 #endif // NATIVE_BATTLE_TEST

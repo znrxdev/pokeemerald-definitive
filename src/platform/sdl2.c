@@ -12,6 +12,11 @@
 #include <SDL2/SDL.h>
 
 #include "global.h"
+#include "main.h"
+#include "overworld.h"
+#ifdef NATIVE_BATTLE_TEST
+#include "save.h"
+#endif
 #include "platform.h"
 #include "rtc.h"
 #include "gba/defines.h"
@@ -61,6 +66,10 @@ static u32 sTestFrame;
 static u64 sTestAudioHash;
 static FILE *sTestAudio;
 static FILE *sTestState;
+#ifdef NATIVE_BATTLE_TEST
+static FILE *sInspectSave;
+static FILE *sBattleSaveSnapshot;
+#endif
 static const char *sFeatureTest;
 
 extern void AgbMain(void);
@@ -650,6 +659,41 @@ static bool ParseArgs(int argc, char **argv)
                 return false;
             }
         }
+#ifdef NATIVE_BATTLE_TEST
+        else if (strcmp(arg, "--inspect-save") == 0)
+        {
+            sTestMode = true;
+            sInspectSave = fopen(value, "w");
+            if (sInspectSave == NULL)
+            {
+                fprintf(stderr, "Could not open save inspection output %s\n", value);
+                return false;
+            }
+        }
+        else if (strcmp(arg, "--battle-save-snapshot") == 0)
+        {
+            sTestMode = true;
+            sBattleSaveSnapshot = fopen(value, "w");
+            if (sBattleSaveSnapshot == NULL)
+            {
+                fprintf(stderr, "Could not open post-battle snapshot output %s\n", value);
+                return false;
+            }
+        }
+        else if (strcmp(arg, "--battle-scenario") == 0)
+        {
+            sTestMode = true;
+            if (strcmp(value, "wild") == 0)
+                NativeBattleTest_SetTrainerMode(FALSE);
+            else if (strcmp(value, "trainer") == 0)
+                NativeBattleTest_SetTrainerMode(TRUE);
+            else
+            {
+                fprintf(stderr, "Unknown battle scenario %s (expected wild or trainer)\n", value);
+                return false;
+            }
+        }
+#endif // NATIVE_BATTLE_TEST
         else if (strcmp(arg, "--test-audio") == 0)
         {
             sTestAudio = fopen(value, "wb");
@@ -822,6 +866,7 @@ static void WriteTestScreenshot(const uint16_t *image)
 static int RunTestMode(void)
 {
     static uint16_t image[DISPLAY_WIDTH * DISPLAY_HEIGHT];
+    int result = 0;
 
     cgb_audio_init(AUDIO_SAMPLE_RATE);
 #ifdef NATIVE_BATTLE_TEST
@@ -835,7 +880,8 @@ static int RunTestMode(void)
 
         ENTER_VBLANK();
 #ifdef NATIVE_BATTLE_TEST
-        NativeBattleTest_Tick(sTestFrame);
+        if (sInspectSave == NULL)
+            NativeBattleTest_Tick(sTestFrame);
 #endif
         ranFrame = RunMainLoop();
         memset(image, 0, sizeof(image));
@@ -848,6 +894,37 @@ static int RunTestMode(void)
             RunDMAsAndVBlank();
             AudioUpdate();
         }
+
+#ifdef NATIVE_BATTLE_TEST
+        // Inspection is observational: wait until the normal continue-game
+        // path reaches the overworld, then export without running the battle
+        // fixture or mutating the loaded save blocks.
+        if (sInspectSave != NULL && gMain.callback2 == CB2_Overworld
+         && !gMain.inBattle && gSaveBlock1Ptr != NULL)
+        {
+            WriteSaveInspection(sInspectSave, sTestFrame);
+            fclose(sInspectSave);
+            sInspectSave = NULL;
+            break;
+        }
+
+        // Persist through the production serializer only after the production
+        // battle callbacks have returned to the field.  The snapshot is taken
+        // after CopyPartyAndObjectsToSave has populated the save blocks.
+        if (sBattleSaveSnapshot != NULL && NativeBattleTest_IsFinished())
+        {
+            u8 saveStatus = TrySavingData(SAVE_NORMAL);
+
+            fprintf(stderr, "NATIVE_BATTLE save status=%u frame=%u\n", saveStatus, sTestFrame);
+            if (saveStatus != SAVE_STATUS_OK)
+                result = 1;
+            else
+                WriteSaveInspection(sBattleSaveSnapshot, sTestFrame);
+            fclose(sBattleSaveSnapshot);
+            sBattleSaveSnapshot = NULL;
+            break;
+        }
+#endif
 
         if (sTestHashes != NULL)
             fprintf(sTestHashes, "%u %016llx %016llx\n", sTestFrame,
@@ -869,9 +946,25 @@ static int RunTestMode(void)
         WriteWavHeader(sTestAudio, size - 44);
         fclose(sTestAudio);
     }
+#ifdef NATIVE_BATTLE_TEST
+    if (sInspectSave != NULL)
+    {
+        fprintf(stderr, "Save inspection did not reach the overworld before test input ended\n");
+        fclose(sInspectSave);
+        sInspectSave = NULL;
+        result = 1;
+    }
+    if (sBattleSaveSnapshot != NULL)
+    {
+        fprintf(stderr, "Battle did not finish before test input ended; save was not written\n");
+        fclose(sBattleSaveSnapshot);
+        sBattleSaveSnapshot = NULL;
+        result = 1;
+    }
+#endif
     fclose(sTestInput);
     CloseSaveFile();
-    return 0;
+    return result;
 }
 
 #endif // PORTABLE

@@ -18,6 +18,8 @@ void Platform_SetTime(struct SiiRtcInfo *rtc);
 void Platform_SetAlarm(u8 *alarmData);
 #ifdef NATIVE_BATTLE_TEST
 void NativeBattleTest_Tick(u32 frame);
+bool32 NativeBattleTest_IsFinished(void);
+void NativeBattleTest_SetTrainerMode(bool32 enabled);
 #endif
 
 #endif

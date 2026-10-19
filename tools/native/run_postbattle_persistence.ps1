@@ -1,0 +1,131 @@
+param(
+    [Parameter(Mandatory = $true)]
+    [string] $Executable,
+
+    [Parameter(Mandatory = $true)]
+    [string] $OutputDirectory,
+
+    [ValidateSet('wild', 'trainer')]
+    [string] $Scenario = 'wild'
+)
+
+$ErrorActionPreference = 'Stop'
+
+$executablePath = (Resolve-Path -LiteralPath $Executable).Path
+$outputPath = [IO.Path]::GetFullPath($OutputDirectory)
+
+if (Test-Path -LiteralPath $outputPath) {
+    if ((Get-ChildItem -LiteralPath $outputPath -Force | Measure-Object).Count -ne 0) {
+        throw "OutputDirectory must be empty: $outputPath"
+    }
+} else {
+    New-Item -ItemType Directory -Path $outputPath | Out-Null
+}
+
+$battleInput = Join-Path $outputPath 'process1.input.txt'
+$loadInput = Join-Path $outputPath 'process2.input.txt'
+$savePath = Join-Path $outputPath 'postbattle.sav'
+$beforePath = Join-Path $outputPath 'process1-postbattle.json'
+$afterPath = Join-Path $outputPath 'process2-loaded.json'
+
+# A is pulsed instead of held because the production menus consume JOY_NEW.
+$battleLines = [Collections.Generic.List[string]]::new()
+$battleLines.Add('600 -')
+for ($i = 0; $i -lt 800; $i++) {
+    $battleLines.Add('1 A')
+    $battleLines.Add('30 -')
+}
+[IO.File]::WriteAllLines($battleInput, $battleLines)
+
+$loadLines = [Collections.Generic.List[string]]::new()
+$loadLines.Add('300 -')
+$loadLines.Add('1 START')
+$loadLines.Add('660 -')
+for ($i = 0; $i -lt 250; $i++) {
+    $loadLines.Add('1 A')
+    $loadLines.Add('30 -')
+}
+[IO.File]::WriteAllLines($loadInput, $loadLines)
+
+function Invoke-NativeProcess {
+    param(
+        [string[]] $Arguments,
+        [string] $Name
+    )
+
+    $stdout = Join-Path $outputPath "$Name.stdout.txt"
+    $stderr = Join-Path $outputPath "$Name.stderr.txt"
+    $process = Start-Process -FilePath $executablePath `
+        -ArgumentList $Arguments `
+        -WorkingDirectory (Split-Path -Parent $executablePath) `
+        -RedirectStandardOutput $stdout `
+        -RedirectStandardError $stderr `
+        -PassThru
+
+    if (-not $process.WaitForExit(120000)) {
+        $process.Kill()
+        $process.WaitForExit()
+        throw "$Name timed out"
+    }
+    if ($process.ExitCode -ne 0) {
+        throw "$Name exited with $($process.ExitCode); see $stderr"
+    }
+}
+
+# Process 1 executes the production battle callbacks, serializes with
+# TrySavingData(SAVE_NORMAL), and exits. Process 2 is then started afresh.
+$process1Arguments = @(
+    '--save', $savePath,
+    '--test-input', $battleInput,
+    '--battle-save-snapshot', $beforePath
+)
+if ($Scenario -eq 'trainer') {
+    $process1Arguments += @('--battle-scenario', 'trainer')
+}
+Invoke-NativeProcess -Name 'process1' -Arguments $process1Arguments
+
+if ((Get-Item -LiteralPath $savePath).Length -ne 131072) {
+    throw "Unexpected native save size"
+}
+
+Invoke-NativeProcess -Name 'process2' -Arguments @(
+    '--save', $savePath,
+    '--test-input', $loadInput,
+    '--inspect-save', $afterPath
+)
+
+$before = Get-Content -LiteralPath $beforePath -Raw | ConvertFrom-Json
+$after = Get-Content -LiteralPath $afterPath -Raw | ConvertFrom-Json
+$before.PSObject.Properties.Remove('frame')
+$after.PSObject.Properties.Remove('frame')
+$beforeCanonical = $before | ConvertTo-Json -Depth 20 -Compress
+$afterCanonical = $after | ConvertTo-Json -Depth 20 -Compress
+
+if ($beforeCanonical -cne $afterCanonical) {
+    throw "Post-battle state differs after process restart.`nBEFORE=$beforeCanonical`nAFTER=$afterCanonical"
+}
+
+if ($Scenario -eq 'trainer') {
+    if (-not $after.flags.trainerCalvin) {
+        throw 'Trainer battle completed without persisting Calvin defeated flag'
+    }
+    if ([int]$after.money -le 2840) {
+        throw "Trainer reward was not applied: money=$($after.money)"
+    }
+    if ([int]$after.party[0].exp -le 5460) {
+        throw "Trainer experience was not applied: exp=$($after.party[0].exp)"
+    }
+}
+
+$result = [ordered]@{
+    result = 'PASS'
+    scenario = $Scenario
+    executableSha256 = (Get-FileHash -LiteralPath $executablePath -Algorithm SHA256).Hash
+    saveSha256 = (Get-FileHash -LiteralPath $savePath -Algorithm SHA256).Hash
+    compared = @('map', 'pos', 'money', 'party.species', 'party.level', 'party.hp',
+        'party.maxHp', 'party.status', 'party.exp', 'party.pp', 'inventory', 'flags')
+    process1Snapshot = $beforePath
+    process2Snapshot = $afterPath
+}
+$result | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $outputPath 'result.json')
+$result | ConvertTo-Json -Depth 5
