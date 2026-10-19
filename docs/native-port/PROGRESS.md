@@ -92,9 +92,9 @@ not be described as a playable native build.
 ## Native runtime milestone
 
 `make native-windows` now builds `pokeemerald-native.exe` from the real
-Expansion engine.  The current artifact is PE32+ x86-64, 45,014,567 bytes,
+Expansion engine.  The current artifact is PE32+ x86-64, 45,014,387 bytes,
 has 14 PE sections, and has SHA-256
-`5947A2A5F439CF1689B25F819DC7C453C064EB9EE417ED2FA3149762E1AA76B5`.
+`F54EC45786D6197031A0840D8149B2E4DC21E63FD98A868837ECB627A253DBB1`.
 SDL2 and its support libraries are statically linked; the import table contains
 only Windows system/UCRT DLLs.
 
@@ -107,7 +107,7 @@ Verified on Windows:
 
 | Check | Result | Evidence/limit |
 | --- | --- | --- |
-| Native x64 compile and link | PASS | `native-runtime-build-67.txt` |
+| Native x64 compile and link | PASS | `native-runtime-build-68.txt` (source objects rebuilt; final link completed) |
 | Real window starts | PASS | SDL window captured while the intro/title animation was running |
 | Copyright, Expansion intro and Emerald title render | PASS | deterministic PNG frames under `headless-title-r6-shots` |
 | Keyboard START/input path | PASS | title transitions to `NEW GAME / OPTION` |
@@ -117,7 +117,8 @@ Verified on Windows:
 | Audio mixer produces changing output | PASS (pipeline only) | deterministic WAV/audio hashes change during intro and music |
 | Deterministic regression | PASS | two 9,106-frame exploration runs have identical SHA-256 `44407DDE5804BAD837B6A9213A635F096EBD5D910E1D2ED0734A6983D8DFFF6D` |
 | In-game battle demonstrating physical/special | PENDING | isolated calculation is not a full battle validation |
-| Save, restart and load | PENDING | save file remains empty before the first manual save point |
+| Save to native flash file | PASS | `headless-save-r30.sav`, 131072 bytes, 56403 non-FF bytes; no process error |
+| Restart and load saved map | PASS | `headless-load-r31.state.txt` starts at saved map `[1,0]`, position `[8,7]` |
 | Audio heard and judged in a normal session | PENDING | generated samples/hashes are verified, subjective playback is not |
 | Mega Evolution | PENDING | do not start until battle and save/load baselines pass |
 | Followers and day/night | PENDING | evaluation follows the core runtime baseline |
@@ -142,7 +143,7 @@ Native-specific failures found and fixed during this milestone:
 | SDL renderer, input and real game main loop | Verified through initial overworld | broader map/UI regression pending |
 | Expansion script data on x64 | Verified through startup and initial map scripts | battle/contest/late-game scripts pending |
 | RTC | Verified at startup with deterministic test clock | day/night behavior pending |
-| Save storage | Compiles, not functionally verified | manual save, restart, corruption handling |
+| Save storage | Verified for normal save/restart | corruption handling and link-save variants remain pending |
 | Audio | Pipeline verified | audible playback and broader song/SFX coverage |
 | Headless regression harness | Operational | add battle, save/load and feature scenarios |
 | Battle regression | Pending | first mandatory gate before Mega Evolution |

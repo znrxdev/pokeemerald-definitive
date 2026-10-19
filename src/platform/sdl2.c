@@ -364,7 +364,9 @@ static void CloseSaveFile()
 {
     if (sSaveFile != NULL)
     {
+        StoreSaveFile();
         fclose(sSaveFile);
+        sSaveFile = NULL;
     }
 }
 
