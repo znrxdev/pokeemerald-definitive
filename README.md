@@ -1,3 +1,53 @@
+# Pokémon Emerald: Definitive Edition
+
+This repository is the native Windows x64 runtime experiment for Pokémon
+Emerald: Definitive Edition. It keeps `rh-hideout/pokeemerald-expansion` as
+the gameplay and data base, and uses `fuddlesworth/pokeemerald-native` as a
+platform-port reference. The executable is C code linked against SDL2; it is
+not an emulator and does not contain a commercial ROM.
+
+## Build and test
+
+The supported Windows build environment is MSYS2 UCRT64 with GNU Make,
+MinGW-w64 GCC and SDL2 development packages:
+
+```sh
+export PATH=/ucrt64/bin:/usr/bin:$PATH
+make native-windows -j2
+make native-battle-test -j2
+```
+
+The normal executable is `pokeemerald-native.exe`. The test-only executable is
+`pokeemerald-battle-test-native.exe`; it contains `NATIVE_BATTLE_TEST`
+fixtures and must not be treated as the production build. Run the reproducible
+post-battle persistence matrix with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/native/run_native_regression.ps1 `
+  -Executable .\pokeemerald-battle-test-native.exe `
+  -OutputDirectory ..\evidence-phase2\native-regression
+```
+
+The native save inspector and corruption harness are documented in
+`docs/native-port/PROGRESS.md`. Evidence directories and generated binaries
+are intentionally excluded from Git; keep them in an external evidence path.
+
+## Verified status
+
+Fixtures currently verify exploration, real wild and trainer battles, physical
+and special damage, AI offense, switches, status behavior, experience and
+evolution, native save/reload, corruption recovery, Leftovers and one complete
+Blaziken → Mega Blaziken flow. The ordinary production executable has been
+rebuilt separately and scanned for fixture instrumentation. Freeze coverage,
+additional Mega restrictions/interactions and human audio quality remain
+pending; the game is not presented as finished.
+
+Directory roles: `src/` and `include/` contain the engine, `tools/native/`
+contains Windows harnesses, `docs/native-port/` contains evidence-backed
+progress, and `test/` contains the upstream Expansion battle tests.
+
+Credits and licenses from the upstream Expansion project are preserved below.
+
 # About `pokeemerald-expansion`
 
 ![Gif that shows debugging functionality that is unique to pokeemerald-expansion such as rerolling Trainer ID, Cheat Start, PC from Debug Menu, Debug PC Fill, Pokémon Sprite Visualizer, Debug Warp to Map, and Battle Debug Menu](https://github.com/user-attachments/assets/cf9dfbee-4c6b-4bca-8e0a-07f116ef891c) ![Gif that shows overworld functionality that is unique to pokeemerald-expansion such as indoor running, BW2 style map popups, overworld followers, DNA Splicers, Gen 1 style fishing, OW Item descriptions, Quick Run from Battle, Use Last Ball, Wild Double Battles, and Catch from EXP](https://github.com/user-attachments/assets/383af243-0904-4d41-bced-721492fbc48e) ![Gif that shows off a number of modern Pokémon battle mechanics happening in the pokeemerald-expansion engine: 2 vs 1 battles, modern Pokémon, items, moves, abilities, fully customizable opponents and partners, Trainer Slides, and generational gimmicks](https://github.com/user-attachments/assets/50c576bc-415e-4d66-a38f-ad712f3316be)

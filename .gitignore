@@ -67,3 +67,11 @@ tools/aif2pcm/aif2pcm
 __pycache__
 .map_version
 .mapjson_files.rsp
+
+# Native Windows runtime outputs and private test evidence
+*.dll
+*.sav
+*.wav
+evidence-phase2/
+*.ppm
+*.log
