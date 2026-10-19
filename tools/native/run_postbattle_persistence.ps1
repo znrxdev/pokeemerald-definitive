@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $OutputDirectory,
 
-    [ValidateSet('wild', 'wild-leftovers', 'wild-mega', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat', 'trainer-status-poison', 'trainer-status-burn', 'trainer-status-paralysis', 'trainer-status-sleep', 'trainer-status-confusion', 'wild-status-freeze', 'trainer-level-evolution')]
+    [ValidateSet('wild', 'wild-leftovers', 'wild-mega', 'wild-mega-no-stone', 'wild-mega-wrong-item', 'wild-mega-no-ring', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat', 'trainer-status-poison', 'trainer-status-burn', 'trainer-status-paralysis', 'trainer-status-sleep', 'trainer-status-confusion', 'wild-status-freeze', 'trainer-level-evolution')]
     [string] $Scenario = 'wild'
 )
 
@@ -221,6 +221,11 @@ if ($Scenario -eq 'wild-mega') {
     if ($megaRing.Count -ne 1) {
         throw 'Mega Ring did not persist in the key-item pocket'
     }
+}
+if ($Scenario -eq 'wild-mega-no-stone' -or $Scenario -eq 'wild-mega-wrong-item' -or $Scenario -eq 'wild-mega-no-ring') {
+    $traceText = Get-Content -LiteralPath $tracePath -Raw
+    if ($traceText -notmatch 'mega-rejected species=257 item=') { throw "Mega rejection was not observed for $Scenario" }
+    if ($traceText -match 'mega-transformed') { throw "Restricted Mega scenario transformed unexpectedly: $Scenario" }
 }
 if ($Scenario -eq 'trainer-level-evolution') {
     $initialLine = Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') `

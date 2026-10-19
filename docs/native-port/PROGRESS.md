@@ -729,3 +729,14 @@ message, then the distinct Mega Blaziken back sprite and confirmation message.
 The background, opponent sprite and HP/name boxes show no evident corruption
 in those captures. Graphics for this specific transformation are PASS; human
 listening quality remains MANUAL PENDING.
+# Fase 3.1 — Respaldo GitHub y restricciones de Mega (en curso)
+
+Fecha: 2026-10-19
+
+- Implementados en el target exclusivo `native-battle-test` tres escenarios de rechazo legítimo: `wild-mega-no-stone`, `wild-mega-wrong-item` y `wild-mega-no-ring`.
+- Cada escenario reutiliza `CanMegaEvolve`, `AssignUsableGimmicks` y el menú de combate de producción; no se alteran HP, especies ni flags para fabricar un resultado.
+- El fixture registra `mega-rejected` y la compuerta de finalización exige que no haya transformación.
+- Los scripts de persistencia y regresión ya aceptan y asertan los tres escenarios.
+- Estado de verificación: **PENDING**. La compilación no pudo ejecutarse en este entorno porque faltan `gcc`, `cpp`, `pkg-config` y `arm-none-eabi-gcc` en el runtime MSYS2 disponible. El intento reproducible fue `make native-battle-test -j2`.
+- El cambio de equipo después de Mega queda pendiente de una compilación válida del fixture para ajustar la temporización de menús sin introducir atajos.
+

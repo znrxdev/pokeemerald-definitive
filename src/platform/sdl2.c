@@ -777,6 +777,20 @@ static bool ParseArgs(int argc, char **argv)
                 NativeBattleTest_SetEvolutionMode(FALSE);
                 NativeBattleTest_SetMegaMode(TRUE);
             }
+            else if (strcmp(value, "wild-mega-no-stone") == 0
+                  || strcmp(value, "wild-mega-wrong-item") == 0
+                  || strcmp(value, "wild-mega-no-ring") == 0)
+            {
+                NativeBattleTest_SetTrainerMode(FALSE);
+                NativeBattleTest_SetMultiPartyMode(FALSE);
+                NativeBattleTest_SetForcedSwitchMode(FALSE);
+                NativeBattleTest_SetDefeatMode(FALSE);
+                NativeBattleTest_SetStatusMode(0);
+                NativeBattleTest_SetEvolutionMode(FALSE);
+                NativeBattleTest_SetMegaMode(FALSE);
+                NativeBattleTest_SetMegaRestrictionMode(strcmp(value, "wild-mega-no-stone") == 0 ? 1
+                                                       : strcmp(value, "wild-mega-wrong-item") == 0 ? 2 : 3);
+            }
             else if (strcmp(value, "trainer-level-evolution") == 0)
             {
                 NativeBattleTest_SetTrainerMode(TRUE);
@@ -1023,6 +1037,7 @@ static int RunTestMode(void)
              || (NativeBattleTest_IsEvolutionMode() && !NativeBattleTest_DidObserveEvolution())
              || (NativeBattleTest_IsHeldItemMode() && !NativeBattleTest_DidObserveLeftovers())
              || (NativeBattleTest_IsMegaMode() && !NativeBattleTest_DidObserveMegaEvolution())
+             || (NativeBattleTest_IsMegaRestrictionMode() && !NativeBattleTest_DidObserveMegaRejection())
              || (NativeBattleTest_IsDefeatMode() && !NativeBattleTest_DidObserveDefeat())
              || (NativeBattleTest_IsForcedSwitchMode() && !NativeBattleTest_IsDefeatMode()
               && !NativeBattleTest_IsStatusMode()

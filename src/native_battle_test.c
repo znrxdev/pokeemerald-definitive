@@ -48,6 +48,8 @@ static bool32 sEvolutionMode;
 static bool32 sHeldItemMode;
 static bool32 sLeftoversObserved;
 static bool32 sMegaMode;
+static bool32 sMegaRestrictionMode;
+static bool32 sMegaRejectionObserved;
 static bool32 sMegaEligibleObserved;
 static bool32 sMegaEvolutionObserved;
 static bool32 sMegaMoveObserved;
@@ -110,7 +112,7 @@ void NativeBattleTest_AutomateActionMenu(void)
 
 void NativeBattleTest_AutomateMoveMenu(void)
 {
-    if (sMegaMode && !sMegaEvolutionObserved && sMoveMenuAutomationPhase < 3)
+    if ((sMegaMode || sMegaRestrictionMode) && !sMegaEvolutionObserved && sMoveMenuAutomationPhase < 3)
     {
         switch (sMoveMenuAutomationPhase++)
         {
@@ -246,6 +248,11 @@ void NativeBattleTest_SetMegaMode(bool32 enabled)
     sMegaMode = enabled;
 }
 
+void NativeBattleTest_SetMegaRestrictionMode(u8 mode)
+{
+    sMegaRestrictionMode = mode;
+}
+
 bool32 NativeBattleTest_IsTrainerMode(void)
 {
     return sTrainerMode;
@@ -284,6 +291,11 @@ bool32 NativeBattleTest_IsHeldItemMode(void)
 bool32 NativeBattleTest_IsMegaMode(void)
 {
     return sMegaMode;
+}
+
+bool32 NativeBattleTest_IsMegaRestrictionMode(void)
+{
+    return sMegaRestrictionMode;
 }
 
 bool32 NativeBattleTest_DidObserveAiOffense(void)
@@ -329,6 +341,12 @@ bool32 NativeBattleTest_DidObserveLeftovers(void)
 bool32 NativeBattleTest_DidObserveMegaEvolution(void)
 {
     return sMegaEligibleObserved && sMegaEvolutionObserved && sMegaMoveObserved;
+}
+
+bool32 NativeBattleTest_DidObserveMegaRejection(void)
+{
+    return sMegaRejectionObserved && !sMegaEvolutionObserved
+        && GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES) == SPECIES_BLAZIKEN;
 }
 
 void NativeBattleTest_RecordLeftovers(enum BattlerId battler)
@@ -437,9 +455,9 @@ static void PrepareBattleParty(void)
         move1 = MOVE_SHADOW_BALL;
         break;
     default:
-        species = sMegaMode ? SPECIES_BLAZIKEN : (sEvolutionMode ? SPECIES_WURMPLE : (sDefeatMode ? SPECIES_HOPPIP : (sForcedSwitchMode ? SPECIES_WURMPLE : SPECIES_MUDKIP)));
-        level = sMegaMode ? 50 : (sEvolutionMode ? 6 : (sForcedSwitchMode ? 1 : (sTrainerMode ? 8 : 20)));
-        move0 = sMegaMode ? MOVE_WATERFALL : (sEvolutionMode ? MOVE_TACKLE : (sDefeatMode ? MOVE_SPLASH : (sForcedSwitchMode ? MOVE_GROWL : (sTrainerMode ? MOVE_TACKLE : MOVE_WATERFALL))));
+        species = (sMegaMode || sMegaRestrictionMode) ? SPECIES_BLAZIKEN : (sEvolutionMode ? SPECIES_WURMPLE : (sDefeatMode ? SPECIES_HOPPIP : (sForcedSwitchMode ? SPECIES_WURMPLE : SPECIES_MUDKIP)));
+        level = (sMegaMode || sMegaRestrictionMode) ? 50 : (sEvolutionMode ? 6 : (sForcedSwitchMode ? 1 : (sTrainerMode ? 8 : 20)));
+        move0 = (sMegaMode || sMegaRestrictionMode) ? MOVE_WATERFALL : (sEvolutionMode ? MOVE_TACKLE : (sDefeatMode ? MOVE_SPLASH : (sForcedSwitchMode ? MOVE_GROWL : (sTrainerMode ? MOVE_TACKLE : MOVE_WATERFALL))));
         move1 = (sEvolutionMode || sDefeatMode) ? MOVE_NONE : (sTrainerMode ? MOVE_WATERFALL : MOVE_SHADOW_BALL);
         break;
     }
@@ -460,11 +478,16 @@ static void PrepareBattleParty(void)
         u16 item = ITEM_LEFTOVERS;
         SetMonData(mon, MON_DATA_HELD_ITEM, &item);
     }
-    if (sMegaMode)
+    if (sMegaMode || sMegaRestrictionMode)
     {
         u16 item = ITEM_BLAZIKENITE;
+        if (sMegaRestrictionMode == 1)
+            item = ITEM_NONE;
+        else if (sMegaRestrictionMode == 2)
+            item = ITEM_LEFTOVERS;
         SetMonData(mon, MON_DATA_HELD_ITEM, &item);
-        AddBagItem(ITEM_MEGA_RING, 1);
+        if (sMegaRestrictionMode != 3)
+            AddBagItem(ITEM_MEGA_RING, 1);
         sMegaInitialPp = GetMonData(mon, MON_DATA_PP1) + GetMonData(mon, MON_DATA_PP2);
     }
     gPartiesCount[B_TRAINER_PLAYER] = 1;
@@ -731,6 +754,20 @@ void NativeBattleTest_Tick(u32 frame)
                 GetBattlerAbility(playerBattler),
                 gBattleMons[B_POSITION_PLAYER_LEFT].types[0],
                 gBattleMons[B_POSITION_PLAYER_LEFT].types[1],
+                gBattleStruct->gimmick.usableGimmick[playerBattler]);
+        fflush(stderr);
+    }
+
+    if (sBattleTestState == BATTLE_TEST_IN_BATTLE
+     && sMegaRestrictionMode && !sMegaRejectionObserved
+     && gBattleStruct->gimmick.usableGimmick[playerBattler] == GIMMICK_NONE
+     && !CanMegaEvolve(playerBattler))
+    {
+        sMegaRejectionObserved = TRUE;
+        fprintf(stderr, "NATIVE_BATTLE mega-rejected species=%u item=%u ring=%u gimmick=%u\n",
+                gBattleMons[B_POSITION_PLAYER_LEFT].species,
+                gBattleMons[B_POSITION_PLAYER_LEFT].item,
+                CheckBagHasItem(ITEM_MEGA_RING, 1),
                 gBattleStruct->gimmick.usableGimmick[playerBattler]);
         fflush(stderr);
     }
