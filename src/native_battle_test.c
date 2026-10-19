@@ -76,7 +76,9 @@ void NativeBattleTest_Tick(u32 frame)
         // encounter generator to have populated the opponent party first.
         // Use the same production constructor with a fixed species/level so
         // this test remains deterministic without touching battle HP/flags.
-        CreateWildMon(SPECIES_ZIGZAGOON, 5);
+        // Level 50 keeps the target alive for multiple production turns so
+        // the second move (Shadow Ball) can be observed in the same battle.
+        CreateWildMon(SPECIES_ZIGZAGOON, 50);
         fprintf(stderr, "NATIVE_BATTLE party-before-battle species=%u hp=%u maxhp=%u move0=%u move1=%u count=%u\n",
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
@@ -102,7 +104,7 @@ void NativeBattleTest_Tick(u32 frame)
 
     if (sBattleTestState == BATTLE_TEST_IN_BATTLE && frame % 120 == 0)
     {
-        fprintf(stderr, "NATIVE_BATTLE battle-state frame=%u mons=%u:%u/%u,%u:%u/%u party=%u enemy=%u flags=%08x main=%p player-controller=%p opponent-controller=%p\n",
+        fprintf(stderr, "NATIVE_BATTLE battle-state frame=%u mons=%u:%u/%u,%u:%u/%u party=%u enemy=%u pp=%u/%u status=%08x/%08x flags=%08x main=%p player-controller=%p opponent-controller=%p\n",
                 frame, gBattleMons[B_POSITION_PLAYER_LEFT].hp,
                 gBattleMons[B_POSITION_PLAYER_LEFT].species,
                 gBattleMons[B_POSITION_PLAYER_LEFT].maxHP,
@@ -111,6 +113,10 @@ void NativeBattleTest_Tick(u32 frame)
                 gBattleMons[B_POSITION_OPPONENT_LEFT].maxHP,
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
                 GetMonData(&gEnemyParty[0], MON_DATA_HP),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_PP1),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_PP2),
+                gBattleMons[B_POSITION_PLAYER_LEFT].status1,
+                gBattleMons[B_POSITION_OPPONENT_LEFT].status1,
                 (unsigned)gBattleControllerExecFlags, (void *)gBattleMainFunc,
                 (void *)gBattlerControllerFuncs[B_POSITION_PLAYER_LEFT],
                 (void *)gBattlerControllerFuncs[B_POSITION_OPPONENT_LEFT]);
@@ -123,13 +129,16 @@ void NativeBattleTest_Tick(u32 frame)
     {
         printf("NATIVE_BATTLE returned-to-overworld frame=%u map=%u,%u\n",
                frame, gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
-        fprintf(stderr, "NATIVE_BATTLE post-battle species=%u hp=%u maxhp=%u level=%u exp=%u money=%u\n",
+        fprintf(stderr, "NATIVE_BATTLE post-battle species=%u hp=%u maxhp=%u level=%u exp=%u money=%u pp=%u/%u status=%08x\n",
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_MAX_HP),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_LEVEL),
                 GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_EXP),
-                gSaveBlock1Ptr->money);
+                gSaveBlock1Ptr->money,
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_PP1),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_PP2),
+                GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_STATUS));
         fflush(stdout);
         fflush(stderr);
         sBattleTestState = BATTLE_TEST_FINISHED;

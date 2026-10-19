@@ -116,7 +116,7 @@ Verified on Windows:
 | Expansion physical/special split | PASS (isolated engine test) | Waterfall selects Attack; Shadow Ball selects Sp. Attack |
 | Audio mixer produces changing output | PASS (pipeline only) | deterministic WAV/audio hashes change during intro and music |
 | Deterministic regression | PASS | two 9,106-frame exploration runs have identical SHA-256 `44407DDE5804BAD837B6A9213A635F096EBD5D910E1D2ED0734A6983D8DFFF6D` |
-| In-game battle demonstrating physical/special | PARTIAL | Native wild fixture now starts a production battle, selects FIGHT, executes Waterfall (move 127, category `DAMAGE_CATEGORY_PHYSICAL`), applies HP damage `19 -> 0`, and returns to overworld; Shadow Ball execution and trainer AI remain pending |
+| In-game battle demonstrating physical/special | PASS (wild runtime) | Native fixture executes Waterfall (physical) and Shadow Ball (special) through the production controllers; trainer AI remains pending |
 | Save to native flash file | PASS | `headless-save-r30.sav`, 131072 bytes, 56403 non-FF bytes; no process error |
 | Restart and load saved map | PASS | `headless-load-r31.state.txt` starts at saved map `[1,0]`, position `[8,7]` |
 | Audio heard and judged in a normal session | PENDING | generated samples/hashes are verified, subjective playback is not |
@@ -203,6 +203,33 @@ Observed in the native executable:
 The controller trace is compiled only into the test executable under
 `NATIVE_BATTLE_TEST`; production objects and the production executable remain
 unmodified by these diagnostics.
+
+## Phase 2.3 advanced native battle validation (2026-10-18)
+
+The deterministic target was raised to level 50 so the opponent survives
+multiple turns. Evidence `../evidence-phase2/native-wild-battle-r30.*` uses
+`pokeemerald-native-battle-test.exe` SHA-256
+`7DA20B58EDEBD2E7C9C8DB7D40C6773F7EE34F516D3EAF8F565FC18B89EC9F93`.
+
+- PASS: Shadow Ball is selected by the real player controller as slot 1,
+  move `247`, category `2` (`DAMAGE_CATEGORY_SPECIAL`).
+- PASS: the rival survives several turns; HP traces show `102 -> 51 -> 35 ->
+  17 -> 0` while the battle callback remains active.
+- PASS: PP is consumed by the engine (`PP1 15 -> 14`) and the battle returns
+  to the overworld without an access violation.
+- PASS: the scenario executes repeated production turns and records status
+  fields (`0` in this no-status case).
+- PENDING: a two-Pokémon party with a forced in-battle switch has not yet
+  been validated.
+- PENDING: trainer battle initialization through a script/approaching-trainer
+  route, AI decisions, reward money and event flags remain to be implemented.
+- PENDING: exact post-combat persistence requires a second process to load the
+  generated save and compare party HP/EXP/PP/progress; the current fixture
+  only proves the save is written after the battle.
+
+This checkpoint deliberately leaves Mega Evolution, followers and day/night
+untouched. The Shadow Ball and multi-turn results are automated traces; no
+manual audiovisual validation is claimed here.
 
 ## Interim base recommendation
 
