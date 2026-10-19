@@ -148,6 +148,25 @@ Native-specific failures found and fixed during this milestone:
 | Headless regression harness | Operational | add battle, save/load and feature scenarios |
 | Battle regression | Pending | first mandatory gate before Mega Evolution |
 
+## Phase 2.1 validation checkpoint (2026-10-18)
+
+The native save path now survives a normal save/restart cycle.  Additional
+negative probes were run against a valid save: an 8 KiB truncation returned to
+the new-game state with exit code 0, while controlled byte changes were rejected
+or ignored without a crash (exit code 0).  These probes are safety checks, not a
+claim that corruption recovery semantics match the GBA implementation.
+
+The full Expansion battle test runner was also invoked with controlled move
+filters.  It began compiling the ARM test image, but it is an mGBA/GBA test
+artifact rather than the native Windows executable and did not provide native
+battle evidence.  The native headless runtime has not yet completed a real
+wild or trainer battle; therefore physical/special behavior remains verified
+only by the isolated engine test until a battle fixture can drive
+`CB2_InitBattle` and the battle callbacks on the SDL runtime.
+
+Audio hashes and generated WAV samples remain reproducible.  Manual listening
+through a normal Windows session is still pending.
+
 ## Interim base recommendation
 
 Keep `pokeemerald-expansion` as the definitive base.  This is now supported by
