@@ -741,6 +741,8 @@ El target `native-battle-test` compiló localmente tras corregir el PATH. Ejecut
 
 Resultados iniciales de los nuevos escenarios: las restricciones sin piedra, objeto incorrecto y sin Mega Ring llegan a guardar/cargar, pero sus aserciones del script aún requieren ajuste de trazas (`mega-rejected` puede registrar el battler ya limpiado). `wild-mega-switch` quedó **FAIL/PENDING**: el fixture no completa el combate antes de agotar la secuencia de entradas y permanece en el menú/turno posterior al cambio. No se alteraron HP, especies ni flags artificialmente.
 
+Respaldo verificado: `definitive/phase2/native-runtime` apunta a `50fb65a986da141a12e145737ce3087b0834186d`; `main` remoto permanece en `ec53dc56de0a43396cdee3f23524268be294e63c`. Se publicaron sin sobrescritura los tags `native-runtime-v0.1.0-rc1` y `phase3/native-mega-blaziken`.
+
 - Implementados en el target exclusivo `native-battle-test` tres escenarios de rechazo legítimo: `wild-mega-no-stone`, `wild-mega-wrong-item` y `wild-mega-no-ring`.
 - Cada escenario reutiliza `CanMegaEvolve`, `AssignUsableGimmicks` y el menú de combate de producción; no se alteran HP, especies ni flags para fabricar un resultado.
 - El fixture registra `mega-rejected` y la compuerta de finalización exige que no haya transformación.
