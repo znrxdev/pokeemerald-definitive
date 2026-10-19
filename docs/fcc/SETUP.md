@@ -8,11 +8,11 @@ FCC se mantiene fuera del árbol de Pokémon. La auditoría local usó:
 
 ## Entorno detectado
 
-La sesión sí está ejecutándose en Windows x64 (`Microsoft Windows NT 10.0.26300.0`), con PowerShell, Git, Python 3.12, Node.js y Codex CLI disponibles. `uv` todavía no está instalado en PATH. MSYS2 sí existe en `C:\msys64`; la toolchain UCRT64 contiene `gcc`, `cpp`, `pkg-config` y `arm-none-eabi-gcc`.
+La sesión sí está ejecutándose en Windows x64 (`Microsoft Windows NT 10.0.26300.0`), con PowerShell, Git, Python 3.12, Node.js y Codex CLI disponibles. MSYS2 sí existe en `C:\msys64`; la toolchain UCRT64 contiene `gcc`, `cpp`, `pkg-config` y `arm-none-eabi-gcc`.
 
 ## Instalación revisada
 
-El instalador oficial `scripts/install.ps1` fue leído antes de ejecutarlo. FCC requiere Python `3.14.7` y uv `>=0.12.13`; instala lanzadores como `fcc-server` y `fcc-codex`. La instalación completa no se ejecutó automáticamente porque puede instalar varios agentes y modificar el perfil del usuario.
+El instalador oficial `scripts/install.ps1` fue leído antes de ejecutarlo. FCC requiere Python `3.14.7` y uv `>=0.12.13`; instala lanzadores como `fcc-server` y `fcc-codex`. Se instaló FCC desde el checkout auditado mediante uv, sin modificar el proyecto Pokémon; los lanzadores quedan bajo `C:\Users\PC\.local\bin`.
 
 Para instalar de forma explícita en Windows, después de revisar el prompt del instalador:
 
@@ -36,4 +36,4 @@ RTK y Headroom quedan desactivados inicialmente. Deben activarse sólo después 
 
 ## Estado
 
-`fcc-codex` no está instalado ni se ha verificado una solicitud real desde esta sesión. Por tanto, el enrutamiento a un modelo gratuito sigue **PENDING**. La comprobación válida requiere ejecutar FCC, configurar una clave propia y verificar el proveedor efectivo en sus logs/Admin UI.
+`fcc-doctor` ejecutó correctamente y detectó Codex CLI `0.163.0-alpha.10.2`. `fcc-server` arrancó y respondió en `http://127.0.0.1:8082/admin`; después se detuvo el proceso de prueba. No hay proveedor configurado (`configuration.status=missing`, `model_discovery=unavailable`). Por tanto, el enrutamiento a un modelo gratuito y una solicitud real siguen **PENDING**: requieren que el usuario configure una clave propia en Admin UI.
