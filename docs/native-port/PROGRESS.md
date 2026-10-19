@@ -739,7 +739,7 @@ En una comprobación posterior se confirmó que Windows sí dispone de MSYS2 UCR
 
 El target `native-battle-test` compiló localmente tras corregir el PATH. Ejecutable generado: `pokeemerald-battle-test-native.exe`, SHA-256 `A9152316EF85872BA461202F50DE30FDF1CA953DDD3B1D75F3B9BA59BC250F20`.
 
-Resultados iniciales de los nuevos escenarios: las restricciones sin piedra, objeto incorrecto y sin Mega Ring llegan a guardar/cargar, pero sus aserciones del script aún requieren ajuste de trazas (`mega-rejected` puede registrar el battler ya limpiado). `wild-mega-switch` quedó **FAIL/PENDING**: el fixture no completa el combate antes de agotar la secuencia de entradas y permanece en el menú/turno posterior al cambio. No se alteraron HP, especies ni flags artificialmente.
+Resultados actuales: `wild-mega-no-stone`, `wild-mega-wrong-item` y `wild-mega-no-ring` **PASS** con cierre/reinicio y comparación exacta de snapshots. Todos usaron el ejecutable SHA-256 `A9152316EF85872BA461202F50DE30FDF1CA953DDD3B1D75F3B9BA59BC250F20`; los saves de evidencia fueron `059B54ADAD3A3A2831993DBB1FDD622F837DB1110AB45AD7AD905E10A105DA74`, `87418201DE99458A57EB081736A556207974C0CEB4FD0B7D171B14601C811FC7` y `56C6CDAD8CDC3EA6075CCEBFCA5139C0376ED04422274D6C9FEB697A114F96F2`. `wild-mega-switch` quedó **FAIL/PENDING**: el fixture no completa el combate antes de agotar la secuencia de entradas y permanece en el menú/turno posterior al cambio. No se alteraron HP, especies ni flags artificialmente.
 
 Respaldo verificado: `definitive/phase2/native-runtime` apunta a `50fb65a986da141a12e145737ce3087b0834186d`; `main` remoto permanece en `ec53dc56de0a43396cdee3f23524268be294e63c`. Se publicaron sin sobrescritura los tags `native-runtime-v0.1.0-rc1` y `phase3/native-mega-blaziken`.
 
