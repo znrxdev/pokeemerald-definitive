@@ -459,3 +459,37 @@ nonzero engine status and a later HP reduction while that status remains.
 
 Both final status runs use test executable SHA-256
 `92233A3280CB5BF7D43FF2A38C2694A9A644CC6E0F0C88034A3FB4077DF82D72`.
+
+## Phase 2.8: paralysis, sleep, confusion and freeze attempt (2026-10-19)
+
+Test-only probes were placed at the exact production canceler branches in
+`battle_move_resolution.c`. They report only when paralysis, sleep, freeze or
+confusion actually prevents an action (or when freeze recovers); they do not
+change RNG, status, damage or the active battle script. Once the behavior is
+observed, test-only button input selects the fixture's second legal move so the
+normal battle can finish.
+
+- PASS (`native-status-paralysis-r69`): Pikachu's Nuzzle sets `0x40`; the
+  opponent enters `CancelerParalyzed`, loses an action, then the real move menu
+  selects Quick Attack. HP, PP, EXP, money and flag persist after restart.
+- PASS (`native-status-sleep-r63`): Breloom's Spore sets a four-turn sleep
+  counter; `CancelerSleep` blocks an action at counter 3, then Mach Punch is
+  selected and the battle completes. The final player status is clear.
+- PASS (`native-status-confusion-r63`): Confuse Ray creates confusion counter
+  3 and `CancelerConfused` takes the self-damage/action-prevention branch at
+  counter 2. Shadow Ball then completes the trainer battle. Confusion is
+  volatile and is absent from the post-battle snapshot as expected.
+- FAIL/PENDING (`native-status-freeze-r64`, `r65`, `r68`): repeated legal
+  Powder Snow attempts did not reach a verified `STATUS1_FREEZE` plus freeze
+  canceler/recovery pair before the player party was defeated or input ended.
+  An unrelated `0x40` status was intentionally rejected after the assertion
+  was tightened to require the status bit appropriate to each scenario.
+- FAIL (`native-status-freeze-r67`): adding Leftovers to extend the sampling
+  window produced exception `0xC0000005` at module offset `0x1322d5`, inside
+  `Cmd_playanimation`; that experimental item was removed. This remains a
+  concrete native animation/item-path defect to diagnose, not a freeze PASS.
+
+The final regression run `native-status-paralysis-r69` uses test executable
+SHA-256 `4C795C80D18C0F3598DCB334967092554186809B6E710C097697922A7798F2BC`.
+Dedicated freeze validation remains the only missing requested status among
+poison, burn, paralysis, sleep, freeze and confusion.

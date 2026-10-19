@@ -36,7 +36,10 @@ bool32 NativeBattleTest_DidObserveDefeat(void);
 bool32 NativeBattleTest_DidObserveStatusEffect(void);
 void NativeBattleTest_RecordAiChoice(enum BattlerId battler, u32 moveIndex, enum BattlerId target);
 void NativeBattleTest_RecordPlayerMove(enum Species species);
+void NativeBattleTest_RecordStatusPrevention(u8 mode, enum BattlerId battler);
+void NativeBattleTest_RecordStatusRecovery(u8 mode, enum BattlerId battler);
 void NativeBattleTest_AutomateActionMenu(void);
+void NativeBattleTest_AutomateMoveMenu(void);
 void NativeBattleTest_AutomatePartyMenu(s8 slot, u8 action);
 void NativeBattleTest_AutomatePartySelectionMenu(void);
 #endif

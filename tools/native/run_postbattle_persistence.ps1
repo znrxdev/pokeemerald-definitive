@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $OutputDirectory,
 
-    [ValidateSet('wild', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat', 'trainer-status-poison', 'trainer-status-burn')]
+    [ValidateSet('wild', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat', 'trainer-status-poison', 'trainer-status-burn', 'trainer-status-paralysis', 'trainer-status-sleep', 'trainer-status-confusion', 'wild-status-freeze')]
     [string] $Scenario = 'wild'
 )
 
@@ -55,7 +55,7 @@ if ($Scenario -eq 'trainer-switch') {
     }
 } else {
     $battleLines.Add('600 -')
-    $pulseCount = if ($Scenario -like 'trainer-status-*') { 1600 } else { 800 }
+    $pulseCount = if ($Scenario -like '*-status-*') { 1600 } else { 800 }
     for ($i = 0; $i -lt $pulseCount; $i++) {
         $battleLines.Add('1 A')
         $battleLines.Add('30 -')
@@ -131,7 +131,7 @@ if ($beforeCanonical -cne $afterCanonical) {
     throw "Post-battle state differs after process restart.`nBEFORE=$beforeCanonical`nAFTER=$afterCanonical"
 }
 
-if ($Scenario -ne 'wild') {
+if ($Scenario -like 'trainer*') {
     $initialLine = Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') `
         -Pattern 'NATIVE_BATTLE initial-state .* exp=(\d+) money=(\d+)' | Select-Object -First 1
     if (-not $initialLine) {
@@ -165,16 +165,28 @@ if ($Scenario -ne 'wild') {
         throw "Trainer experience was not applied: exp=$($after.party[0].exp)"
     }
 }
-if ($Scenario -like 'trainer-status-*') {
-    $statusMode = if ($Scenario -eq 'trainer-status-poison') { 1 } else { 2 }
+if ($Scenario -like '*-status-*') {
+    $statusMode = switch ($Scenario) {
+        'trainer-status-poison' { 1 }
+        'trainer-status-burn' { 2 }
+        'trainer-status-paralysis' { 3 }
+        'trainer-status-sleep' { 4 }
+        'wild-status-freeze' { 5 }
+        'trainer-status-confusion' { 6 }
+    }
     $tracePath = Join-Path $outputPath 'process1.stderr.txt'
     if (-not (Select-String -LiteralPath $tracePath -Quiet `
             -Pattern "NATIVE_BATTLE status-applied mode=$statusMode status=[0-9a-f]+ hp=")) {
         throw "The requested status was not applied in $Scenario"
     }
-    if (-not (Select-String -LiteralPath $tracePath -Quiet `
-            -Pattern "NATIVE_BATTLE status-residual mode=$statusMode .* hp=\d+->\d+")) {
-        throw "No residual HP effect was observed in $Scenario"
+    if ($statusMode -le 2) {
+        if (-not (Select-String -LiteralPath $tracePath -Quiet `
+                -Pattern "NATIVE_BATTLE status-residual mode=$statusMode .* hp=\d+->\d+")) {
+            throw "No residual HP effect was observed in $Scenario"
+        }
+    } elseif (-not (Select-String -LiteralPath $tracePath -Quiet `
+            -Pattern "NATIVE_BATTLE status-behavior mode=$statusMode .* result=(action-prevented|recovered)")) {
+        throw "The status did not prevent an opponent action in $Scenario"
     }
 }
 if ($Scenario -in @('trainer-switch', 'trainer-forced-switch', 'trainer-defeat')) {

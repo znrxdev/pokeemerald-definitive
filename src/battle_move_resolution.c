@@ -15,6 +15,9 @@
 #include "battle_controllers.h"
 #include "move.h"
 #include "test_runner.h"
+#ifdef NATIVE_BATTLE_TEST
+#include "platform.h"
+#endif
 #include "constants/battle_move_resolution.h"
 #include "constants/songs.h"
 
@@ -161,6 +164,9 @@ static enum CancelerResult CancelerAsleepOrFrozen(struct BattleCalcValues *cv)
                 }
                 else
                 {
+#ifdef NATIVE_BATTLE_TEST
+                    NativeBattleTest_RecordStatusPrevention(4, cv->battlerAtk);
+#endif
                     gBattlescriptCurrInstr = BattleScript_MoveUsedIsAsleep;
                     result = CANCELER_RESULT_FAILURE;
                 }
@@ -181,12 +187,18 @@ static enum CancelerResult CancelerAsleepOrFrozen(struct BattleCalcValues *cv)
         if (!RandomPercentage(RNG_FROZEN, (GetConfig(B_FREEZE_TURNS) >= GEN_CHAMPIONS ? 25 : 20)) && GetBattlerPartyState(cv->battlerAtk)->freezeTurns < 2)
         {
             result = CANCELER_RESULT_FAILURE;
+#ifdef NATIVE_BATTLE_TEST
+            NativeBattleTest_RecordStatusPrevention(5, cv->battlerAtk);
+#endif
             if (GetConfig(B_FREEZE_TURNS) >= GEN_CHAMPIONS)
                 GetBattlerPartyState(cv->battlerAtk)->freezeTurns++;
             gBattlescriptCurrInstr = BattleScript_MoveUsedIsFrozen;
         }
         else // unfreeze
         {
+#ifdef NATIVE_BATTLE_TEST
+            NativeBattleTest_RecordStatusRecovery(5, cv->battlerAtk);
+#endif
             DefrostBattler(cv->battlerAtk, STATUS1_FREEZE);
             result = CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
             BattleScriptCall(BattleScript_BattlerDefrosted);
@@ -410,6 +422,9 @@ static enum CancelerResult CancelerConfused(struct BattleCalcValues *cv)
              // confusion dmg
             if (RandomPercentage(RNG_CONFUSION, (GetConfig(B_CONFUSION_SELF_DMG_CHANCE) >= GEN_7 ? 33 : 50)))
             {
+#ifdef NATIVE_BATTLE_TEST
+                NativeBattleTest_RecordStatusPrevention(6, cv->battlerAtk);
+#endif
                 gBattleCommunication[MULTISTRING_CHOOSER] = TRUE;
                 gBattlerTarget = gBattlerAttacker;
                 struct DamageContext dmgCtx = {0};
@@ -464,6 +479,9 @@ static enum CancelerResult CancelerParalyzed(struct BattleCalcValues *cv)
         && (RandomWeighted(RNG_PARALYSIS, (GetConfig(B_PARALYSIS_CHANCE) >= GEN_CHAMPIONS ? 7 : 3), 1)))
     {
         CancelMultiTurnMoves(gBattlerAttacker);
+#ifdef NATIVE_BATTLE_TEST
+        NativeBattleTest_RecordStatusPrevention(3, cv->battlerAtk);
+#endif
         gBattlescriptCurrInstr = BattleScript_MoveUsedIsParalyzed;
         return CANCELER_RESULT_FAILURE;
     }

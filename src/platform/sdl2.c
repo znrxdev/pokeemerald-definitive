@@ -724,13 +724,33 @@ static bool ParseArgs(int argc, char **argv)
                 NativeBattleTest_SetStatusMode(0);
             }
             else if (strcmp(value, "trainer-status-poison") == 0
-                  || strcmp(value, "trainer-status-burn") == 0)
+                  || strcmp(value, "trainer-status-burn") == 0
+                  || strcmp(value, "trainer-status-paralysis") == 0
+                  || strcmp(value, "trainer-status-sleep") == 0
+                  || strcmp(value, "trainer-status-confusion") == 0)
             {
                 NativeBattleTest_SetTrainerMode(TRUE);
                 NativeBattleTest_SetMultiPartyMode(FALSE);
                 NativeBattleTest_SetForcedSwitchMode(FALSE);
                 NativeBattleTest_SetDefeatMode(FALSE);
-                NativeBattleTest_SetStatusMode(strcmp(value, "trainer-status-poison") == 0 ? 1 : 2);
+                if (strcmp(value, "trainer-status-poison") == 0)
+                    NativeBattleTest_SetStatusMode(1);
+                else if (strcmp(value, "trainer-status-burn") == 0)
+                    NativeBattleTest_SetStatusMode(2);
+                else if (strcmp(value, "trainer-status-paralysis") == 0)
+                    NativeBattleTest_SetStatusMode(3);
+                else if (strcmp(value, "trainer-status-sleep") == 0)
+                    NativeBattleTest_SetStatusMode(4);
+                else
+                    NativeBattleTest_SetStatusMode(6);
+            }
+            else if (strcmp(value, "wild-status-freeze") == 0)
+            {
+                NativeBattleTest_SetTrainerMode(FALSE);
+                NativeBattleTest_SetMultiPartyMode(TRUE);
+                NativeBattleTest_SetForcedSwitchMode(TRUE);
+                NativeBattleTest_SetDefeatMode(FALSE);
+                NativeBattleTest_SetStatusMode(5);
             }
             else
             {
@@ -967,6 +987,7 @@ static int RunTestMode(void)
              || (NativeBattleTest_IsStatusMode() && !NativeBattleTest_DidObserveStatusEffect())
              || (NativeBattleTest_IsDefeatMode() && !NativeBattleTest_DidObserveDefeat())
              || (NativeBattleTest_IsForcedSwitchMode() && !NativeBattleTest_IsDefeatMode()
+              && !NativeBattleTest_IsStatusMode()
               && !NativeBattleTest_DidObserveForcedSwitch())
              || (NativeBattleTest_IsMultiPartyMode() && !NativeBattleTest_IsForcedSwitchMode()
               && !NativeBattleTest_DidObserveSwitchAndMove()))
