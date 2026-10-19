@@ -5,6 +5,7 @@ FCC se mantiene fuera del árbol de Pokémon. La auditoría local usó:
 - Repositorio: `https://github.com/Alishahryar1/free-claude-code`
 - Commit: `f919f46de3aef9b1602e2dc6c164219d4b87a684`
 - Versión descrita por el checkout: `v6.16.15-1-gf919f46`
+- Versión instalada desde ese commit: `6.16.16.dev1+gf919f46de`
 
 ## Entorno detectado
 
