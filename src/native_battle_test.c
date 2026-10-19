@@ -9,6 +9,7 @@
 #include "battle_setup.h"
 #include "event_data.h"
 #include "constants/flags.h"
+#include "constants/items.h"
 #include "constants/maps.h"
 #include "constants/map_groups.h"
 #include "constants/moves.h"
@@ -40,6 +41,8 @@ static bool32 sForcedSwitchMode;
 static bool32 sDefeatMode;
 static u8 sStatusMode;
 static bool32 sEvolutionMode;
+static bool32 sHeldItemMode;
+static bool32 sLeftoversObserved;
 static bool32 sAiChoicePending;
 static bool32 sAiOffenseObserved;
 static u32 sAiTurn;
@@ -203,6 +206,11 @@ void NativeBattleTest_SetEvolutionMode(bool32 enabled)
     sEvolutionMode = enabled;
 }
 
+void NativeBattleTest_SetHeldItemMode(bool32 enabled)
+{
+    sHeldItemMode = enabled;
+}
+
 bool32 NativeBattleTest_IsTrainerMode(void)
 {
     return sTrainerMode;
@@ -231,6 +239,11 @@ bool32 NativeBattleTest_IsStatusMode(void)
 bool32 NativeBattleTest_IsEvolutionMode(void)
 {
     return sEvolutionMode;
+}
+
+bool32 NativeBattleTest_IsHeldItemMode(void)
+{
+    return sHeldItemMode;
 }
 
 bool32 NativeBattleTest_DidObserveAiOffense(void)
@@ -266,6 +279,23 @@ bool32 NativeBattleTest_DidObserveEvolution(void)
     return sEvolutionMode
         && GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_LEVEL) >= 7
         && (species == SPECIES_SILCOON || species == SPECIES_CASCOON);
+}
+
+bool32 NativeBattleTest_DidObserveLeftovers(void)
+{
+    return sLeftoversObserved;
+}
+
+void NativeBattleTest_RecordLeftovers(enum BattlerId battler)
+{
+    if (!sHeldItemMode || GetBattlerSide(battler) != B_SIDE_PLAYER)
+        return;
+
+    sLeftoversObserved = TRUE;
+    fprintf(stderr, "NATIVE_BATTLE leftovers-activated battler=%u hp=%u maxhp=%u heal=%d\n",
+            battler, gBattleMons[battler].hp, gBattleMons[battler].maxHP,
+            -gBattleStruct->passiveHpUpdate[battler]);
+    fflush(stderr);
 }
 
 void NativeBattleTest_RecordStatusPrevention(u8 mode, enum BattlerId battler)
@@ -380,6 +410,11 @@ static void PrepareBattleParty(void)
     // CreateMon deliberately leaves battle stats uncalculated; production
     // callers normally calculate them while constructing a party.
     CalculateMonStats(mon);
+    if (sHeldItemMode)
+    {
+        u16 item = ITEM_LEFTOVERS;
+        SetMonData(mon, MON_DATA_HELD_ITEM, &item);
+    }
     gPartiesCount[B_TRAINER_PLAYER] = 1;
 
     if (sMultiPartyMode)

@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $OutputDirectory,
 
-    [ValidateSet('wild', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat', 'trainer-status-poison', 'trainer-status-burn', 'trainer-status-paralysis', 'trainer-status-sleep', 'trainer-status-confusion', 'wild-status-freeze', 'trainer-level-evolution')]
+    [ValidateSet('wild', 'wild-leftovers', 'trainer', 'trainer-switch', 'trainer-forced-switch', 'trainer-defeat', 'trainer-status-poison', 'trainer-status-burn', 'trainer-status-paralysis', 'trainer-status-sleep', 'trainer-status-confusion', 'wild-status-freeze', 'trainer-level-evolution')]
     [string] $Scenario = 'wild'
 )
 
@@ -186,6 +186,16 @@ if ($Scenario -like 'trainer*') {
         throw "Trainer experience was not applied: exp=$($after.party[0].exp)"
     }
 }
+if ($Scenario -eq 'wild-leftovers') {
+    $tracePath = Join-Path $outputPath 'process1.stderr.txt'
+    if (-not (Select-String -LiteralPath $tracePath -Quiet `
+            -Pattern 'NATIVE_BATTLE leftovers-activated battler=0 .* heal=\d+')) {
+        throw 'Leftovers did not activate for the player through the production held-item effect path'
+    }
+    if ([int]$after.party[0].heldItem -eq 0) {
+        throw 'The held item was not preserved after process restart'
+    }
+}
 if ($Scenario -eq 'trainer-level-evolution') {
     $initialLine = Select-String -LiteralPath (Join-Path $outputPath 'process1.stderr.txt') `
         -Pattern 'NATIVE_BATTLE initial-state species=265 level=6 hp=(\d+) exp=(\d+)' | Select-Object -First 1
@@ -275,7 +285,7 @@ $result = [ordered]@{
     executableSha256 = Get-Sha256Hex $executablePath
     saveSha256 = Get-Sha256Hex $savePath
     compared = @('map', 'pos', 'money', 'party.species', 'party.level', 'party.hp',
-        'party.maxHp', 'party.status', 'party.exp', 'party.moves', 'party.pp', 'inventory', 'flags')
+        'party.maxHp', 'party.status', 'party.exp', 'party.heldItem', 'party.moves', 'party.pp', 'inventory', 'flags')
     process1Snapshot = $beforePath
     process2Snapshot = $afterPath
 }

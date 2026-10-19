@@ -600,3 +600,45 @@ The executable hashes for this run are:
 The clean production binary remains PE32+ x86-64.  String inspection finds none
 of `--inspect-save`, `--battle-save-snapshot`, `--battle-scenario`,
 `NATIVE_BATTLE`, `NativeBattleTest` or `WriteSaveInspection`.
+
+## Phase 2.9: native animation argument safety and Leftovers (2026-10-19)
+
+The retained `native-status-freeze-r67` crash was traced to
+`PlayAnimation`: several legitimate battle scripts pass a null animation
+argument pointer.  The GBA address space permits the historical dereference of
+address zero, but Windows raises `0xC0000005`.  Portable builds now translate a
+null animation argument to the same zero value before sending the existing
+controller command; non-portable builds retain the original operation.
+
+The dedicated `wild-leftovers` fixture equips the player before battle setup
+and otherwise leaves held-item activation and HP updates to the production
+battle engine.  Test instrumentation observes the existing `TryLeftovers`
+success path without changing its result. Evidence
+`../evidence-phase2/native-leftovers-r89/scenario/` verifies:
+
+- PASS: the battle reaches the real held-item end-of-turn handler without an
+  access violation; Leftovers activates three times while the player is
+  damaged and requests 3 HP per activation.
+- PASS: the battle returns to the overworld and saves through
+  `TrySavingData(SAVE_NORMAL)`.
+- PASS: an independent second process loads the save and produces the same
+  structured state as process 1, including species, level, HP, status, EXP,
+  moves, PP, money, inventory, flags and held item (`472`).
+- PASS: the save inspector now exports `heldItem`, and the common persistence
+  runner compares it automatically for every scenario.
+- PENDING: the earlier freeze fixture still has not produced a deterministic
+  freeze plus canceler/recovery pair; fixing the animation crash does not turn
+  that unobserved mechanic into a PASS.
+
+The instrumented executable used by the isolated Leftovers run has SHA-256
+`BD51045860E5991666F5B5F096799588F767D74ED42F8B9A7E7A6DB1330B7463`;
+its generated save has SHA-256
+`D7072A2A963F4FB94EBA2A4311765D296BF98BEFB1E76DDC829329F8AB2DA1F2`.
+
+The expanded regression evidence
+`../evidence-phase2/native-regression-r90/summary.json` reports PASS for all
+12 enabled scenarios: the previous 11-scenario matrix plus
+`wild-leftovers`. Every scenario again completed a save/restart/load cycle in
+two independent processes, now also comparing the held item. The test
+executable SHA-256 is
+`BD51045860E5991666F5B5F096799588F767D74ED42F8B9A7E7A6DB1330B7463`.

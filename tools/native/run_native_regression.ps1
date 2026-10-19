@@ -7,6 +7,7 @@ param(
 
     [string[]] $Scenarios = @(
         'wild',
+        'wild-leftovers',
         'trainer',
         'trainer-switch',
         'trainer-forced-switch',
