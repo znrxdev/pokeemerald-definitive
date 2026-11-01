@@ -1,0 +1,64 @@
+namespace Emerald.Application;
+
+public readonly record struct BattleRect(int X, int Y, int Width, int Height)
+{
+    public int Right => X + Width;
+    public int Bottom => Y + Height;
+    public bool Contains(BattleRect r) => r.X >= X && r.Y >= Y && r.Right <= Right && r.Bottom <= Bottom;
+    public bool Intersects(BattleRect r) => X < r.Right && Right > r.X && Y < r.Bottom && Bottom > r.Y;
+}
+public readonly record struct BattleSpritePlacement(int DrawX, int DrawY, BattleRect Visible, int SupportX, int SupportY)
+{
+    public BattleRect FullInk { get; init; }
+    public int HiddenBottomPixels => FullInk.Height - Visible.Height;
+}
+
+/// <summary>One presentation contract at the existing logical 240x160 resolution.
+/// Back sprites intentionally continue behind the command foreground. Front sprites
+/// stand on their platform. Neither treatment edits or scales original pixels.</summary>
+public static class BattleLayout001
+{
+    public const int Width = 240, Height = 160, CommandHeight = 42;
+    public static BattleRect Screen => new(0, 0, Width, Height);
+    public static BattleRect Commands => new(0, Height - CommandHeight, Width, CommandHeight);
+    public static BattleRect OpponentHud => new(6, 6, 112, 38);
+    public static BattleRect PlayerHud => new(Width - 118, Commands.Y - 40, 112, 38);
+    public static BattleRect PlayerArea => new(8, OpponentHud.Bottom + 2, 104, Commands.Y - OpponentHud.Bottom - 2);
+    public static BattleRect OpponentArea => new(128, 4, 104, PlayerHud.Y - 8);
+    public static BattleRect PlayerPlatform => new(12, Commands.Y - 13, 115, 22);
+    public static BattleRect OpponentPlatform => new(135, 58, 98, 17);
+
+    public static BattleSpritePlacement Place(BattleRect ink, bool player)
+    {
+        if (ink.Width <= 0 || ink.Height <= 0 || ink.X < 0 || ink.Y < 0)
+            throw new ArgumentException("A nonempty source-alpha bounding box is required.", nameof(ink));
+        var area = player ? PlayerArea : OpponentArea;
+        // A back sprite is partial artwork: its bottom is behind the foreground,
+        // rather than exposed as a supposedly complete pair of feet.
+        int supportX = player ? 72 : 182, supportY = player ? Commands.Y + 2 : 66;
+        int x = supportX - ink.Width / 2, y = supportY - ink.Height;
+        var fullInk = new BattleRect(x, y, ink.Width, ink.Height);
+        var visible = fullInk with { Height = Math.Min(fullInk.Bottom, Commands.Y) - y };
+        if (visible.Height <= 0 || !area.Contains(visible) || visible.Intersects(Commands)
+            || visible.Intersects(player ? PlayerHud : OpponentHud))
+            throw new NotSupportedException("Battler exceeds the reviewed safe area; only the intentional back-sprite foreground occlusion is supported.");
+        return new(x - ink.X, y - ink.Y, visible, supportX, supportY) { FullInk = fullInk };
+    }
+
+    // Geometry only: never writes HP or infers combat state.
+    public static int HpFill(ushort hp, ushort maximum, int innerWidth)
+    {
+        if (innerWidth < 0 || hp > maximum) throw new ArgumentOutOfRangeException(nameof(hp));
+        return maximum == 0 ? 0 : (int)((uint)hp * (uint)innerWidth / maximum);
+    }
+
+    public static string Fit(string text, int maximumWidth, Func<string, int> measure)
+    {
+        if (measure(text) <= maximumWidth) return text;
+        const string suffix = "...";
+        if (measure(suffix) > maximumWidth) return "";
+        int count = text.Length;
+        while (count > 0 && measure(text[..count] + suffix) > maximumWidth) count--;
+        return text[..count] + suffix;
+    }
+}

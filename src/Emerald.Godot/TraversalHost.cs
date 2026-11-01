@@ -46,6 +46,7 @@ public partial class TraversalHost : Control
         try
         {
             var args=OS.GetCmdlineUserArgs();
+            if(args.Contains("--build-battle-art001")){BattleArtAssets001.Build(args.First(a=>a.StartsWith("--art-source="))[13..]);GetTree().Quit();return;}
             ReadGameSaveArguments(args);
             var development=ReadTrainerDevelopmentStart(args);
             if(args.Contains("--map-replay")){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://MapHost.tscn");return;}
@@ -104,6 +105,7 @@ public partial class TraversalHost : Control
             foreach(var map in catalogue.Maps)placements.TryAdd(map.Id,new(map.Id,0,0));
             _placements=placements;
             BuildUi();BuildWorld();SetupTrainerPresentation();SetupGameSavePresentation();_ready=true;UpdateVisual(0);
+            if(args.Contains("--battle-presentation-proof")){RunBattlePresentationProof001();return;}
             GD.Print($"TRAVERSAL_READY original avatar; Application→World; maps={_maps.Count}; fixed ticks=60; no Godot collision authority");
         }
         catch(Exception ex){Fail(ex);}

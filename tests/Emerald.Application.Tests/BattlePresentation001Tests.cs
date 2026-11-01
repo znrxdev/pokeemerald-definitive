@@ -1,0 +1,100 @@
+using Emerald.Application;
+using Emerald.Battle;
+using Emerald.Core;
+using Emerald.MapImport;
+using Emerald.World;
+using System.Text.Json;
+using Xunit;
+
+namespace Emerald.Application.Tests;
+
+public sealed class BattlePresentation001Tests
+{
+    [Fact]
+    public void RegionsReserveBattlersHudAndCommandsAtTheExistingResolution()
+    {
+        Assert.Equal(new BattleRect(0,118,240,42),BattleLayout001.Commands);
+        foreach(var r in new[]{BattleLayout001.PlayerArea,BattleLayout001.OpponentArea,BattleLayout001.PlayerHud,BattleLayout001.OpponentHud})
+        {Assert.True(BattleLayout001.Screen.Contains(r));Assert.False(r.Intersects(BattleLayout001.Commands));}
+        Assert.False(BattleLayout001.PlayerArea.Intersects(BattleLayout001.PlayerHud));
+        Assert.False(BattleLayout001.PlayerArea.Intersects(BattleLayout001.OpponentHud));
+        Assert.False(BattleLayout001.OpponentArea.Intersects(BattleLayout001.PlayerHud));
+        Assert.False(BattleLayout001.OpponentArea.Intersects(BattleLayout001.OpponentHud));
+        Assert.True(BattleLayout001.PlayerPlatform.Contains(new(72,117,1,1)));
+        Assert.True(BattleLayout001.OpponentPlatform.Contains(new(182,66,1,1)));
+    }
+    [Theory]
+    [InlineData(9,11,48,45,true,48,75)] // original Treecko back, lower edge hidden by foreground
+    [InlineData(13,12,36,40,false,164,26)] // original Wurmple front
+    [InlineData(2,3,58,58,true,43,62)] // tallest original back: Marshtomp
+    [InlineData(1,9,62,45,true,41,75)] // widest original back: Carvanha
+    [InlineData(2,12,58,41,false,153,25)] // wider opponent: Wingull
+    [InlineData(6,17,53,38,true,46,82)] // unusually large transparent upper margin
+    public void IndependentlyMeasuredInkHasExpectedPlacementAndNativeDimensions(int x,int y,int width,int height,bool player,int expectedX,int expectedY)
+    {
+        var p=BattleLayout001.Place(new(x,y,width,height),player);
+        Assert.Equal(new BattleRect(expectedX,expectedY,width,height-(player?2:0)),p.Visible);
+        Assert.Equal(new BattleRect(expectedX,expectedY,width,height),p.FullInk);
+        Assert.Equal(expectedX-x,p.DrawX);Assert.Equal(expectedY-y,p.DrawY);
+        Assert.Equal(player?120:66,p.SupportY);
+        Assert.Equal(player?2:0,p.HiddenBottomPixels);
+        if(player)Assert.Equal(118,p.Visible.Bottom);
+        Assert.False(p.Visible.Intersects(BattleLayout001.Commands));
+    }
+    [Fact]
+    public void AlphaPaddingNeverChangesTheVisibleSupportOrSilentlyScalesTheSprite()
+    {
+        var a=BattleLayout001.Place(new(0,0,48,45),true);var b=BattleLayout001.Place(new(9,11,48,45),true);
+        Assert.Equal(a.Visible,b.Visible);Assert.Equal(a.SupportX,b.SupportX);Assert.Equal(a.SupportY,b.SupportY);
+        Assert.Equal(a.DrawX-9,b.DrawX);Assert.Equal(a.DrawY-11,b.DrawY);
+        Assert.Throws<NotSupportedException>(()=>BattleLayout001.Place(new(0,0,110,70),true));
+        Assert.Throws<ArgumentException>(()=>BattleLayout001.Place(new(0,0,0,20),false));
+    }
+    [Theory]
+    [InlineData(73,73,98)]
+    [InlineData(36,73,48)]
+    [InlineData(7,73,9)]
+    [InlineData(0,73,0)]
+    [InlineData(0,0,0)]
+    [InlineData(1,333,0)]
+    public void HpBarUsesLiteralIntegerGeometryWithoutChangingHealth(int hp,int maximum,int expected)
+        =>Assert.Equal(expected,BattleLayout001.HpFill((ushort)hp,(ushort)maximum,98));
+
+    [Fact]
+    public void LongTextUsesAnExplicitEllipsisInsteadOfRescalingOrOverflowing()
+    {
+        static int Monospace(string s)=>s.Length*6;
+        Assert.Equal("Quick Attack",BattleLayout001.Fit("Quick Attack",77,Monospace));
+        Assert.Equal("Double Ir...",BattleLayout001.Fit("Double Iron Bash",77,Monospace));
+        Assert.Equal("",BattleLayout001.Fit("Overflow",12,Monospace));
+        Assert.Throws<ArgumentOutOfRangeException>(()=>BattleLayout001.HpFill(74,73,98));
+    }
+
+    [Fact]
+    public void ProductionMenuProjectsNicknameStatusTypesAndFourMovesWithoutSpendingRngOrPp()
+    {
+        string Corpus(string name)=>File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Corpus",name));
+        var start=TrainerDevelopmentStart.Read(Corpus("win.json")) with {Moves=[MoveId.Pound,MoveId.Leer,MoveId.QuickAttack,MoveId.Absorb]};
+        var state=start.CreateState();state.Party.UpdateNickname(0,"WWWWWWWWWWWW");
+        state.Party.UpdateSlot(0,p=>p with {Status=new(PrimaryStatusCondition.Paralysis)});
+        var map=JsonSerializer.Deserialize<ImportedMap>(Corpus("route102.json"))!;
+        var content=new EventContentCatalog(JsonSerializer.Deserialize<SourceEventBundle>(Corpus("trainer-events.json"),EventContentCatalog.JsonOptions)!,trainerBattlesEnabled:true);
+        var session=new TraversalSession(new([ImportedWorldAdapter.Adapt(map)]),start.Map,start.X,start.Y,start.Facing,eventContent:content,gameState:state,trainers:start.Configuration());
+        Assert.True(session.Interact().Accepted);var dialogue=session.Events!.Snapshot.Dialogue!;
+        Assert.True(session.Events.Confirm(dialogue.ExecutionId,dialogue.Revision).Accepted);
+        var menu=new TrainerBattleMenu098(session.Events);string before=JsonSerializer.Serialize(session.Party.Snapshot());var rng=state.RandomState;
+        var snapshot=menu.Snapshot!;Assert.Equal("WWWWWWWWWWWW",snapshot.PlayerName);Assert.Equal("Wurmple",snapshot.OpponentName);
+        Assert.Equal(PrimaryStatusCondition.Paralysis,snapshot.PlayerStatus);Assert.Equal(PrimaryStatusCondition.None,snapshot.OpponentStatus);
+        Assert.Equal(new[]{PokemonType.Normal,PokemonType.Normal,PokemonType.Normal,PokemonType.Grass},snapshot.Moves.Select(m=>m.Type!.Value));
+        Assert.Equal(new byte[]{35,30,30,25},snapshot.Moves.Select(m=>m.Pp));
+        Assert.True(menu.Handle(snapshot.ExecutionId,snapshot.Revision,CampaignBattleCommand.Confirm));
+        for(int i=0;i<4;i++)
+        {
+            snapshot=menu.Snapshot!;Assert.Equal("Moves",snapshot.Phase);Assert.Equal(i,snapshot.MoveSelection);
+            Assert.True(menu.Handle(snapshot.ExecutionId,snapshot.Revision,CampaignBattleCommand.Right));
+        }
+        snapshot=menu.Snapshot!;Assert.True(menu.Handle(snapshot.ExecutionId,snapshot.Revision,CampaignBattleCommand.Cancel));
+        Assert.Equal("Actions",menu.Snapshot!.Phase);
+        Assert.Equal(before,JsonSerializer.Serialize(session.Party.Snapshot()));Assert.Equal(rng,state.RandomState);
+    }
+}

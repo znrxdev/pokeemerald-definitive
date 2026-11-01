@@ -22,7 +22,7 @@ public sealed class TrainerBattleMenu098(WorldEventSession events)
             if(_owner!=owner){_owner=owner;_phase="Actions";_action=_move=0;_revision++;}
             var battle=session.Battle;
             if(session.Phase==TrainerBattlePhase.AwaitingProgression){_phase="ProgressionGap";_message=session.ProgressionGap??"Trainer progression is blocked.";}
-            var moves=battle.PlayerActionMoves.Select(id=>new CampaignMoveView(id,MoveCatalog.Get(id).Name,id==MoveId.Struggle?(byte)1:battle.PlayerPp[id],id==MoveId.Struggle?(byte)1:campaign.Party.Active!.Moves.First(m=>m.MoveId==(int)id).MaxPp)).ToArray();
+            var moves=battle.PlayerActionMoves.Select(id=>new CampaignMoveView(id,MoveCatalog.Get(id).Name,id==MoveId.Struggle?(byte)1:battle.PlayerPp[id],id==MoveId.Struggle?(byte)1:campaign.Party.Active!.Moves.First(m=>m.MoveId==(int)id).MaxPp){Type=MoveCatalog.Get(id).Type}).ToArray();
             if(session.Phase is TrainerBattlePhase.AwaitingForcedPlayerSwitch or TrainerBattlePhase.AwaitingSimultaneousReplacement && _phase!="Forced"){_phase="Forced";_selection=0;}
             if(session.Phase==TrainerBattlePhase.AwaitingMoveLearning&&_phase is not("Learn" or "Replace")){_phase="Learn";_selection=0;}
             string[] choices=_phase switch
@@ -36,7 +36,12 @@ public sealed class TrainerBattleMenu098(WorldEventSession events)
                 _=>[]
             };
             return new(owner,_revision,_phase,0,true,_action,_move,_message,
-                battle.Player.Species,battle.Opponent.Species,battle.Player.Level,battle.Opponent.Level,battle.PlayerHp,battle.Player.CalculateStats().Hp,battle.OpponentHp,battle.Opponent.CalculateStats().Hp,moves,session.Phase.ToString(),campaign.RandomState,choices.Length==0?null:choices.Skip(_selection/4*4).Take(4).ToArray(),_selection%4);
+                battle.Player.Species,battle.Opponent.Species,battle.Player.Level,battle.Opponent.Level,battle.PlayerHp,battle.Player.CalculateStats().Hp,battle.OpponentHp,battle.Opponent.CalculateStats().Hp,moves,session.Phase.ToString(),campaign.RandomState,choices.Length==0?null:choices.Skip(_selection/4*4).Take(4).ToArray(),_selection%4)
+            {
+                PlayerName=campaign.Party.Active!.Nickname??SpeciesCatalog.Get(battle.Player.Species).Name,
+                OpponentName=session.TrainerParty.Active!.Nickname??SpeciesCatalog.Get(battle.Opponent.Species).Name,
+                PlayerStatus=battle.PlayerPersistentStatus.Condition,OpponentStatus=battle.OpponentPersistentStatus.Condition
+            };
         }
     }
     public bool Handle(string owner,long revision,CampaignBattleCommand command)

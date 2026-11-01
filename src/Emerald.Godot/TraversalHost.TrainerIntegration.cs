@@ -29,8 +29,9 @@ public partial class TraversalHost
     {
         if (_session.Events is null) return;
         _trainerMenu = new(_session.Events);
-        _trainerOverlay = new() { Scale = new Vector2(3, 3), ZIndex = 100, MouseFilter = MouseFilterEnum.Ignore };
-        _picture.AddChild(_trainerOverlay);
+        _trainerOverlay = new() { MouseFilter = MouseFilterEnum.Ignore };
+        var battleLayer = new CanvasLayer { Name = "BattlePresentationLayer", Layer = 100 };
+        _viewport.AddChild(battleLayer);battleLayer.AddChild(_trainerOverlay);
         _trainerOverlay.Present(null);
         _trainerProofPartyBefore = JsonSerializer.Serialize(_session.Party.Snapshot());
         _trainerProofRandomBefore = _session.GameState.RandomState;
@@ -77,7 +78,11 @@ public partial class TraversalHost
                 _trainerProofBattleSeen = true;
                 _trainerProofSignals.Add(new { tick, kind = "BattleVisible", battle });
             }
-            if (!_trainerProofCaptured) { Capture("trainer-battle"); _trainerProofCaptured = true; }
+            if (!_trainerProofCaptured)
+            {
+                _trainerProofSignals.Add(new { tick, kind = "BattlePresentationGeometry", geometry = JsonSerializer.SerializeToElement(_trainerOverlay!.Geometry) });
+                Capture("trainer-battle"); _trainerProofCaptured = true;
+            }
             TrainerProofKey(Key.Z); return; // Actual menu/input path, no injected result.
         }
         if (events.Snapshot.Dialogue is not null) { TrainerProofKey(Key.Z); return; }
