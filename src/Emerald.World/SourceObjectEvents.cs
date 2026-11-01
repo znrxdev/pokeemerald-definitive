@@ -25,7 +25,7 @@ public static class SourceObjectVisibilityPolicy
     }
 
 }
-public sealed class NativeObjectRegistry
+public sealed partial class NativeObjectRegistry
 {
     private readonly Dictionary<string, SourceObjectEvent> _definitions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, NativeNpcState> _active = new(StringComparer.Ordinal);
@@ -213,7 +213,7 @@ public sealed class NativeObjectRegistry
 /// MOVEMENT_TYPE_WANDER_AROUND behavior. The source movement table is
 /// stateful/randomized; this testable cycle preserves its range and collision
 /// contracts without claiming identical RNG timing.</summary>
-public sealed class NativeNpcState
+public sealed partial class NativeNpcState
 {
     private static readonly Facing[] WanderCycle = [Facing.Right, Facing.Left, Facing.Down, Facing.Up];
     private int _cycleIndex;

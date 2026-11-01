@@ -3,7 +3,7 @@ namespace Emerald.World;
 /// <summary>State that is shared by production-style map movement and event scripts.
 /// The identifiers and warp coordinates in this catalog are copied from the Expansion
 /// map JSON files; this type intentionally does not serialize saves.</summary>
-public sealed class WorldState
+public sealed partial class WorldState
 {
     private readonly Dictionary<string, int> _vars = new(StringComparer.Ordinal);
     private readonly HashSet<string> _flags = new(StringComparer.Ordinal);

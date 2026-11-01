@@ -75,7 +75,7 @@ public sealed record PartyStateSnapshot(int ActiveSlot, IReadOnlyList<PartyPokem
 /// Ordered six-slot party boundary matching Expansion's PARTY_SIZE. Empty slots
 /// are represented explicitly; mutation is limited to validated slot operations.
 /// </summary>
-public sealed class PartyState
+public sealed partial class PartyState
 {
     public const int MaxPartySize = 6;
     private readonly PartyPokemon?[] _slots = new PartyPokemon?[MaxPartySize];

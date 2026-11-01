@@ -11,7 +11,7 @@ public sealed record ReplayInput(int Tick,string? Direction);
 public sealed record TraversalReplay(int TotalTicks,ReplayInput[] Inputs,string Description);
 
 /// <summary>Fixed 60 Hz application coordinator. WorldState alone commits cells; presentation consumes immutable values.</summary>
-public sealed class TraversalSession
+public sealed partial class TraversalSession
 {
     private readonly Func<WorldMap, WarpResourceStatus>? _warpResources;
     private string _warpPhase = "Idle", _warpResult = "Ready";
@@ -41,6 +41,7 @@ public sealed class TraversalSession
     public IReadOnlyList<ActorSnapshot> Actors=>Array.AsReadOnly(_objects.ActiveObjects.Select(o=>new ActorSnapshot(o.Definition.Map,o.Definition.LocalId,o.X,o.Y,o.Facing)).ToArray());
     public TraversalSession(WorldMapCatalogue catalogue,string map="MAP_LITTLEROOT_TOWN",ushort x=10,ushort y=10,Facing facing=Facing.Down,IReadOnlyDictionary<string,int>? diagnosticVariables=null,EventContentCatalog? eventContent=null,Func<WorldMap,WarpResourceStatus>? warpResources=null,InteriorStartupState? startup=null,ApplicationGameState? gameState=null,TrainerCampaignConfiguration098? trainers=null)
     {
+        _persistentContent=eventContent;_persistentTrainers=trainers??new(_=>throw new NotSupportedException("No explicit source trainer identity input is available; no team or seed is invented."));
         Catalogue=catalogue;_warpResources=warpResources;GameState=gameState??ApplicationGameState.Empty(BitConverter.ToUInt32(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4)));
         if (catalogue.Find(map)?.Cell(x,y) is not {} cell || cell.Collision!=0)throw new InvalidDataException("Invalid traversal start.");
         _world=new(map,x,y,facing,catalogue){EnableInteriorWarps=warpResources is not null};_from=_to=_world.Position;
@@ -52,7 +53,7 @@ public sealed class TraversalSession
             foreach(string flag in startup.Flags)_world.SetFlag(flag);
         }
         // Diagnostic traversal starts with clear flags/zero vars; it is not a NewGame/save/story reconstruction.
-        EnterMap();if(eventContent is not null)Events=new(_world,_objects,eventContent,GameState,trainers);_checkpoints.Add(Snapshot);
+        EnterMap();if(eventContent is not null)Events=new(_world,_objects,eventContent,GameState,_persistentTrainers);_checkpoints.Add(Snapshot);
     }
     private void EnterMap()
     {

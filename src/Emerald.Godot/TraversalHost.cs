@@ -46,6 +46,7 @@ public partial class TraversalHost : Control
         try
         {
             var args=OS.GetCmdlineUserArgs();
+            ReadGameSaveArguments(args);
             var development=ReadTrainerDevelopmentStart(args);
             if(args.Contains("--map-replay")){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://MapHost.tscn");return;}
             if(args.Contains("--poc-replay")){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://Main.tscn");return;}
@@ -92,16 +93,17 @@ public partial class TraversalHost : Control
             _session=new(catalogue,start?.Map??development?.Map??"MAP_LITTLEROOT_TOWN",start?.X??development?.X??10,start?.Y??development?.Y??10,start?.Facing??development?.Facing??Facing.Down,eventContent:content,
                 warpResources:_replay is null && _eventReplay is null ? ValidateWarpResources:null,startup:startup,
                 gameState:existingOwner?.Session?.GameState??development?.CreateState(),trainers:development?.Configuration());
+            ApplyGameSaveStartup();
             if(_replay is null)
             {
                 var owner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
                 if(owner is null){owner=new(){Name="OverworldSessionOwner"};GetTree().Root.CallDeferred(Node.MethodName.AddChild,owner);}
-                if(owner.Session is not null && development is null && _movementReplay is null && _interiorReplay is null && _eventReplay is null)_session=owner.Session;else owner.Session=_session;
+                if(owner.Session is not null && _requestedLoad is null && development is null && _movementReplay is null && _interiorReplay is null && _eventReplay is null)_session=owner.Session;else owner.Session=_session;
             }
             var placements=new Dictionary<string,MapPlacement>(ConnectedMapLayout.Place(catalogue,"MAP_LITTLEROOT_TOWN"));
             foreach(var map in catalogue.Maps)placements.TryAdd(map.Id,new(map.Id,0,0));
             _placements=placements;
-            BuildUi();BuildWorld();SetupTrainerPresentation();_ready=true;UpdateVisual(0);
+            BuildUi();BuildWorld();SetupTrainerPresentation();SetupGameSavePresentation();_ready=true;UpdateVisual(0);
             GD.Print($"TRAVERSAL_READY original avatar; Application→World; maps={_maps.Count}; fixed ticks=60; no Godot collision authority");
         }
         catch(Exception ex){Fail(ex);}
@@ -165,6 +167,7 @@ public partial class TraversalHost : Control
         Key code=key.PhysicalKeycode!=Key.None?key.PhysicalKeycode:key.Keycode;
         if(key.Pressed)_held.Add(code);else _held.Remove(code);
         _inputEvents.Add(new{tick=_session.Snapshot.Tick+1,key=code.ToString(),pressed=key.Pressed,origin=_replay is null&&_eventReplay is null&&_interiorReplay is null&&_movementReplay is null?"product keyboard":"Godot Input.ParseInputEvent → _Input"});
+        if(key.Pressed && HandleGameSaveKey(code))return;
         if(key.Pressed && HandleTrainerKey(code))return;
         if(key.Pressed && code is Key.Z or Key.Enter or Key.Space)EventProductCommands.Activate(_session);
         if(key.Pressed && code is Key.X or Key.Escape)_session.Events?.CancelDialogue();
@@ -192,6 +195,7 @@ public partial class TraversalHost : Control
         try
         {
             long next=_session.Snapshot.Tick+1;
+            DriveGameSaveReadProof(next);
             DriveTrainerIntegrationProof(next);
             if(_replay is not null)foreach(var i in _replay.Inputs.Where(i=>i.Tick==next))Inject(i.Direction);
             if(_movementReplay is not null)foreach(var i in _movementReplay.Inputs.Where(i=>i.Tick==next))
@@ -305,7 +309,7 @@ public partial class TraversalHost : Control
         await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
         System.IO.Directory.CreateDirectory(_evidence);
         _viewport.GetTexture().GetImage().SavePng(System.IO.Path.Combine(_evidence,label+"-view.png"));
-        if(_trainerProofMode is not null)GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(_evidence,label+"-window.png"));
+        if(_trainerProofMode is not null || _gameSaveProof is not null)GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(_evidence,label+"-window.png"));
         _visualChecks.Add(new{tick=_session.Snapshot.Tick,map=_session.Snapshot.Map,avatar=new[]{_avatar.Position.X,_avatar.Position.Y},camera=new[]{_camera.GetScreenCenterPosition().X,_camera.GetScreenCenterPosition().Y},frame=(int)(_avatar.RegionRect.Position.X/16),visible=_avatar.Visible});
     }
     private async void FinishReplay()

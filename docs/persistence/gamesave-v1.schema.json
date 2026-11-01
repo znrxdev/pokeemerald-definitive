@@ -1,0 +1,626 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:emerald-definitive:gamesave:v1",
+  "title": "Emerald Definitive GameSave V1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "EmeraldDefinitive.GameSave"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "compatibility": {
+      "const": "canonical-domain-v1"
+    },
+    "state": {
+      "$ref": "#/$defs/state"
+    },
+    "integritySha256": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{64}$"
+    }
+  },
+  "required": [
+    "format",
+    "schemaVersion",
+    "compatibility",
+    "state",
+    "integritySha256"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "move": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "pp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "maxPp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        }
+      },
+      "required": [
+        "id",
+        "pp",
+        "maxPp"
+      ],
+      "additionalProperties": false
+    },
+    "pokemon": {
+      "type": "object",
+      "properties": {
+        "personality": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "species": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "experience": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "nature": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "iVs": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "description": "Exactly six decoded IV bytes in HP/Attack/Defense/Speed/SpA/SpD order; each0..31. System.Text.Json byte[] encoding."
+        },
+        "eVs": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "abilityId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "hp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "moves": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/move"
+          },
+          "maxItems": 4
+        },
+        "status": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "toxicCounter": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "sleepTurns": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "nickname": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "heldItem": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pokerus": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "personality",
+        "species",
+        "level",
+        "experience",
+        "nature",
+        "iVs",
+        "eVs",
+        "abilityId",
+        "hp",
+        "moves",
+        "status",
+        "toxicCounter",
+        "sleepTurns",
+        "nickname",
+        "heldItem",
+        "pokerus"
+      ],
+      "additionalProperties": false
+    },
+    "inventory": {
+      "type": "object",
+      "properties": {
+        "distinctItemCapacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "sourcePocketProfile": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            },
+            "required": [
+              "id",
+              "count"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "distinctItemCapacity",
+        "sourcePocketProfile",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "random": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "c": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "counter": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "stream": {
+          "const": 1
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "c",
+        "counter",
+        "stream"
+      ],
+      "additionalProperties": false
+    },
+    "world": {
+      "type": "object",
+      "properties": {
+        "map": {
+          "type": "string"
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "facing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "elevation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
+        },
+        "playerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "playerGender": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "variables": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "rewardLedger": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "itemLedger": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "consumedItems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "consumedTriggers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "removedObjects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "dynamicObjects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "localId": {
+                "type": "string"
+              },
+              "map": {
+                "type": "string"
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "visible": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "localId",
+              "map",
+              "x",
+              "y",
+              "visible"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "metatiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "name": {
+                "type": "string"
+              },
+              "collision": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "name",
+              "collision"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "sourceObjectsActive": {
+          "type": "boolean"
+        },
+        "interiorWarpsEnabled": {
+          "type": "boolean"
+        },
+        "historicalRoute101Gate": {
+          "type": "boolean"
+        },
+        "playerHidden": {
+          "const": false
+        }
+      },
+      "required": [
+        "map",
+        "x",
+        "y",
+        "facing",
+        "elevation",
+        "playerName",
+        "playerGender",
+        "variables",
+        "flags",
+        "rewardLedger",
+        "itemLedger",
+        "consumedItems",
+        "consumedTriggers",
+        "removedObjects",
+        "dynamicObjects",
+        "metatiles",
+        "sourceObjectsActive",
+        "interiorWarpsEnabled",
+        "historicalRoute101Gate",
+        "playerHidden"
+      ],
+      "additionalProperties": false
+    },
+    "actors": {
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "facing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "movementType": {
+                "type": "string"
+              },
+              "cycle": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "acceptedMoves": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "key",
+              "x",
+              "y",
+              "facing",
+              "movementType",
+              "cycle",
+              "acceptedMoves"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            },
+            "required": [
+              "key",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "movementTypes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "movementType": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "movementType"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "active",
+        "positions",
+        "movementTypes",
+        "removed"
+      ],
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "party": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/pokemon"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "activeSlot": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 5
+        },
+        "inventory": {
+          "$ref": "#/$defs/inventory"
+        },
+        "money": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999
+        },
+        "worldRandom": {
+          "$ref": "#/$defs/random"
+        },
+        "world": {
+          "$ref": "#/$defs/world"
+        },
+        "actors": {
+          "$ref": "#/$defs/actors"
+        }
+      },
+      "required": [
+        "party",
+        "activeSlot",
+        "inventory",
+        "money",
+        "worldRandom",
+        "world",
+        "actors"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

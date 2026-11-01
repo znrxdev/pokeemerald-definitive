@@ -17,7 +17,7 @@ public partial class TraversalHost
 
     private TrainerDevelopmentStart? ReadTrainerDevelopmentStart(string[] args)
     {
-        _trainerProofMode = args.FirstOrDefault(a => a.StartsWith("--trainer-integration-proof="))?.Split('=', 2)[1];
+        _trainerProofMode = _gameSaveProof == "write" ? "win" : args.FirstOrDefault(a => a.StartsWith("--trainer-integration-proof="))?.Split('=', 2)[1];
         string? path = args.FirstOrDefault(a => a.StartsWith("--trainer-start="))?.Split('=', 2)[1];
         if (_trainerProofMode is not null && _trainerProofMode is not ("win" or "loss" or "error"))
             throw new ArgumentException("Unknown directed trainer proof.");
@@ -94,6 +94,7 @@ public partial class TraversalHost
 
     private async void FinishTrainerIntegrationProof()
     {
+        if(_gameSaveProof == "write"){FinishGameSaveWriteProof();return;}
         _trainerProofBusy = true; _finishing = true;
         try
         {
