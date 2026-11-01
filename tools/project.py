@@ -6,6 +6,7 @@ parser=argparse.ArgumentParser(description='Canonical safe build/validation/expo
 parser.add_argument('command',choices=['build','test','export','verify'])
 parser.add_argument('--run-id',default=datetime.now().strftime('%Y%m%d-%H%M%S'))
 parser.add_argument('--attempt',default='primary',help='New export identity; preserves earlier attempts')
+parser.add_argument('--no-portable-copy',action='store_true',help='Validate the export in place; do not duplicate the self-contained payload')
 args=parser.parse_args()
 if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,39}',args.run_id):raise ValueError('Invalid run-id; maximum 40 chars for Windows path limits')
 if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,11}',args.attempt):raise ValueError('Invalid attempt identity')
@@ -53,11 +54,13 @@ elif args.command=='export':
  finally:preset.write_bytes(original)
  if not exe.is_file() or not exe.with_suffix('.pck').is_file() or not list(release.glob('data_*/*.runtimeconfig.json')):raise RuntimeError('Export incomplete')
  shutil.copytree(ROOT/'docs/licenses',release/'licenses')
- base=Path(os.environ.get('LOCALAPPDATA',str(Path.home()/'AppData/Local')))/'EmeraldDefinitive/portable-checks'/(args.run_id+'-'+args.attempt)
- if base.exists():raise FileExistsError('Portable folder exists; preserve it')
- shutil.copytree(release,base)
- if (base/'project.godot').exists() or list(base.rglob('*.cs')):raise AssertionError('Portable copy contains development sources')
- dump('portable-copy.json',dict(exe=str(base/exe.name),directory=str(base),source=str(release),contains_source=False,files=[dict(relative=p.relative_to(base).as_posix(),bytes=p.stat().st_size,sha256=sha(p))for p in sorted(base.rglob('*'))if p.is_file()]))
+ base=release
+ if not args.no_portable_copy:
+  base=Path(os.environ.get('LOCALAPPDATA',str(Path.home()/'AppData/Local')))/'EmeraldDefinitive/portable-checks'/(args.run_id+'-'+args.attempt)
+  if base.exists():raise FileExistsError('Portable folder exists; preserve it')
+  shutil.copytree(release,base)
+  if (base/'project.godot').exists() or list(base.rglob('*.cs')):raise AssertionError('Portable copy contains development sources')
+  dump('portable-copy.json',dict(exe=str(base/exe.name),directory=str(base),source=str(release),contains_source=False,files=[dict(relative=p.relative_to(base).as_posix(),bytes=p.stat().st_size,sha256=sha(p))for p in sorted(base.rglob('*'))if p.is_file()]))
  dump('export-result.json',dict(status='PASS_BUILD_ONLY',exe=str(exe),preset_restored=preset.read_bytes()==original,files=len([p for p in release.rglob('*')if p.is_file()]),runtime_validation='PENDING; execute run-runtime.ps1 and verify'))
  print('EXPORTED',exe,'PORTABLE',base,flush=True)
 elif args.command=='verify':

@@ -1,0 +1,155 @@
+using Emerald.Battle;
+using Emerald.Core;
+using Emerald.World;
+
+namespace Emerald.Application;
+
+public enum TrainerCampaignPhase098 { Idle, Intro, Active, DefeatText, Completed, Lost, Cancelled }
+
+/// <summary>Explicit source-team inputs. This does not claim native CRC/OTID seed generation.</summary>
+public sealed record TrainerCampaignConfiguration098(Func<string, Sfc32State> LocalPartyState,
+    ITrainerActionPolicy? ActionPolicy = null);
+
+/// <summary>Selective integration of the M98–M135 trainer lifecycle, retaining its
+/// Battle engine, party projection, action policy, item effects and progression.
+/// Campaign/replay/checkpoint/clock services outside this vertical are not promoted.</summary>
+public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
+{
+    private readonly ApplicationGameState _state;
+    private readonly WorldState _world;
+    private readonly IDialogueService _dialogue;
+    private readonly TrainerCampaignConfiguration098 _configuration;
+    private NativeTrainerBattleRequest098? _request;
+    private SourceTrainerReward098? _reward;
+    private BattleRollback? _rollback;
+
+    public TrainerCampaignSession098(ApplicationGameState state, WorldState world, IDialogueService dialogue,
+        TrainerCampaignConfiguration098 configuration)
+    { _state = state; _world = world; _dialogue = dialogue; _configuration = configuration; }
+
+    public PartyState Party => _state.Party;
+    public WalletState Wallet => _state.Wallet;
+    public InventoryState Inventory => _state.Inventory;
+    public Sfc32State RandomState => _state.RandomState;
+    public TrainerBattleSession? ActiveSession { get; private set; }
+    public NativeTrainerBattleRequest098? Request => _request;
+    public TrainerCampaignPhase098 Phase { get; private set; }
+    public static string DefeatFlagKey(ushort index) => $"FLAG_NATIVE_BIT_{index}";
+
+    public bool Update(NativeTrainerBattleRequest098 request)
+    {
+        if (_request?.ExecutionId == request.ExecutionId)
+        {
+            if (_request != request) throw new InvalidDataException("Trainer continuation identity changed.");
+            return Phase == TrainerCampaignPhase098.Completed;
+        }
+        if (Phase is TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.Active or TrainerCampaignPhase098.DefeatText)
+            throw new InvalidOperationException("A different event already owns trainer Battle.");
+        if (request.NoIntroContinue131) throw new NotSupportedException("This canonical vertical accepts verified normal single trainer entry only.");
+        var reward = SourceTrainerRewards098.GetNormalSingle(request.TrainerSymbol);
+        if (_world.HasFlag(DefeatFlagKey(reward.DefeatFlagIndex))) return true;
+        if (Party.Active is null || Party.Active.IsFainted) throw new NotSupportedException("A usable owned party is required; no starter or team is invented.");
+        if (_dialogue.IsOpen) throw new InvalidOperationException("A trainer cannot replace an open dialogue.");
+        var projection = SourceTrainerParties099.GenerateFromVerifiedLocalState(request.TrainerSymbol,
+            _configuration.LocalPartyState(request.TrainerSymbol));
+        var session = new TrainerBattleSession(Party, request.TrainerSymbol, projection,
+            _configuration.ActionPolicy ?? new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove));
+        // Construction/preflight precedes ownership and does not consume the world stream.
+        _rollback = _state.CaptureBattleRollback();
+        _reward = reward; _request = request; ActiveSession = session;
+        _dialogue.Show(request.IntroText); Phase = TrainerCampaignPhase098.Intro;
+        return false;
+    }
+
+    public void ConfirmDialogue(string execution)
+    {
+        Require(execution, TrainerCampaignPhase098.Intro, TrainerCampaignPhase098.DefeatText);
+        if (Phase == TrainerCampaignPhase098.Intro)
+        {
+            ActiveSession!.PrepareEntryEvents109(ref _state.Random);
+            _dialogue.Close(); Phase = TrainerCampaignPhase098.Active; ObserveOutcome();
+            return;
+        }
+        if (ActiveSession!.Phase != TrainerBattlePhase.Won) throw new InvalidOperationException("Unconfirmed trainer outcome.");
+        CommitConfirmedReward();
+        _dialogue.Close(); Phase = TrainerCampaignPhase098.Completed; _rollback = null;
+    }
+
+    public TurnResult SubmitMove(string execution, MoveId move)
+    {
+        Require(execution, TrainerCampaignPhase098.Active);
+        var result = ActiveSession!.ResolveTurn(move, ref _state.Random);
+        ActiveSession.PrepareEntryEvents109(ref _state.Random); ObserveOutcome();
+        return result;
+    }
+
+    public void SwitchPlayer(string execution, int slot, bool forced = false)
+    {
+        Require(execution, TrainerCampaignPhase098.Active);
+        if (forced) ActiveSession!.ForceSwitchPlayer(slot);
+        else ActiveSession!.SwitchPlayer(slot, ref _state.Random);
+        ActiveSession.PrepareEntryEvents109(ref _state.Random); ObserveOutcome();
+    }
+
+    public TrainerItemTurn103 SubmitItem(string execution, ItemId item, int slot, int moveSlot = -1)
+    {
+        Require(execution, TrainerCampaignPhase098.Active);
+        var result = ActiveSession!.UsePlayerItem(Inventory, item, slot, moveSlot, ref _state.Random);
+        if (result.Accepted) { ActiveSession.PrepareEntryEvents109(ref _state.Random); ObserveOutcome(); }
+        return result;
+    }
+
+    public void ResolveLearning(string execution, int? inactiveSlot = null, int? replacementSlot = null, bool decline = false)
+    {
+        Require(execution, TrainerCampaignPhase098.Active);
+        var session = ActiveSession!;
+        if (inactiveSlot is { } slot)
+        { if (decline) session.CancelInactiveMoveLearning(slot); else session.ResolveInactiveMoveLearning(slot, replacementSlot); }
+        else { if (decline) session.CancelMoveLearning(); else session.ResolveMoveLearning(replacementSlot); }
+        session.PrepareEntryEvents109(ref _state.Random); ObserveOutcome();
+    }
+
+    private void ObserveOutcome()
+    {
+        if (ActiveSession!.Phase == TrainerBattlePhase.Won)
+        { _dialogue.Show(_request!.DefeatText); Phase = TrainerCampaignPhase098.DefeatText; }
+        else if (ActiveSession.Phase is TrainerBattlePhase.Lost or TrainerBattlePhase.Draw)
+        { Phase = TrainerCampaignPhase098.Lost; _rollback = null; }
+    }
+
+    private void CommitConfirmedReward()
+    {
+        string flag = DefeatFlagKey(_reward!.DefeatFlagIndex), key = "trainer:" + flag;
+        if (_world.HasFlag(flag) || _world.HasCommittedReward(key)) return;
+        // No fallible bag operation occurs after claiming a reward key. Normal-trainer
+        // payout is a saturating wallet update; this callback-free, single-writer commit
+        // validates its complete inputs first and marks the ledger last.
+        uint previous = Wallet.Money;
+        try
+        {
+            Wallet.AddCapped(_reward.NormalSinglePayout);
+            _world.SetFlag(flag);
+            if (!_world.TryCommitReward(key)) throw new InvalidOperationException("Unexpected concurrent reward claim.");
+        }
+        catch
+        {
+            Wallet.RemoveCapped(Wallet.Money - previous); _world.ClearFlag(flag);
+            throw;
+        }
+    }
+
+    public void Cancel(string executionId)
+    {
+        if (_request?.ExecutionId != executionId || Phase is TrainerCampaignPhase098.Completed or TrainerCampaignPhase098.Cancelled or TrainerCampaignPhase098.Lost) return;
+        if (_dialogue.IsOpen) _dialogue.Close();
+        if (ActiveSession?.Battle.Status == BattleStatus.AwaitingAction) ActiveSession.Battle.Interrupt();
+        if (_rollback is not null) _state.RestoreBattleRollback(_rollback);
+        _rollback = null; Phase = TrainerCampaignPhase098.Cancelled;
+    }
+
+    private void Require(string execution, params TrainerCampaignPhase098[] phases)
+    {
+        if (_request?.ExecutionId != execution || !phases.Contains(Phase))
+            throw new InvalidOperationException("Stale or unavailable trainer command.");
+    }
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "Route102",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "1F3E721189B31DC00B060B876DAB8BE712E310A83E3C49C4605A0A11EC48C63D"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "10D0F5DF14D93120313A37474F132B115707AA73A598A587428D617CDB958B4E"
+    }
+  ]
+}

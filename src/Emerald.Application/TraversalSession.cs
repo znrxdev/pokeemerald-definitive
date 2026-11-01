@@ -1,4 +1,6 @@
 using Emerald.World;
+using Emerald.Core;
+using MapPosition=Emerald.World.MapPosition;
 
 namespace Emerald.Application;
 
@@ -34,10 +36,12 @@ public sealed class TraversalSession
     public IReadOnlyList<DynamicObjectSnapshot> Occupants => _world.DynamicObjects;
     public WorldMapCatalogue Catalogue { get; }
     public WorldEventSession? Events { get; }
+    public ApplicationGameState GameState { get; }
+    public PartyState Party => GameState.Party;
     public IReadOnlyList<ActorSnapshot> Actors=>Array.AsReadOnly(_objects.ActiveObjects.Select(o=>new ActorSnapshot(o.Definition.Map,o.Definition.LocalId,o.X,o.Y,o.Facing)).ToArray());
-    public TraversalSession(WorldMapCatalogue catalogue,string map="MAP_LITTLEROOT_TOWN",ushort x=10,ushort y=10,Facing facing=Facing.Down,IReadOnlyDictionary<string,int>? diagnosticVariables=null,EventContentCatalog? eventContent=null,Func<WorldMap,WarpResourceStatus>? warpResources=null,InteriorStartupState? startup=null)
+    public TraversalSession(WorldMapCatalogue catalogue,string map="MAP_LITTLEROOT_TOWN",ushort x=10,ushort y=10,Facing facing=Facing.Down,IReadOnlyDictionary<string,int>? diagnosticVariables=null,EventContentCatalog? eventContent=null,Func<WorldMap,WarpResourceStatus>? warpResources=null,InteriorStartupState? startup=null,ApplicationGameState? gameState=null,TrainerCampaignConfiguration098? trainers=null)
     {
-        Catalogue=catalogue;_warpResources=warpResources;
+        Catalogue=catalogue;_warpResources=warpResources;GameState=gameState??ApplicationGameState.Empty(BitConverter.ToUInt32(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4)));
         if (catalogue.Find(map)?.Cell(x,y) is not {} cell || cell.Collision!=0)throw new InvalidDataException("Invalid traversal start.");
         _world=new(map,x,y,facing,catalogue){EnableInteriorWarps=warpResources is not null};_from=_to=_world.Position;
         if(diagnosticVariables is not null)foreach(var pair in diagnosticVariables)_world.SetVar(pair.Key,pair.Value);
@@ -48,7 +52,7 @@ public sealed class TraversalSession
             foreach(string flag in startup.Flags)_world.SetFlag(flag);
         }
         // Diagnostic traversal starts with clear flags/zero vars; it is not a NewGame/save/story reconstruction.
-        EnterMap();if(eventContent is not null)Events=new(_world,_objects,eventContent);_checkpoints.Add(Snapshot);
+        EnterMap();if(eventContent is not null)Events=new(_world,_objects,eventContent,GameState,trainers);_checkpoints.Add(Snapshot);
     }
     private void EnterMap()
     {

@@ -1,0 +1,55 @@
+using Emerald.Core;
+using System.Text.Json;
+namespace Emerald.Battle;
+
+public static class SourceDrainRules067
+{
+    private sealed record Row(ushort Id,byte Percent);
+    private sealed record Profile(int Schema,int Generation,Row[] Moves,Dictionary<string,ushort> UserAbilities,Dictionary<string,ushort> TargetAbilities,ushort Gas);
+    private static readonly Profile Data=Load();
+    private static Profile Load()
+    {
+        using var stream=typeof(SourceDrainRules067).Assembly.GetManifestResourceStream("Emerald.Battle.Data.drain-067.json")!;
+        var data=JsonSerializer.Deserialize<Profile>(stream)!;
+        if(data.Schema!=1||data.Generation!=9||data.Moves.Length!=10||data.Moves.Any(r=>r.Percent is not(50 or 75 or 100))||data.Gas!=256)throw new InvalidDataException("Unreviewed HP-drain profile.");
+        foreach(var row in data.Moves)if(MoveCatalog.Get((MoveId)row.Id).DrainPercent!=row.Percent)throw new InvalidDataException("HP-drain catalog/profile mismatch.");
+        return data;
+    }
+    public static bool Contains(MoveId move)=>Data.Moves.Any(r=>r.Id==(ushort)move);
+    // EffectSpore is a defender contact reaction; it does not modify its owner's
+    // outgoing HP-drain action. Keep target-side composition separately bounded.
+    internal static bool UserSupported(ushort ability)=>ability==SourceContactRules067.EffectSpore||Data.UserAbilities.Values.Contains(ability);
+    internal static bool TargetSupported(ushort ability)=>Data.TargetAbilities.Values.Contains(ability);
+    internal static ushort Gas=>Data.Gas;
+}
+
+public sealed partial class BattleState
+{
+    private void PreflightDrain067(int actor,MoveId move)
+    {
+        if(!SourceDrainRules067.Contains(move))return;
+        var user=_participants[actor];
+        if(!SourceDrainRules067.UserSupported(user.Pokemon.AbilityId)
+            ||user.HeldItem is{} item&&item is not(ItemId.BigRoot or ItemId.ProtectivePads)
+            ||_participants.Where((p,id)=>id!=actor&&p.Hp>0).Any(p=>!SourceDrainRules067.TargetSupported(p.Pokemon.AbilityId)
+                ||p.HeldItem is{} held&&held is not(ItemId.WhiteHerb or ItemId.CovertCloak or ItemId.ProtectivePads))
+            ||_participants.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceDrainRules067.Gas)
+            ||_doublesReserves.SelectMany(side=>side).Any(p=>!p.IsFainted&&p.Pokemon.AbilityId==SourceDrainRules067.Gas))
+            throw new NotSupportedException("HP-drain power/type/item/suppression combination requires review; no command committed.");
+    }
+
+    private (ushort Heal,ushort Damage) ApplyDrain067(MoveData data,int actor,int target,int hpLost)
+    {
+        var user=_participants[actor];var defender=_participants[target];
+        if(data.DrainPercent==0||hpLost==0||user.Hp==0)return default;
+        int amount=hpLost*data.DrainPercent/100;
+        if(user.HeldItem==ItemId.BigRoot&&SourceEntryItemRules067.Active(user.Pokemon.AbilityId))amount=amount*1300/1000;
+        amount=Math.Max(1,amount);
+        if(defender.Pokemon.AbilityId==BattleConfiguration067.Ability("ABILITY_LIQUID_OOZE"))
+        {
+            if(user.Pokemon.AbilityId==SourceContactRules067.Ability("ABILITY_MAGIC_GUARD"))return default;
+            ushort loss=(ushort)Math.Min(user.Hp,amount);user.Hp-=loss;return(0,loss);
+        }
+        ushort heal=(ushort)Math.Min(user.Pokemon.CalculateStats().Hp-user.Hp,amount);user.Hp+=heal;return(heal,0);
+    }
+}

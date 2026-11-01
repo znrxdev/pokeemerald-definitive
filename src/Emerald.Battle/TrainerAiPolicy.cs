@@ -1,0 +1,92 @@
+using Emerald.Core;
+
+namespace Emerald.Battle;
+
+/// <summary>
+/// The subset of Expansion trainer AI flags that this migration can reproduce
+/// without a native battle context. The numeric values mirror constants/battle_ai.h.
+/// </summary>
+[Flags]
+public enum TrainerAiFlags : ulong
+{
+    CheckBadMove = 1UL << 0,
+    TryToFaint = 1UL << 1,
+    CheckViability = 1UL << 2,
+    PreferHighestDamageMove = 1UL << 22,
+    BasicTrainer = CheckBadMove | TryToFaint | CheckViability,
+}
+
+public readonly record struct TrainerAiDecision(
+    MoveId? Move,
+    TrainerAiFlags Flags,
+    int Score,
+    bool CanFaint,
+    string Reason,
+    IReadOnlyDictionary<MoveId, int> CandidateScores);
+
+/// <summary>
+/// Bounded source-backed projection of Expansion's basic move scoring.
+/// It follows the documented CHECK_BAD_MOVE, TRY_TO_FAINT and CHECK_VIABILITY
+/// stages for the migrated move/species subset. It is deliberately not claimed
+/// to implement the full native AI (items, switching, prediction or RNG policy).
+/// </summary>
+public sealed class SourceBackedTrainerActionPolicy : ITrainerActionPolicy
+{
+    public TrainerAiFlags Flags { get; }
+
+    public SourceBackedTrainerActionPolicy(TrainerAiFlags flags = TrainerAiFlags.BasicTrainer)
+    {
+        Flags = flags;
+    }
+
+    public MoveId SelectMove(BattleState battle) => Decide(battle).Move
+        ?? throw new InvalidOperationException("Trainer has no usable move.");
+
+    public TrainerAiDecision Decide(BattleState battle)
+    {
+        var candidates = new Dictionary<MoveId, int>();
+        if(battle.RequiresStruggle(false))return new(MoveId.Struggle,Flags,0,false,"all-pp-exhausted-struggle",candidates);
+        foreach (var pair in battle.OpponentPp)
+        {
+            if (!battle.CanSelectMove(pair.Key,false)) continue;
+            var move = MoveCatalog.Get(pair.Key);
+            if (move.Category == MoveCategory.Status)
+            {
+                candidates[pair.Key] = 0;
+                continue;
+            }
+
+            // The native AI compares simulated damage using the current stages.
+            // This median, non-mutating estimate is deterministic for the fixture.
+            var estimate = DamageCalculator.Calculate(
+                new DamageInput(battle.Opponent, battle.Player, pair.Key, Randomize: false,CurrentHp:battle.OpponentHp,Burned:battle.OpponentStatus.Condition==PrimaryStatusCondition.Burn,HeldItem:battle.OpponentHeldItem,AttackerStatus:battle.OpponentStatus.Condition,DefenderStatus:battle.PlayerStatus.Condition,DefenderHp:battle.PlayerHp,AttackerPositiveStages:BattleStages.CountPositive(battle.OpponentStages.Values,battle.OpponentAccuracyStages.Values),DefenderPositiveCombatStages:BattleStages.CountPositive(battle.PlayerStages.Values),AttackerSpeed:ActionOrderResolver.EffectiveSpeed(battle.Opponent.CalculateStats().Speed,battle.OpponentStages[Stat.Speed],battle.OpponentStatus.Condition==PrimaryStatusCondition.Paralysis),DefenderSpeed:ActionOrderResolver.EffectiveSpeed(battle.Player.CalculateStats().Speed,battle.PlayerStages[Stat.Speed],battle.PlayerStatus.Condition==PrimaryStatusCondition.Paralysis)),
+                (SourceDirectMoveCatalog067.UsesTargetAttack(move.Id)?battle.PlayerStages:battle.OpponentStages)[SourceDirectMoveCatalog067.AttackingStat(move)],
+                battle.PlayerStages[SourceDirectMoveCatalog067.DefendingStat(move)],
+                random: new Sfc32Random(0));
+            var score = checked((int)Math.Min(9000, estimate.Damage));
+            if (estimate.TypeMultiplier == 0.0)
+                score = -1000;
+            else if (estimate.TypeMultiplier > 1.0)
+                score += 100;
+            if ((Flags & TrainerAiFlags.CheckViability) != 0)
+                score += move.Accuracy;
+            var canFaint = estimate.Damage >= battle.PlayerHp;
+            if (canFaint && (Flags & TrainerAiFlags.TryToFaint) != 0)
+                score += 10000;
+            candidates[pair.Key] = score;
+        }
+
+        // A low utility score is not a command restriction. Native final
+        // selection still chooses among scored moves; only CanSelectMove/PP
+        // determines legality in this bounded projection.
+        var usable = candidates.ToArray();
+        if (usable.Length == 0)
+            return new(null, Flags, int.MinValue, false, "no-legal-move", candidates);
+
+        // Dictionary insertion order is the move order produced by TrainerPartyFactory.
+        var best = usable.OrderByDescending(pair => pair.Value).First();
+        var bestCanFaint = best.Value >= 10000;
+        return new(best.Key, Flags, best.Value, bestCanFaint,
+            bestCanFaint ? "try-to-faint" : best.Value<=-1000?"highest-legal-score":"highest-viable-score", candidates);
+    }
+}

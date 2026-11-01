@@ -1,0 +1,1000 @@
+{
+  "Schema": 1,
+  "Species": [
+    {
+      "Id": 41,
+      "Identifier": "ZUBAT",
+      "Symbol": "SPECIES_ZUBAT",
+      "Name": "Zubat",
+      "BaseStats": {
+        "Hp": 40,
+        "Attack": 45,
+        "Defense": 35,
+        "Speed": 55,
+        "SpecialAttack": 30,
+        "SpecialDefense": 40
+      },
+      "Types": [
+        "TYPE_POISON",
+        "TYPE_FLYING"
+      ],
+      "CatchRate": 255,
+      "ExperienceYield": 49,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_FAST",
+      "AbilityIds": [
+        39,
+        0,
+        151
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_1_families.h",
+      "SourceSha256": "17A6EAA188036905ECB88B2AEB69D27A46DD035BB33ED4DE8B81A02BCC411F1E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 81,
+      "Identifier": "MAGNEMITE",
+      "Symbol": "SPECIES_MAGNEMITE",
+      "Name": "Magnemite",
+      "BaseStats": {
+        "Hp": 25,
+        "Attack": 35,
+        "Defense": 70,
+        "Speed": 45,
+        "SpecialAttack": 95,
+        "SpecialDefense": 55
+      },
+      "Types": [
+        "TYPE_ELECTRIC",
+        "TYPE_STEEL"
+      ],
+      "CatchRate": 190,
+      "ExperienceYield": 65,
+      "GenderRatio": 255,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_FAST",
+      "AbilityIds": [
+        42,
+        5,
+        148
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_1_families.h",
+      "SourceSha256": "17A6EAA188036905ECB88B2AEB69D27A46DD035BB33ED4DE8B81A02BCC411F1E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 100,
+      "Identifier": "VOLTORB",
+      "Symbol": "SPECIES_VOLTORB",
+      "Name": "Voltorb",
+      "BaseStats": {
+        "Hp": 40,
+        "Attack": 30,
+        "Defense": 50,
+        "Speed": 100,
+        "SpecialAttack": 55,
+        "SpecialDefense": 55
+      },
+      "Types": [
+        "TYPE_ELECTRIC"
+      ],
+      "CatchRate": 190,
+      "ExperienceYield": 66,
+      "GenderRatio": 255,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_FAST",
+      "AbilityIds": [
+        43,
+        9,
+        106
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_1_families.h",
+      "SourceSha256": "17A6EAA188036905ECB88B2AEB69D27A46DD035BB33ED4DE8B81A02BCC411F1E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 218,
+      "Identifier": "SLUGMA",
+      "Symbol": "SPECIES_SLUGMA",
+      "Name": "Slugma",
+      "BaseStats": {
+        "Hp": 40,
+        "Attack": 40,
+        "Defense": 40,
+        "Speed": 20,
+        "SpecialAttack": 70,
+        "SpecialDefense": 40
+      },
+      "Types": [
+        "TYPE_FIRE"
+      ],
+      "CatchRate": 190,
+      "ExperienceYield": 50,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_FAST",
+      "AbilityIds": [
+        40,
+        49,
+        133
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_2_families.h",
+      "SourceSha256": "96A6CA09868A7E63F581FC85582AF44B4CDF4E1DBBFC96F911F2F0BA8AA0FC9C",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 252,
+      "Identifier": "TREECKO",
+      "Symbol": "SPECIES_TREECKO",
+      "Name": "Treecko",
+      "BaseStats": {
+        "Hp": 40,
+        "Attack": 45,
+        "Defense": 35,
+        "Speed": 70,
+        "SpecialAttack": 65,
+        "SpecialDefense": 55
+      },
+      "Types": [
+        "TYPE_GRASS"
+      ],
+      "CatchRate": 45,
+      "ExperienceYield": 62,
+      "GenderRatio": 31,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_SLOW",
+      "AbilityIds": [
+        65,
+        0,
+        84
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 253,
+      "Identifier": "GROVYLE",
+      "Symbol": "SPECIES_GROVYLE",
+      "Name": "Grovyle",
+      "BaseStats": {
+        "Hp": 50,
+        "Attack": 65,
+        "Defense": 45,
+        "Speed": 95,
+        "SpecialAttack": 85,
+        "SpecialDefense": 65
+      },
+      "Types": [
+        "TYPE_GRASS"
+      ],
+      "CatchRate": 45,
+      "ExperienceYield": 142,
+      "GenderRatio": 31,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_SLOW",
+      "AbilityIds": [
+        65,
+        0,
+        84
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 255,
+      "Identifier": "TORCHIC",
+      "Symbol": "SPECIES_TORCHIC",
+      "Name": "Torchic",
+      "BaseStats": {
+        "Hp": 45,
+        "Attack": 60,
+        "Defense": 40,
+        "Speed": 45,
+        "SpecialAttack": 70,
+        "SpecialDefense": 50
+      },
+      "Types": [
+        "TYPE_FIRE"
+      ],
+      "CatchRate": 45,
+      "ExperienceYield": 62,
+      "GenderRatio": 31,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_SLOW",
+      "AbilityIds": [
+        66,
+        0,
+        3
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 256,
+      "Identifier": "COMBUSKEN",
+      "Symbol": "SPECIES_COMBUSKEN",
+      "Name": "Combusken",
+      "BaseStats": {
+        "Hp": 60,
+        "Attack": 85,
+        "Defense": 60,
+        "Speed": 55,
+        "SpecialAttack": 85,
+        "SpecialDefense": 60
+      },
+      "Types": [
+        "TYPE_FIRE",
+        "TYPE_FIGHTING"
+      ],
+      "CatchRate": 45,
+      "ExperienceYield": 142,
+      "GenderRatio": 31,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_SLOW",
+      "AbilityIds": [
+        66,
+        0,
+        3
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 258,
+      "Identifier": "MUDKIP",
+      "Symbol": "SPECIES_MUDKIP",
+      "Name": "Mudkip",
+      "BaseStats": {
+        "Hp": 50,
+        "Attack": 70,
+        "Defense": 50,
+        "Speed": 40,
+        "SpecialAttack": 50,
+        "SpecialDefense": 50
+      },
+      "Types": [
+        "TYPE_WATER"
+      ],
+      "CatchRate": 45,
+      "ExperienceYield": 62,
+      "GenderRatio": 31,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_SLOW",
+      "AbilityIds": [
+        67,
+        0,
+        6
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 259,
+      "Identifier": "MARSHTOMP",
+      "Symbol": "SPECIES_MARSHTOMP",
+      "Name": "Marshtomp",
+      "BaseStats": {
+        "Hp": 70,
+        "Attack": 85,
+        "Defense": 70,
+        "Speed": 50,
+        "SpecialAttack": 60,
+        "SpecialDefense": 70
+      },
+      "Types": [
+        "TYPE_WATER",
+        "TYPE_GROUND"
+      ],
+      "CatchRate": 45,
+      "ExperienceYield": 142,
+      "GenderRatio": 31,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_SLOW",
+      "AbilityIds": [
+        67,
+        0,
+        6
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 261,
+      "Identifier": "POOCHYENA",
+      "Symbol": "SPECIES_POOCHYENA",
+      "Name": "Poochyena",
+      "BaseStats": {
+        "Hp": 35,
+        "Attack": 55,
+        "Defense": 35,
+        "Speed": 35,
+        "SpecialAttack": 30,
+        "SpecialDefense": 30
+      },
+      "Types": [
+        "TYPE_DARK"
+      ],
+      "CatchRate": 255,
+      "ExperienceYield": 56,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_FAST",
+      "AbilityIds": [
+        50,
+        95,
+        155
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 263,
+      "Identifier": "ZIGZAGOON",
+      "Symbol": "SPECIES_ZIGZAGOON",
+      "Name": "Zigzagoon",
+      "BaseStats": {
+        "Hp": 38,
+        "Attack": 30,
+        "Defense": 41,
+        "Speed": 60,
+        "SpecialAttack": 30,
+        "SpecialDefense": 41
+      },
+      "Types": [
+        "TYPE_NORMAL"
+      ],
+      "CatchRate": 255,
+      "ExperienceYield": 56,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_FAST",
+      "AbilityIds": [
+        53,
+        82,
+        95
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 265,
+      "Identifier": "WURMPLE",
+      "Symbol": "SPECIES_WURMPLE",
+      "Name": "Wurmple",
+      "BaseStats": {
+        "Hp": 45,
+        "Attack": 45,
+        "Defense": 35,
+        "Speed": 20,
+        "SpecialAttack": 20,
+        "SpecialDefense": 30
+      },
+      "Types": [
+        "TYPE_BUG"
+      ],
+      "CatchRate": 255,
+      "ExperienceYield": 56,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_FAST",
+      "AbilityIds": [
+        19,
+        0,
+        50
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 270,
+      "Identifier": "LOTAD",
+      "Symbol": "SPECIES_LOTAD",
+      "Name": "Lotad",
+      "BaseStats": {
+        "Hp": 40,
+        "Attack": 30,
+        "Defense": 30,
+        "Speed": 30,
+        "SpecialAttack": 40,
+        "SpecialDefense": 50
+      },
+      "Types": [
+        "TYPE_WATER",
+        "TYPE_GRASS"
+      ],
+      "CatchRate": 255,
+      "ExperienceYield": 44,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_SLOW",
+      "AbilityIds": [
+        33,
+        44,
+        20
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 271,
+      "Identifier": "LOMBRE",
+      "Symbol": "SPECIES_LOMBRE",
+      "Name": "Lombre",
+      "BaseStats": {
+        "Hp": 60,
+        "Attack": 50,
+        "Defense": 50,
+        "Speed": 50,
+        "SpecialAttack": 60,
+        "SpecialDefense": 70
+      },
+      "Types": [
+        "TYPE_WATER",
+        "TYPE_GRASS"
+      ],
+      "CatchRate": 120,
+      "ExperienceYield": 119,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_SLOW",
+      "AbilityIds": [
+        33,
+        44,
+        20
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 273,
+      "Identifier": "SEEDOT",
+      "Symbol": "SPECIES_SEEDOT",
+      "Name": "Seedot",
+      "BaseStats": {
+        "Hp": 40,
+        "Attack": 40,
+        "Defense": 50,
+        "Speed": 30,
+        "SpecialAttack": 30,
+        "SpecialDefense": 30
+      },
+      "Types": [
+        "TYPE_GRASS"
+      ],
+      "CatchRate": 255,
+      "ExperienceYield": 44,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_SLOW",
+      "AbilityIds": [
+        34,
+        48,
+        124
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 276,
+      "Identifier": "TAILLOW",
+      "Symbol": "SPECIES_TAILLOW",
+      "Name": "Taillow",
+      "BaseStats": {
+        "Hp": 40,
+        "Attack": 55,
+        "Defense": 30,
+        "Speed": 85,
+        "SpecialAttack": 30,
+        "SpecialDefense": 30
+      },
+      "Types": [
+        "TYPE_NORMAL",
+        "TYPE_FLYING"
+      ],
+      "CatchRate": 200,
+      "ExperienceYield": 54,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_SLOW",
+      "AbilityIds": [
+        62,
+        0,
+        113
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 278,
+      "Identifier": "WINGULL",
+      "Symbol": "SPECIES_WINGULL",
+      "Name": "Wingull",
+      "BaseStats": {
+        "Hp": 40,
+        "Attack": 30,
+        "Defense": 30,
+        "Speed": 85,
+        "SpecialAttack": 55,
+        "SpecialDefense": 30
+      },
+      "Types": [
+        "TYPE_WATER",
+        "TYPE_FLYING"
+      ],
+      "CatchRate": 190,
+      "ExperienceYield": 54,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_FAST",
+      "AbilityIds": [
+        51,
+        93,
+        44
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 280,
+      "Identifier": "RALTS",
+      "Symbol": "SPECIES_RALTS",
+      "Name": "Ralts",
+      "BaseStats": {
+        "Hp": 28,
+        "Attack": 25,
+        "Defense": 25,
+        "Speed": 40,
+        "SpecialAttack": 45,
+        "SpecialDefense": 35
+      },
+      "Types": [
+        "TYPE_PSYCHIC",
+        "TYPE_FAIRY"
+      ],
+      "CatchRate": 235,
+      "ExperienceYield": 40,
+      "GenderRatio": 127,
+      "Friendship": 35,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_SLOW",
+      "AbilityIds": [
+        28,
+        36,
+        140
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 285,
+      "Identifier": "SHROOMISH",
+      "Symbol": "SPECIES_SHROOMISH",
+      "Name": "Shroomish",
+      "BaseStats": {
+        "Hp": 60,
+        "Attack": 40,
+        "Defense": 60,
+        "Speed": 35,
+        "SpecialAttack": 40,
+        "SpecialDefense": 60
+      },
+      "Types": [
+        "TYPE_GRASS"
+      ],
+      "CatchRate": 255,
+      "ExperienceYield": 59,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_FLUCTUATING",
+      "AbilityIds": [
+        27,
+        90,
+        95
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 299,
+      "Identifier": "NOSEPASS",
+      "Symbol": "SPECIES_NOSEPASS",
+      "Name": "Nosepass",
+      "BaseStats": {
+        "Hp": 30,
+        "Attack": 45,
+        "Defense": 135,
+        "Speed": 30,
+        "SpecialAttack": 45,
+        "SpecialDefense": 90
+      },
+      "Types": [
+        "TYPE_ROCK"
+      ],
+      "CatchRate": 255,
+      "ExperienceYield": 75,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_FAST",
+      "AbilityIds": [
+        5,
+        42,
+        159
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 307,
+      "Identifier": "MEDITITE",
+      "Symbol": "SPECIES_MEDITITE",
+      "Name": "Meditite",
+      "BaseStats": {
+        "Hp": 30,
+        "Attack": 40,
+        "Defense": 55,
+        "Speed": 60,
+        "SpecialAttack": 40,
+        "SpecialDefense": 55
+      },
+      "Types": [
+        "TYPE_FIGHTING",
+        "TYPE_PSYCHIC"
+      ],
+      "CatchRate": 180,
+      "ExperienceYield": 56,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_MEDIUM_FAST",
+      "AbilityIds": [
+        74,
+        0,
+        140
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 309,
+      "Identifier": "ELECTRIKE",
+      "Symbol": "SPECIES_ELECTRIKE",
+      "Name": "Electrike",
+      "BaseStats": {
+        "Hp": 40,
+        "Attack": 45,
+        "Defense": 40,
+        "Speed": 65,
+        "SpecialAttack": 65,
+        "SpecialDefense": 40
+      },
+      "Types": [
+        "TYPE_ELECTRIC"
+      ],
+      "CatchRate": 120,
+      "ExperienceYield": 59,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_SLOW",
+      "AbilityIds": [
+        9,
+        31,
+        58
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 310,
+      "Identifier": "MANECTRIC",
+      "Symbol": "SPECIES_MANECTRIC",
+      "Name": "Manectric",
+      "BaseStats": {
+        "Hp": 70,
+        "Attack": 75,
+        "Defense": 60,
+        "Speed": 105,
+        "SpecialAttack": 105,
+        "SpecialDefense": 60
+      },
+      "Types": [
+        "TYPE_ELECTRIC"
+      ],
+      "CatchRate": 45,
+      "ExperienceYield": 166,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_SLOW",
+      "AbilityIds": [
+        9,
+        31,
+        58
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 313,
+      "Identifier": "VOLBEAT",
+      "Symbol": "SPECIES_VOLBEAT",
+      "Name": "Volbeat",
+      "BaseStats": {
+        "Hp": 65,
+        "Attack": 73,
+        "Defense": 75,
+        "Speed": 85,
+        "SpecialAttack": 47,
+        "SpecialDefense": 85
+      },
+      "Types": [
+        "TYPE_BUG"
+      ],
+      "CatchRate": 150,
+      "ExperienceYield": 151,
+      "GenderRatio": 0,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_ERRATIC",
+      "AbilityIds": [
+        35,
+        68,
+        158
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 314,
+      "Identifier": "ILLUMISE",
+      "Symbol": "SPECIES_ILLUMISE",
+      "Name": "Illumise",
+      "BaseStats": {
+        "Hp": 65,
+        "Attack": 47,
+        "Defense": 75,
+        "Speed": 85,
+        "SpecialAttack": 73,
+        "SpecialDefense": 85
+      },
+      "Types": [
+        "TYPE_BUG"
+      ],
+      "CatchRate": 150,
+      "ExperienceYield": 151,
+      "GenderRatio": 254,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_FLUCTUATING",
+      "AbilityIds": [
+        12,
+        110,
+        158
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 316,
+      "Identifier": "GULPIN",
+      "Symbol": "SPECIES_GULPIN",
+      "Name": "Gulpin",
+      "BaseStats": {
+        "Hp": 70,
+        "Attack": 43,
+        "Defense": 53,
+        "Speed": 40,
+        "SpecialAttack": 43,
+        "SpecialDefense": 53
+      },
+      "Types": [
+        "TYPE_POISON"
+      ],
+      "CatchRate": 225,
+      "ExperienceYield": 60,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_FLUCTUATING",
+      "AbilityIds": [
+        64,
+        60,
+        82
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 318,
+      "Identifier": "CARVANHA",
+      "Symbol": "SPECIES_CARVANHA",
+      "Name": "Carvanha",
+      "BaseStats": {
+        "Hp": 45,
+        "Attack": 90,
+        "Defense": 20,
+        "Speed": 65,
+        "SpecialAttack": 65,
+        "SpecialDefense": 20
+      },
+      "Types": [
+        "TYPE_WATER",
+        "TYPE_DARK"
+      ],
+      "CatchRate": 225,
+      "ExperienceYield": 61,
+      "GenderRatio": 127,
+      "Friendship": 35,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_SLOW",
+      "AbilityIds": [
+        24,
+        0,
+        3
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    },
+    {
+      "Id": 355,
+      "Identifier": "DUSKULL",
+      "Symbol": "SPECIES_DUSKULL",
+      "Name": "Duskull",
+      "BaseStats": {
+        "Hp": 20,
+        "Attack": 40,
+        "Defense": 90,
+        "Speed": 25,
+        "SpecialAttack": 30,
+        "SpecialDefense": 90
+      },
+      "Types": [
+        "TYPE_GHOST"
+      ],
+      "CatchRate": 190,
+      "ExperienceYield": 59,
+      "GenderRatio": 127,
+      "Friendship": 35,
+      "PerfectIVCount": 0,
+      "GrowthRate": "GROWTH_FAST",
+      "AbilityIds": [
+        26,
+        0,
+        119
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "ExplicitZeroInitialization": [
+        "perfectIVCount"
+      ]
+    }
+  ],
+  "SourceHashes": {
+    "include/config/battle.h": "7600C4622F7D154AEF50F74BB8FD20FBD5AA84A928557FA1FEADD14BDA34861A",
+    "include/config/general.h": "270073678C6849E9D16816BC6DCAECDD1124988353A1E7D0DC2552E13E187FD5",
+    "include/config/pokemon.h": "E476277D082276AC078452C44482CF9B3B6FB076159FE4745F0774BC276B85BA",
+    "include/config/species_enabled.h": "86A829D83A344BF23440A586706BF3C91CCEF9A02C145AFA0D1844C8824374EB",
+    "include/constants/abilities.h": "FD296941D87FC5F1ACD4D1B96B25B5304FF41ED7808836287BEE0EC6CA2FA6F2",
+    "include/constants/battle_util.h": "A538A794900DFAFEFC95BB967126D4B528D77262CC4E0CC78DC84EF9D3CDE0B9",
+    "include/constants/moves.h": "D86E4D5D5B94B838625A9D1C5C5BBCE2E57556A171D66028EAB1993F4FA44200",
+    "include/constants/pokemon.h": "9718B67E727A1FF1882F2FFB0239FE57705AA9D11ADF9C8769440CB503B6EB2F",
+    "include/constants/species.h": "CD07F8773C77B41B9821AC030CBC3E0EF82CC6F0740EFC7608AFBF5FFE78CEAF",
+    "include/random.h": "FB4F0F9E9E288001C33C1C40C720EB98D0F91DF7A89E5EEC7852DEEFD23A964A",
+    "src/battle_end_turn.c": "778D7F53E39ECCB885B838B74137F902154C20B0744AD76EED9B7E2320423DCB",
+    "src/battle_main.c": "AF113BE8F2FE15E5C6C251366BB5B16C178BF8BE740B6DC2452B91716679EE0D",
+    "src/battle_move_resolution.c": "4D3CAE5C145633A395E02F47E9C3AD88974EC75E3045666B50C8A81910B29C97",
+    "src/battle_script_commands.c": "824115556FD5AFFD22277E9E1A97C3C58BB147433FB11ACB23F6A2FB2AE83FC4",
+    "src/battle_util.c": "CAF97D3FF3B6C50DB917DFE1214B452F94DED609ACB3AB16209D9AE414A88ABB",
+    "src/data/moves_info.h": "31C841954BE8CA3F24B48C49DC447CD90678C9530045F7C43772DCAEA95ADE1F",
+    "src/data/pokemon/level_up_learnsets/gen_9.h": "C589A8FBC87FE6F1DC641321D2559926F82E218666BDCB3293C1E49C040AF23A",
+    "src/data/pokemon/species_info.h": "1373A200EF9FD2C3F02297C0AB3872ECBBBB497B4F079D1DB0F6BA6A5A42D249",
+    "src/data/pokemon/species_info/gen_1_families.h": "17A6EAA188036905ECB88B2AEB69D27A46DD035BB33ED4DE8B81A02BCC411F1E",
+    "src/data/pokemon/species_info/gen_2_families.h": "96A6CA09868A7E63F581FC85582AF44B4CDF4E1DBBFC96F911F2F0BA8AA0FC9C",
+    "src/data/pokemon/species_info/gen_3_families.h": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+    "src/data/types_info.h": "42856D14D785C03D32319432CB117F90AFD1D59A810E2B2FDEAF8FDBD8FCA180",
+    "src/random.c": "2A8F7396C9D2479BA0B02C6B60B67557122D89679EFD4491022DE07BC5AAC45F"
+  },
+  "SourcePlanSha256": "e8cec59b4c1f4199ecce7d45e25cb406920ac13c3b9fa99f523af9d1cade3e5c",
+  "Scope": "Explicit bounded source species; no C execution, forms/pokedex/learnsets beyond selected catalog not enabled."
+}

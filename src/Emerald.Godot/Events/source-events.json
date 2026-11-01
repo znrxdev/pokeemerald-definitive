@@ -4,12 +4,12 @@
     {
       "id": "Common_EventScript_ShowPokemartSign",
       "program": null,
-      "blockReason": "FileNotFoundException: Source event label \u0027Common_EventScript_ShowPokemartSign\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source event label 'Common_EventScript_ShowPokemartSign' was not found."
     },
     {
       "id": "Common_EventScript_ShowPokemonCenterSign",
       "program": null,
-      "blockReason": "FileNotFoundException: Source event label \u0027Common_EventScript_ShowPokemonCenterSign\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source event label 'Common_EventScript_ShowPokemonCenterSign' was not found."
     },
     {
       "id": "LittlerootTown_EventScript_BirchsLabSign",
@@ -326,37 +326,37 @@
     {
       "id": "LittlerootTown_EventScript_GiveRunningShoesTrigger0",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
     },
     {
       "id": "LittlerootTown_EventScript_GiveRunningShoesTrigger1",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
     },
     {
       "id": "LittlerootTown_EventScript_GiveRunningShoesTrigger2",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
     },
     {
       "id": "LittlerootTown_EventScript_GiveRunningShoesTrigger3",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
     },
     {
       "id": "LittlerootTown_EventScript_GiveRunningShoesTrigger4",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
     },
     {
       "id": "LittlerootTown_EventScript_GiveRunningShoesTrigger5",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
     },
     {
       "id": "LittlerootTown_EventScript_GoSaveBirchTrigger",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
     },
     {
       "id": "LittlerootTown_EventScript_MaysHouseSign",
@@ -473,7 +473,7 @@
     {
       "id": "LittlerootTown_EventScript_Mom",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterUp\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterUp' was not found."
     },
     {
       "id": "LittlerootTown_EventScript_NeedPokemonTriggerLeft",
@@ -1056,7 +1056,7 @@
     {
       "id": "LittlerootTown_EventScript_Twin",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_FaceOriginalDirection\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_FaceOriginalDirection' was not found."
     },
     {
       "id": "OldaleTown_EventScript_BlockedPath",
@@ -1200,7 +1200,7 @@
     {
       "id": "OldaleTown_EventScript_FootprintsMan",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_FaceOriginalDirection\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_FaceOriginalDirection' was not found."
     },
     {
       "id": "OldaleTown_EventScript_Girl",
@@ -1384,22 +1384,22 @@
     {
       "id": "OldaleTown_EventScript_Rival",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_FacePlayer\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_FacePlayer' was not found."
     },
     {
       "id": "OldaleTown_EventScript_RivalTrigger1",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
     },
     {
       "id": "OldaleTown_EventScript_RivalTrigger2",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
     },
     {
       "id": "OldaleTown_EventScript_RivalTrigger3",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
     },
     {
       "id": "OldaleTown_EventScript_TownSign",
@@ -1476,12 +1476,12 @@
     {
       "id": "ProfBirch_EventScript_RatePokedexOrRegister",
       "program": null,
-      "blockReason": "FileNotFoundException: Source event label \u0027ProfBirch_EventScript_RatePokedexOrRegister\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source event label 'ProfBirch_EventScript_RatePokedexOrRegister' was not found."
     },
     {
       "id": "Route101_EventScript_BirchsBag",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterLeft\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterLeft' was not found."
     },
     {
       "id": "Route101_EventScript_Boy",
@@ -1862,7 +1862,7 @@
     {
       "id": "Route101_EventScript_StartBirchRescue",
       "program": null,
-      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+      "blockReason": "FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
     },
     {
       "id": "Route101_EventScript_Youngster",
@@ -1927,6 +1927,62 @@
         "isSupported": true
       },
       "blockReason": null
+    },
+    {
+      "id": "Route102_EventScript_Rick",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route102_EventScript_Rick",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route102/scripts.inc",
+        "sourceLine": 61,
+        "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_RICK",
+            "value": 0,
+            "target": "Route102_Text_RickIntro",
+            "value2": 0,
+            "argument2": "Route102_Text_RickDefeated"
+          },
+          {
+            "code": "message",
+            "argument": "Route102_Text_RickPostBattle",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
     }
   ],
   "dialogues": [
@@ -1936,8 +1992,8 @@
       "sourcePath": "data/maps/LittlerootTown/scripts.inc",
       "sourceLine": 997,
       "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
-      "rawText": "PROF. BIRCH\u0027S POK\u00E9MON LAB",
-      "displayText": "PROF. BIRCH\u0027S POK\u00E9MON LAB",
+      "rawText": "PROF. BIRCH'S POKéMON LAB",
+      "displayText": "PROF. BIRCH'S POKéMON LAB",
       "controls": []
     },
     {
@@ -1946,8 +2002,8 @@
       "sourcePath": "data/maps/LittlerootTown/scripts.inc",
       "sourceLine": 960,
       "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
-      "rawText": "PROF. BIRCH spends days in his LAB\\nstudying, then he\u0027ll suddenly go out in\\lthe wild to do more research\u2026\\pWhen does PROF. BIRCH spend time\\nat home?",
-      "displayText": "PROF. BIRCH spends days in his LAB\nstudying, then he\u0027ll suddenly go out in\u001Bthe wild to do more research\u2026\fWhen does PROF. BIRCH spend time\nat home?",
+      "rawText": "PROF. BIRCH spends days in his LAB\\nstudying, then he'll suddenly go out in\\lthe wild to do more research…\\pWhen does PROF. BIRCH spend time\\nat home?",
+      "displayText": "PROF. BIRCH spends days in his LAB\nstudying, then he'll suddenly go out in\u001bthe wild to do more research…\fWhen does PROF. BIRCH spend time\nat home?",
       "controls": [
         "\\n",
         "\\l",
@@ -1960,8 +2016,8 @@
       "sourcePath": "data/maps/LittlerootTown/scripts.inc",
       "sourceLine": 1000,
       "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
-      "rawText": "{PLAYER}\u0027s HOUSE",
-      "displayText": "{PLAYER}\u0027s HOUSE",
+      "rawText": "{PLAYER}'s HOUSE",
+      "displayText": "{PLAYER}'s HOUSE",
       "controls": []
     },
     {
@@ -1970,8 +2026,8 @@
       "sourcePath": "data/maps/LittlerootTown/scripts.inc",
       "sourceLine": 1003,
       "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
-      "rawText": "PROF. BIRCH\u0027S HOUSE",
-      "displayText": "PROF. BIRCH\u0027S HOUSE",
+      "rawText": "PROF. BIRCH'S HOUSE",
+      "displayText": "PROF. BIRCH'S HOUSE",
       "controls": []
     },
     {
@@ -1980,8 +2036,8 @@
       "sourcePath": "data/maps/LittlerootTown/scripts.inc",
       "sourceLine": 955,
       "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
-      "rawText": "If you use a PC, you can store items\\nand POK\u00E9MON.\\pThe power of science is staggering!",
-      "displayText": "If you use a PC, you can store items\nand POK\u00E9MON.\fThe power of science is staggering!",
+      "rawText": "If you use a PC, you can store items\\nand POKéMON.\\pThe power of science is staggering!",
+      "displayText": "If you use a PC, you can store items\nand POKéMON.\fThe power of science is staggering!",
       "controls": [
         "\\n",
         "\\p"
@@ -1993,8 +2049,8 @@
       "sourcePath": "data/maps/LittlerootTown/scripts.inc",
       "sourceLine": 967,
       "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
-      "rawText": "Um, um, um!\\pIf you go outside and go in the grass,\\nwild POK\u00E9MON will jump out!",
-      "displayText": "Um, um, um!\fIf you go outside and go in the grass,\nwild POK\u00E9MON will jump out!",
+      "rawText": "Um, um, um!\\pIf you go outside and go in the grass,\\nwild POKéMON will jump out!",
+      "displayText": "Um, um, um!\fIf you go outside and go in the grass,\nwild POKéMON will jump out!",
       "controls": [
         "\\p",
         "\\n"
@@ -2006,8 +2062,8 @@
       "sourcePath": "data/maps/LittlerootTown/scripts.inc",
       "sourceLine": 972,
       "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
-      "rawText": "It\u0027s dangerous if you don\u0027t have\\nyour own POK\u00E9MON.",
-      "displayText": "It\u0027s dangerous if you don\u0027t have\nyour own POK\u00E9MON.",
+      "rawText": "It's dangerous if you don't have\\nyour own POKéMON.",
+      "displayText": "It's dangerous if you don't have\nyour own POKéMON.",
       "controls": [
         "\\n"
       ]
@@ -2018,8 +2074,8 @@
       "sourcePath": "data/maps/LittlerootTown/scripts.inc",
       "sourceLine": 993,
       "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
-      "rawText": "LITTLEROOT TOWN\\n\u201CA town that can\u0027t be shaded any hue.\u201D",
-      "displayText": "LITTLEROOT TOWN\n\u201CA town that can\u0027t be shaded any hue.\u201D",
+      "rawText": "LITTLEROOT TOWN\\n“A town that can't be shaded any hue.”",
+      "displayText": "LITTLEROOT TOWN\n“A town that can't be shaded any hue.”",
       "controls": [
         "\\n"
       ]
@@ -2030,8 +2086,8 @@
       "sourcePath": "data/maps/OldaleTown/scripts.inc",
       "sourceLine": 364,
       "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
-      "rawText": "Aaaaah! Wait!\\nPlease don\u0027t come in here.\\pI just discovered the footprints of\\na rare POK\u00E9MON!\\pWait until I finish sketching\\nthem, okay?",
-      "displayText": "Aaaaah! Wait!\nPlease don\u0027t come in here.\fI just discovered the footprints of\na rare POK\u00E9MON!\fWait until I finish sketching\nthem, okay?",
+      "rawText": "Aaaaah! Wait!\\nPlease don't come in here.\\pI just discovered the footprints of\\na rare POKéMON!\\pWait until I finish sketching\\nthem, okay?",
+      "displayText": "Aaaaah! Wait!\nPlease don't come in here.\fI just discovered the footprints of\na rare POKéMON!\fWait until I finish sketching\nthem, okay?",
       "controls": [
         "\\n",
         "\\p"
@@ -2043,8 +2099,8 @@
       "sourcePath": "data/maps/OldaleTown/scripts.inc",
       "sourceLine": 342,
       "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
-      "rawText": "I want to take a rest, so I\u0027m saving my\\nprogress.",
-      "displayText": "I want to take a rest, so I\u0027m saving my\nprogress.",
+      "rawText": "I want to take a rest, so I'm saving my\\nprogress.",
+      "displayText": "I want to take a rest, so I'm saving my\nprogress.",
       "controls": [
         "\\n"
       ]
@@ -2055,8 +2111,8 @@
       "sourcePath": "data/maps/OldaleTown/scripts.inc",
       "sourceLine": 346,
       "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
-      "rawText": "Hi!\\nI work at a POK\u00E9MON MART.\\pCan I get you to come with me?",
-      "displayText": "Hi!\nI work at a POK\u00E9MON MART.\fCan I get you to come with me?",
+      "rawText": "Hi!\\nI work at a POKéMON MART.\\pCan I get you to come with me?",
+      "displayText": "Hi!\nI work at a POKéMON MART.\fCan I get you to come with me?",
       "controls": [
         "\\n",
         "\\p"
@@ -2068,8 +2124,8 @@
       "sourcePath": "data/maps/OldaleTown/scripts.inc",
       "sourceLine": 359,
       "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
-      "rawText": "A POTION can be used anytime, so it\u0027s\\neven more useful than a POK\u00E9MON CENTER\\lin certain situations.",
-      "displayText": "A POTION can be used anytime, so it\u0027s\neven more useful than a POK\u00E9MON CENTER\u001Bin certain situations.",
+      "rawText": "A POTION can be used anytime, so it's\\neven more useful than a POKéMON CENTER\\lin certain situations.",
+      "displayText": "A POTION can be used anytime, so it's\neven more useful than a POKéMON CENTER\u001bin certain situations.",
       "controls": [
         "\\n",
         "\\l"
@@ -2081,8 +2137,8 @@
       "sourcePath": "data/maps/OldaleTown/scripts.inc",
       "sourceLine": 394,
       "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
-      "rawText": "OLDALE TOWN\\n\u201CWhere things start off scarce.\u201D",
-      "displayText": "OLDALE TOWN\n\u201CWhere things start off scarce.\u201D",
+      "rawText": "OLDALE TOWN\\n“Where things start off scarce.”",
+      "displayText": "OLDALE TOWN\n“Where things start off scarce.”",
       "controls": [
         "\\n"
       ]
@@ -2093,8 +2149,8 @@
       "sourcePath": "data/maps/Route101/scripts.inc",
       "sourceLine": 289,
       "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
-      "rawText": "Wild POK\u00E9MON will jump out at you in\\ntall grass.\\pIf you want to catch POK\u00E9MON, you have\\nto go into the tall grass and search.",
-      "displayText": "Wild POK\u00E9MON will jump out at you in\ntall grass.\fIf you want to catch POK\u00E9MON, you have\nto go into the tall grass and search.",
+      "rawText": "Wild POKéMON will jump out at you in\\ntall grass.\\pIf you want to catch POKéMON, you have\\nto go into the tall grass and search.",
+      "displayText": "Wild POKéMON will jump out at you in\ntall grass.\fIf you want to catch POKéMON, you have\nto go into the tall grass and search.",
       "controls": [
         "\\n",
         "\\p"
@@ -2106,8 +2162,8 @@
       "sourcePath": "data/maps/Route101/scripts.inc",
       "sourceLine": 268,
       "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
-      "rawText": "Wh-Where are you going?!\\nDon\u0027t leave me like this!",
-      "displayText": "Wh-Where are you going?!\nDon\u0027t leave me like this!",
+      "rawText": "Wh-Where are you going?!\\nDon't leave me like this!",
+      "displayText": "Wh-Where are you going?!\nDon't leave me like this!",
       "controls": [
         "\\n"
       ]
@@ -2130,11 +2186,45 @@
       "sourcePath": "data/maps/Route101/scripts.inc",
       "sourceLine": 283,
       "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
-      "rawText": "If POK\u00E9MON get tired, take them to\\na POK\u00E9MON CENTER.\\pThere\u0027s a POK\u00E9MON CENTER in OLDALE\\nTOWN right close by.",
-      "displayText": "If POK\u00E9MON get tired, take them to\na POK\u00E9MON CENTER.\fThere\u0027s a POK\u00E9MON CENTER in OLDALE\nTOWN right close by.",
+      "rawText": "If POKéMON get tired, take them to\\na POKéMON CENTER.\\pThere's a POKéMON CENTER in OLDALE\\nTOWN right close by.",
+      "displayText": "If POKéMON get tired, take them to\na POKéMON CENTER.\fThere's a POKéMON CENTER in OLDALE\nTOWN right close by.",
       "controls": [
         "\\n",
         "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_RickIntro",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 49,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "Hahah! Our eyes met!\\nI'll take you on with my BUG POKéMON!",
+      "displayText": "Hahah! Our eyes met!\nI'll take you on with my BUG POKéMON!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_RickDefeated",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 53,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "Ow! Down and out!",
+      "displayText": "Ow! Down and out!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_RickPostBattle",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 56,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "If you lock eyes with a TRAINER,\\nyou have to challenge! It's a rule!",
+      "displayText": "If you lock eyes with a TRAINER,\nyou have to challenge! It's a rule!",
+      "controls": [
+        "\\n"
       ]
     }
   ],

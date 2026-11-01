@@ -1,0 +1,58 @@
+{
+  "Schema": 1,
+  "DefaultEnabled": true,
+  "InfectionOdds": 3,
+  "SpreadOdds": 21846,
+  "StrainWeights": [
+    0,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "Configuration": {
+    "P_POKERUS_ENABLED": 1,
+    "P_POKERUS_STRAIN_DISTRIBUTION": 8,
+    "P_POKERUS_SPREAD_ADJACENCY": 8,
+    "P_POKERUS_SPREAD_DAYS_LEFT": 8,
+    "P_POKERUS_INFECT_AGAIN": 8,
+    "P_POKERUS_INFECT_EGG": 0,
+    "P_POKERUS_FLAG_INFECTION": 0,
+    "P_POKERUS_HERD_IMMUNITY": 0,
+    "P_POKERUS_WEAK_VARIANT": 0,
+    "P_POKERUS_INFECTION_ODDS": 3,
+    "P_POKERUS_SPREAD_ODDS": 21846
+  },
+  "SourceOrder": [
+    "if (!(gBattleTypeFlags & BATTLE_TYPE_LINK))",
+    "CalculatePlayerPartyCount();",
+    "RandomlyGivePartyPokerus();",
+    "PartySpreadPokerus();",
+    "gSpecialVar_Result = gBattleOutcome;"
+  ],
+  "Scope": "Default non-link postbattle acquisition then spread for explicitly owned non-egg party bytes; shared SFC32 upper16 sampling. Native callbacks run after evolution and before overworld result. No daily/calendar/save override/native trainer identity certification. Integration is explicit, not a legacy metadata inference.",
+  "SourceHashes": {
+    "src/pokerus.c": "d3df078530dc4cfc7f85905bfb350d4b19bdf4a727fe2393df8128a8ded14475",
+    "src/pokemon.c": "238b9b33710afd09aa66d85119a57f9bbe1d45ea83fadf64254ccb3dffb92d09",
+    "include/pokemon.h": "501d674a13aafd4417ecb2b6daa8a8abc96c4f3fc302e842a6b857c0ccb29229",
+    "include/config/pokerus.h": "6e0e78b779b45ecce4aa3f1ce840e4cef41d10c30926417c67a1b26b4ca4a4da",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "include/gba/defines.h": "42a9ce494d1ec0dcc590af950455f45e94e5f1a0f658c14aef5ab0d2cb5397cd",
+    "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+    "src/scrcmd.c": "8a3b574684577a08b623d199a8832eca93af2013b80a543e15ab0aaf6a200412",
+    "data/specials.inc": "4f49a5476c28b3a342a1fe89441755000a1c03d8456fbaef8509f9d8f89eec33",
+    "src/random.c": "2a8f7396c9d2479ba0b02c6b60b67557122d89679efd4491022de07bc5aac45f",
+    "include/random.h": "fb4f0f9e9e288001c33c1c40c720eb98d0f91df7a89e5eec7852deefd23a964a"
+  }
+}

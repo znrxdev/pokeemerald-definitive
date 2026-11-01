@@ -1,0 +1,71 @@
+{
+  "Schema": 1,
+  "Symbol": "TRAINER_RICK",
+  "TrainerId": 615,
+  "Name": "RICK",
+  "AiFlags": "AI_FLAG_CHECK_BAD_MOVE",
+  "Species": 265,
+  "Levels": [
+    4,
+    4
+  ],
+  "Ivs": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "AbilitySlot": 0,
+  "Nature": 0,
+  "NatureAdjustLut": [
+    0,
+    21,
+    17,
+    13,
+    9,
+    5,
+    1,
+    22,
+    18,
+    14,
+    10,
+    6,
+    2,
+    23,
+    19,
+    15,
+    11,
+    7,
+    3,
+    24,
+    20,
+    16,
+    12,
+    8,
+    4
+  ],
+  "LocalRngStream": 1,
+  "World": {
+    "Map": "MAP_ROUTE102",
+    "X": 25,
+    "Y": 15,
+    "Elevation": 3,
+    "Sight": 2,
+    "Script": "Route102_EventScript_Rick"
+  },
+  "SourceHashes": {
+    "data/maps/Route102/map.json": "68f528712745725cd982a38c1f56a73199c091138f4c656ccad97f9a6f5e0fdd",
+    "data/maps/Route102/scripts.inc": "efe5a40f52569ff61f91c2b2827694c941b50738aff45f6954b17d1307305aef",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "include/constants/opponents.h": "89bf014c301c92a564cf810f8404bf6bf5e53c854d530395630e4d1e4d873e8d",
+    "include/random.h": "fb4f0f9e9e288001c33c1c40c720eb98d0f91df7a89e5eec7852deefd23a964a",
+    "src/data/trainers.h": "8d25aea99562eccee044c1430ac46e27a1f0689a48878ce4efc659f28f658b65",
+    "src/data/trainers.party": "d08e7a008df0f9eeaf58bbddf66d8a2d0a9cfc269d34d5f25d3fdb4042942e85",
+    "src/random.c": "2a8f7396c9d2479ba0b02c6b60b67557122d89679efd4491022de07bc5aac45f",
+    "src/trainer_util.c": "0b7dba3674eddf4d3d7caa96c6ec04ae65e8ff98f0ed8e9344c2f60e679720fe"
+  },
+  "SourcePlanSha256": "535d97e503772b785d4c64b227e6da6cfb476013afcab9ede688f5c4690e4945",
+  "Scope": "Trainer identity and local RNG projection. Caller supplies precomputed source seed. CRC struct/OTID, global RNG, AI, payout, flags and full trainer lifecycle remain NOT_TESTED."
+}

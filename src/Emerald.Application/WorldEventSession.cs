@@ -1,4 +1,6 @@
 using Emerald.World;
+using Emerald.Battle;
+using Emerald.Core;
 using System.Text.Json;
 
 namespace Emerald.Application;
@@ -11,7 +13,7 @@ public sealed record EventSessionSnapshot(bool Active,string Phase,string? Execu
 public sealed record EventLifecycleSignal(long Tick,string Kind,string EventId,string ExecutionId,string Detail);
 public sealed record ActorSnapshot(string Map,string LocalId,ushort X,ushort Y,Facing Facing);
 
-public sealed class WorldEventSession
+public sealed partial class WorldEventSession
 {
     private readonly WorldState _world;
     private readonly NativeObjectRegistry _objects;
@@ -36,11 +38,12 @@ public sealed class WorldEventSession
         _dialogue.Snapshot,_lastResult,_host.LockCount,_host.ReleaseCount,Array.AsReadOnly(_world.Flags.Order(StringComparer.Ordinal).ToArray()),
         Array.AsReadOnly(_world.Vars.OrderBy(p=>p.Key,StringComparer.Ordinal).Select(p=>new WorldVariableSnapshot(p.Key,p.Value)).ToArray()),
         Array.AsReadOnly(_executor?.Context.Trace.ToArray()??[]));
-    public WorldEventSession(WorldState world,NativeObjectRegistry objects,EventContentCatalog content)
+    public WorldEventSession(WorldState world,NativeObjectRegistry objects,EventContentCatalog content,ApplicationGameState? state=null,TrainerCampaignConfiguration098? trainers=null)
     {
         _world=world;_objects=objects;_content=content;_dialogue=new(content);
         _movement=new(world,objects);
-        _services=new(_dialogue,_host,_movement,new SourceWorldStateService(world),objects);
+        if(state is not null && trainers is not null)TrainerBattles=new(state,world,_dialogue,trainers);
+        _services=new(_dialogue,_host,_movement,new SourceWorldStateService(world),objects,TrainerBattles);
     }
     public void Tick(long tick,Facing? held)
     {
@@ -101,7 +104,9 @@ public sealed class WorldEventSession
             if(selected.HasValue)_executor.Context.SelectObject(selected.Value);
             foreach(var pair in _world.Vars)_executor.Context.Vars[pair.Key]=pair.Value;
             foreach(string flag in _world.Flags)_executor.Context.Flags.Add(flag);
-            _dialogue.Bind(_executor.ExecutionId,speaker);IsActive=true;RequiresNeutralInput=true;
+            var trainerEntry=program.Operations.FirstOrDefault(op=>op.Code==EventOpCode.StartTrainerBattle);
+            string displaySpeaker=trainerEntry.Code==EventOpCode.StartTrainerBattle?TrainerCatalog.Get(trainerEntry.Argument).Name:speaker;
+            _dialogue.Bind(_executor.ExecutionId,displaySpeaker);IsActive=true;RequiresNeutralInput=true;
             _signals.Add(new(_tick,"EventStarted",id,_executor.ExecutionId,program.SourcePath+":"+program.SourceLine));
             Resume(false);return Result(true,IsActive?(_executor.Context.Phase==WorldEventPhase.SuspendedForChoice?"DialogueSuspended":_executor.Context.Phase.ToString()):"EventCompleted");
         }
@@ -119,7 +124,13 @@ public sealed class WorldEventSession
         try
         {
             if(!_dialogue.Advance())return Result(true,"PageAdvanced");
-            Resume(true);return Result(true,IsActive?(_executor!.Context.Phase==WorldEventPhase.SuspendedForChoice?"DialogueSuspended":_executor.Context.Phase.ToString()):"EventCompleted");
+            if(TrainerBattles is { Phase:TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.DefeatText })
+            {
+                TrainerBattles.ConfirmDialogue(executionId);
+                if(TrainerBattles.Phase==TrainerCampaignPhase098.Active)return Result(true,"TrainerBattleActive");
+                Resume(false);
+            }
+            else Resume(true);return Result(true,IsActive?(_executor!.Context.Phase==WorldEventPhase.SuspendedForChoice?"DialogueSuspended":_executor.Context.Phase.ToString()):"EventCompleted");
         }
         catch(Exception ex){Recover(ex);return Result(false,"EventFailed: "+ex.Message);}
     }
@@ -135,6 +146,7 @@ public sealed class WorldEventSession
     {
         _executor!.RunUntilSuspendedOrComplete(()=>null,world:_world,services:_services,confirmationProvider:()=>acknowledged);
         if(_executor.Context.Phase==WorldEventPhase.Completed){Finish("EventCompleted");return;}
+        if(_executor.Context.Phase==WorldEventPhase.SuspendedForBattle && TrainerBattles is not null)return;
         if(_content.MovementEnabled && _executor.Context.Phase is WorldEventPhase.SuspendedForMovement or WorldEventPhase.SuspendedForDelay)
         {_signals.Add(new(_tick,_executor.Context.Phase.ToString(),_eventId!,_executor.ExecutionId,"pc="+_executor.ProgramCounter));return;}
         if(_executor.Context.Phase!=WorldEventPhase.SuspendedForChoice || _dialogue.Snapshot is null)
@@ -153,6 +165,7 @@ public sealed class WorldEventSession
     private void Finish(string result)
     {
         if(!IsActive)return;
+        _lastResult=result;
         // La limpieza de resiliencia no ejecuta el resto del script ni concede efectos narrativos.
         if(_dialogue.IsOpen)_dialogue.Close();
         if(_host.InputLocked)_host.ReleaseAll();

@@ -1,0 +1,45 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "RegionalDexCount": 215,
+  "BadgeLevels": [
+    25,
+    30,
+    35,
+    40,
+    45,
+    50,
+    55,
+    60,
+    100
+  ],
+  "Abilities": {
+    "ABILITY_DAMP": 6,
+    "ABILITY_RUN_AWAY": 50,
+    "ABILITY_LIQUID_OOZE": 64,
+    "ABILITY_OBLIVIOUS": 12
+  },
+  "NormalCaptureChecks": 4,
+  "CriticalCaptureChecks": 1,
+  "PotionHp": 20,
+  "SourceHashes": {
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "include/config/species_enabled.h": "86a829d83a344bf23440a586706bf3c91ccef9a02c145afa0d1844c8824374eb",
+    "include/constants/abilities.h": "fd296941d87fc5f1acd4d1b96b25b5304ff41ed7808836287bee0ec6ca2fa6f2",
+    "include/constants/global.h": "ae810404d35462e58877f206d2df25bb0ac257279721f8b42e1ca327e49c5139",
+    "include/constants/items.h": "2d37d71fd294fbfc148cace384c08cecd23d81c21300d28862176bf9bf75cb56",
+    "include/constants/pokedex.h": "f8dfa06feee06729bb33b29b2cf3ccdd267ed3211a7759b3b46b3a9fec978497",
+    "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+    "src/battle_set_effect.c": "ac04ef39a3d673b3c4fa691fca28f350e40d5fa99118e5f0f1bdbb2ee918194c",
+    "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+    "src/data/items.h": "107f1b78a457f3a9c48749f325d674b62fe559b0ebfc365db13e82b00b19ecd3",
+    "src/data/pokemon/item_effects.h": "6cf395c29bbfcf425eeb965f2101edb8ba139c6cb24beef0521b92f6853a5e5f",
+    "src/pokemon.c": "238b9b33710afd09aa66d85119a57f9bbe1d45ea83fadf64254ccb3dffb92d09",
+    "include/battle_controllers.h": "e9319a3cf149eedc34b0808844e09be6201525ba9540dc1c625aad698f974299",
+    "include/random.h": "fb4f0f9e9e288001c33c1c40c720eb98d0f91df7a89e5eec7852deefd23a964a",
+    "src/random.c": "2a8f7396c9d2479ba0b02c6b60b67557122d89679efd4491022de07bc5aac45f"
+  },
+  "SourcePlanSha256": "1530a4575e3ed55fbafec58d2b0b531f14903561fbc2f4096b575a8f14fac77a",
+  "Scope": "Active ordinary single wild context: four ordinary checks, configured level/badge/status/ball bonuses and critical captures. No Safari, Ultra Beast, transformed targets, catching charm acquisition, gimmicks or victory capture flags."
+}

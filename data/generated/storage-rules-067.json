@@ -1,0 +1,30 @@
+{
+  "Schema": 1,
+  "BoxCount": 14,
+  "Rows": 5,
+  "Columns": 6,
+  "SwapIntoParty": true,
+  "BlockHmSwap": true,
+  "HmMoves": [
+    15,
+    19,
+    57,
+    70,
+    148,
+    249,
+    127,
+    291
+  ],
+  "SourceHashes": {
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+    "include/constants/tms_hms.h": "649802a5a5fa8ce042d748e14770007a29f6a4fadc626f2bf8f2101436b0cb4a",
+    "include/pokemon.h": "501d674a13aafd4417ecb2b6daa8a8abc96c4f3fc302e842a6b857c0ccb29229",
+    "include/pokemon_storage_system.h": "4a849005435b2c87ed6c761656e79ac4ab3c0c6d255501ea1f2a2b95df7f4ae0",
+    "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+    "src/party_menu.c": "bb0f4e99d2cfb6d8b3089ea812b707a03fa2e20c4dde985699c5b9dc5fe5b374",
+    "src/pokemon.c": "238b9b33710afd09aa66d85119a57f9bbe1d45ea83fadf64254ccb3dffb92d09"
+  },
+  "Scope": "Source capacity, cyclic free search from current box, stored HP/status, restore PP, capture party/PC selection and HM guard. Session memory; no C save codec or complete storage UI."
+}

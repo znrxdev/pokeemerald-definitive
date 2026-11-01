@@ -1,0 +1,84 @@
+using Emerald.Core;
+
+namespace Emerald.Battle;
+
+public sealed record DamageInput(PersistentPokemon Attacker, PersistentPokemon Defender, MoveId Move, bool Critical = false, bool Randomize = true,ushort? CurrentHp=null,bool Burned=false,int PresentTargets=1,ushort? PowerOverride=null,ItemId? HeldItem=null,PrimaryStatusCondition AttackerStatus=PrimaryStatusCondition.None,PrimaryStatusCondition DefenderStatus=PrimaryStatusCondition.None,ushort? DefenderHp=null,byte AttackerPositiveStages=0,byte DefenderPositiveCombatStages=0,ushort? AttackerSpeed=null,ushort? DefenderSpeed=null);
+public readonly record struct DamageResult(uint Damage, byte RollPercent, bool IsCritical, double TypeMultiplier, (uint A, uint B, uint C, uint Counter) RandomState);
+
+public static class DamageCalculator
+{
+    private static ushort AttackValue(DamageInput input,MoveData move)
+    {
+        var stats=(SourceDirectMoveCatalog067.UsesTargetAttack(move.Id)?input.Defender:input.Attacker).CalculateStats();
+        return SourceDirectMoveCatalog067.AttackingStat(move) switch{Stat.Defense=>stats.Defense,Stat.SpecialAttack=>stats.SpecialAttack,_=>stats.Attack};
+    }
+    private static MoveData ResolveMove(DamageInput input)
+    {
+        var move=MoveCatalog.Get(input.Move);
+        if(input.PowerOverride is{} power)move=move with{Power=power};
+        move=SourceWeightPower067.Intrinsic(move,input);
+        move=SourceConditionalPower067.Intrinsic(move,input);
+        return SourcePowerRules067.Apply(move,input.Attacker.AbilityId,SourceConditionalPower067.Modifier(move.Id,input));
+    }
+    public static DamageResult CalculateRaw(ushort level, ushort attack, ushort defense, MoveData move, bool critical, bool stab, double typeMultiplier, Sfc32Random? random = null, bool randomize = true,bool burned=false,int presentTargets=1)
+    {
+        if (move.Category == MoveCategory.Status || defense == 0) throw new ArgumentOutOfRangeException(nameof(move));
+        var rng = random ?? new Sfc32Random(0);
+        if(typeMultiplier==0.0)return new(0,100,false,0,rng.State);
+        // Source DoMoveDamageCalc: immunity precedes fixed damage; fixed
+        // damage then bypasses stats, STAB, resistances, criticals and RNG.
+        if(move.FixedHpDamage>0)return new(move.FixedHpDamage,100,false,1,rng.State);
+        uint damage = checked((uint)((ulong)move.Power * attack * (uint)(2 * level / 5 + 2) / defense / 50 + 2));
+        damage=SourceDamagePhaseRules067.ApplyTargetModifier(damage,presentTargets);
+        damage=BattleSourceRules.ApplyConfiguredCritical(damage,critical);
+        // Expansion's RandomUniform(0, 15) is ((16 * Random16) >> 16),
+        // where Random16 is the high half of the SFC32 output.
+        byte roll = randomize ? (byte)(100 - ((16u * rng.Next16()) >> 16)) : (byte)100;
+        damage = damage * roll / 100;
+        if (stab) damage = damage * 3 / 2;
+        damage = typeMultiplier switch { 0.0 => 0,0.25=>damage/4,0.5=>damage/2,1.0=>damage,2.0=>checked(damage*2),4.0=>checked(damage*4),_=>throw new NotSupportedException("Unreviewed type multiplier: "+typeMultiplier) };
+        if(burned&&move.Category==MoveCategory.Physical&&!SourceConditionalPower067.IgnoresBurn(move.Id))damage/=2;
+        if (damage == 0 && typeMultiplier != 0.0) damage = 1;
+        return new(damage, roll, critical, typeMultiplier, rng.State);
+    }
+
+    public static DamageResult Calculate(DamageInput input, Sfc32Random? random = null)
+    {
+        var move = ResolveMove(input);
+        if (move.Category == MoveCategory.Status) throw new NotSupportedException("Status moves are not damage-calculable yet.");
+        if(SourceTargetAbilityRules067.Blocks(move,input.Defender.AbilityId))
+        {
+            if(input.Attacker.AbilityId is 104 or 163 or 164||(ushort)move.Id==614)throw new NotSupportedException("Unreviewed target ability bypass in damage estimate.");
+            return new(0,100,false,0,(random??new Sfc32Random(0)).State);
+        }
+        var def = input.Defender.CalculateStats();
+        var attack = AttackValue(input,move);
+        attack=SourceAttackModifiers067.Apply(attack,move,input);
+        attack=CampaignBattleRules066.StarterAttack(attack,input.Attacker,move.Type,input.CurrentHp);
+        var defense = SourceDirectMoveCatalog067.DefendingStat(move)==Stat.Defense ? def.Defense : def.SpecialDefense;
+        if (defense == 0) throw new ArgumentOutOfRangeException(nameof(input), "Defense must be non-zero.");
+        var type = TypeEffectiveness.Multiplier(move.Type, SpeciesCatalog.Get(input.Defender.Species).Types);
+        return CalculateRaw(input.Attacker.Level, attack, defense, move, input.Critical,
+            SpeciesCatalog.Get(input.Attacker.Species).Types.Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets);
+    }
+
+    public static DamageResult Calculate(DamageInput input, byte attackStage, byte defenseStage, Sfc32Random? random = null)
+    {
+        var move = ResolveMove(input);
+        if (move.Category == MoveCategory.Status) throw new NotSupportedException("Status moves are not damage-calculable.");
+        if(SourceTargetAbilityRules067.Blocks(move,input.Defender.AbilityId))
+        {
+            if(input.Attacker.AbilityId is 104 or 163 or 164||(ushort)move.Id==614)throw new NotSupportedException("Unreviewed target ability bypass in damage estimate.");
+            return new(0,100,false,0,(random??new Sfc32Random(0)).State);
+        }
+        var def = input.Defender.CalculateStats();
+        if(input.Critical){attackStage=Math.Max(attackStage,BattleStages.Default);defenseStage=Math.Min(defenseStage,BattleStages.Default);}
+        var attack = BattleStages.Apply(AttackValue(input,move),attackStage);
+        attack=SourceAttackModifiers067.Apply(attack,move,input);
+        attack=CampaignBattleRules066.StarterAttack(attack,input.Attacker,move.Type,input.CurrentHp);
+        var defense = SourceDirectMoveCatalog067.DefendingStat(move)==Stat.Defense ? BattleStages.Apply(def.Defense, defenseStage) : BattleStages.Apply(def.SpecialDefense, defenseStage);
+        var type = TypeEffectiveness.Multiplier(move.Type, SpeciesCatalog.Get(input.Defender.Species).Types);
+        return CalculateRaw(input.Attacker.Level, attack, defense, move, input.Critical,
+            SpeciesCatalog.Get(input.Attacker.Species).Types.Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets);
+    }
+}

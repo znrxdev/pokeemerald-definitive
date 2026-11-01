@@ -3,6 +3,15 @@ namespace Emerald.Core;
 /// <summary>Small save-facing inventory boundary for source-confirmed story rewards.</summary>
 public enum ItemId : ushort
 {
+    LoadedDice = 762,
+    SafetyGoggles = 504,
+    HeavyDutyBoots = 510,
+    ProtectivePads = 507,
+    WhiteHerb = 460,
+    AdrenalineOrb = 505,
+    QuickClaw = 462,
+    ClearAmulet = 759,
+    CovertCloak = 761,
     // Mirrors include/constants/items.h (ITEM_POKE_BALL = 1).
     PokeBall = 1,
     // Mirrors include/constants/items.h (ITEM_GREAT_BALL = 2).
@@ -15,6 +24,10 @@ public enum ItemId : ushort
     ParalyzeHeal = 44,
     // Mirrors include/constants/items.h (ITEM_FULL_HEAL = 48).
     FullHeal = 48,
+    Ether = 49,
+    MaxEther = 50,
+    Elixir = 51,
+    MaxElixir = 52,
     // Mirrors include/constants/items.h (ITEM_ESCAPE_ROPE = 120).
     EscapeRope = 120,
     // Mirrors include/constants/items.h (ITEM_THUNDER_STONE = 213).
@@ -28,7 +41,9 @@ public enum ItemId : ushort
     Revive = 33,
     // Mirrors include/constants/items.h (ITEM_ORAN_BERRY = 520).
     OranBerry = 520,
-    SitrusBerry = 545,
+    SitrusBerry = 523,
+    // Mirrors ITEM_BIG_ROOT; affects health restored by drain moves.
+    BigRoot = 491,
     // Mirrors include/constants/items.h (ITEM_TM39 / ITEM_TM_ROCK_TOMB = 620).
     RockTombTm = 620,
     // ITEM_TM_SECRET_POWER is TM43, immediately after TM39.
@@ -47,7 +62,13 @@ public enum ItemId : ushort
     BasementKey = 736
 }
 
-public sealed class InventoryState
+public sealed record InventoryCheckpoint104(int DistinctItemCapacity,Dictionary<ItemId,ushort> Items)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? SourcePocketProfile133 {get;init;}
+}
+
+public sealed partial class InventoryState
 {
     private readonly Dictionary<ItemId, ushort> _counts = [];
 
@@ -64,6 +85,7 @@ public sealed class InventoryState
 
     public bool CanAdd(ItemId item, ushort amount)
     {
+        if(UsesSourcePockets133)return CanAddSource133(item,amount);
         if (amount == 0) return true;
         if (ushort.MaxValue - Count(item) < amount) return false;
         return _counts.ContainsKey(item) || _counts.Count < DistinctItemCapacity;
@@ -71,15 +93,16 @@ public sealed class InventoryState
 
     public bool TryAdd(ItemId item, ushort amount)
     {
+        if (!CanAdd(item, amount)) return false;
         if (amount == 0) return true;
         var current = Count(item);
-        if (!CanAdd(item, amount)) return false;
         _counts[item] = (ushort)(current + amount);
         return true;
     }
 
     public bool TryRemove(ItemId item, ushort amount)
     {
+        if(UsesSourcePockets133){if((ushort)item==0)return false;_=SourceBagPocketRules133.Pocket(item);}
         if (amount == 0) return true;
         var current = Count(item);
         if (current < amount) return false;
@@ -91,6 +114,16 @@ public sealed class InventoryState
 
     public IReadOnlyDictionary<ItemId, ushort> Snapshot()
         => new Dictionary<ItemId, ushort>(_counts);
+    public InventoryCheckpoint104 CaptureCheckpoint104()=>new(DistinctItemCapacity,new(_counts)){SourcePocketProfile133=UsesSourcePockets133?SourceBagPocketRules133.Fingerprint:null};
+    public static InventoryState FromCheckpoint104(InventoryCheckpoint104 checkpoint)
+    {
+        if(checkpoint.SourcePocketProfile133 is not null)return RestoreSource133(checkpoint);
+        if(checkpoint.DistinctItemCapacity<1||checkpoint.Items is null)throw new InvalidDataException("Invalid checkpoint inventory capacity/stacks.");
+        var inventory=new InventoryState(checkpoint.DistinctItemCapacity);
+        foreach(var (item,count) in checkpoint.Items)
+            if(!Enum.IsDefined(item)||count==0||!inventory.TryAdd(item,count))throw new InvalidDataException("Invalid checkpoint inventory stack/capacity.");
+        return inventory;
+    }
 }
 
 /// <summary>Save-facing money boundary; the cap mirrors MAX_MONEY in the game.
@@ -107,6 +140,14 @@ public sealed class WalletState
     }
 
     public bool CanAdd(uint amount) => amount <= MaxMoney - Money;
+
+    /// <summary>Source RemoveMoney saturates at zero. Returns the amount actually removed.</summary>
+    public uint RemoveCapped(uint amount)
+    {
+        uint removed=Math.Min(amount,Money);
+        Money-=removed;
+        return removed;
+    }
 
     public bool TryAdd(uint amount)
     {
@@ -143,6 +184,7 @@ public sealed class BadgeState
 }
 
 /// <summary>Persistent Pokédex ownership boundary used by source story events.</summary>
+public sealed record PokedexCheckpoint105(bool Obtained,SpeciesId[] Seen,SpeciesId[] Caught);
 public sealed class PokedexState
 {
     public bool Obtained { get; private set; }
@@ -152,6 +194,16 @@ public sealed class PokedexState
     public IReadOnlySet<SpeciesId> Seen => _seen;
     public IReadOnlySet<SpeciesId> Caught => _caught;
     public void Grant() => Obtained = true;
+    public PokedexCheckpoint105 CaptureCheckpoint105()=>new(Obtained,_seen.Order().ToArray(),_caught.Order().ToArray());
+    public static PokedexState FromCheckpoint105(PokedexCheckpoint105 checkpoint)
+    {
+        if(checkpoint.Seen is null||checkpoint.Caught is null
+            ||checkpoint.Seen.Distinct().Count()!=checkpoint.Seen.Length||checkpoint.Caught.Distinct().Count()!=checkpoint.Caught.Length
+            ||checkpoint.Caught.Except(checkpoint.Seen).Any()
+            ||checkpoint.Seen.Any(s=>!CompleteSpeciesCatalog.TryGet((ushort)s,out _)))
+            throw new InvalidDataException("Invalid Pokédex checkpoint; caught must be seen and species must have source metadata.");
+        var restored=new PokedexState();restored.Restore(checkpoint.Obtained,checkpoint.Seen,checkpoint.Caught);return restored;
+    }
     public void RegisterSeen(SpeciesId species) => _seen.Add(species);
     public void RegisterCaught(SpeciesId species)
     {

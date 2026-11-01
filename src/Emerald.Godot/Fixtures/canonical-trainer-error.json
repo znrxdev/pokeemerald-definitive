@@ -1,0 +1,19 @@
+{
+  "Schema": 1,
+  "Scope": "DIRECTED_START_NOT_GAME_SAVE_OR_NATIVE_IDENTITY",
+  "Map": "MAP_ROUTE102",
+  "X": 25,
+  "Y": 16,
+  "Facing": "Up",
+  "WorldSeed": 1,
+  "TrainerLocalSeed": 771,
+  "TrainerSymbol": "TRAINER_ALLEN",
+  "Personality": 100,
+  "Species": "Treecko",
+  "Level": 30,
+  "AbilityId": 0,
+  "Moves": [
+    "QuickAttack"
+  ],
+  "CurrentHp": null
+}

@@ -1,6 +1,8 @@
 namespace Emerald.Core;
 
 /// <summary>Expansion's SFC32 stream (STREAM1), kept byte-for-byte modulo uint.</summary>
+public readonly record struct Sfc32State(uint A,uint B,uint C,uint Counter,uint Stream);
+
 public struct Sfc32Random
 {
     private uint _a, _b, _c, _counter, _stream;
@@ -16,5 +18,7 @@ public struct Sfc32Random
     }
     public ushort Next16() => (ushort)(Next32() >> 16);
     public readonly (uint A, uint B, uint C, uint Counter) State => (_a, _b, _c, _counter);
+    public readonly Sfc32State Capture()=>new(_a,_b,_c,_counter,_stream);
+    public void Restore(Sfc32State state){_a=state.A;_b=state.B;_c=state.C;_counter=state.Counter;_stream=state.Stream;}
     public void Restore((uint A, uint B, uint C, uint Counter) state) { _a = state.A; _b = state.B; _c = state.C; _counter = state.Counter; }
 }

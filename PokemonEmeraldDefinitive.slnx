@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Emerald.Battle/Emerald.Battle.csproj" />
     <Project Path="src/Emerald.Application/Emerald.Application.csproj" />
     <Project Path="src/Emerald.Core/Emerald.Core.csproj" />
     <Project Path="src/Emerald.Godot/Emerald.Godot.csproj" />
@@ -7,6 +8,8 @@
     <Project Path="src/Emerald.World/Emerald.World.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Emerald.Application.Tests/Emerald.Application.Tests.csproj" />
+    <Project Path="tests/Emerald.Battle.Tests/Emerald.Battle.Tests.csproj" />
     <Project Path="tests/Emerald.Core.Tests/Emerald.Core.Tests.csproj" />
     <Project Path="tests/Emerald.Movement.Tests/Emerald.Movement.Tests.csproj" />
     <Project Path="tests/Emerald.Warps.Tests/Emerald.Warps.Tests.csproj" />

@@ -1,0 +1,2848 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "Species": [
+    {
+      "Id": 41,
+      "Name": "Zubat",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 71,
+          "Symbol": "MOVE_ABSORB"
+        },
+        {
+          "Level": 1,
+          "Id": 48,
+          "Symbol": "MOVE_SUPERSONIC"
+        },
+        {
+          "Level": 5,
+          "Id": 310,
+          "Symbol": "MOVE_ASTONISH"
+        },
+        {
+          "Level": 10,
+          "Id": 212,
+          "Symbol": "MOVE_MEAN_LOOK"
+        },
+        {
+          "Level": 15,
+          "Id": 305,
+          "Symbol": "MOVE_POISON_FANG"
+        },
+        {
+          "Level": 20,
+          "Id": 501,
+          "Symbol": "MOVE_QUICK_GUARD"
+        },
+        {
+          "Level": 25,
+          "Id": 314,
+          "Symbol": "MOVE_AIR_CUTTER"
+        },
+        {
+          "Level": 30,
+          "Id": 44,
+          "Symbol": "MOVE_BITE"
+        },
+        {
+          "Level": 35,
+          "Id": 114,
+          "Symbol": "MOVE_HAZE"
+        },
+        {
+          "Level": 40,
+          "Id": 474,
+          "Symbol": "MOVE_VENOSHOCK"
+        },
+        {
+          "Level": 45,
+          "Id": 109,
+          "Symbol": "MOVE_CONFUSE_RAY"
+        },
+        {
+          "Level": 50,
+          "Id": 403,
+          "Symbol": "MOVE_AIR_SLASH"
+        },
+        {
+          "Level": 55,
+          "Id": 141,
+          "Symbol": "MOVE_LEECH_LIFE"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 22,
+      "SourcePath": "src/data/pokemon/species_info/gen_1_families.h",
+      "SourceSha256": "17A6EAA188036905ECB88B2AEB69D27A46DD035BB33ED4DE8B81A02BCC411F1E",
+      "LearnsetSymbol": "sZubatLevelUpLearnset"
+    },
+    {
+      "Id": 81,
+      "Name": "Magnemite",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 1,
+          "Id": 84,
+          "Symbol": "MOVE_THUNDER_SHOCK"
+        },
+        {
+          "Level": 4,
+          "Id": 48,
+          "Symbol": "MOVE_SUPERSONIC"
+        },
+        {
+          "Level": 8,
+          "Id": 86,
+          "Symbol": "MOVE_THUNDER_WAVE"
+        },
+        {
+          "Level": 12,
+          "Id": 486,
+          "Symbol": "MOVE_ELECTRO_BALL"
+        },
+        {
+          "Level": 16,
+          "Id": 360,
+          "Symbol": "MOVE_GYRO_BALL"
+        },
+        {
+          "Level": 20,
+          "Id": 209,
+          "Symbol": "MOVE_SPARK"
+        },
+        {
+          "Level": 24,
+          "Id": 103,
+          "Symbol": "MOVE_SCREECH"
+        },
+        {
+          "Level": 28,
+          "Id": 393,
+          "Symbol": "MOVE_MAGNET_RISE"
+        },
+        {
+          "Level": 32,
+          "Id": 430,
+          "Symbol": "MOVE_FLASH_CANNON"
+        },
+        {
+          "Level": 36,
+          "Id": 435,
+          "Symbol": "MOVE_DISCHARGE"
+        },
+        {
+          "Level": 40,
+          "Id": 319,
+          "Symbol": "MOVE_METAL_SOUND"
+        },
+        {
+          "Level": 44,
+          "Id": 113,
+          "Symbol": "MOVE_LIGHT_SCREEN"
+        },
+        {
+          "Level": 48,
+          "Id": 199,
+          "Symbol": "MOVE_LOCK_ON"
+        },
+        {
+          "Level": 52,
+          "Id": 192,
+          "Symbol": "MOVE_ZAP_CANNON"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "UnevolvedBonusLevel": 30,
+      "SourcePath": "src/data/pokemon/species_info/gen_1_families.h",
+      "SourceSha256": "17A6EAA188036905ECB88B2AEB69D27A46DD035BB33ED4DE8B81A02BCC411F1E",
+      "LearnsetSymbol": "sMagnemiteLevelUpLearnset"
+    },
+    {
+      "Id": 100,
+      "Name": "Voltorb",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 268,
+          "Symbol": "MOVE_CHARGE"
+        },
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 4,
+          "Id": 84,
+          "Symbol": "MOVE_THUNDER_SHOCK"
+        },
+        {
+          "Level": 6,
+          "Id": 598,
+          "Symbol": "MOVE_EERIE_IMPULSE"
+        },
+        {
+          "Level": 9,
+          "Id": 209,
+          "Symbol": "MOVE_SPARK"
+        },
+        {
+          "Level": 11,
+          "Id": 205,
+          "Symbol": "MOVE_ROLLOUT"
+        },
+        {
+          "Level": 13,
+          "Id": 103,
+          "Symbol": "MOVE_SCREECH"
+        },
+        {
+          "Level": 16,
+          "Id": 451,
+          "Symbol": "MOVE_CHARGE_BEAM"
+        },
+        {
+          "Level": 20,
+          "Id": 129,
+          "Symbol": "MOVE_SWIFT"
+        },
+        {
+          "Level": 22,
+          "Id": 486,
+          "Symbol": "MOVE_ELECTRO_BALL"
+        },
+        {
+          "Level": 26,
+          "Id": 120,
+          "Symbol": "MOVE_SELF_DESTRUCT"
+        },
+        {
+          "Level": 29,
+          "Id": 113,
+          "Symbol": "MOVE_LIGHT_SCREEN"
+        },
+        {
+          "Level": 34,
+          "Id": 393,
+          "Symbol": "MOVE_MAGNET_RISE"
+        },
+        {
+          "Level": 37,
+          "Id": 435,
+          "Symbol": "MOVE_DISCHARGE"
+        },
+        {
+          "Level": 41,
+          "Id": 153,
+          "Symbol": "MOVE_EXPLOSION"
+        },
+        {
+          "Level": 46,
+          "Id": 360,
+          "Symbol": "MOVE_GYRO_BALL"
+        },
+        {
+          "Level": 50,
+          "Id": 243,
+          "Symbol": "MOVE_MIRROR_COAT"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 30,
+      "SourcePath": "src/data/pokemon/species_info/gen_1_families.h",
+      "SourceSha256": "17A6EAA188036905ECB88B2AEB69D27A46DD035BB33ED4DE8B81A02BCC411F1E",
+      "LearnsetSymbol": "sVoltorbLevelUpLearnset"
+    },
+    {
+      "Id": 218,
+      "Name": "Slugma",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 123,
+          "Symbol": "MOVE_SMOG"
+        },
+        {
+          "Level": 1,
+          "Id": 281,
+          "Symbol": "MOVE_YAWN"
+        },
+        {
+          "Level": 6,
+          "Id": 52,
+          "Symbol": "MOVE_EMBER"
+        },
+        {
+          "Level": 8,
+          "Id": 88,
+          "Symbol": "MOVE_ROCK_THROW"
+        },
+        {
+          "Level": 13,
+          "Id": 106,
+          "Symbol": "MOVE_HARDEN"
+        },
+        {
+          "Level": 20,
+          "Id": 499,
+          "Symbol": "MOVE_CLEAR_SMOG"
+        },
+        {
+          "Level": 22,
+          "Id": 246,
+          "Symbol": "MOVE_ANCIENT_POWER"
+        },
+        {
+          "Level": 27,
+          "Id": 510,
+          "Symbol": "MOVE_INCINERATE"
+        },
+        {
+          "Level": 29,
+          "Id": 157,
+          "Symbol": "MOVE_ROCK_SLIDE"
+        },
+        {
+          "Level": 34,
+          "Id": 436,
+          "Symbol": "MOVE_LAVA_PLUME"
+        },
+        {
+          "Level": 36,
+          "Id": 133,
+          "Symbol": "MOVE_AMNESIA"
+        },
+        {
+          "Level": 41,
+          "Id": 34,
+          "Symbol": "MOVE_BODY_SLAM"
+        },
+        {
+          "Level": 43,
+          "Id": 105,
+          "Symbol": "MOVE_RECOVER"
+        },
+        {
+          "Level": 48,
+          "Id": 53,
+          "Symbol": "MOVE_FLAMETHROWER"
+        },
+        {
+          "Level": 50,
+          "Id": 414,
+          "Symbol": "MOVE_EARTH_POWER"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "UnevolvedBonusLevel": 38,
+      "SourcePath": "src/data/pokemon/species_info/gen_2_families.h",
+      "SourceSha256": "96A6CA09868A7E63F581FC85582AF44B4CDF4E1DBBFC96F911F2F0BA8AA0FC9C",
+      "LearnsetSymbol": "sSlugmaLevelUpLearnset"
+    },
+    {
+      "Id": 252,
+      "Name": "Treecko",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 1,
+          "Symbol": "MOVE_POUND"
+        },
+        {
+          "Level": 1,
+          "Id": 43,
+          "Symbol": "MOVE_LEER"
+        },
+        {
+          "Level": 3,
+          "Id": 633,
+          "Symbol": "MOVE_LEAFAGE"
+        },
+        {
+          "Level": 6,
+          "Id": 98,
+          "Symbol": "MOVE_QUICK_ATTACK"
+        },
+        {
+          "Level": 9,
+          "Id": 72,
+          "Symbol": "MOVE_MEGA_DRAIN"
+        },
+        {
+          "Level": 12,
+          "Id": 197,
+          "Symbol": "MOVE_DETECT"
+        },
+        {
+          "Level": 15,
+          "Id": 501,
+          "Symbol": "MOVE_QUICK_GUARD"
+        },
+        {
+          "Level": 18,
+          "Id": 372,
+          "Symbol": "MOVE_ASSURANCE"
+        },
+        {
+          "Level": 21,
+          "Id": 202,
+          "Symbol": "MOVE_GIGA_DRAIN"
+        },
+        {
+          "Level": 24,
+          "Id": 21,
+          "Symbol": "MOVE_SLAM"
+        },
+        {
+          "Level": 27,
+          "Id": 104,
+          "Symbol": "MOVE_DOUBLE_TEAM"
+        },
+        {
+          "Level": 30,
+          "Id": 412,
+          "Symbol": "MOVE_ENERGY_BALL"
+        },
+        {
+          "Level": 33,
+          "Id": 103,
+          "Symbol": "MOVE_SCREECH"
+        },
+        {
+          "Level": 36,
+          "Id": 283,
+          "Symbol": "MOVE_ENDEAVOR"
+        },
+        {
+          "Level": 39,
+          "Id": 437,
+          "Symbol": "MOVE_LEAF_STORM"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 16,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sTreeckoLevelUpLearnset"
+    },
+    {
+      "Id": 253,
+      "Name": "Grovyle",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 206,
+          "Symbol": "MOVE_FALSE_SWIPE"
+        },
+        {
+          "Level": 1,
+          "Id": 210,
+          "Symbol": "MOVE_FURY_CUTTER"
+        },
+        {
+          "Level": 1,
+          "Id": 404,
+          "Symbol": "MOVE_X_SCISSOR"
+        },
+        {
+          "Level": 1,
+          "Id": 412,
+          "Symbol": "MOVE_ENERGY_BALL"
+        },
+        {
+          "Level": 1,
+          "Id": 1,
+          "Symbol": "MOVE_POUND"
+        },
+        {
+          "Level": 1,
+          "Id": 43,
+          "Symbol": "MOVE_LEER"
+        },
+        {
+          "Level": 1,
+          "Id": 98,
+          "Symbol": "MOVE_QUICK_ATTACK"
+        },
+        {
+          "Level": 1,
+          "Id": 633,
+          "Symbol": "MOVE_LEAFAGE"
+        },
+        {
+          "Level": 9,
+          "Id": 72,
+          "Symbol": "MOVE_MEGA_DRAIN"
+        },
+        {
+          "Level": 12,
+          "Id": 197,
+          "Symbol": "MOVE_DETECT"
+        },
+        {
+          "Level": 15,
+          "Id": 501,
+          "Symbol": "MOVE_QUICK_GUARD"
+        },
+        {
+          "Level": 20,
+          "Id": 372,
+          "Symbol": "MOVE_ASSURANCE"
+        },
+        {
+          "Level": 25,
+          "Id": 202,
+          "Symbol": "MOVE_GIGA_DRAIN"
+        },
+        {
+          "Level": 30,
+          "Id": 21,
+          "Symbol": "MOVE_SLAM"
+        },
+        {
+          "Level": 35,
+          "Id": 104,
+          "Symbol": "MOVE_DOUBLE_TEAM"
+        },
+        {
+          "Level": 40,
+          "Id": 348,
+          "Symbol": "MOVE_LEAF_BLADE"
+        },
+        {
+          "Level": 45,
+          "Id": 103,
+          "Symbol": "MOVE_SCREECH"
+        },
+        {
+          "Level": 50,
+          "Id": 283,
+          "Symbol": "MOVE_ENDEAVOR"
+        },
+        {
+          "Level": 55,
+          "Id": 437,
+          "Symbol": "MOVE_LEAF_STORM"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 36,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sGrovyleLevelUpLearnset"
+    },
+    {
+      "Id": 255,
+      "Name": "Torchic",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 10,
+          "Symbol": "MOVE_SCRATCH"
+        },
+        {
+          "Level": 1,
+          "Id": 45,
+          "Symbol": "MOVE_GROWL"
+        },
+        {
+          "Level": 3,
+          "Id": 52,
+          "Symbol": "MOVE_EMBER"
+        },
+        {
+          "Level": 6,
+          "Id": 98,
+          "Symbol": "MOVE_QUICK_ATTACK"
+        },
+        {
+          "Level": 9,
+          "Id": 488,
+          "Symbol": "MOVE_FLAME_CHARGE"
+        },
+        {
+          "Level": 12,
+          "Id": 197,
+          "Symbol": "MOVE_DETECT"
+        },
+        {
+          "Level": 15,
+          "Id": 28,
+          "Symbol": "MOVE_SAND_ATTACK"
+        },
+        {
+          "Level": 18,
+          "Id": 332,
+          "Symbol": "MOVE_AERIAL_ACE"
+        },
+        {
+          "Level": 21,
+          "Id": 163,
+          "Symbol": "MOVE_SLASH"
+        },
+        {
+          "Level": 24,
+          "Id": 340,
+          "Symbol": "MOVE_BOUNCE"
+        },
+        {
+          "Level": 27,
+          "Id": 116,
+          "Symbol": "MOVE_FOCUS_ENERGY"
+        },
+        {
+          "Level": 30,
+          "Id": 53,
+          "Symbol": "MOVE_FLAMETHROWER"
+        },
+        {
+          "Level": 33,
+          "Id": 297,
+          "Symbol": "MOVE_FEATHER_DANCE"
+        },
+        {
+          "Level": 36,
+          "Id": 179,
+          "Symbol": "MOVE_REVERSAL"
+        },
+        {
+          "Level": 39,
+          "Id": 394,
+          "Symbol": "MOVE_FLARE_BLITZ"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "UnevolvedBonusLevel": 16,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sTorchicLevelUpLearnset"
+    },
+    {
+      "Id": 256,
+      "Name": "Combusken",
+      "Moves": [
+        {
+          "Level": 0,
+          "Id": 24,
+          "Symbol": "MOVE_DOUBLE_KICK"
+        },
+        {
+          "Level": 1,
+          "Id": 53,
+          "Symbol": "MOVE_FLAMETHROWER"
+        },
+        {
+          "Level": 1,
+          "Id": 297,
+          "Symbol": "MOVE_FEATHER_DANCE"
+        },
+        {
+          "Level": 1,
+          "Id": 10,
+          "Symbol": "MOVE_SCRATCH"
+        },
+        {
+          "Level": 1,
+          "Id": 45,
+          "Symbol": "MOVE_GROWL"
+        },
+        {
+          "Level": 1,
+          "Id": 52,
+          "Symbol": "MOVE_EMBER"
+        },
+        {
+          "Level": 1,
+          "Id": 98,
+          "Symbol": "MOVE_QUICK_ATTACK"
+        },
+        {
+          "Level": 9,
+          "Id": 488,
+          "Symbol": "MOVE_FLAME_CHARGE"
+        },
+        {
+          "Level": 12,
+          "Id": 197,
+          "Symbol": "MOVE_DETECT"
+        },
+        {
+          "Level": 15,
+          "Id": 28,
+          "Symbol": "MOVE_SAND_ATTACK"
+        },
+        {
+          "Level": 20,
+          "Id": 332,
+          "Symbol": "MOVE_AERIAL_ACE"
+        },
+        {
+          "Level": 25,
+          "Id": 163,
+          "Symbol": "MOVE_SLASH"
+        },
+        {
+          "Level": 30,
+          "Id": 340,
+          "Symbol": "MOVE_BOUNCE"
+        },
+        {
+          "Level": 35,
+          "Id": 116,
+          "Symbol": "MOVE_FOCUS_ENERGY"
+        },
+        {
+          "Level": 40,
+          "Id": 299,
+          "Symbol": "MOVE_BLAZE_KICK"
+        },
+        {
+          "Level": 45,
+          "Id": 339,
+          "Symbol": "MOVE_BULK_UP"
+        },
+        {
+          "Level": 50,
+          "Id": 179,
+          "Symbol": "MOVE_REVERSAL"
+        },
+        {
+          "Level": 55,
+          "Id": 394,
+          "Symbol": "MOVE_FLARE_BLITZ"
+        }
+      ],
+      "Effort": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "UnevolvedBonusLevel": 36,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sCombuskenLevelUpLearnset"
+    },
+    {
+      "Id": 258,
+      "Name": "Mudkip",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 1,
+          "Id": 45,
+          "Symbol": "MOVE_GROWL"
+        },
+        {
+          "Level": 3,
+          "Id": 55,
+          "Symbol": "MOVE_WATER_GUN"
+        },
+        {
+          "Level": 6,
+          "Id": 249,
+          "Symbol": "MOVE_ROCK_SMASH"
+        },
+        {
+          "Level": 9,
+          "Id": 88,
+          "Symbol": "MOVE_ROCK_THROW"
+        },
+        {
+          "Level": 12,
+          "Id": 182,
+          "Symbol": "MOVE_PROTECT"
+        },
+        {
+          "Level": 15,
+          "Id": 48,
+          "Symbol": "MOVE_SUPERSONIC"
+        },
+        {
+          "Level": 18,
+          "Id": 352,
+          "Symbol": "MOVE_WATER_PULSE"
+        },
+        {
+          "Level": 21,
+          "Id": 157,
+          "Symbol": "MOVE_ROCK_SLIDE"
+        },
+        {
+          "Level": 24,
+          "Id": 36,
+          "Symbol": "MOVE_TAKE_DOWN"
+        },
+        {
+          "Level": 27,
+          "Id": 133,
+          "Symbol": "MOVE_AMNESIA"
+        },
+        {
+          "Level": 30,
+          "Id": 57,
+          "Symbol": "MOVE_SURF"
+        },
+        {
+          "Level": 33,
+          "Id": 103,
+          "Symbol": "MOVE_SCREECH"
+        },
+        {
+          "Level": 36,
+          "Id": 283,
+          "Symbol": "MOVE_ENDEAVOR"
+        },
+        {
+          "Level": 39,
+          "Id": 56,
+          "Symbol": "MOVE_HYDRO_PUMP"
+        }
+      ],
+      "Effort": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 16,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sMudkipLevelUpLearnset"
+    },
+    {
+      "Id": 259,
+      "Name": "Marshtomp",
+      "Moves": [
+        {
+          "Level": 0,
+          "Id": 341,
+          "Symbol": "MOVE_MUD_SHOT"
+        },
+        {
+          "Level": 1,
+          "Id": 249,
+          "Symbol": "MOVE_ROCK_SMASH"
+        },
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 1,
+          "Id": 45,
+          "Symbol": "MOVE_GROWL"
+        },
+        {
+          "Level": 1,
+          "Id": 55,
+          "Symbol": "MOVE_WATER_GUN"
+        },
+        {
+          "Level": 9,
+          "Id": 88,
+          "Symbol": "MOVE_ROCK_THROW"
+        },
+        {
+          "Level": 12,
+          "Id": 182,
+          "Symbol": "MOVE_PROTECT"
+        },
+        {
+          "Level": 15,
+          "Id": 48,
+          "Symbol": "MOVE_SUPERSONIC"
+        },
+        {
+          "Level": 20,
+          "Id": 352,
+          "Symbol": "MOVE_WATER_PULSE"
+        },
+        {
+          "Level": 25,
+          "Id": 157,
+          "Symbol": "MOVE_ROCK_SLIDE"
+        },
+        {
+          "Level": 30,
+          "Id": 36,
+          "Symbol": "MOVE_TAKE_DOWN"
+        },
+        {
+          "Level": 35,
+          "Id": 133,
+          "Symbol": "MOVE_AMNESIA"
+        },
+        {
+          "Level": 40,
+          "Id": 330,
+          "Symbol": "MOVE_MUDDY_WATER"
+        },
+        {
+          "Level": 45,
+          "Id": 103,
+          "Symbol": "MOVE_SCREECH"
+        },
+        {
+          "Level": 50,
+          "Id": 283,
+          "Symbol": "MOVE_ENDEAVOR"
+        },
+        {
+          "Level": 55,
+          "Id": 56,
+          "Symbol": "MOVE_HYDRO_PUMP"
+        }
+      ],
+      "Effort": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 36,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sMarshtompLevelUpLearnset"
+    },
+    {
+      "Id": 261,
+      "Name": "Poochyena",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 4,
+          "Id": 336,
+          "Symbol": "MOVE_HOWL"
+        },
+        {
+          "Level": 7,
+          "Id": 28,
+          "Symbol": "MOVE_SAND_ATTACK"
+        },
+        {
+          "Level": 10,
+          "Id": 44,
+          "Symbol": "MOVE_BITE"
+        },
+        {
+          "Level": 13,
+          "Id": 43,
+          "Symbol": "MOVE_LEER"
+        },
+        {
+          "Level": 16,
+          "Id": 46,
+          "Symbol": "MOVE_ROAR"
+        },
+        {
+          "Level": 19,
+          "Id": 207,
+          "Symbol": "MOVE_SWAGGER"
+        },
+        {
+          "Level": 22,
+          "Id": 372,
+          "Symbol": "MOVE_ASSURANCE"
+        },
+        {
+          "Level": 25,
+          "Id": 184,
+          "Symbol": "MOVE_SCARY_FACE"
+        },
+        {
+          "Level": 28,
+          "Id": 269,
+          "Symbol": "MOVE_TAUNT"
+        },
+        {
+          "Level": 31,
+          "Id": 242,
+          "Symbol": "MOVE_CRUNCH"
+        },
+        {
+          "Level": 34,
+          "Id": 281,
+          "Symbol": "MOVE_YAWN"
+        },
+        {
+          "Level": 36,
+          "Id": 36,
+          "Symbol": "MOVE_TAKE_DOWN"
+        },
+        {
+          "Level": 40,
+          "Id": 389,
+          "Symbol": "MOVE_SUCKER_PUNCH"
+        },
+        {
+          "Level": 44,
+          "Id": 583,
+          "Symbol": "MOVE_PLAY_ROUGH"
+        }
+      ],
+      "Effort": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 18,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sPoochyenaLevelUpLearnset"
+    },
+    {
+      "Id": 263,
+      "Name": "Zigzagoon",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 1,
+          "Id": 45,
+          "Symbol": "MOVE_GROWL"
+        },
+        {
+          "Level": 3,
+          "Id": 28,
+          "Symbol": "MOVE_SAND_ATTACK"
+        },
+        {
+          "Level": 6,
+          "Id": 39,
+          "Symbol": "MOVE_TAIL_WHIP"
+        },
+        {
+          "Level": 9,
+          "Id": 343,
+          "Symbol": "MOVE_COVET"
+        },
+        {
+          "Level": 12,
+          "Id": 29,
+          "Symbol": "MOVE_HEADBUTT"
+        },
+        {
+          "Level": 15,
+          "Id": 608,
+          "Symbol": "MOVE_BABY_DOLL_EYES"
+        },
+        {
+          "Level": 18,
+          "Id": 42,
+          "Symbol": "MOVE_PIN_MISSILE"
+        },
+        {
+          "Level": 21,
+          "Id": 156,
+          "Symbol": "MOVE_REST"
+        },
+        {
+          "Level": 24,
+          "Id": 36,
+          "Symbol": "MOVE_TAKE_DOWN"
+        },
+        {
+          "Level": 27,
+          "Id": 374,
+          "Symbol": "MOVE_FLING"
+        },
+        {
+          "Level": 30,
+          "Id": 175,
+          "Symbol": "MOVE_FLAIL"
+        },
+        {
+          "Level": 33,
+          "Id": 187,
+          "Symbol": "MOVE_BELLY_DRUM"
+        },
+        {
+          "Level": 36,
+          "Id": 38,
+          "Symbol": "MOVE_DOUBLE_EDGE"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 20,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sZigzagoonLevelUpLearnset"
+    },
+    {
+      "Id": 265,
+      "Name": "Wurmple",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 1,
+          "Id": 81,
+          "Symbol": "MOVE_STRING_SHOT"
+        },
+        {
+          "Level": 5,
+          "Id": 40,
+          "Symbol": "MOVE_POISON_STING"
+        },
+        {
+          "Level": 15,
+          "Id": 450,
+          "Symbol": "MOVE_BUG_BITE"
+        }
+      ],
+      "Effort": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 0,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sWurmpleLevelUpLearnset"
+    },
+    {
+      "Id": 270,
+      "Name": "Lotad",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 45,
+          "Symbol": "MOVE_GROWL"
+        },
+        {
+          "Level": 1,
+          "Id": 310,
+          "Symbol": "MOVE_ASTONISH"
+        },
+        {
+          "Level": 3,
+          "Id": 71,
+          "Symbol": "MOVE_ABSORB"
+        },
+        {
+          "Level": 6,
+          "Id": 55,
+          "Symbol": "MOVE_WATER_GUN"
+        },
+        {
+          "Level": 9,
+          "Id": 54,
+          "Symbol": "MOVE_MIST"
+        },
+        {
+          "Level": 12,
+          "Id": 72,
+          "Symbol": "MOVE_MEGA_DRAIN"
+        },
+        {
+          "Level": 16,
+          "Id": 175,
+          "Symbol": "MOVE_FLAIL"
+        },
+        {
+          "Level": 20,
+          "Id": 61,
+          "Symbol": "MOVE_BUBBLE_BEAM"
+        },
+        {
+          "Level": 24,
+          "Id": 73,
+          "Symbol": "MOVE_LEECH_SEED"
+        },
+        {
+          "Level": 28,
+          "Id": 202,
+          "Symbol": "MOVE_GIGA_DRAIN"
+        },
+        {
+          "Level": 33,
+          "Id": 240,
+          "Symbol": "MOVE_RAIN_DANCE"
+        },
+        {
+          "Level": 38,
+          "Id": 428,
+          "Symbol": "MOVE_ZEN_HEADBUTT"
+        },
+        {
+          "Level": 43,
+          "Id": 412,
+          "Symbol": "MOVE_ENERGY_BALL"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "UnevolvedBonusLevel": 14,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sLotadLevelUpLearnset"
+    },
+    {
+      "Id": 271,
+      "Name": "Lombre",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 45,
+          "Symbol": "MOVE_GROWL"
+        },
+        {
+          "Level": 1,
+          "Id": 55,
+          "Symbol": "MOVE_WATER_GUN"
+        },
+        {
+          "Level": 1,
+          "Id": 310,
+          "Symbol": "MOVE_ASTONISH"
+        },
+        {
+          "Level": 1,
+          "Id": 298,
+          "Symbol": "MOVE_TEETER_DANCE"
+        },
+        {
+          "Level": 1,
+          "Id": 71,
+          "Symbol": "MOVE_ABSORB"
+        },
+        {
+          "Level": 1,
+          "Id": 282,
+          "Symbol": "MOVE_KNOCK_OFF"
+        },
+        {
+          "Level": 1,
+          "Id": 252,
+          "Symbol": "MOVE_FAKE_OUT"
+        },
+        {
+          "Level": 1,
+          "Id": 175,
+          "Symbol": "MOVE_FLAIL"
+        },
+        {
+          "Level": 9,
+          "Id": 54,
+          "Symbol": "MOVE_MIST"
+        },
+        {
+          "Level": 12,
+          "Id": 72,
+          "Symbol": "MOVE_MEGA_DRAIN"
+        },
+        {
+          "Level": 18,
+          "Id": 154,
+          "Symbol": "MOVE_FURY_SWIPES"
+        },
+        {
+          "Level": 24,
+          "Id": 61,
+          "Symbol": "MOVE_BUBBLE_BEAM"
+        },
+        {
+          "Level": 30,
+          "Id": 73,
+          "Symbol": "MOVE_LEECH_SEED"
+        },
+        {
+          "Level": 36,
+          "Id": 202,
+          "Symbol": "MOVE_GIGA_DRAIN"
+        },
+        {
+          "Level": 50,
+          "Id": 428,
+          "Symbol": "MOVE_ZEN_HEADBUTT"
+        },
+        {
+          "Level": 57,
+          "Id": 412,
+          "Symbol": "MOVE_ENERGY_BALL"
+        },
+        {
+          "Level": 64,
+          "Id": 56,
+          "Symbol": "MOVE_HYDRO_PUMP"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      "UnevolvedBonusLevel": 0,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sLombreLevelUpLearnset"
+    },
+    {
+      "Id": 273,
+      "Name": "Seedot",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 1,
+          "Id": 106,
+          "Symbol": "MOVE_HARDEN"
+        },
+        {
+          "Level": 3,
+          "Id": 71,
+          "Symbol": "MOVE_ABSORB"
+        },
+        {
+          "Level": 6,
+          "Id": 310,
+          "Symbol": "MOVE_ASTONISH"
+        },
+        {
+          "Level": 9,
+          "Id": 74,
+          "Symbol": "MOVE_GROWTH"
+        },
+        {
+          "Level": 12,
+          "Id": 205,
+          "Symbol": "MOVE_ROLLOUT"
+        },
+        {
+          "Level": 15,
+          "Id": 72,
+          "Symbol": "MOVE_MEGA_DRAIN"
+        },
+        {
+          "Level": 18,
+          "Id": 371,
+          "Symbol": "MOVE_PAYBACK"
+        },
+        {
+          "Level": 21,
+          "Id": 29,
+          "Symbol": "MOVE_HEADBUTT"
+        },
+        {
+          "Level": 24,
+          "Id": 241,
+          "Symbol": "MOVE_SUNNY_DAY"
+        },
+        {
+          "Level": 27,
+          "Id": 235,
+          "Symbol": "MOVE_SYNTHESIS"
+        },
+        {
+          "Level": 30,
+          "Id": 389,
+          "Symbol": "MOVE_SUCKER_PUNCH"
+        },
+        {
+          "Level": 33,
+          "Id": 153,
+          "Symbol": "MOVE_EXPLOSION"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 14,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sSeedotLevelUpLearnset"
+    },
+    {
+      "Id": 276,
+      "Name": "Taillow",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 64,
+          "Symbol": "MOVE_PECK"
+        },
+        {
+          "Level": 1,
+          "Id": 45,
+          "Symbol": "MOVE_GROWL"
+        },
+        {
+          "Level": 5,
+          "Id": 116,
+          "Symbol": "MOVE_FOCUS_ENERGY"
+        },
+        {
+          "Level": 9,
+          "Id": 98,
+          "Symbol": "MOVE_QUICK_ATTACK"
+        },
+        {
+          "Level": 13,
+          "Id": 17,
+          "Symbol": "MOVE_WING_ATTACK"
+        },
+        {
+          "Level": 17,
+          "Id": 104,
+          "Symbol": "MOVE_DOUBLE_TEAM"
+        },
+        {
+          "Level": 21,
+          "Id": 332,
+          "Symbol": "MOVE_AERIAL_ACE"
+        },
+        {
+          "Level": 25,
+          "Id": 501,
+          "Symbol": "MOVE_QUICK_GUARD"
+        },
+        {
+          "Level": 29,
+          "Id": 97,
+          "Symbol": "MOVE_AGILITY"
+        },
+        {
+          "Level": 33,
+          "Id": 403,
+          "Symbol": "MOVE_AIR_SLASH"
+        },
+        {
+          "Level": 37,
+          "Id": 283,
+          "Symbol": "MOVE_ENDEAVOR"
+        },
+        {
+          "Level": 41,
+          "Id": 413,
+          "Symbol": "MOVE_BRAVE_BIRD"
+        },
+        {
+          "Level": 45,
+          "Id": 179,
+          "Symbol": "MOVE_REVERSAL"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 22,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sTaillowLevelUpLearnset"
+    },
+    {
+      "Id": 278,
+      "Name": "Wingull",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 45,
+          "Symbol": "MOVE_GROWL"
+        },
+        {
+          "Level": 1,
+          "Id": 55,
+          "Symbol": "MOVE_WATER_GUN"
+        },
+        {
+          "Level": 5,
+          "Id": 98,
+          "Symbol": "MOVE_QUICK_ATTACK"
+        },
+        {
+          "Level": 10,
+          "Id": 48,
+          "Symbol": "MOVE_SUPERSONIC"
+        },
+        {
+          "Level": 15,
+          "Id": 17,
+          "Symbol": "MOVE_WING_ATTACK"
+        },
+        {
+          "Level": 20,
+          "Id": 352,
+          "Symbol": "MOVE_WATER_PULSE"
+        },
+        {
+          "Level": 26,
+          "Id": 97,
+          "Symbol": "MOVE_AGILITY"
+        },
+        {
+          "Level": 30,
+          "Id": 403,
+          "Symbol": "MOVE_AIR_SLASH"
+        },
+        {
+          "Level": 35,
+          "Id": 54,
+          "Symbol": "MOVE_MIST"
+        },
+        {
+          "Level": 40,
+          "Id": 355,
+          "Symbol": "MOVE_ROOST"
+        },
+        {
+          "Level": 45,
+          "Id": 542,
+          "Symbol": "MOVE_HURRICANE"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 25,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sWingullLevelUpLearnset"
+    },
+    {
+      "Id": 280,
+      "Name": "Ralts",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 45,
+          "Symbol": "MOVE_GROWL"
+        },
+        {
+          "Level": 1,
+          "Id": 574,
+          "Symbol": "MOVE_DISARMING_VOICE"
+        },
+        {
+          "Level": 3,
+          "Id": 104,
+          "Symbol": "MOVE_DOUBLE_TEAM"
+        },
+        {
+          "Level": 6,
+          "Id": 93,
+          "Symbol": "MOVE_CONFUSION"
+        },
+        {
+          "Level": 9,
+          "Id": 95,
+          "Symbol": "MOVE_HYPNOSIS"
+        },
+        {
+          "Level": 12,
+          "Id": 577,
+          "Symbol": "MOVE_DRAINING_KISS"
+        },
+        {
+          "Level": 15,
+          "Id": 100,
+          "Symbol": "MOVE_TELEPORT"
+        },
+        {
+          "Level": 18,
+          "Id": 60,
+          "Symbol": "MOVE_PSYBEAM"
+        },
+        {
+          "Level": 21,
+          "Id": 719,
+          "Symbol": "MOVE_LIFE_DEW"
+        },
+        {
+          "Level": 24,
+          "Id": 204,
+          "Symbol": "MOVE_CHARM"
+        },
+        {
+          "Level": 27,
+          "Id": 347,
+          "Symbol": "MOVE_CALM_MIND"
+        },
+        {
+          "Level": 30,
+          "Id": 94,
+          "Symbol": "MOVE_PSYCHIC"
+        },
+        {
+          "Level": 33,
+          "Id": 505,
+          "Symbol": "MOVE_HEAL_PULSE"
+        },
+        {
+          "Level": 36,
+          "Id": 138,
+          "Symbol": "MOVE_DREAM_EATER"
+        },
+        {
+          "Level": 39,
+          "Id": 248,
+          "Symbol": "MOVE_FUTURE_SIGHT"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "UnevolvedBonusLevel": 20,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sRaltsLevelUpLearnset"
+    },
+    {
+      "Id": 285,
+      "Name": "Shroomish",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 1,
+          "Id": 71,
+          "Symbol": "MOVE_ABSORB"
+        },
+        {
+          "Level": 5,
+          "Id": 78,
+          "Symbol": "MOVE_STUN_SPORE"
+        },
+        {
+          "Level": 8,
+          "Id": 73,
+          "Symbol": "MOVE_LEECH_SEED"
+        },
+        {
+          "Level": 12,
+          "Id": 72,
+          "Symbol": "MOVE_MEGA_DRAIN"
+        },
+        {
+          "Level": 15,
+          "Id": 29,
+          "Symbol": "MOVE_HEADBUTT"
+        },
+        {
+          "Level": 19,
+          "Id": 77,
+          "Symbol": "MOVE_POISON_POWDER"
+        },
+        {
+          "Level": 26,
+          "Id": 202,
+          "Symbol": "MOVE_GIGA_DRAIN"
+        },
+        {
+          "Level": 29,
+          "Id": 74,
+          "Symbol": "MOVE_GROWTH"
+        },
+        {
+          "Level": 33,
+          "Id": 92,
+          "Symbol": "MOVE_TOXIC"
+        },
+        {
+          "Level": 36,
+          "Id": 402,
+          "Symbol": "MOVE_SEED_BOMB"
+        },
+        {
+          "Level": 40,
+          "Id": 147,
+          "Symbol": "MOVE_SPORE"
+        }
+      ],
+      "Effort": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 23,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sShroomishLevelUpLearnset"
+    },
+    {
+      "Id": 299,
+      "Name": "Nosepass",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 4,
+          "Id": 106,
+          "Symbol": "MOVE_HARDEN"
+        },
+        {
+          "Level": 7,
+          "Id": 335,
+          "Symbol": "MOVE_BLOCK"
+        },
+        {
+          "Level": 10,
+          "Id": 88,
+          "Symbol": "MOVE_ROCK_THROW"
+        },
+        {
+          "Level": 13,
+          "Id": 86,
+          "Symbol": "MOVE_THUNDER_WAVE"
+        },
+        {
+          "Level": 16,
+          "Id": 156,
+          "Symbol": "MOVE_REST"
+        },
+        {
+          "Level": 19,
+          "Id": 209,
+          "Symbol": "MOVE_SPARK"
+        },
+        {
+          "Level": 22,
+          "Id": 157,
+          "Symbol": "MOVE_ROCK_SLIDE"
+        },
+        {
+          "Level": 25,
+          "Id": 408,
+          "Symbol": "MOVE_POWER_GEM"
+        },
+        {
+          "Level": 28,
+          "Id": 350,
+          "Symbol": "MOVE_ROCK_BLAST"
+        },
+        {
+          "Level": 31,
+          "Id": 435,
+          "Symbol": "MOVE_DISCHARGE"
+        },
+        {
+          "Level": 34,
+          "Id": 201,
+          "Symbol": "MOVE_SANDSTORM"
+        },
+        {
+          "Level": 37,
+          "Id": 414,
+          "Symbol": "MOVE_EARTH_POWER"
+        },
+        {
+          "Level": 40,
+          "Id": 444,
+          "Symbol": "MOVE_STONE_EDGE"
+        },
+        {
+          "Level": 43,
+          "Id": 192,
+          "Symbol": "MOVE_ZAP_CANNON"
+        },
+        {
+          "Level": 43,
+          "Id": 199,
+          "Symbol": "MOVE_LOCK_ON"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 0,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sNosepassLevelUpLearnset"
+    },
+    {
+      "Id": 307,
+      "Name": "Meditite",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 93,
+          "Symbol": "MOVE_CONFUSION"
+        },
+        {
+          "Level": 1,
+          "Id": 526,
+          "Symbol": "MOVE_WORK_UP"
+        },
+        {
+          "Level": 9,
+          "Id": 197,
+          "Symbol": "MOVE_DETECT"
+        },
+        {
+          "Level": 12,
+          "Id": 203,
+          "Symbol": "MOVE_ENDURE"
+        },
+        {
+          "Level": 15,
+          "Id": 364,
+          "Symbol": "MOVE_FEINT"
+        },
+        {
+          "Level": 17,
+          "Id": 395,
+          "Symbol": "MOVE_FORCE_PALM"
+        },
+        {
+          "Level": 20,
+          "Id": 60,
+          "Symbol": "MOVE_PSYBEAM"
+        },
+        {
+          "Level": 23,
+          "Id": 347,
+          "Symbol": "MOVE_CALM_MIND"
+        },
+        {
+          "Level": 25,
+          "Id": 428,
+          "Symbol": "MOVE_ZEN_HEADBUTT"
+        },
+        {
+          "Level": 28,
+          "Id": 136,
+          "Symbol": "MOVE_HIGH_JUMP_KICK"
+        },
+        {
+          "Level": 31,
+          "Id": 244,
+          "Symbol": "MOVE_PSYCH_UP"
+        },
+        {
+          "Level": 33,
+          "Id": 367,
+          "Symbol": "MOVE_ACUPRESSURE"
+        },
+        {
+          "Level": 36,
+          "Id": 379,
+          "Symbol": "MOVE_POWER_TRICK"
+        },
+        {
+          "Level": 39,
+          "Id": 179,
+          "Symbol": "MOVE_REVERSAL"
+        },
+        {
+          "Level": 41,
+          "Id": 105,
+          "Symbol": "MOVE_RECOVER"
+        },
+        {
+          "Level": 44,
+          "Id": 68,
+          "Symbol": "MOVE_COUNTER"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 37,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sMedititeLevelUpLearnset"
+    },
+    {
+      "Id": 309,
+      "Name": "Electrike",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 1,
+          "Id": 86,
+          "Symbol": "MOVE_THUNDER_WAVE"
+        },
+        {
+          "Level": 4,
+          "Id": 43,
+          "Symbol": "MOVE_LEER"
+        },
+        {
+          "Level": 8,
+          "Id": 336,
+          "Symbol": "MOVE_HOWL"
+        },
+        {
+          "Level": 12,
+          "Id": 98,
+          "Symbol": "MOVE_QUICK_ATTACK"
+        },
+        {
+          "Level": 16,
+          "Id": 351,
+          "Symbol": "MOVE_SHOCK_WAVE"
+        },
+        {
+          "Level": 20,
+          "Id": 44,
+          "Symbol": "MOVE_BITE"
+        },
+        {
+          "Level": 24,
+          "Id": 422,
+          "Symbol": "MOVE_THUNDER_FANG"
+        },
+        {
+          "Level": 28,
+          "Id": 46,
+          "Symbol": "MOVE_ROAR"
+        },
+        {
+          "Level": 32,
+          "Id": 435,
+          "Symbol": "MOVE_DISCHARGE"
+        },
+        {
+          "Level": 36,
+          "Id": 268,
+          "Symbol": "MOVE_CHARGE"
+        },
+        {
+          "Level": 40,
+          "Id": 528,
+          "Symbol": "MOVE_WILD_CHARGE"
+        },
+        {
+          "Level": 44,
+          "Id": 87,
+          "Symbol": "MOVE_THUNDER"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 26,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sElectrikeLevelUpLearnset"
+    },
+    {
+      "Id": 310,
+      "Name": "Manectric",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 424,
+          "Symbol": "MOVE_FIRE_FANG"
+        },
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 1,
+          "Id": 86,
+          "Symbol": "MOVE_THUNDER_WAVE"
+        },
+        {
+          "Level": 1,
+          "Id": 43,
+          "Symbol": "MOVE_LEER"
+        },
+        {
+          "Level": 1,
+          "Id": 336,
+          "Symbol": "MOVE_HOWL"
+        },
+        {
+          "Level": 12,
+          "Id": 98,
+          "Symbol": "MOVE_QUICK_ATTACK"
+        },
+        {
+          "Level": 16,
+          "Id": 351,
+          "Symbol": "MOVE_SHOCK_WAVE"
+        },
+        {
+          "Level": 20,
+          "Id": 44,
+          "Symbol": "MOVE_BITE"
+        },
+        {
+          "Level": 24,
+          "Id": 422,
+          "Symbol": "MOVE_THUNDER_FANG"
+        },
+        {
+          "Level": 30,
+          "Id": 46,
+          "Symbol": "MOVE_ROAR"
+        },
+        {
+          "Level": 36,
+          "Id": 435,
+          "Symbol": "MOVE_DISCHARGE"
+        },
+        {
+          "Level": 42,
+          "Id": 268,
+          "Symbol": "MOVE_CHARGE"
+        },
+        {
+          "Level": 48,
+          "Id": 528,
+          "Symbol": "MOVE_WILD_CHARGE"
+        },
+        {
+          "Level": 54,
+          "Id": 87,
+          "Symbol": "MOVE_THUNDER"
+        },
+        {
+          "Level": 60,
+          "Id": 604,
+          "Symbol": "MOVE_ELECTRIC_TERRAIN"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 0,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sManectricLevelUpLearnset"
+    },
+    {
+      "Id": 313,
+      "Name": "Volbeat",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 5,
+          "Id": 104,
+          "Symbol": "MOVE_DOUBLE_TEAM"
+        },
+        {
+          "Level": 8,
+          "Id": 109,
+          "Symbol": "MOVE_CONFUSE_RAY"
+        },
+        {
+          "Level": 12,
+          "Id": 98,
+          "Symbol": "MOVE_QUICK_ATTACK"
+        },
+        {
+          "Level": 15,
+          "Id": 522,
+          "Symbol": "MOVE_STRUGGLE_BUG"
+        },
+        {
+          "Level": 19,
+          "Id": 236,
+          "Symbol": "MOVE_MOONLIGHT"
+        },
+        {
+          "Level": 22,
+          "Id": 294,
+          "Symbol": "MOVE_TAIL_GLOW"
+        },
+        {
+          "Level": 26,
+          "Id": 182,
+          "Symbol": "MOVE_PROTECT"
+        },
+        {
+          "Level": 29,
+          "Id": 428,
+          "Symbol": "MOVE_ZEN_HEADBUTT"
+        },
+        {
+          "Level": 33,
+          "Id": 270,
+          "Symbol": "MOVE_HELPING_HAND"
+        },
+        {
+          "Level": 36,
+          "Id": 405,
+          "Symbol": "MOVE_BUG_BUZZ"
+        },
+        {
+          "Level": 40,
+          "Id": 583,
+          "Symbol": "MOVE_PLAY_ROUGH"
+        },
+        {
+          "Level": 43,
+          "Id": 38,
+          "Symbol": "MOVE_DOUBLE_EDGE"
+        },
+        {
+          "Level": 47,
+          "Id": 611,
+          "Symbol": "MOVE_INFESTATION"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 0,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sVolbeatLevelUpLearnset"
+    },
+    {
+      "Id": 314,
+      "Name": "Illumise",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 1,
+          "Id": 589,
+          "Symbol": "MOVE_PLAY_NICE"
+        },
+        {
+          "Level": 5,
+          "Id": 230,
+          "Symbol": "MOVE_SWEET_SCENT"
+        },
+        {
+          "Level": 9,
+          "Id": 204,
+          "Symbol": "MOVE_CHARM"
+        },
+        {
+          "Level": 12,
+          "Id": 98,
+          "Symbol": "MOVE_QUICK_ATTACK"
+        },
+        {
+          "Level": 15,
+          "Id": 522,
+          "Symbol": "MOVE_STRUGGLE_BUG"
+        },
+        {
+          "Level": 19,
+          "Id": 236,
+          "Symbol": "MOVE_MOONLIGHT"
+        },
+        {
+          "Level": 22,
+          "Id": 273,
+          "Symbol": "MOVE_WISH"
+        },
+        {
+          "Level": 26,
+          "Id": 227,
+          "Symbol": "MOVE_ENCORE"
+        },
+        {
+          "Level": 29,
+          "Id": 260,
+          "Symbol": "MOVE_FLATTER"
+        },
+        {
+          "Level": 33,
+          "Id": 428,
+          "Symbol": "MOVE_ZEN_HEADBUTT"
+        },
+        {
+          "Level": 36,
+          "Id": 270,
+          "Symbol": "MOVE_HELPING_HAND"
+        },
+        {
+          "Level": 40,
+          "Id": 405,
+          "Symbol": "MOVE_BUG_BUZZ"
+        },
+        {
+          "Level": 43,
+          "Id": 583,
+          "Symbol": "MOVE_PLAY_ROUGH"
+        },
+        {
+          "Level": 47,
+          "Id": 611,
+          "Symbol": "MOVE_INFESTATION"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 0,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sIllumiseLevelUpLearnset"
+    },
+    {
+      "Id": 316,
+      "Name": "Gulpin",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 1,
+          "Symbol": "MOVE_POUND"
+        },
+        {
+          "Level": 5,
+          "Id": 281,
+          "Symbol": "MOVE_YAWN"
+        },
+        {
+          "Level": 8,
+          "Id": 139,
+          "Symbol": "MOVE_POISON_GAS"
+        },
+        {
+          "Level": 10,
+          "Id": 124,
+          "Symbol": "MOVE_SLUDGE"
+        },
+        {
+          "Level": 12,
+          "Id": 133,
+          "Symbol": "MOVE_AMNESIA"
+        },
+        {
+          "Level": 17,
+          "Id": 491,
+          "Symbol": "MOVE_ACID_SPRAY"
+        },
+        {
+          "Level": 20,
+          "Id": 227,
+          "Symbol": "MOVE_ENCORE"
+        },
+        {
+          "Level": 25,
+          "Id": 92,
+          "Symbol": "MOVE_TOXIC"
+        },
+        {
+          "Level": 28,
+          "Id": 254,
+          "Symbol": "MOVE_STOCKPILE"
+        },
+        {
+          "Level": 28,
+          "Id": 255,
+          "Symbol": "MOVE_SPIT_UP"
+        },
+        {
+          "Level": 28,
+          "Id": 256,
+          "Symbol": "MOVE_SWALLOW"
+        },
+        {
+          "Level": 33,
+          "Id": 188,
+          "Symbol": "MOVE_SLUDGE_BOMB"
+        },
+        {
+          "Level": 36,
+          "Id": 380,
+          "Symbol": "MOVE_GASTRO_ACID"
+        },
+        {
+          "Level": 41,
+          "Id": 562,
+          "Symbol": "MOVE_BELCH"
+        },
+        {
+          "Level": 44,
+          "Id": 220,
+          "Symbol": "MOVE_PAIN_SPLIT"
+        },
+        {
+          "Level": 49,
+          "Id": 441,
+          "Symbol": "MOVE_GUNK_SHOT"
+        }
+      ],
+      "Effort": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 26,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sGulpinLevelUpLearnset"
+    },
+    {
+      "Id": 318,
+      "Name": "Carvanha",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 453,
+          "Symbol": "MOVE_AQUA_JET"
+        },
+        {
+          "Level": 1,
+          "Id": 43,
+          "Symbol": "MOVE_LEER"
+        },
+        {
+          "Level": 4,
+          "Id": 305,
+          "Symbol": "MOVE_POISON_FANG"
+        },
+        {
+          "Level": 8,
+          "Id": 116,
+          "Symbol": "MOVE_FOCUS_ENERGY"
+        },
+        {
+          "Level": 12,
+          "Id": 184,
+          "Symbol": "MOVE_SCARY_FACE"
+        },
+        {
+          "Level": 16,
+          "Id": 44,
+          "Symbol": "MOVE_BITE"
+        },
+        {
+          "Level": 20,
+          "Id": 423,
+          "Symbol": "MOVE_ICE_FANG"
+        },
+        {
+          "Level": 24,
+          "Id": 103,
+          "Symbol": "MOVE_SCREECH"
+        },
+        {
+          "Level": 28,
+          "Id": 207,
+          "Symbol": "MOVE_SWAGGER"
+        },
+        {
+          "Level": 32,
+          "Id": 242,
+          "Symbol": "MOVE_CRUNCH"
+        },
+        {
+          "Level": 36,
+          "Id": 97,
+          "Symbol": "MOVE_AGILITY"
+        },
+        {
+          "Level": 40,
+          "Id": 664,
+          "Symbol": "MOVE_LIQUIDATION"
+        },
+        {
+          "Level": 44,
+          "Id": 36,
+          "Symbol": "MOVE_TAKE_DOWN"
+        }
+      ],
+      "Effort": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 30,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sCarvanhaLevelUpLearnset"
+    },
+    {
+      "Id": 355,
+      "Name": "Duskull",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 43,
+          "Symbol": "MOVE_LEER"
+        },
+        {
+          "Level": 1,
+          "Id": 310,
+          "Symbol": "MOVE_ASTONISH"
+        },
+        {
+          "Level": 4,
+          "Id": 50,
+          "Symbol": "MOVE_DISABLE"
+        },
+        {
+          "Level": 8,
+          "Id": 425,
+          "Symbol": "MOVE_SHADOW_SNEAK"
+        },
+        {
+          "Level": 12,
+          "Id": 109,
+          "Symbol": "MOVE_CONFUSE_RAY"
+        },
+        {
+          "Level": 16,
+          "Id": 101,
+          "Symbol": "MOVE_NIGHT_SHADE"
+        },
+        {
+          "Level": 20,
+          "Id": 371,
+          "Symbol": "MOVE_PAYBACK"
+        },
+        {
+          "Level": 24,
+          "Id": 261,
+          "Symbol": "MOVE_WILL_O_WISP"
+        },
+        {
+          "Level": 28,
+          "Id": 212,
+          "Symbol": "MOVE_MEAN_LOOK"
+        },
+        {
+          "Level": 32,
+          "Id": 506,
+          "Symbol": "MOVE_HEX"
+        },
+        {
+          "Level": 36,
+          "Id": 174,
+          "Symbol": "MOVE_CURSE"
+        },
+        {
+          "Level": 40,
+          "Id": 247,
+          "Symbol": "MOVE_SHADOW_BALL"
+        },
+        {
+          "Level": 44,
+          "Id": 248,
+          "Symbol": "MOVE_FUTURE_SIGHT"
+        }
+      ],
+      "Effort": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "UnevolvedBonusLevel": 37,
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "LearnsetSymbol": "sDuskullLevelUpLearnset"
+    }
+  ],
+  "ScalingFactors": [
+    0,
+    0,
+    1,
+    3,
+    8,
+    13,
+    22,
+    32,
+    45,
+    60,
+    79,
+    100,
+    124,
+    152,
+    183,
+    217,
+    256,
+    297,
+    343,
+    393,
+    447,
+    505,
+    567,
+    634,
+    705,
+    781,
+    861,
+    946,
+    1037,
+    1132,
+    1232,
+    1337,
+    1448,
+    1563,
+    1685,
+    1811,
+    1944,
+    2081,
+    2225,
+    2374,
+    2529,
+    2690,
+    2858,
+    3031,
+    3210,
+    3396,
+    3587,
+    3786,
+    3990,
+    4201,
+    4419,
+    4643,
+    4874,
+    5112,
+    5357,
+    5608,
+    5866,
+    6132,
+    6404,
+    6684,
+    6971,
+    7265,
+    7566,
+    7875,
+    8192,
+    8515,
+    8847,
+    9186,
+    9532,
+    9886,
+    10249,
+    10619,
+    10996,
+    11382,
+    11776,
+    12178,
+    12588,
+    13006,
+    13433,
+    13867,
+    14310,
+    14762,
+    15222,
+    15690,
+    16167,
+    16652,
+    17146,
+    17649,
+    18161,
+    18681,
+    19210,
+    19748,
+    20295,
+    20851,
+    21417,
+    21991,
+    22574,
+    23166,
+    23768,
+    24379,
+    25000,
+    25629,
+    26268,
+    26917,
+    27575,
+    28243,
+    28920,
+    29607,
+    30303,
+    31010,
+    31726,
+    32452,
+    33188,
+    33934,
+    34689,
+    35455,
+    36231,
+    37017,
+    37813,
+    38619,
+    39436,
+    40262,
+    41099,
+    41947,
+    42804,
+    43673,
+    44551,
+    45441,
+    46340,
+    47251,
+    48172,
+    49104,
+    50046,
+    50999,
+    51963,
+    52938,
+    53924,
+    54921,
+    55929,
+    56947,
+    57977,
+    59018,
+    60070,
+    61133,
+    62208,
+    63293,
+    64390,
+    65498,
+    66618,
+    67749,
+    68891,
+    70045,
+    71211,
+    72388,
+    73576,
+    74777,
+    75989,
+    77212,
+    78448,
+    79695,
+    80954,
+    82225,
+    83507,
+    84802,
+    86109,
+    87427,
+    88758,
+    90101,
+    91456,
+    92823,
+    94202,
+    95593,
+    96997,
+    98413,
+    99841,
+    101282,
+    102735,
+    104201,
+    105679,
+    107169,
+    108672,
+    110188,
+    111716,
+    113257,
+    114811,
+    116377,
+    117956,
+    119548,
+    121153,
+    122770,
+    124401,
+    126044,
+    127700,
+    129369,
+    131052,
+    132747,
+    134456,
+    136177,
+    137912,
+    139660,
+    141421,
+    143195,
+    144983,
+    146784,
+    148598,
+    150426,
+    152267,
+    154122,
+    155990,
+    157872,
+    159767
+  ],
+  "SourceHashes": {
+    "include/config/battle.h": "7600C4622F7D154AEF50F74BB8FD20FBD5AA84A928557FA1FEADD14BDA34861A",
+    "include/config/general.h": "270073678C6849E9D16816BC6DCAECDD1124988353A1E7D0DC2552E13E187FD5",
+    "include/config/pokemon.h": "E476277D082276AC078452C44482CF9B3B6FB076159FE4745F0774BC276B85BA",
+    "include/config/species_enabled.h": "86A829D83A344BF23440A586706BF3C91CCEF9A02C145AFA0D1844C8824374EB",
+    "include/constants/abilities.h": "FD296941D87FC5F1ACD4D1B96B25B5304FF41ED7808836287BEE0EC6CA2FA6F2",
+    "include/constants/battle_util.h": "A538A794900DFAFEFC95BB967126D4B528D77262CC4E0CC78DC84EF9D3CDE0B9",
+    "include/constants/moves.h": "D86E4D5D5B94B838625A9D1C5C5BBCE2E57556A171D66028EAB1993F4FA44200",
+    "include/constants/pokemon.h": "9718B67E727A1FF1882F2FFB0239FE57705AA9D11ADF9C8769440CB503B6EB2F",
+    "include/constants/species.h": "CD07F8773C77B41B9821AC030CBC3E0EF82CC6F0740EFC7608AFBF5FFE78CEAF",
+    "include/random.h": "FB4F0F9E9E288001C33C1C40C720EB98D0F91DF7A89E5EEC7852DEEFD23A964A",
+    "src/battle_end_turn.c": "778D7F53E39ECCB885B838B74137F902154C20B0744AD76EED9B7E2320423DCB",
+    "src/battle_main.c": "AF113BE8F2FE15E5C6C251366BB5B16C178BF8BE740B6DC2452B91716679EE0D",
+    "src/battle_move_resolution.c": "4D3CAE5C145633A395E02F47E9C3AD88974EC75E3045666B50C8A81910B29C97",
+    "src/battle_script_commands.c": "824115556FD5AFFD22277E9E1A97C3C58BB147433FB11ACB23F6A2FB2AE83FC4",
+    "src/battle_util.c": "CAF97D3FF3B6C50DB917DFE1214B452F94DED609ACB3AB16209D9AE414A88ABB",
+    "src/data/moves_info.h": "31C841954BE8CA3F24B48C49DC447CD90678C9530045F7C43772DCAEA95ADE1F",
+    "src/data/pokemon/level_up_learnsets/gen_9.h": "C589A8FBC87FE6F1DC641321D2559926F82E218666BDCB3293C1E49C040AF23A",
+    "src/data/pokemon/species_info.h": "1373A200EF9FD2C3F02297C0AB3872ECBBBB497B4F079D1DB0F6BA6A5A42D249",
+    "src/data/pokemon/species_info/gen_1_families.h": "17A6EAA188036905ECB88B2AEB69D27A46DD035BB33ED4DE8B81A02BCC411F1E",
+    "src/data/pokemon/species_info/gen_2_families.h": "96A6CA09868A7E63F581FC85582AF44B4CDF4E1DBBFC96F911F2F0BA8AA0FC9C",
+    "src/data/pokemon/species_info/gen_3_families.h": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+    "src/data/types_info.h": "42856D14D785C03D32319432CB117F90AFD1D59A810E2B2FDEAF8FDBD8FCA180",
+    "src/random.c": "2A8F7396C9D2479BA0B02C6B60B67557122D89679EFD4491022DE07BC5AAC45F"
+  },
+  "SourcePlanSha256": "e8cec59b4c1f4199ecce7d45e25cb406920ac13c3b9fa99f523af9d1cade3e5c",
+  "Scope": "29 original executable species: complete active Gen9 level-up learnsets, EV yields and ordinary scaled EXP. Data import does not imply all learned moves have executable handlers."
+}

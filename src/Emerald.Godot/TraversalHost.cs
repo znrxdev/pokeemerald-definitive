@@ -46,6 +46,7 @@ public partial class TraversalHost : Control
         try
         {
             var args=OS.GetCmdlineUserArgs();
+            var development=ReadTrainerDevelopmentStart(args);
             if(args.Contains("--map-replay")){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://MapHost.tscn");return;}
             if(args.Contains("--poc-replay")){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://Main.tscn");return;}
             if(args.Contains("--build-map-resources")){foreach(var name in new[]{"LittlerootTown","Route101","OldaleTown"})MapResourceBuilder.Build(name);GetTree().Quit();return;}
@@ -84,21 +85,23 @@ public partial class TraversalHost : Control
                 var movements=JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/movement-events-057.json"),EventContentCatalog.JsonOptions)!;
                 var replacement=movements.Events.Select(e=>e.Id).ToHashSet();
                 content=new(new(1,original.Events.Concat(interiors.Events).Where(e=>!replacement.Contains(e.Id)).Concat(movements.Events).ToArray(),
-                    original.Dialogues.Concat(interiors.Dialogues).Concat(movements.Dialogues).DistinctBy(d=>d.Id).ToArray(),original.MacroSourceSha256),movementEnabled:true);
+                    original.Dialogues.Concat(interiors.Dialogues).Concat(movements.Dialogues).DistinctBy(d=>d.Id).ToArray(),original.MacroSourceSha256),movementEnabled:true,trainerBattlesEnabled:true);
             }
             var start=_movementReplay?.Start;
-            _session=new(catalogue,start?.Map??"MAP_LITTLEROOT_TOWN",start?.X??10,start?.Y??10,start?.Facing??Facing.Down,eventContent:content,
-                warpResources:_replay is null && _eventReplay is null ? ValidateWarpResources:null,startup:startup);
+            var existingOwner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
+            _session=new(catalogue,start?.Map??development?.Map??"MAP_LITTLEROOT_TOWN",start?.X??development?.X??10,start?.Y??development?.Y??10,start?.Facing??development?.Facing??Facing.Down,eventContent:content,
+                warpResources:_replay is null && _eventReplay is null ? ValidateWarpResources:null,startup:startup,
+                gameState:existingOwner?.Session?.GameState??development?.CreateState(),trainers:development?.Configuration());
             if(_replay is null)
             {
                 var owner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
                 if(owner is null){owner=new(){Name="OverworldSessionOwner"};GetTree().Root.CallDeferred(Node.MethodName.AddChild,owner);}
-                if(owner.Session?.Events?.IsActive==true)_session=owner.Session;else owner.Session=_session;
+                if(owner.Session is not null && development is null && _movementReplay is null && _interiorReplay is null && _eventReplay is null)_session=owner.Session;else owner.Session=_session;
             }
             var placements=new Dictionary<string,MapPlacement>(ConnectedMapLayout.Place(catalogue,"MAP_LITTLEROOT_TOWN"));
             foreach(var map in catalogue.Maps)placements.TryAdd(map.Id,new(map.Id,0,0));
             _placements=placements;
-            BuildUi();BuildWorld();_ready=true;UpdateVisual(0);
+            BuildUi();BuildWorld();SetupTrainerPresentation();_ready=true;UpdateVisual(0);
             GD.Print($"TRAVERSAL_READY original avatar; Application→World; maps={_maps.Count}; fixed ticks=60; no Godot collision authority");
         }
         catch(Exception ex){Fail(ex);}
@@ -146,7 +149,7 @@ public partial class TraversalHost : Control
             gaps.Draw+=()=>{var ids=map.SourceGaps.Select(g=>g.AtlasIndex).ToHashSet();foreach(var c in map.DrawCells.Where(c=>ids.Contains(c.AtlasIndex)))gaps.DrawRect(new Rect2(c.X*8,c.Y*8,8,8),new Color(1,.1f,.8f,.75f));};gaps.QueueRedraw();
             foreach(var obj in _session.Catalogue.Find(pair.Key)!.Objects)
             {
-                string? asset=obj.GraphicsId switch{"OBJ_EVENT_GFX_BOY_2"=>"boy2","OBJ_EVENT_GFX_TWIN"=>"twin","OBJ_EVENT_GFX_YOUNGSTER"=>"youngster",_=>null};
+                string? asset=obj.GraphicsId switch{"OBJ_EVENT_GFX_BOY_2"=>"boy2","OBJ_EVENT_GFX_TWIN"=>"twin","OBJ_EVENT_GFX_YOUNGSTER"=>"youngster","OBJ_EVENT_GFX_BUG_CATCHER"=>"bug_catcher",_=>null};
                 var npc=new Sprite2D{Position=node.Position+new Vector2(obj.X*16+8,obj.Y*16+16),ZIndex=15,Offset=new Vector2(0,-16),TextureFilter=TextureFilterEnum.Nearest};
                 if(asset is not null){npc.Texture=GD.Load<Texture2D>($"res://Actors/{asset}.png");npc.RegionEnabled=true;npc.RegionRect=new Rect2(0,0,16,32);}
                 else{var marker=new Polygon2D{Polygon=[new(-4,-8),new(0,-12),new(4,-8),new(0,-4)],Color=new Color("e8b765")};npc.AddChild(marker);}
@@ -162,6 +165,7 @@ public partial class TraversalHost : Control
         Key code=key.PhysicalKeycode!=Key.None?key.PhysicalKeycode:key.Keycode;
         if(key.Pressed)_held.Add(code);else _held.Remove(code);
         _inputEvents.Add(new{tick=_session.Snapshot.Tick+1,key=code.ToString(),pressed=key.Pressed,origin=_replay is null&&_eventReplay is null&&_interiorReplay is null&&_movementReplay is null?"product keyboard":"Godot Input.ParseInputEvent → _Input"});
+        if(key.Pressed && HandleTrainerKey(code))return;
         if(key.Pressed && code is Key.Z or Key.Enter or Key.Space)EventProductCommands.Activate(_session);
         if(key.Pressed && code is Key.X or Key.Escape)_session.Events?.CancelDialogue();
         if(key.Pressed && code==Key.F2)OpenDiagnostic("res://MapHost.tscn");
@@ -188,6 +192,7 @@ public partial class TraversalHost : Control
         try
         {
             long next=_session.Snapshot.Tick+1;
+            DriveTrainerIntegrationProof(next);
             if(_replay is not null)foreach(var i in _replay.Inputs.Where(i=>i.Tick==next))Inject(i.Direction);
             if(_movementReplay is not null)foreach(var i in _movementReplay.Inputs.Where(i=>i.Tick==next))
             {var code=Enum.Parse<Key>(i.Key);Input.ParseInputEvent(new InputEventKey{PhysicalKeycode=code,Keycode=code,Pressed=i.Pressed});Input.FlushBufferedEvents();}
@@ -276,6 +281,7 @@ public partial class TraversalHost : Control
         }
         _status.Text=$"{_maps[s.Map].Name}\nCelda ({s.X}, {s.Y}) · {s.Facing}\nElevación {s.Elevation} · {s.Phase}";
         _details.Text=$"Tick {s.Tick} · paso {s.StepId}\nPasos completos {s.CompletedSteps}\nTransiciones {s.Transitions}\nResultado: {s.LastOutcome}\n\nPosición: Emerald.World\nCámara: presentación\nTriggers detectados: {_session.Signals.Count(e=>e.Kind=="CoordTriggerRecognized")}";
+        _trainerOverlay?.Present(_trainerMenu?.Snapshot);
         if(_session.Events is {} events)
         {
             var e=events.Snapshot;_details.Text+=$"\n\nEvento: {e.Phase}\nControl: {(e.InputLocked?"bloqueado":"libre")}\n{e.LastResult}";
@@ -299,6 +305,7 @@ public partial class TraversalHost : Control
         await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
         System.IO.Directory.CreateDirectory(_evidence);
         _viewport.GetTexture().GetImage().SavePng(System.IO.Path.Combine(_evidence,label+"-view.png"));
+        if(_trainerProofMode is not null)GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(_evidence,label+"-window.png"));
         _visualChecks.Add(new{tick=_session.Snapshot.Tick,map=_session.Snapshot.Map,avatar=new[]{_avatar.Position.X,_avatar.Position.Y},camera=new[]{_camera.GetScreenCenterPosition().X,_camera.GetScreenCenterPosition().Y},frame=(int)(_avatar.RegionRect.Position.X/16),visible=_avatar.Visible});
     }
     private async void FinishReplay()

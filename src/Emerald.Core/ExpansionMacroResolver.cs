@@ -85,7 +85,8 @@ public sealed class ExpansionMacroResolver
                 SkipWhitespace();
                 if (_index + 1 >= _text.Length || _text[_index] != '|' || _text[_index + 1] != '|') return result;
                 _index += 2;
-                result = (result != 0 || ParseComparison() != 0) ? 1 : 0;
+                var right = ParseComparison();
+                result = (result != 0 || right != 0) ? 1 : 0;
             }
         }
 

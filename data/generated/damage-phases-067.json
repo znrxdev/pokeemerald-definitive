@@ -1,0 +1,31 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "SpreadGeneration": 8,
+  "SturdyGeneration": 8,
+  "SpreadModifierQ12": 3072,
+  "Scale": 4096,
+  "HalfDownOffset": 2047,
+  "SturdyAbility": 5,
+  "AffectionMechanicsEnabled": true,
+  "SourceHashes": {
+    "include/config/battle.h": "7600C4622F7D154AEF50F74BB8FD20FBD5AA84A928557FA1FEADD14BDA34861A",
+    "include/config/general.h": "270073678C6849E9D16816BC6DCAECDD1124988353A1E7D0DC2552E13E187FD5",
+    "include/config/pokemon.h": "E476277D082276AC078452C44482CF9B3B6FB076159FE4745F0774BC276B85BA",
+    "include/constants/abilities.h": "FD296941D87FC5F1ACD4D1B96B25B5304FF41ED7808836287BEE0EC6CA2FA6F2",
+    "include/constants/pokemon.h": "9718B67E727A1FF1882F2FFB0239FE57705AA9D11ADF9C8769440CB503B6EB2F",
+    "include/fpmath.h": "1F1D7522F2667CEF0FE00105B34F6121AAB317D91ADD656AC80EEBFE822DA51C",
+    "src/battle_move_resolution.c": "4D3CAE5C145633A395E02F47E9C3AD88974EC75E3045666B50C8A81910B29C97",
+    "src/battle_util.c": "CAF97D3FF3B6C50DB917DFE1214B452F94DED609ACB3AB16209D9AE414A88ABB"
+  },
+  "SourcePlanSha256": "c2c3d65e3376794e9262beec8ddfcdd56fbd2a85ac8ff37fcbd7447aad4efb84",
+  "Scope": "Ordinary spread modifier and lethal RNG/Sturdy boundary. Affection state, other survival items and ability suppression remain partial.",
+  "SourceExtensions": [
+    {
+      "Label": "M72-Endure-ZeroHpHit",
+      "SourceProfileSha256": "c9e7ea6bf1e1916b6b6ed2e3c07e0bd0078b8bd5fd706a2176e5c5f21ea0e8f3",
+      "SourceManifestSha256": "1e4ec5704b9642dbac1951c4e795b594c6fae31e158a62956f8f0fdbccfc5cf4",
+      "Scope": "TryMoveDamageUpdate marks damagedByAttack TRUE even if Endure adjusts HPdamage to0. Successful per-hit ability/contact and ScaleShot move-end gates remain valid."
+    }
+  ]
+}

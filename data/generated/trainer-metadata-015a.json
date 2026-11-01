@@ -1,0 +1,549 @@
+﻿{
+    "schemaVersion":  1,
+    "source":  "src/data/trainers.party",
+    "provenance":  "bounded source-backed trainer selection from the active Expansion src/data/trainers.party",
+    "selectedTrainers":  28,
+    "records":  [
+                    {
+                        "symbol": "TRAINER_WATTSON_1",
+                        "name": "WATTSON",
+                        "className": "Leader",
+                        "ai": "Basic Trainer",
+                        "doubleBattle": false,
+                        "party": [
+                            { "species": "Voltorb", "speciesId": 100, "level": 20, "heldItem": null, "moves": ["Rollout", "Spark", "Self Destruct", "Shock Wave"] },
+                            { "species": "Electrike", "speciesId": 309, "level": 20, "heldItem": null, "moves": ["Shock Wave", "Leer", "Quick Attack", "Howl"] },
+                            { "species": "Magnemite", "speciesId": 81, "level": 22, "heldItem": null, "moves": ["Supersonic", "Shock Wave", "Thunder Wave", "Sonic Boom"] },
+                            { "species": "Manectric", "speciesId": 310, "level": 24, "heldItem": "Sitrus Berry", "moves": ["Quick Attack", "Thunder Wave", "Shock Wave", "Howl"] }
+                        ]
+                    },
+                    {
+                        "symbol":  "TRAINER_RICK",
+                        "name":  "RICK",
+                        "className":  "Bug Catcher",
+                        "ai":  "Check Bad Move",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Wurmple",
+                                          "speciesId":  265,
+                                          "level":  4,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      },
+                                      {
+                                          "species":  "Wurmple",
+                                          "speciesId":  265,
+                                          "level":  4,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_CALVIN_1",
+                        "name":  "CALVIN",
+                        "className":  "Youngster",
+                        "ai":  "Check Bad Move",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Poochyena",
+                                          "speciesId":  261,
+                                          "level":  5,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_TIANA",
+                        "name":  "TIANA",
+                        "className":  "Lass",
+                        "ai":  "Check Bad Move",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Zigzagoon",
+                                          "speciesId":  263,
+                                          "level":  4,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      },
+                                      {
+                                          "species":  "Shroomish",
+                                          "speciesId":  285,
+                                          "level":  4,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_ALLEN",
+                        "name":  "ALLEN",
+                        "className":  "Youngster",
+                        "ai":  "Check Bad Move",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Zigzagoon",
+                                          "speciesId":  263,
+                                          "level":  4,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      },
+                                      {
+                                          "species":  "Taillow",
+                                          "speciesId":  276,
+                                          "level":  3,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_BILLY",
+                        "name":  "BILLY",
+                        "className":  "Youngster",
+                        "ai":  "Check Bad Move",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Zigzagoon",
+                                          "speciesId":  263,
+                                          "level":  5,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      },
+                                      {
+                                          "species":  "Seedot",
+                                          "speciesId":  273,
+                                          "level":  7,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_EDDIE",
+                        "name":  "EDDIE",
+                        "className":  "Youngster",
+                        "ai":  "Check Bad Move",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Zigzagoon",
+                                          "speciesId":  263,
+                                          "level":  14,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      },
+                                      {
+                                          "species":  "Zigzagoon",
+                                          "speciesId":  263,
+                                          "level":  16,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_GRUNT_PETALBURG_WOODS",
+                        "name":  "GRUNT",
+                        "className":  "Team Aqua",
+                        "ai":  "Check Bad Move",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Poochyena",
+                                          "speciesId":  261,
+                                          "level":  9,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_MAY_ROUTE_103_MUDKIP",
+                        "name":  "MAY",
+                        "className":  "Rival",
+                        "ai":  "Basic Trainer",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Treecko",
+                                          "speciesId":  252,
+                                          "level":  5,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_MAY_ROUTE_103_TREECKO",
+                        "name":  "MAY",
+                        "className":  "Rival",
+                        "ai":  "Basic Trainer",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Torchic",
+                                          "speciesId":  255,
+                                          "level":  5,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_MAY_ROUTE_103_TORCHIC",
+                        "name":  "MAY",
+                        "className":  "Rival",
+                        "ai":  "Basic Trainer",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Mudkip",
+                                          "speciesId":  258,
+                                          "level":  5,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_BRENDAN_ROUTE_103_MUDKIP",
+                        "name":  "BRENDAN",
+                        "className":  "Rival",
+                        "ai":  "Basic Trainer",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Treecko",
+                                          "speciesId":  252,
+                                          "level":  5,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_BRENDAN_ROUTE_103_TREECKO",
+                        "name":  "BRENDAN",
+                        "className":  "Rival",
+                        "ai":  "Check Bad Move / Try To Faint / Force Setup First Turn",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Torchic",
+                                          "speciesId":  255,
+                                          "level":  5,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_BRENDAN_ROUTE_103_TORCHIC",
+                        "name":  "BRENDAN",
+                        "className":  "Rival",
+                        "ai":  "Basic Trainer",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Mudkip",
+                                          "speciesId":  258,
+                                          "level":  5,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_JOSH",
+                        "name":  "JOSH",
+                        "className":  "Youngster",
+                        "ai":  "Check Bad Move",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Geodude",
+                                          "speciesId":  74,
+                                          "level":  10,
+                                          "heldItem":  null,
+                                          "moves":  [
+                                                        "Tackle"
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_TOMMY",
+                        "name":  "TOMMY",
+                        "className":  "Youngster",
+                        "ai":  "Check Bad Move",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Geodude",
+                                          "speciesId":  74,
+                                          "level":  8,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      },
+                                      {
+                                          "species":  "Geodude",
+                                          "speciesId":  74,
+                                          "level":  8,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_MARC",
+                        "name":  "MARC",
+                        "className":  "Hiker",
+                        "ai":  "Check Bad Move",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Geodude",
+                                          "speciesId":  74,
+                                          "level":  8,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      },
+                                      {
+                                          "species":  "Geodude",
+                                          "speciesId":  74,
+                                          "level":  8,
+                                          "heldItem":  null,
+                                          "moves":  [
+
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_GRUNT_MUSEUM_1",
+                        "name":  "GRUNT",
+                        "className":  "Team Aqua",
+                        "ai":  "Check Bad Move",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Carvanha",
+                                          "speciesId":  318,
+                                          "level":  15,
+                                          "heldItem":  null,
+                                          "moves":  []
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_GRUNT_MUSEUM_2",
+                        "name":  "GRUNT",
+                        "className":  "Team Aqua",
+                        "ai":  "Check Bad Move",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Zubat",
+                                          "speciesId":  41,
+                                          "level":  14,
+                                          "heldItem":  null,
+                                          "moves":  []
+                                      },
+                                      {
+                                          "species":  "Carvanha",
+                                          "speciesId":  318,
+                                          "level":  14,
+                                          "heldItem":  null,
+                                          "moves":  []
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_MAY_ROUTE_110_MUDKIP",
+                        "name":  "MAY",
+                        "className":  "Rival",
+                        "ai":  "Basic Trainer",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      { "species": "Wingull", "speciesId": 278, "level": 18, "heldItem": null, "moves": [] },
+                                      { "species": "Slugma", "speciesId": 218, "level": 18, "heldItem": null, "moves": [] },
+                                      { "species": "Grovyle", "speciesId": 253, "level": 20, "heldItem": null, "moves": [] }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_GRUNT_RUSTURF_TUNNEL",
+                        "name":  "GRUNT",
+                        "className":  "Team Aqua",
+                        "ai":  "Check Bad Move",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Poochyena",
+                                          "speciesId":  261,
+                                          "level":  11,
+                                          "heldItem":  null,
+                                          "moves":  []
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol":  "TRAINER_ROXANNE_1",
+                        "name":  "ROXANNE",
+                        "className":  "Leader",
+                        "ai":  "Basic Trainer",
+                        "doubleBattle":  false,
+                        "party":  [
+                                      {
+                                          "species":  "Geodude",
+                                          "speciesId":  74,
+                                          "level":  12,
+                                          "heldItem":  null,
+                                          "moves":  [
+                                                        "Tackle",
+                                                        "Defense Curl",
+                                                        "Rock Throw",
+                                                        "Rock Tomb"
+                                                    ]
+                                      },
+                                      {
+                                          "species":  "Geodude",
+                                          "speciesId":  74,
+                                          "level":  12,
+                                          "heldItem":  null,
+                                          "moves":  [
+                                                        "Tackle",
+                                                        "Defense Curl",
+                                                        "Rock Throw",
+                                                        "Rock Tomb"
+                                                    ]
+                                      },
+                                      {
+                                          "species":  "Nosepass",
+                                          "speciesId":  299,
+                                          "level":  15,
+                                          "heldItem":  "Oran Berry",
+                                          "moves":  [
+                                                        "Block",
+                                                        "Harden",
+                                                        "Tackle",
+                                                        "Rock Tomb"
+                                                    ]
+                                      }
+                                  ]
+                    },
+                    {
+                        "symbol": "TRAINER_SHAWN",
+                        "name": "SHAWN",
+                        "className": "Guitarist",
+                        "ai": "Check Bad Move",
+                        "doubleBattle": false,
+                        "party": [
+                            { "species": "Voltorb", "speciesId": 100, "level": 17, "heldItem": null, "moves": [] },
+                            { "species": "Magnemite", "speciesId": 81, "level": 17, "heldItem": null, "moves": [] }
+                        ]
+                    },
+                    {
+                        "symbol": "TRAINER_BEN",
+                        "name": "BEN",
+                        "className": "Youngster",
+                        "ai": "Check Bad Move",
+                        "doubleBattle": false,
+                        "party": [
+                            { "species": "Zigzagoon", "speciesId": 263, "level": 17, "heldItem": null, "moves": ["Headbutt", "Sand-Attack", "Growl", "Thunderbolt"] },
+                            { "species": "Gulpin", "speciesId": 316, "level": 17, "heldItem": null, "moves": ["Amnesia", "Sludge", "Yawn", "Pound"] }
+                        ]
+                    },
+                    {
+                        "symbol": "TRAINER_VIVIAN",
+                        "name": "VIVIAN",
+                        "className": "Battle Girl",
+                        "ai": "Check Bad Move",
+                        "doubleBattle": false,
+                        "party": [
+                            { "species": "Meditite", "speciesId": 307, "level": 17, "heldItem": null, "moves": ["Bide", "Detect", "Confusion", "Thunder Punch"] },
+                            { "species": "Meditite", "speciesId": 307, "level": 17, "heldItem": null, "moves": ["Thunder Punch", "Detect", "Confusion", "Meditate"] }
+                        ]
+                    },
+                    {
+                        "symbol": "TRAINER_ANGELO",
+                        "name": "ANGELO",
+                        "className": "Bug Maniac",
+                        "ai": "Basic Trainer",
+                        "doubleBattle": false,
+                        "party": [
+                            { "species": "Illumise", "speciesId": 314, "level": 17, "heldItem": null, "moves": ["Shock Wave", "Quick Attack", "Charm"] },
+                            { "species": "Volbeat", "speciesId": 313, "level": 17, "heldItem": null, "moves": ["Shock Wave", "Quick Attack", "Confuse Ray"] }
+                        ]
+                    },
+                    {
+                        "symbol": "TRAINER_KIRK",
+                        "name": "KIRK",
+                        "className": "Guitarist",
+                        "ai": "Check Bad Move",
+                        "doubleBattle": false,
+                        "party": [
+                            { "species": "Electrike", "speciesId": 309, "level": 17, "heldItem": null, "moves": ["Quick Attack", "Thunder Wave", "Spark", "Leer"] },
+                            { "species": "Voltorb", "speciesId": 100, "level": 17, "heldItem": null, "moves": ["Charge", "Shock Wave", "Screech"] }
+                        ]
+                    },
+                    {
+                        "symbol": "TRAINER_WALLY_MAUVILLE",
+                        "name": "WALLY",
+                        "className": "Rival",
+                        "ai": "Basic Trainer",
+                        "doubleBattle": false,
+                        "party": [
+                            { "species": "Ralts", "speciesId": 280, "level": 16, "heldItem": null, "moves": [] }
+                        ]
+                    }
+                ]
+}

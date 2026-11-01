@@ -34,7 +34,7 @@ public readonly record struct DerivedStats(ushort Hp, ushort Attack, ushort Defe
 
 public sealed record PersistentPokemon(
     SpeciesId Species, byte Level, uint Experience, NatureId Nature,
-    IndividualValues IVs, EffortValues EVs, byte AbilityId)
+    IndividualValues IVs, EffortValues EVs, ushort AbilityId)
 {
     public DerivedStats CalculateStats()
     {

@@ -1,0 +1,227 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "QuickDrawChance": 30,
+  "QuickDrawAbility": 259,
+  "QuickClawItem": 462,
+  "Items": [
+    {
+      "Id": 1,
+      "Symbol": "ITEM_POKE_BALL",
+      "Parameter": 0
+    },
+    {
+      "Id": 2,
+      "Symbol": "ITEM_GREAT_BALL",
+      "Parameter": 0
+    },
+    {
+      "Id": 3,
+      "Symbol": "ITEM_ULTRA_BALL",
+      "Parameter": 0
+    },
+    {
+      "Id": 4,
+      "Symbol": "ITEM_MASTER_BALL",
+      "Parameter": 0
+    },
+    {
+      "Id": 13,
+      "Symbol": "ITEM_REPEAT_BALL",
+      "Parameter": 0
+    },
+    {
+      "Id": 28,
+      "Symbol": "ITEM_POTION",
+      "Parameter": 20
+    },
+    {
+      "Id": 33,
+      "Symbol": "ITEM_REVIVE",
+      "Parameter": 0
+    },
+    {
+      "Id": 44,
+      "Symbol": "ITEM_PARALYZE_HEAL",
+      "Parameter": 0
+    },
+    {
+      "Id": 48,
+      "Symbol": "ITEM_FULL_HEAL",
+      "Parameter": 0
+    },
+    {
+      "Id": 49,
+      "Symbol": "ITEM_ETHER",
+      "Parameter": 10
+    },
+    {
+      "Id": 50,
+      "Symbol": "ITEM_MAX_ETHER",
+      "Parameter": 255
+    },
+    {
+      "Id": 51,
+      "Symbol": "ITEM_ELIXIR",
+      "Parameter": 10
+    },
+    {
+      "Id": 52,
+      "Symbol": "ITEM_MAX_ELIXIR",
+      "Parameter": 255
+    },
+    {
+      "Id": 120,
+      "Symbol": "ITEM_ESCAPE_ROPE",
+      "Parameter": 0
+    },
+    {
+      "Id": 213,
+      "Symbol": "ITEM_THUNDER_STONE",
+      "Parameter": 0
+    },
+    {
+      "Id": 460,
+      "Symbol": "ITEM_WHITE_HERB",
+      "Parameter": 0
+    },
+    {
+      "Id": 462,
+      "Symbol": "ITEM_QUICK_CLAW",
+      "Parameter": 20
+    },
+    {
+      "Id": 491,
+      "Symbol": "ITEM_BIG_ROOT",
+      "Parameter": 30
+    },
+    {
+      "Id": 504,
+      "Symbol": "ITEM_SAFETY_GOGGLES",
+      "Parameter": 0
+    },
+    {
+      "Id": 505,
+      "Symbol": "ITEM_ADRENALINE_ORB",
+      "Parameter": 0
+    },
+    {
+      "Id": 507,
+      "Symbol": "ITEM_PROTECTIVE_PADS",
+      "Parameter": 0
+    },
+    {
+      "Id": 510,
+      "Symbol": "ITEM_HEAVY_DUTY_BOOTS",
+      "Parameter": 0
+    },
+    {
+      "Id": 520,
+      "Symbol": "ITEM_ORAN_BERRY",
+      "Parameter": 10
+    },
+    {
+      "Id": 523,
+      "Symbol": "ITEM_SITRUS_BERRY",
+      "Parameter": 25
+    },
+    {
+      "Id": 605,
+      "Symbol": "ITEM_TM_THUNDERBOLT",
+      "Parameter": 0
+    },
+    {
+      "Id": 615,
+      "Symbol": "ITEM_TM_SHOCK_WAVE",
+      "Parameter": 0
+    },
+    {
+      "Id": 620,
+      "Symbol": "ITEM_TM_ROCK_TOMB",
+      "Parameter": 0
+    },
+    {
+      "Id": 624,
+      "Symbol": "ITEM_TM_SECRET_POWER",
+      "Parameter": 0
+    },
+    {
+      "Id": 628,
+      "Symbol": "ITEM_TM_STEEL_WING",
+      "Parameter": 0
+    },
+    {
+      "Id": 712,
+      "Symbol": "ITEM_DOWSING_MACHINE",
+      "Parameter": 0
+    },
+    {
+      "Id": 722,
+      "Symbol": "ITEM_POKEBLOCK_CASE",
+      "Parameter": 0
+    },
+    {
+      "Id": 732,
+      "Symbol": "ITEM_LETTER",
+      "Parameter": 0
+    },
+    {
+      "Id": 733,
+      "Symbol": "ITEM_DEVON_PARTS",
+      "Parameter": 0
+    },
+    {
+      "Id": 736,
+      "Symbol": "ITEM_BASEMENT_KEY",
+      "Parameter": 0
+    },
+    {
+      "Id": 759,
+      "Symbol": "ITEM_CLEAR_AMULET",
+      "Parameter": 0
+    },
+    {
+      "Id": 761,
+      "Symbol": "ITEM_COVERT_CLOAK",
+      "Parameter": 0
+    },
+    {
+      "Id": 762,
+      "Symbol": "ITEM_LOADED_DICE",
+      "Parameter": 0
+    }
+  ],
+  "SourceHashes": {
+    "data/battle_scripts_1.s": "C82562428997E1D54B37254C86EC84695381A16B4C7E50A9FEEAA52988DAACD0",
+    "include/battle.h": "B3B5EBFC50C037C4B5FAB34D20CB0B6616C824EFC7BBC2F319E53F6B77BDD1F9",
+    "include/config/battle.h": "7600C4622F7D154AEF50F74BB8FD20FBD5AA84A928557FA1FEADD14BDA34861A",
+    "include/config/general.h": "270073678C6849E9D16816BC6DCAECDD1124988353A1E7D0DC2552E13E187FD5",
+    "include/config/item.h": "CE169FF6908456B6D337DC207328B5A3BFB41A3E7B46E79CBFFD70FDCF6C747F",
+    "include/config/pokemon.h": "E476277D082276AC078452C44482CF9B3B6FB076159FE4745F0774BC276B85BA",
+    "include/constants/abilities.h": "FD296941D87FC5F1ACD4D1B96B25B5304FF41ED7808836287BEE0EC6CA2FA6F2",
+    "include/constants/battle.h": "56F3649DBD8BCAE10CC2B43B868BC5A900E7A482DED422E7C0E26864CF00B0E8",
+    "include/constants/battle_move_effects.h": "DC347BB4A2228524290B15423B329B6CADB341DE70784E20EBCEA81D272CAA6A",
+    "include/constants/hold_effects.h": "8E5D00267296A446997FA1BD61004C7EEC966908CB45D10BCF9F632C9525172C",
+    "include/constants/items.h": "2D37D71FD294FBFC148CACE384C08CECD23D81C21300D28862176BF9BF75CB56",
+    "include/constants/moves.h": "D86E4D5D5B94B838625A9D1C5C5BBCE2E57556A171D66028EAB1993F4FA44200",
+    "include/constants/pokemon.h": "9718B67E727A1FF1882F2FFB0239FE57705AA9D11ADF9C8769440CB503B6EB2F",
+    "include/constants/tms_hms.h": "649802A5A5FA8CE042D748E14770007A29F6A4FADC626F2BF8F2101436B0CB4A",
+    "include/gba/defines.h": "42A9CE494D1EC0DCC590AF950455F45E94E5F1A0F658C14AEF5AB0D2CB5397CD",
+    "include/random.h": "FB4F0F9E9E288001C33C1C40C720EB98D0F91DF7A89E5EEC7852DEEFD23A964A",
+    "src/battle_hold_effects.c": "68E25B93947FEDDD73B09D29FFEA5B98A5995B387F51085534FDABA566ED6B52",
+    "src/battle_main.c": "AF113BE8F2FE15E5C6C251366BB5B16C178BF8BE740B6DC2452B91716679EE0D",
+    "src/battle_move_resolution.c": "4D3CAE5C145633A395E02F47E9C3AD88974EC75E3045666B50C8A81910B29C97",
+    "src/battle_script_commands.c": "824115556FD5AFFD22277E9E1A97C3C58BB147433FB11ACB23F6A2FB2AE83FC4",
+    "src/battle_set_effect.c": "AC04EF39A3D673B3C4FA691FCA28F350E40D5FA99118E5F0F1BDBB2EE918194C",
+    "src/battle_stat_change.c": "D2A0B0A7C9BE291955958F23EEA8F99F7CB90F8925CAF2B0E2E37091F609FD30",
+    "src/battle_switch_in.c": "3B9E9083C7039AA733754428E85CB8CCEDD203824F33C3A84C5AD798810B5519",
+    "src/battle_util.c": "CAF97D3FF3B6C50DB917DFE1214B452F94DED609ACB3AB16209D9AE414A88ABB",
+    "src/data/abilities.h": "C3B041279967171E55B55B8BD5FCD7D3C904CDF93120736CB98D211D331C97BE",
+    "src/data/battle_move_effects.h": "E19C5A663F02C5BB20297EE6D4FD831D16AE8CB0203AF85C453D7B4A808F6A5B",
+    "src/data/hold_effects.h": "ABCC3B386AF4BDE6CB9F9F9677DCD1B9E3F677B4566DC1DCCD56C858BAEC004A",
+    "src/data/items.h": "107F1B78A457F3A9C48749F325D674B62FE559B0EBFC365DB13E82B00B19ECD3",
+    "src/data/moves_info.h": "31C841954BE8CA3F24B48C49DC447CD90678C9530045F7C43772DCAEA95ADE1F",
+    "src/random.c": "2A8F7396C9D2479BA0B02C6B60B67557122D89679EFD4491022DE07BC5AAC45F"
+  },
+  "SourcePlanSha256": "bb302f339428a6ba6a9e846c440565b9a58626e8cbc6ed2df9236d61daaab378"
+}

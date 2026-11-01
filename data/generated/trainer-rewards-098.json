@@ -1,0 +1,295 @@
+{
+  "Schema": 1,
+  "FlagBase": 1280,
+  "Records": [
+    {
+      "Symbol": "TRAINER_ALLEN",
+      "TrainerId": 333,
+      "DefeatFlagIndex": 1613,
+      "ClassSymbol": "TRAINER_CLASS_YOUNGSTER",
+      "ClassMoney": 4,
+      "LastLevel": 3,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 48
+    },
+    {
+      "Symbol": "TRAINER_ANGELO",
+      "TrainerId": 802,
+      "DefeatFlagIndex": 2082,
+      "ClassSymbol": "TRAINER_CLASS_BUG_MANIAC",
+      "ClassMoney": 15,
+      "LastLevel": 17,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 1020
+    },
+    {
+      "Symbol": "TRAINER_BEN",
+      "TrainerId": 323,
+      "DefeatFlagIndex": 1603,
+      "ClassSymbol": "TRAINER_CLASS_YOUNGSTER",
+      "ClassMoney": 4,
+      "LastLevel": 17,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 272
+    },
+    {
+      "Symbol": "TRAINER_BILLY",
+      "TrainerId": 319,
+      "DefeatFlagIndex": 1599,
+      "ClassSymbol": "TRAINER_CLASS_YOUNGSTER",
+      "ClassMoney": 4,
+      "LastLevel": 7,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 112
+    },
+    {
+      "Symbol": "TRAINER_BRENDAN_ROUTE_103_MUDKIP",
+      "TrainerId": 520,
+      "DefeatFlagIndex": 1800,
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassMoney": 15,
+      "LastLevel": 5,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 300
+    },
+    {
+      "Symbol": "TRAINER_BRENDAN_ROUTE_103_TORCHIC",
+      "TrainerId": 526,
+      "DefeatFlagIndex": 1806,
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassMoney": 15,
+      "LastLevel": 5,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 300
+    },
+    {
+      "Symbol": "TRAINER_BRENDAN_ROUTE_103_TREECKO",
+      "TrainerId": 523,
+      "DefeatFlagIndex": 1803,
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassMoney": 15,
+      "LastLevel": 5,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 300
+    },
+    {
+      "Symbol": "TRAINER_CALVIN_1",
+      "TrainerId": 318,
+      "DefeatFlagIndex": 1598,
+      "ClassSymbol": "TRAINER_CLASS_YOUNGSTER",
+      "ClassMoney": 4,
+      "LastLevel": 5,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 80
+    },
+    {
+      "Symbol": "TRAINER_EDDIE",
+      "TrainerId": 332,
+      "DefeatFlagIndex": 1612,
+      "ClassSymbol": "TRAINER_CLASS_YOUNGSTER",
+      "ClassMoney": 4,
+      "LastLevel": 16,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 256
+    },
+    {
+      "Symbol": "TRAINER_GRUNT_MUSEUM_1",
+      "TrainerId": 20,
+      "DefeatFlagIndex": 1300,
+      "ClassSymbol": "TRAINER_CLASS_TEAM_AQUA",
+      "ClassMoney": 5,
+      "LastLevel": 15,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 300
+    },
+    {
+      "Symbol": "TRAINER_GRUNT_MUSEUM_2",
+      "TrainerId": 21,
+      "DefeatFlagIndex": 1301,
+      "ClassSymbol": "TRAINER_CLASS_TEAM_AQUA",
+      "ClassMoney": 5,
+      "LastLevel": 14,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 280
+    },
+    {
+      "Symbol": "TRAINER_GRUNT_PETALBURG_WOODS",
+      "TrainerId": 10,
+      "DefeatFlagIndex": 1290,
+      "ClassSymbol": "TRAINER_CLASS_TEAM_AQUA",
+      "ClassMoney": 5,
+      "LastLevel": 9,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 180
+    },
+    {
+      "Symbol": "TRAINER_GRUNT_RUSTURF_TUNNEL",
+      "TrainerId": 16,
+      "DefeatFlagIndex": 1296,
+      "ClassSymbol": "TRAINER_CLASS_TEAM_AQUA",
+      "ClassMoney": 5,
+      "LastLevel": 11,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 220
+    },
+    {
+      "Symbol": "TRAINER_JOSH",
+      "TrainerId": 320,
+      "DefeatFlagIndex": 1600,
+      "ClassSymbol": "TRAINER_CLASS_YOUNGSTER",
+      "ClassMoney": 4,
+      "LastLevel": 10,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 160
+    },
+    {
+      "Symbol": "TRAINER_KIRK",
+      "TrainerId": 191,
+      "DefeatFlagIndex": 1471,
+      "ClassSymbol": "TRAINER_CLASS_GUITARIST",
+      "ClassMoney": 8,
+      "LastLevel": 17,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 544
+    },
+    {
+      "Symbol": "TRAINER_MARC",
+      "TrainerId": 571,
+      "DefeatFlagIndex": 1851,
+      "ClassSymbol": "TRAINER_CLASS_HIKER",
+      "ClassMoney": 10,
+      "LastLevel": 8,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 320
+    },
+    {
+      "Symbol": "TRAINER_MAY_ROUTE_103_MUDKIP",
+      "TrainerId": 529,
+      "DefeatFlagIndex": 1809,
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassMoney": 15,
+      "LastLevel": 5,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 300
+    },
+    {
+      "Symbol": "TRAINER_MAY_ROUTE_103_TORCHIC",
+      "TrainerId": 535,
+      "DefeatFlagIndex": 1815,
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassMoney": 15,
+      "LastLevel": 5,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 300
+    },
+    {
+      "Symbol": "TRAINER_MAY_ROUTE_103_TREECKO",
+      "TrainerId": 532,
+      "DefeatFlagIndex": 1812,
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassMoney": 15,
+      "LastLevel": 5,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 300
+    },
+    {
+      "Symbol": "TRAINER_MAY_ROUTE_110_MUDKIP",
+      "TrainerId": 530,
+      "DefeatFlagIndex": 1810,
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassMoney": 15,
+      "LastLevel": 20,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 1200
+    },
+    {
+      "Symbol": "TRAINER_RICK",
+      "TrainerId": 615,
+      "DefeatFlagIndex": 1895,
+      "ClassSymbol": "TRAINER_CLASS_BUG_CATCHER",
+      "ClassMoney": 4,
+      "LastLevel": 4,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 64
+    },
+    {
+      "Symbol": "TRAINER_ROXANNE_1",
+      "TrainerId": 265,
+      "DefeatFlagIndex": 1545,
+      "ClassSymbol": "TRAINER_CLASS_LEADER",
+      "ClassMoney": 25,
+      "LastLevel": 15,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 1500
+    },
+    {
+      "Symbol": "TRAINER_SHAWN",
+      "TrainerId": 194,
+      "DefeatFlagIndex": 1474,
+      "ClassSymbol": "TRAINER_CLASS_GUITARIST",
+      "ClassMoney": 8,
+      "LastLevel": 17,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 544
+    },
+    {
+      "Symbol": "TRAINER_TIANA",
+      "TrainerId": 603,
+      "DefeatFlagIndex": 1883,
+      "ClassSymbol": "TRAINER_CLASS_LASS",
+      "ClassMoney": 4,
+      "LastLevel": 4,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 64
+    },
+    {
+      "Symbol": "TRAINER_TOMMY",
+      "TrainerId": 321,
+      "DefeatFlagIndex": 1601,
+      "ClassSymbol": "TRAINER_CLASS_YOUNGSTER",
+      "ClassMoney": 4,
+      "LastLevel": 8,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 128
+    },
+    {
+      "Symbol": "TRAINER_VIVIAN",
+      "TrainerId": 649,
+      "DefeatFlagIndex": 1929,
+      "ClassSymbol": "TRAINER_CLASS_BATTLE_GIRL",
+      "ClassMoney": 6,
+      "LastLevel": 17,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 408
+    },
+    {
+      "Symbol": "TRAINER_WALLY_MAUVILLE",
+      "TrainerId": 656,
+      "DefeatFlagIndex": 1936,
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassMoney": 15,
+      "LastLevel": 16,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 960
+    },
+    {
+      "Symbol": "TRAINER_WATTSON_1",
+      "TrainerId": 267,
+      "DefeatFlagIndex": 1547,
+      "ClassSymbol": "TRAINER_CLASS_LEADER",
+      "ClassMoney": 25,
+      "LastLevel": 24,
+      "BattleType": "TRAINER_BATTLE_TYPE_SINGLES",
+      "NormalSinglePayout": 2400
+    }
+  ],
+  "Scope": "Normal difficulty, single-trainer single-battle, moneyMultiplier1, no money-altering items/abilities. Native party CRC/OTID, teams/AI and doubles not certified by this projection.",
+  "SourceHashes": {
+    "include/constants/opponents.h": "89bf014c301c92a564cf810f8404bf6bf5e53c854d530395630e4d1e4d873e8d",
+    "include/constants/flags.h": "6fef9558fef8dffa2741dfa32fd8a92ef6b83388364c08f51a5d2fb6b7916274",
+    "src/battle_setup.c": "a6d765b5c9c1ccd1814a48312d582c76c77dc0c6e375fc94cebb959836c21e11",
+    "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+    "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+    "src/data/trainers.h": "8d25aea99562eccee044c1430ac46e27a1f0689a48878ce4efc659f28f658b65"
+  }
+}

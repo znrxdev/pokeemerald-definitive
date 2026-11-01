@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 namespace Emerald.Core;
 
 /// <summary>
@@ -15,6 +16,8 @@ public sealed record PartyPokemon(
     /// nickname is deliberately separate from PersistentPokemon.Species.</summary>
     public string? Nickname { get; init; }
     public ItemId? HeldItem { get; init; }
+    /// <summary>Native packed strain/days byte. Null preserves absent legacy ownership.</summary>
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]public byte? Pokerus {get;init;}
 
     public ushort MaxHp => Pokemon.CalculateStats().Hp;
     public bool IsFainted => CurrentHp == 0;
@@ -58,6 +61,8 @@ public sealed record PartyPokemonSnapshot(
     string? Nickname)
 {
     public ItemId? HeldItem { get; init; }
+    /// <summary>Native packed strain/days byte. Null preserves absent legacy ownership.</summary>
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]public byte? Pokerus {get;init;}
 }
 
 // HeldItem is an init-only extension so existing snapshot consumers remain
@@ -121,6 +126,14 @@ public sealed class PartyState
     public void UpdateNickname(int slot, string? nickname)
         => UpdateSlot(slot, member => member.WithNickname(nickname));
 
+    /// <summary>Ordinary party portion of HealPlayerParty: HP, persistent status and stored PP capacity.</summary>
+    public void HealAll()
+    {
+        for(int i=0;i<MaxPartySize;i++)
+            if(_slots[i] is not null)
+                UpdateSlot(i,m=>m with{CurrentHp=m.MaxHp,Status=default,Moves=m.Moves.Select(move=>move with{CurrentPp=move.MaxPp}).ToArray()});
+    }
+
     public bool TrySelectActive(int slot)
     {
         if (!IsSelectable(slot)) return false;
@@ -146,7 +159,7 @@ public sealed class PartyState
             return new PartyPokemonSnapshot(slot, member.Personality, member.Pokemon.Species,
                 member.Pokemon.Level, member.Pokemon.Experience, member.CurrentHp, member.MaxHp,
                 member.Moves.ToArray(), member.Status, member.IsFainted, member.Nickname)
-            { HeldItem = member.HeldItem };
+            { HeldItem = member.HeldItem, Pokerus=member.Pokerus };
         }).ToArray();
         return new PartyStateSnapshot(_activeSlot, slots);
     }

@@ -1,0 +1,352 @@
+{
+  "Schema": 1,
+  "HeavyMetal": 134,
+  "LightMetal": 135,
+  "Parameters": {
+    "MaximumPower": 120,
+    "RatioPowers": [
+      40,
+      40,
+      60,
+      80,
+      100,
+      120
+    ],
+    "Thresholds": [
+      {
+        "ExclusiveUpper": 100,
+        "Power": 20
+      },
+      {
+        "ExclusiveUpper": 250,
+        "Power": 40
+      },
+      {
+        "ExclusiveUpper": 500,
+        "Power": 60
+      },
+      {
+        "ExclusiveUpper": 1000,
+        "Power": 80
+      },
+      {
+        "ExclusiveUpper": 2000,
+        "Power": 100
+      }
+    ]
+  },
+  "Species": [
+    {
+      "Id": 41,
+      "RawWeight": "75",
+      "SourcePath": "src/data/pokemon/species_info/gen_1_families.h",
+      "SourceSha256": "17A6EAA188036905ECB88B2AEB69D27A46DD035BB33ED4DE8B81A02BCC411F1E",
+      "Symbol": "SPECIES_ZUBAT",
+      "WeightHectograms": 75
+    },
+    {
+      "Id": 81,
+      "RawWeight": "60",
+      "SourcePath": "src/data/pokemon/species_info/gen_1_families.h",
+      "SourceSha256": "17A6EAA188036905ECB88B2AEB69D27A46DD035BB33ED4DE8B81A02BCC411F1E",
+      "Symbol": "SPECIES_MAGNEMITE",
+      "WeightHectograms": 60
+    },
+    {
+      "Id": 100,
+      "RawWeight": "104",
+      "SourcePath": "src/data/pokemon/species_info/gen_1_families.h",
+      "SourceSha256": "17A6EAA188036905ECB88B2AEB69D27A46DD035BB33ED4DE8B81A02BCC411F1E",
+      "Symbol": "SPECIES_VOLTORB",
+      "WeightHectograms": 104
+    },
+    {
+      "Id": 218,
+      "RawWeight": "350",
+      "SourcePath": "src/data/pokemon/species_info/gen_2_families.h",
+      "SourceSha256": "96A6CA09868A7E63F581FC85582AF44B4CDF4E1DBBFC96F911F2F0BA8AA0FC9C",
+      "Symbol": "SPECIES_SLUGMA",
+      "WeightHectograms": 350
+    },
+    {
+      "Id": 252,
+      "RawWeight": "50",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_TREECKO",
+      "WeightHectograms": 50
+    },
+    {
+      "Id": 253,
+      "RawWeight": "216",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_GROVYLE",
+      "WeightHectograms": 216
+    },
+    {
+      "Id": 255,
+      "RawWeight": "25",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_TORCHIC",
+      "WeightHectograms": 25
+    },
+    {
+      "Id": 256,
+      "RawWeight": "195",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_COMBUSKEN",
+      "WeightHectograms": 195
+    },
+    {
+      "Id": 258,
+      "RawWeight": "76",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_MUDKIP",
+      "WeightHectograms": 76
+    },
+    {
+      "Id": 259,
+      "RawWeight": "280",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_MARSHTOMP",
+      "WeightHectograms": 280
+    },
+    {
+      "Id": 261,
+      "RawWeight": "136",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_POOCHYENA",
+      "WeightHectograms": 136
+    },
+    {
+      "Id": 263,
+      "RawWeight": "175",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_ZIGZAGOON",
+      "WeightHectograms": 175
+    },
+    {
+      "Id": 265,
+      "RawWeight": "36",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_WURMPLE",
+      "WeightHectograms": 36
+    },
+    {
+      "Id": 270,
+      "RawWeight": "26",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_LOTAD",
+      "WeightHectograms": 26
+    },
+    {
+      "Id": 271,
+      "RawWeight": "325",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_LOMBRE",
+      "WeightHectograms": 325
+    },
+    {
+      "Id": 273,
+      "RawWeight": "40",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_SEEDOT",
+      "WeightHectograms": 40
+    },
+    {
+      "Id": 276,
+      "RawWeight": "23",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_TAILLOW",
+      "WeightHectograms": 23
+    },
+    {
+      "Id": 278,
+      "RawWeight": "95",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_WINGULL",
+      "WeightHectograms": 95
+    },
+    {
+      "Id": 280,
+      "RawWeight": "66",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_RALTS",
+      "WeightHectograms": 66
+    },
+    {
+      "Id": 285,
+      "RawWeight": "45",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_SHROOMISH",
+      "WeightHectograms": 45
+    },
+    {
+      "Id": 299,
+      "RawWeight": "970",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_NOSEPASS",
+      "WeightHectograms": 970
+    },
+    {
+      "Id": 307,
+      "RawWeight": "112",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_MEDITITE",
+      "WeightHectograms": 112
+    },
+    {
+      "Id": 309,
+      "RawWeight": "152",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_ELECTRIKE",
+      "WeightHectograms": 152
+    },
+    {
+      "Id": 310,
+      "RawWeight": "402",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_MANECTRIC",
+      "WeightHectograms": 402
+    },
+    {
+      "Id": 313,
+      "RawWeight": "177",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_VOLBEAT",
+      "WeightHectograms": 177
+    },
+    {
+      "Id": 314,
+      "RawWeight": "177",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_ILLUMISE",
+      "WeightHectograms": 177
+    },
+    {
+      "Id": 316,
+      "RawWeight": "103",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_GULPIN",
+      "WeightHectograms": 103
+    },
+    {
+      "Id": 318,
+      "RawWeight": "208",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_CARVANHA",
+      "WeightHectograms": 208
+    },
+    {
+      "Id": 355,
+      "RawWeight": "150",
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "D170EBA0C1AA2ED8D4C613868B4734B05FB85BD0288C7539C98968F7637BCD7E",
+      "Symbol": "SPECIES_DUSKULL",
+      "WeightHectograms": 150
+    }
+  ],
+  "SourceHashes": {
+    "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0",
+    "include/battle.h": "b3b5ebfc50c037c4b5fab34d20cb0b6616c824efc7bbc2f319e53f6b77bdd1f9",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "include/config/item.h": "ce169ff6908456b6d337dc207328b5a3bfb41a3e7b46e79cbffd70fdcf6c747f",
+    "include/config/pokemon.h": "e476277d082276ac078452c44482cf9b3b6fb076159fe4745f0774bc276b85ba",
+    "include/constants/abilities.h": "fd296941d87fc5f1acd4d1b96b25b5304ff41ed7808836287bee0ec6ca2fa6f2",
+    "include/constants/battle.h": "56f3649dbd8bcae10cc2b43b868bc5a900e7a482ded422e7c0e26864cf00b0e8",
+    "include/constants/battle_move_effects.h": "dc347bb4a2228524290b15423b329b6cadb341de70784e20ebcea81d272caa6a",
+    "include/constants/hold_effects.h": "8e5d00267296a446997fa1bd61004c7eec966908cb45d10bcf9f632c9525172c",
+    "include/constants/items.h": "2d37d71fd294fbfc148cace384c08cecd23d81c21300d28862176bf9bf75cb56",
+    "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+    "include/constants/pokemon.h": "9718b67e727a1ff1882f2ffb0239fe57705aa9d11adf9c8769440cb503b6eb2f",
+    "include/constants/tms_hms.h": "649802a5a5fa8ce042d748e14770007a29f6a4fadc626f2bf8f2101436b0cb4a",
+    "include/gba/defines.h": "42a9ce494d1ec0dcc590af950455f45e94e5f1a0f658c14aef5ab0d2cb5397cd",
+    "include/move.h": "25409a64817252d7877f0e2a55270f2bf5964d26cc8f23783093e928897343b6",
+    "include/random.h": "fb4f0f9e9e288001c33c1c40c720eb98d0f91df7a89e5eec7852deefd23a964a",
+    "src/battle_hold_effects.c": "68e25b93947feddd73b09d29ffea5b98a5995b387f51085534fdaba566ed6b52",
+    "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+    "src/battle_move_resolution.c": "4d3cae5c145633a395e02f47e9c3ad88974ec75e3045666b50c8a81910b29c97",
+    "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+    "src/battle_set_effect.c": "ac04ef39a3d673b3c4fa691fca28f350e40d5fa99118e5f0f1bdbb2ee918194c",
+    "src/battle_stat_change.c": "d2a0b0a7c9be291955958f23eea8f99f7cb90f8925caf2b0e2e37091f609fd30",
+    "src/battle_switch_in.c": "3b9e9083c7039aa733754428e85cb8ccedd203824f33c3a84c5ad798810b5519",
+    "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+    "src/data/abilities.h": "c3b041279967171e55b55b8bd5fcd7d3c904cdf93120736cb98d211d331c97be",
+    "src/data/battle_move_effects.h": "e19c5a663f02c5bb20297ee6d4fd831d16ae8cb0203af85c453d7b4a808f6a5b",
+    "src/data/hold_effects.h": "abcc3b386af4bde6cb9f9f9677dcd1b9e3f677b4566dc1dccd56c858baec004a",
+    "src/data/items.h": "107f1b78a457f3a9c48749f325d674b62fe559b0ebfc365db13e82b00b19ecd3",
+    "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+    "src/random.c": "2a8f7396c9d2479ba0b02c6b60b67557122d89679efd4491022de07bc5aac45f"
+  },
+  "SpeciesSourceHashes": {
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "include/config/pokemon.h": "e476277d082276ac078452c44482cf9b3b6fb076159fe4745f0774bc276b85ba",
+    "include/config/species_enabled.h": "86a829d83a344bf23440a586706bf3c91ccef9a02c145afa0d1844c8824374eb",
+    "include/constants/abilities.h": "fd296941d87fc5f1acd4d1b96b25b5304ff41ed7808836287bee0ec6ca2fa6f2",
+    "include/constants/battle_util.h": "a538a794900dfafefc95bb967126d4b528d77262cc4e0cc78dc84ef9d3cde0b9",
+    "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+    "include/constants/pokemon.h": "9718b67e727a1ff1882f2ffb0239fe57705aa9d11adf9c8769440cb503b6eb2f",
+    "include/constants/species.h": "cd07f8773c77b41b9821ac030cbc3e0ef82cc6f0740efc7608afbf5ffe78ceaf",
+    "include/random.h": "fb4f0f9e9e288001c33c1c40c720eb98d0f91df7a89e5eec7852deefd23a964a",
+    "src/battle_end_turn.c": "778d7f53e39eccb885b838b74137f902154c20b0744ad76eed9b7e2320423dcb",
+    "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+    "src/battle_move_resolution.c": "4d3cae5c145633a395e02f47e9c3ad88974ec75e3045666b50c8a81910b29c97",
+    "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+    "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+    "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+    "src/data/pokemon/level_up_learnsets/gen_9.h": "c589a8fbc87fe6f1dc641321d2559926f82e218666bdcb3293c1e49c040af23a",
+    "src/data/pokemon/species_info.h": "1373a200ef9fd2c3f02297c0ab3872ecbbbb497b4f079d1db0f6ba6a5a42d249",
+    "src/data/pokemon/species_info/gen_1_families.h": "17a6eaa188036905ecb88b2aeb69d27a46dd035bb33ed4de8b81a02bcc411f1e",
+    "src/data/pokemon/species_info/gen_2_families.h": "96a6ca09868a7e63f581fc85582af44b4cdf4e1dbbfc96f911f2f0ba8aa0fc9c",
+    "src/data/pokemon/species_info/gen_3_families.h": "d170eba0c1aa2ed8d4c613868b4734b05fb85bd0288c7539c98968f7637bcd7e",
+    "src/data/types_info.h": "42856d14d785c03d32319432cb117f90afd1d59a810e2b2fdeaf8fdbd8fca180",
+    "src/random.c": "2a8f7396c9d2479ba0b02c6b60b67557122d89679efd4491022de07bc5aac45f"
+  },
+  "SourceManifestSha256": "1e4ec5704b9642dbac1951c4e795b594c6fae31e158a62956f8f0fdbccfc5cf4",
+  "SpeciesManifestSha256": "677df05fc92c6b033fe6083d46b8cdb0599291b817944f6497c5f01c70f385c0",
+  "Scope": "Four selected weight moves;29native executable speciesweights inhectograms. Targetexclusive thresholds andintegerattacker/targetratio/cap, Heavy/LightMetal andminimum1 beforeintrinsicpower thenTechnician. No FloatStone/Autotomize/forms/fields/suppression/fullconformance; shared DamageCalculator, no secondengine. Source import only, gameplay separate.",
+  "Generation": 9,
+  "Moves": [
+    {
+      "Id": 67,
+      "Rule": "TargetWeight"
+    },
+    {
+      "Id": 447,
+      "Rule": "TargetWeight"
+    },
+    {
+      "Id": 484,
+      "Rule": "WeightRatio"
+    },
+    {
+      "Id": 535,
+      "Rule": "WeightRatio"
+    }
+  ]
+}

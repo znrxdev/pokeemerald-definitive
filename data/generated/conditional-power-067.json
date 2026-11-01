@@ -1,0 +1,184 @@
+{
+  "Schema": 1,
+  "Comatose": 213,
+  "Gas": 256,
+  "SourceHashes": {
+    "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0",
+    "include/battle.h": "b3b5ebfc50c037c4b5fab34d20cb0b6616c824efc7bbc2f319e53f6b77bdd1f9",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "include/config/item.h": "ce169ff6908456b6d337dc207328b5a3bfb41a3e7b46e79cbffd70fdcf6c747f",
+    "include/config/pokemon.h": "e476277d082276ac078452c44482cf9b3b6fb076159fe4745f0774bc276b85ba",
+    "include/constants/abilities.h": "fd296941d87fc5f1acd4d1b96b25b5304ff41ed7808836287bee0ec6ca2fa6f2",
+    "include/constants/battle.h": "56f3649dbd8bcae10cc2b43b868bc5a900e7a482ded422e7c0e26864cf00b0e8",
+    "include/constants/battle_move_effects.h": "dc347bb4a2228524290b15423b329b6cadb341de70784e20ebcea81d272caa6a",
+    "include/constants/hold_effects.h": "8e5d00267296a446997fa1bd61004c7eec966908cb45d10bcf9f632c9525172c",
+    "include/constants/items.h": "2d37d71fd294fbfc148cace384c08cecd23d81c21300d28862176bf9bf75cb56",
+    "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+    "include/constants/pokemon.h": "9718b67e727a1ff1882f2ffb0239fe57705aa9d11adf9c8769440cb503b6eb2f",
+    "include/constants/tms_hms.h": "649802a5a5fa8ce042d748e14770007a29f6a4fadc626f2bf8f2101436b0cb4a",
+    "include/fpmath.h": "1f1d7522f2667cef0fe00105b34f6121aab317d91add656ac80eebfe822da51c",
+    "include/gba/defines.h": "42a9ce494d1ec0dcc590af950455f45e94e5f1a0f658c14aef5ab0d2cb5397cd",
+    "include/move.h": "25409a64817252d7877f0e2a55270f2bf5964d26cc8f23783093e928897343b6",
+    "include/random.h": "fb4f0f9e9e288001c33c1c40c720eb98d0f91df7a89e5eec7852deefd23a964a",
+    "src/battle_hold_effects.c": "68e25b93947feddd73b09d29ffea5b98a5995b387f51085534fdaba566ed6b52",
+    "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+    "src/battle_move_resolution.c": "4d3cae5c145633a395e02f47e9c3ad88974ec75e3045666b50c8a81910b29c97",
+    "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+    "src/battle_set_effect.c": "ac04ef39a3d673b3c4fa691fca28f350e40d5fa99118e5f0f1bdbb2ee918194c",
+    "src/battle_stat_change.c": "d2a0b0a7c9be291955958f23eea8f99f7cb90f8925caf2b0e2e37091f609fd30",
+    "src/battle_switch_in.c": "3b9e9083c7039aa733754428e85cb8ccedd203824f33c3a84c5ad798810b5519",
+    "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+    "src/data/abilities.h": "c3b041279967171e55b55b8bd5fcd7d3c904cdf93120736cb98d211d331c97be",
+    "src/data/battle_move_effects.h": "e19c5a663f02c5bb20297ee6d4fd831d16ae8cb0203af85c453d7b4a808f6a5b",
+    "src/data/hold_effects.h": "abcc3b386af4bde6cb9f9f9677dcd1b9e3f677b4566dc1dccd56c858baec004a",
+    "src/data/items.h": "107f1b78a457f3a9c48749f325d674b62fe559b0ebfc365db13e82b00b19ecd3",
+    "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+    "src/random.c": "2a8f7396c9d2479ba0b02c6b60b67557122d89679efd4491022de07bc5aac45f",
+    "src/battle_interface.c": "c5bdfd432712ef5b9e28ffffa5fce7744a77cd279a1b1d1da69d30554df1ed70"
+  },
+  "SourceManifestSha256": "1e4ec5704b9642dbac1951c4e795b594c6fae31e158a62956f8f0fdbccfc5cf4",
+  "MathSourceManifestSha256": "b85e9158dbcb2e7fd8eb7353bf7d4b5ea1c8b31639f0664d37f2ce97e734e66a",
+  "BurnFacadeExempt": true,
+  "Frostbite": false,
+  "Scope": "Five selected-target conditional power rows. Hex/Venoshockstatusmask andComatose, Acrobaticsrawhelditem change intrinsic power beforeTechnician. Facade/Brine modifyQ12chain (inclusive floorhalfHP); Facadeburn exemptGEN9. Exact modifier composition/final rounding; no RNG. Gems, otheritems/forms/fields/suppression/unreviewedabilities excluded. SharedDamageCalculator only, nofullconformance.",
+  "Generation": 9,
+  "Moves": [
+    {
+      "Id": 175,
+      "Rule": "Flail"
+    },
+    {
+      "Id": 179,
+      "Rule": "Flail"
+    },
+    {
+      "Id": 263,
+      "Rule": "Facade"
+    },
+    {
+      "Id": 284,
+      "Rule": "UserHp"
+    },
+    {
+      "Id": 323,
+      "Rule": "UserHp"
+    },
+    {
+      "Id": 360,
+      "Rule": "GyroBall"
+    },
+    {
+      "Id": 362,
+      "Rule": "Brine"
+    },
+    {
+      "Id": 378,
+      "Rule": "TargetHp"
+    },
+    {
+      "Id": 386,
+      "Rule": "Punishment"
+    },
+    {
+      "Id": 462,
+      "Rule": "TargetHp"
+    },
+    {
+      "Id": 474,
+      "Rule": "TargetPoison"
+    },
+    {
+      "Id": 486,
+      "Rule": "SpeedRatio"
+    },
+    {
+      "Id": 500,
+      "Rule": "StoredPower"
+    },
+    {
+      "Id": 506,
+      "Rule": "TargetStatus"
+    },
+    {
+      "Id": 512,
+      "Rule": "NoItem"
+    },
+    {
+      "Id": 644,
+      "Rule": "StoredPower"
+    },
+    {
+      "Id": 748,
+      "Rule": "UserHp"
+    },
+    {
+      "Id": 840,
+      "Rule": "TargetHp"
+    }
+  ],
+  "PositiveStageStep": 20,
+  "PunishmentBase": 60,
+  "PunishmentCap": 200,
+  "SourceExtensions": [
+    {
+      "Label": "M86",
+      "ProfileSha256": "8315c751dccd0592f678a41e18c6990c52fa9378a09fd4daceed6deba7ce447e",
+      "Scope": "Three selected-target positive-stage power rows, extending existing conditional intrinsic phase before Technician. StoredPower/PowerTrip count user positive combat+accuracy/evasion stages; Punishment counts target positive combat stages, base60 step20 cap200. Ignore all negative stages; no added RNG. Existing ability/item/suppression bounds apply; shared engine, no full conformance."
+    },
+    {
+      "Label": "M87",
+      "ProfileSha256": "074cf8ecfe849cafe37de7c4e39a4e72c05c7e15f25cb3c5bbb916198fe498a7",
+      "Scope": "Two selected-target native speed-power rows. Actual current combat speed stages and configured paralysis, no minimum-one clamp. ElectroBall integer user/target speed quotient and capped table; targetzero undefined source division is guarded before command commit using conservative base-speed>=8 target boundary. GyroBall floor25*target/user+1 cap150, userzero->1. Before Technician, no added RNG. Weather, fields, speed-altering abilities/items and suppression excluded by existing bounds; no full conformance."
+    },
+    {
+      "Label": "M88",
+      "ProfileSha256": "1da5fa279547c346651c882163591cbc45e14a383bfb335f670e2253f8f92d80",
+      "HpSourceManifestSha256": "b9de66b4ab3985b7d7f1b572f99e8c39cfbb78f3abbf6bbda748a3360f230a8f",
+      "Scope": "Five current-HP power rows: spread Eruption/WaterSpout/DragonEnergy floorHP*150/maxHP minimum1; selected Flail/Reversal scaled48 positivefractionminimum1 and inclusive table. Before Technician, actual current owned HP, no added RNG. Existing spread/PP/status/contact/HP engines only; unsupported items/abilities/fields/suppression remain bounded. No full source conformance/gameplay."
+    },
+    {
+      "Label": "M89",
+      "ProfileSha256": "8b70506016cf8ce8aa52ee2797581de3ab4b1c00aa131280ba329f39f76fe7e7",
+      "Scope": "Three selected-target current-HP rows: WringOut/CrushGrip declared120 and HardPress100, floor(targetCurrentHp*declaredPower/targetMaxHp), finalminimum1 before Technician. Current actual target ownership and native contact flags including special contact; existing damage/PP/RNG/status/contact/stats/items engines. No new callbacks; bounded abilities/items/fields/suppression, no full conformance/gameplay."
+    }
+  ],
+  "GyroCap": 150,
+  "GyroNumerator": 25,
+  "GyroZeroPower": 1,
+  "SpeedRatioPowers": [
+    40,
+    60,
+    80,
+    120,
+    150
+  ],
+  "FlailThresholds": [
+    {
+      "InclusiveUpper": 1,
+      "Power": 200
+    },
+    {
+      "InclusiveUpper": 4,
+      "Power": 150
+    },
+    {
+      "InclusiveUpper": 9,
+      "Power": 100
+    },
+    {
+      "InclusiveUpper": 16,
+      "Power": 80
+    },
+    {
+      "InclusiveUpper": 32,
+      "Power": 40
+    },
+    {
+      "InclusiveUpper": 48,
+      "Power": 20
+    }
+  ],
+  "HpFractionScale": 48,
+  "HpMinimumPower": 1
+}

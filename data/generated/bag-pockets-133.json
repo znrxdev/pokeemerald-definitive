@@ -1,0 +1,4084 @@
+{
+  "Schema": 1,
+  "Maximum": 999,
+  "Capacities": {
+    "POCKET_ITEMS": 30,
+    "POCKET_KEY_ITEMS": 30,
+    "POCKET_POKE_BALLS": 16,
+    "POCKET_TM_HM": 64,
+    "POCKET_BERRIES": 46
+  },
+  "SingleStackPockets": [
+    "POCKET_TM_HM",
+    "POCKET_BERRIES"
+  ],
+  "Items": [
+    {
+      "Id": 1,
+      "Symbol": "ITEM_POKE_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 2,
+      "Symbol": "ITEM_GREAT_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 3,
+      "Symbol": "ITEM_ULTRA_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 4,
+      "Symbol": "ITEM_MASTER_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 5,
+      "Symbol": "ITEM_PREMIER_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 6,
+      "Symbol": "ITEM_HEAL_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 7,
+      "Symbol": "ITEM_NET_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 8,
+      "Symbol": "ITEM_NEST_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 9,
+      "Symbol": "ITEM_DIVE_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 10,
+      "Symbol": "ITEM_DUSK_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 11,
+      "Symbol": "ITEM_TIMER_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 12,
+      "Symbol": "ITEM_QUICK_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 13,
+      "Symbol": "ITEM_REPEAT_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 14,
+      "Symbol": "ITEM_LUXURY_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 15,
+      "Symbol": "ITEM_LEVEL_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 16,
+      "Symbol": "ITEM_LURE_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 17,
+      "Symbol": "ITEM_MOON_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 18,
+      "Symbol": "ITEM_FRIEND_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 19,
+      "Symbol": "ITEM_LOVE_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 20,
+      "Symbol": "ITEM_FAST_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 21,
+      "Symbol": "ITEM_HEAVY_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 22,
+      "Symbol": "ITEM_DREAM_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 23,
+      "Symbol": "ITEM_SAFARI_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 24,
+      "Symbol": "ITEM_SPORT_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 25,
+      "Symbol": "ITEM_PARK_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 26,
+      "Symbol": "ITEM_BEAST_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 27,
+      "Symbol": "ITEM_CHERISH_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 28,
+      "Symbol": "ITEM_POTION",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 29,
+      "Symbol": "ITEM_SUPER_POTION",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 30,
+      "Symbol": "ITEM_HYPER_POTION",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 31,
+      "Symbol": "ITEM_MAX_POTION",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 32,
+      "Symbol": "ITEM_FULL_RESTORE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 33,
+      "Symbol": "ITEM_REVIVE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 34,
+      "Symbol": "ITEM_MAX_REVIVE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 35,
+      "Symbol": "ITEM_FRESH_WATER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 36,
+      "Symbol": "ITEM_SODA_POP",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 37,
+      "Symbol": "ITEM_LEMONADE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 38,
+      "Symbol": "ITEM_MOOMOO_MILK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 39,
+      "Symbol": "ITEM_ENERGY_POWDER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 40,
+      "Symbol": "ITEM_ENERGY_ROOT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 41,
+      "Symbol": "ITEM_HEAL_POWDER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 42,
+      "Symbol": "ITEM_REVIVAL_HERB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 43,
+      "Symbol": "ITEM_ANTIDOTE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 44,
+      "Symbol": "ITEM_PARALYZE_HEAL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 45,
+      "Symbol": "ITEM_BURN_HEAL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 46,
+      "Symbol": "ITEM_ICE_HEAL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 47,
+      "Symbol": "ITEM_AWAKENING",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 48,
+      "Symbol": "ITEM_FULL_HEAL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 49,
+      "Symbol": "ITEM_ETHER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 50,
+      "Symbol": "ITEM_MAX_ETHER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 51,
+      "Symbol": "ITEM_ELIXIR",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 52,
+      "Symbol": "ITEM_MAX_ELIXIR",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 53,
+      "Symbol": "ITEM_BERRY_JUICE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 54,
+      "Symbol": "ITEM_SACRED_ASH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 55,
+      "Symbol": "ITEM_SWEET_HEART",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 56,
+      "Symbol": "ITEM_MAX_HONEY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 57,
+      "Symbol": "ITEM_PEWTER_CRUNCHIES",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 58,
+      "Symbol": "ITEM_RAGE_CANDY_BAR",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 59,
+      "Symbol": "ITEM_LAVA_COOKIE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 60,
+      "Symbol": "ITEM_OLD_GATEAU",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 61,
+      "Symbol": "ITEM_CASTELIACONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 62,
+      "Symbol": "ITEM_LUMIOSE_GALETTE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 63,
+      "Symbol": "ITEM_SHALOUR_SABLE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 64,
+      "Symbol": "ITEM_BIG_MALASADA",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 65,
+      "Symbol": "ITEM_HP_UP",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 66,
+      "Symbol": "ITEM_PROTEIN",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 67,
+      "Symbol": "ITEM_IRON",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 68,
+      "Symbol": "ITEM_CALCIUM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 69,
+      "Symbol": "ITEM_ZINC",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 70,
+      "Symbol": "ITEM_CARBOS",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 71,
+      "Symbol": "ITEM_PP_UP",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 72,
+      "Symbol": "ITEM_PP_MAX",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 73,
+      "Symbol": "ITEM_HEALTH_FEATHER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 74,
+      "Symbol": "ITEM_MUSCLE_FEATHER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 75,
+      "Symbol": "ITEM_RESIST_FEATHER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 76,
+      "Symbol": "ITEM_GENIUS_FEATHER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 77,
+      "Symbol": "ITEM_CLEVER_FEATHER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 78,
+      "Symbol": "ITEM_SWIFT_FEATHER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 79,
+      "Symbol": "ITEM_ABILITY_CAPSULE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 80,
+      "Symbol": "ITEM_ABILITY_PATCH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 81,
+      "Symbol": "ITEM_LONELY_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 82,
+      "Symbol": "ITEM_ADAMANT_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 83,
+      "Symbol": "ITEM_NAUGHTY_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 84,
+      "Symbol": "ITEM_BRAVE_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 85,
+      "Symbol": "ITEM_BOLD_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 86,
+      "Symbol": "ITEM_IMPISH_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 87,
+      "Symbol": "ITEM_LAX_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 88,
+      "Symbol": "ITEM_RELAXED_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 89,
+      "Symbol": "ITEM_MODEST_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 90,
+      "Symbol": "ITEM_MILD_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 91,
+      "Symbol": "ITEM_RASH_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 92,
+      "Symbol": "ITEM_QUIET_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 93,
+      "Symbol": "ITEM_CALM_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 94,
+      "Symbol": "ITEM_GENTLE_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 95,
+      "Symbol": "ITEM_CAREFUL_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 96,
+      "Symbol": "ITEM_SASSY_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 97,
+      "Symbol": "ITEM_TIMID_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 98,
+      "Symbol": "ITEM_HASTY_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 99,
+      "Symbol": "ITEM_JOLLY_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 100,
+      "Symbol": "ITEM_NAIVE_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 101,
+      "Symbol": "ITEM_SERIOUS_MINT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 102,
+      "Symbol": "ITEM_RARE_CANDY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 103,
+      "Symbol": "ITEM_EXP_CANDY_XS",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 104,
+      "Symbol": "ITEM_EXP_CANDY_S",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 105,
+      "Symbol": "ITEM_EXP_CANDY_M",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 106,
+      "Symbol": "ITEM_EXP_CANDY_L",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 107,
+      "Symbol": "ITEM_EXP_CANDY_XL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 108,
+      "Symbol": "ITEM_DYNAMAX_CANDY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 109,
+      "Symbol": "ITEM_BLUE_FLUTE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 110,
+      "Symbol": "ITEM_YELLOW_FLUTE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 111,
+      "Symbol": "ITEM_RED_FLUTE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 112,
+      "Symbol": "ITEM_BLACK_FLUTE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 113,
+      "Symbol": "ITEM_WHITE_FLUTE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 114,
+      "Symbol": "ITEM_REPEL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 115,
+      "Symbol": "ITEM_SUPER_REPEL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 116,
+      "Symbol": "ITEM_MAX_REPEL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 117,
+      "Symbol": "ITEM_LURE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 118,
+      "Symbol": "ITEM_SUPER_LURE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 119,
+      "Symbol": "ITEM_MAX_LURE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 121,
+      "Symbol": "ITEM_X_ATTACK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 122,
+      "Symbol": "ITEM_X_DEFENSE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 123,
+      "Symbol": "ITEM_X_SP_ATK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 124,
+      "Symbol": "ITEM_X_SP_DEF",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 125,
+      "Symbol": "ITEM_X_SPEED",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 126,
+      "Symbol": "ITEM_X_ACCURACY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 127,
+      "Symbol": "ITEM_DIRE_HIT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 128,
+      "Symbol": "ITEM_GUARD_SPEC",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 129,
+      "Symbol": "ITEM_POKE_DOLL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 130,
+      "Symbol": "ITEM_FLUFFY_TAIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 131,
+      "Symbol": "ITEM_POKE_TOY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 132,
+      "Symbol": "ITEM_MAX_MUSHROOMS",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 133,
+      "Symbol": "ITEM_BOTTLE_CAP",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 134,
+      "Symbol": "ITEM_GOLD_BOTTLE_CAP",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 135,
+      "Symbol": "ITEM_NUGGET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 136,
+      "Symbol": "ITEM_BIG_NUGGET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 137,
+      "Symbol": "ITEM_TINY_MUSHROOM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 138,
+      "Symbol": "ITEM_BIG_MUSHROOM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 139,
+      "Symbol": "ITEM_BALM_MUSHROOM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 140,
+      "Symbol": "ITEM_PEARL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 141,
+      "Symbol": "ITEM_BIG_PEARL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 142,
+      "Symbol": "ITEM_PEARL_STRING",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 143,
+      "Symbol": "ITEM_STARDUST",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 144,
+      "Symbol": "ITEM_STAR_PIECE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 145,
+      "Symbol": "ITEM_COMET_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 146,
+      "Symbol": "ITEM_SHOAL_SALT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 147,
+      "Symbol": "ITEM_SHOAL_SHELL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 148,
+      "Symbol": "ITEM_RED_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 149,
+      "Symbol": "ITEM_BLUE_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 150,
+      "Symbol": "ITEM_YELLOW_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 151,
+      "Symbol": "ITEM_GREEN_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 152,
+      "Symbol": "ITEM_HEART_SCALE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 153,
+      "Symbol": "ITEM_HONEY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 154,
+      "Symbol": "ITEM_RARE_BONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 155,
+      "Symbol": "ITEM_ODD_KEYSTONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 156,
+      "Symbol": "ITEM_PRETTY_FEATHER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 157,
+      "Symbol": "ITEM_RELIC_COPPER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 158,
+      "Symbol": "ITEM_RELIC_SILVER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 159,
+      "Symbol": "ITEM_RELIC_GOLD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 160,
+      "Symbol": "ITEM_RELIC_VASE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 161,
+      "Symbol": "ITEM_RELIC_BAND",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 162,
+      "Symbol": "ITEM_RELIC_STATUE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 163,
+      "Symbol": "ITEM_RELIC_CROWN",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 164,
+      "Symbol": "ITEM_STRANGE_SOUVENIR",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 170,
+      "Symbol": "ITEM_ARMOR_FOSSIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 171,
+      "Symbol": "ITEM_SKULL_FOSSIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 172,
+      "Symbol": "ITEM_COVER_FOSSIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 173,
+      "Symbol": "ITEM_PLUME_FOSSIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 174,
+      "Symbol": "ITEM_JAW_FOSSIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 175,
+      "Symbol": "ITEM_SAIL_FOSSIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 176,
+      "Symbol": "ITEM_FOSSILIZED_BIRD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 177,
+      "Symbol": "ITEM_FOSSILIZED_FISH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 178,
+      "Symbol": "ITEM_FOSSILIZED_DRAKE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 179,
+      "Symbol": "ITEM_FOSSILIZED_DINO",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 180,
+      "Symbol": "ITEM_GROWTH_MULCH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 181,
+      "Symbol": "ITEM_DAMP_MULCH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 182,
+      "Symbol": "ITEM_STABLE_MULCH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 183,
+      "Symbol": "ITEM_GOOEY_MULCH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 184,
+      "Symbol": "ITEM_RICH_MULCH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 185,
+      "Symbol": "ITEM_SURPRISE_MULCH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 186,
+      "Symbol": "ITEM_BOOST_MULCH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 187,
+      "Symbol": "ITEM_AMAZE_MULCH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 188,
+      "Symbol": "ITEM_RED_APRICORN",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 189,
+      "Symbol": "ITEM_BLUE_APRICORN",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 190,
+      "Symbol": "ITEM_YELLOW_APRICORN",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 191,
+      "Symbol": "ITEM_GREEN_APRICORN",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 192,
+      "Symbol": "ITEM_PINK_APRICORN",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 193,
+      "Symbol": "ITEM_WHITE_APRICORN",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 194,
+      "Symbol": "ITEM_BLACK_APRICORN",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 195,
+      "Symbol": "ITEM_WISHING_PIECE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 196,
+      "Symbol": "ITEM_GALARICA_TWIG",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 197,
+      "Symbol": "ITEM_ARMORITE_ORE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 198,
+      "Symbol": "ITEM_DYNITE_ORE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 200,
+      "Symbol": "ITEM_HARBOR_MAIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 201,
+      "Symbol": "ITEM_GLITTER_MAIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 202,
+      "Symbol": "ITEM_MECH_MAIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 203,
+      "Symbol": "ITEM_WOOD_MAIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 204,
+      "Symbol": "ITEM_WAVE_MAIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 205,
+      "Symbol": "ITEM_BEAD_MAIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 206,
+      "Symbol": "ITEM_SHADOW_MAIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 207,
+      "Symbol": "ITEM_TROPIC_MAIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 208,
+      "Symbol": "ITEM_DREAM_MAIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 209,
+      "Symbol": "ITEM_FAB_MAIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 210,
+      "Symbol": "ITEM_RETRO_MAIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 211,
+      "Symbol": "ITEM_FIRE_STONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 212,
+      "Symbol": "ITEM_WATER_STONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 213,
+      "Symbol": "ITEM_THUNDER_STONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 214,
+      "Symbol": "ITEM_LEAF_STONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 215,
+      "Symbol": "ITEM_ICE_STONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 216,
+      "Symbol": "ITEM_SUN_STONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 217,
+      "Symbol": "ITEM_MOON_STONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 218,
+      "Symbol": "ITEM_SHINY_STONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 219,
+      "Symbol": "ITEM_DUSK_STONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 220,
+      "Symbol": "ITEM_DAWN_STONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 221,
+      "Symbol": "ITEM_SWEET_APPLE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 222,
+      "Symbol": "ITEM_TART_APPLE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 223,
+      "Symbol": "ITEM_CRACKED_POT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 224,
+      "Symbol": "ITEM_CHIPPED_POT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 225,
+      "Symbol": "ITEM_GALARICA_CUFF",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 226,
+      "Symbol": "ITEM_GALARICA_WREATH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 227,
+      "Symbol": "ITEM_DRAGON_SCALE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 228,
+      "Symbol": "ITEM_UPGRADE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 229,
+      "Symbol": "ITEM_PROTECTOR",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 230,
+      "Symbol": "ITEM_ELECTIRIZER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 231,
+      "Symbol": "ITEM_MAGMARIZER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 232,
+      "Symbol": "ITEM_DUBIOUS_DISC",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 233,
+      "Symbol": "ITEM_REAPER_CLOTH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 234,
+      "Symbol": "ITEM_PRISM_SCALE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 235,
+      "Symbol": "ITEM_WHIPPED_DREAM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 236,
+      "Symbol": "ITEM_SACHET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 237,
+      "Symbol": "ITEM_OVAL_STONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 238,
+      "Symbol": "ITEM_STRAWBERRY_SWEET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 239,
+      "Symbol": "ITEM_LOVE_SWEET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 240,
+      "Symbol": "ITEM_BERRY_SWEET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 241,
+      "Symbol": "ITEM_CLOVER_SWEET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 242,
+      "Symbol": "ITEM_FLOWER_SWEET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 243,
+      "Symbol": "ITEM_STAR_SWEET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 244,
+      "Symbol": "ITEM_RIBBON_SWEET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 245,
+      "Symbol": "ITEM_EVERSTONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 246,
+      "Symbol": "ITEM_RED_NECTAR",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 247,
+      "Symbol": "ITEM_YELLOW_NECTAR",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 248,
+      "Symbol": "ITEM_PINK_NECTAR",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 249,
+      "Symbol": "ITEM_PURPLE_NECTAR",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 250,
+      "Symbol": "ITEM_FLAME_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 251,
+      "Symbol": "ITEM_SPLASH_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 252,
+      "Symbol": "ITEM_ZAP_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 253,
+      "Symbol": "ITEM_MEADOW_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 254,
+      "Symbol": "ITEM_ICICLE_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 255,
+      "Symbol": "ITEM_FIST_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 256,
+      "Symbol": "ITEM_TOXIC_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 257,
+      "Symbol": "ITEM_EARTH_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 258,
+      "Symbol": "ITEM_SKY_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 259,
+      "Symbol": "ITEM_MIND_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 260,
+      "Symbol": "ITEM_INSECT_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 261,
+      "Symbol": "ITEM_STONE_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 262,
+      "Symbol": "ITEM_SPOOKY_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 263,
+      "Symbol": "ITEM_DRACO_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 264,
+      "Symbol": "ITEM_DREAD_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 265,
+      "Symbol": "ITEM_IRON_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 266,
+      "Symbol": "ITEM_PIXIE_PLATE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 267,
+      "Symbol": "ITEM_DOUSE_DRIVE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 268,
+      "Symbol": "ITEM_SHOCK_DRIVE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 269,
+      "Symbol": "ITEM_BURN_DRIVE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 270,
+      "Symbol": "ITEM_CHILL_DRIVE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 271,
+      "Symbol": "ITEM_FIRE_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 272,
+      "Symbol": "ITEM_WATER_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 273,
+      "Symbol": "ITEM_ELECTRIC_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 274,
+      "Symbol": "ITEM_GRASS_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 275,
+      "Symbol": "ITEM_ICE_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 276,
+      "Symbol": "ITEM_FIGHTING_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 277,
+      "Symbol": "ITEM_POISON_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 278,
+      "Symbol": "ITEM_GROUND_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 279,
+      "Symbol": "ITEM_FLYING_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 280,
+      "Symbol": "ITEM_PSYCHIC_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 281,
+      "Symbol": "ITEM_BUG_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 282,
+      "Symbol": "ITEM_ROCK_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 283,
+      "Symbol": "ITEM_GHOST_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 284,
+      "Symbol": "ITEM_DRAGON_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 285,
+      "Symbol": "ITEM_DARK_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 286,
+      "Symbol": "ITEM_STEEL_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 287,
+      "Symbol": "ITEM_FAIRY_MEMORY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 288,
+      "Symbol": "ITEM_RUSTED_SWORD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 289,
+      "Symbol": "ITEM_RUSTED_SHIELD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 290,
+      "Symbol": "ITEM_RED_ORB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 291,
+      "Symbol": "ITEM_BLUE_ORB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 292,
+      "Symbol": "ITEM_VENUSAURITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 293,
+      "Symbol": "ITEM_CHARIZARDITE_X",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 294,
+      "Symbol": "ITEM_CHARIZARDITE_Y",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 295,
+      "Symbol": "ITEM_BLASTOISINITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 296,
+      "Symbol": "ITEM_BEEDRILLITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 297,
+      "Symbol": "ITEM_PIDGEOTITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 298,
+      "Symbol": "ITEM_ALAKAZITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 299,
+      "Symbol": "ITEM_SLOWBRONITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 300,
+      "Symbol": "ITEM_GENGARITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 301,
+      "Symbol": "ITEM_KANGASKHANITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 302,
+      "Symbol": "ITEM_PINSIRITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 303,
+      "Symbol": "ITEM_GYARADOSITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 304,
+      "Symbol": "ITEM_AERODACTYLITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 305,
+      "Symbol": "ITEM_MEWTWONITE_X",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 306,
+      "Symbol": "ITEM_MEWTWONITE_Y",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 307,
+      "Symbol": "ITEM_AMPHAROSITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 308,
+      "Symbol": "ITEM_STEELIXITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 309,
+      "Symbol": "ITEM_SCIZORITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 310,
+      "Symbol": "ITEM_HERACRONITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 311,
+      "Symbol": "ITEM_HOUNDOOMINITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 312,
+      "Symbol": "ITEM_TYRANITARITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 313,
+      "Symbol": "ITEM_SCEPTILITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 314,
+      "Symbol": "ITEM_BLAZIKENITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 315,
+      "Symbol": "ITEM_SWAMPERTITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 316,
+      "Symbol": "ITEM_GARDEVOIRITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 317,
+      "Symbol": "ITEM_SABLENITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 318,
+      "Symbol": "ITEM_MAWILITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 319,
+      "Symbol": "ITEM_AGGRONITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 320,
+      "Symbol": "ITEM_MEDICHAMITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 321,
+      "Symbol": "ITEM_MANECTITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 322,
+      "Symbol": "ITEM_SHARPEDONITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 323,
+      "Symbol": "ITEM_CAMERUPTITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 324,
+      "Symbol": "ITEM_ALTARIANITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 325,
+      "Symbol": "ITEM_BANETTITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 326,
+      "Symbol": "ITEM_ABSOLITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 327,
+      "Symbol": "ITEM_GLALITITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 328,
+      "Symbol": "ITEM_SALAMENCITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 329,
+      "Symbol": "ITEM_METAGROSSITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 330,
+      "Symbol": "ITEM_LATIASITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 331,
+      "Symbol": "ITEM_LATIOSITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 332,
+      "Symbol": "ITEM_LOPUNNITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 333,
+      "Symbol": "ITEM_GARCHOMPITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 334,
+      "Symbol": "ITEM_LUCARIONITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 335,
+      "Symbol": "ITEM_ABOMASITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 336,
+      "Symbol": "ITEM_GALLADITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 337,
+      "Symbol": "ITEM_AUDINITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 338,
+      "Symbol": "ITEM_DIANCITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 339,
+      "Symbol": "ITEM_NORMAL_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 340,
+      "Symbol": "ITEM_FIRE_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 341,
+      "Symbol": "ITEM_WATER_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 342,
+      "Symbol": "ITEM_ELECTRIC_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 343,
+      "Symbol": "ITEM_GRASS_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 344,
+      "Symbol": "ITEM_ICE_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 345,
+      "Symbol": "ITEM_FIGHTING_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 346,
+      "Symbol": "ITEM_POISON_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 347,
+      "Symbol": "ITEM_GROUND_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 348,
+      "Symbol": "ITEM_FLYING_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 349,
+      "Symbol": "ITEM_PSYCHIC_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 350,
+      "Symbol": "ITEM_BUG_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 351,
+      "Symbol": "ITEM_ROCK_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 352,
+      "Symbol": "ITEM_GHOST_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 353,
+      "Symbol": "ITEM_DRAGON_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 354,
+      "Symbol": "ITEM_DARK_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 355,
+      "Symbol": "ITEM_STEEL_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 356,
+      "Symbol": "ITEM_FAIRY_GEM",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 357,
+      "Symbol": "ITEM_NORMALIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 358,
+      "Symbol": "ITEM_FIRIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 359,
+      "Symbol": "ITEM_WATERIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 360,
+      "Symbol": "ITEM_ELECTRIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 361,
+      "Symbol": "ITEM_GRASSIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 362,
+      "Symbol": "ITEM_ICIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 363,
+      "Symbol": "ITEM_FIGHTINIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 364,
+      "Symbol": "ITEM_POISONIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 365,
+      "Symbol": "ITEM_GROUNDIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 366,
+      "Symbol": "ITEM_FLYINIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 367,
+      "Symbol": "ITEM_PSYCHIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 368,
+      "Symbol": "ITEM_BUGINIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 369,
+      "Symbol": "ITEM_ROCKIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 370,
+      "Symbol": "ITEM_GHOSTIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 371,
+      "Symbol": "ITEM_DRAGONIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 372,
+      "Symbol": "ITEM_DARKINIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 373,
+      "Symbol": "ITEM_STEELIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 374,
+      "Symbol": "ITEM_FAIRIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 375,
+      "Symbol": "ITEM_PIKANIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 376,
+      "Symbol": "ITEM_EEVIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 377,
+      "Symbol": "ITEM_SNORLIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 378,
+      "Symbol": "ITEM_MEWNIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 379,
+      "Symbol": "ITEM_DECIDIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 380,
+      "Symbol": "ITEM_INCINIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 381,
+      "Symbol": "ITEM_PRIMARIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 382,
+      "Symbol": "ITEM_LYCANIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 383,
+      "Symbol": "ITEM_MIMIKIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 384,
+      "Symbol": "ITEM_KOMMONIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 385,
+      "Symbol": "ITEM_TAPUNIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 386,
+      "Symbol": "ITEM_SOLGANIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 387,
+      "Symbol": "ITEM_LUNALIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 388,
+      "Symbol": "ITEM_MARSHADIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 389,
+      "Symbol": "ITEM_ALORAICHIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 390,
+      "Symbol": "ITEM_PIKASHUNIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 391,
+      "Symbol": "ITEM_ULTRANECROZIUM_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 392,
+      "Symbol": "ITEM_LIGHT_BALL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 393,
+      "Symbol": "ITEM_LEEK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 394,
+      "Symbol": "ITEM_THICK_CLUB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 395,
+      "Symbol": "ITEM_LUCKY_PUNCH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 396,
+      "Symbol": "ITEM_METAL_POWDER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 397,
+      "Symbol": "ITEM_QUICK_POWDER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 398,
+      "Symbol": "ITEM_DEEP_SEA_SCALE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 399,
+      "Symbol": "ITEM_DEEP_SEA_TOOTH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 400,
+      "Symbol": "ITEM_SOUL_DEW",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 401,
+      "Symbol": "ITEM_ADAMANT_ORB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 402,
+      "Symbol": "ITEM_LUSTROUS_ORB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 403,
+      "Symbol": "ITEM_GRISEOUS_ORB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 404,
+      "Symbol": "ITEM_SEA_INCENSE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 405,
+      "Symbol": "ITEM_LAX_INCENSE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 406,
+      "Symbol": "ITEM_ODD_INCENSE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 407,
+      "Symbol": "ITEM_ROCK_INCENSE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 408,
+      "Symbol": "ITEM_FULL_INCENSE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 409,
+      "Symbol": "ITEM_WAVE_INCENSE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 410,
+      "Symbol": "ITEM_ROSE_INCENSE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 411,
+      "Symbol": "ITEM_LUCK_INCENSE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 412,
+      "Symbol": "ITEM_PURE_INCENSE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 413,
+      "Symbol": "ITEM_RED_SCARF",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 414,
+      "Symbol": "ITEM_BLUE_SCARF",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 415,
+      "Symbol": "ITEM_PINK_SCARF",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 416,
+      "Symbol": "ITEM_GREEN_SCARF",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 417,
+      "Symbol": "ITEM_YELLOW_SCARF",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 418,
+      "Symbol": "ITEM_MACHO_BRACE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 419,
+      "Symbol": "ITEM_POWER_WEIGHT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 420,
+      "Symbol": "ITEM_POWER_BRACER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 421,
+      "Symbol": "ITEM_POWER_BELT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 422,
+      "Symbol": "ITEM_POWER_LENS",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 423,
+      "Symbol": "ITEM_POWER_BAND",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 424,
+      "Symbol": "ITEM_POWER_ANKLET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 425,
+      "Symbol": "ITEM_SILK_SCARF",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 426,
+      "Symbol": "ITEM_CHARCOAL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 427,
+      "Symbol": "ITEM_MYSTIC_WATER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 428,
+      "Symbol": "ITEM_MAGNET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 429,
+      "Symbol": "ITEM_MIRACLE_SEED",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 430,
+      "Symbol": "ITEM_NEVER_MELT_ICE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 431,
+      "Symbol": "ITEM_BLACK_BELT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 432,
+      "Symbol": "ITEM_POISON_BARB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 433,
+      "Symbol": "ITEM_SOFT_SAND",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 434,
+      "Symbol": "ITEM_SHARP_BEAK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 435,
+      "Symbol": "ITEM_TWISTED_SPOON",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 436,
+      "Symbol": "ITEM_SILVER_POWDER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 437,
+      "Symbol": "ITEM_HARD_STONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 438,
+      "Symbol": "ITEM_SPELL_TAG",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 439,
+      "Symbol": "ITEM_DRAGON_FANG",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 440,
+      "Symbol": "ITEM_BLACK_GLASSES",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 441,
+      "Symbol": "ITEM_METAL_COAT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 442,
+      "Symbol": "ITEM_CHOICE_BAND",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 443,
+      "Symbol": "ITEM_CHOICE_SPECS",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 444,
+      "Symbol": "ITEM_CHOICE_SCARF",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 445,
+      "Symbol": "ITEM_FLAME_ORB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 446,
+      "Symbol": "ITEM_TOXIC_ORB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 447,
+      "Symbol": "ITEM_DAMP_ROCK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 448,
+      "Symbol": "ITEM_HEAT_ROCK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 449,
+      "Symbol": "ITEM_SMOOTH_ROCK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 450,
+      "Symbol": "ITEM_ICY_ROCK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 451,
+      "Symbol": "ITEM_ELECTRIC_SEED",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 452,
+      "Symbol": "ITEM_PSYCHIC_SEED",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 453,
+      "Symbol": "ITEM_MISTY_SEED",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 454,
+      "Symbol": "ITEM_GRASSY_SEED",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 455,
+      "Symbol": "ITEM_ABSORB_BULB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 456,
+      "Symbol": "ITEM_CELL_BATTERY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 457,
+      "Symbol": "ITEM_LUMINOUS_MOSS",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 458,
+      "Symbol": "ITEM_SNOWBALL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 459,
+      "Symbol": "ITEM_BRIGHT_POWDER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 460,
+      "Symbol": "ITEM_WHITE_HERB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 462,
+      "Symbol": "ITEM_QUICK_CLAW",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 463,
+      "Symbol": "ITEM_SOOTHE_BELL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 464,
+      "Symbol": "ITEM_MENTAL_HERB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 465,
+      "Symbol": "ITEM_KINGS_ROCK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 466,
+      "Symbol": "ITEM_AMULET_COIN",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 467,
+      "Symbol": "ITEM_CLEANSE_TAG",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 468,
+      "Symbol": "ITEM_SMOKE_BALL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 469,
+      "Symbol": "ITEM_FOCUS_BAND",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 470,
+      "Symbol": "ITEM_LUCKY_EGG",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 471,
+      "Symbol": "ITEM_SCOPE_LENS",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 472,
+      "Symbol": "ITEM_LEFTOVERS",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 473,
+      "Symbol": "ITEM_SHELL_BELL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 474,
+      "Symbol": "ITEM_WIDE_LENS",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 475,
+      "Symbol": "ITEM_MUSCLE_BAND",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 476,
+      "Symbol": "ITEM_WISE_GLASSES",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 477,
+      "Symbol": "ITEM_EXPERT_BELT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 478,
+      "Symbol": "ITEM_LIGHT_CLAY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 479,
+      "Symbol": "ITEM_LIFE_ORB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 480,
+      "Symbol": "ITEM_POWER_HERB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 481,
+      "Symbol": "ITEM_FOCUS_SASH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 482,
+      "Symbol": "ITEM_ZOOM_LENS",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 483,
+      "Symbol": "ITEM_METRONOME",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 484,
+      "Symbol": "ITEM_IRON_BALL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 485,
+      "Symbol": "ITEM_LAGGING_TAIL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 486,
+      "Symbol": "ITEM_DESTINY_KNOT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 487,
+      "Symbol": "ITEM_BLACK_SLUDGE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 488,
+      "Symbol": "ITEM_GRIP_CLAW",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 489,
+      "Symbol": "ITEM_STICKY_BARB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 490,
+      "Symbol": "ITEM_SHED_SHELL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 491,
+      "Symbol": "ITEM_BIG_ROOT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 492,
+      "Symbol": "ITEM_RAZOR_CLAW",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 493,
+      "Symbol": "ITEM_RAZOR_FANG",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 494,
+      "Symbol": "ITEM_EVIOLITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 495,
+      "Symbol": "ITEM_FLOAT_STONE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 496,
+      "Symbol": "ITEM_ROCKY_HELMET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 497,
+      "Symbol": "ITEM_AIR_BALLOON",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 498,
+      "Symbol": "ITEM_RED_CARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 499,
+      "Symbol": "ITEM_RING_TARGET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 500,
+      "Symbol": "ITEM_BINDING_BAND",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 501,
+      "Symbol": "ITEM_EJECT_BUTTON",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 502,
+      "Symbol": "ITEM_WEAKNESS_POLICY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 503,
+      "Symbol": "ITEM_ASSAULT_VEST",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 504,
+      "Symbol": "ITEM_SAFETY_GOGGLES",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 505,
+      "Symbol": "ITEM_ADRENALINE_ORB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 506,
+      "Symbol": "ITEM_TERRAIN_EXTENDER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 507,
+      "Symbol": "ITEM_PROTECTIVE_PADS",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 508,
+      "Symbol": "ITEM_THROAT_SPRAY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 509,
+      "Symbol": "ITEM_EJECT_PACK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 510,
+      "Symbol": "ITEM_HEAVY_DUTY_BOOTS",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 511,
+      "Symbol": "ITEM_BLUNDER_POLICY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 512,
+      "Symbol": "ITEM_ROOM_SERVICE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 513,
+      "Symbol": "ITEM_UTILITY_UMBRELLA",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 515,
+      "Symbol": "ITEM_CHESTO_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 516,
+      "Symbol": "ITEM_PECHA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 517,
+      "Symbol": "ITEM_RAWST_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 518,
+      "Symbol": "ITEM_ASPEAR_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 519,
+      "Symbol": "ITEM_LEPPA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 520,
+      "Symbol": "ITEM_ORAN_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 521,
+      "Symbol": "ITEM_PERSIM_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 522,
+      "Symbol": "ITEM_LUM_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 523,
+      "Symbol": "ITEM_SITRUS_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 524,
+      "Symbol": "ITEM_FIGY_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 525,
+      "Symbol": "ITEM_WIKI_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 526,
+      "Symbol": "ITEM_MAGO_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 527,
+      "Symbol": "ITEM_AGUAV_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 528,
+      "Symbol": "ITEM_IAPAPA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 529,
+      "Symbol": "ITEM_RAZZ_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 530,
+      "Symbol": "ITEM_BLUK_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 531,
+      "Symbol": "ITEM_NANAB_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 532,
+      "Symbol": "ITEM_WEPEAR_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 533,
+      "Symbol": "ITEM_PINAP_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 534,
+      "Symbol": "ITEM_POMEG_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 535,
+      "Symbol": "ITEM_KELPSY_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 536,
+      "Symbol": "ITEM_QUALOT_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 537,
+      "Symbol": "ITEM_HONDEW_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 538,
+      "Symbol": "ITEM_GREPA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 539,
+      "Symbol": "ITEM_TAMATO_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 540,
+      "Symbol": "ITEM_CORNN_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 541,
+      "Symbol": "ITEM_MAGOST_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 542,
+      "Symbol": "ITEM_RABUTA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 543,
+      "Symbol": "ITEM_NOMEL_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 544,
+      "Symbol": "ITEM_SPELON_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 545,
+      "Symbol": "ITEM_PAMTRE_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 546,
+      "Symbol": "ITEM_WATMEL_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 547,
+      "Symbol": "ITEM_DURIN_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 548,
+      "Symbol": "ITEM_BELUE_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 549,
+      "Symbol": "ITEM_CHILAN_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 550,
+      "Symbol": "ITEM_OCCA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 551,
+      "Symbol": "ITEM_PASSHO_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 552,
+      "Symbol": "ITEM_WACAN_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 553,
+      "Symbol": "ITEM_RINDO_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 554,
+      "Symbol": "ITEM_YACHE_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 555,
+      "Symbol": "ITEM_CHOPLE_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 556,
+      "Symbol": "ITEM_KEBIA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 557,
+      "Symbol": "ITEM_SHUCA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 558,
+      "Symbol": "ITEM_COBA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 559,
+      "Symbol": "ITEM_PAYAPA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 560,
+      "Symbol": "ITEM_TANGA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 561,
+      "Symbol": "ITEM_CHARTI_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 562,
+      "Symbol": "ITEM_KASIB_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 563,
+      "Symbol": "ITEM_HABAN_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 564,
+      "Symbol": "ITEM_COLBUR_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 565,
+      "Symbol": "ITEM_BABIRI_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 566,
+      "Symbol": "ITEM_ROSELI_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 567,
+      "Symbol": "ITEM_LIECHI_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 568,
+      "Symbol": "ITEM_GANLON_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 569,
+      "Symbol": "ITEM_SALAC_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 570,
+      "Symbol": "ITEM_PETAYA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 571,
+      "Symbol": "ITEM_APICOT_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 572,
+      "Symbol": "ITEM_LANSAT_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 573,
+      "Symbol": "ITEM_STARF_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 574,
+      "Symbol": "ITEM_ENIGMA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 575,
+      "Symbol": "ITEM_MICLE_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 576,
+      "Symbol": "ITEM_CUSTAP_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 577,
+      "Symbol": "ITEM_JABOCA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 578,
+      "Symbol": "ITEM_ROWAP_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 579,
+      "Symbol": "ITEM_KEE_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 580,
+      "Symbol": "ITEM_MARANGA_BERRY",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 581,
+      "Symbol": "ITEM_ENIGMA_BERRY_E_READER",
+      "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 632,
+      "Symbol": "ITEM_TM51",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 633,
+      "Symbol": "ITEM_TM52",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 634,
+      "Symbol": "ITEM_TM53",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 635,
+      "Symbol": "ITEM_TM54",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 636,
+      "Symbol": "ITEM_TM55",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 637,
+      "Symbol": "ITEM_TM56",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 638,
+      "Symbol": "ITEM_TM57",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 639,
+      "Symbol": "ITEM_TM58",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 640,
+      "Symbol": "ITEM_TM59",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 641,
+      "Symbol": "ITEM_TM60",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 642,
+      "Symbol": "ITEM_TM61",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 643,
+      "Symbol": "ITEM_TM62",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 644,
+      "Symbol": "ITEM_TM63",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 645,
+      "Symbol": "ITEM_TM64",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 646,
+      "Symbol": "ITEM_TM65",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 647,
+      "Symbol": "ITEM_TM66",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 648,
+      "Symbol": "ITEM_TM67",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 649,
+      "Symbol": "ITEM_TM68",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 650,
+      "Symbol": "ITEM_TM69",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 651,
+      "Symbol": "ITEM_TM70",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 652,
+      "Symbol": "ITEM_TM71",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 653,
+      "Symbol": "ITEM_TM72",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 654,
+      "Symbol": "ITEM_TM73",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 655,
+      "Symbol": "ITEM_TM74",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 656,
+      "Symbol": "ITEM_TM75",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 657,
+      "Symbol": "ITEM_TM76",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 658,
+      "Symbol": "ITEM_TM77",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 659,
+      "Symbol": "ITEM_TM78",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 660,
+      "Symbol": "ITEM_TM79",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 661,
+      "Symbol": "ITEM_TM80",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 662,
+      "Symbol": "ITEM_TM81",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 663,
+      "Symbol": "ITEM_TM82",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 664,
+      "Symbol": "ITEM_TM83",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 665,
+      "Symbol": "ITEM_TM84",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 666,
+      "Symbol": "ITEM_TM85",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 667,
+      "Symbol": "ITEM_TM86",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 668,
+      "Symbol": "ITEM_TM87",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 669,
+      "Symbol": "ITEM_TM88",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 670,
+      "Symbol": "ITEM_TM89",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 671,
+      "Symbol": "ITEM_TM90",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 672,
+      "Symbol": "ITEM_TM91",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 673,
+      "Symbol": "ITEM_TM92",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 674,
+      "Symbol": "ITEM_TM93",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 675,
+      "Symbol": "ITEM_TM94",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 676,
+      "Symbol": "ITEM_TM95",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 677,
+      "Symbol": "ITEM_TM96",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 678,
+      "Symbol": "ITEM_TM97",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 679,
+      "Symbol": "ITEM_TM98",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 680,
+      "Symbol": "ITEM_TM99",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 681,
+      "Symbol": "ITEM_TM100",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 690,
+      "Symbol": "ITEM_OVAL_CHARM",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 691,
+      "Symbol": "ITEM_SHINY_CHARM",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 692,
+      "Symbol": "ITEM_CATCHING_CHARM",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 693,
+      "Symbol": "ITEM_EXP_CHARM",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 694,
+      "Symbol": "ITEM_ROTOM_CATALOG",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 695,
+      "Symbol": "ITEM_GRACIDEA",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 696,
+      "Symbol": "ITEM_REVEAL_GLASS",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 697,
+      "Symbol": "ITEM_DNA_SPLICERS",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 698,
+      "Symbol": "ITEM_ZYGARDE_CUBE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 699,
+      "Symbol": "ITEM_PRISON_BOTTLE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 700,
+      "Symbol": "ITEM_N_SOLARIZER",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 701,
+      "Symbol": "ITEM_N_LUNARIZER",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 702,
+      "Symbol": "ITEM_REINS_OF_UNITY",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 703,
+      "Symbol": "ITEM_MEGA_RING",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 704,
+      "Symbol": "ITEM_Z_POWER_RING",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 705,
+      "Symbol": "ITEM_DYNAMAX_BAND",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 706,
+      "Symbol": "ITEM_BICYCLE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 707,
+      "Symbol": "ITEM_MACH_BIKE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 708,
+      "Symbol": "ITEM_ACRO_BIKE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 709,
+      "Symbol": "ITEM_OLD_ROD",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 710,
+      "Symbol": "ITEM_GOOD_ROD",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 711,
+      "Symbol": "ITEM_SUPER_ROD",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 712,
+      "Symbol": "ITEM_DOWSING_MACHINE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 713,
+      "Symbol": "ITEM_TOWN_MAP",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 714,
+      "Symbol": "ITEM_VS_SEEKER",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 715,
+      "Symbol": "ITEM_TM_CASE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 716,
+      "Symbol": "ITEM_BERRY_POUCH",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 717,
+      "Symbol": "ITEM_POKEMON_BOX_LINK",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 718,
+      "Symbol": "ITEM_COIN_CASE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 719,
+      "Symbol": "ITEM_POWDER_JAR",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 720,
+      "Symbol": "ITEM_WAILMER_PAIL",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 721,
+      "Symbol": "ITEM_POKE_RADAR",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 722,
+      "Symbol": "ITEM_POKEBLOCK_CASE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 723,
+      "Symbol": "ITEM_SOOT_SACK",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 724,
+      "Symbol": "ITEM_POKE_FLUTE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 725,
+      "Symbol": "ITEM_FAME_CHECKER",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 726,
+      "Symbol": "ITEM_TEACHY_TV",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 727,
+      "Symbol": "ITEM_SS_TICKET",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 728,
+      "Symbol": "ITEM_EON_TICKET",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 729,
+      "Symbol": "ITEM_MYSTIC_TICKET",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 730,
+      "Symbol": "ITEM_AURORA_TICKET",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 731,
+      "Symbol": "ITEM_OLD_SEA_MAP",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 732,
+      "Symbol": "ITEM_LETTER",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 733,
+      "Symbol": "ITEM_DEVON_PARTS",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 734,
+      "Symbol": "ITEM_GO_GOGGLES",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 735,
+      "Symbol": "ITEM_DEVON_SCOPE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 736,
+      "Symbol": "ITEM_BASEMENT_KEY",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 737,
+      "Symbol": "ITEM_SCANNER",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 738,
+      "Symbol": "ITEM_STORAGE_KEY",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 739,
+      "Symbol": "ITEM_KEY_TO_ROOM_1",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 740,
+      "Symbol": "ITEM_KEY_TO_ROOM_2",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 741,
+      "Symbol": "ITEM_KEY_TO_ROOM_4",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 742,
+      "Symbol": "ITEM_KEY_TO_ROOM_6",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 743,
+      "Symbol": "ITEM_METEORITE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 744,
+      "Symbol": "ITEM_MAGMA_EMBLEM",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 745,
+      "Symbol": "ITEM_CONTEST_PASS",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 746,
+      "Symbol": "ITEM_PARCEL",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 747,
+      "Symbol": "ITEM_SECRET_KEY",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 748,
+      "Symbol": "ITEM_BIKE_VOUCHER",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 749,
+      "Symbol": "ITEM_GOLD_TEETH",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 750,
+      "Symbol": "ITEM_CARD_KEY",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 751,
+      "Symbol": "ITEM_LIFT_KEY",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 752,
+      "Symbol": "ITEM_SILPH_SCOPE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 753,
+      "Symbol": "ITEM_TRI_PASS",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 754,
+      "Symbol": "ITEM_RAINBOW_PASS",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 755,
+      "Symbol": "ITEM_TEA",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 756,
+      "Symbol": "ITEM_RUBY",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 757,
+      "Symbol": "ITEM_SAPPHIRE",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 758,
+      "Symbol": "ITEM_ABILITY_SHIELD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 759,
+      "Symbol": "ITEM_CLEAR_AMULET",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 760,
+      "Symbol": "ITEM_PUNCHING_GLOVE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 761,
+      "Symbol": "ITEM_COVERT_CLOAK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 762,
+      "Symbol": "ITEM_LOADED_DICE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 763,
+      "Symbol": "ITEM_AUSPICIOUS_ARMOR",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 764,
+      "Symbol": "ITEM_BOOSTER_ENERGY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 765,
+      "Symbol": "ITEM_BIG_BAMBOO_SHOOT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 766,
+      "Symbol": "ITEM_GIMMIGHOUL_COIN",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 767,
+      "Symbol": "ITEM_LEADERS_CREST",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 768,
+      "Symbol": "ITEM_MALICIOUS_ARMOR",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 769,
+      "Symbol": "ITEM_MIRROR_HERB",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 770,
+      "Symbol": "ITEM_SCROLL_OF_DARKNESS",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 771,
+      "Symbol": "ITEM_SCROLL_OF_WATERS",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 772,
+      "Symbol": "ITEM_TERA_ORB",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 773,
+      "Symbol": "ITEM_TINY_BAMBOO_SHOOT",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 774,
+      "Symbol": "ITEM_BUG_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 775,
+      "Symbol": "ITEM_DARK_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 776,
+      "Symbol": "ITEM_DRAGON_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 777,
+      "Symbol": "ITEM_ELECTRIC_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 778,
+      "Symbol": "ITEM_FAIRY_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 779,
+      "Symbol": "ITEM_FIGHTING_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 780,
+      "Symbol": "ITEM_FIRE_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 781,
+      "Symbol": "ITEM_FLYING_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 782,
+      "Symbol": "ITEM_GHOST_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 783,
+      "Symbol": "ITEM_GRASS_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 784,
+      "Symbol": "ITEM_GROUND_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 785,
+      "Symbol": "ITEM_ICE_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 786,
+      "Symbol": "ITEM_NORMAL_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 787,
+      "Symbol": "ITEM_POISON_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 788,
+      "Symbol": "ITEM_PSYCHIC_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 789,
+      "Symbol": "ITEM_ROCK_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 790,
+      "Symbol": "ITEM_STEEL_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 791,
+      "Symbol": "ITEM_WATER_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 792,
+      "Symbol": "ITEM_ADAMANT_CRYSTAL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 793,
+      "Symbol": "ITEM_GRISEOUS_CORE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 794,
+      "Symbol": "ITEM_LUSTROUS_GLOBE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 795,
+      "Symbol": "ITEM_BLACK_AUGURITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 796,
+      "Symbol": "ITEM_LINKING_CORD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 797,
+      "Symbol": "ITEM_PEAT_BLOCK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 798,
+      "Symbol": "ITEM_BERSERK_GENE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 799,
+      "Symbol": "ITEM_FAIRY_FEATHER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 800,
+      "Symbol": "ITEM_SYRUPY_APPLE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 801,
+      "Symbol": "ITEM_UNREMARKABLE_TEACUP",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 802,
+      "Symbol": "ITEM_MASTERPIECE_TEACUP",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 803,
+      "Symbol": "ITEM_CORNERSTONE_MASK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 804,
+      "Symbol": "ITEM_WELLSPRING_MASK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 805,
+      "Symbol": "ITEM_HEARTHFLAME_MASK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 806,
+      "Symbol": "ITEM_HEALTH_MOCHI",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 807,
+      "Symbol": "ITEM_MUSCLE_MOCHI",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 808,
+      "Symbol": "ITEM_RESIST_MOCHI",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 809,
+      "Symbol": "ITEM_GENIUS_MOCHI",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 810,
+      "Symbol": "ITEM_CLEVER_MOCHI",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 811,
+      "Symbol": "ITEM_SWIFT_MOCHI",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 812,
+      "Symbol": "ITEM_FRESH_START_MOCHI",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 813,
+      "Symbol": "ITEM_GLIMMERING_CHARM",
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 814,
+      "Symbol": "ITEM_METAL_ALLOY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 815,
+      "Symbol": "ITEM_STELLAR_TERA_SHARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 816,
+      "Symbol": "ITEM_JUBILIFE_MUFFIN",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 817,
+      "Symbol": "ITEM_REMEDY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 818,
+      "Symbol": "ITEM_FINE_REMEDY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 819,
+      "Symbol": "ITEM_SUPERB_REMEDY",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 820,
+      "Symbol": "ITEM_AUX_EVASION",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 821,
+      "Symbol": "ITEM_AUX_GUARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 822,
+      "Symbol": "ITEM_AUX_POWER",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 823,
+      "Symbol": "ITEM_AUX_POWERGUARD",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 824,
+      "Symbol": "ITEM_CHOICE_DUMPLING",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 825,
+      "Symbol": "ITEM_SWAP_SNACK",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 826,
+      "Symbol": "ITEM_TWICE_SPICED_RADISH",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 827,
+      "Symbol": "ITEM_POKESHI_DOLL",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 828,
+      "Symbol": "ITEM_STRANGE_BALL",
+      "Pocket": "POCKET_POKE_BALLS"
+    },
+    {
+      "Id": 829,
+      "Symbol": "ITEM_CLEFABLITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 830,
+      "Symbol": "ITEM_VICTREEBELITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 831,
+      "Symbol": "ITEM_STARMINITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 832,
+      "Symbol": "ITEM_DRAGONINITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 833,
+      "Symbol": "ITEM_MEGANIUMITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 834,
+      "Symbol": "ITEM_FERALIGITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 835,
+      "Symbol": "ITEM_SKARMORITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 836,
+      "Symbol": "ITEM_FROSLASSITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 837,
+      "Symbol": "ITEM_EMBOARITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 838,
+      "Symbol": "ITEM_EXCADRITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 839,
+      "Symbol": "ITEM_SCOLIPITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 840,
+      "Symbol": "ITEM_SCRAFTINITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 841,
+      "Symbol": "ITEM_EELEKTROSSITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 842,
+      "Symbol": "ITEM_CHANDELURITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 843,
+      "Symbol": "ITEM_CHESNAUGHTITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 844,
+      "Symbol": "ITEM_DELPHOXITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 845,
+      "Symbol": "ITEM_GRENINJITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 846,
+      "Symbol": "ITEM_PYROARITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 847,
+      "Symbol": "ITEM_FLOETTITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 848,
+      "Symbol": "ITEM_MALAMARITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 849,
+      "Symbol": "ITEM_BARBARACITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 850,
+      "Symbol": "ITEM_DRAGALGITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 851,
+      "Symbol": "ITEM_HAWLUCHANITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 852,
+      "Symbol": "ITEM_ZYGARDITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 853,
+      "Symbol": "ITEM_DRAMPANITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 854,
+      "Symbol": "ITEM_FALINKSITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 855,
+      "Symbol": "ITEM_HEATRANITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 856,
+      "Symbol": "ITEM_DARKRANITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 857,
+      "Symbol": "ITEM_ZERAORITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 858,
+      "Symbol": "ITEM_RAICHUNITE_X",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 859,
+      "Symbol": "ITEM_RAICHUNITE_Y",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 860,
+      "Symbol": "ITEM_CHIMECHITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 861,
+      "Symbol": "ITEM_ABSOLITE_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 862,
+      "Symbol": "ITEM_STARAPTITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 863,
+      "Symbol": "ITEM_GARCHOMPITE_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 864,
+      "Symbol": "ITEM_LUCARIONITE_Z",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 865,
+      "Symbol": "ITEM_GOLURKITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 866,
+      "Symbol": "ITEM_MEOWSTICITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 867,
+      "Symbol": "ITEM_CRABOMINITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 868,
+      "Symbol": "ITEM_GOLISOPITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 869,
+      "Symbol": "ITEM_MAGEARNITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 870,
+      "Symbol": "ITEM_SCOVILLAINITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 871,
+      "Symbol": "ITEM_BAXCALIBRITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 872,
+      "Symbol": "ITEM_TATSUGIRINITE",
+      "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 873,
+      "Symbol": "ITEM_GLIMMORANITE",
+      "Pocket": "POCKET_ITEMS"
+    }
+  ],
+  "BlockedItems": [
+    {
+      "Symbol": "ITEM_ESCAPE_ROPE",
+      "Reason": "Conditional/nonliteral pocket requires effective configuration review"
+    },
+    {
+      "Symbol": "ITEM_HELIX_FOSSIL",
+      "Reason": "Conditional/nonliteral pocket requires effective configuration review"
+    },
+    {
+      "Symbol": "ITEM_DOME_FOSSIL",
+      "Reason": "Conditional/nonliteral pocket requires effective configuration review"
+    },
+    {
+      "Symbol": "ITEM_OLD_AMBER",
+      "Reason": "Conditional/nonliteral pocket requires effective configuration review"
+    },
+    {
+      "Symbol": "ITEM_ROOT_FOSSIL",
+      "Reason": "Conditional/nonliteral pocket requires effective configuration review"
+    },
+    {
+      "Symbol": "ITEM_CLAW_FOSSIL",
+      "Reason": "Conditional/nonliteral pocket requires effective configuration review"
+    },
+    {
+      "Symbol": "ITEM_EXP_SHARE",
+      "Reason": "Conditional/nonliteral pocket requires effective configuration review"
+    }
+  ],
+  "Scope": "Ordinary source literal pockets/count capacity only. C# profile deliberately permits one stack per item; multi-stack ordinary additions remain explicitly blocked. Conditional pockets fail closed. No native slot order, Pyramid/PC/secret-base side effects, obtain-item presentation or item-effect certification.",
+  "SourceHashes": {
+    "include/constants/global.h": "ae810404d35462e58877f206d2df25bb0ac257279721f8b42e1ca327e49c5139",
+    "include/constants/items.h": "2d37d71fd294fbfc148cace384c08cecd23d81c21300d28862176bf9bf75cb56",
+    "src/data/items.h": "107f1b78a457f3a9c48749f325d674b62fe559b0ebfc365db13e82b00b19ecd3",
+    "src/item.c": "df9819e23830ef8ed2b0adac0ce3f76c0d197ddf0e8f8283826ff184157bdde5"
+  }
+}

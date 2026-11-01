@@ -87,7 +87,8 @@ public sealed class NativeEventServices
     public IMovementScheduler? Movement { get; }
     public SourceWorldStateService? State { get; }
     public NativeObjectRegistry? Objects { get; }
+    public INativeTrainerBattleService098? TrainerBattles { get; }
     public NativeEventServices(IDialogueService dialogue,IEventHostService host,IMovementScheduler? movement=null,
-        SourceWorldStateService? state=null,NativeObjectRegistry? objects=null)
-    { Dialogue=dialogue;Host=host;Movement=movement;State=state;Objects=objects; }
+        SourceWorldStateService? state=null,NativeObjectRegistry? objects=null,INativeTrainerBattleService098? trainerBattles=null)
+    { Dialogue=dialogue;Host=host;Movement=movement;State=state;Objects=objects;TrainerBattles=trainerBattles; }
 }

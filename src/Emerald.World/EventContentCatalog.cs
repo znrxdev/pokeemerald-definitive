@@ -11,9 +11,10 @@ public sealed class EventContentCatalog
     private readonly IReadOnlyDictionary<string,SourceEventEntry> _events;
     private readonly IReadOnlyDictionary<string,SourceDialogueEntry> _dialogues;
     public bool MovementEnabled { get; }
-    public EventContentCatalog(SourceEventBundle bundle,bool movementEnabled=false)
+    public bool TrainerBattlesEnabled { get; }
+    public EventContentCatalog(SourceEventBundle bundle,bool movementEnabled=false,bool trainerBattlesEnabled=false)
     {
-        MovementEnabled=movementEnabled;
+        MovementEnabled=movementEnabled;TrainerBattlesEnabled=trainerBattlesEnabled;
         if(bundle.SchemaVersion!=1 || bundle.MacroSourceSha256.Length!=64)throw new InvalidDataException("Invalid event bundle provenance.");
         _events=bundle.Events.ToDictionary(e=>e.Id,StringComparer.Ordinal);
         _dialogues=bundle.Dialogues.ToDictionary(e=>e.Id,StringComparer.Ordinal);
@@ -28,9 +29,14 @@ public sealed class EventContentCatalog
         foreach(var op in result.Operations)
         {
             // No comenzar una escena cuyo siguiente servicio no puede completarse en este host.
-            if(!SupportedOperation(op.Code) && !(MovementEnabled && op.Code is EventOpCode.ApplyMovement or EventOpCode.Delay or EventOpCode.WaitMovement or EventOpCode.WaitMovementAll))throw new NotSupportedException("Unavailable host capability: "+op.Code);
+            if(!SupportedOperation(op.Code) && !(TrainerBattlesEnabled && op.Code==EventOpCode.StartTrainerBattle) && !(MovementEnabled && op.Code is EventOpCode.ApplyMovement or EventOpCode.Delay or EventOpCode.WaitMovement or EventOpCode.WaitMovementAll))throw new NotSupportedException("Unavailable host capability: "+op.Code);
             if(MovementEnabled && op.Code==EventOpCode.ApplyMovement && string.IsNullOrEmpty(op.Argument2))throw new NotSupportedException("Legacy movement requires timed source compilation.");
             if(op.Code==EventOpCode.ApplyMovement && !string.IsNullOrEmpty(op.Argument2))_=TimedMovementProgramCodec.Read(op.Argument2);
+            if(op.Code==EventOpCode.StartTrainerBattle)
+            {
+                if(op.Value!=0)throw new NotSupportedException("Unreviewed trainer entry profile.");
+                _=Dialogue(op.Target);_=Dialogue(op.Argument2);
+            }
             if(op.Code==EventOpCode.Message)
             {
                 var text=Dialogue(op.Argument);

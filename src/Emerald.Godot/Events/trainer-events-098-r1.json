@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "Route102_EventScript_Rick",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route102_EventScript_Rick",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route102/scripts.inc",
+        "sourceLine": 61,
+        "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_RICK",
+            "value": 0,
+            "target": "Route102_Text_RickIntro",
+            "value2": 0,
+            "argument2": "Route102_Text_RickDefeated"
+          },
+          {
+            "code": "message",
+            "argument": "Route102_Text_RickPostBattle",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_RickIntro",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 49,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "Hahah! Our eyes met!\\nI\u0027ll take you on with my BUG POK\u00E9MON!",
+      "displayText": "Hahah! Our eyes met!\nI\u0027ll take you on with my BUG POK\u00E9MON!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_RickDefeated",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 53,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "Ow! Down and out!",
+      "displayText": "Ow! Down and out!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_RickPostBattle",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 56,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "If you lock eyes with a TRAINER,\\nyou have to challenge! It\u0027s a rule!",
+      "displayText": "If you lock eyes with a TRAINER,\nyou have to challenge! It\u0027s a rule!",
+      "controls": [
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

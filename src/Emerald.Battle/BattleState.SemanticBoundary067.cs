@@ -1,0 +1,73 @@
+using Emerald.Core;
+namespace Emerald.Battle;
+
+public sealed partial class BattleState
+{
+    // Temporary, action-scoped boundary for the audited missing target phases.
+    // Source: s76/src/battle_util.c CanAbilityAbsorbMove and
+    // CalcTypeEffectivenessMultiplierInternal. These are not ability allowlists.
+    private void PreflightSemanticMove067(int actor,MoveId move,int target,IReadOnlyList<BattleParticipant067>? participants=null)
+    {
+        var members=participants??_participants;
+        if(members[actor].Hp==0)return;
+        var data=MoveCatalog.Get(move);
+        if(data.Category==MoveCategory.Physical&&data.FixedHpDamage==0
+            &&members[actor].Pokemon.AbilityId is 37 or 74 or 62
+            &&members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceRecoilRules067.Gas))
+            throw new NotSupportedException("Offensive ability suppression requires source review; no command committed.");
+        string targeting=BattleSourceRules.Target(move);
+        if(targeting is "TARGET_USER" or "TARGET_USER_AND_ALLY" or "TARGET_OPPONENTS_FIELD")return;
+        IEnumerable<int> targets;
+        if(IsDoubleBattle&&IsSpreadDamageMove(move))
+            targets=Enumerable.Range(0,members.Count).Where(id=>id!=actor&&(targeting=="TARGET_FOES_AND_ALLY"||(id&1)!=(actor&1)));
+        else if(IsDoubleBattle&&(target&1)!=(actor&1))
+            // An earlier action may faint the selected foe. The shared resolver
+            // then redirects to its partner; an allied selection never redirects.
+            targets=[target,target^2];
+        else targets=[target];
+        foreach(int id in targets)
+        {
+            if(id==actor||members[id].Hp==0)continue;
+            ushort ability=members[id].Pokemon.AbilityId;
+            var user=members[actor];
+            if(ability==SourceContactRules067.EffectSpore&&data.Category!=MoveCategory.Status&&SourceContactRules067.MoveFlags(move).MakesContact
+                &&user.Pokemon.AbilityId!=SourceContactRules067.Ability("ABILITY_LONG_REACH")
+                &&!(user.HeldItem==ItemId.ProtectivePads&&SourceEntryItemRules067.Active(user.Pokemon.AbilityId))
+                &&SourcePrimaryStatusRules067.PowderFailure(user.Pokemon,user.HeldItem)==StatusApplicationFailure.None)
+                if(members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId is 102 or 175 or 197 or 256))
+                    throw new NotSupportedException("Effect Spore status with unmodeled weather/ally sleep/forme/suppression requires source review; no command committed.");
+            if(SourceTargetAbilityRules067.Blocks(data,ability)
+                &&(members[actor].Pokemon.AbilityId is 104 or 163 or 164
+                    ||members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceRecoilRules067.Gas)
+                    ||(ushort)move==614))
+                throw new NotSupportedException("Target ability bypass/suppression/grounding requires source review; no command committed.");
+        }
+    }
+
+    private void PreflightDoublesSemanticTurn067(IReadOnlyList<DoublesMoveChoice067> choices,IReadOnlyList<(int Actor,PartyPokemon Member)> incoming)
+    {
+        var proposed=(BattleParticipant067[])_participants.Clone();
+        foreach(var change in incoming)
+        {
+            proposed[change.Actor]=new(change.Member);
+            ApplyEntryHazards067(change.Actor,proposed[change.Actor],projectHpOnly:true);
+        }
+        foreach(var choice in choices)PreflightSemanticMove067(choice.Actor,choice.Move,choice.Target,proposed);
+        // Only an entry KO that empties a side suspends the committed turn.
+        // Its replacements can be targeted by those same pending actions.
+        foreach(int side in Enumerable.Range(0,2).Where(side=>incoming.Any(e=>(e.Actor&1)==side)
+            &&!proposed.Where((p,id)=>(id&1)==side).Any(p=>p.Hp>0)))
+        {
+            var queued=incoming.Select(e=>e.Member.Personality).ToHashSet();
+            var pool=_doublesReserves[side].Where(p=>!p.IsFainted&&!queued.Contains(p.Personality))
+                .Concat(incoming.Where(e=>(e.Actor&1)==side).Select(e=>_participants[e.Actor].Export()));
+            foreach(var member in pool)
+            foreach(int slot in Enumerable.Range(0,4).Where(id=>(id&1)==side&&proposed[id].Hp==0))
+            {
+                var candidate=(BattleParticipant067[])proposed.Clone();candidate[slot]=new(member);
+                ApplyEntryHazards067(slot,candidate[slot],projectHpOnly:true);
+                foreach(var choice in choices)PreflightSemanticMove067(choice.Actor,choice.Move,choice.Target,candidate);
+            }
+        }
+    }
+}

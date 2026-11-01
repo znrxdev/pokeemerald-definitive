@@ -1,0 +1,1255 @@
+{
+  "Schema": 1,
+  "Glyphs": {
+    " ": {
+      "Index": 0,
+      "Width": 3
+    },
+    "À": {
+      "Index": 1,
+      "Width": 6
+    },
+    "Á": {
+      "Index": 2,
+      "Width": 6
+    },
+    "Â": {
+      "Index": 3,
+      "Width": 6
+    },
+    "Ç": {
+      "Index": 4,
+      "Width": 6
+    },
+    "È": {
+      "Index": 5,
+      "Width": 6
+    },
+    "É": {
+      "Index": 6,
+      "Width": 6
+    },
+    "Ê": {
+      "Index": 7,
+      "Width": 6
+    },
+    "Ë": {
+      "Index": 8,
+      "Width": 6
+    },
+    "Ì": {
+      "Index": 9,
+      "Width": 6
+    },
+    "Î": {
+      "Index": 11,
+      "Width": 6
+    },
+    "Ï": {
+      "Index": 12,
+      "Width": 6
+    },
+    "Ò": {
+      "Index": 13,
+      "Width": 6
+    },
+    "Ó": {
+      "Index": 14,
+      "Width": 6
+    },
+    "Ô": {
+      "Index": 15,
+      "Width": 6
+    },
+    "Œ": {
+      "Index": 16,
+      "Width": 8
+    },
+    "Ù": {
+      "Index": 17,
+      "Width": 6
+    },
+    "Ú": {
+      "Index": 18,
+      "Width": 6
+    },
+    "Û": {
+      "Index": 19,
+      "Width": 6
+    },
+    "Ñ": {
+      "Index": 20,
+      "Width": 6
+    },
+    "ß": {
+      "Index": 21,
+      "Width": 6
+    },
+    "à": {
+      "Index": 22,
+      "Width": 6
+    },
+    "á": {
+      "Index": 23,
+      "Width": 6
+    },
+    "ç": {
+      "Index": 25,
+      "Width": 6
+    },
+    "è": {
+      "Index": 26,
+      "Width": 6
+    },
+    "é": {
+      "Index": 27,
+      "Width": 6
+    },
+    "ê": {
+      "Index": 28,
+      "Width": 6
+    },
+    "ë": {
+      "Index": 29,
+      "Width": 6
+    },
+    "ì": {
+      "Index": 30,
+      "Width": 6
+    },
+    "î": {
+      "Index": 32,
+      "Width": 6
+    },
+    "ï": {
+      "Index": 33,
+      "Width": 6
+    },
+    "ò": {
+      "Index": 34,
+      "Width": 6
+    },
+    "ó": {
+      "Index": 35,
+      "Width": 6
+    },
+    "ô": {
+      "Index": 36,
+      "Width": 6
+    },
+    "œ": {
+      "Index": 37,
+      "Width": 8
+    },
+    "ù": {
+      "Index": 38,
+      "Width": 6
+    },
+    "ú": {
+      "Index": 39,
+      "Width": 6
+    },
+    "û": {
+      "Index": 40,
+      "Width": 6
+    },
+    "ñ": {
+      "Index": 41,
+      "Width": 6
+    },
+    "º": {
+      "Index": 42,
+      "Width": 6
+    },
+    "ª": {
+      "Index": 43,
+      "Width": 6
+    },
+    "&": {
+      "Index": 45,
+      "Width": 7
+    },
+    "+": {
+      "Index": 46,
+      "Width": 6
+    },
+    "=": {
+      "Index": 53,
+      "Width": 8
+    },
+    ";": {
+      "Index": 54,
+      "Width": 3
+    },
+    "~": {
+      "Index": 57,
+      "Width": 3
+    },
+    "¿": {
+      "Index": 81,
+      "Width": 6
+    },
+    "¡": {
+      "Index": 82,
+      "Width": 4
+    },
+    "Í": {
+      "Index": 90,
+      "Width": 6
+    },
+    "%": {
+      "Index": 91,
+      "Width": 6
+    },
+    "(": {
+      "Index": 92,
+      "Width": 4
+    },
+    ")": {
+      "Index": 93,
+      "Width": 4
+    },
+    "â": {
+      "Index": 104,
+      "Width": 6
+    },
+    "í": {
+      "Index": 111,
+      "Width": 6
+    },
+    "<": {
+      "Index": 133,
+      "Width": 6
+    },
+    ">": {
+      "Index": 134,
+      "Width": 6
+    },
+    "0": {
+      "Index": 161,
+      "Width": 6
+    },
+    "1": {
+      "Index": 162,
+      "Width": 6
+    },
+    "2": {
+      "Index": 163,
+      "Width": 6
+    },
+    "3": {
+      "Index": 164,
+      "Width": 6
+    },
+    "4": {
+      "Index": 165,
+      "Width": 6
+    },
+    "5": {
+      "Index": 166,
+      "Width": 6
+    },
+    "6": {
+      "Index": 167,
+      "Width": 6
+    },
+    "7": {
+      "Index": 168,
+      "Width": 6
+    },
+    "8": {
+      "Index": 169,
+      "Width": 6
+    },
+    "9": {
+      "Index": 170,
+      "Width": 6
+    },
+    "!": {
+      "Index": 171,
+      "Width": 4
+    },
+    "?": {
+      "Index": 172,
+      "Width": 6
+    },
+    ".": {
+      "Index": 173,
+      "Width": 3
+    },
+    "-": {
+      "Index": 174,
+      "Width": 6
+    },
+    "_": {
+      "Index": 174,
+      "Width": 6
+    },
+    "·": {
+      "Index": 175,
+      "Width": 3
+    },
+    "…": {
+      "Index": 176,
+      "Width": 6
+    },
+    "“": {
+      "Index": 177,
+      "Width": 6
+    },
+    "”": {
+      "Index": 178,
+      "Width": 6
+    },
+    "‘": {
+      "Index": 179,
+      "Width": 3
+    },
+    "’": {
+      "Index": 180,
+      "Width": 3
+    },
+    "'": {
+      "Index": 180,
+      "Width": 3
+    },
+    "♂": {
+      "Index": 181,
+      "Width": 6
+    },
+    "♀": {
+      "Index": 182,
+      "Width": 6
+    },
+    "¥": {
+      "Index": 183,
+      "Width": 6
+    },
+    ",": {
+      "Index": 184,
+      "Width": 3
+    },
+    "×": {
+      "Index": 185,
+      "Width": 7
+    },
+    "/": {
+      "Index": 186,
+      "Width": 6
+    },
+    "A": {
+      "Index": 187,
+      "Width": 6
+    },
+    "B": {
+      "Index": 188,
+      "Width": 6
+    },
+    "C": {
+      "Index": 189,
+      "Width": 6
+    },
+    "D": {
+      "Index": 190,
+      "Width": 6
+    },
+    "E": {
+      "Index": 191,
+      "Width": 6
+    },
+    "F": {
+      "Index": 192,
+      "Width": 6
+    },
+    "G": {
+      "Index": 193,
+      "Width": 6
+    },
+    "H": {
+      "Index": 194,
+      "Width": 6
+    },
+    "I": {
+      "Index": 195,
+      "Width": 6
+    },
+    "J": {
+      "Index": 196,
+      "Width": 6
+    },
+    "K": {
+      "Index": 197,
+      "Width": 6
+    },
+    "L": {
+      "Index": 198,
+      "Width": 6
+    },
+    "M": {
+      "Index": 199,
+      "Width": 6
+    },
+    "N": {
+      "Index": 200,
+      "Width": 6
+    },
+    "O": {
+      "Index": 201,
+      "Width": 6
+    },
+    "P": {
+      "Index": 202,
+      "Width": 6
+    },
+    "Q": {
+      "Index": 203,
+      "Width": 6
+    },
+    "R": {
+      "Index": 204,
+      "Width": 6
+    },
+    "S": {
+      "Index": 205,
+      "Width": 6
+    },
+    "T": {
+      "Index": 206,
+      "Width": 6
+    },
+    "U": {
+      "Index": 207,
+      "Width": 6
+    },
+    "V": {
+      "Index": 208,
+      "Width": 6
+    },
+    "W": {
+      "Index": 209,
+      "Width": 6
+    },
+    "X": {
+      "Index": 210,
+      "Width": 6
+    },
+    "Y": {
+      "Index": 211,
+      "Width": 6
+    },
+    "Z": {
+      "Index": 212,
+      "Width": 6
+    },
+    "a": {
+      "Index": 213,
+      "Width": 6
+    },
+    "b": {
+      "Index": 214,
+      "Width": 6
+    },
+    "c": {
+      "Index": 215,
+      "Width": 6
+    },
+    "d": {
+      "Index": 216,
+      "Width": 6
+    },
+    "e": {
+      "Index": 217,
+      "Width": 6
+    },
+    "f": {
+      "Index": 218,
+      "Width": 6
+    },
+    "g": {
+      "Index": 219,
+      "Width": 6
+    },
+    "h": {
+      "Index": 220,
+      "Width": 6
+    },
+    "i": {
+      "Index": 221,
+      "Width": 4
+    },
+    "j": {
+      "Index": 222,
+      "Width": 5
+    },
+    "k": {
+      "Index": 223,
+      "Width": 6
+    },
+    "l": {
+      "Index": 224,
+      "Width": 4
+    },
+    "m": {
+      "Index": 225,
+      "Width": 6
+    },
+    "n": {
+      "Index": 226,
+      "Width": 6
+    },
+    "o": {
+      "Index": 227,
+      "Width": 6
+    },
+    "p": {
+      "Index": 228,
+      "Width": 6
+    },
+    "q": {
+      "Index": 229,
+      "Width": 6
+    },
+    "r": {
+      "Index": 230,
+      "Width": 5
+    },
+    "s": {
+      "Index": 231,
+      "Width": 6
+    },
+    "t": {
+      "Index": 232,
+      "Width": 6
+    },
+    "u": {
+      "Index": 233,
+      "Width": 6
+    },
+    "v": {
+      "Index": 234,
+      "Width": 6
+    },
+    "w": {
+      "Index": 235,
+      "Width": 6
+    },
+    "x": {
+      "Index": 236,
+      "Width": 6
+    },
+    "y": {
+      "Index": 237,
+      "Width": 6
+    },
+    "z": {
+      "Index": 238,
+      "Width": 6
+    },
+    "▶": {
+      "Index": 239,
+      "Width": 8
+    },
+    ":": {
+      "Index": 240,
+      "Width": 3
+    },
+    "Ä": {
+      "Index": 241,
+      "Width": 6
+    },
+    "Ö": {
+      "Index": 242,
+      "Width": 6
+    },
+    "Ü": {
+      "Index": 243,
+      "Width": 6
+    },
+    "ä": {
+      "Index": 244,
+      "Width": 6
+    },
+    "ö": {
+      "Index": 245,
+      "Width": 6
+    },
+    "ü": {
+      "Index": 246,
+      "Width": 6
+    },
+    "$": {
+      "Index": 255,
+      "Width": 3
+    },
+    "あ": {
+      "Index": 1,
+      "Width": 6
+    },
+    "い": {
+      "Index": 2,
+      "Width": 6
+    },
+    "う": {
+      "Index": 3,
+      "Width": 6
+    },
+    "え": {
+      "Index": 4,
+      "Width": 6
+    },
+    "お": {
+      "Index": 5,
+      "Width": 6
+    },
+    "か": {
+      "Index": 6,
+      "Width": 6
+    },
+    "き": {
+      "Index": 7,
+      "Width": 6
+    },
+    "く": {
+      "Index": 8,
+      "Width": 6
+    },
+    "け": {
+      "Index": 9,
+      "Width": 6
+    },
+    "こ": {
+      "Index": 10,
+      "Width": 3
+    },
+    "さ": {
+      "Index": 11,
+      "Width": 6
+    },
+    "し": {
+      "Index": 12,
+      "Width": 6
+    },
+    "す": {
+      "Index": 13,
+      "Width": 6
+    },
+    "せ": {
+      "Index": 14,
+      "Width": 6
+    },
+    "そ": {
+      "Index": 15,
+      "Width": 6
+    },
+    "た": {
+      "Index": 16,
+      "Width": 8
+    },
+    "ち": {
+      "Index": 17,
+      "Width": 6
+    },
+    "つ": {
+      "Index": 18,
+      "Width": 6
+    },
+    "て": {
+      "Index": 19,
+      "Width": 6
+    },
+    "と": {
+      "Index": 20,
+      "Width": 6
+    },
+    "な": {
+      "Index": 21,
+      "Width": 6
+    },
+    "に": {
+      "Index": 22,
+      "Width": 6
+    },
+    "ぬ": {
+      "Index": 23,
+      "Width": 6
+    },
+    "ね": {
+      "Index": 24,
+      "Width": 3
+    },
+    "の": {
+      "Index": 25,
+      "Width": 6
+    },
+    "は": {
+      "Index": 26,
+      "Width": 6
+    },
+    "ひ": {
+      "Index": 27,
+      "Width": 6
+    },
+    "ふ": {
+      "Index": 28,
+      "Width": 6
+    },
+    "へ": {
+      "Index": 29,
+      "Width": 6
+    },
+    "ほ": {
+      "Index": 30,
+      "Width": 6
+    },
+    "ま": {
+      "Index": 31,
+      "Width": 3
+    },
+    "み": {
+      "Index": 32,
+      "Width": 6
+    },
+    "む": {
+      "Index": 33,
+      "Width": 6
+    },
+    "め": {
+      "Index": 34,
+      "Width": 6
+    },
+    "も": {
+      "Index": 35,
+      "Width": 6
+    },
+    "や": {
+      "Index": 36,
+      "Width": 6
+    },
+    "ゆ": {
+      "Index": 37,
+      "Width": 8
+    },
+    "よ": {
+      "Index": 38,
+      "Width": 6
+    },
+    "ら": {
+      "Index": 39,
+      "Width": 6
+    },
+    "り": {
+      "Index": 40,
+      "Width": 6
+    },
+    "る": {
+      "Index": 41,
+      "Width": 6
+    },
+    "れ": {
+      "Index": 42,
+      "Width": 6
+    },
+    "ろ": {
+      "Index": 43,
+      "Width": 6
+    },
+    "わ": {
+      "Index": 44,
+      "Width": 9
+    },
+    "を": {
+      "Index": 45,
+      "Width": 7
+    },
+    "ん": {
+      "Index": 46,
+      "Width": 6
+    },
+    "ぁ": {
+      "Index": 47,
+      "Width": 3
+    },
+    "ぃ": {
+      "Index": 48,
+      "Width": 3
+    },
+    "ぅ": {
+      "Index": 49,
+      "Width": 3
+    },
+    "ぇ": {
+      "Index": 50,
+      "Width": 3
+    },
+    "ぉ": {
+      "Index": 51,
+      "Width": 3
+    },
+    "ゃ": {
+      "Index": 52,
+      "Width": 10
+    },
+    "ゅ": {
+      "Index": 53,
+      "Width": 8
+    },
+    "ょ": {
+      "Index": 54,
+      "Width": 3
+    },
+    "が": {
+      "Index": 55,
+      "Width": 3
+    },
+    "ぎ": {
+      "Index": 56,
+      "Width": 7
+    },
+    "ぐ": {
+      "Index": 57,
+      "Width": 3
+    },
+    "げ": {
+      "Index": 58,
+      "Width": 3
+    },
+    "ご": {
+      "Index": 59,
+      "Width": 3
+    },
+    "ざ": {
+      "Index": 60,
+      "Width": 3
+    },
+    "じ": {
+      "Index": 61,
+      "Width": 3
+    },
+    "ず": {
+      "Index": 62,
+      "Width": 3
+    },
+    "ぜ": {
+      "Index": 63,
+      "Width": 3
+    },
+    "ぞ": {
+      "Index": 64,
+      "Width": 3
+    },
+    "だ": {
+      "Index": 65,
+      "Width": 3
+    },
+    "ぢ": {
+      "Index": 66,
+      "Width": 3
+    },
+    "づ": {
+      "Index": 67,
+      "Width": 3
+    },
+    "で": {
+      "Index": 68,
+      "Width": 3
+    },
+    "ど": {
+      "Index": 69,
+      "Width": 3
+    },
+    "ば": {
+      "Index": 70,
+      "Width": 3
+    },
+    "び": {
+      "Index": 71,
+      "Width": 3
+    },
+    "ぶ": {
+      "Index": 72,
+      "Width": 3
+    },
+    "べ": {
+      "Index": 73,
+      "Width": 3
+    },
+    "ぼ": {
+      "Index": 74,
+      "Width": 3
+    },
+    "ぱ": {
+      "Index": 75,
+      "Width": 3
+    },
+    "ぴ": {
+      "Index": 76,
+      "Width": 3
+    },
+    "ぷ": {
+      "Index": 77,
+      "Width": 3
+    },
+    "ぺ": {
+      "Index": 78,
+      "Width": 3
+    },
+    "ぽ": {
+      "Index": 79,
+      "Width": 3
+    },
+    "っ": {
+      "Index": 80,
+      "Width": 6
+    },
+    "ア": {
+      "Index": 81,
+      "Width": 6
+    },
+    "イ": {
+      "Index": 82,
+      "Width": 4
+    },
+    "ウ": {
+      "Index": 83,
+      "Width": 8
+    },
+    "エ": {
+      "Index": 84,
+      "Width": 8
+    },
+    "オ": {
+      "Index": 85,
+      "Width": 8
+    },
+    "カ": {
+      "Index": 86,
+      "Width": 7
+    },
+    "キ": {
+      "Index": 87,
+      "Width": 8
+    },
+    "ク": {
+      "Index": 88,
+      "Width": 8
+    },
+    "ケ": {
+      "Index": 89,
+      "Width": 4
+    },
+    "コ": {
+      "Index": 90,
+      "Width": 6
+    },
+    "サ": {
+      "Index": 91,
+      "Width": 6
+    },
+    "シ": {
+      "Index": 92,
+      "Width": 4
+    },
+    "ス": {
+      "Index": 93,
+      "Width": 4
+    },
+    "セ": {
+      "Index": 94,
+      "Width": 3
+    },
+    "ソ": {
+      "Index": 95,
+      "Width": 3
+    },
+    "タ": {
+      "Index": 96,
+      "Width": 3
+    },
+    "チ": {
+      "Index": 97,
+      "Width": 3
+    },
+    "ツ": {
+      "Index": 98,
+      "Width": 3
+    },
+    "テ": {
+      "Index": 99,
+      "Width": 3
+    },
+    "ト": {
+      "Index": 100,
+      "Width": 3
+    },
+    "ナ": {
+      "Index": 101,
+      "Width": 3
+    },
+    "ニ": {
+      "Index": 102,
+      "Width": 3
+    },
+    "ヌ": {
+      "Index": 103,
+      "Width": 3
+    },
+    "ネ": {
+      "Index": 104,
+      "Width": 6
+    },
+    "ノ": {
+      "Index": 105,
+      "Width": 3
+    },
+    "ハ": {
+      "Index": 106,
+      "Width": 3
+    },
+    "ヒ": {
+      "Index": 107,
+      "Width": 3
+    },
+    "フ": {
+      "Index": 108,
+      "Width": 3
+    },
+    "ヘ": {
+      "Index": 109,
+      "Width": 3
+    },
+    "ホ": {
+      "Index": 110,
+      "Width": 3
+    },
+    "マ": {
+      "Index": 111,
+      "Width": 6
+    },
+    "ミ": {
+      "Index": 112,
+      "Width": 3
+    },
+    "ム": {
+      "Index": 113,
+      "Width": 3
+    },
+    "メ": {
+      "Index": 114,
+      "Width": 3
+    },
+    "モ": {
+      "Index": 115,
+      "Width": 3
+    },
+    "ヤ": {
+      "Index": 116,
+      "Width": 3
+    },
+    "ユ": {
+      "Index": 117,
+      "Width": 3
+    },
+    "ヨ": {
+      "Index": 118,
+      "Width": 3
+    },
+    "ラ": {
+      "Index": 119,
+      "Width": 6
+    },
+    "リ": {
+      "Index": 120,
+      "Width": 3
+    },
+    "ル": {
+      "Index": 121,
+      "Width": 7
+    },
+    "レ": {
+      "Index": 122,
+      "Width": 7
+    },
+    "ロ": {
+      "Index": 123,
+      "Width": 7
+    },
+    "ワ": {
+      "Index": 124,
+      "Width": 7
+    },
+    "ヲ": {
+      "Index": 125,
+      "Width": 1
+    },
+    "ン": {
+      "Index": 126,
+      "Width": 2
+    },
+    "ァ": {
+      "Index": 127,
+      "Width": 3
+    },
+    "ィ": {
+      "Index": 128,
+      "Width": 4
+    },
+    "ゥ": {
+      "Index": 129,
+      "Width": 5
+    },
+    "ェ": {
+      "Index": 130,
+      "Width": 6
+    },
+    "ォ": {
+      "Index": 131,
+      "Width": 7
+    },
+    "ャ": {
+      "Index": 132,
+      "Width": 6
+    },
+    "ュ": {
+      "Index": 133,
+      "Width": 6
+    },
+    "ョ": {
+      "Index": 134,
+      "Width": 6
+    },
+    "ガ": {
+      "Index": 135,
+      "Width": 3
+    },
+    "ギ": {
+      "Index": 136,
+      "Width": 3
+    },
+    "グ": {
+      "Index": 137,
+      "Width": 3
+    },
+    "ゲ": {
+      "Index": 138,
+      "Width": 3
+    },
+    "ゴ": {
+      "Index": 139,
+      "Width": 3
+    },
+    "ザ": {
+      "Index": 140,
+      "Width": 3
+    },
+    "ジ": {
+      "Index": 141,
+      "Width": 3
+    },
+    "ズ": {
+      "Index": 142,
+      "Width": 3
+    },
+    "ゼ": {
+      "Index": 143,
+      "Width": 3
+    },
+    "ゾ": {
+      "Index": 144,
+      "Width": 3
+    },
+    "ダ": {
+      "Index": 145,
+      "Width": 3
+    },
+    "ヂ": {
+      "Index": 146,
+      "Width": 3
+    },
+    "ヅ": {
+      "Index": 147,
+      "Width": 3
+    },
+    "デ": {
+      "Index": 148,
+      "Width": 3
+    },
+    "ド": {
+      "Index": 149,
+      "Width": 3
+    },
+    "バ": {
+      "Index": 150,
+      "Width": 3
+    },
+    "ビ": {
+      "Index": 151,
+      "Width": 3
+    },
+    "ブ": {
+      "Index": 152,
+      "Width": 3
+    },
+    "ベ": {
+      "Index": 153,
+      "Width": 3
+    },
+    "ボ": {
+      "Index": 154,
+      "Width": 3
+    },
+    "パ": {
+      "Index": 155,
+      "Width": 3
+    },
+    "ピ": {
+      "Index": 156,
+      "Width": 3
+    },
+    "プ": {
+      "Index": 157,
+      "Width": 3
+    },
+    "ペ": {
+      "Index": 158,
+      "Width": 3
+    },
+    "ポ": {
+      "Index": 159,
+      "Width": 3
+    },
+    "ッ": {
+      "Index": 160,
+      "Width": 8
+    },
+    "　": {
+      "Index": 0,
+      "Width": 3
+    },
+    "！": {
+      "Index": 171,
+      "Width": 4
+    },
+    "？": {
+      "Index": 172,
+      "Width": 6
+    },
+    "。": {
+      "Index": 173,
+      "Width": 3
+    },
+    "ー": {
+      "Index": 174,
+      "Width": 6
+    },
+    "⋯": {
+      "Index": 176,
+      "Width": 6
+    }
+  },
+  "Width": 240,
+  "Height": 48,
+  "X": 16,
+  "Y": 121,
+  "LineHeight": 16,
+  "SourceManifestSha256": "115e09e9af1b6605af40d9d32a07d7cb7621c694f7450014f02f5eed909339e3"
+}

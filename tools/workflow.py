@@ -15,7 +15,7 @@ def read(p):return Path(p).read_text(encoding='utf-8-sig')
 def dump(name,value):
  p=within(OUT/name,OUT);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(value,indent=2,ensure_ascii=False),encoding='utf-8')
 def environment():
- env=os.environ.copy();env.update(DOTNET_CLI_HOME=str(ROOT/'.local/dotnet'),NUGET_PACKAGES=str(ROOT/'.local/packages'),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_NOLOGO='1',TEMP=str(ROOT/'.local/tmp'),TMP=str(ROOT/'.local/tmp'),EMERALD_RUN_DIR=str(OUT))
+ env=os.environ.copy();env.update(DOTNET_CLI_HOME=os.environ.get('DOTNET_CLI_HOME',str(ROOT/'.local/dotnet')),NUGET_PACKAGES=os.environ.get('NUGET_PACKAGES',str(ROOT/'.local/packages')),DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_NOLOGO='1',TEMP=str(ROOT/'.local/tmp'),TMP=str(ROOT/'.local/tmp'),EMERALD_RUN_DIR=str(OUT))
  for name in ['dotnet','packages','tmp']:(ROOT/'.local'/name).mkdir(parents=True,exist_ok=True)
  return env
 def run(args,label,cwd=ROOT,timeout=180):

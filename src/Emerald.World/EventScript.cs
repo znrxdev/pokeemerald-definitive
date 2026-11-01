@@ -88,6 +88,19 @@ public sealed class EventScriptExecutor
             var op = _operations[_pc]; Context.Trace.Add(new EventTrace(_pc, op.Code, op.Argument, Context.Phase));
             switch (op.Code)
             {
+                case EventOpCode.StartTrainerBattle:
+                    var trainerService=services?.TrainerBattles??throw new NotSupportedException("Verified trainer battle context/service unavailable; no battle committed.");
+                    if(op.Value != 0)throw new NotSupportedException("Unreviewed trainer entry profile.");
+                    bool trainerComplete=trainerService.Update(new(ExecutionId,op.Argument,op.Target,op.Argument2,Context.SelectedObject){NoIntroContinue131=op.Value==1});
+                    // The native normal-trainer entry locks before its defeated check;
+                    // the post-battle AUTOCLOSE message releases that same owner.
+                    if(!services!.Host.InputLocked)services.Host.LockAll();
+                    if(!trainerComplete)
+                    {
+                        Context.PendingTrainerBattleIntro=op.Target;Context.PendingTrainerBattleDefeat=op.Argument2;
+                        Context.Phase=WorldEventPhase.SuspendedForBattle;return;
+                    }
+                    Context.PendingTrainerBattleIntro=null;Context.PendingTrainerBattleDefeat=null;_pc++;break;
                 case EventOpCode.SetVar:
                     Context.Vars[op.Argument] = op.Value;
                     if (!string.IsNullOrWhiteSpace(op.Target) && !string.Equals(op.Target, "PLAYER", StringComparison.Ordinal))
@@ -515,6 +528,7 @@ public sealed class EventScriptExecutor
         if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("A cancellation reason is required.", nameof(reason));
         if (Context.Phase is WorldEventPhase.Completed or WorldEventPhase.Failed or WorldEventPhase.Cancelled)
             throw new InvalidOperationException("Event is no longer cancellable.");
+        services?.TrainerBattles?.Cancel(ExecutionId);
         if (services?.Dialogue.IsOpen == true) services.Dialogue.Close();
         if (services?.Host.InputLocked == true) services.Host.ReleaseAll();
         if(services?.Movement is not null)

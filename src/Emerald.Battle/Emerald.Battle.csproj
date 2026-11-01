@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><EmbeddedResource Include="../../data/generated/contact-spore-101.json" LogicalName="Emerald.Battle.Data.contact-spore-101.json" /></ItemGroup>
+  <PropertyGroup>
+    <AssemblyName>Emerald.Battle</AssemblyName>
+    <RootNamespace>Emerald.Battle</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../data/generated/hp-items-097.json" LogicalName="Emerald.Battle.Data.hp-items-097.json" />
+    <EmbeddedResource Include="../../data/generated/hp-items-108.json" LogicalName="Emerald.Battle.Data.hp-items-108.json" />
+    <EmbeddedResource Include="../../data/generated/target-abilities-067.json" LogicalName="Emerald.Battle.Data.target-abilities-067.json" />
+    <EmbeddedResource Include="../../data/generated/attack-modifiers-067.json" LogicalName="Emerald.Battle.Data.attack-modifiers-067.json" />
+    <EmbeddedResource Include="../../data/generated/recovery-067.json" LogicalName="Emerald.Battle.Data.recovery-067.json" />
+    <EmbeddedResource Include="../../data/generated/accuracy-067.json" LogicalName="Emerald.Battle.Data.accuracy-067.json" />
+    <EmbeddedResource Include="../../data/generated/primary-status-067.json" LogicalName="Emerald.Battle.Data.primary-status-067.json" />
+    <EmbeddedResource Include="../../data/generated/contact-rules-067.json" LogicalName="Emerald.Battle.Data.contact-rules-067.json" />
+    <EmbeddedResource Include="../../data/generated/hazards-067.json" LogicalName="Emerald.Battle.Data.hazards-067.json" />
+    <EmbeddedResource Include="../../data/generated/entry-items-067.json" LogicalName="Emerald.Battle.Data.entry-items-067.json" />
+    <EmbeddedResource Include="../../data/generated/stat-reactions-067.json" LogicalName="Emerald.Battle.Data.stat-reactions-067.json" />
+    <EmbeddedResource Include="../../data/generated/entry-rules-067.json" LogicalName="Emerald.Battle.Data.entry-rules-067.json" />
+    <EmbeddedResource Include="../../data/generated/damage-phases-067.json" LogicalName="Emerald.Battle.Data.damage-phases-067.json" />
+    <EmbeddedResource Include="../../data/generated/turn-order-067.json" LogicalName="Emerald.Battle.Data.turn-order-067.json" />
+    <ProjectReference Include="../Emerald.Core/Emerald.Core.csproj" />
+    <EmbeddedResource Include="../../data/generated/battle-context-067.json" LogicalName="Emerald.Battle.Data.battle-context-067.json" />
+    <EmbeddedResource Include="../../data/generated/progression-067.json" LogicalName="Emerald.Battle.Data.progression-067.json" />
+    <EmbeddedResource Include="../../data/generated/trainer-rick-067.json" LogicalName="Emerald.Battle.Data.trainer-rick-067.json" />
+    <EmbeddedResource Include="../../data/generated/pp-rules-067.json" LogicalName="Emerald.Battle.Data.pp-rules-067.json" />
+    <EmbeddedResource Include="../../data/generated/campaign-battle-066.json" LogicalName="Emerald.Battle.Data.campaign-battle-066.json" />
+    <EmbeddedResource Include="../../data/generated/move-metadata-012d.json" LogicalName="Emerald.Battle.Data.move-metadata-012d.json" />
+    <EmbeddedResource Include="../../data/generated/trainer-metadata-015a.json" LogicalName="Emerald.Battle.Data.trainer-metadata-015a.json" />
+    <EmbeddedResource Include="../../data/generated/trainer-metadata-002a.json" LogicalName="Emerald.Battle.Data.trainer-metadata-002a.json" />
+    <EmbeddedResource Include="../../data/generated/battle-rules-065.json" LogicalName="Emerald.Battle.Data.battle-rules-065.json" />
+    <EmbeddedResource Include="../../data/generated/critical-rules-065.json" LogicalName="Emerald.Battle.Data.critical-rules-065.json" />
+  </ItemGroup>
+<ItemGroup><EmbeddedResource Include="../../data/generated/direct-moves-067.json" LogicalName="Emerald.Battle.Data.direct-moves-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/secondary-rules-067.json" LogicalName="Emerald.Battle.Data.secondary-rules-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/fixed-strikes-067.json" LogicalName="Emerald.Battle.Data.fixed-strikes-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/variable-strikes-067.json" LogicalName="Emerald.Battle.Data.variable-strikes-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/move-end-stats-067.json" LogicalName="Emerald.Battle.Data.move-end-stats-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/hit-stats-067.json" LogicalName="Emerald.Battle.Data.hit-stats-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/protect-067.json" LogicalName="Emerald.Battle.Data.protect-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/recoil-067.json" LogicalName="Emerald.Battle.Data.recoil-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/thaw-067.json" LogicalName="Emerald.Battle.Data.thaw-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/crash-067.json" LogicalName="Emerald.Battle.Data.crash-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/power-067.json" LogicalName="Emerald.Battle.Data.power-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/drain-067.json" LogicalName="Emerald.Battle.Data.drain-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/conditional-power-067.json" LogicalName="Emerald.Battle.Data.conditional-power-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/weight-power-067.json" LogicalName="Emerald.Battle.Data.weight-power-067.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/trainer-rewards-098.json" LogicalName="Emerald.Battle.Data.trainer-rewards-098.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/trainer-parties-099.json" LogicalName="Emerald.Battle.Data.trainer-parties-099.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/contact-boundary-099.json" LogicalName="Emerald.Battle.Data.contact-boundary-099.json" /></ItemGroup></Project>

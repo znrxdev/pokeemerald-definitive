@@ -1,0 +1,287 @@
+{
+  "schema": 1,
+  "profile": "Explicit original art; P_GBA_STYLE_SPECIES_GFX=false; original Mudkip selected, beta asset excluded",
+  "scope": "Original indexed frame0 and source palette conversion; full battle animation/UI fidelity partial",
+  "sprites": [
+    {
+      "species": "treecko",
+      "face": "front",
+      "source": "graphics/pokemon/treecko/anim_front.png",
+      "palette": "graphics/pokemon/treecko/normal.pal",
+      "frame": 0,
+      "source_sha256": "47a39ab5adc3bb66994f14050df3393f8bd3285253a284df5327440aaca008e9",
+      "palette_sha256": "986f9b5bb12497c047ade1ca826719507db13103829f731ecf2be4455ad82875",
+      "texture_sha256": "e7bc66e7f898dedc358165824ef1ce8581e771314f0fe0588200413358ac4aeb"
+    },
+    {
+      "species": "treecko",
+      "face": "back",
+      "source": "graphics/pokemon/treecko/back.png",
+      "palette": "graphics/pokemon/treecko/normal.pal",
+      "frame": 0,
+      "source_sha256": "bce04d4f20b1cd2875286b75b836d5be17323cb072bd1c1e904bc4efe9248cf0",
+      "palette_sha256": "986f9b5bb12497c047ade1ca826719507db13103829f731ecf2be4455ad82875",
+      "texture_sha256": "c598a88f4946fa98a98a2b4e7a72c315d444c26953f075b9acb899177ba07ad0"
+    },
+    {
+      "species": "torchic",
+      "face": "front",
+      "source": "graphics/pokemon/torchic/anim_front.png",
+      "palette": "graphics/pokemon/torchic/normal.pal",
+      "frame": 0,
+      "source_sha256": "2211ce2e57521c5d92d83a5a59c7c9e3d040b7c0242f72c8f2f59b9b17fc55ba",
+      "palette_sha256": "436699fc00b1f95b6669e586525efbf1da89ef96ac00e45bfa7ba656ee4d69e8",
+      "texture_sha256": "854d36c3ecb31883089a1ac9fb14e7857f52ca53f0f373ec5a30c78df1052af3"
+    },
+    {
+      "species": "torchic",
+      "face": "back",
+      "source": "graphics/pokemon/torchic/back.png",
+      "palette": "graphics/pokemon/torchic/normal.pal",
+      "frame": 0,
+      "source_sha256": "0d10350225e2a5d6b8f7c8b28c62f4ae5622171e0779c2886904c7035aa718fd",
+      "palette_sha256": "436699fc00b1f95b6669e586525efbf1da89ef96ac00e45bfa7ba656ee4d69e8",
+      "texture_sha256": "0db0dd21f7ca4f590602615d8c1ab2d63156aa1eae7d16bd734c060373589366"
+    },
+    {
+      "species": "mudkip",
+      "face": "front",
+      "source": "graphics/pokemon/mudkip/anim_front.png",
+      "palette": "graphics/pokemon/mudkip/normal.pal",
+      "frame": 0,
+      "source_sha256": "f7bc016d260fbbde50983fddaa8e952b8d344d39d17324dad966618e4db81e68",
+      "palette_sha256": "96adb3109f1267af4cf68b7acbcda5b317ad12972a6b56d0e5623c3711e801f8",
+      "texture_sha256": "4ed9130705746ac94cf0001cdf58635d8d2ba6b3bf671b102f48796dd5eedcd8"
+    },
+    {
+      "species": "mudkip",
+      "face": "back",
+      "source": "graphics/pokemon/mudkip/back.png",
+      "palette": "graphics/pokemon/mudkip/normal.pal",
+      "frame": 0,
+      "source_sha256": "5c05a2f9d32d25be8bb6b7c0c4166681436cb5de3c8524a450d00ed4eeac76ac",
+      "palette_sha256": "96adb3109f1267af4cf68b7acbcda5b317ad12972a6b56d0e5623c3711e801f8",
+      "texture_sha256": "323c28e8fc09a905a8b1ef6a1fca4190e9f48c5e97e0380b7d5e0b1bd7c10c1d"
+    },
+    {
+      "species": "zigzagoon",
+      "face": "front",
+      "source": "graphics/pokemon/zigzagoon/anim_front.png",
+      "palette": "graphics/pokemon/zigzagoon/normal.pal",
+      "frame": 0,
+      "source_sha256": "1e2d9ac6507eec690d0cee4e03f2bb54579d5a5fd97add9b10a60eb7770fdfc1",
+      "palette_sha256": "8b003c77211c924395a124adadf3d002f08a90a78bc2fbccfd30d7edfdb2e769",
+      "texture_sha256": "a94d6ae1320434bf25c1580e3ad015b9ff74f3207cac66756c87fbaf7cc78dbb"
+    },
+    {
+      "species": "zigzagoon",
+      "face": "back",
+      "source": "graphics/pokemon/zigzagoon/back.png",
+      "palette": "graphics/pokemon/zigzagoon/normal.pal",
+      "frame": 0,
+      "source_sha256": "9508bb826ef2608dc56f45af1d354bf5bc23b4a10a0e5121ebff6583084ce41a",
+      "palette_sha256": "8b003c77211c924395a124adadf3d002f08a90a78bc2fbccfd30d7edfdb2e769",
+      "texture_sha256": "7d0b814c660dca4e42e5b65f86213d9c4aa9d6e8bb776c697ebca6cf2e27a7f8"
+    },
+    {
+      "species": "poochyena",
+      "face": "front",
+      "source": "graphics/pokemon/poochyena/anim_front.png",
+      "palette": "graphics/pokemon/poochyena/normal.pal",
+      "frame": 0,
+      "source_sha256": "ca4a1cda28ddf89fe2806a33b954ac9dc2a47d64c596a73d5e7c536f583abad2",
+      "palette_sha256": "d3a5a0f591f1bbafc2a018ec959cce962ac225801b6ef9e63e6685ee1f4a3a0d",
+      "texture_sha256": "8810f321ca13e0cf228f2da113a0792c345cbe433520846a9b004f9d84182be1"
+    },
+    {
+      "species": "poochyena",
+      "face": "back",
+      "source": "graphics/pokemon/poochyena/back.png",
+      "palette": "graphics/pokemon/poochyena/normal.pal",
+      "frame": 0,
+      "source_sha256": "486f6d6bbf84f72a5397af4afd0e04ac6f3b2e9dae596d7689867ff5f958f943",
+      "palette_sha256": "d3a5a0f591f1bbafc2a018ec959cce962ac225801b6ef9e63e6685ee1f4a3a0d",
+      "texture_sha256": "2f5a163c98df736ec4a8eb53dfc27f84320c89755553c0d0b8b238b8f4742e84"
+    },
+    {
+      "species": "wurmple",
+      "face": "front",
+      "source": "graphics/pokemon/wurmple/anim_front.png",
+      "palette": "graphics/pokemon/wurmple/normal.pal",
+      "frame": 0,
+      "source_sha256": "8aacaf3336fc513b3e4853f6c72adea30e7c5ae5c403a0dc9e5411ecc4460158",
+      "palette_sha256": "4af387d745eaadaffcaf2ce7ae984b33ce11bbccca61f3eecb5f17dee8b6d523",
+      "texture_sha256": "5beeb3392437f66d6a9f8bf9ed9be264a602af5b8824a4ae137a286bb586afb6"
+    },
+    {
+      "species": "wurmple",
+      "face": "back",
+      "source": "graphics/pokemon/wurmple/back.png",
+      "palette": "graphics/pokemon/wurmple/normal.pal",
+      "frame": 0,
+      "source_sha256": "73c9f3aaa4b3f77050f29401b09e5f2185a800f8403fc0bb3bb75a032981f202",
+      "palette_sha256": "4af387d745eaadaffcaf2ce7ae984b33ce11bbccca61f3eecb5f17dee8b6d523",
+      "texture_sha256": "ba0624cc96f016cbc730f5e44bc2d4305a8bcccf179c33f52af5e3031032013d"
+    },
+    {
+      "species": "wingull",
+      "face": "front",
+      "source": "graphics/pokemon/wingull/anim_front.png",
+      "palette": "graphics/pokemon/wingull/normal.pal",
+      "frame": 0,
+      "source_sha256": "da16a942cb5db48e97ff2a856fbd2694622463685d58164190ce9bb267eef080",
+      "palette_sha256": "1b3376bc007cf99c9608474e1fe2b5690f4038a0c4817aa6950b56e1a87f766d",
+      "texture_sha256": "29ac50b60b395f29d8758a13cb2a07a95d4a089b913128f288220171133a8a0f"
+    },
+    {
+      "species": "wingull",
+      "face": "back",
+      "source": "graphics/pokemon/wingull/back.png",
+      "palette": "graphics/pokemon/wingull/normal.pal",
+      "frame": 0,
+      "source_sha256": "7ed4ffdfa6821c0bcdd13020783a41f88fe72a17583a63d87a6742e7b2f37120",
+      "palette_sha256": "1b3376bc007cf99c9608474e1fe2b5690f4038a0c4817aa6950b56e1a87f766d",
+      "texture_sha256": "e41632919e29aae6fe545eee4cc218d1690080b0958dbd35af50920c68d2a62e"
+    },
+    {
+      "species": "gulpin",
+      "face": "front",
+      "source": "graphics/pokemon/gulpin/anim_front.png",
+      "palette": "graphics/pokemon/gulpin/normal.pal",
+      "frame": 0,
+      "source_sha256": "8985567bfda309c346518cdaae7f2668e91cd686b4d3acca93e91869c043c15e",
+      "palette_sha256": "9310d70bf186c0e573d8453f0968aef64bf277e83d0bf6c1a9405d33e30739ed",
+      "texture_sha256": "a07375e54e01d8e1ab072e94a50b0aae3fa336f565f83166c7327c846dfb6d81"
+    },
+    {
+      "species": "gulpin",
+      "face": "back",
+      "source": "graphics/pokemon/gulpin/back.png",
+      "palette": "graphics/pokemon/gulpin/normal.pal",
+      "frame": 0,
+      "source_sha256": "5030e4ce5d4beca02a66e01e1d9c92b5f137d24c50e5aa55cb004f6b38bbeafc",
+      "palette_sha256": "9310d70bf186c0e573d8453f0968aef64bf277e83d0bf6c1a9405d33e30739ed",
+      "texture_sha256": "6587b8735ac15ced71ab3a6910a274e058b7e7e782599aa677c38fc66ff6a060"
+    },
+    {
+      "species": "duskull",
+      "face": "front",
+      "source": "graphics/pokemon/duskull/anim_front.png",
+      "palette": "graphics/pokemon/duskull/normal.pal",
+      "frame": 0,
+      "source_sha256": "8381904f729b5dd3f7809433cda5390f76e8860bad4c9fab71d11cbc9fcd527a",
+      "palette_sha256": "a91afb5a0a435d81da722c46e7fe523da5e1f3b16129f056f1367aa76eba309c",
+      "texture_sha256": "2f6bec28c8a17c7c57f8feffb82f2da293cb9ed1653f65b2d8c1fb38b988131e"
+    },
+    {
+      "species": "duskull",
+      "face": "back",
+      "source": "graphics/pokemon/duskull/back.png",
+      "palette": "graphics/pokemon/duskull/normal.pal",
+      "frame": 0,
+      "source_sha256": "08c748f5c7149415cd22f595db79d043a70e585e6e2f7834736f6b00f73ae754",
+      "palette_sha256": "a91afb5a0a435d81da722c46e7fe523da5e1f3b16129f056f1367aa76eba309c",
+      "texture_sha256": "fc1fec6fc8c492d1232ced06660b0cf1914b0d46352b876213382667f8d62c75"
+    },
+    {
+      "species": "voltorb",
+      "face": "front",
+      "source": "graphics/pokemon/voltorb/anim_front.png",
+      "palette": "graphics/pokemon/voltorb/normal.pal",
+      "frame": 0,
+      "source_sha256": "b0e42c5cbf265d381d9316caa2a156f2f9d3fc1bf5027ba607c67b4ecdd82e5e",
+      "palette_sha256": "31f872d99992a02338d206e20601addce9fa3da5777ed9e08a364fe78af74716",
+      "texture_sha256": "65657f0419ebf366d1f4498b038eeb26c87abb8e119bfb1d184839f4ce55f914"
+    },
+    {
+      "species": "voltorb",
+      "face": "back",
+      "source": "graphics/pokemon/voltorb/back.png",
+      "palette": "graphics/pokemon/voltorb/normal.pal",
+      "frame": 0,
+      "source_sha256": "f1cfd58b75a10badc7c858fab994a2d0e5dea63153ab0bc9519e31b64c38b701",
+      "palette_sha256": "31f872d99992a02338d206e20601addce9fa3da5777ed9e08a364fe78af74716",
+      "texture_sha256": "ccdb65e49f01c8eaf6f4811a0a4c2e558e16dbd98780c550b64cbc8cb2efb2b2"
+    },
+    {
+      "species": "marshtomp",
+      "face": "front",
+      "source": "graphics/pokemon/marshtomp/anim_front.png",
+      "palette": "graphics/pokemon/marshtomp/normal.pal",
+      "frame": 0,
+      "source_sha256": "57a027b36bca6956443d8e2e12b786aafb09b23d27c7a99ede4a31c5441442d0",
+      "palette_sha256": "8d1b5ac1c73cbe99656aa08d956a2d2632b3d3938481abdb3b8559428803f221",
+      "texture_sha256": "68d35eabb46014b1dab227edc8076a9f5d59ac7894211e519dfc1887b0d01c3f"
+    },
+    {
+      "species": "marshtomp",
+      "face": "back",
+      "source": "graphics/pokemon/marshtomp/back.png",
+      "palette": "graphics/pokemon/marshtomp/normal.pal",
+      "frame": 0,
+      "source_sha256": "0e7310a4587c2b93e0fe95c768710504faaf551d983c9ca608292f021d8dd05a",
+      "palette_sha256": "8d1b5ac1c73cbe99656aa08d956a2d2632b3d3938481abdb3b8559428803f221",
+      "texture_sha256": "e8aa0ef8034f13f366f9e3939d60280b8d69ae9a2e1c1486816626710ed19836"
+    },
+    {
+      "species": "carvanha",
+      "face": "front",
+      "source": "graphics/pokemon/carvanha/anim_front.png",
+      "palette": "graphics/pokemon/carvanha/normal.pal",
+      "frame": 0,
+      "source_sha256": "fbaab7cde4c77e50ab64e8cf67fe234da031df93702caf627fe2fa585d3e3596",
+      "palette_sha256": "f9b3a401c1c57a469eadb4674869a5ddde9b48f047f9e2872260d175db4d5c65",
+      "texture_sha256": "d3f0e5874e2f34b7adbe19f7318219f357f997c6527a43b3a982092f6ced5888"
+    },
+    {
+      "species": "carvanha",
+      "face": "back",
+      "source": "graphics/pokemon/carvanha/back.png",
+      "palette": "graphics/pokemon/carvanha/normal.pal",
+      "frame": 0,
+      "source_sha256": "5ad1b665660f19aeb6848b3b33f2ad75d18df6a53bb8adb1c485bc171a0c0564",
+      "palette_sha256": "f9b3a401c1c57a469eadb4674869a5ddde9b48f047f9e2872260d175db4d5c65",
+      "texture_sha256": "dd37dae7dc6cdcbd97266679ef66b791a73b9c48e8bf7e23f7438924928ed769"
+    },
+    {
+      "species": "shroomish",
+      "face": "front",
+      "source": "graphics/pokemon/shroomish/anim_front.png",
+      "palette": "graphics/pokemon/shroomish/normal.pal",
+      "frame": 0,
+      "source_sha256": "5fec4970ef8a09db3280b5eb63fd9f30eccd1be68770ce25efd8c7a4f14dadd8",
+      "palette_sha256": "c3d6c04b0faa05ff6d69d49107036d14b93f9d9ad2baea1ff0eddb753f722ace",
+      "texture_sha256": "3285619ef20bf177ea5ec531b94144515b194279e6e5dca7bf19ec2d1255fa25"
+    },
+    {
+      "species": "shroomish",
+      "face": "back",
+      "source": "graphics/pokemon/shroomish/back.png",
+      "palette": "graphics/pokemon/shroomish/normal.pal",
+      "frame": 0,
+      "source_sha256": "b8fe25f8b1941b46985953f4a256b66276c667b169ade1fa5252af02328405c4",
+      "palette_sha256": "c3d6c04b0faa05ff6d69d49107036d14b93f9d9ad2baea1ff0eddb753f722ace",
+      "texture_sha256": "9d1fd89871dad1db28cf104ddebf6f68c1b7b7c0d152f636069cc2934909c79c"
+    },
+    {
+      "species": "taillow",
+      "face": "front",
+      "source": "graphics/pokemon/taillow/anim_front.png",
+      "palette": "graphics/pokemon/taillow/normal.pal",
+      "frame": 0,
+      "source_sha256": "36ee37cf5277a07c9b8944d577eca1cd0a7f339b4b6b4d029a2927e6fc61c3cd",
+      "palette_sha256": "5187dbbb71e8005718b8250b882817198dcff3b15be90fdcb196e47edd291ced",
+      "texture_sha256": "ce3e7166da6c7a51b3717491817f709ac43493526d7832f165b82de0d571a34f"
+    },
+    {
+      "species": "taillow",
+      "face": "back",
+      "source": "graphics/pokemon/taillow/back.png",
+      "palette": "graphics/pokemon/taillow/normal.pal",
+      "frame": 0,
+      "source_sha256": "3fe7680f255fc782fd6f6db9fe0afe4b3566cc06940697a8d6e0cc1e97d4102e",
+      "palette_sha256": "5187dbbb71e8005718b8250b882817198dcff3b15be90fdcb196e47edd291ced",
+      "texture_sha256": "4ba27570c002b73f7678dc5f9ccc8b3b8499540540956979787a3894d51fa6c6"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "Reactions": [
+    {
+      "Ability": 128,
+      "Symbol": "ABILITY_DEFIANT",
+      "Stat": "Attack",
+      "Delta": 2,
+      "IntimidateOnly": false,
+      "SkipAtCap": true
+    },
+    {
+      "Ability": 172,
+      "Symbol": "ABILITY_COMPETITIVE",
+      "Stat": "SpecialAttack",
+      "Delta": 2,
+      "IntimidateOnly": false,
+      "SkipAtCap": true
+    },
+    {
+      "Ability": 155,
+      "Symbol": "ABILITY_RATTLED",
+      "Stat": "Speed",
+      "Delta": 1,
+      "IntimidateOnly": true,
+      "SkipAtCap": false
+    }
+  ],
+  "SourceHashes": {
+    "data/battle_scripts_1.s": "C82562428997E1D54B37254C86EC84695381A16B4C7E50A9FEEAA52988DAACD0",
+    "include/config/battle.h": "7600C4622F7D154AEF50F74BB8FD20FBD5AA84A928557FA1FEADD14BDA34861A",
+    "include/config/general.h": "270073678C6849E9D16816BC6DCAECDD1124988353A1E7D0DC2552E13E187FD5",
+    "include/config/pokemon.h": "E476277D082276AC078452C44482CF9B3B6FB076159FE4745F0774BC276B85BA",
+    "include/constants/abilities.h": "FD296941D87FC5F1ACD4D1B96B25B5304FF41ED7808836287BEE0EC6CA2FA6F2",
+    "include/constants/battle_switch_in.h": "19D5B9D4776945C71B31C578FC4EADCD69FB86416A50227A333C78FBC7D0DA82",
+    "include/constants/items.h": "2D37D71FD294FBFC148CACE384C08CECD23D81C21300D28862176BF9BF75CB56",
+    "include/constants/pokemon.h": "9718B67E727A1FF1882F2FFB0239FE57705AA9D11ADF9C8769440CB503B6EB2F",
+    "src/battle_script_commands.c": "824115556FD5AFFD22277E9E1A97C3C58BB147433FB11ACB23F6A2FB2AE83FC4",
+    "src/battle_stat_change.c": "D2A0B0A7C9BE291955958F23EEA8F99F7CB90F8925CAF2B0E2E37091F609FD30",
+    "src/battle_switch_in.c": "3B9E9083C7039AA733754428E85CB8CCEDD203824F33C3A84C5AD798810B5519",
+    "src/battle_util.c": "CAF97D3FF3B6C50DB917DFE1214B452F94DED609ACB3AB16209D9AE414A88ABB"
+  },
+  "Scope": "Ordinary actual opponent stat-loss responses and updated Intimidate Rattled. StickyWeb, suppression/reflection, damage-trigger Rattled and reaction items remain partial."
+}

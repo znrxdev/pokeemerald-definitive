@@ -1,0 +1,212 @@
+{
+  "Schema": 1,
+  "LocalRngStream": 1,
+  "NatureAdjustLut": [
+    0,
+    21,
+    17,
+    13,
+    9,
+    5,
+    1,
+    22,
+    18,
+    14,
+    10,
+    6,
+    2,
+    23,
+    19,
+    15,
+    11,
+    7,
+    3,
+    24,
+    20,
+    16,
+    12,
+    8,
+    4
+  ],
+  "Trainers": [
+    {
+      "Symbol": "TRAINER_ALLEN",
+      "TrainerId": 333,
+      "Members": [
+        {
+          "Species": 263,
+          "SpeciesSymbol": "SPECIES_ZIGZAGOON",
+          "Level": 4,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        },
+        {
+          "Species": 276,
+          "SpeciesSymbol": "SPECIES_TAILLOW",
+          "Level": 3,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        }
+      ]
+    },
+    {
+      "Symbol": "TRAINER_CALVIN_1",
+      "TrainerId": 318,
+      "Members": [
+        {
+          "Species": 261,
+          "SpeciesSymbol": "SPECIES_POOCHYENA",
+          "Level": 5,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        }
+      ]
+    },
+    {
+      "Symbol": "TRAINER_GRUNT_PETALBURG_WOODS",
+      "TrainerId": 10,
+      "Members": [
+        {
+          "Species": 261,
+          "SpeciesSymbol": "SPECIES_POOCHYENA",
+          "Level": 9,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        }
+      ]
+    },
+    {
+      "Symbol": "TRAINER_GRUNT_RUSTURF_TUNNEL",
+      "TrainerId": 16,
+      "Members": [
+        {
+          "Species": 261,
+          "SpeciesSymbol": "SPECIES_POOCHYENA",
+          "Level": 11,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        }
+      ]
+    },
+    {
+      "Symbol": "TRAINER_RICK",
+      "TrainerId": 615,
+      "Members": [
+        {
+          "Species": 265,
+          "SpeciesSymbol": "SPECIES_WURMPLE",
+          "Level": 4,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        },
+        {
+          "Species": 265,
+          "SpeciesSymbol": "SPECIES_WURMPLE",
+          "Level": 4,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        }
+      ]
+    },
+    {
+      "Symbol": "TRAINER_TIANA",
+      "TrainerId": 603,
+      "Members": [
+        {
+          "Species": 263,
+          "SpeciesSymbol": "SPECIES_ZIGZAGOON",
+          "Level": 4,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        },
+        {
+          "Species": 285,
+          "SpeciesSymbol": "SPECIES_SHROOMISH",
+          "Level": 4,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        }
+      ]
+    }
+  ],
+  "Scope": "Source normal/Hardy/random-gender/first-ability/generated-learnset/no-held-item profile. Caller supplies local seed; native struct CRC/OTID/global creation RNG/shininess and complete AI remain PARTIAL.",
+  "SourceHashes": {
+    "src/data/trainers.h": "8d25aea99562eccee044c1430ac46e27a1f0689a48878ce4efc659f28f658b65",
+    "include/constants/opponents.h": "89bf014c301c92a564cf810f8404bf6bf5e53c854d530395630e4d1e4d873e8d",
+    "include/constants/species.h": "cd07f8773c77b41b9821ac030cbc3e0ef82cc6f0740efc7608afbf5ffe78ceaf",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "src/trainer_util.c": "0b7dba3674eddf4d3d7caa96c6ec04ae65e8ff98f0ed8e9344c2f60e679720fe"
+  }
+}

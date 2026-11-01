@@ -1,9 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><AssemblyName>Emerald.Core</AssemblyName><RootNamespace>Emerald.Core</RootNamespace></PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../data/generated/bag-pockets-133.json" LogicalName="Emerald.Core.Data.bag-pockets-133.json" />
+    <EmbeddedResource Include="../../data/generated/storage-rules-067.json" LogicalName="Emerald.Core.Data.storage-rules-067.json" />
     <EmbeddedResource Include="../../data/generated/species-metadata-013b.json" LogicalName="Emerald.Core.Data.species-metadata-013b.json" />
     <EmbeddedResource Include="../../data/generated/wild-species-020b.json" LogicalName="Emerald.Core.Data.wild-species-020b.json" />
     <EmbeddedResource Include="../../data/generated/items-metadata-002a.json" LogicalName="Emerald.Core.Data.items-metadata-002a.json" />
     <EmbeddedResource Include="../../data/generated/species-metadata-002a.json" LogicalName="Emerald.Core.Data.species-metadata-002a.json" />
+    <EmbeddedResource Include="../../data/generated/species-facts-065.json" LogicalName="Emerald.Core.Data.species-facts-065.json" />
+    <EmbeddedResource Include="../../data/generated/pokerus-121.json" LogicalName="Emerald.Core.Data.pokerus-121.json" />
   </ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../data/generated/pokerus-exit-122.json" LogicalName="Emerald.Core.Data.pokerus-exit-122.json" /></ItemGroup>
 </Project>
