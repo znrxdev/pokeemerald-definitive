@@ -1,0 +1,36 @@
+using Emerald.World;
+using System.Text.Json;
+using System.Security.Cryptography;
+
+if(args.Length<2)throw new ArgumentException("Expected selected source bundle and new output JSON");
+string root=Path.GetFullPath(args[0]),output=Path.GetFullPath(args[1]);
+if(File.Exists(output) || output.StartsWith(root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Use a new output outside source.");
+var ids=new SortedSet<string>(StringComparer.Ordinal);
+foreach(string name in args.Length>2?args.Skip(2).Where(a=>!a.StartsWith("--",StringComparison.Ordinal)):new[]{"LittlerootTown","Route101","OldaleTown"})
+{
+    using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"data/maps",name,"map.json")));
+    foreach(string key in new[]{"object_events","coord_events","bg_events"})
+        foreach(var e in doc.RootElement.GetProperty(key).EnumerateArray())if(e.TryGetProperty("script",out var script)&&script.GetString() is {} id && id is not("0"or"0x0"))ids.Add(id);
+}
+var entries=new List<SourceEventEntry>();var dialogues=new Dictionary<string,SourceDialogueEntry>();
+bool timed=args.Contains("--timed-movement");
+var selected=args.Where(a=>a.StartsWith("--event=",StringComparison.Ordinal)).Select(a=>a[8..]).ToArray();
+if(selected.Length>0){ids.Clear();foreach(string id in selected)ids.Add(id);}
+foreach(string id in ids)
+{
+    try
+    {
+        var compiled=NativeSourceScriptCompiler.Compile(id,root,timedMovements:timed);
+        foreach(var op in compiled.Operations.Where(o=>o.Code==EventOpCode.Message))
+            if(!dialogues.ContainsKey(op.Argument))dialogues.Add(op.Argument,SourceDialogueImporter.Import(op.Argument,root));
+        entries.Add(new(id,DataDrivenEventProgramCodec.FromCompiled(compiled),compiled.IsSupported?null:string.Join(",",compiled.UnsupportedCommands)));
+    }
+    catch(Exception e)when(e is InvalidDataException or NotSupportedException or IOException or KeyNotFoundException)
+    {entries.Add(new(id,null,e.GetType().Name+": "+e.Message));}
+}
+string macro=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(root,"data/scripts/std_msgbox.inc"))));
+var bundle=new SourceEventBundle(1,entries.ToArray(),dialogues.Values.ToArray(),macro);var catalogue=new EventContentCatalog(bundle,movementEnabled:timed);
+int supported=0;
+foreach(var entry in entries){try{catalogue.GetExecutable(entry.Id);supported++;}catch(NotSupportedException){}}
+Directory.CreateDirectory(Path.GetDirectoryName(output)!);File.WriteAllText(output,JsonSerializer.Serialize(bundle,EventContentCatalog.JsonOptions));
+Console.WriteLine($"SOURCE_EVENTS events={entries.Count} executable={supported} dialogues={dialogues.Count} macro={macro}");

@@ -1,0 +1,10 @@
+{
+  "godot": "D:/Toolchains/Godot-4.7.2-dotnet/Godot_v4.7.2-stable_mono_win64.exe",
+  "debug_template": "D:/Toolchains/Godot-4.7.2/templates/windows_debug_x86_64.exe",
+  "release_template": "D:/Toolchains/Godot-4.7.2/templates/windows_release_x86_64.exe",
+  "godot_version": "4.7.2",
+  "sdk": "10.0.402",
+  "target": "net8.0",
+  "ownership": "External read-only development dependency. Runtime includes its own exported engine and .NET.",
+  "shared_feed": "../toolchains/nuget/godot-4.7.2"
+}

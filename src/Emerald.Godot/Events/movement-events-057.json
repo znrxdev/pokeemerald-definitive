@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "OldaleTown_EventScript_BlockedPath",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_EventScript_BlockedPath",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/OldaleTown/scripts.inc",
+        "sourceLine": 201,
+        "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_PlayerStepBack",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022OldaleTown_Movement_PlayerStepBack\u0022,\u0022SourcePath\u0022:\u0022data/maps/OldaleTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u002221E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_BackUp",
+            "value": 0,
+            "target": "LOCALID_FOOTPRINTS_MAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022OldaleTown_Movement_BackUp\u0022,\u0022SourcePath\u0022:\u0022data/maps/OldaleTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u002221E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022lock_facing_direction\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:7,\u0022DurationTicks\u0022:1},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022unlock_facing_direction\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:7,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_WaitDontComeInHere",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_ReturnToOriginalPosition",
+            "value": 0,
+            "target": "LOCALID_FOOTPRINTS_MAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022OldaleTown_Movement_ReturnToOriginalPosition\u0022,\u0022SourcePath\u0022:\u0022data/maps/OldaleTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u002221E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Text_WaitDontComeInHere",
+      "sourcePath": "data/maps/OldaleTown/scripts.inc",
+      "sourceLine": 364,
+      "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+      "rawText": "Aaaaah! Wait!\\nPlease don\u0027t come in here.\\pI just discovered the footprints of\\na rare POK\u00E9MON!\\pWait until I finish sketching\\nthem, okay?",
+      "displayText": "Aaaaah! Wait!\nPlease don\u0027t come in here.\fI just discovered the footprints of\na rare POK\u00E9MON!\fWait until I finish sketching\nthem, okay?",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

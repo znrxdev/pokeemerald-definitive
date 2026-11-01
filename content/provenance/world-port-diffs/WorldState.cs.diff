@@ -1,0 +1,585 @@
+--- historical/WorldState.cs
++++ 049/WorldState.cs
+@@ -21,8 +21,11 @@
+     private readonly HashSet<string> _removedSourceObjects = new(StringComparer.Ordinal);
+     private readonly Dictionary<(ushort X, ushort Y), (string Name, bool Collision)> _metatileOverrides = [];
+     private bool _sourceObjectsActive = true;
++    public IWorldMapData Maps { get; }
++    public byte Elevation { get; private set; }
++    public bool EnableHistoricalRoute101Gate { get; set; }
+     private int _warpCount;
+-    private bool _gymBarrierCollisionActive;
++
+     public bool IsPlayerHidden { get; private set; }
+     /// <summary>Save-facing player identity. These values are deliberately kept
+     /// in the shared world graph so a reload cannot silently reset the avatar.</summary>
+@@ -47,11 +50,13 @@
+     public int WarpCount => _warpCount;
+     public WorldMovementBlockReason LastMovementBlockReason { get; private set; }
+ 
+-    public WorldState(string map, ushort x, ushort y, Facing facing = Facing.Down)
+-    {
++    public WorldState(string map, ushort x, ushort y, Facing facing = Facing.Down, IWorldMapData? maps = null)
++    {
++        Maps = maps ?? WorldMapCatalogue.Empty;
+         CurrentMap = map;
+         Position = new MapPosition(map, x, y);
+         Facing = facing;
++        Elevation = Maps.Find(map)?.Cell(x,y)?.Elevation ?? 0;
+     }
+ 
+     public int GetVar(string name) => _vars.TryGetValue(name, out var value) ? value : 0;
+@@ -101,6 +106,7 @@
+     {
+         CurrentMap = map;
+         Position = new MapPosition(map, x, y);
++        Elevation = Maps.Find(map)?.Cell(x,y)?.Elevation ?? 0;
+     }
+ 
+     public void SetPlayerIdentity(string name, int gender)
+@@ -113,7 +119,7 @@
+         SetVar("VAR_PLAYER_GENDER", gender);
+     }
+ 
+-    public void Face(Facing direction) => Facing = direction;
++    public void Face(Facing direction) { if (!Enum.IsDefined(direction)) throw new ArgumentOutOfRangeException(nameof(direction)); Facing = direction; }
+     public void SetPlayerHidden(bool hidden) => IsPlayerHidden = hidden;
+     public void SetDynamicObjectPosition(string localId, string map, ushort x, ushort y)
+     {
+@@ -144,492 +150,70 @@
+     /// state to prove that a closed beam rejects movement and an open beam permits it.</summary>
+     public void SetMauvilleGymBarrierCollision(bool active)
+     {
+-        _gymBarrierCollisionActive = active;
++        if (active) throw new NotSupportedException("Mauville is not imported in 049.");
+     }
+ 
+     public WorldMovementResult Move(Facing direction)
+     {
+         LastMovementBlockReason = WorldMovementBlockReason.None;
++        if (!Enum.IsDefined(direction)) return Block(WorldMovementBlockReason.InvalidCommand);
++        var source = Maps.Find(CurrentMap);
++        if (source is null || source.Cell(Position.X, Position.Y) is not {} origin)
++            return Block(WorldMovementBlockReason.UnsupportedMetadata);
+         Facing = direction;
+-        var previousPosition = Position;
+-        var x = Position.X;
+-        var y = Position.Y;
+-        var width = WorldWarpCatalog.WidthFor(CurrentMap);
+-        var height = WorldWarpCatalog.HeightFor(CurrentMap);
+-        var atBoundary = direction switch
++        int x = Position.X + (direction == Facing.Left ? -1 : direction == Facing.Right ? 1 : 0);
++        int y = Position.Y + (direction == Facing.Up ? -1 : direction == Facing.Down ? 1 : 0);
++        var target = source;
++        bool connected = x < 0 || y < 0 || x >= source.Width || y >= source.Height;
++        if (connected)
+         {
+-            Facing.Up => y == 0,
+-            Facing.Down => y == height - 1,
+-            Facing.Left => x == 0,
+-            Facing.Right => x == width - 1,
+-            _ => true
+-        };
+-        if (atBoundary)
+-        {
+-            var connection = WorldWarpCatalog.FindConnection(CurrentMap, direction);
+-            if (connection is null || !CanCrossConnection(connection.Value))
+-            {
+-                LastMovementBlockReason = WorldMovementBlockReason.Boundary;
+-                return WorldMovementResult.BlockedByBoundary;
+-            }
+-            var destinationWidth = WorldWarpCatalog.WidthFor(connection.Value.DestinationMap);
+-            var destinationHeight = WorldWarpCatalog.HeightFor(connection.Value.DestinationMap);
+-            // Map connection offsets apply to the perpendicular axis. This
+-            // matters for Route 102's horizontal -10/+10 Petalburg links;
+-            // applying the offset to X would silently enter the wrong tile.
+-            // Expansion stores a connection's offset in the destination map's
+-            // coordinate space. The production fieldmap code subtracts it
+-            // when crossing, e.g. Petalburg City's left Route 104 link is
+-            // offset -50 and enters Route 104 at y=50.
+-            var destinationX = direction is Facing.Up or Facing.Down
+-                ? (ushort)Math.Clamp(x - connection.Value.Offset, 0, destinationWidth - 1)
+-                : direction == Facing.Left ? (ushort)(destinationWidth - 1) : (ushort)0;
+-            var destinationY = direction is Facing.Left or Facing.Right
+-                ? (ushort)Math.Clamp(y - connection.Value.Offset, 0, destinationHeight - 1)
+-                : direction == Facing.Up ? (ushort)(destinationHeight - 1) : (ushort)0;
+-            LastWarp = new WarpTransition(CurrentMap, x, y, connection.Value.DestinationMap, -1, destinationX, destinationY);
+-            CurrentMap = connection.Value.DestinationMap;
+-            Position = new MapPosition(CurrentMap, destinationX, destinationY);
+-            _warpCount++;
+-            return WorldMovementResult.Warped;
++            var connection = source.Connections.SingleOrDefault(c => c.Direction == direction);
++            if (connection is null) return Block(WorldMovementBlockReason.Boundary);
++            if (EnableHistoricalRoute101Gate && CurrentMap == "MAP_ROUTE101" && GetVar("VAR_ROUTE101_STATE") == 2)
++                return Block(WorldMovementBlockReason.StoryGate);
++            target = Maps.Find(connection.DestinationMap);
++            if (target is null) return Block(WorldMovementBlockReason.UnsupportedDestination);
++            x = direction is Facing.Up or Facing.Down ? Position.X - connection.Offset : direction == Facing.Left ? target.Width - 1 : 0;
++            y = direction is Facing.Left or Facing.Right ? Position.Y - connection.Offset : direction == Facing.Up ? target.Height - 1 : 0;
+         }
+-
+-        switch (direction)
+-        {
+-            case Facing.Up: y--; break;
+-            case Facing.Down: y++; break;
+-            case Facing.Left: x--; break;
+-            case Facing.Right: x++; break;
+-        }
+-
+-        Position = new MapPosition(CurrentMap, x, y);
+-        var warp = WorldWarpCatalog.Find(CurrentMap, x, y);
+-        // Source maps may place an object on the same tile as a staircase or
+-        // door warp (the rival occupies that tile in both Littleroot houses).
+-        // Field movement resolves the warp when entering the tile; object
+-        // collision must not make the authoritative warp unreachable.
+-        if (warp is not null)
+-        {
+-            WarpTo(warp.Value.DestinationMap, warp.Value.DestinationWarpId);
+-            return WorldMovementResult.Warped;
+-        }
+-        if (IsDynamicObjectBlocked(CurrentMap, x, y) || IsMauvilleGymBarrierBlocked(CurrentMap, x, y) || WorldWarpCatalog.IsBlocked(CurrentMap, x, y, _flags, _vars,
+-                ignoreLittlerootBoy: _dynamicObjects.ContainsKey(LittlerootObjectEventCatalog.Boy.LocalId) ||
+-                    _dynamicObjects.ContainsKey($"{CurrentMap}:{LittlerootObjectEventCatalog.Boy.LocalId}"),
+-                ignoreLittlerootObjects: !_sourceObjectsActive))
+-        {
+-            Position = previousPosition;
+-            LastMovementBlockReason = WorldMovementBlockReason.Object;
+-            return WorldMovementResult.BlockedByBoundary;
+-        }
+-        if (!WorldWarpCatalog.IsSourceWalkable(CurrentMap, x, y))
+-        {
+-            Position = previousPosition;
+-            LastMovementBlockReason = WorldMovementBlockReason.Terrain;
+-            return WorldMovementResult.BlockedByBoundary;
+-        }
+-        return WorldMovementResult.Moved;
+-    }
+-
+-    private bool CanCrossConnection(SourceConnection connection)
+-        => !(CurrentMap == AuthenticBirchRescueSession.Route101Map &&
+-             GetVar(AuthenticBirchRescueSession.Route101State) == 2);
++        if (target.Cell(x,y) is not {} destination) return Block(WorldMovementBlockReason.Boundary);
++        var reason = TerrainRules.Check(origin,destination,direction,Elevation);
++        if (reason != WorldMovementBlockReason.None) return Block(reason);
++        // Warps are discovered but unsupported destinations must never teleport or mutate narrative state.
++        if (target.Warps.Any(w => w.X == x && w.Y == y)) return Block(WorldMovementBlockReason.UnsupportedDestination);
++        if (IsDynamicObjectBlocked(target.Id,(ushort)x,(ushort)y) || ((_sourceObjectsActive || target.Id != CurrentMap) && target.Objects.Any(o =>
++                o.X == x && o.Y == y && IsSourceObjectVisible(target.Id,o.LocalId) &&
++                (o.Flag == "0" || !HasFlag(o.Flag)) && TerrainRules.ElevationsMeet(Elevation,o.Elevation))))
++            return Block(WorldMovementBlockReason.Object);
++        var previous = Position;
++        CurrentMap = target.Id;
++        Position = new MapPosition(target.Id,(ushort)x,(ushort)y);
++        if (origin.Elevation != 15 && destination.Elevation != 15) Elevation = destination.Elevation;
++        if (!connected) return WorldMovementResult.Moved;
++        LastWarp = new WarpTransition(previous.Map,previous.X,previous.Y,target.Id,-1,(ushort)x,(ushort)y);
++        _warpCount++;
++        return WorldMovementResult.Warped;
++    }
++
++    private WorldMovementResult Block(WorldMovementBlockReason reason)
++    { LastMovementBlockReason = reason; return WorldMovementResult.BlockedByBoundary; }
+ 
+     private bool IsDynamicObjectBlocked(string map, ushort x, ushort y)
+         => _dynamicObjects.Any(pair => !_hiddenDynamicObjects.Contains(pair.Key)
+             && pair.Value.Map == map && pair.Value.X == x && pair.Value.Y == y);
+ 
+-    private bool IsMauvilleGymBarrierBlocked(string map, ushort x, ushort y)
+-        => _gymBarrierCollisionActive && map == WorldWarpCatalog.MauvilleCityGym &&
+-            ((x == 3 && y is >= 11 and <= 13) ||
+-             (y == 11 && (x == 4 || x == 5 || x == 7 || x == 8)) ||
+-             (x == 6 && y == 8));
++    public bool CanMoveObject(string map, int x, int y, int nx, int ny, Facing direction)
++        => Maps.Find(map) is {} data && data.Cell(x,y) is {} source && data.Cell(nx,ny) is {} dest
++           && TerrainRules.Check(source,dest,direction,source.Elevation) == WorldMovementBlockReason.None;
+ 
+     public void WarpTo(string destinationMap, int destinationWarpId, WarpTransition? source = null)
+-    {
+-        var entry = WorldWarpCatalog.FindById(destinationMap, destinationWarpId)
+-            ?? throw new InvalidOperationException($"No source-backed destination warp {destinationMap}:{destinationWarpId}.");
+-        LastWarp = source is null
+-            ? new WarpTransition(CurrentMap, Position.X, Position.Y, destinationMap, destinationWarpId, entry.X, entry.Y)
+-            : new WarpTransition(source.Value.SourceMap, source.Value.SourceX, source.Value.SourceY,
+-                destinationMap, destinationWarpId, entry.X, entry.Y);
+-        CurrentMap = destinationMap;
+-        Position = new MapPosition(destinationMap, entry.X, entry.Y);
+-        _warpCount++;
+-    }
++        => throw new NotSupportedException("049 recognizes warps but does not execute interior lifecycle.");
+ 
+     public void WarpToPosition(string destinationMap, ushort x, ushort y)
+-    {
+-        LastWarp = new WarpTransition(CurrentMap, Position.X, Position.Y, destinationMap, -1, x, y);
+-        CurrentMap = destinationMap;
+-        Position = new MapPosition(destinationMap, x, y);
+-        _warpCount++;
+-    }
++        => throw new NotSupportedException("Use imported edge connections; arbitrary map warps are disabled in traversal.");
+ 
+     public WorldStateSnapshot Snapshot() => new(CurrentMap, Position, Facing,
+         new Dictionary<string, int>(_vars, StringComparer.Ordinal),
+         new HashSet<string>(_flags, StringComparer.Ordinal), LastWarp, _warpCount);
+ }
+ 
+-/// <summary>Typed source-state boundary shared by generated events and native
+-/// world systems. It delegates to the authoritative WorldState dictionaries;
+-/// it does not create a second persistence model. Unknown identifiers fail
+-/// explicitly instead of silently becoming valid gameplay state.</summary>
+-public sealed class SourceWorldStateService
+-{
+-    private readonly WorldState _world;
+-    public SourceWorldStateService(WorldState world) => _world = world ?? throw new ArgumentNullException(nameof(world));
+-    public bool ReadFlag(string identifier)
+-    {
+-        ValidateFlag(identifier);
+-        return _world.HasFlag(identifier);
+-    }
+-    public void SetFlag(string identifier) { ValidateFlag(identifier); _world.SetFlag(identifier); }
+-    public void ClearFlag(string identifier) { ValidateFlag(identifier); _world.ClearFlag(identifier); }
+-    public int ReadVariable(string identifier)
+-    {
+-        ValidateVariable(identifier);
+-        return _world.GetVar(identifier);
+-    }
+-    public void SetVariable(string identifier, int value) { ValidateVariable(identifier); _world.SetVar(identifier, value); }
+-    public bool CompareVariable(string identifier, int expected)
+-        => ReadVariable(identifier) == expected;
+-    public static void ValidateFlag(string identifier)
+-    {
+-        if (string.IsNullOrWhiteSpace(identifier) || !identifier.StartsWith("FLAG_", StringComparison.Ordinal))
+-            throw new InvalidOperationException($"Unsupported source flag identifier '{identifier}'.");
+-    }
+-    public static void ValidateVariable(string identifier)
+-    {
+-        if (string.IsNullOrWhiteSpace(identifier) || !identifier.StartsWith("VAR_", StringComparison.Ordinal))
+-            throw new InvalidOperationException($"Unsupported source variable identifier '{identifier}'.");
+-    }
+-}
+-
+-public readonly record struct WarpTransition(
+-    string SourceMap, ushort SourceX, ushort SourceY,
+-    string DestinationMap, int DestinationWarpId, ushort DestinationX, ushort DestinationY);
+-
+-public readonly record struct WorldStateSnapshot(
+-    string Map, MapPosition Position, Facing Facing,
+-    IReadOnlyDictionary<string, int> Vars, IReadOnlySet<string> Flags,
+-    WarpTransition? LastWarp, int WarpCount);
+-
+-public readonly record struct DynamicObjectSnapshot(string LocalId, string Map, ushort X, ushort Y, bool Visible);
+-public readonly record struct MetatileOverrideSnapshot(ushort X, ushort Y, string Name, bool Collision);
+-
+-public enum WorldMovementResult : byte { Moved, Warped, BlockedByBoundary }
+-public enum WorldMovementBlockReason : byte { None, Boundary, Object, Terrain }
+-
+-public enum SourceCollisionKind : byte { Walkable, Blocked, OutsideMap }
+-
+-/// <summary>Source-derived collision facts for one logical world tile. The
+-/// metatile and packed attribute values are retained for diagnostics so a
+-/// movement decision can be traced back to Expansion's map.bin.</summary>
+-public readonly record struct SourceCollisionTile(
+-    string Map, ushort X, ushort Y, ushort MetatileId,
+-    byte Collision, byte Elevation, SourceCollisionKind Kind);
+-
+-public readonly record struct SourceWarp(
+-    string SourceMap, ushort X, ushort Y, string DestinationMap, int DestinationWarpId, int WarpId);
+-
+-public readonly record struct SourceConnection(
+-    string SourceMap, string DestinationMap, Facing Direction, short Offset);
+-
+-/// <summary>Exact early-game warps from the Expansion map JSON files.</summary>
+-public static class WorldWarpCatalog
+-{
+-    public const string MaysHouse1F = "MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F";
+-    public const string MaysHouse2F = "MAP_LITTLEROOT_TOWN_MAYS_HOUSE_2F";
+-    public const string BrendansHouse1F = "MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F";
+-    public const string BrendansHouse2F = "MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F";
+-    public const string LittlerootTown = "MAP_LITTLEROOT_TOWN";
+-    public const string BirchLab = "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB";
+-    public const string PetalburgCity = "MAP_PETALBURG_CITY";
+-    public const string PetalburgCityGym = "MAP_PETALBURG_CITY_GYM";
+-    public const string PetalburgPokemonCenter = "MAP_PETALBURG_CITY_POKEMON_CENTER_1F";
+-    public const string Route104 = "MAP_ROUTE104";
+-    public const string PetalburgWoods = "MAP_PETALBURG_WOODS";
+-    public const string RustboroCity = "MAP_RUSTBORO_CITY";
+-    public const string RustboroCityGym = "MAP_RUSTBORO_CITY_GYM";
+-    public const string Route110 = "MAP_ROUTE110";
+-    public const string MauvilleCity = "MAP_MAUVILLE_CITY";
+-    public const string MauvilleCityGym = "MAP_MAUVILLE_CITY_GYM";
+-    public const string NewMauvilleEntrance = "MAP_NEW_MAUVILLE_ENTRANCE";
+-    public const string NewMauvilleInside = "MAP_NEW_MAUVILLE_INSIDE";
+-
+-    private static readonly SourceWarp[] Warps =
+-    [
+-        new(MaysHouse1F, 1, 8, LittlerootTown, 0, 0),
+-        new(MaysHouse1F, 2, 8, LittlerootTown, 0, 1),
+-        new(MaysHouse1F, 2, 2, MaysHouse2F, 0, 2),
+-        new(MaysHouse2F, 1, 1, MaysHouse1F, 2, 0),
+-        new(LittlerootTown, 14, 8, MaysHouse1F, 1, 0),
+-        new(LittlerootTown, 5, 8, BrendansHouse1F, 1, 1),
+-        // The rival house exits use Littleroot warp id 1 (the source map
+-        // JSON's dest_warp_id), not the player's house warp id 0.  Keeping
+-        // this distinction is required for the male route to return to the
+-        // correct doorway instead of re-entering May's house.
+-        new(BrendansHouse1F, 9, 8, LittlerootTown, 1, 0),
+-        new(BrendansHouse1F, 8, 8, LittlerootTown, 1, 1),
+-        new(BrendansHouse1F, 8, 2, BrendansHouse2F, 0, 2),
+-        new(BrendansHouse2F, 7, 1, BrendansHouse1F, 2, 0),
+-        new(LittlerootTown, 7, 16, BirchLab, 0, 2),
+-        new(BirchLab, 6, 12, LittlerootTown, 2, 0),
+-        new(BirchLab, 7, 12, LittlerootTown, 2, 1),
+-        // PetalburgCity/map.json warp 2 and PetalburgCity_Gym/map.json warps 0/1.
+-        new(PetalburgCity, 15, 8, PetalburgCityGym, 0, 2),
+-        new(PetalburgCity, 20, 16, PetalburgPokemonCenter, 0, 3),
+-        new(PetalburgPokemonCenter, 7, 8, PetalburgCity, 3, 0),
+-        new(PetalburgCityGym, 4, 111, PetalburgCity, 2, 0),
+-        new(PetalburgCityGym, 5, 111, PetalburgCity, 2, 1),
+-        new(PetalburgCityGym, 1, 105, PetalburgCityGym, 3, 2),
+-        new(PetalburgCityGym, 7, 85, PetalburgCityGym, 2, 3),
+-        new(PetalburgCityGym, 6, 85, PetalburgCityGym, 2, 4)
+-        ,new(Route104, 10, 30, PetalburgWoods, 0, 2)
+-        ,new(Route104, 11, 30, PetalburgWoods, 1, 3)
+-        ,new(Route104, 10, 38, PetalburgWoods, 2, 4)
+-        ,new(Route104, 11, 38, PetalburgWoods, 3, 5)
+-        ,new(Route104, 32, 42, PetalburgWoods, 4, 6)
+-        ,new(Route104, 33, 42, PetalburgWoods, 5, 7)
+-        ,new(PetalburgWoods, 14, 5, Route104, 2, 0)
+-        ,new(PetalburgWoods, 15, 5, Route104, 3, 1)
+-        ,new(PetalburgWoods, 16, 38, Route104, 4, 2)
+-        ,new(PetalburgWoods, 17, 38, Route104, 5, 3)
+-        ,new(PetalburgWoods, 36, 38, Route104, 6, 4)
+-        ,new(PetalburgWoods, 37, 38, Route104, 7, 5)
+-        ,new(RustboroCity, 27, 19, RustboroCityGym, 0, 6)
+-        ,new(RustboroCityGym, 5, 19, RustboroCity, 0, 0)
+-        ,new(RustboroCityGym, 6, 19, RustboroCity, 0, 1)
+-        ,new(MauvilleCity, 8, 5, MauvilleCityGym, 0, 0)
+-        ,new(MauvilleCityGym, 4, 20, MauvilleCity, 0, 0)
+-        ,new(MauvilleCityGym, 5, 20, MauvilleCity, 0, 1)
+-        ,new(Route110, 35, 24, NewMauvilleEntrance, 0, 0)
+-        ,new(NewMauvilleEntrance, 4, 6, Route110, 0, 0)
+-        ,new(NewMauvilleEntrance, 4, 1, NewMauvilleInside, 0, 1)
+-        ,new(NewMauvilleInside, 32, 33, NewMauvilleEntrance, 1, 0)
+-    ];
+-
+-    private static readonly SourceConnection[] Connections =
+-    [
+-        new(AuthenticBirchRescueSession.Route101Map, LittlerootTown, Facing.Down, 0),
+-        new(AuthenticBirchRescueSession.Route101Map, OldaleTown, Facing.Up, 0),
+-        new(LittlerootTown, AuthenticBirchRescueSession.Route101Map, Facing.Up, 0),
+-        new(OldaleTown, AuthenticBirchRescueSession.Route101Map, Facing.Down, 0),
+-        new(OldaleTown, Route102, Facing.Left, 0),
+-        new(Route102, OldaleTown, Facing.Right, 0),
+-        new(Route102, PetalburgCity, Facing.Left, -10),
+-        new(PetalburgCity, Route102, Facing.Right, 10),
+-        new(PetalburgCity, Route104, Facing.Left, -50),
+-        new(Route104, PetalburgCity, Facing.Right, 50),
+-        new(Route104, RustboroCity, Facing.Up, 0),
+-        new(RustboroCity, Route104, Facing.Down, 0),
+-        new(OldaleTown, Route103, Facing.Up, 0),
+-        new(Route103, OldaleTown, Facing.Down, 0)
+-        ,new(Route110, MauvilleCity, Facing.Up, 0)
+-        ,new(MauvilleCity, Route110, Facing.Down, 0)
+-    ];
+-
+-    private static readonly (string Map, ushort X, ushort Y, string? RequiredFlag)[] BlockingObjects =
+-    [
+-        (AuthenticBirchRescueSession.Route101Map, 16, 8, null),
+-        (Route103, AuthenticRoute103RivalSession.RivalX, AuthenticRoute103RivalSession.RivalY, AuthenticRoute103RivalSession.RivalFlag),
+-        (OldaleTown, 16, 11, null),
+-        (OldaleTown, 13, 7, null),
+-        (OldaleTown, 8, 9, null),
+-        (OldaleTown, 11, 19, "FLAG_HIDE_OLDALE_TOWN_RIVAL")
+-    ];
+-
+-    public const string OldaleTown = "MAP_OLDALE_TOWN";
+-    public const string Route102 = "MAP_ROUTE102";
+-    public const string Route103 = "MAP_ROUTE103";
+-
+-    public static SourceWarp? Find(string map, ushort x, ushort y)
+-    {
+-        foreach (var warp in Warps)
+-            if (warp.SourceMap == map && warp.X == x && warp.Y == y)
+-                return warp;
+-        return null;
+-    }
+-
+-    public static SourceWarp? FindById(string map, int warpId)
+-    {
+-        foreach (var warp in Warps)
+-            if (warp.SourceMap == map && warp.WarpId == warpId)
+-                return warp;
+-        return null;
+-    }
+-
+-    public static SourceConnection? FindConnection(string map, Facing direction)
+-    {
+-        foreach (var connection in Connections)
+-            if (connection.SourceMap == map && connection.Direction == direction)
+-                return connection;
+-        return null;
+-    }
+-
+-    public static bool IsBlocked(string map, ushort x, ushort y, IReadOnlySet<string> flags,
+-        IReadOnlyDictionary<string, int> vars, bool ignoreLittlerootBoy = false,
+-        bool ignoreLittlerootObjects = false)
+-    {
+-        if (map == AuthenticBirchRescueSession.Route101Map && vars.TryGetValue(AuthenticBirchRescueSession.Route101State, out var state) && state == 2)
+-        {
+-            if ((x, y) is (10 or 11, 18) or (6, 15 or 16 or 17 or 18) or (7, 13)) return true;
+-        }
+-        foreach (var objectTile in BlockingObjects)
+-            if (objectTile.Map == map && objectTile.X == x && objectTile.Y == y &&
+-                (objectTile.RequiredFlag is null || !flags.Contains(objectTile.RequiredFlag)))
+-                return true;
+-        if (Route102EventCatalog.IsObjectBlocked(map, x, y, flags)) return true;
+-        // Source removeobject changes both visibility and occupancy. The
+-        // generated Woods object table retains the original coordinates, so
+-        // filter those exact object tiles through the map-qualified removal
+-        // ledger before applying static collision.
+-        if (map == PetalburgWoods &&
+-            ((x == 26 && y == 17 && flags.Contains("FLAG_HIDE_PETALBURG_WOODS_AQUA_GRUNT")) ||
+-             (x == 26 && y == 20 && flags.Contains("FLAG_HIDE_PETALBURG_WOODS_DEVON_EMPLOYEE"))))
+-            return false;
+-        // Source NewMauville_Entrance_OnLoad closes the three-tile door until
+-        // VAR_NEW_MAUVILLE_STATE becomes 1. The central warp tile is therefore
+-        // not traversable before the genuine Basement Key event opens it.
+-        if (map == NewMauvilleEntrance && x == 4 && y == 1 &&
+-            (!vars.TryGetValue("VAR_NEW_MAUVILLE_STATE", out var newMauvilleState) || newMauvilleState == 0))
+-            return true;
+-        if (Route104WoodsCatalog.IsObjectBlocked(map, x, y, flags)) return true;
+-        if (RustboroMapCatalog.IsObjectBlocked(map, x, y, flags)) return true;
+-        if (!ignoreLittlerootObjects && !ignoreLittlerootBoy && LittlerootObjectEventCatalog.IsBlocked(map, x, y, flags)) return true;
+-        return false;
+-    }
+-
+-    public static SourceMapLayout? LayoutFor(string map) => SourceMapLayouts018B.Find(map);
+-
+-    public static bool IsSourceWalkable(string map, ushort x, ushort y)
+-    {
+-        if (LayoutFor(map) is not { } layout) return true;
+-        // Route 104, Woods and Rustboro contain source-authored elevation
+-        // transitions. The managed slice does not yet track the avatar's
+-        // current elevation, so it preserves authoritative collision while
+-        // allowing those transitions; single-level maps retain the strict
+-        // production elevation check above.
+-        if (map is Route104 or PetalburgWoods or RustboroCity or RustboroCityGym)
+-            return x < layout.Width && y < layout.Height && layout.CollisionAt(x, y) == 0;
+-        return layout.IsWalkable(x, y);
+-    }
+-
+-    public static ushort SourceMetatileIdAt(string map, ushort x, ushort y)
+-        => LayoutFor(map)?.MetatileIdAt(x, y) ?? (ushort)0x03FF;
+-
+-    public static byte SourceCollisionAt(string map, ushort x, ushort y)
+-        => LayoutFor(map)?.CollisionAt(x, y) ?? 1;
+-
+-    public static byte SourceElevationAt(string map, ushort x, ushort y)
+-        => LayoutFor(map)?.ElevationAt(x, y) ?? 0;
+-
+-    public static SourceCollisionTile DescribeSourceTile(string map, ushort x, ushort y)
+-    {
+-        var layout = LayoutFor(map);
+-        if (layout is null || x >= layout.Width || y >= layout.Height)
+-            return new SourceCollisionTile(map, x, y, 0x03FF, 1, 0x0F, SourceCollisionKind.OutsideMap);
+-        var collision = layout.CollisionAt(x, y);
+-        var elevation = layout.ElevationAt(x, y);
+-        return new SourceCollisionTile(map, x, y, layout.MetatileIdAt(x, y), collision, elevation,
+-            collision == 0 && elevation is 0 or 3 ? SourceCollisionKind.Walkable : SourceCollisionKind.Blocked);
+-    }
+-
+-    public static ushort WidthFor(string map)
+-    {
+-        if (LayoutFor(map) is { } layout) return checked((ushort)layout.Width);
+-        return map switch
+-        {
+-            MaysHouse1F => 20,
+-            MaysHouse2F => 20,
+-            LittlerootTown => 20,
+-            AuthenticBirchRescueSession.Route101Map => 20,
+-            OldaleTown => 20,
+-            BirchLab => 13,
+-            Route103 => 80,
+-            Route104 => 40,
+-            PetalburgWoods => 48,
+-            RustboroCity => 40,
+-            RustboroCityGym => 10,
+-            Route110 => 40,
+-            MauvilleCity => 40,
+-            MauvilleCityGym => 10,
+-            NewMauvilleEntrance => 10,
+-            NewMauvilleInside => 40,
+-            _ => 64
+-        };
+-    }
+-
+-    public static ushort HeightFor(string map)
+-    {
+-        if (LayoutFor(map) is { } layout) return checked((ushort)layout.Height);
+-        return map switch
+-        {
+-            MaysHouse1F => 20,
+-            MaysHouse2F => 20,
+-            LittlerootTown => 20,
+-            AuthenticBirchRescueSession.Route101Map => 20,
+-            OldaleTown => 20,
+-            BirchLab => 13,
+-            Route103 => 22,
+-            Route104 => 80,
+-            PetalburgWoods => 44,
+-            RustboroCity => 60,
+-            RustboroCityGym => 20,
+-            Route110 => 100,
+-            MauvilleCity => 20,
+-            MauvilleCityGym => 21,
+-            NewMauvilleEntrance => 8,
+-            NewMauvilleInside => 40,
+-            _ => 64
+-        };
+-    }
+-}
+-
+-/// <summary>Small source-backed early-game slice. It stops at the authentic
+-/// Littleroot prompt and delegates rescue battle ownership to BirchRescueAdapter.</summary>
+-public sealed class EarlyGameProgressionSession
+-{
+-    public const string LittlerootTownState = "VAR_LITTLEROOT_TOWN_STATE";
+-    public const string BirchPromptScript = "LittlerootTown_EventScript_GoSaveBirchTrigger";
+-    public WorldState World { get; }
+-    public EventScriptExecutor? ActiveEvent { get; private set; }
+-    public bool BirchPromptCompleted { get; private set; }
+-    public string? ActiveEventScriptSymbol { get; private set; }
+-
+-    public EarlyGameProgressionSession()
+-    {
+-        // The CP3 checkpoint is one tile below the source 2F stair warp. The
+-        // first Up input therefore exercises the production-style warp path.
+-        World = new WorldState(WorldWarpCatalog.MaysHouse2F, 1, 2);
+-        World.SetVar(LittlerootTownState, 1); // source: state 1 = Met Rival
+-    }
+-
+-    public WorldMovementResult Move(Facing facing)
+-    {
+-        if (ActiveEvent is { Context.Phase: WorldEventPhase.Running or WorldEventPhase.SuspendedForStarter or WorldEventPhase.SuspendedForBattle })
+-            return WorldMovementResult.BlockedByBoundary;
+-        var result = World.Move(facing);
+-        return result;
+-    }
+-
+-    public bool TryRunBirchPrompt()
+-    {
+-        if (BirchPromptCompleted || World.CurrentMap != WorldWarpCatalog.LittlerootTown ||
+-            World.Position.X != 11 || World.Position.Y != 1 || World.GetVar(LittlerootTownState) != 1)
+-            return false;
+-        ActiveEventScriptSymbol = BirchPromptScript;
+-        ActiveEvent = new EventScriptExecutor([
+-            new(EventOpCode.LockAll),
+-            new(EventOpCode.Message, "LittlerootTown_Text_CanYouGoSeeWhatsHappening"),
+-            new(EventOpCode.CloseMessage),
+-            new(EventOpCode.SetVar, LittlerootTownState, 2),
+-            new(EventOpCode.ReleaseAll),
+-            new(EventOpCode.End)
+-        ]);
+-        ActiveEvent.RunUntilSuspendedOrComplete(() => null, world: World);
+-        BirchPromptCompleted = ActiveEvent.Context.Phase == WorldEventPhase.Completed;
+-        return BirchPromptCompleted;
+-    }
+-}

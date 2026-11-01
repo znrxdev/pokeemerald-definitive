@@ -1,0 +1,93 @@
+namespace Emerald.World;
+public interface IDialogueService
+{
+    bool IsOpen { get; }
+    string? CurrentMessage { get; }
+    IReadOnlyList<string> History { get; }
+    void Show(string messageId);
+    void Close();
+}
+
+public sealed class RecordingDialogueService : IDialogueService, IResolvedDialogueService
+{
+    private readonly List<string> _history = [];
+    public bool IsOpen { get; private set; }
+    public string? CurrentMessage { get; private set; }
+    public string? CurrentText { get; private set; }
+    public IReadOnlyList<string> History => _history;
+
+    public void Show(string messageId)
+    {
+        if (string.IsNullOrWhiteSpace(messageId))
+            throw new ArgumentException("A source message identifier is required.", nameof(messageId));
+        if (IsOpen)
+            throw new InvalidOperationException("A dialogue message is already open.");
+        CurrentMessage = messageId;
+        CurrentText = null;
+        IsOpen = true;
+        _history.Add(messageId);
+    }
+
+    public void Close()
+    {
+        if (!IsOpen)
+            throw new InvalidOperationException("No dialogue message is open.");
+        CurrentMessage = null;
+        CurrentText = null;
+        IsOpen = false;
+    }
+
+    public void Show(ResolvedSourceText content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        Show(content.Id);
+        CurrentText = content.Text;
+    }
+}
+
+public interface IEventHostService
+{
+    bool InputLocked { get; }
+    void LockAll();
+    void ReleaseAll();
+}
+
+public sealed class RecordingEventHostService : IEventHostService
+{
+    public bool InputLocked { get; private set; }
+    public int LockCount { get; private set; }
+    public int ReleaseCount { get; private set; }
+
+    public void LockAll()
+    {
+        if (InputLocked) throw new InvalidOperationException("Event host is already locked.");
+        InputLocked = true;
+        LockCount++;
+    }
+
+    public void ReleaseAll()
+    {
+        if (!InputLocked) throw new InvalidOperationException("Event host is not locked.");
+        InputLocked = false;
+        ReleaseCount++;
+    }
+}
+
+public sealed class NoopEventHostService : IEventHostService
+{
+    public bool InputLocked => false;
+    public void LockAll() { }
+    public void ReleaseAll() { }
+}
+
+public sealed class NativeEventServices
+{
+    public IDialogueService Dialogue { get; }
+    public IEventHostService Host { get; }
+    public IMovementScheduler? Movement { get; }
+    public SourceWorldStateService? State { get; }
+    public NativeObjectRegistry? Objects { get; }
+    public NativeEventServices(IDialogueService dialogue,IEventHostService host,IMovementScheduler? movement=null,
+        SourceWorldStateService? state=null,NativeObjectRegistry? objects=null)
+    { Dialogue=dialogue;Host=host;Movement=movement;State=state;Objects=objects; }
+}

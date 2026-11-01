@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "LittlerootTown_MaysHouse_1F",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "16CE3C4BB6F778A9E3BF6DB4E026E2F3F4E06C6300EDB606ADDF2A4DE74BA945"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "574131356EAD485E27B75E33C9BE3BD97B7EA024D1FD4923A7F8AC966D90A304"
+    }
+  ]
+}

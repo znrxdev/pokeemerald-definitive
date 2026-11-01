@@ -1,0 +1,8 @@
+{
+  "sourceBundle": "content/original",
+  "outputRoot": "src/Emerald.Godot/Imported",
+  "maps": [
+    {"name": "LittlerootTown", "allowSourceGaps": true, "reason": "Explicit diagnostic export for eight unsupported references already identified in CE-036/CE-037. No replacement art."},
+    {"name": "Route101", "allowSourceGaps": false}
+  ]
+}

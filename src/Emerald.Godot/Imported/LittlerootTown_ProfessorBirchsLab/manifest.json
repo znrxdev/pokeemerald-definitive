@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "LittlerootTown_ProfessorBirchsLab",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "3C68A034C0012C1097206FB95AAF9170EDED407DCB54312A53A380E3AA188613"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "4A0FC1BA1060695F84313B5C715BB4CA0F645F795287781AB959709D1DB3F89B"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+using Emerald.Core;
+
+namespace Emerald.Core.Tests;
+
+public sealed class ItemCatalogTests
+{
+    [Fact]
+    public void GeneratedItemCatalogPreservesSourceParameters()
+    {
+        Assert.Equal(530, ItemCatalog.ValidatedMetadata.Count);
+        var ball = ItemCatalog.Get(1);
+        Assert.Equal("POKE_BALL", ball.Identifier);
+        Assert.Equal("Poké Ball", ball.Name);
+        Assert.Equal((uint)200, ball.Price);
+        Assert.Equal("POCKET_POKE_BALLS", ball.Pocket);
+    }
+
+    [Theory]
+    [InlineData("POKE_BALL", ItemId.PokeBall)]
+    [InlineData("ITEM_ORAN_BERRY", ItemId.OranBerry)]
+    [InlineData("sitrus-berry", ItemId.SitrusBerry)]
+    public void RuntimeItemResolverAcceptsSourceIdentifierForms(string identifier, ItemId expected)
+    {
+        Assert.True(ItemCatalog.TryResolveRuntimeId(identifier, out var actual));
+        Assert.Equal(expected, actual);
+        Assert.Equal(expected, ItemCatalog.ResolveRuntimeId(identifier));
+    }
+
+    [Fact]
+    public void RuntimeItemResolverRejectsValidatedMetadataWithoutAnExecutableIdentity()
+    {
+        Assert.False(ItemCatalog.TryResolveRuntimeId("ANTIDOTE", out _));
+        Assert.Throws<NotSupportedException>(() => ItemCatalog.ResolveRuntimeId("ANTIDOTE"));
+    }
+
+    [Fact]
+    public void CompleteSpeciesCatalogIsAdditiveAndSourceBacked()
+    {
+        Assert.Equal(218, CompleteSpeciesCatalog.ValidatedSpeciesCount);
+        Assert.Equal(2598, CompleteSpeciesCatalog.ValidatedLearnsetEntryCount);
+        Assert.Equal("Mudkip", CompleteSpeciesCatalog.ValidatedMetadata[258].Name);
+        Assert.Contains(CompleteSpeciesCatalog.ValidatedMetadata.Values, x => x.Identifier == "TREECKO");
+    }
+}

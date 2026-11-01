@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "OldaleTown_Mart",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "EF8EB7579A0D414C2B4B44E17CFBB6554B5FE37ACE895E4D1CD72E1BE51F28CC"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "8034B2A4CDCA2C58D24077701E21D07D700B140A8BB16769F2B1BE6FC6F71EC2"
+    }
+  ]
+}

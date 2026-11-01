@@ -1,0 +1,112 @@
+{
+  "TotalTicks": 280,
+  "Start": {
+    "Map": "MAP_OLDALE_TOWN",
+    "X": 1,
+    "Y": 10,
+    "Facing": 2
+  },
+  "Inputs": [
+    {
+      "Tick": 1,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 22,
+      "Key": "F2",
+      "Pressed": true
+    },
+    {
+      "Tick": 23,
+      "Key": "F2",
+      "Pressed": false
+    },
+    {
+      "Tick": 60,
+      "Key": "Z",
+      "Pressed": true
+    },
+    {
+      "Tick": 61,
+      "Key": "Z",
+      "Pressed": false
+    },
+    {
+      "Tick": 64,
+      "Key": "Z",
+      "Pressed": true
+    },
+    {
+      "Tick": 65,
+      "Key": "Z",
+      "Pressed": false
+    },
+    {
+      "Tick": 68,
+      "Key": "Z",
+      "Pressed": true
+    },
+    {
+      "Tick": 69,
+      "Key": "Z",
+      "Pressed": false
+    },
+    {
+      "Tick": 70,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 120,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 160,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 180,
+      "Key": "Z",
+      "Pressed": true
+    },
+    {
+      "Tick": 181,
+      "Key": "Z",
+      "Pressed": false
+    },
+    {
+      "Tick": 184,
+      "Key": "Z",
+      "Pressed": true
+    },
+    {
+      "Tick": 185,
+      "Key": "Z",
+      "Pressed": false
+    },
+    {
+      "Tick": 188,
+      "Key": "Z",
+      "Pressed": true
+    },
+    {
+      "Tick": 189,
+      "Key": "Z",
+      "Pressed": false
+    },
+    {
+      "Tick": 240,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 256,
+      "Key": "Right",
+      "Pressed": false
+    }
+  ],
+  "Description": "057 diagnostic start Oldale1,10; untouched source variable0 and actor8,9. Real keyboard entry into source coordinate0,10; concurrent source player/NPC actions, LAST_MOVED wait, dialogue acknowledgement, NPC return, repeatable reentry and restored product walking. Not campaign startup."
+}

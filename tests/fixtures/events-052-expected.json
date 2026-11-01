@@ -1,0 +1,138 @@
+{
+  "method": "Independent source binary BFS and original .string literals; no executor output used",
+  "steps": [
+    {
+      "Tick": 16,
+      "X": 10,
+      "Y": 11
+    },
+    {
+      "Tick": 32,
+      "X": 10,
+      "Y": 12
+    },
+    {
+      "Tick": 48,
+      "X": 10,
+      "Y": 13
+    },
+    {
+      "Tick": 64,
+      "X": 10,
+      "Y": 14
+    },
+    {
+      "Tick": 80,
+      "X": 10,
+      "Y": 15
+    },
+    {
+      "Tick": 96,
+      "X": 10,
+      "Y": 16
+    },
+    {
+      "Tick": 112,
+      "X": 10,
+      "Y": 17
+    },
+    {
+      "Tick": 128,
+      "X": 10,
+      "Y": 18
+    },
+    {
+      "Tick": 148,
+      "X": 11,
+      "Y": 18
+    },
+    {
+      "Tick": 164,
+      "X": 12,
+      "Y": 18
+    },
+    {
+      "Tick": 180,
+      "X": 13,
+      "Y": 18
+    },
+    {
+      "Tick": 196,
+      "X": 14,
+      "Y": 18
+    },
+    {
+      "Tick": 264,
+      "X": 15,
+      "Y": 18
+    },
+    {
+      "Tick": 284,
+      "X": 15,
+      "Y": 17
+    },
+    {
+      "Tick": 300,
+      "X": 15,
+      "Y": 16
+    },
+    {
+      "Tick": 316,
+      "X": 15,
+      "Y": 15
+    },
+    {
+      "Tick": 332,
+      "X": 15,
+      "Y": 14
+    },
+    {
+      "Tick": 386,
+      "X": 15,
+      "Y": 15
+    },
+    {
+      "Tick": 402,
+      "X": 15,
+      "Y": 16
+    },
+    {
+      "Tick": 418,
+      "X": 15,
+      "Y": 17
+    },
+    {
+      "Tick": 434,
+      "X": 15,
+      "Y": 18
+    },
+    {
+      "Tick": 454,
+      "X": 14,
+      "Y": 18
+    }
+  ],
+  "dialogues": [
+    {
+      "Id": "LittlerootTown_Text_BirchSpendsDaysInLab",
+      "RawText": "PROF. BIRCH spends days in his LAB\\nstudying, then he'll suddenly go out in\\lthe wild to do more research\u2026\\pWhen does PROF. BIRCH spend time\\nat home?",
+      "Pages": 2
+    },
+    {
+      "Id": "LittlerootTown_Text_TownSign",
+      "RawText": "LITTLEROOT TOWN\\n\u201cA town that can't be shaded any hue.\u201d",
+      "Pages": 1
+    }
+  ],
+  "first_activation": 201,
+  "second_activation": 333,
+  "final_position": [
+    14,
+    18
+  ],
+  "total_ticks": 463,
+  "events": 2,
+  "expected_locks": 2,
+  "expected_releases": 2,
+  "source_sha256": "d0ca790f4a5d759de7ecc782b2d85534a5102c3ff90597daf4e7ef8b083eaa7e"
+}

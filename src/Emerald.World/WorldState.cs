@@ -1,0 +1,247 @@
+namespace Emerald.World;
+
+/// <summary>State that is shared by production-style map movement and event scripts.
+/// The identifiers and warp coordinates in this catalog are copied from the Expansion
+/// map JSON files; this type intentionally does not serialize saves.</summary>
+public sealed class WorldState
+{
+    private readonly Dictionary<string, int> _vars = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _flags = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (string Map, ushort X, ushort Y)> _dynamicObjects = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _hiddenDynamicObjects = new(StringComparer.Ordinal);
+    // Session-scoped reward markers prevent an interrupted trainer script
+    // from paying the same source reward twice in a new executor.
+    private readonly HashSet<string> _committedRewardTransactions = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _committedItemTransactions = new(StringComparer.Ordinal);
+    // Source-scoped handoff ledger. It records an item consumed by a named
+    // event before completion so a fresh executor can resume without restoring
+    // the item or bypassing an unrelated prerequisite.
+    private readonly HashSet<string> _consumedItemTransactions = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _consumedSourceTriggers = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _removedSourceObjects = new(StringComparer.Ordinal);
+    private readonly Dictionary<(ushort X, ushort Y), (string Name, bool Collision)> _metatileOverrides = [];
+    private bool _sourceObjectsActive = true;
+    public IWorldMapData Maps { get; }
+    public byte Elevation { get; private set; }
+    public bool EnableInteriorWarps { get; set; }
+    public bool EnableHistoricalRoute101Gate { get; set; }
+    private int _warpCount;
+
+    public bool IsPlayerHidden { get; private set; }
+    /// <summary>Save-facing player identity. These values are deliberately kept
+    /// in the shared world graph so a reload cannot silently reset the avatar.</summary>
+    public string PlayerName { get; private set; } = "PLAYER";
+    public int PlayerGender { get; private set; }
+
+    public string CurrentMap { get; private set; }
+    public MapPosition Position { get; private set; }
+    public Facing Facing { get; private set; }
+    public IReadOnlyDictionary<string, int> Vars => _vars;
+    public IReadOnlySet<string> Flags => _flags;
+    public IReadOnlyList<DynamicObjectSnapshot> DynamicObjects => _dynamicObjects
+        .OrderBy(pair => pair.Key, StringComparer.Ordinal)
+        .Select(pair => new DynamicObjectSnapshot(pair.Key, pair.Value.Map, pair.Value.X, pair.Value.Y, !_hiddenDynamicObjects.Contains(pair.Key)))
+        .ToArray();
+    public IReadOnlyList<string> RemovedSourceObjects => _removedSourceObjects.OrderBy(x => x, StringComparer.Ordinal).ToArray();
+    public IReadOnlyList<string> ConsumedSourceTriggers => _consumedSourceTriggers.OrderBy(x => x, StringComparer.Ordinal).ToArray();
+    public IReadOnlyList<MetatileOverrideSnapshot> MetatileOverrides => _metatileOverrides
+        .OrderBy(pair => pair.Key.X).ThenBy(pair => pair.Key.Y)
+        .Select(pair => new MetatileOverrideSnapshot(pair.Key.X, pair.Key.Y, pair.Value.Name, pair.Value.Collision)).ToArray();
+    public WarpTransition? LastWarp { get; private set; }
+    public int WarpCount => _warpCount;
+    public WorldMovementBlockReason LastMovementBlockReason { get; private set; }
+
+    public WorldState(string map, ushort x, ushort y, Facing facing = Facing.Down, IWorldMapData? maps = null)
+    {
+        Maps = maps ?? WorldMapCatalogue.Empty;
+        CurrentMap = map;
+        Position = new MapPosition(map, x, y);
+        Facing = facing;
+        Elevation = Maps.Find(map)?.Cell(x,y)?.Elevation ?? 0;
+    }
+
+    public int GetVar(string name) => _vars.TryGetValue(name, out var value) ? value : 0;
+    public void SetVar(string name, int value) => _vars[name] = value;
+    public bool HasFlag(string name) => _flags.Contains(name);
+    public void SetFlag(string name) => _flags.Add(name);
+    public void ClearFlag(string name) => _flags.Remove(name);
+    public bool HasCommittedReward(string key) => _committedRewardTransactions.Contains(key);
+    public bool TryCommitReward(string key) =>
+        !string.IsNullOrWhiteSpace(key) && _committedRewardTransactions.Add(key);
+    public bool HasCommittedItem(string key) => _committedItemTransactions.Contains(key);
+    public bool TryCommitItem(string key) =>
+        !string.IsNullOrWhiteSpace(key) && _committedItemTransactions.Add(key);
+    public bool HasConsumedItem(string key) => _consumedItemTransactions.Contains(key);
+    public bool TryCommitConsumedItem(string key) =>
+        !string.IsNullOrWhiteSpace(key) && _consumedItemTransactions.Add(key);
+    public bool HasConsumedSourceTrigger(string key) => _consumedSourceTriggers.Contains(key);
+    public bool TryCommitSourceTrigger(string key) =>
+        !string.IsNullOrWhiteSpace(key) && _consumedSourceTriggers.Add(key);
+    public bool HasRemovedSourceObject(string localId) => _removedSourceObjects.Contains($"{CurrentMap}:{localId}");
+    public bool HasRemovedSourceObject(string map, string localId) => _removedSourceObjects.Contains($"{map}:{localId}");
+    public bool IsSourceObjectVisible(string localId) => !HasRemovedSourceObject(localId);
+    public bool IsSourceObjectVisible(string map, string localId) => !HasRemovedSourceObject(map, localId);
+    public void SetMetatileOverride(ushort x, ushort y, string name, bool collision)
+    {
+        if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("A metatile name is required.", nameof(name));
+        _metatileOverrides[(x, y)] = (name, collision);
+    }
+    public bool TryGetMetatileOverride(ushort x, ushort y, out string name, out bool collision)
+    {
+        if (_metatileOverrides.TryGetValue((x, y), out var value)) { name = value.Name; collision = value.Collision; return true; }
+        name = string.Empty; collision = false; return false;
+    }
+    public bool CanInteractWithSourceObject(string map, string localId)
+        => CurrentMap == map && IsSourceObjectVisible(map, localId);
+    public void RemoveSourceObject(string localId)
+    {
+        if (!string.IsNullOrWhiteSpace(localId)) _removedSourceObjects.Add($"{CurrentMap}:{localId}");
+    }
+    public void RestoreRemovedSourceObject(string qualifiedLocalId)
+    {
+        if (string.IsNullOrWhiteSpace(qualifiedLocalId) || !qualifiedLocalId.Contains(':', StringComparison.Ordinal))
+            throw new ArgumentException("A map-qualified source object identity is required.", nameof(qualifiedLocalId));
+        _removedSourceObjects.Add(qualifiedLocalId);
+    }
+    public void SetPosition(string map, ushort x, ushort y)
+    {
+        CurrentMap = map;
+        Position = new MapPosition(map, x, y);
+        Elevation = Maps.Find(map)?.Cell(x,y)?.Elevation ?? 0;
+    }
+
+    public void SetPlayerIdentity(string name, int gender)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 12)
+            throw new ArgumentException("Player name must contain 1-12 characters.", nameof(name));
+        if (gender is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(gender));
+        PlayerName = name;
+        PlayerGender = gender;
+        SetVar("VAR_PLAYER_GENDER", gender);
+    }
+
+    public void Face(Facing direction) { if (!Enum.IsDefined(direction)) throw new ArgumentOutOfRangeException(nameof(direction)); Facing = direction; }
+    public void SetPlayerHidden(bool hidden) => IsPlayerHidden = hidden;
+    public void SetDynamicObjectPosition(string localId, string map, ushort x, ushort y)
+    {
+        _dynamicObjects[localId] = (map, x, y);
+        _hiddenDynamicObjects.Remove(localId);
+    }
+    public void RestoreDynamicObject(string localId, string map, ushort x, ushort y, bool visible)
+    {
+        SetDynamicObjectPosition(localId, map, x, y);
+        if (!visible) HideDynamicObject(localId);
+    }
+    public bool AddDynamicObject(string localId)
+        => _dynamicObjects.ContainsKey(localId) && _hiddenDynamicObjects.Remove(localId);
+    public void HideDynamicObject(string localId)
+    {
+        if (_dynamicObjects.ContainsKey(localId)) _hiddenDynamicObjects.Add(localId);
+    }
+    public bool IsDynamicObjectVisible(string map, string localId)
+        => _dynamicObjects.TryGetValue(localId, out var objectState) && objectState.Map == map && !_hiddenDynamicObjects.Contains(localId);
+    public void RemoveDynamicObject(string localId)
+    {
+        _dynamicObjects.Remove(localId);
+        _hiddenDynamicObjects.Remove(localId);
+    }
+    public void SetSourceObjectsActive(bool active) => _sourceObjectsActive = active;
+    /// <summary>Source-backed opt-in collision state for the Mauville Gym red-beam
+    /// metatiles. The production maps remain unchanged; CE-169 uses this generic
+    /// state to prove that a closed beam rejects movement and an open beam permits it.</summary>
+    public void SetMauvilleGymBarrierCollision(bool active)
+    {
+        if (active) throw new NotSupportedException("Mauville is not imported in 049.");
+    }
+
+    public WorldMovementResult Move(Facing direction)
+    {
+        LastMovementBlockReason = WorldMovementBlockReason.None;
+        if (!Enum.IsDefined(direction)) return Block(WorldMovementBlockReason.InvalidCommand);
+        var source = Maps.Find(CurrentMap);
+        if (source is null || source.Cell(Position.X, Position.Y) is not {} origin)
+            return Block(WorldMovementBlockReason.UnsupportedMetadata);
+        Facing = direction;
+        int x = Position.X + (direction == Facing.Left ? -1 : direction == Facing.Right ? 1 : 0);
+        int y = Position.Y + (direction == Facing.Up ? -1 : direction == Facing.Down ? 1 : 0);
+        var target = source;
+        bool connected = x < 0 || y < 0 || x >= source.Width || y >= source.Height;
+        if (connected)
+        {
+            var connection = source.Connections.SingleOrDefault(c => c.Direction == direction);
+            if (connection is null) return Block(WorldMovementBlockReason.Boundary);
+            if (EnableHistoricalRoute101Gate && CurrentMap == "MAP_ROUTE101" && GetVar("VAR_ROUTE101_STATE") == 2)
+                return Block(WorldMovementBlockReason.StoryGate);
+            target = Maps.Find(connection.DestinationMap);
+            if (target is null) return Block(WorldMovementBlockReason.UnsupportedDestination);
+            x = direction is Facing.Up or Facing.Down ? Position.X - connection.Offset : direction == Facing.Left ? target.Width - 1 : 0;
+            y = direction is Facing.Left or Facing.Right ? Position.Y - connection.Offset : direction == Facing.Up ? target.Height - 1 : 0;
+        }
+        if (target.Cell(x,y) is not {} destination) return Block(WorldMovementBlockReason.Boundary);
+        // La puerta animada es sólida para andar, pero admite la entrada norte original.
+        bool targetWarp = WorldWarpResolver.Find(target, x, y, Elevation) >= 0;
+        bool supportedWarp = EnableInteriorWarps && targetWarp && WorldWarpResolver.IsSupported(destination.Behavior);
+        if (supportedWarp && destination.Behavior == 0x69 && direction != Facing.Up)
+            return Block(WorldMovementBlockReason.Directional);
+        var checkedOrigin = EnableInteriorWarps && WorldWarpResolver.IsSupported(origin.Behavior)
+            && WorldWarpResolver.Find(source, origin.X, origin.Y, Elevation) >= 0 ? origin with { Behavior = 0 } : origin;
+        var checkedDestination = supportedWarp ? destination with { Behavior = 0, Collision = destination.Behavior == 0x69 ? (byte)0 : destination.Collision } : destination;
+        var reason = TerrainRules.Check(checkedOrigin,checkedDestination,direction,Elevation);
+        if (reason != WorldMovementBlockReason.None) return Block(reason);
+        // Warps are discovered but unsupported destinations must never teleport or mutate narrative state.
+        if (!supportedWarp && target.Warps.Any(w => w.X == x && w.Y == y)) return Block(WorldMovementBlockReason.UnsupportedDestination);
+        if (IsDynamicObjectBlocked(target.Id,(ushort)x,(ushort)y) || ((_sourceObjectsActive || target.Id != CurrentMap) && target.Objects.Any(o =>
+                o.X == x && o.Y == y && IsSourceObjectVisible(target.Id,o.LocalId) &&
+                (o.Flag == "0" || !HasFlag(o.Flag)) && TerrainRules.ElevationsMeet(Elevation,o.Elevation))))
+            return Block(WorldMovementBlockReason.Object);
+        var previous = Position;
+        CurrentMap = target.Id;
+        Position = new MapPosition(target.Id,(ushort)x,(ushort)y);
+        if (origin.Elevation != 15 && destination.Elevation != 15) Elevation = destination.Elevation;
+        if (!connected) return WorldMovementResult.Moved;
+        LastWarp = new WarpTransition(previous.Map,previous.X,previous.Y,target.Id,-1,(ushort)x,(ushort)y);
+        _warpCount++;
+        return WorldMovementResult.Warped;
+    }
+
+    private WorldMovementResult Block(WorldMovementBlockReason reason)
+    { LastMovementBlockReason = reason; return WorldMovementResult.BlockedByBoundary; }
+
+    private bool IsDynamicObjectBlocked(string map, ushort x, ushort y)
+        => _dynamicObjects.Any(pair => !_hiddenDynamicObjects.Contains(pair.Key)
+            && pair.Value.Map == map && pair.Value.X == x && pair.Value.Y == y);
+
+    public bool CanMoveObject(string map, int x, int y, int nx, int ny, Facing direction)
+        => Maps.Find(map) is {} data && data.Cell(x,y) is {} source && data.Cell(nx,ny) is {} dest
+           && TerrainRules.Check(source,dest,direction,source.Elevation) == WorldMovementBlockReason.None;
+
+    public bool TryCommitWarp(ResolvedWorldWarp warp, out string reason)
+    {
+        var resolved = WorldWarpResolver.Resolve(Maps, Position, Elevation, Facing);
+        if (resolved.Warp != warp) { reason = "StaleOrInvalidWarp"; return false; }
+        var target = Maps.Find(warp.DestinationMap)!;
+        var arrival = warp.ArrivalPosition;
+        if (IsDynamicObjectBlocked(target.Id, arrival.X, arrival.Y) || target.Objects.Any(o =>
+            o.X == arrival.X && o.Y == arrival.Y && IsSourceObjectVisible(target.Id, o.LocalId)
+            && (o.Flag == "0" || !HasFlag(o.Flag)) && TerrainRules.ElevationsMeet(warp.Elevation, o.Elevation)))
+        { reason = "ArrivalObjectBlocked"; return false; }
+        // El destino se confirma de una vez, tras validar datos, recursos y ocupantes.
+        LastWarp = new(Position.Map, Position.X, Position.Y, target.Id, warp.DestinationWarpId, arrival.X, arrival.Y);
+        SetPosition(target.Id, arrival.X, arrival.Y);
+        Facing = warp.Facing;
+        _warpCount++;
+        reason = "Committed";
+        return true;
+    }
+
+    public void WarpTo(string destinationMap, int destinationWarpId, WarpTransition? source = null)
+        => throw new NotSupportedException("049 recognizes warps but does not execute interior lifecycle.");
+
+    public void WarpToPosition(string destinationMap, ushort x, ushort y)
+        => throw new NotSupportedException("Use imported edge connections; arbitrary map warps are disabled in traversal.");
+
+    public WorldStateSnapshot Snapshot() => new(CurrentMap, Position, Facing,
+        new Dictionary<string, int>(_vars, StringComparer.Ordinal),
+        new HashSet<string>(_flags, StringComparer.Ordinal), LastWarp, _warpCount);
+}
+

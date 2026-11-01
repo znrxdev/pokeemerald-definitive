@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "LittlerootTown_BrendansHouse_1F",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "FAFBF872E46FE10EF9D7174A72BAB154BFB15577AF7D1167A55B0FDFCCCEA46F"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "7A865A32D8926C4BF86F4449CFDE1105BF4E21BA05E61FA835F99A788FA38026"
+    }
+  ]
+}

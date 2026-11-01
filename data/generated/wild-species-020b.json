@@ -1,0 +1,717 @@
+{
+    "schemaVersion":  1,
+    "extraction":  "source-backed wild species initialization metadata",
+    "source":  "src/data/pokemon/species_info/gen_3_families.h",
+    "species":  [
+                    {
+                        "id":  270,
+                        "identifier":  "LOTAD",
+                        "name":  "Lotad",
+                        "baseStats":  {
+                                          "hp":  40,
+                                          "attack":  30,
+                                          "defense":  30,
+                                          "speed":  30,
+                                          "specialAttack":  40,
+                                          "specialDefense":  50
+                                      },
+                        "types":  [
+                                      "TYPE_WATER",
+                                      "TYPE_GRASS"
+                                  ],
+                        "typeIds":  [
+                                        12,
+                                        13
+                                    ],
+                        "catchRate":  255,
+                        "expYield":  44,
+                        "genderRatio":  127,
+                        "friendship":  50,
+                        "growthRate":  "GROWTH_MEDIUM_SLOW",
+                        "abilities":  [
+                                          "ABILITY_SWIFT_SWIM",
+                                          "ABILITY_RAIN_DISH",
+                                          "ABILITY_OWN_TEMPO"
+                                      ],
+                        "abilityIds":  [
+                                           33,
+                                           44,
+                                           20
+                                       ],
+                        "perfectIVCount":  0,
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h"
+                    },
+                    {
+                        "id":  261,
+                        "identifier":  "POOCHYENA",
+                        "name":  "Poochyena",
+                        "baseStats":  {
+                                          "hp":  35,
+                                          "attack":  55,
+                                          "defense":  35,
+                                          "speed":  35,
+                                          "specialAttack":  30,
+                                          "specialDefense":  30
+                                      },
+                        "types":  [
+                                      "TYPE_DARK"
+                                  ],
+                        "typeIds":  [
+                                        18
+                                    ],
+                        "catchRate":  255,
+                        "expYield":  56,
+                        "genderRatio":  127,
+                        "friendship":  50,
+                        "growthRate":  "GROWTH_MEDIUM_FAST",
+                        "abilities":  [
+                                          "ABILITY_RUN_AWAY",
+                                          "ABILITY_QUICK_FEET",
+                                          "ABILITY_RATTLED"
+                                      ],
+                        "abilityIds":  [
+                                           50,
+                                           95,
+                                           155
+                                       ],
+                        "perfectIVCount":  0,
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h"
+                    },
+                    {
+                        "id":  280,
+                        "identifier":  "RALTS",
+                        "name":  "Ralts",
+                        "baseStats":  {
+                                          "hp":  28,
+                                          "attack":  25,
+                                          "defense":  25,
+                                          "speed":  40,
+                                          "specialAttack":  45,
+                                          "specialDefense":  35
+                                      },
+                        "types":  [
+                                      "TYPE_PSYCHIC",
+                                      "RALTS_FAMILY_TYPE2"
+                                  ],
+                        "typeIds":  [
+                                        15,
+                                        -1
+                                    ],
+                        "catchRate":  235,
+                        "expYield":  40,
+                        "genderRatio":  127,
+                        "friendship":  35,
+                        "growthRate":  "GROWTH_SLOW",
+                        "abilities":  [
+                                          "ABILITY_SYNCHRONIZE",
+                                          "ABILITY_TRACE",
+                                          "ABILITY_TELEPATHY"
+                                      ],
+                        "abilityIds":  [
+                                           28,
+                                           36,
+                                           140
+                                       ],
+                        "perfectIVCount":  0,
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h"
+                    },
+                    {
+                        "id":  273,
+                        "identifier":  "SEEDOT",
+                        "name":  "Seedot",
+                        "baseStats":  {
+                                          "hp":  40,
+                                          "attack":  40,
+                                          "defense":  50,
+                                          "speed":  30,
+                                          "specialAttack":  30,
+                                          "specialDefense":  30
+                                      },
+                        "types":  [
+                                      "TYPE_GRASS"
+                                  ],
+                        "typeIds":  [
+                                        13
+                                    ],
+                        "catchRate":  255,
+                        "expYield":  44,
+                        "genderRatio":  127,
+                        "friendship":  50,
+                        "growthRate":  "GROWTH_MEDIUM_SLOW",
+                        "abilities":  [
+                                          "ABILITY_CHLOROPHYLL",
+                                          "ABILITY_EARLY_BIRD",
+                                          "ABILITY_PICKPOCKET"
+                                      ],
+                        "abilityIds":  [
+                                           34,
+                                           48,
+                                           124
+                                       ],
+                        "perfectIVCount":  0,
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h"
+                    },
+                    {
+                        "id":  100,
+                        "identifier":  "VOLTORB",
+                        "name":  "Voltorb",
+                        "baseStats":  {
+                                          "hp":  40,
+                                          "attack":  30,
+                                          "defense":  50,
+                                          "speed":  100,
+                                          "specialAttack":  55,
+                                          "specialDefense":  55
+                                      },
+                        "types":  [
+                                      "TYPE_ELECTRIC"
+                                  ],
+                        "typeIds":  [
+                                        14
+                                    ],
+                        "catchRate":  190,
+                        "expYield":  66,
+                        "genderRatio":  255,
+                        "friendship":  50,
+                        "growthRate":  "GROWTH_MEDIUM_FAST",
+                        "abilities":  [
+                                          "ABILITY_SOUNDPROOF",
+                                          "ABILITY_STATIC",
+                                          "ABILITY_AFTERMATH"
+                                      ],
+                        "abilityIds":  [
+                                           43,
+                                           9,
+                                           106
+                                       ],
+                        "perfectIVCount":  0,
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h"
+                    },
+                    {
+                        "id":  278,
+                        "identifier":  "WINGULL",
+                        "name":  "Wingull",
+                        "baseStats":  {
+                                          "hp":  40,
+                                          "attack":  30,
+                                          "defense":  30,
+                                          "speed":  85,
+                                          "specialAttack":  55,
+                                          "specialDefense":  30
+                                      },
+                        "types":  [
+                                      "TYPE_WATER",
+                                      "TYPE_FLYING"
+                                  ],
+                        "typeIds":  [
+                                        12,
+                                        3
+                                    ],
+                        "catchRate":  190,
+                        "expYield":  54,
+                        "genderRatio":  127,
+                        "friendship":  50,
+                        "growthRate":  "GROWTH_MEDIUM_FAST",
+                        "abilities":  [
+                                          "ABILITY_KEEN_EYE",
+                                          "ABILITY_HYDRATION",
+                                          "ABILITY_RAIN_DISH"
+                                      ],
+                        "abilityIds":  [
+                                           51,
+                                           93,
+                                           44
+                                       ],
+                        "perfectIVCount":  0,
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h"
+                    },
+                    {
+                        "id":  265,
+                        "identifier":  "WURMPLE",
+                        "name":  "Wurmple",
+                        "baseStats":  {
+                                          "hp":  45,
+                                          "attack":  45,
+                                          "defense":  35,
+                                          "speed":  20,
+                                          "specialAttack":  20,
+                                          "specialDefense":  30
+                                      },
+                        "types":  [
+                                      "TYPE_BUG"
+                                  ],
+                        "typeIds":  [
+                                        7
+                                    ],
+                        "catchRate":  255,
+                        "expYield":  56,
+                        "genderRatio":  127,
+                        "friendship":  50,
+                        "growthRate":  "GROWTH_MEDIUM_FAST",
+                        "abilities":  [
+                                          "ABILITY_SHIELD_DUST",
+                                          "ABILITY_NONE",
+                                          "ABILITY_RUN_AWAY"
+                                      ],
+                        "abilityIds":  [
+                                           19,
+                                           0,
+                                           50
+                                       ],
+                        "perfectIVCount":  0,
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h"
+                    },
+                    {
+                        "id":  263,
+                        "identifier":  "ZIGZAGOON",
+                        "name":  "Zigzagoon",
+                        "baseStats":  {
+                                          "hp":  38,
+                                          "attack":  30,
+                                          "defense":  41,
+                                          "speed":  60,
+                                          "specialAttack":  30,
+                                          "specialDefense":  41
+                                      },
+                        "types":  [
+                                      "TYPE_NORMAL"
+                                  ],
+                        "typeIds":  [
+                                        1
+                                    ],
+                        "catchRate":  255,
+                        "expYield":  56,
+                        "genderRatio":  127,
+                        "friendship":  50,
+                        "growthRate":  "GROWTH_MEDIUM_FAST",
+                        "abilities":  [
+                                          "ABILITY_PICKUP",
+                                          "ABILITY_GLUTTONY",
+                                          "ABILITY_QUICK_FEET"
+                                      ],
+                        "abilityIds":  [
+                                           53,
+                                           82,
+                                           95
+                                       ],
+                        "perfectIVCount":  0,
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h"
+                    }
+                ],
+    "learnsets":  [
+                      {
+                          "speciesId":  270,
+                          "speciesIdentifier":  "LOTAD",
+                          "symbol":  "sLotadLevelUpLearnset",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  310,
+                                            "moveIdentifier":  "ASTONISH"
+                                        },
+                                        {
+                                            "level":  3,
+                                            "moveId":  45,
+                                            "moveIdentifier":  "GROWL"
+                                        },
+                                        {
+                                            "level":  7,
+                                            "moveId":  71,
+                                            "moveIdentifier":  "ABSORB"
+                                        },
+                                        {
+                                            "level":  13,
+                                            "moveId":  267,
+                                            "moveIdentifier":  "NATURE_POWER"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  54,
+                                            "moveIdentifier":  "MIST"
+                                        },
+                                        {
+                                            "level":  31,
+                                            "moveId":  240,
+                                            "moveIdentifier":  "RAIN_DANCE"
+                                        },
+                                        {
+                                            "level":  43,
+                                            "moveId":  72,
+                                            "moveIdentifier":  "MEGA_DRAIN"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  261,
+                          "speciesIdentifier":  "POOCHYENA",
+                          "symbol":  "sPoochyenaLevelUpLearnset",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  33,
+                                            "moveIdentifier":  "TACKLE"
+                                        },
+                                        {
+                                            "level":  5,
+                                            "moveId":  336,
+                                            "moveIdentifier":  "HOWL"
+                                        },
+                                        {
+                                            "level":  9,
+                                            "moveId":  28,
+                                            "moveIdentifier":  "SAND_ATTACK"
+                                        },
+                                        {
+                                            "level":  13,
+                                            "moveId":  44,
+                                            "moveIdentifier":  "BITE"
+                                        },
+                                        {
+                                            "level":  17,
+                                            "moveId":  316,
+                                            "moveIdentifier":  "ODOR_SLEUTH"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  46,
+                                            "moveIdentifier":  "ROAR"
+                                        },
+                                        {
+                                            "level":  25,
+                                            "moveId":  207,
+                                            "moveIdentifier":  "SWAGGER"
+                                        },
+                                        {
+                                            "level":  29,
+                                            "moveId":  184,
+                                            "moveIdentifier":  "SCARY_FACE"
+                                        },
+                                        {
+                                            "level":  33,
+                                            "moveId":  36,
+                                            "moveIdentifier":  "TAKE_DOWN"
+                                        },
+                                        {
+                                            "level":  37,
+                                            "moveId":  269,
+                                            "moveIdentifier":  "TAUNT"
+                                        },
+                                        {
+                                            "level":  41,
+                                            "moveId":  242,
+                                            "moveIdentifier":  "CRUNCH"
+                                        },
+                                        {
+                                            "level":  45,
+                                            "moveId":  168,
+                                            "moveIdentifier":  "THIEF"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  280,
+                          "speciesIdentifier":  "RALTS",
+                          "symbol":  "sRaltsLevelUpLearnset",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  45,
+                                            "moveIdentifier":  "GROWL"
+                                        },
+                                        {
+                                            "level":  6,
+                                            "moveId":  93,
+                                            "moveIdentifier":  "CONFUSION"
+                                        },
+                                        {
+                                            "level":  11,
+                                            "moveId":  104,
+                                            "moveIdentifier":  "DOUBLE_TEAM"
+                                        },
+                                        {
+                                            "level":  16,
+                                            "moveId":  100,
+                                            "moveIdentifier":  "TELEPORT"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  347,
+                                            "moveIdentifier":  "CALM_MIND"
+                                        },
+                                        {
+                                            "level":  26,
+                                            "moveId":  94,
+                                            "moveIdentifier":  "PSYCHIC"
+                                        },
+                                        {
+                                            "level":  31,
+                                            "moveId":  286,
+                                            "moveIdentifier":  "IMPRISON"
+                                        },
+                                        {
+                                            "level":  36,
+                                            "moveId":  248,
+                                            "moveIdentifier":  "FUTURE_SIGHT"
+                                        },
+                                        {
+                                            "level":  41,
+                                            "moveId":  95,
+                                            "moveIdentifier":  "HYPNOSIS"
+                                        },
+                                        {
+                                            "level":  46,
+                                            "moveId":  138,
+                                            "moveIdentifier":  "DREAM_EATER"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  273,
+                          "speciesIdentifier":  "SEEDOT",
+                          "symbol":  "sSeedotLevelUpLearnset",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  117,
+                                            "moveIdentifier":  "BIDE"
+                                        },
+                                        {
+                                            "level":  3,
+                                            "moveId":  106,
+                                            "moveIdentifier":  "HARDEN"
+                                        },
+                                        {
+                                            "level":  7,
+                                            "moveId":  74,
+                                            "moveIdentifier":  "GROWTH"
+                                        },
+                                        {
+                                            "level":  13,
+                                            "moveId":  267,
+                                            "moveIdentifier":  "NATURE_POWER"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  235,
+                                            "moveIdentifier":  "SYNTHESIS"
+                                        },
+                                        {
+                                            "level":  31,
+                                            "moveId":  241,
+                                            "moveIdentifier":  "SUNNY_DAY"
+                                        },
+                                        {
+                                            "level":  43,
+                                            "moveId":  153,
+                                            "moveIdentifier":  "EXPLOSION"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  100,
+                          "speciesIdentifier":  "VOLTORB",
+                          "symbol":  "sVoltorbLevelUpLearnset",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  268,
+                                            "moveIdentifier":  "CHARGE"
+                                        },
+                                        {
+                                            "level":  1,
+                                            "moveId":  33,
+                                            "moveIdentifier":  "TACKLE"
+                                        },
+                                        {
+                                            "level":  8,
+                                            "moveId":  103,
+                                            "moveIdentifier":  "SCREECH"
+                                        },
+                                        {
+                                            "level":  15,
+                                            "moveId":  49,
+                                            "moveIdentifier":  "SONIC_BOOM"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  209,
+                                            "moveIdentifier":  "SPARK"
+                                        },
+                                        {
+                                            "level":  27,
+                                            "moveId":  120,
+                                            "moveIdentifier":  "SELF_DESTRUCT"
+                                        },
+                                        {
+                                            "level":  32,
+                                            "moveId":  205,
+                                            "moveIdentifier":  "ROLLOUT"
+                                        },
+                                        {
+                                            "level":  37,
+                                            "moveId":  113,
+                                            "moveIdentifier":  "LIGHT_SCREEN"
+                                        },
+                                        {
+                                            "level":  42,
+                                            "moveId":  129,
+                                            "moveIdentifier":  "SWIFT"
+                                        },
+                                        {
+                                            "level":  46,
+                                            "moveId":  153,
+                                            "moveIdentifier":  "EXPLOSION"
+                                        },
+                                        {
+                                            "level":  49,
+                                            "moveId":  243,
+                                            "moveIdentifier":  "MIRROR_COAT"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  278,
+                          "speciesIdentifier":  "WINGULL",
+                          "symbol":  "sWingullLevelUpLearnset",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  45,
+                                            "moveIdentifier":  "GROWL"
+                                        },
+                                        {
+                                            "level":  1,
+                                            "moveId":  55,
+                                            "moveIdentifier":  "WATER_GUN"
+                                        },
+                                        {
+                                            "level":  7,
+                                            "moveId":  48,
+                                            "moveIdentifier":  "SUPERSONIC"
+                                        },
+                                        {
+                                            "level":  13,
+                                            "moveId":  17,
+                                            "moveIdentifier":  "WING_ATTACK"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  54,
+                                            "moveIdentifier":  "MIST"
+                                        },
+                                        {
+                                            "level":  31,
+                                            "moveId":  98,
+                                            "moveIdentifier":  "QUICK_ATTACK"
+                                        },
+                                        {
+                                            "level":  43,
+                                            "moveId":  228,
+                                            "moveIdentifier":  "PURSUIT"
+                                        },
+                                        {
+                                            "level":  55,
+                                            "moveId":  97,
+                                            "moveIdentifier":  "AGILITY"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  265,
+                          "speciesIdentifier":  "WURMPLE",
+                          "symbol":  "sWurmpleLevelUpLearnset",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  33,
+                                            "moveIdentifier":  "TACKLE"
+                                        },
+                                        {
+                                            "level":  1,
+                                            "moveId":  81,
+                                            "moveIdentifier":  "STRING_SHOT"
+                                        },
+                                        {
+                                            "level":  5,
+                                            "moveId":  40,
+                                            "moveIdentifier":  "POISON_STING"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  263,
+                          "speciesIdentifier":  "ZIGZAGOON",
+                          "symbol":  "sZigzagoonLevelUpLearnset",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  33,
+                                            "moveIdentifier":  "TACKLE"
+                                        },
+                                        {
+                                            "level":  1,
+                                            "moveId":  45,
+                                            "moveIdentifier":  "GROWL"
+                                        },
+                                        {
+                                            "level":  5,
+                                            "moveId":  39,
+                                            "moveIdentifier":  "TAIL_WHIP"
+                                        },
+                                        {
+                                            "level":  9,
+                                            "moveId":  29,
+                                            "moveIdentifier":  "HEADBUTT"
+                                        },
+                                        {
+                                            "level":  13,
+                                            "moveId":  28,
+                                            "moveIdentifier":  "SAND_ATTACK"
+                                        },
+                                        {
+                                            "level":  17,
+                                            "moveId":  316,
+                                            "moveIdentifier":  "ODOR_SLEUTH"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  300,
+                                            "moveIdentifier":  "MUD_SPORT"
+                                        },
+                                        {
+                                            "level":  25,
+                                            "moveId":  42,
+                                            "moveIdentifier":  "PIN_MISSILE"
+                                        },
+                                        {
+                                            "level":  29,
+                                            "moveId":  343,
+                                            "moveIdentifier":  "COVET"
+                                        },
+                                        {
+                                            "level":  33,
+                                            "moveId":  175,
+                                            "moveIdentifier":  "FLAIL"
+                                        },
+                                        {
+                                            "level":  37,
+                                            "moveId":  156,
+                                            "moveIdentifier":  "REST"
+                                        },
+                                        {
+                                            "level":  41,
+                                            "moveId":  187,
+                                            "moveIdentifier":  "BELLY_DRUM"
+                                        }
+                                    ]
+                      }
+                  ]
+}

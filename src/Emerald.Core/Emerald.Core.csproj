@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Emerald.Core</AssemblyName><RootNamespace>Emerald.Core</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../data/generated/species-metadata-013b.json" LogicalName="Emerald.Core.Data.species-metadata-013b.json" />
+    <EmbeddedResource Include="../../data/generated/wild-species-020b.json" LogicalName="Emerald.Core.Data.wild-species-020b.json" />
+    <EmbeddedResource Include="../../data/generated/items-metadata-002a.json" LogicalName="Emerald.Core.Data.items-metadata-002a.json" />
+    <EmbeddedResource Include="../../data/generated/species-metadata-002a.json" LogicalName="Emerald.Core.Data.species-metadata-002a.json" />
+  </ItemGroup>
+</Project>

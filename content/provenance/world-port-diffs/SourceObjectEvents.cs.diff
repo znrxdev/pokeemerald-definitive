@@ -1,0 +1,1275 @@
+--- historical/SourceObjectEvents.cs
++++ 049/SourceObjectEvents.cs
+@@ -1,120 +1,14 @@
+-using System.Text.Json;
+-using Emerald.Core;
+-
+ namespace Emerald.World;
+-
+-/// <summary>Typed, source-backed representation of a small subset of the
+-/// original object-event table. Unsupported movement/visibility modes are
+-/// deliberately not guessed; they remain inactive until represented here.</summary>
+ public readonly record struct SourceObjectEvent(
+     string Map, string LocalId, string GraphicsId, ushort X, ushort Y,
+     Facing Facing, string MovementType, string ScriptSymbol, string MessageId,
+     string SourcePath, string VisibilityFlag, byte MovementRangeX = 0, byte MovementRangeY = 0,
+-    ItemId? SourceItem = null);
+-
+-/// <summary>Source-backed background interaction (sign, hidden tile or other
+-/// map-level event). It is kept separate from movable object events so the
+-/// router cannot accidentally treat a sign as an NPC.</summary>
+-public readonly record struct SourceBackgroundEvent(
+-    string Map, string LocalId, ushort X, ushort Y, Facing RequiredFacing,
+-    string ScriptSymbol, string MessageId, string SourcePath);
+-
+-public sealed class NativeBackgroundEventRegistry
++    string? SourceItem = null);
++
++public enum SourceObjectVisibilityKind : byte { AlwaysVisible, RequiredFlag, Unsupported }
++public readonly record struct SourceObjectVisibility(SourceObjectVisibilityKind Kind, bool IsVisible, bool IsSupported, string Reason);
++public static class SourceObjectVisibilityPolicy
+ {
+-    private readonly Dictionary<string, SourceBackgroundEvent> _definitions = new(StringComparer.Ordinal);
+-    public string? CurrentMap { get; private set; }
+-    public IReadOnlyCollection<SourceBackgroundEvent> RegisteredDefinitions => _definitions.Values;
+-
+-    public void EnterMap(string map, IEnumerable<SourceBackgroundEvent> definitions)
+-    {
+-        ExitMap();
+-        foreach (var definition in definitions.Where(d => d.Map == map))
+-        {
+-            var key = $"{definition.Map}:{definition.LocalId}";
+-            if (!_definitions.TryAdd(key, definition))
+-                throw new InvalidOperationException($"Duplicate background identity {key}.");
+-        }
+-        CurrentMap = map;
+-    }
+-
+-    public void ExitMap() { _definitions.Clear(); CurrentMap = null; }
+-
+-    public SourceBackgroundEvent? Resolve(WorldState world)
+-    {
+-        if (CurrentMap != world.CurrentMap) return null;
+-        return _definitions.Values.FirstOrDefault(d =>
+-            d.X == world.Position.X && d.Y == world.Position.Y - 1 &&
+-            world.Facing == d.RequiredFacing);
+-    }
+-}
+-
+-public enum SourceObjectVisibilityKind : byte { AlwaysVisible, RequiredFlag, Unsupported }
+-
+-public readonly record struct SourceObjectVisibility(
+-    SourceObjectVisibilityKind Kind, bool IsVisible, bool IsSupported, string Reason);
+-
+-public static class LittlerootObjectEventCatalog
+-{
+-    public const string SourcePath = "data/maps/LittlerootTown/map.json";
+-    public const string BoyScript = "LittlerootTown_EventScript_Boy";
+-    public const string BoyMessage = "LittlerootTown_Text_BirchSpendsDaysInLab";
+-    public const string TwinMessage = "LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut";
+-
+-    // Coordinates, graphics and script are copied from the authoritative map
+-    // JSON; the boy's source script is a single MSGBOX_NPC event.
+-    public static SourceObjectEvent Boy { get; } = new(
+-        WorldWarpCatalog.LittlerootTown, "LOCALID_3", "OBJ_EVENT_GFX_BOY_2", 14, 17,
+-        Facing.Down, "MOVEMENT_TYPE_WANDER_AROUND", BoyScript, BoyMessage,
+-        "data/maps/LittlerootTown/scripts.inc", "0", 2, 1);
+-
+-    public static SourceObjectEvent Twin { get; } = new(
+-        WorldWarpCatalog.LittlerootTown, "LOCALID_1", "OBJ_EVENT_GFX_TWIN", 16, 10,
+-        Facing.Down, "MOVEMENT_TYPE_WANDER_AROUND", "LittlerootTown_EventScript_Twin", TwinMessage,
+-        "data/maps/LittlerootTown/scripts.inc", "0", 1, 2);
+-
+-    // Authentic conditional object copied from data/maps/AbandonedShip_Rooms2_1F/map.json.
+-    // The item-ball graphics and Common_EventScript_FindItem provenance are retained.
+-    public static SourceObjectEvent AbandonedShipRevive { get; } = new(
+-        "MAP_ABANDONED_SHIP_ROOMS2_1F", "LOCALID_ITEM_REVIVE", "OBJ_EVENT_GFX_ITEM_BALL", 4, 4,
+-        Facing.Down, "MOVEMENT_TYPE_LOOK_AROUND", "Common_EventScript_FindItem", "ITEM_REVIVE",
+-        "data/maps/AbandonedShip_Rooms2_1F/map.json", "FLAG_ITEM_ABANDONED_SHIP_ROOMS_2_1F_REVIVE", 1, 1, ItemId.Revive);
+-
+-    // Second authentic item-ball used by CE-057; values are copied from the
+-    // authoritative Route 102 map object and share the same source script.
+-    public static SourceObjectEvent Route102Potion { get; } = new(
+-        "MAP_ROUTE_102", "LOCALID_ITEM_POTION", "OBJ_EVENT_GFX_ITEM_BALL", 11, 15,
+-        Facing.Down, "MOVEMENT_TYPE_FACE_DOWN", "Common_EventScript_FindItem", "ITEM_POTION",
+-        "data/maps/Route102/map.json", "FLAG_ITEM_ROUTE_102_POTION", 0, 0, ItemId.Potion);
+-
+-    public static SourceObjectEvent Route111SecretPowerMan { get; } = new(
+-        "MAP_ROUTE111", "LOCALID_SECRET_POWER_MAN", "OBJ_EVENT_GFX_BOY_1", 13, 20,
+-        Facing.Up, "MOVEMENT_TYPE_FACE_UP", "Route111_EventScript_SecretPowerMan",
+-        "Route111_Text_MakingRoomUseTMToMakeYourOwn", "data/maps/Route111/map.json",
+-        "FLAG_HIDE_ROUTE_111_SECRET_POWER_MAN", 0, 0);
+-
+-    public static SourceObjectEvent FortreeKecleon { get; } = new(
+-        "MAP_FORTREE_CITY", "LOCALID_KECLEON", "OBJ_EVENT_GFX_KECLEON", 25, 8,
+-        Facing.Down, "MOVEMENT_TYPE_INVISIBLE", "FortreeCity_EventScript_Kecleon",
+-        "FortreeCity_Text_UsedDevonScopePokemonFled", "data/maps/FortreeCity/map.json",
+-        "FLAG_HIDE_FORTREE_CITY_KECLEON", 1, 1);
+-
+-    // Authentic Oldale Town Mart employee. Coordinates, graphics, script and
+-    // source flag provenance mirror data/maps/OldaleTown/map.json and
+-    // scripts.inc. The source event awards ITEM_POTION and branches on
+-    // VAR_RESULT when the bag has no free distinct-item slot.
+-    public static SourceObjectEvent OldaleMartEmployee { get; } = new(
+-        WorldWarpCatalog.OldaleTown, "LOCALID_OLDALE_MART_EMPLOYEE", "OBJ_EVENT_GFX_MART_EMPLOYEE", 13, 7,
+-        Facing.Down, "MOVEMENT_TYPE_FACE_DOWN", "OldaleTown_EventScript_MartEmployee",
+-        "OldaleTown_Text_ThisIsAPokemonMart", "data/maps/OldaleTown/scripts.inc", "0", 0, 0,
+-        ItemId.Potion);
+-
+-    public static IReadOnlyList<SourceObjectEvent> ForMap(string map)
+-        => map == WorldWarpCatalog.LittlerootTown ? [Twin, Boy] :
+-           map == Route102Potion.Map ? [Route102Potion] :
+-           map == Route111SecretPowerMan.Map ? [Route111SecretPowerMan] :
+-           map == FortreeKecleon.Map ? [FortreeKecleon] :
+-           map == OldaleMartEmployee.Map ? [OldaleMartEmployee] : [];
+-
+     public static SourceObjectVisibility EvaluateVisibility(SourceObjectEvent definition, WorldState world)
+     {
+         if (string.IsNullOrWhiteSpace(definition.VisibilityFlag) || definition.VisibilityFlag == "0")
+@@ -130,54 +24,7 @@
+             $"unsupported visibility predicate '{definition.VisibilityFlag}'");
+     }
+ 
+-    public static bool IsBlocked(string map, ushort x, ushort y, IReadOnlySet<string> flags)
+-        => ForMap(map).Any(o => o.X == x && o.Y == y &&
+-            (o.VisibilityFlag == "0" || !flags.Contains(o.VisibilityFlag)));
+ }
+-
+-/// <summary>Source-derived operations for Common_EventScript_FindItem. This is
+-/// deliberately a small generated contract: the original script performs the
+-/// capacity check before removing the object and adding the item, then emits the
+-/// found/put-in-pocket messages. Unsupported item-pocket presentation commands
+-/// remain explicit in the provenance rather than being silently guessed.</summary>
+-public static class GeneratedCommonEventScriptFindItem
+-{
+-    public const string SourceScript = "Common_EventScript_FindItem";
+-    public const string SourcePath = "data/scripts/item_ball_scripts.inc -> data/scripts/obtain_item.inc";
+-    public const string CapacityCheck = "checkitemspace ITEMID, AMOUNT";
+-    public const string SuccessBranch = "EventScript_PickUpItem";
+-    public const string FailureBranch = "EventScript_NoRoomToPickUpItem";
+-
+-    public static IReadOnlyList<EventOperation> Success(string item, ushort amount, string visibilityFlag = "FLAG_ITEM_ABANDONED_SHIP_ROOMS_2_1F_REVIVE") =>
+-    [
+-        new(EventOpCode.LockAll),
+-        // Source removeobject precedes additem; the caller preflights capacity.
+-        new(EventOpCode.SetFlag, visibilityFlag),
+-        new(EventOpCode.GiveItem, item, amount),
+-        new(EventOpCode.Message, "gText_PlayerFoundOneItem"),
+-        new(EventOpCode.WaitState, "DIALOGUE_CONFIRM"),
+-        new(EventOpCode.CloseMessage),
+-        new(EventOpCode.Message, "gText_PutItemInPocket"),
+-        new(EventOpCode.WaitState, "DIALOGUE_CONFIRM"),
+-        new(EventOpCode.CloseMessage),
+-        new(EventOpCode.ReleaseAll),
+-        new(EventOpCode.End)
+-    ];
+-
+-    public static IReadOnlyList<EventOperation> NoRoom() =>
+-    [
+-        new(EventOpCode.LockAll),
+-        new(EventOpCode.Message, "gText_TooBadBagIsFull"),
+-        new(EventOpCode.WaitState, "DIALOGUE_CONFIRM"),
+-        new(EventOpCode.CloseMessage),
+-        new(EventOpCode.ReleaseAll),
+-        new(EventOpCode.End)
+-    ];
+-}
+-
+-/// <summary>Map-qualified lifecycle for source object events. It deliberately
+-/// keeps registration transient: save formats are not extended by the native
+-/// preview. Duplicate local IDs are rejected before any occupancy is added.</summary>
+ public sealed class NativeObjectRegistry
+ {
+     private readonly Dictionary<string, SourceObjectEvent> _definitions = new(StringComparer.Ordinal);
+@@ -191,10 +38,6 @@
+     public MapPosition? LastRemovedObjectPosition { get; private set; }
+     public IReadOnlyList<string> LastRestoreDiagnostics { get; private set; } = [];
+ 
+-    public void EnterMap(string map, WorldState world)
+-    {
+-        EnterMap(map, world, LittlerootObjectEventCatalog.ForMap(map));
+-    }
+ 
+     public void EnterMap(string map, WorldState world, IEnumerable<SourceObjectEvent> definitions, bool restorePersisted = false)
+     {
+@@ -252,7 +95,7 @@
+         var definition = _definitions.Values.FirstOrDefault(d => d.LocalId == localId);
+         if (string.IsNullOrEmpty(definition.LocalId))
+             throw new KeyNotFoundException($"Unknown source object {localId}.");
+-        return LittlerootObjectEventCatalog.EvaluateVisibility(definition, world);
++        return SourceObjectVisibilityPolicy.EvaluateVisibility(definition, world);
+     }
+ 
+     public IReadOnlyList<string> RefreshVisibility(WorldState world)
+@@ -262,7 +105,7 @@
+         {
+             var visible = _persistedRemoved.Contains(pair.Key)
+                 ? new SourceObjectVisibility(SourceObjectVisibilityKind.RequiredFlag, false, true, "persisted source object removal")
+-                : LittlerootObjectEventCatalog.EvaluateVisibility(pair.Value, world);
++                : SourceObjectVisibilityPolicy.EvaluateVisibility(pair.Value, world);
+             var active = _active.ContainsKey(pair.Key);
+             if (visible.IsVisible && visible.IsSupported && !active)
+             {
+@@ -411,9 +254,7 @@
+         if (MovementLocked || world.CurrentMap != Definition.Map) return false;
+         var nx = direction == Facing.Left ? X - 1 : direction == Facing.Right ? X + 1 : X;
+         var ny = direction == Facing.Up ? Y - 1 : direction == Facing.Down ? Y + 1 : Y;
+-        if (nx < 0 || ny < 0 || nx >= WorldWarpCatalog.WidthFor(Definition.Map) || ny >= WorldWarpCatalog.HeightFor(Definition.Map)) return false;
+-        if (WorldWarpCatalog.IsBlocked(Definition.Map, (ushort)nx, (ushort)ny, world.Flags, world.Vars) ||
+-            !WorldWarpCatalog.IsSourceWalkable(Definition.Map, (ushort)nx, (ushort)ny)) return false;
++        if (!world.CanMoveObject(Definition.Map, X, Y, nx, ny, direction)) return false;
+         Facing = direction;
+         X = (ushort)nx; Y = (ushort)ny;
+         world.SetDynamicObjectPosition($"{Definition.Map}:{Definition.LocalId}", Definition.Map, X, Y);
+@@ -431,1050 +272,9 @@
+         var minY = Definition.Y - Definition.MovementRangeY;
+         var maxY = Definition.Y + Definition.MovementRangeY;
+         if (nx < minX || nx > maxX || ny < minY || ny > maxY || (nx, ny) == (world.Position.X, world.Position.Y) ||
+-            WorldWarpCatalog.IsBlocked(Definition.Map, (ushort)nx, (ushort)ny, world.Flags, world.Vars) ||
+-            !WorldWarpCatalog.IsSourceWalkable(Definition.Map, (ushort)nx, (ushort)ny))
+-            return false;
++            !world.CanMoveObject(Definition.Map, X, Y, nx, ny, direction)) return false;
+         X = (ushort)nx; Y = (ushort)ny; AcceptedMoves++; return true;
+     }
+     public MapPosition Position => new(Definition.Map, X, Y);
+ }
+ 
+-/// <summary>Production-style adjacent interaction for the source Littleroot
+-/// boy. It uses the same input lock, dialogue and event executor services as
+-/// signs; no direct callback or world mutation is used.</summary>
+-public sealed class LittlerootBoyInteraction
+-{
+-    public SourceObjectEvent Definition => LittlerootObjectEventCatalog.Boy;
+-    public EventScriptExecutor? LastExecution { get; private set; }
+-    private static EventScriptExecutor CreateExecutor() => new([
+-        new(EventOpCode.LockAll),
+-        new(EventOpCode.Message, LittlerootObjectEventCatalog.BoyMessage),
+-        new(EventOpCode.WaitState, "DIALOGUE_CONFIRM"),
+-        new(EventOpCode.CloseMessage),
+-        new(EventOpCode.ReleaseAll),
+-        new(EventOpCode.End)
+-    ], "littleroot-boy-object-event");
+-
+-    private static bool IsEligible(WorldState world, NativeNpcState? npc)
+-        => world.CurrentMap == LittlerootObjectEventCatalog.Boy.Map &&
+-           world.Position.X == (npc?.X ?? LittlerootObjectEventCatalog.Boy.X) &&
+-           world.Position.Y + 1 == (npc?.Y ?? LittlerootObjectEventCatalog.Boy.Y) && world.Facing == Facing.Down;
+-
+-    public bool TryBegin(WorldState world, NativeEventServices services)
+-    {
+-        if (!IsEligible(world, null)) return false;
+-        LastExecution = CreateExecutor();
+-        LastExecution.RunUntilSuspendedOrComplete(() => null, world: world, services: services, waitState: _ => false);
+-        return LastExecution.Context.Phase == WorldEventPhase.SuspendedForChoice;
+-    }
+-
+-    public bool TryBegin(WorldState world, NativeEventServices services, NativeNpcState npc)
+-    {
+-        if (!IsEligible(world, npc)) return false;
+-        LastExecution = CreateExecutor();
+-        npc.SetMovementLocked(true);
+-        LastExecution.RunUntilSuspendedOrComplete(() => null, world: world, services: services, waitState: _ => false);
+-        return LastExecution.Context.Phase == WorldEventPhase.SuspendedForChoice;
+-    }
+-
+-    public bool Advance(WorldState world, NativeEventServices services)
+-    {
+-        if (LastExecution?.Context.Phase != WorldEventPhase.SuspendedForChoice) return false;
+-        LastExecution.RunUntilSuspendedOrComplete(() => null, world: world, services: services, waitState: _ => true);
+-        return LastExecution.Context.Phase == WorldEventPhase.Completed;
+-    }
+-
+-    public bool Advance(WorldState world, NativeEventServices services, NativeNpcState npc)
+-    {
+-        var completed = Advance(world, services);
+-        if (completed) npc.SetMovementLocked(false);
+-        return completed;
+-    }
+-}
+-
+-public sealed class LittlerootTwinInteraction
+-{
+-    public SourceObjectEvent Definition => LittlerootObjectEventCatalog.Twin;
+-    public EventScriptExecutor? LastExecution { get; private set; }
+-    private static readonly string AdventureFlag = "FLAG_ADVENTURE_STARTED";
+-    private static readonly string RescuedFlag = "FLAG_RESCUED_BIRCH";
+-    private static readonly string TownState = "VAR_LITTLEROOT_TOWN_STATE";
+-
+-    private static (string Message, IReadOnlyList<EventOperation> Operations) BuildScript(WorldState world)
+-    {
+-        if (world.HasFlag(AdventureFlag))
+-            return ("LittlerootTown_Text_GoodLuckCatchingPokemon", [
+-                new(EventOpCode.LockAll), new(EventOpCode.Message, "LittlerootTown_Text_GoodLuckCatchingPokemon"), new(EventOpCode.WaitState, "DIALOGUE_CONFIRM"),
+-                new(EventOpCode.CloseMessage), new(EventOpCode.ReleaseAll), new(EventOpCode.End)]);
+-        if (world.HasFlag(RescuedFlag))
+-            return ("LittlerootTown_Text_YouSavedBirch", [
+-                new(EventOpCode.LockAll), new(EventOpCode.Message, "LittlerootTown_Text_YouSavedBirch"), new(EventOpCode.WaitState, "DIALOGUE_CONFIRM"),
+-                new(EventOpCode.CloseMessage), new(EventOpCode.ReleaseAll), new(EventOpCode.End)]);
+-        if (world.GetVar(TownState) != 0)
+-            return ("LittlerootTown_Text_CanYouGoSeeWhatsHappening", [
+-                new(EventOpCode.LockAll), new(EventOpCode.Message, "LittlerootTown_Text_CanYouGoSeeWhatsHappening"), new(EventOpCode.WaitState, "DIALOGUE_CONFIRM"),
+-                new(EventOpCode.CloseMessage), new(EventOpCode.SetVar, TownState, 2),
+-                new(EventOpCode.ReleaseAll), new(EventOpCode.End)]);
+-        return (LittlerootObjectEventCatalog.TwinMessage, [
+-            new(EventOpCode.LockAll), new(EventOpCode.Message, LittlerootObjectEventCatalog.TwinMessage), new(EventOpCode.WaitState, "DIALOGUE_CONFIRM"),
+-            new(EventOpCode.CloseMessage), new(EventOpCode.ReleaseAll), new(EventOpCode.End)]);
+-    }
+-
+-    private static bool IsEligible(WorldState world, NativeNpcState npc)
+-        => world.CurrentMap == npc.Definition.Map &&
+-           Math.Abs(world.Position.X - npc.X) + Math.Abs(world.Position.Y - npc.Y) == 1 &&
+-           ((world.Facing == Facing.Up && npc.Y == world.Position.Y - 1) ||
+-            (world.Facing == Facing.Down && npc.Y == world.Position.Y + 1) ||
+-            (world.Facing == Facing.Left && npc.X == world.Position.X - 1) ||
+-            (world.Facing == Facing.Right && npc.X == world.Position.X + 1));
+-
+-    public bool TryBegin(WorldState world, NativeEventServices services, NativeNpcState npc)
+-    {
+-        if (!IsEligible(world, npc)) return false;
+-        var script = BuildScript(world);
+-        LastExecution = new EventScriptExecutor(script.Operations, "littleroot-twin-object-event");
+-        npc.SetMovementLocked(true);
+-        LastExecution.RunUntilSuspendedOrComplete(() => null, world: world, services: services, waitState: _ => false);
+-        // The production-style interaction remains active while the dialogue
+-        // is waiting for the player's confirmation.  Report a successful
+-        // dispatch for both the suspended dialogue and an immediately
+-        // completed branch; the dispatcher owns the follow-up Advance call.
+-        return LastExecution.Context.Phase is WorldEventPhase.SuspendedForChoice or WorldEventPhase.Completed;
+-    }
+-
+-    public bool Advance(WorldState world, NativeEventServices services, NativeNpcState npc)
+-    {
+-        if (LastExecution?.Context.Phase is not (WorldEventPhase.Completed or WorldEventPhase.SuspendedForChoice)) return false;
+-        if (LastExecution.Context.Phase == WorldEventPhase.SuspendedForChoice)
+-            LastExecution.RunUntilSuspendedOrComplete(() => null, world: world, services: services, waitState: _ => true);
+-        if (LastExecution.Context.Phase == WorldEventPhase.Completed) npc.SetMovementLocked(false);
+-        return LastExecution.Context.Phase == WorldEventPhase.Completed;
+-    }
+-}
+-
+-public sealed class NativeObjectInteractionDispatcher
+-{
+-    private readonly LittlerootBoyInteraction _boy = new();
+-    private readonly LittlerootTwinInteraction _twin = new();
+-    private NativeNpcState? _active;
+-    private readonly SourceContentRegistry? _content;
+-    private EventScriptExecutor? _genericExecution;
+-    private EventScriptExecutor? _lastCompletedExecution;
+-    public NativeObjectInteractionDispatcher(SourceContentRegistry? content = null) => _content = content;
+-    public SourceObjectEvent? ActiveDefinition => _active?.Definition;
+-    public EventScriptExecutor? LastCompletedExecution => _lastCompletedExecution;
+-    public SourceObjectEvent? LastCompletedDefinition { get; private set; }
+-    public EventScriptExecutor? LastExecution => _genericExecution ?? (_active?.Definition.LocalId == LittlerootObjectEventCatalog.Twin.LocalId
+-        ? _twin.LastExecution : _boy.LastExecution);
+-    public bool Supports(SourceObjectEvent definition) => definition.SourceItem is null &&
+-        (definition.LocalId == LittlerootObjectEventCatalog.Boy.LocalId ||
+-         definition.LocalId == LittlerootObjectEventCatalog.Twin.LocalId ||
+-         (_content is not null && !string.IsNullOrWhiteSpace(definition.ScriptSymbol) && definition.ScriptSymbol != "0x0"));
+-
+-    public bool TryBegin(WorldState world, NativeEventServices services, NativeObjectRegistry registry)
+-    {
+-        if (_active is not null) return false;
+-        var target = registry.ActiveObjects.FirstOrDefault(n => IsAdjacentAndFaced(world, n));
+-        if (target is null) return false;
+-        return TryBegin(world, services, target);
+-    }
+-
+-    /// <summary>Begins a previously resolved NPC target. The resolver owns
+-    /// target selection; this overload prevents a second lookup from silently
+-    /// redirecting an interaction after selection.</summary>
+-    public bool TryBegin(WorldState world, NativeEventServices services, NativeNpcState target)
+-    {
+-        if (_active is not null || !Supports(target.Definition) || !IsAdjacentAndFaced(world, target)) return false;
+-        _lastCompletedExecution = null;
+-        LastCompletedDefinition = null;
+-        var began = target.Definition.LocalId == LittlerootObjectEventCatalog.Twin.LocalId
+-            ? _twin.TryBegin(world, services, target)
+-            : target.Definition.LocalId == LittlerootObjectEventCatalog.Boy.LocalId
+-                ? _boy.TryBegin(world, services, target)
+-                : TryBeginGeneric(world, services, target);
+-        if (began) _active = target;
+-        return began;
+-    }
+-
+-    public bool Advance(WorldState world, NativeEventServices services)
+-    {
+-        if (_active is null) return false;
+-        var completed = _genericExecution is not null
+-            ? AdvanceGeneric(world, services)
+-            : _active.Definition.LocalId == LittlerootObjectEventCatalog.Twin.LocalId
+-            ? _twin.Advance(world, services, _active)
+-            : _boy.Advance(world, services, _active);
+-        if (completed)
+-        {
+-            _lastCompletedExecution = LastExecution;
+-            LastCompletedDefinition = _active?.Definition;
+-            _genericExecution = null;
+-            _active = null;
+-        }
+-        return completed;
+-    }
+-
+-    public bool CancelActive(string reason, NativeEventServices services)
+-    {
+-        if (_active is null) return false;
+-        _genericExecution = null;
+-        _active.SetMovementLocked(false);
+-        _active = null;
+-        return true;
+-    }
+-
+-    private static bool IsAdjacentAndFaced(WorldState world, NativeNpcState npc)
+-        => world.CurrentMap == npc.Definition.Map &&
+-           Math.Abs(world.Position.X - npc.X) + Math.Abs(world.Position.Y - npc.Y) == 1 &&
+-           ((world.Facing == Facing.Up && npc.Y == world.Position.Y - 1) ||
+-            (world.Facing == Facing.Down && npc.Y == world.Position.Y + 1) ||
+-            (world.Facing == Facing.Left && npc.X == world.Position.X - 1) ||
+-            (world.Facing == Facing.Right && npc.X == world.Position.X + 1));
+-
+-    private bool TryBeginGeneric(WorldState world, NativeEventServices services, NativeNpcState target)
+-    {
+-        if (_content is null) return false;
+-        var source = _content.ResolveScript(target.Definition.ScriptSymbol);
+-        if (!source.IsSupported) throw new NotSupportedException($"NPC script '{source.Label}' is not executable: {string.Join(',', source.UnsupportedCommands)}");
+-        // Keep source-authored End operations in the flattened program.  The
+-        // control-flow compiler resolves branch targets against the complete
+-        // operation stream; removing End here shifts every target after the
+-        // first block and can jump into a later helper's `return` with an
+-        // empty call stack.  Production scripts therefore retain their
+-        // original termination semantics and indices.
+-        var sourceOperations = source.Operations.ToArray();
+-        // Preserve the source lock exactly once.  Several production NPC
+-        // scripts begin with `lockall`; prepending another lock makes the
+-        // MonoGame host reject the legitimate event as already locked.
+-        var operations = new List<EventOperation>();
+-        if (!sourceOperations.Any(op => op.Code == EventOpCode.LockAll))
+-            operations.Add(new EventOperation(EventOpCode.LockAll));
+-        var hasSourceRelease = sourceOperations.Any(op => op.Code == EventOpCode.ReleaseAll);
+-        var hasSourceClose = sourceOperations.Any(op => op.Code == EventOpCode.CloseMessage);
+-        var hasControlFlow = sourceOperations.Any(op => op.Code is EventOpCode.BranchIf or EventOpCode.BranchIfNot or
+-            EventOpCode.BranchIfFlagSet or EventOpCode.BranchIfFlagUnset or EventOpCode.BranchIfComparison or
+-            EventOpCode.Jump or EventOpCode.Call or EventOpCode.CallIfComparison or EventOpCode.CallIfFlagSet or EventOpCode.CallIfFlagUnset);
+-        foreach (var operation in sourceOperations)
+-        {
+-            if (operation.Code == EventOpCode.End)
+-            {
+-                if (!hasControlFlow && !hasSourceClose && sourceOperations.Any(op => op.Code == EventOpCode.Message))
+-                    operations.Add(new(EventOpCode.CloseMessage));
+-                if (!hasSourceRelease)
+-                    operations.Add(new(EventOpCode.ReleaseAll));
+-            }
+-            operations.Add(operation);
+-        }
+-        // A malformed/partial source block may omit its terminator.  Keep the
+-        // fail-closed fallback for that case only; never append cleanup after
+-        // a real source End because it would be unreachable and could hide
+-        // control-flow errors.
+-        if (!sourceOperations.Any(op => op.Code == EventOpCode.End))
+-        {
+-            if (sourceOperations.Any(op => op.Code == EventOpCode.Message) && !hasSourceClose)
+-                operations.Add(new(EventOpCode.CloseMessage));
+-            operations.AddRange([new(EventOpCode.ReleaseAll), new(EventOpCode.End)]);
+-        }
+-        _genericExecution = new EventScriptExecutor(operations, $"source-npc:{target.Definition.Map}:{target.Definition.LocalId}");
+-        // Capture the exact object selected by the adjacency/facing resolver
+-        // before running source operations. GetTrainerFlag consumes this
+-        // scoped identity through the normal SpecialVar path.
+-        _genericExecution.Context.SelectObject(target.Definition,
+-            NativeTrainerIdentityResolver.TryResolve(target.Definition, out var trainer) ? trainer : null);
+-        target.SetMovementLocked(true);
+-        // Start at the production dialogue boundary.  A message is allowed
+-        // to suspend here so the host can acknowledge it on the next input
+-        // tick; running with a null confirmation provider would consume the
+-        // whole script immediately and leave Advance() with a completed
+-        // executor.
+-        _genericExecution.RunUntilSuspendedOrComplete(() => null, world: world, services: services,
+-            waitState: _ => false, confirmationProvider: () => false);
+-        return _genericExecution.Context.Phase is WorldEventPhase.SuspendedForChoice or
+-            WorldEventPhase.SuspendedForBattle or WorldEventPhase.Completed;
+-    }
+-
+-    private bool AdvanceGeneric(WorldState world, NativeEventServices services)
+-    {
+-        _genericExecution!.RunUntilSuspendedOrComplete(() => null, world: world, services: services,
+-            waitState: _ => true, confirmationProvider: () => true);
+-        if (_genericExecution.Context.Phase == WorldEventPhase.Completed && _active is not null) _active.SetMovementLocked(false);
+-        return _genericExecution.Context.Phase == WorldEventPhase.Completed;
+-    }
+-}
+-
+-public enum NativeInteractionKind : byte { None, NpcDialogue, ItemPickup, Signpost, Unsupported }
+-public enum NativeInteractionLifecycle : byte { Idle, Active, Suspended, Completed, Cancelled, Failed }
+-
+-public readonly record struct NativeInteractionResolution(
+-    NativeInteractionKind Kind, SourceObjectEvent? Definition, string Reason,
+-    SourceBackgroundEvent? BackgroundDefinition = null,
+-    TrainerIdentity? TrainerIdentity = null)
+-{
+-    public bool IsSupported => Kind is NativeInteractionKind.NpcDialogue or NativeInteractionKind.ItemPickup or NativeInteractionKind.Signpost;
+-}
+-
+-/// <summary>CE-058 common world-level interaction boundary. It resolves the
+-/// adjacent, faced source object once, validates its map-qualified identity
+-/// and dispatches to the existing NPC or item service. Unsupported source
+-/// classifications fail closed without acquiring locks or mutating state.</summary>
+-public sealed class NativeWorldInteractionRouter
+-{
+-    private readonly NativeObjectInteractionDispatcher _npcDispatcher;
+-    private NativeItemPickupInteraction? _itemInteraction;
+-    private NativeInteractionKind _activeKind;
+-    private SourceObjectEvent? _activeDefinition;
+-    private SourceBackgroundEvent? _activeBackgroundDefinition;
+-    private NativeObjectRegistry? _activeRegistry;
+-    private NativeBackgroundEventRegistry? _activeBackgroundRegistry;
+-    private LittlerootTownSignInteraction? _signInteraction;
+-    public NativeWorldInteractionRouter(SourceContentRegistry? content = null)
+-        => _npcDispatcher = new NativeObjectInteractionDispatcher(content);
+-
+-    public NativeInteractionKind ActiveKind => _activeKind;
+-    public SourceObjectEvent? ActiveDefinition => _activeDefinition;
+-    public bool CanTransition => _activeKind == NativeInteractionKind.None;
+-    public NativeInteractionLifecycle Lifecycle => _activeKind == NativeInteractionKind.None
+-        ? NativeInteractionLifecycle.Idle
+-        : LastExecution?.Context.Phase switch
+-        {
+-            WorldEventPhase.Completed => NativeInteractionLifecycle.Completed,
+-            WorldEventPhase.Cancelled => NativeInteractionLifecycle.Cancelled,
+-            WorldEventPhase.Failed => NativeInteractionLifecycle.Failed,
+-            WorldEventPhase.SuspendedForChoice or WorldEventPhase.SuspendedForMovement or
+-                WorldEventPhase.SuspendedForBattle or WorldEventPhase.SuspendedForStarter => NativeInteractionLifecycle.Suspended,
+-            _ => NativeInteractionLifecycle.Active
+-        };
+-    public EventScriptExecutor? LastExecution => _activeKind == NativeInteractionKind.NpcDialogue
+-        ? _npcDispatcher.LastExecution : _activeKind == NativeInteractionKind.ItemPickup
+-            ? _itemInteraction?.LastExecution : _signInteraction?.LastExecution;
+-
+-    public NativeInteractionResolution Resolve(WorldState world, NativeObjectRegistry registry)
+-        => Resolve(world, registry, null);
+-
+-    public NativeInteractionResolution Resolve(WorldState world, NativeObjectRegistry registry,
+-        NativeBackgroundEventRegistry? backgroundRegistry)
+-    {
+-        if (registry.CurrentMap is null || registry.CurrentMap != world.CurrentMap)
+-            return new(NativeInteractionKind.None, null, "registry map is not the active world map");
+-        var target = registry.ActiveObjects.FirstOrDefault(n => IsAdjacentAndFaced(world, n));
+-        if (target is null)
+-        {
+-            var background = backgroundRegistry?.Resolve(world);
+-            return background is { } sign
+-                ? new(NativeInteractionKind.Signpost, null, "source signpost event", sign)
+-                : new(NativeInteractionKind.None, null, "no visible adjacent faced object or signpost");
+-        }
+-        var definition = target.Definition;
+-        if (definition.SourceItem is not null)
+-            return new(NativeInteractionKind.ItemPickup, definition, "source item-ball event");
+-        if (_npcDispatcher.Supports(definition))
+-            return new(NativeInteractionKind.NpcDialogue, definition, "supported source NPC event",
+-                TrainerIdentity: NativeTrainerIdentityResolver.TryResolve(definition, out var identity) ? identity : null);
+-        return new(NativeInteractionKind.Unsupported, definition, $"unsupported source event '{definition.ScriptSymbol}'");
+-    }
+-
+-    public bool TryBegin(WorldState world, NativeEventServices services, NativeObjectRegistry registry,
+-        InventoryState inventory)
+-        => TryBegin(world, services, registry, inventory, null);
+-
+-    public bool TryBegin(WorldState world, NativeEventServices services, NativeObjectRegistry registry,
+-        InventoryState inventory, NativeBackgroundEventRegistry? backgroundRegistry)
+-    {
+-        if (_activeKind != NativeInteractionKind.None) return false;
+-        var resolution = Resolve(world, registry, backgroundRegistry);
+-        if (!resolution.IsSupported) return false;
+-        bool began;
+-        if (resolution.Kind == NativeInteractionKind.Signpost && resolution.BackgroundDefinition is { } background)
+-        {
+-            _signInteraction = new LittlerootTownSignInteraction();
+-            began = _signInteraction.TryBegin(world, services);
+-            _activeBackgroundDefinition = background;
+-            _activeBackgroundRegistry = backgroundRegistry;
+-        }
+-        else if (resolution.Definition is not { } definition) return false;
+-        else if (resolution.Kind == NativeInteractionKind.NpcDialogue)
+-        {
+-            var target = registry.Find(definition.LocalId);
+-            if (target is null) return false;
+-            began = _npcDispatcher.TryBegin(world, services, target);
+-        }
+-        else
+-        {
+-            _itemInteraction = new NativeItemPickupInteraction(definition, registry, inventory,
+-                definition.SourceItem!.Value);
+-            began = _itemInteraction.TryBegin(world, services);
+-        }
+-        if (!began) { _itemInteraction = null; _signInteraction = null; return false; }
+-        _activeKind = resolution.Kind;
+-        _activeDefinition = resolution.Definition;
+-        _activeRegistry = registry;
+-        if (resolution.Kind != NativeInteractionKind.Signpost) _activeBackgroundDefinition = null;
+-        return true;
+-    }
+-
+-    public bool Advance(WorldState world, NativeEventServices services)
+-    {
+-        if (_activeKind == NativeInteractionKind.None) return false;
+-        if (_activeKind == NativeInteractionKind.Signpost
+-            ? _activeBackgroundRegistry is null || _activeBackgroundRegistry.CurrentMap != world.CurrentMap
+-            : _activeRegistry is null || _activeRegistry.CurrentMap != world.CurrentMap)
+-        {
+-            CancelForMapTransition(world, services, "active interaction invalidated by map transition");
+-            return false;
+-        }
+-        var completed = _activeKind == NativeInteractionKind.NpcDialogue
+-            ? _npcDispatcher.Advance(world, services)
+-            : _activeKind == NativeInteractionKind.ItemPickup
+-                ? _itemInteraction!.Advance(world, services)
+-                : _signInteraction!.Advance(world, services, confirm: true);
+-        if (completed)
+-        {
+-            _activeKind = NativeInteractionKind.None;
+-            _activeDefinition = null;
+-            _itemInteraction = null;
+-            _activeRegistry = null;
+-            _activeBackgroundRegistry = null;
+-            _activeBackgroundDefinition = null;
+-            _signInteraction = null;
+-        }
+-        return completed;
+-    }
+-
+-    public bool TryPrepareMapTransition() => CanTransition;
+-
+-    public bool CancelForMapTransition(WorldState world, NativeEventServices services, string reason)
+-    {
+-        if (_activeKind == NativeInteractionKind.None) return false;
+-        LastExecution?.Cancel(reason, services);
+-        if (_activeKind == NativeInteractionKind.NpcDialogue)
+-            _npcDispatcher.CancelActive(reason, services);
+-        _activeKind = NativeInteractionKind.None;
+-        _activeDefinition = null;
+-        _itemInteraction = null;
+-        _activeRegistry = null;
+-        _activeBackgroundRegistry = null;
+-        _activeBackgroundDefinition = null;
+-        _signInteraction = null;
+-        return true;
+-    }
+-
+-    private static bool IsAdjacentAndFaced(WorldState world, NativeNpcState npc)
+-        => world.CurrentMap == npc.Definition.Map &&
+-           Math.Abs(world.Position.X - npc.X) + Math.Abs(world.Position.Y - npc.Y) == 1 &&
+-           ((world.Facing == Facing.Up && npc.Y == world.Position.Y - 1) ||
+-            (world.Facing == Facing.Down && npc.Y == world.Position.Y + 1) ||
+-            (world.Facing == Facing.Left && npc.X == world.Position.X - 1) ||
+-            (world.Facing == Facing.Right && npc.X == world.Position.X + 1));
+-}
+-
+-/// <summary>Production-shaped interaction for an authentic item-ball object.
+-/// The source capacity check is performed before the generated event is
+-/// executed, so a full bag cannot consume the object flag or partially grant an
+-/// item. A successful event uses the generated Common_EventScript_FindItem
+-/// operation order and refreshes the shared registry after the source flag is
+-/// committed.</summary>
+-public sealed class NativeItemPickupInteraction
+-{
+-    public SourceObjectEvent Definition { get; }
+-    public EventScriptExecutor? LastExecution { get; private set; }
+-    private readonly InventoryState _inventory;
+-    private readonly NativeObjectRegistry _registry;
+-    private readonly ushort _amount;
+-    private readonly ItemId _item;
+-
+-    public NativeItemPickupInteraction(SourceObjectEvent definition, NativeObjectRegistry registry,
+-        InventoryState inventory, ItemId item, ushort amount = 1)
+-    {
+-        Definition = definition;
+-        _registry = registry;
+-        _inventory = inventory;
+-        _item = item;
+-        _amount = amount;
+-        if (definition.ScriptSymbol != GeneratedCommonEventScriptFindItem.SourceScript)
+-            throw new ArgumentException("Item pickup requires the source FindItem script.", nameof(definition));
+-        if (amount == 0) throw new ArgumentOutOfRangeException(nameof(amount));
+-    }
+-
+-    public bool TryBegin(WorldState world, NativeEventServices services)
+-    {
+-        if (!IsAdjacentAndFaced(world) || _registry.Find(Definition.LocalId) is null) return false;
+-        var operations = _inventory.CanAdd(_item, _amount)
+-            ? GeneratedCommonEventScriptFindItem.Success($"ITEM_{_item.ToString().ToUpperInvariant()}", _amount, Definition.VisibilityFlag)
+-            : GeneratedCommonEventScriptFindItem.NoRoom();
+-        LastExecution = new EventScriptExecutor(operations, $"{Definition.Map}:{Definition.LocalId}:find-item");
+-        LastExecution.RunUntilSuspendedOrComplete(() => null, world: world, services: services, inventory: _inventory,
+-            waitState: _ => false);
+-        return LastExecution.Context.Phase == WorldEventPhase.SuspendedForChoice;
+-    }
+-
+-    public bool Advance(WorldState world, NativeEventServices services, bool confirm = true)
+-    {
+-        if (!confirm || LastExecution is null) return false;
+-        if (LastExecution.Context.Phase is WorldEventPhase.Completed or WorldEventPhase.Cancelled or WorldEventPhase.Failed)
+-            return LastExecution.Context.Phase == WorldEventPhase.Completed;
+-        LastExecution.RunUntilSuspendedOrComplete(() => null, world: world, services: services, inventory: _inventory,
+-            waitState: _ => true);
+-        if (LastExecution.Context.Phase == WorldEventPhase.Completed)
+-            _registry.RefreshVisibility(world);
+-        return LastExecution.Context.Phase == WorldEventPhase.Completed;
+-    }
+-
+-    private bool IsAdjacentAndFaced(WorldState world)
+-        => world.CurrentMap == Definition.Map &&
+-           Math.Abs(world.Position.X - Definition.X) + Math.Abs(world.Position.Y - Definition.Y) == 1 &&
+-           ((world.Facing == Facing.Up && Definition.Y == world.Position.Y - 1) ||
+-            (world.Facing == Facing.Down && Definition.Y == world.Position.Y + 1) ||
+-            (world.Facing == Facing.Left && Definition.X == world.Position.X - 1) ||
+-            (world.Facing == Facing.Right && Definition.X == world.Position.X + 1));
+-}
+-
+-public static class NativeItemPickupTraceScenario
+-{
+-    public static string RunJson()
+-    {
+-        var source = LittlerootObjectEventCatalog.AbandonedShipRevive;
+-        var world = new WorldState(source.Map, 4, 3, Facing.Down);
+-        var state = new SourceWorldStateService(world);
+-        var registry = new NativeObjectRegistry();
+-        registry.EnterMap(source.Map, world, [source]);
+-        var services = NativeEventServices.Deterministic();
+-        var inventory = new InventoryState();
+-        var pickup = new NativeItemPickupInteraction(source, registry, inventory, ItemId.Revive);
+-        var inventoryBefore = inventory.Count(ItemId.Revive);
+-        var flagBefore = world.HasFlag(source.VisibilityFlag);
+-        var began = pickup.TryBegin(world, services);
+-        var beforeConfirm = new { count = inventory.Count(ItemId.Revive), flag = world.HasFlag(source.VisibilityFlag), active = registry.Find(source.LocalId) is not null };
+-        var firstAdvance = pickup.Advance(world, services);
+-        var secondAdvance = pickup.Advance(world, services);
+-        var success = new { count = inventory.Count(ItemId.Revive), flag = world.HasFlag(source.VisibilityFlag), active = registry.Find(source.LocalId) is not null, phase = pickup.LastExecution?.Context.Phase.ToString() };
+-
+-        // Full-bag path: no source flag or inventory mutation is allowed.
+-        var fullWorld = new WorldState(source.Map, 4, 3, Facing.Down);
+-        var fullRegistry = new NativeObjectRegistry();
+-        fullRegistry.EnterMap(source.Map, fullWorld, [source]);
+-        var fullInventory = new InventoryState(1);
+-        fullInventory.TryAdd(ItemId.PokeBall, 1);
+-        var fullServices = NativeEventServices.Deterministic();
+-        var fullPickup = new NativeItemPickupInteraction(source, fullRegistry, fullInventory, ItemId.Revive);
+-        var fullBegan = fullPickup.TryBegin(fullWorld, fullServices);
+-        var fullAdvance = fullPickup.Advance(fullWorld, fullServices);
+-        var full = new { began = fullBegan, completed = fullAdvance, revive = fullInventory.Count(ItemId.Revive), flag = fullWorld.HasFlag(source.VisibilityFlag), active = fullRegistry.Find(source.LocalId) is not null, phase = fullPickup.LastExecution?.Context.Phase.ToString() };
+-
+-        // Cancellation after the item grant is source-faithful: the item and
+-        // removal flag remain committed, but the host lock is released.
+-        var cancelWorld = new WorldState(source.Map, 4, 3, Facing.Down);
+-        var cancelRegistry = new NativeObjectRegistry();
+-        cancelRegistry.EnterMap(source.Map, cancelWorld, [source]);
+-        var cancelInventory = new InventoryState();
+-        var cancelServices = NativeEventServices.Deterministic();
+-        var cancelPickup = new NativeItemPickupInteraction(source, cancelRegistry, cancelInventory, ItemId.Revive);
+-        var cancelBegan = cancelPickup.TryBegin(cancelWorld, cancelServices);
+-        cancelPickup.LastExecution?.Cancel("CE-054 post-grant cancellation", cancelServices);
+-        var cancellation = new { began = cancelBegan, phase = cancelPickup.LastExecution?.Context.Phase.ToString(), item = cancelInventory.Count(ItemId.Revive), flag = cancelWorld.HasFlag(source.VisibilityFlag), inputLocked = cancelServices.Host.InputLocked };
+-
+-        var trace = pickup.LastExecution?.Context.Trace.ToArray() ?? [];
+-        var pass = began && inventoryBefore == 0 && !flagBefore && beforeConfirm.count == 1 && beforeConfirm.flag && beforeConfirm.active &&
+-            firstAdvance && secondAdvance && success.count == 1 && success.flag && !success.active &&
+-            full.began && full.completed && full.revive == 0 && !full.flag && full.active &&
+-            cancellation.began && cancellation.phase == nameof(WorldEventPhase.Cancelled) && cancellation.item == 1 && cancellation.flag && !cancellation.inputLocked &&
+-            trace.Any(t => t.Code == EventOpCode.GiveItem) && trace.Any(t => t.Code == EventOpCode.SetFlag) &&
+-            inventory.Snapshot().Count == 1 && state.ReadFlag(source.VisibilityFlag);
+-        return JsonSerializer.Serialize(new
+-        {
+-            scenario = "CE-054 source-backed item pickup",
+-            source = new { source.Map, source.LocalId, source.GraphicsId, source.X, source.Y, source.ScriptSymbol, source.VisibilityFlag, item = source.MessageId, source.SourcePath },
+-            generated = new { GeneratedCommonEventScriptFindItem.SourceScript, GeneratedCommonEventScriptFindItem.SourcePath, GeneratedCommonEventScriptFindItem.CapacityCheck, GeneratedCommonEventScriptFindItem.SuccessBranch, GeneratedCommonEventScriptFindItem.FailureBranch },
+-            success = new { began, beforeConfirm, firstAdvance, secondAdvance, state = success, trace },
+-            fullInventory = full,
+-            cancellation,
+-            pass
+-        }, new JsonSerializerOptions { WriteIndented = true });
+-    }
+-}
+-
+-/// <summary>CE-057 focused proof that the item lifecycle is driven by the
+-/// source object definition rather than an Abandoned Ship special case.</summary>
+-public static class NativeItemPickupReuseTraceScenario
+-{
+-    public static string RunJson()
+-    {
+-        var revive = Execute(LittlerootObjectEventCatalog.AbandonedShipRevive, ItemId.Revive, 4, 5);
+-        var potion = Execute(LittlerootObjectEventCatalog.Route102Potion, ItemId.Potion, 11, 16);
+-        var potionFullBag = ExecuteFullBag(LittlerootObjectEventCatalog.Route102Potion, ItemId.Potion, 11, 16);
+-        return JsonSerializer.Serialize(new
+-        {
+-            scenario = "CE-057 source-backed item pickup reuse",
+-            sourceContract = new { script = GeneratedCommonEventScriptFindItem.SourceScript, lifecycle = GeneratedCommonEventScriptFindItem.SuccessBranch },
+-            items = new[] { revive, potion },
+-            failurePath = potionFullBag,
+-            pass = revive.Pass && potion.Pass && potionFullBag.Pass
+-        }, new JsonSerializerOptions { WriteIndented = true });
+-    }
+-
+-    private sealed record ItemResult(string Map, string LocalId, string Item, string? SourceItem,
+-        string Flag, bool Began, ushort GrantedBeforeAdvance, bool Completed, ushort FinalQuantity,
+-        bool FlagSet, bool Active, bool InputUnlocked, bool Pass);
+-
+-    private static ItemResult Execute(SourceObjectEvent source, ItemId item, ushort x, ushort y)
+-    {
+-        var world = new WorldState(source.Map, x, y, Facing.Up);
+-        var registry = new NativeObjectRegistry();
+-        registry.EnterMap(source.Map, world, [source]);
+-        var inventory = new InventoryState();
+-        var services = NativeEventServices.Deterministic();
+-        var interaction = new NativeItemPickupInteraction(source, registry, inventory, item);
+-        var began = interaction.TryBegin(world, services);
+-        var grantedBeforeAdvance = inventory.Count(item);
+-        var completed = interaction.Advance(world, services);
+-        var repeated = interaction.Advance(world, services);
+-        var active = registry.Find(source.LocalId) is not null;
+-        return new ItemResult(source.Map, source.LocalId, item.ToString(), source.SourceItem?.ToString(),
+-            source.VisibilityFlag, began, grantedBeforeAdvance, completed, inventory.Count(item),
+-            world.HasFlag(source.VisibilityFlag), active, !services.Host.InputLocked,
+-            began && completed && repeated && grantedBeforeAdvance == 1 && inventory.Count(item) == 1 && world.HasFlag(source.VisibilityFlag) && !active && !services.Host.InputLocked);
+-    }
+-
+-    private static ItemResult ExecuteFullBag(SourceObjectEvent source, ItemId item, ushort x, ushort y)
+-    {
+-        var world = new WorldState(source.Map, x, y, Facing.Up);
+-        var registry = new NativeObjectRegistry();
+-        registry.EnterMap(source.Map, world, [source]);
+-        var inventory = new InventoryState(1);
+-        inventory.TryAdd(ItemId.PokeBall, 1);
+-        var services = NativeEventServices.Deterministic();
+-        var interaction = new NativeItemPickupInteraction(source, registry, inventory, item);
+-        var began = interaction.TryBegin(world, services);
+-        var completed = interaction.Advance(world, services);
+-        var active = registry.Find(source.LocalId) is not null;
+-        return new ItemResult(source.Map, source.LocalId, item.ToString(), source.SourceItem?.ToString(),
+-            source.VisibilityFlag, began, inventory.Count(item), completed, inventory.Count(item),
+-            world.HasFlag(source.VisibilityFlag), active, !services.Host.InputLocked,
+-            began && completed && inventory.Count(item) == 0 && !world.HasFlag(source.VisibilityFlag) && active && !services.Host.InputLocked);
+-    }
+-}
+-
+-/// <summary>CE-058 evidence for the common source-object interaction router.
+-/// The four entries retain their authoritative map/local-id/script identity;
+-/// unsupported, hidden and wrong-facing requests fail without mutation.</summary>
+-public static class NativeWorldInteractionRouterTraceScenario
+-{
+-    public static string RunJson()
+-    {
+-        var services = NativeEventServices.Deterministic();
+-        var inventory = new InventoryState();
+-        var results = new List<object>();
+-
+-        results.Add(ExecuteNpc(LittlerootObjectEventCatalog.Twin, 16, 9, Facing.Down, services, inventory));
+-        results.Add(ExecuteNpc(LittlerootObjectEventCatalog.Boy, 14, 16, Facing.Down, services, inventory));
+-        results.Add(ExecuteItem(LittlerootObjectEventCatalog.Route102Potion, 11, 16, Facing.Up, services, inventory));
+-        results.Add(ExecuteItem(LittlerootObjectEventCatalog.AbandonedShipRevive, 4, 3, Facing.Down, services, inventory));
+-
+-        var wrongWorld = new WorldState(LittlerootObjectEventCatalog.Route102Potion.Map, 11, 16, Facing.Down);
+-        var wrongRegistry = new NativeObjectRegistry();
+-        wrongRegistry.EnterMap(wrongWorld.CurrentMap, wrongWorld, [LittlerootObjectEventCatalog.Route102Potion]);
+-        var wrongRouter = new NativeWorldInteractionRouter();
+-        var wrong = wrongRouter.Resolve(wrongWorld, wrongRegistry);
+-        var unsupported = new SourceObjectEvent(wrongWorld.CurrentMap, "LOCALID_CE058_UNSUPPORTED", "OBJ_EVENT_GFX_BOY_2",
+-            11, 15, Facing.Down, "MOVEMENT_TYPE_FACE_DOWN", "Unsupported_EventScript", "NONE", "test", "0");
+-        var unsupportedWorld = new WorldState(wrongWorld.CurrentMap, 11, 16, Facing.Up);
+-        var unsupportedRegistry = new NativeObjectRegistry();
+-        unsupportedRegistry.EnterMap(unsupportedWorld.CurrentMap, unsupportedWorld, [unsupported]);
+-        var unsupportedResult = wrongRouter.Resolve(unsupportedWorld, unsupportedRegistry);
+-
+-        var pass = results.All(x => x.GetType().GetProperty("pass")?.GetValue(x) is true) &&
+-            wrong.Kind == NativeInteractionKind.None &&
+-            unsupportedResult.Kind == NativeInteractionKind.Unsupported;
+-        return JsonSerializer.Serialize(new
+-        {
+-            scenario = "CE-058 generalized source-backed overworld interaction routing",
+-            routes = results,
+-            failures = new { wrongFacing = wrong, unsupported = unsupportedResult },
+-            pass
+-        }, new JsonSerializerOptions { WriteIndented = true });
+-    }
+-
+-    private static object ExecuteNpc(SourceObjectEvent source, ushort x, ushort y, Facing facing,
+-        NativeEventServices services, InventoryState inventory)
+-    {
+-        var world = new WorldState(source.Map, x, y, facing);
+-        var registry = new NativeObjectRegistry();
+-        registry.EnterMap(source.Map, world, [source]);
+-        var router = new NativeWorldInteractionRouter();
+-        var resolution = router.Resolve(world, registry);
+-        var began = router.TryBegin(world, services, registry, inventory);
+-        var completed = began && router.Advance(world, services);
+-        return new { map = source.Map, localId = source.LocalId, script = source.ScriptSymbol,
+-            route = resolution.Kind.ToString(), began, completed, pass = resolution.Kind == NativeInteractionKind.NpcDialogue && began && completed };
+-    }
+-
+-    private static object ExecuteItem(SourceObjectEvent source, ushort x, ushort y, Facing facing,
+-        NativeEventServices services, InventoryState inventory)
+-    {
+-        var world = new WorldState(source.Map, x, y, facing);
+-        var registry = new NativeObjectRegistry();
+-        registry.EnterMap(source.Map, world, [source]);
+-        var router = new NativeWorldInteractionRouter();
+-        var resolution = router.Resolve(world, registry);
+-        var began = router.TryBegin(world, services, registry, inventory);
+-        var quantityBeforeAdvance = inventory.Count(source.SourceItem!.Value);
+-        var completed = began && router.Advance(world, services);
+-        var hidden = world.HasFlag(source.VisibilityFlag);
+-        return new { map = source.Map, localId = source.LocalId, script = source.ScriptSymbol,
+-            item = source.SourceItem.ToString(), route = resolution.Kind.ToString(), began,
+-            quantityBeforeAdvance, completed, hidden, active = registry.Find(source.LocalId) is not null,
+-            pass = resolution.Kind == NativeInteractionKind.ItemPickup && began && quantityBeforeAdvance == 1 && completed && hidden && registry.Find(source.LocalId) is null };
+-    }
+-}
+-
+-/// <summary>CE-060 proof that a source background/sign event enters the same
+-/// router and lifecycle as object events, while retaining its map-qualified
+-/// identity and original script/message provenance.</summary>
+-public static class NativeSignpostRouterTraceScenario
+-{
+-    public static string RunJson()
+-    {
+-        var world = new WorldState(LittlerootTownSignInteraction.Map,
+-            LittlerootTownSignInteraction.PlayerX, LittlerootTownSignInteraction.PlayerY,
+-            LittlerootTownSignInteraction.RequiredFacing);
+-        var objectRegistry = new NativeObjectRegistry();
+-        objectRegistry.EnterMap(world.CurrentMap, world, []);
+-        var backgroundRegistry = new NativeBackgroundEventRegistry();
+-        backgroundRegistry.EnterMap(world.CurrentMap, [new LittlerootTownSignInteraction().Definition]);
+-        var services = NativeEventServices.Deterministic();
+-        var router = new NativeWorldInteractionRouter();
+-        var inventory = new InventoryState();
+-        var resolution = router.Resolve(world, objectRegistry, backgroundRegistry);
+-        var began = router.TryBegin(world, services, objectRegistry, inventory, backgroundRegistry);
+-        var suspended = router.Lifecycle == NativeInteractionLifecycle.Suspended;
+-        var transitionRejected = !router.TryPrepareMapTransition();
+-        var completed = router.Advance(world, services);
+-        var canTransition = router.CanTransition;
+-        var pass = resolution.Kind == NativeInteractionKind.Signpost &&
+-            resolution.BackgroundDefinition?.ScriptSymbol == LittlerootTownSignInteraction.ScriptSymbol &&
+-            began && suspended && transitionRejected && completed && canTransition &&
+-            services.Dialogue.History.SequenceEqual([LittlerootTownSignInteraction.MessageId]) &&
+-            !services.Host.InputLocked;
+-        return JsonSerializer.Serialize(new
+-        {
+-            scenario = "CE-060 source-backed signpost through common router",
+-            source = new { map = world.CurrentMap, localId = LittlerootTownSignInteraction.SignX + ":" + LittlerootTownSignInteraction.SignY, script = LittlerootTownSignInteraction.ScriptSymbol, path = LittlerootTownSignInteraction.SourcePath },
+-            resolution = new { kind = resolution.Kind.ToString(), reason = resolution.Reason },
+-            lifecycle = new { began, suspended, transitionRejected, completed, canTransition, final = router.Lifecycle.ToString() },
+-            dialogue = services.Dialogue.History,
+-            pass
+-        }, new JsonSerializerOptions { WriteIndented = true });
+-    }
+-}
+-
+-public static class NativeInteractionLifecycleTraceScenario
+-{
+-    public static string RunJson()
+-    {
+-        var item = LittlerootObjectEventCatalog.Route102Potion;
+-        var itemWorld = new WorldState(item.Map, 11, 16, Facing.Up);
+-        var itemRegistry = new NativeObjectRegistry();
+-        itemRegistry.EnterMap(item.Map, itemWorld, [item]);
+-        var itemServices = NativeEventServices.Deterministic();
+-        var itemInventory = new InventoryState();
+-        var itemRouter = new NativeWorldInteractionRouter();
+-        var itemBegan = itemRouter.TryBegin(itemWorld, itemServices, itemRegistry, itemInventory);
+-        var itemExecution = itemRouter.LastExecution!;
+-        var itemTransitionRejected = !itemRouter.TryPrepareMapTransition();
+-        var itemCancelled = itemRouter.CancelForMapTransition(itemWorld, itemServices, "CE-059 item transition guard");
+-        var itemCommitted = itemInventory.Count(ItemId.Potion) == 1 && itemWorld.HasFlag(item.VisibilityFlag);
+-        itemRegistry.ExitMap(itemWorld);
+-        itemRegistry.EnterMap(item.Map, itemWorld, [item]);
+-        var itemReentryHidden = itemRegistry.Find(item.LocalId) is null;
+-
+-        var npcWorld = new WorldState(WorldWarpCatalog.LittlerootTown, 14, 16, Facing.Down);
+-        var npcRegistry = new NativeObjectRegistry();
+-        npcRegistry.EnterMap(npcWorld.CurrentMap, npcWorld);
+-        var npcServices = NativeEventServices.Deterministic();
+-        var npcRouter = new NativeWorldInteractionRouter();
+-        var npcBegan = npcRouter.TryBegin(npcWorld, npcServices, npcRegistry, new InventoryState());
+-        var npcExecution = npcRouter.LastExecution!;
+-        npcRegistry.ExitMap(npcWorld);
+-        var npcAdvance = npcRouter.Advance(npcWorld, npcServices);
+-        var npcStaleCancelled = npcExecution.Context.Phase == WorldEventPhase.Cancelled && !npcServices.Host.InputLocked;
+-
+-        var pass = itemBegan && itemTransitionRejected && itemCancelled && itemExecution.Context.Phase == WorldEventPhase.Cancelled &&
+-            itemCommitted && itemReentryHidden && npcBegan && !npcAdvance && npcStaleCancelled &&
+-            itemRouter.Lifecycle == NativeInteractionLifecycle.Idle && npcRouter.Lifecycle == NativeInteractionLifecycle.Idle;
+-        return JsonSerializer.Serialize(new
+-        {
+-            scenario = "CE-059 source-backed interaction lifecycle and map-transition safety",
+-            item = new { began = itemBegan, phaseBeforeCancel = nameof(NativeInteractionLifecycle.Suspended), transitionRejected = itemTransitionRejected,
+-                cancelled = itemCancelled, executionPhase = itemExecution.Context.Phase.ToString(), committed = itemCommitted, reentryHidden = itemReentryHidden },
+-            npc = new { began = npcBegan, advanceAfterRegistryExit = npcAdvance, executionPhase = npcExecution.Context.Phase.ToString(), staleCancelled = npcStaleCancelled },
+-            pass
+-        }, new JsonSerializerOptions { WriteIndented = true });
+-    }
+-}
+-
+-public static class LittlerootBoyObjectEventTraceScenario
+-{
+-    public static string RunJson()
+-    {
+-        var world = new WorldState(WorldWarpCatalog.LittlerootTown, 14, 16, Facing.Down);
+-        var dialogue = new RecordingDialogueService();
+-        var host = new RecordingEventHostService();
+-        var services = new NativeEventServices(dialogue, host);
+-        var interaction = new LittlerootBoyInteraction();
+-        var began = interaction.TryBegin(world, services);
+-        var rejectedWrongFacing = new LittlerootBoyInteraction().TryBegin(
+-            new WorldState(WorldWarpCatalog.LittlerootTown, 14, 16, Facing.Up), services);
+-        var completed = began && interaction.Advance(world, services);
+-        var trace = interaction.LastExecution?.Context.Trace ?? [];
+-        var pass = began && completed && rejectedWrongFacing == false &&
+-            dialogue.History.SequenceEqual([LittlerootObjectEventCatalog.BoyMessage]) &&
+-            !dialogue.IsOpen && !host.InputLocked && host.LockCount == 1 && host.ReleaseCount == 1;
+-        return JsonSerializer.Serialize(new
+-        {
+-            scenario = "littleroot-source-boy-object-event",
+-            source = LittlerootObjectEventCatalog.Boy,
+-            player = new { map = world.CurrentMap, x = world.Position.X, y = world.Position.Y, facing = world.Facing.ToString() },
+-            began, completed, rejectedWrongFacing, phase = interaction.LastExecution?.Context.Phase.ToString(),
+-            dialogueHistory = dialogue.History, trace, lockCount = host.LockCount, releaseCount = host.ReleaseCount, pass
+-        });
+-    }
+-}
+-
+-public static class NativeObjectVisibilityTraceScenario
+-{
+-    public static string RunJson()
+-    {
+-        var world = new WorldState(WorldWarpCatalog.LittlerootTown, 14, 16, Facing.Down);
+-        var registry = new NativeObjectRegistry();
+-        registry.EnterMap(WorldWarpCatalog.LittlerootTown, world);
+-        var sourceDefaults = registry.RegisteredDefinitions.Select(d => new
+-        {
+-            d.LocalId,
+-            visibility = LittlerootObjectEventCatalog.EvaluateVisibility(d, world),
+-            active = registry.Find(d.LocalId) is not null
+-        }).ToArray();
+-
+-        var flagged = new SourceObjectEvent(WorldWarpCatalog.LittlerootTown, "LOCALID_FLAGGED", "OBJ_EVENT_GFX_BOY_2",
+-            14, 17, Facing.Down, "MOVEMENT_TYPE_FACE_DOWN", "flagged", "none", "test", "FLAG_TEST_OBJECT");
+-        registry.EnterMap(WorldWarpCatalog.LittlerootTown, world, [flagged]);
+-        var visible = registry.GetVisibility(flagged.LocalId, world);
+-        var visibleActive = registry.ActiveObjects.Count;
+-        world.SetFlag(flagged.VisibilityFlag);
+-        var hiddenChanges = registry.RefreshVisibility(world);
+-        var hidden = registry.GetVisibility(flagged.LocalId, world);
+-        world.ClearFlag(flagged.VisibilityFlag);
+-        var shownChanges = registry.RefreshVisibility(world);
+-        var shown = registry.GetVisibility(flagged.LocalId, world);
+-        var unsupported = new SourceObjectEvent(WorldWarpCatalog.LittlerootTown, "LOCALID_UNSUPPORTED", "OBJ_EVENT_GFX_BOY_2",
+-            14, 17, Facing.Down, "MOVEMENT_TYPE_FACE_DOWN", "unsupported", "none", "test", "VAR_UNKNOWN");
+-        registry.EnterMap(WorldWarpCatalog.LittlerootTown, world, [unsupported]);
+-        var unsupportedResult = registry.GetVisibility(unsupported.LocalId, world);
+-        return JsonSerializer.Serialize(new
+-        {
+-            scenario = "CE-049 source-backed object visibility",
+-            sourceDefaults,
+-            flagged = new { visible, hidden, shown, shownChanges, hiddenChanges, visibleActive, activeAfterHide = registry.ActiveObjects.Count },
+-            unsupported = unsupportedResult,
+-            pass = sourceDefaults.All(o => o.active && o.visibility.IsSupported) &&
+-                visible.IsSupported && visible.IsVisible && visibleActive == 1 &&
+-                hidden.IsSupported && !hidden.IsVisible && hiddenChanges.Count == 1 &&
+-                shown.IsVisible && shownChanges.Count == 1 &&
+-                !unsupportedResult.IsSupported && !unsupportedResult.IsVisible
+-        }, new JsonSerializerOptions { WriteIndented = true });
+-    }
+-}
+-
+-public static class NativeConditionalObjectTraceScenario
+-{
+-    public static string RunJson()
+-    {
+-        var source = LittlerootObjectEventCatalog.AbandonedShipRevive;
+-        var world = new WorldState(source.Map, 3, 4, Facing.Right);
+-        var state = new SourceWorldStateService(world);
+-        var registry = new NativeObjectRegistry();
+-        registry.EnterMap(source.Map, world, [source]);
+-        var initial = registry.GetVisibility(source.LocalId, world);
+-        var initialActive = registry.ActiveObjects.Count;
+-        var occupiedMove = world.Move(Facing.Right);
+-        var occupiedReason = world.LastMovementBlockReason;
+-        state.SetFlag(source.VisibilityFlag);
+-        var shownChanges = registry.RefreshVisibility(world);
+-        var shown = registry.GetVisibility(source.LocalId, world);
+-        var shownActive = registry.ActiveObjects.Count;
+-        world.SetPosition(source.Map, 3, 4);
+-        var freeMove = world.Move(Facing.Right);
+-        state.ClearFlag(source.VisibilityFlag);
+-        var hiddenChanges = registry.RefreshVisibility(world);
+-        var hiddenAgain = registry.GetVisibility(source.LocalId, world);
+-        var unblockedMove = world.Move(Facing.Right);
+-        registry.EnterMap(source.Map, world, [source]);
+-        var reentry = registry.GetVisibility(source.LocalId, world);
+-        var littleroot = new WorldState(WorldWarpCatalog.LittlerootTown, 14, 16, Facing.Down);
+-        var npcRegistry = new NativeObjectRegistry();
+-        npcRegistry.EnterMap(WorldWarpCatalog.LittlerootTown, littleroot);
+-        var alwaysVisiblePreserved = npcRegistry.ActiveObjects.Count == 2 &&
+-            npcRegistry.GetVisibility("LOCALID_1", littleroot).IsVisible &&
+-            npcRegistry.GetVisibility("LOCALID_3", littleroot).IsVisible;
+-        var pass = initial.IsVisible && initial.IsSupported && initialActive == 1 &&
+-            occupiedMove == WorldMovementResult.BlockedByBoundary && !shown.IsVisible && shownActive == 0 &&
+-            freeMove == WorldMovementResult.Moved && hiddenAgain.IsVisible &&
+-            occupiedReason == WorldMovementBlockReason.Object && hiddenChanges.Count == 1 &&
+-            unblockedMove == WorldMovementResult.Moved && reentry.IsVisible && alwaysVisiblePreserved &&
+-            source.SourcePath.Contains("AbandonedShip_Rooms2_1F/map.json", StringComparison.Ordinal);
+-        return JsonSerializer.Serialize(new
+-        {
+-            scenario = "CE-052B source visibility polarity correction",
+-            source,
+-            flag = source.VisibilityFlag,
+-            initial = new { visibility = initial, active = initialActive, occupiedMove = occupiedMove.ToString(), occupiedReason = occupiedReason.ToString() },
+-            collected = new { visibility = shown, changes = shownChanges, active = shownActive, freeMove = freeMove.ToString() },
+-            restored = new { visibility = hiddenAgain, changes = hiddenChanges, occupiedMove = unblockedMove.ToString() },
+-            reentry = new { visibility = reentry, active = registry.ActiveObjects.Count },
+-            alwaysVisiblePreserved,
+-            pass
+-        }, new JsonSerializerOptions { WriteIndented = true });
+-    }
+-}
+-
+-/// <summary>Headless evidence for CE-050's generic source-object dispatcher.
+-/// The scenario uses the registered source identities and production-style
+-/// event executor; it never calls a branch callback directly.</summary>
+-public static class NativeObjectDispatchTraceScenario
+-{
+-    public static string RunJson()
+-    {
+-        var world = new WorldState(WorldWarpCatalog.LittlerootTown, 16, 9, Facing.Down);
+-        var registry = new NativeObjectRegistry();
+-        registry.EnterMap(WorldWarpCatalog.LittlerootTown, world);
+-        var services = NativeEventServices.Deterministic();
+-        var dispatcher = new NativeObjectInteractionDispatcher();
+-
+-        var defaultBegin = dispatcher.TryBegin(world, services, registry);
+-        var defaultIdentity = dispatcher.ActiveDefinition?.LocalId;
+-        var defaultAdvance = dispatcher.Advance(world, services);
+-
+-        world.SetPosition(WorldWarpCatalog.LittlerootTown, 16, 9);
+-        world.Face(Facing.Down);
+-        world.SetVar("VAR_LITTLEROOT_TOWN_STATE", 1);
+-        var stateBegin = dispatcher.TryBegin(world, services, registry);
+-        var stateIdentity = dispatcher.ActiveDefinition?.LocalId;
+-        var stateAdvance = dispatcher.Advance(world, services);
+-
+-        var history = services.Dialogue.History.ToArray();
+-        var pass = defaultBegin && defaultAdvance && stateBegin && stateAdvance &&
+-            defaultIdentity == LittlerootObjectEventCatalog.Twin.LocalId &&
+-            stateIdentity == LittlerootObjectEventCatalog.Twin.LocalId &&
+-            world.GetVar("VAR_LITTLEROOT_TOWN_STATE") == 2 &&
+-            history.Contains(LittlerootObjectEventCatalog.TwinMessage) &&
+-            history.Contains("LittlerootTown_Text_CanYouGoSeeWhatsHappening") &&
+-            !services.Host.InputLocked;
+-
+-        return JsonSerializer.Serialize(new
+-        {
+-            scenario = "CE-050 source-backed object interaction dispatch",
+-            map = world.CurrentMap,
+-            defaultBranch = new { began = defaultBegin, identity = defaultIdentity, completed = defaultAdvance },
+-            stateBranch = new { began = stateBegin, identity = stateIdentity, completed = stateAdvance },
+-            dialogueHistory = history,
+-            townState = world.GetVar("VAR_LITTLEROOT_TOWN_STATE"),
+-            inputLocked = services.Host.InputLocked,
+-            pass
+-        }, new JsonSerializerOptions { WriteIndented = true });
+-    }
+-}
+-
+-public static class NativeGeneratedEventConsistencyTraceScenario
+-{
+-    public static string RunJson()
+-    {
+-        const string map = WorldWarpCatalog.LittlerootTown;
+-        const string stateVar = "VAR_LITTLEROOT_TOWN_STATE";
+-        var world = new WorldState(map, 16, 9, Facing.Down);
+-        world.SetVar(stateVar, 1);
+-        var registry = new NativeObjectRegistry();
+-        registry.EnterMap(map, world);
+-        var services = NativeEventServices.Deterministic();
+-        var dispatcher = new NativeObjectInteractionDispatcher();
+-        var began = dispatcher.TryBegin(world, services, registry);
+-        var firstExecution = dispatcher.LastExecution;
+-        var traceWhileSuspended = firstExecution?.Context.Trace.ToArray() ?? [];
+-        var lockedDuringDialogue = services.Host.InputLocked &&
+-            registry.Find(LittlerootObjectEventCatalog.Twin.LocalId)?.MovementLocked == true;
+-        var completed = dispatcher.Advance(world, services);
+-        var traceAfter = firstExecution?.Context.Trace.ToArray() ?? [];
+-        var contextValue = firstExecution?.Context.Vars.TryGetValue(stateVar, out var value) == true ? value : -1;
+-        var worldValue = world.GetVar(stateVar);
+-        var identityStable = registry.ActiveObjects.Count == 2 && registry.Find(LittlerootObjectEventCatalog.Twin.LocalId) is not null;
+-        var controlRestored = !services.Host.InputLocked && registry.Find(LittlerootObjectEventCatalog.Twin.LocalId)?.MovementLocked == false;
+-        var sourceOrder = traceAfter.Select(t => t.Code).ToArray();
+-
+-        // A second execution must select the same source-backed object without
+-        // duplicating its map-qualified identity or changing unrelated state.
+-        world.SetPosition(map, 16, 9);
+-        world.Face(Facing.Down);
+-        var secondBegin = dispatcher.TryBegin(world, services, registry);
+-        var secondComplete = dispatcher.Advance(world, services);
+-        var repeatedIdentityStable = registry.ActiveObjects.Count == 2;
+-
+-        // Cancellation before the SetVar mutation must not claim a completed
+-        // event or leave the host locked.
+-        var cancelWorld = new WorldState(map, 16, 9, Facing.Down);
+-        cancelWorld.SetVar(stateVar, 1);
+-        var cancelServices = NativeEventServices.Deterministic();
+-        var cancelRegistry = new NativeObjectRegistry();
+-        cancelRegistry.EnterMap(map, cancelWorld);
+-        var cancelDispatcher = new NativeObjectInteractionDispatcher();
+-        var cancelBegan = cancelDispatcher.TryBegin(cancelWorld, cancelServices, cancelRegistry);
+-        cancelDispatcher.LastExecution?.Cancel("CE-053 cancellation before state mutation", cancelServices);
+-        var cancelPreserved = cancelWorld.GetVar(stateVar) == 1 &&
+-            cancelDispatcher.LastExecution?.Context.Phase == WorldEventPhase.Cancelled;
+-
+-        var pass = began && completed && lockedDuringDialogue && worldValue == 2 && contextValue == 2 &&
+-            sourceOrder.Contains(EventOpCode.SetVar) && identityStable && controlRestored &&
+-            secondBegin && secondComplete && repeatedIdentityStable && cancelBegan && cancelPreserved;
+-        return JsonSerializer.Serialize(new
+-        {
+-            scenario = "CE-053 generated source event state consistency",
+-            source = new { map, script = "LittlerootTown_EventScript_Twin", branch = "VAR_LITTLEROOT_TOWN_STATE != 0", mutation = $"setvar {stateVar}, 2", sourcePath = "data/maps/LittlerootTown/scripts.inc" },
+-            first = new { began, lockedDuringDialogue, completed, traceWhileSuspended, traceAfter, sourceOrder, contextValue, worldValue, identityStable, controlRestored },
+-            repeated = new { began = secondBegin, completed = secondComplete, identityStable = repeatedIdentityStable, worldValue = world.GetVar(stateVar) },
+-            cancellation = new { began = cancelBegan, phase = cancelDispatcher.LastExecution?.Context.Phase.ToString(), preserved = cancelPreserved },
+-            pass
+-        }, new JsonSerializerOptions { WriteIndented = true });
+-    }
+-}
+-
+-public static class NativeWorldStateTraceScenario
+-{
+-    public static string RunJson()
+-    {
+-        var world = new WorldState(WorldWarpCatalog.LittlerootTown, 14, 16, Facing.Down);
+-        var state = new SourceWorldStateService(world);
+-        var registry = new NativeObjectRegistry();
+-        var conditional = new SourceObjectEvent(WorldWarpCatalog.LittlerootTown, "LOCALID_CE051",
+-            "OBJ_EVENT_GFX_BOY_2", 14, 17, Facing.Down, "MOVEMENT_TYPE_FACE_DOWN", "event", "none", "test", "FLAG_CE051_VISIBLE");
+-        registry.EnterMap(WorldWarpCatalog.LittlerootTown, world, [conditional]);
+-        var visible = registry.GetVisibility(conditional.LocalId, world);
+-        state.SetFlag("FLAG_CE051_VISIBLE");
+-        var hiddenChanges = registry.RefreshVisibility(world);
+-        var hidden = registry.GetVisibility(conditional.LocalId, world);
+-        state.SetVariable("VAR_CE051_STATE", 2);
+-        state.ClearFlag("FLAG_CE051_VISIBLE");
+-        var shownChanges = registry.RefreshVisibility(world);
+-        var shown = registry.GetVisibility(conditional.LocalId, world);
+-        var unknownRejected = false;
+-        try { state.ReadFlag("UNKNOWN_IDENTIFIER"); }
+-        catch (InvalidOperationException) { unknownRejected = true; }
+-        var pass = visible.IsVisible && hidden.IsVisible == false && hiddenChanges.Count == 1 &&
+-            shown.IsVisible && shownChanges.Count == 1 && world.GetVar("VAR_CE051_STATE") == 2 &&
+-            registry.ActiveObjects.Count == 1 && unknownRejected;
+-        return JsonSerializer.Serialize(new
+-        {
+-            scenario = "CE-051 shared source world state",
+-            visible, hidden, shown, shownChanges, hiddenChanges,
+-            variable = world.GetVar("VAR_CE051_STATE"),
+-            activeObjects = registry.ActiveObjects.Count,
+-            unknownRejected,
+-            pass
+-        }, new JsonSerializerOptions { WriteIndented = true });
+-    }
+-}

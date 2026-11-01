@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "OldaleTown_PokemonCenter_1F",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "4F7240212665B8E3CCC5C1E9BD03E7A7826D018092E6CB0FA7191AB6A156B8FE"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "4DE7C94D9099D09908C437716010A7057177AEF6A7E869E14948BE5034B78C6C"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Emerald.Application/Emerald.Application.csproj" />
+    <Project Path="src/Emerald.Core/Emerald.Core.csproj" />
+    <Project Path="src/Emerald.Godot/Emerald.Godot.csproj" />
+    <Project Path="src/Emerald.MapImport/Emerald.MapImport.csproj" />
+    <Project Path="src/Emerald.World/Emerald.World.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Emerald.Core.Tests/Emerald.Core.Tests.csproj" />
+    <Project Path="tests/Emerald.MapImport.Tests/Emerald.MapImport.Tests.csproj" />
+    <Project Path="tests/Emerald.Poc.Tests/Emerald.Poc.Tests.csproj" />
+    <Project Path="tests/Emerald.Traversal.Tests/Emerald.Traversal.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Emerald.MapImport.Cli/Emerald.MapImport.Cli.csproj" />
+  </Folder>
+</Solution>

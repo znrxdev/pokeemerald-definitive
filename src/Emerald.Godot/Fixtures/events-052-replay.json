@@ -1,0 +1,176 @@
+{
+  "TotalTicks": 463,
+  "Inputs": [
+    {
+      "Tick": 1,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 129,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 129,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 197,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 197,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 201,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 201,
+      "Key": "Z",
+      "Pressed": true
+    },
+    {
+      "Tick": 202,
+      "Key": "Z",
+      "Pressed": false
+    },
+    {
+      "Pressed": true,
+      "Tick": 205,
+      "Key": "F2"
+    },
+    {
+      "Pressed": false,
+      "Tick": 206,
+      "Key": "F2"
+    },
+    {
+      "Tick": 211,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 211,
+      "Key": "Escape",
+      "Pressed": true
+    },
+    {
+      "Tick": 212,
+      "Key": "Escape",
+      "Pressed": false
+    },
+    {
+      "Tick": 221,
+      "Key": "Z",
+      "Pressed": true
+    },
+    {
+      "Tick": 222,
+      "Key": "Z",
+      "Pressed": false
+    },
+    {
+      "Tick": 231,
+      "Key": "Z",
+      "Pressed": true
+    },
+    {
+      "Tick": 232,
+      "Key": "Z",
+      "Pressed": false
+    },
+    {
+      "Tick": 241,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 245,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 265,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 265,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 333,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 333,
+      "Key": "Z",
+      "Pressed": true
+    },
+    {
+      "Tick": 334,
+      "Key": "Z",
+      "Pressed": false
+    },
+    {
+      "Tick": 343,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 343,
+      "Key": "Escape",
+      "Pressed": true
+    },
+    {
+      "Tick": 344,
+      "Key": "Escape",
+      "Pressed": false
+    },
+    {
+      "Tick": 353,
+      "Key": "Z",
+      "Pressed": true
+    },
+    {
+      "Tick": 354,
+      "Key": "Z",
+      "Pressed": false
+    },
+    {
+      "Tick": 363,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 367,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 435,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 435,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 455,
+      "Key": "Left",
+      "Pressed": false
+    }
+  ],
+  "Description": "Independent original binary BFS: walk to Boy; original two-page NPC macro; held movement and forbidden cancel; Sign with original flag set/clear; regain walking. No narrative progression fixtures."
+}

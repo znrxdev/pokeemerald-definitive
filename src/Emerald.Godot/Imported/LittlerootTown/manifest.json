@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "LittlerootTown",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "1AE2102BB3F2700E6DCCC256AF7606B2C5E39E950A286C4E03400EF043510081"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "39E4D4BE07A25DF83271EF9BFBFB1B88A1BF8B912B5C146A7C85F3922A530EDF"
+    }
+  ]
+}

@@ -1,0 +1,672 @@
+{
+  "task": "EMERALD-GODOT-LITTLEROOT-IMPORTER-044",
+  "files": [
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\layouts\\LittlerootTown\\border.bin",
+      "relative": "data/layouts/LittlerootTown/border.bin",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\layouts\\LittlerootTown\\border.bin",
+      "sha256": "AA298641E3346D9C7AC51454222FF057768946E61980FD82E4DB65912DF412FE",
+      "bytes": 8,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\layouts\\LittlerootTown\\map.bin",
+      "relative": "data/layouts/LittlerootTown/map.bin",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\layouts\\LittlerootTown\\map.bin",
+      "sha256": "9BC2D52AC0F515A2AF3A12483E3913AEE3948531F91CA0547513F53CE92ACF9D",
+      "bytes": 800,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\layouts\\Route101\\border.bin",
+      "relative": "data/layouts/Route101/border.bin",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\layouts\\Route101\\border.bin",
+      "sha256": "AA298641E3346D9C7AC51454222FF057768946E61980FD82E4DB65912DF412FE",
+      "bytes": 8,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\layouts\\Route101\\map.bin",
+      "relative": "data/layouts/Route101/map.bin",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\layouts\\Route101\\map.bin",
+      "sha256": "134CF07849968C1B3415DF2205E5BA771CB26BA5484CC5D78A1E8D76E52F12ED",
+      "bytes": 800,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\layouts\\layouts.json",
+      "relative": "data/layouts/layouts.json",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\layouts\\layouts.json",
+      "sha256": "AE5A8FC9A7002DCFD04000D17C56D934D7D45131932219D8C00A36E25F9C2DB3",
+      "bytes": 349326,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\maps\\LittlerootTown\\map.json",
+      "relative": "data/maps/LittlerootTown/map.json",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\maps\\LittlerootTown\\map.json",
+      "sha256": "6CD7F313D579B40FF928FFAE53A00484729C628AE08034561CC159D217D85AF3",
+      "bytes": 7193,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\maps\\LittlerootTown\\scripts.inc",
+      "relative": "data/maps/LittlerootTown/scripts.inc",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\maps\\LittlerootTown\\scripts.inc",
+      "sha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+      "bytes": 30530,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\maps\\Route101\\map.json",
+      "relative": "data/maps/Route101/map.json",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\maps\\Route101\\map.json",
+      "sha256": "DFE03125DDE767699063B84C8401D85BE93BB1F4A980589B0423B138DF1A4427",
+      "bytes": 5228,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\maps\\Route101\\scripts.inc",
+      "relative": "data/maps/Route101/scripts.inc",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\maps\\Route101\\scripts.inc",
+      "sha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
+      "bytes": 6939,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\flower\\0.png",
+      "relative": "data/tilesets/primary/general/anim/flower/0.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\flower\\0.png",
+      "sha256": "C033E523BB99488B27561957185CF0413A744CE4C994DF9CEC20F43367639143",
+      "bytes": 239,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\flower\\1.png",
+      "relative": "data/tilesets/primary/general/anim/flower/1.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\flower\\1.png",
+      "sha256": "3423723CA6D73E793C8C62BB6D500B21A22533DC5CADB769571F3AAD8033C300",
+      "bytes": 238,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\flower\\2.png",
+      "relative": "data/tilesets/primary/general/anim/flower/2.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\flower\\2.png",
+      "sha256": "0BACD2807BD601C49A817090E40CEF95EE0865B8BE8C75712CC4422A8E194525",
+      "bytes": 241,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\land_water_edge\\0.png",
+      "relative": "data/tilesets/primary/general/anim/land_water_edge/0.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\land_water_edge\\0.png",
+      "sha256": "383E42BAF2ABA145AE459B238D15B3747FBEA283ACCEF89FC698D79ED69B0DDC",
+      "bytes": 333,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\land_water_edge\\1.png",
+      "relative": "data/tilesets/primary/general/anim/land_water_edge/1.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\land_water_edge\\1.png",
+      "sha256": "405241CE8C58FF1A8B9AA4713B071A6C8C7840308BC251EA125B42CC3044C8BA",
+      "bytes": 341,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\land_water_edge\\2.png",
+      "relative": "data/tilesets/primary/general/anim/land_water_edge/2.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\land_water_edge\\2.png",
+      "sha256": "5E39979A6EA36F95B3821F7E8DC4727146E16567F3403ED4D501C0283E8E1188",
+      "bytes": 342,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\land_water_edge\\3.png",
+      "relative": "data/tilesets/primary/general/anim/land_water_edge/3.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\land_water_edge\\3.png",
+      "sha256": "E102556AF2F57DA88E718A94124D19B8D7345C3974152860C743E5404CC6277B",
+      "bytes": 360,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\0.png",
+      "relative": "data/tilesets/primary/general/anim/sand_water_edge/0.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\0.png",
+      "sha256": "7ECF06C81C515F47A5AFE765EE2364204AF2FAE3A34ED70274BB483D44021B7B",
+      "bytes": 259,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\1.png",
+      "relative": "data/tilesets/primary/general/anim/sand_water_edge/1.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\1.png",
+      "sha256": "A5D2B701EDC733E79A9C2B6D40269633AEB02906A1AA97099CCCD394AC784231",
+      "bytes": 293,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\2.png",
+      "relative": "data/tilesets/primary/general/anim/sand_water_edge/2.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\2.png",
+      "sha256": "A6BBD09708D3B024A2C5CA6D527892C4BB7C5AC90AB57F8C873F2CF9389C4253",
+      "bytes": 303,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\3.png",
+      "relative": "data/tilesets/primary/general/anim/sand_water_edge/3.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\3.png",
+      "sha256": "9D8583767550C917B537680DE03D2B69D0239C9C3FB195F83933E458C70AF59C",
+      "bytes": 320,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\4.png",
+      "relative": "data/tilesets/primary/general/anim/sand_water_edge/4.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\4.png",
+      "sha256": "3C6CCE3B44AEB276CD9BC8F8DF7F502DC3519B5D0556AD757369DC9CBB195812",
+      "bytes": 281,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\5.png",
+      "relative": "data/tilesets/primary/general/anim/sand_water_edge/5.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\5.png",
+      "sha256": "8F623A5E3FA1FF32E3B3782128ABA926392F44E522B0D2FB777B87A2CA315D52",
+      "bytes": 261,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\6.png",
+      "relative": "data/tilesets/primary/general/anim/sand_water_edge/6.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\sand_water_edge\\6.png",
+      "sha256": "9D81B6A78AA3A5FB33EC2F759E0C9A4C882564F0DC355B6E8595A9EBCA299C88",
+      "bytes": 249,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\water\\0.png",
+      "relative": "data/tilesets/primary/general/anim/water/0.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\water\\0.png",
+      "sha256": "7D23D5C4D44119DF9A8D248FCFF6B9E49F86328329CB98EEE7BD1CF3EFB4574A",
+      "bytes": 608,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\water\\1.png",
+      "relative": "data/tilesets/primary/general/anim/water/1.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\water\\1.png",
+      "sha256": "3ED22A92529680B3811A3F43E5B72ED802B4F04DDF1FAA60D7ED40C034A5DE8A",
+      "bytes": 651,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\water\\2.png",
+      "relative": "data/tilesets/primary/general/anim/water/2.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\water\\2.png",
+      "sha256": "C43D46C8CE945D3ED6EEBB4C83F488A4D72C0973437AA4835E113BA2A19D3050",
+      "bytes": 597,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\water\\3.png",
+      "relative": "data/tilesets/primary/general/anim/water/3.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\water\\3.png",
+      "sha256": "25421553A13EE038E4C558AFA6EFAA5C0CEA2553AC5B927D7A931973FCC16312",
+      "bytes": 610,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\water\\4.png",
+      "relative": "data/tilesets/primary/general/anim/water/4.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\water\\4.png",
+      "sha256": "5C4AB93485037D92822BA90261DAA500509D8E758422636A22032F47EF9506E0",
+      "bytes": 534,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\water\\5.png",
+      "relative": "data/tilesets/primary/general/anim/water/5.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\water\\5.png",
+      "sha256": "ACBA6BE3824304D780403AB09272A44553FF3343DD9507A052355FDBA84D2F39",
+      "bytes": 538,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\water\\6.png",
+      "relative": "data/tilesets/primary/general/anim/water/6.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\water\\6.png",
+      "sha256": "E5B6FE8A0DAD6E6F384DCDE8DDB1B5F8333205BAC27DC0E97340741B917AA22D",
+      "bytes": 554,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\water\\7.png",
+      "relative": "data/tilesets/primary/general/anim/water/7.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\water\\7.png",
+      "sha256": "B0FEE407E725786BC62C24B3D6EC97DB2EAD2B00451BCB2D91C59C2EEC3F8D38",
+      "bytes": 612,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\waterfall\\0.png",
+      "relative": "data/tilesets/primary/general/anim/waterfall/0.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\waterfall\\0.png",
+      "sha256": "A16B6D7B104A15552D43B002486F53A14488A058577D58179411C6D55DB7E5AB",
+      "bytes": 199,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\waterfall\\1.png",
+      "relative": "data/tilesets/primary/general/anim/waterfall/1.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\waterfall\\1.png",
+      "sha256": "DD492AED02B437F39EBA0458045595B69D1FD1AA66F45224B5228E8A2557B05B",
+      "bytes": 214,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\waterfall\\2.png",
+      "relative": "data/tilesets/primary/general/anim/waterfall/2.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\waterfall\\2.png",
+      "sha256": "1FEB817CA15B57FBAC9CC1B8ED2CE86A2D82CE5F54A2EE7BF694D68482588172",
+      "bytes": 195,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\anim\\waterfall\\3.png",
+      "relative": "data/tilesets/primary/general/anim/waterfall/3.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\anim\\waterfall\\3.png",
+      "sha256": "7AA7255D79F5F2C9E4A1D6ABB8D4830EF2DF64BCA738531110C1DCC294177379",
+      "bytes": 191,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\metatile_attributes.bin",
+      "relative": "data/tilesets/primary/general/metatile_attributes.bin",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\metatile_attributes.bin",
+      "sha256": "06C9548A6C70D133B6D47638090F5D36F3FEC92AACE3D90DECA758A4404CFA9B",
+      "bytes": 1024,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\metatiles.bin",
+      "relative": "data/tilesets/primary/general/metatiles.bin",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\metatiles.bin",
+      "sha256": "17974B0BA1BB9D105D5BA255C69A3B80D8484A26EA0B8FF22C6C6567C6C22910",
+      "bytes": 8192,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\00.pal",
+      "relative": "data/tilesets/primary/general/palettes/00.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\00.pal",
+      "sha256": "E7FEC32EEF41A79D6D45E7F5AF9DC74717A1D40CE07AA7CEF37EEB7EDD47F579",
+      "bytes": 217,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\01.pal",
+      "relative": "data/tilesets/primary/general/palettes/01.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\01.pal",
+      "sha256": "C17687ECE4BB432D345B43B4E806EBBA741553B1ED83B0F46207CE537DB5D25C",
+      "bytes": 214,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\02.pal",
+      "relative": "data/tilesets/primary/general/palettes/02.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\02.pal",
+      "sha256": "6A2609B1C79E8489ED11182EB075EDF0E25D80B5B3B7912C0DE20DC5DA594EB9",
+      "bytes": 206,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\03.pal",
+      "relative": "data/tilesets/primary/general/palettes/03.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\03.pal",
+      "sha256": "1556F735BBB61B32D99E9FEBA63441C83CFC25EA11D5AAA7C99AC3BE92CC7A19",
+      "bytes": 213,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\04.pal",
+      "relative": "data/tilesets/primary/general/palettes/04.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\04.pal",
+      "sha256": "36F8DE115ED9A96BAB2035F4D3D10988AC2365E4FC2B530FEB7EA2EF09772F68",
+      "bytes": 211,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\05.pal",
+      "relative": "data/tilesets/primary/general/palettes/05.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\05.pal",
+      "sha256": "8356B54B4D39ED880B83F39C82B61699DD720E28EB2EBC2D80A4BD360D8720E2",
+      "bytes": 216,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\06.pal",
+      "relative": "data/tilesets/primary/general/palettes/06.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\06.pal",
+      "sha256": "EA391B70A00C55F0FE13590E345EE9B66FB9013864B737F40258D99F70F6EB04",
+      "bytes": 132,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\07.pal",
+      "relative": "data/tilesets/primary/general/palettes/07.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\07.pal",
+      "sha256": "155F2285FB5C81CB4CA4258E37F647051B747542C2099A81102C7C46A975B3F5",
+      "bytes": 135,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\08.pal",
+      "relative": "data/tilesets/primary/general/palettes/08.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\08.pal",
+      "sha256": "EA391B70A00C55F0FE13590E345EE9B66FB9013864B737F40258D99F70F6EB04",
+      "bytes": 132,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\09.pal",
+      "relative": "data/tilesets/primary/general/palettes/09.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\09.pal",
+      "sha256": "EA391B70A00C55F0FE13590E345EE9B66FB9013864B737F40258D99F70F6EB04",
+      "bytes": 132,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\10.pal",
+      "relative": "data/tilesets/primary/general/palettes/10.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\10.pal",
+      "sha256": "EA391B70A00C55F0FE13590E345EE9B66FB9013864B737F40258D99F70F6EB04",
+      "bytes": 132,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\11.pal",
+      "relative": "data/tilesets/primary/general/palettes/11.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\11.pal",
+      "sha256": "EA391B70A00C55F0FE13590E345EE9B66FB9013864B737F40258D99F70F6EB04",
+      "bytes": 132,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\12.pal",
+      "relative": "data/tilesets/primary/general/palettes/12.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\12.pal",
+      "sha256": "EA391B70A00C55F0FE13590E345EE9B66FB9013864B737F40258D99F70F6EB04",
+      "bytes": 132,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\13.pal",
+      "relative": "data/tilesets/primary/general/palettes/13.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\13.pal",
+      "sha256": "EA391B70A00C55F0FE13590E345EE9B66FB9013864B737F40258D99F70F6EB04",
+      "bytes": 132,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\14.pal",
+      "relative": "data/tilesets/primary/general/palettes/14.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\14.pal",
+      "sha256": "EA391B70A00C55F0FE13590E345EE9B66FB9013864B737F40258D99F70F6EB04",
+      "bytes": 132,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\palettes\\15.pal",
+      "relative": "data/tilesets/primary/general/palettes/15.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\palettes\\15.pal",
+      "sha256": "1579046ED0C59DCFA931C6D4B181F363F714DD2127FC04F960F74BE95287195B",
+      "bytes": 203,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\primary\\general\\tiles.png",
+      "relative": "data/tilesets/primary/general/tiles.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\primary\\general\\tiles.png",
+      "sha256": "365BA5482E7564763E614A0009900D1C317790DCD9F7A06C4AB74C363A3BA2F5",
+      "bytes": 7622,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\metatile_attributes.bin",
+      "relative": "data/tilesets/secondary/petalburg/metatile_attributes.bin",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\metatile_attributes.bin",
+      "sha256": "045A3B309C661C87A7704A8AE90D01D24D4532D853B84C730460FE176702CCD7",
+      "bytes": 288,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\metatiles.bin",
+      "relative": "data/tilesets/secondary/petalburg/metatiles.bin",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\metatiles.bin",
+      "sha256": "3F2E021F25BC0ED6130956D70DE833E874191349BC761188DBB716F32D8D7BAE",
+      "bytes": 2304,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\00.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/00.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\00.pal",
+      "sha256": "24590E1E383394EF157DB0B3435728C3B838839FFC33D9EB984F7C98A7C2BA64",
+      "bytes": 215,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\01.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/01.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\01.pal",
+      "sha256": "C17687ECE4BB432D345B43B4E806EBBA741553B1ED83B0F46207CE537DB5D25C",
+      "bytes": 214,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\02.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/02.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\02.pal",
+      "sha256": "6A2609B1C79E8489ED11182EB075EDF0E25D80B5B3B7912C0DE20DC5DA594EB9",
+      "bytes": 206,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\03.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/03.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\03.pal",
+      "sha256": "C9D062CD95CAA97B2ECC0BD3D8D4B5B3F2AD83DB88ED183B7734EDF0B55645B3",
+      "bytes": 213,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\04.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/04.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\04.pal",
+      "sha256": "1F617C775DD998070B103A860BC15ED872DA86D79145E36F994FCCA580204BEE",
+      "bytes": 209,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\05.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/05.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\05.pal",
+      "sha256": "8356B54B4D39ED880B83F39C82B61699DD720E28EB2EBC2D80A4BD360D8720E2",
+      "bytes": 216,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\06.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/06.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\06.pal",
+      "sha256": "D19AC2CC38BF373A77CA9067BB62FA3860D7EFC3B2E3662287E077016BECB685",
+      "bytes": 218,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\07.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/07.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\07.pal",
+      "sha256": "EA391B70A00C55F0FE13590E345EE9B66FB9013864B737F40258D99F70F6EB04",
+      "bytes": 132,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\08.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/08.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\08.pal",
+      "sha256": "A2721E74B6F3DAB4516825FF3FBA64768D971B50319F40E2495450EF29B0C525",
+      "bytes": 218,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\09.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/09.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\09.pal",
+      "sha256": "81F3AA2CCE80945B1229A60058EA88D3F6335829220725935BCED555D7D42ED5",
+      "bytes": 217,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\10.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/10.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\10.pal",
+      "sha256": "05DFF2802AE119041DFD03C7685B735C7C751EE5F93F60F8828E04A2BCE53548",
+      "bytes": 217,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\11.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/11.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\11.pal",
+      "sha256": "EA391B70A00C55F0FE13590E345EE9B66FB9013864B737F40258D99F70F6EB04",
+      "bytes": 132,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\12.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/12.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\12.pal",
+      "sha256": "EA391B70A00C55F0FE13590E345EE9B66FB9013864B737F40258D99F70F6EB04",
+      "bytes": 132,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\13.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/13.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\13.pal",
+      "sha256": "EA391B70A00C55F0FE13590E345EE9B66FB9013864B737F40258D99F70F6EB04",
+      "bytes": 132,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\14.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/14.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\14.pal",
+      "sha256": "1503F8580936F3CC20982945630D0A24BEA22DAC1C02D26E982D3F675139C5FF",
+      "bytes": 186,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\palettes\\15.pal",
+      "relative": "data/tilesets/secondary/petalburg/palettes/15.pal",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\palettes\\15.pal",
+      "sha256": "1579046ED0C59DCFA931C6D4B181F363F714DD2127FC04F960F74BE95287195B",
+      "bytes": 203,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\data\\tilesets\\secondary\\petalburg\\tiles.png",
+      "relative": "data/tilesets/secondary/petalburg/tiles.png",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\data\\tilesets\\secondary\\petalburg\\tiles.png",
+      "sha256": "5F7427DFDD227F6F048B5EE9AA167144672A228DBC5BD25A84A6E348D62429D9",
+      "bytes": 1740,
+      "role": "original data"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\include\\constants\\metatile_behaviors.h",
+      "relative": "include/constants/metatile_behaviors.h",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\include\\constants\\metatile_behaviors.h",
+      "sha256": "CCB946B19DE04C6BD7F4C5A36FD25FAE09623A07EA9E3CF36A63A62C2A63B5C2",
+      "bytes": 6257,
+      "role": "read-only format reference"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\include\\fieldmap.h",
+      "relative": "include/fieldmap.h",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\include\\fieldmap.h",
+      "sha256": "43620E45D4085E278D679B2AD07BCEC3E729BE87613646FD42ED1FBD2FF185FB",
+      "bytes": 2917,
+      "role": "read-only format reference"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\include\\global.fieldmap.h",
+      "relative": "include/global.fieldmap.h",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\include\\global.fieldmap.h",
+      "sha256": "5C4D47192E2950101DF27B211501F9E3337B7754804D322033724C508F645B2D",
+      "bytes": 14509,
+      "role": "read-only format reference"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\src\\data\\tilesets\\graphics.h",
+      "relative": "src/data/tilesets/graphics.h",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\src\\data\\tilesets\\graphics.h",
+      "sha256": "65857C81AC8B6ADCAFD20A74E96799F8A4BF38F25E0E9F3011B15DACAEDC1B4C",
+      "bytes": 216164,
+      "role": "read-only format reference"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\src\\data\\tilesets\\headers.h",
+      "relative": "src/data/tilesets/headers.h",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\src\\data\\tilesets\\headers.h",
+      "sha256": "EB405F69730EBF7DB921318DB427AEE7A65EC976ECBF2C6D8C3C1E555A63C835",
+      "bytes": 44758,
+      "role": "read-only format reference"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\src\\data\\tilesets\\metatiles.h",
+      "relative": "src/data/tilesets/metatiles.h",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\src\\data\\tilesets\\metatiles.h",
+      "sha256": "FFC4F0F225241537A74AA6A970F0816CF65AA4AA9E973B5BE53DB15B0DEE1DBE",
+      "bytes": 31445,
+      "role": "read-only format reference"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\src\\field_camera.c",
+      "relative": "src/field_camera.c",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\src\\field_camera.c",
+      "sha256": "F1DE19083A5DE64407928D0CCB397DFCCA10DE3DCAD6E7212545E9C8C216A2F7",
+      "bytes": 18001,
+      "role": "read-only format reference"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\src\\fieldmap.c",
+      "relative": "src/fieldmap.c",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\src\\fieldmap.c",
+      "sha256": "9C0465977462FDAFBCAAB0F433A38BA187A6B027E1ADE140B8E4F1DF86230BAE",
+      "bytes": 33172,
+      "role": "read-only format reference"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\src\\graphics.c",
+      "relative": "src/graphics.c",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\src\\graphics.c",
+      "sha256": "2B291BCDAD0CDC49CEF6393A93F292FEDF2B8A8BDE8075DF5B5387D7307AC5EC",
+      "bytes": 168215,
+      "role": "read-only format reference"
+    },
+    {
+      "source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion\\src\\tileset_anims.c",
+      "relative": "src/tileset_anims.c",
+      "copy": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-044\\content\\original\\src\\tileset_anims.c",
+      "sha256": "81AA3F5E6183868B09C6888E94A08C7BADC2053B111B01FC12E1D13197E77702",
+      "bytes": 69566,
+      "role": "read-only format reference"
+    }
+  ],
+  "reference_c_head": "4730d8433be2967cb7d9e6565b54f19a19cf95f6",
+  "art": "Original General/Petalburg; no 036/039 overrides.",
+  "license": "Original project provenance retained; no new licence assigned to Pokemon content. Godot/.NET notices reused from 043 at packaging."
+}

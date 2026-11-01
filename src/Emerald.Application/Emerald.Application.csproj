@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><ProjectReference Include="../Emerald.Core/Emerald.Core.csproj" /><ProjectReference Include="../Emerald.World/Emerald.World.csproj" /><ProjectReference Include="../Emerald.MapImport/Emerald.MapImport.csproj" /></ItemGroup>
+</Project>

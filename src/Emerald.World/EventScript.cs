@@ -1,0 +1,576 @@
+
+namespace Emerald.World;
+
+public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End }
+public enum SourceComparisonOperator : byte { LessThan, Equal, GreaterThan, LessThanOrEqual, GreaterThanOrEqual, NotEqual }
+public readonly record struct EventOperation(EventOpCode Code, string Argument = "", int Value = 0, string Target = "PLAYER", int Value2 = 0, string Argument2 = "");
+public readonly record struct EventTrace(int Pc, EventOpCode Code, string Argument, WorldEventPhase Phase);
+public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled }
+
+public sealed class EventContext
+{
+    public Dictionary<string, int> Vars { get; } = new(StringComparer.Ordinal);
+    /// <summary>Source event variables which carry object identifiers rather
+    /// than numeric state (for example VAR_0x8004).</summary>
+    public Dictionary<string, string> ObjectVars { get; } = new(StringComparer.Ordinal);
+    public HashSet<string> Flags { get; } = new(StringComparer.Ordinal);
+    public List<EventTrace> Trace { get; } = [];
+    public WorldEventPhase Phase { get; internal set; } = WorldEventPhase.Ready;
+    public string? SelectedStarter { get; internal set; }
+    public string? CancellationReason { get; internal set; }
+    public int? ComparisonResult { get; internal set; }
+    public string? MovementToken { get; internal set; }
+    internal string? LastMovementObjectId { get; set; }
+    internal Dictionary<string, string> MovementTokens { get; } = new(StringComparer.Ordinal);
+    public int DelayRemaining { get; internal set; }
+    public string? DelayKind { get; internal set; }
+    public string? PendingTrainerBattleIntro { get; internal set; }
+    public string? PendingTrainerBattleDefeat { get; internal set; }
+    public string? PendingTrainerBattleFlag { get; internal set; }
+    /// <summary>Source object selected by the world interaction router. This
+    /// scope is per event execution and is cleared when the interaction ends;
+    /// it is never a process-wide trainer registry.</summary>
+    public SourceObjectEvent? SelectedObject { get; private set; }
+
+    public void SelectObject(SourceObjectEvent selected)
+    {
+        SelectedObject = selected;
+    }
+
+    public void ClearSelectedObject()
+    {
+        SelectedObject = null;
+    }
+}
+
+/// <summary>Small source-ordered event executor. Unsupported commands fail explicitly.</summary>
+public sealed class EventScriptExecutor
+{
+    private readonly IReadOnlyList<EventOperation> _operations;
+    private int _pc;
+    public EventContext Context { get; } = new();
+    public string ExecutionId { get; }
+    private readonly bool _externalMovementClock;
+    private readonly Stack<int> _callStack = new();
+    private const int MaxCallDepth = 32;
+    public EventScriptExecutor(IReadOnlyList<EventOperation> operations, string? executionId = null, bool externalMovementClock = false)
+    {
+        _externalMovementClock=externalMovementClock;
+        _operations = operations;
+        ExecutionId = string.IsNullOrWhiteSpace(executionId) ? $"event-{Guid.NewGuid():N}" : executionId;
+    }
+
+    public int ProgramCounter => _pc;
+    public void RunUntilSuspendedOrComplete(Func<string?> starterProvider, WorldState? world = null,
+        Func<string, bool>? waitState = null, NativeEventServices? services = null,
+        Func<string, int?>? choiceProvider = null, Func<bool>? confirmationProvider = null)
+    {
+        if (Context.Phase is WorldEventPhase.Completed or WorldEventPhase.Failed or WorldEventPhase.Cancelled)
+            throw new InvalidOperationException("Event is no longer executable.");
+        if (Context.Phase == WorldEventPhase.SuspendedForChoice && confirmationProvider is not null && services?.Dialogue.IsOpen == true)
+        {
+            if (!confirmationProvider()) return;
+            if (_pc >= _operations.Count || _operations[_pc].Code != EventOpCode.CloseMessage) services.Dialogue.Close();
+            Context.Phase = WorldEventPhase.Running;
+        }
+        if (Context.Phase == WorldEventPhase.SuspendedForDelay && Context.DelayRemaining > 0)
+        {
+            Context.DelayRemaining--;
+            if (Context.DelayRemaining > 0) return;
+            Context.DelayKind = null; Context.Phase = WorldEventPhase.Running;
+        }
+        Context.Phase = WorldEventPhase.Running;
+        int instructionBudget = 4096;
+        while (_pc < _operations.Count)
+        {
+            // Un programa inválido no puede bloquear el hilo del producto indefinidamente.
+            if (--instructionBudget == 0) throw new InvalidOperationException("Event instruction budget exceeded.");
+            var op = _operations[_pc]; Context.Trace.Add(new EventTrace(_pc, op.Code, op.Argument, Context.Phase));
+            switch (op.Code)
+            {
+                case EventOpCode.SetVar:
+                    Context.Vars[op.Argument] = op.Value;
+                    if (!string.IsNullOrWhiteSpace(op.Target) && !string.Equals(op.Target, "PLAYER", StringComparison.Ordinal))
+                        Context.ObjectVars[op.Argument] = op.Target;
+                    if (services?.State is { } stateForVar) stateForVar.SetVariable(op.Argument, op.Value);
+                    else world?.SetVar(op.Argument, op.Value);
+                    _pc++;
+                    break;
+                case EventOpCode.CopyVar:
+                    var copiedValue = Context.Vars.GetValueOrDefault(op.Target);
+                    Context.Vars[op.Argument] = copiedValue;
+                    if (services?.State is { } copyState) copyState.SetVariable(op.Argument, copiedValue);
+                    else world?.SetVar(op.Argument, copiedValue);
+                    _pc++;
+                    break;
+                case EventOpCode.AddVar:
+                    ApplyVariableArithmetic(op.Argument, (Context.Vars.GetValueOrDefault(op.Argument) + op.Value) & 0xFFFF, world, services);
+                    _pc++;
+                    break;
+                case EventOpCode.SubVar:
+                    var subtrahend = Context.Vars.GetValueOrDefault(op.Target);
+                    ApplyVariableArithmetic(op.Argument, (Context.Vars.GetValueOrDefault(op.Argument) - subtrahend) & 0xFFFF, world, services);
+                    _pc++;
+                    break;
+                case EventOpCode.SetFlag:
+                    Context.Flags.Add(op.Argument);
+                    if (services?.State is { } stateForFlag) stateForFlag.SetFlag(op.Argument);
+                    else world?.SetFlag(op.Argument);
+                    _pc++;
+                    break;
+                case EventOpCode.ClearFlag:
+                    Context.Flags.Remove(op.Argument);
+                    if (services?.State is { } stateForClear) stateForClear.ClearFlag(op.Argument);
+                    else world?.ClearFlag(op.Argument);
+                    if (world is not null) services?.Objects?.RefreshVisibility(world);
+                    _pc++;
+                    break;
+                case EventOpCode.SetObjectPermanentPosition:
+                    if (world is null || services?.Objects is null || string.IsNullOrWhiteSpace(op.Target) || op.Value < 0 || op.Value > ushort.MaxValue || op.Value2 < 0 || op.Value2 > ushort.MaxValue ||
+                        !services.Objects.SetObjectPermanentPosition(world, op.Target, (ushort)op.Value, (ushort)op.Value2))
+                    {
+                        Context.Phase = WorldEventPhase.Failed;
+                        throw new InvalidOperationException($"Unable to set permanent position for source object '{op.Target}'.");
+                    }
+                    _pc++;
+                    break;
+                case EventOpCode.SetObjectMovementType:
+                    if (world is null || services?.Objects is null || string.IsNullOrWhiteSpace(op.Target) ||
+                        string.IsNullOrWhiteSpace(op.Argument) ||
+                        !services.Objects.SetObjectMovementType(world, op.Target, op.Argument))
+                    {
+                        Context.Phase = WorldEventPhase.Failed;
+                        throw new InvalidOperationException($"Unable to set movement type '{op.Argument}' for source object '{op.Target}'.");
+                    }
+                    _pc++;
+                    break;
+                case EventOpCode.RemoveObject:
+                    var objectId = string.Equals(op.Target, "PLAYER", StringComparison.Ordinal) ? op.Argument : ResolveObjectTarget(op.Target);
+                    if (world is null)
+                    {
+                        Context.Phase = WorldEventPhase.Failed;
+                        throw new InvalidOperationException($"Unable to remove source object '{objectId}'.");
+                    }
+                    if (services?.Objects is not null && !services.Objects.RemoveObject(world, objectId))
+                    {
+                        Context.Phase = WorldEventPhase.Failed;
+                        throw new InvalidOperationException($"Unable to remove source object '{objectId}'.");
+                    }
+                    world.RemoveDynamicObject(objectId);
+                    world.RemoveSourceObject(objectId);
+                    if (services?.Movement is IObjectMovementInvalidation invalidation)
+                        invalidation.InvalidateObject(op.Target);
+                    _pc++;
+                    break;
+                case EventOpCode.SetObjectHidden:
+                    if (services?.Objects is not null && world is not null)
+                        world.HideDynamicObject($"{world.CurrentMap}:{ResolveObjectTarget(op.Target)}");
+                    _pc++;
+                    break;
+                case EventOpCode.AddObject:
+                    // Source `addobject VAR_0x8008` may carry the resolved
+                    // LOCALID in Target when the compiler preserved a C
+                    // object variable. Prefer that identity and retain the
+                    // argument fallback for direct local IDs.
+                    var addObjectToken = !string.IsNullOrWhiteSpace(op.Target) && !string.Equals(op.Target, "PLAYER", StringComparison.Ordinal)
+                        ? op.Target : op.Argument;
+                    var addedObject = world is not null && (services?.Objects?.AddObject(world, ResolveObjectTarget(addObjectToken)) ?? world.AddDynamicObject(ResolveObjectTarget(addObjectToken)));
+                    if (!addedObject)
+                    {
+                        Context.Phase = WorldEventPhase.Failed;
+                        throw new InvalidOperationException($"Unable to add source object '{op.Argument}'.");
+                    }
+                    _pc++;
+                    break;
+                case EventOpCode.Choice:
+                    var choice = choiceProvider?.Invoke(op.Argument);
+                    if (choice is null) { Context.Phase = WorldEventPhase.SuspendedForChoice; return; }
+                    Context.Vars[op.Argument] = choice.Value;
+                    if (services?.State is { } choiceState) choiceState.SetVariable(op.Argument, choice.Value);
+                    _pc++;
+                    break;
+                case EventOpCode.BranchIf:
+                    if (Context.Vars.GetValueOrDefault(op.Argument) == op.Value)
+                    {
+                        if (!int.TryParse(op.Target, out var branchPc) || branchPc < 0 || branchPc >= _operations.Count)
+                            throw new InvalidOperationException($"Branch target '{op.Target}' is invalid.");
+                        _pc = branchPc;
+                    }
+                    else _pc++;
+                    break;
+                case EventOpCode.BranchIfNot:
+                    if (Context.Vars.GetValueOrDefault(op.Argument) != op.Value)
+                    {
+                        if (!int.TryParse(op.Target, out var notBranchPc) || notBranchPc < 0 || notBranchPc >= _operations.Count)
+                            throw new InvalidOperationException($"Branch target '{op.Target}' is invalid.");
+                        _pc = notBranchPc;
+                    }
+                    else _pc++;
+                    break;
+                case EventOpCode.BranchIfFlagSet:
+                    var flagSet = services?.State?.ReadFlag(op.Argument) ?? world?.HasFlag(op.Argument) ?? false;
+                    if (flagSet)
+                    {
+                        if (!int.TryParse(op.Target, out var flagBranchPc) || flagBranchPc < 0 || flagBranchPc >= _operations.Count)
+                            throw new InvalidOperationException($"Flag branch target '{op.Target}' is invalid.");
+                        _pc = flagBranchPc;
+                    }
+                    else _pc++;
+                    break;
+                case EventOpCode.BranchIfFlagUnset:
+                    var flagUnset = !(services?.State?.ReadFlag(op.Argument) ?? world?.HasFlag(op.Argument) ?? false);
+                    if (flagUnset)
+                    {
+                        if (!int.TryParse(op.Target, out var unsetPc) || unsetPc < 0 || unsetPc >= _operations.Count)
+                            throw new InvalidOperationException($"Unset-flag branch target '{op.Target}' is invalid.");
+                        _pc = unsetPc;
+                    }
+                    else _pc++;
+                    break;
+                case EventOpCode.Compare:
+                    try
+                    {
+                        var left = ReadSourceValue(op.Argument, services, world);
+                        var right = ReadSourceValue(op.Target, services, world);
+                        Context.ComparisonResult = Math.Sign(left.CompareTo(right));
+                        _pc++;
+                        break;
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        Context.Phase = WorldEventPhase.Failed;
+                        throw;
+                    }
+                case EventOpCode.BranchIfComparison:
+                    if (!Enum.IsDefined(typeof(SourceComparisonOperator), (byte)op.Value) || Context.ComparisonResult is null)
+                        throw new InvalidOperationException("BranchIfComparison requires a prior valid Compare operation.");
+                    var comparison = (SourceComparisonOperator)op.Value;
+                    var result = Context.ComparisonResult.Value;
+                    var take = comparison switch
+                    {
+                        SourceComparisonOperator.LessThan => result < 0,
+                        SourceComparisonOperator.Equal => result == 0,
+                        SourceComparisonOperator.GreaterThan => result > 0,
+                        SourceComparisonOperator.LessThanOrEqual => result <= 0,
+                        SourceComparisonOperator.GreaterThanOrEqual => result >= 0,
+                        SourceComparisonOperator.NotEqual => result != 0,
+                        _ => false
+                    };
+                    if (take)
+                    {
+                        if (!int.TryParse(op.Target, out var comparisonPc) || comparisonPc < 0 || comparisonPc >= _operations.Count)
+                        {
+                            Context.Phase = WorldEventPhase.Failed;
+                            throw new InvalidOperationException($"Comparison branch target '{op.Target}' is invalid.");
+                        }
+                        _pc = comparisonPc;
+                    }
+                    else _pc++;
+                    break;
+                case EventOpCode.Call:
+                    if (!int.TryParse(op.Argument, out var callPc) || callPc < 0 || callPc >= _operations.Count)
+                    {
+                        Context.Phase = WorldEventPhase.Failed;
+                        throw new InvalidOperationException($"Call target '{op.Argument}' is invalid.");
+                    }
+                    if (_callStack.Count >= MaxCallDepth)
+                    {
+                        Context.Phase = WorldEventPhase.Failed;
+                        throw new InvalidOperationException($"Call stack exceeded bounded depth {MaxCallDepth}.");
+                    }
+                    _callStack.Push(_pc + 1);
+                    _pc = callPc;
+                    break;
+                case EventOpCode.CallIfComparison:
+                    if (!Enum.IsDefined(typeof(SourceComparisonOperator), (byte)op.Value) || Context.ComparisonResult is null)
+                    {
+                        Context.Phase = WorldEventPhase.Failed;
+                        throw new InvalidOperationException("CallIfComparison requires a prior valid Compare operation.");
+                    }
+                    var comparisonResult = Context.ComparisonResult.Value;
+                    var callCondition = (SourceComparisonOperator)op.Value switch
+                    {
+                        SourceComparisonOperator.LessThan => comparisonResult < 0,
+                        SourceComparisonOperator.Equal => comparisonResult == 0,
+                        SourceComparisonOperator.GreaterThan => comparisonResult > 0,
+                        SourceComparisonOperator.LessThanOrEqual => comparisonResult <= 0,
+                        SourceComparisonOperator.GreaterThanOrEqual => comparisonResult >= 0,
+                        SourceComparisonOperator.NotEqual => comparisonResult != 0,
+                        _ => false
+                    };
+                    if (!callCondition) { _pc++; break; }
+                    if (!int.TryParse(op.Target, out var conditionalCallPc) || conditionalCallPc < 0 || conditionalCallPc >= _operations.Count)
+                    {
+                        Context.Phase = WorldEventPhase.Failed;
+                        throw new InvalidOperationException($"Conditional call target '{op.Target}' is invalid.");
+                    }
+                    if (_callStack.Count >= MaxCallDepth)
+                    {
+                        Context.Phase = WorldEventPhase.Failed;
+                        throw new InvalidOperationException($"Call stack exceeded bounded depth {MaxCallDepth}.");
+                    }
+                    _callStack.Push(_pc + 1);
+                    _pc = conditionalCallPc;
+                    break;
+                case EventOpCode.CallIfFlagSet:
+                case EventOpCode.CallIfFlagUnset:
+                    var callFlag = services?.State?.ReadFlag(op.Argument) ?? world?.HasFlag(op.Argument) ?? false;
+                    var shouldCall = op.Code == EventOpCode.CallIfFlagSet ? callFlag : !callFlag;
+                    if (!shouldCall) { _pc++; break; }
+                    if (!int.TryParse(op.Target, out var flagCallPc) || flagCallPc < 0 || flagCallPc >= _operations.Count)
+                        throw new InvalidOperationException($"Conditional call target '{op.Target}' is invalid.");
+                    if (_callStack.Count >= MaxCallDepth)
+                    {
+                        Context.Phase = WorldEventPhase.Failed;
+                        throw new InvalidOperationException($"Conditional call stack exceeded {MaxCallDepth} frames.");
+                    }
+                    _callStack.Push(_pc + 1);
+                    _pc = flagCallPc;
+                    break;
+                case EventOpCode.Return:
+                    if (_callStack.Count == 0)
+                    {
+                        Context.Phase = WorldEventPhase.Failed;
+                        throw new InvalidOperationException("Return executed with an empty call stack.");
+                    }
+                    _pc = _callStack.Pop();
+                    break;
+                case EventOpCode.WaitState:
+                    if (waitState is not null && waitState(op.Argument)) { _pc++; break; }
+                    Context.Phase = WorldEventPhase.SuspendedForChoice; return;
+                case EventOpCode.WaitMovement:
+                    var waitsForLastMoved = string.Equals(op.Target, "LAST_MOVED", StringComparison.Ordinal);
+                    var movementTarget = waitsForLastMoved
+                        ? _externalMovementClock?Context.LastMovementObjectId??"PLAYER":Context.MovementTokens.FirstOrDefault(pair => pair.Value == Context.MovementToken).Key ?? "PLAYER"
+                        : (string.IsNullOrWhiteSpace(op.Target) ? "PLAYER" : ResolveObjectTarget(op.Target));
+                    var movementToken = waitsForLastMoved ? Context.MovementToken :
+                        Context.MovementTokens.TryGetValue(movementTarget, out var targetToken) ? targetToken : (_externalMovementClock?null:Context.MovementToken);
+                    if (services?.Movement is null || movementToken is null)
+                    {
+                        _pc++;
+                        break;
+                    }
+                    if (_externalMovementClock && !services.Movement.IsComplete(ExecutionId,movementToken))
+                    {Context.Phase=WorldEventPhase.SuspendedForMovement;return;}
+                    if (!services.Movement.IsComplete(ExecutionId, movementToken))
+                    {
+                        try
+                        {
+                            if (waitsForLastMoved) services.Movement.TickAll(ExecutionId);
+                            else services.Movement.Tick(ExecutionId, movementToken);
+                        }
+                        catch (InvalidOperationException)
+                        {
+                            if (services.Host.InputLocked) services.Host.ReleaseAll();
+                            Context.Phase = WorldEventPhase.Failed;
+                            throw;
+                        }
+                        if (!services.Movement.IsComplete(ExecutionId, movementToken))
+                        {
+                            Context.Phase = WorldEventPhase.SuspendedForMovement;
+                            return;
+                        }
+                    }
+                    Context.MovementTokens.Remove(movementTarget);
+                    if(!_externalMovementClock)Context.MovementToken = Context.MovementTokens.Values.LastOrDefault();
+                    _pc++;
+                    break;
+                case EventOpCode.WaitMovementAll:
+                    if (services?.Movement is null || Context.MovementTokens.Count == 0)
+                    {
+                        _pc++;
+                        break;
+                    }
+                    if(_externalMovementClock && !Context.MovementTokens.Values.All(token=>services.Movement.IsComplete(ExecutionId,token)))
+                    {Context.Phase=WorldEventPhase.SuspendedForMovement;return;}
+                    if (!Context.MovementTokens.Values.All(token => services.Movement.IsComplete(ExecutionId, token)))
+                    {
+                        try { services.Movement.TickAll(ExecutionId); }
+                        catch (InvalidOperationException)
+                        {
+                            if (services.Host.InputLocked) services.Host.ReleaseAll();
+                            Context.Phase = WorldEventPhase.Failed;
+                            throw;
+                        }
+                        if (!Context.MovementTokens.Values.All(token => services.Movement.IsComplete(ExecutionId, token)))
+                        {
+                            Context.Phase = WorldEventPhase.SuspendedForMovement;
+                            return;
+                        }
+                    }
+                    Context.MovementTokens.Clear();
+                    if(!_externalMovementClock)Context.MovementToken = null;
+                    _pc++;
+                    break;
+                case EventOpCode.ApplyMovement when services?.Movement is not null && !string.IsNullOrEmpty(op.Argument2):
+                    var program=TimedMovementProgramCodec.Read(op.Argument2);
+                    var target=ResolveObjectTarget(op.Target);
+                    var request=services.Movement.ApplyProgram(ExecutionId,target,program);
+                    Context.MovementToken=request.Token;Context.LastMovementObjectId=target;Context.MovementTokens[target]=request.Token;_pc++;break;
+                case EventOpCode.ApplyMovement when services?.Movement is not null:
+                    var movementDirection = ParseFacing(op.Argument);
+                    var scriptedTarget = ResolveObjectTarget(op.Target);
+                    var movement = services.Movement.ApplyScripted(ExecutionId, scriptedTarget, movementDirection, op.Value <= 0 ? 1 : op.Value);
+                    Context.LastMovementObjectId=scriptedTarget;
+                    Context.MovementToken = movement.Token;
+                    Context.MovementTokens[scriptedTarget] = movement.Token;
+                    _pc++;
+                    break;
+                case EventOpCode.AnimateInPlace when services?.Movement is not null:
+                    var inPlaceDirection = ParseFacing(op.Argument);
+                    var inPlaceTarget = ResolveObjectTarget(op.Target);
+                    var inPlace = services.Movement.ApplyInPlace(ExecutionId, inPlaceTarget, inPlaceDirection, op.Value <= 0 ? 4 : op.Value);
+                    Context.LastMovementObjectId=inPlaceTarget;
+                    Context.MovementToken = inPlace.Token;
+                    Context.MovementTokens[inPlaceTarget] = inPlace.Token;
+                    _pc++;
+                    break;
+                case EventOpCode.MovementDelay when services?.Movement is not null:
+                    var delayTarget = ResolveObjectTarget(op.Target);
+                    var movementDelay = services.Movement.ApplyDelay(ExecutionId, delayTarget, op.Value);
+                    Context.LastMovementObjectId=delayTarget;
+                    Context.MovementToken = movementDelay.Token;
+                    Context.MovementTokens[delayTarget] = movementDelay.Token;
+                    _pc++;
+                    break;
+                case EventOpCode.Delay:
+                    if (op.Value < 0 || op.Value > 65535) throw new ArgumentOutOfRangeException(nameof(op.Value));
+                    if (op.Value == 0) { _pc++; break; }
+                    Context.DelayRemaining = op.Value;
+                    Context.DelayKind = "event-script";
+                    Context.Phase = WorldEventPhase.SuspendedForDelay;
+                    _pc++;
+                    return;
+                case EventOpCode.Face:
+                    if (world is null || services?.Movement is null) throw new InvalidOperationException("Face operation requires world and movement services.");
+                    var faceTarget = ResolveObjectTarget(op.Target);
+                    var faceDirection = string.Equals(op.Argument, "ORIGINAL", StringComparison.Ordinal)
+                        ? services.Objects?.Find(faceTarget)?.Definition.Facing ?? world.Facing
+                        : ParseFacing(op.Argument);
+                    services.Movement.Face(ExecutionId, faceTarget, faceDirection);
+                    _pc++;
+                    break;
+                case EventOpCode.FacePlayer:
+                    if (world is null || services?.Movement is null || services.Objects is null)
+                        throw new InvalidOperationException("FacePlayer requires world, movement and object services.");
+                    var facePlayerTarget = ResolveObjectTarget(op.Target);
+                    if (services.Objects.Find(facePlayerTarget) is not { } npc)
+                        throw new InvalidOperationException($"Object '{facePlayerTarget}' is not registered for FacePlayer.");
+                    var dx = world.Position.X - npc.X;
+                    var dy = world.Position.Y - npc.Y;
+                    var face = Math.Abs(dx) >= Math.Abs(dy)
+                        ? (dx < 0 ? Facing.Left : Facing.Right)
+                        : (dy < 0 ? Facing.Up : Facing.Down);
+                    services.Movement.Face(ExecutionId, facePlayerTarget, face);
+                    _pc++;
+                    break;
+                case EventOpCode.Jump:
+                    if (!int.TryParse(op.Argument, out var jumpPc) || jumpPc < 0 || jumpPc >= _operations.Count)
+                        throw new InvalidOperationException($"Jump target '{op.Argument}' is invalid.");
+                    _pc = jumpPc;
+                    break;
+                case EventOpCode.End:
+                    if(_externalMovementClock && services?.Movement?.HasActive(ExecutionId)==true)throw new InvalidOperationException("Event ended with required movement still active.");
+                    Context.Phase = WorldEventPhase.Completed; _pc++; return;
+                case EventOpCode.Message:
+                    services?.Dialogue.Show(op.Argument);
+                    _pc++;
+                    if (confirmationProvider is not null)
+                    {
+                        Context.Phase = WorldEventPhase.SuspendedForChoice;
+                        return;
+                    }
+                    break;
+                case EventOpCode.CloseMessage:
+                    services?.Dialogue.Close();
+                    _pc++;
+                    break;
+                case EventOpCode.LockAll:
+                    services?.Host.LockAll();
+                    _pc++;
+                    break;
+                case EventOpCode.ReleaseAll:
+                    services?.Host.ReleaseAll();
+                    _pc++;
+                    break;
+                default: Context.Phase = WorldEventPhase.Failed; throw new NotSupportedException($"Unsupported event opcode {op.Code}.");
+            }
+        }
+        Context.Phase = WorldEventPhase.Completed;
+    }
+
+    public void Fail(string reason,NativeEventServices? services=null)
+    {
+        int failedPc=_pc;
+        if(Context.Phase is not(WorldEventPhase.Completed or WorldEventPhase.Failed or WorldEventPhase.Cancelled))Cancel(reason,services);
+        services?.Movement?.CancelExecution(ExecutionId);
+        if(services?.Dialogue.IsOpen==true)services.Dialogue.Close();
+        if(services?.Host.InputLocked==true)services.Host.ReleaseAll();
+        Context.MovementTokens.Clear();Context.MovementToken=null;Context.LastMovementObjectId=null;Context.DelayRemaining=0;
+        Context.Phase=WorldEventPhase.Failed;_pc=failedPc;
+    }
+
+    public void Cancel(string reason, NativeEventServices? services = null)
+    {
+        if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("A cancellation reason is required.", nameof(reason));
+        if (Context.Phase is WorldEventPhase.Completed or WorldEventPhase.Failed or WorldEventPhase.Cancelled)
+            throw new InvalidOperationException("Event is no longer cancellable.");
+        if (services?.Dialogue.IsOpen == true) services.Dialogue.Close();
+        if (services?.Host.InputLocked == true) services.Host.ReleaseAll();
+        if(services?.Movement is not null)
+        {
+            services.Movement.CancelExecution(ExecutionId);
+            Context.MovementTokens.Clear();Context.MovementToken=null;Context.LastMovementObjectId=null;
+        }
+        Context.DelayRemaining = 0;
+        Context.DelayKind = null;
+        Context.CancellationReason = reason;
+        _callStack.Clear();
+        Context.Phase = WorldEventPhase.Cancelled;
+        _pc = _operations.Count;
+    }
+
+    private static Facing ParseFacing(string value) => value.Trim().ToUpperInvariant() switch
+    {
+        "UP" or "NORTH" => Facing.Up,
+        "DOWN" or "SOUTH" => Facing.Down,
+        "LEFT" or "WEST" => Facing.Left,
+        "RIGHT" or "EAST" => Facing.Right,
+        _ => throw new ArgumentException($"Unknown movement direction '{value}'.", nameof(value))
+    };
+
+    private static bool TryParseMetatile(string value, out ushort x, out ushort y, out string name, out bool collision)
+    {
+        x = y = 0; name = string.Empty; collision = false;
+        var parts = value.Split(':', 4, StringSplitOptions.TrimEntries);
+        if (parts.Length != 4 || !ushort.TryParse(parts[0], out x) || !ushort.TryParse(parts[1], out y) || string.IsNullOrWhiteSpace(parts[2])) return false;
+        if (!bool.TryParse(parts[3], out collision)) return false;
+        name = parts[2];
+        return true;
+    }
+
+    private string ResolveObjectTarget(string token)
+        => token=="SELECTED" ? Context.SelectedObject?.LocalId ?? throw new InvalidOperationException("No selected source object.")
+            : Context.ObjectVars.TryGetValue(token, out var resolved) ? resolved : token;
+
+    private void ApplyVariableArithmetic(string variable, int value, WorldState? world, NativeEventServices? services)
+    {
+        Context.Vars[variable] = value;
+        if (services?.State is { } state) state.SetVariable(variable, value);
+        else world?.SetVar(variable, value);
+    }
+
+    private static int ReadSourceValue(string token, NativeEventServices? services, WorldState? world)
+    {
+        if (int.TryParse(token, out var literal)) return literal;
+        var normalized = token.Trim().ToUpperInvariant();
+        if (normalized is "TRUE" or "YES" or "FEMALE") return 1;
+        if (normalized is "FALSE" or "NO" or "MALE") return 0;
+        if (!normalized.StartsWith("VAR_", StringComparison.Ordinal))
+            throw new InvalidOperationException($"Unsupported source comparison value '{token}'.");
+        if (services?.State is { } state) return state.ReadVariable(normalized);
+        if (world is not null) return world.GetVar(normalized);
+        throw new InvalidOperationException($"Comparison variable '{token}' has no world state.");
+    }
+
+}

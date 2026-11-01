@@ -1,0 +1,58 @@
+[
+  {
+    "name": "brendan",
+    "png": "graphics/object_events/pics/people/brendan/walking.png",
+    "palette": "graphics/object_events/palettes/brendan.pal",
+    "png_sha256": "F33EC07A5FD17F4422455F8BC55CD3D3522FA65C3BF740ECBDC00DA705EAA0D1",
+    "palette_sha256": "6466DEF3419B37E0D6614653CB406D7ED20E93BC093C7DA84BB34D57A142F004",
+    "output_sha256": "95FADD109E03E257FB1BF4EB2EEC90349D245291D4A96CBB718DB0444B920AE5",
+    "dimensions": [
+      144,
+      32
+    ],
+    "origin": "git show HEAD:path, read-only; original committed graphics; no 039 working overrides",
+    "transform": "Indexed pixels + source JASC palette; index 0 transparent"
+  },
+  {
+    "name": "boy2",
+    "png": "graphics/object_events/pics/people/boy_2.png",
+    "palette": "graphics/object_events/palettes/npc_1.pal",
+    "png_sha256": "44A1006C159261C400057B5820BE1A710B3A3C1A6F35FDA8FF5947306E58AE7B",
+    "palette_sha256": "D111D29894D946AE6641EBE27FA8FEE15AC8B41EC891C0D8F78994B512A8742C",
+    "output_sha256": "7B9E53FEB26B90389FCCE336A208FEF9815E131E78E5D2156ABA57EBC9BDB0D0",
+    "dimensions": [
+      144,
+      32
+    ],
+    "origin": "git show HEAD:path, read-only; original committed graphics; no 039 working overrides",
+    "transform": "Indexed pixels + source JASC palette; index 0 transparent"
+  },
+  {
+    "name": "twin",
+    "png": "graphics/object_events/pics/people/twin.png",
+    "palette": "graphics/object_events/palettes/npc_2.pal",
+    "png_sha256": "2C63A015F1B70B94914F6DE87AFAF51C4B952ABC71E5A86FCC8901E0618DC88F",
+    "palette_sha256": "DE512D8A798D8DB133825C2420E36A47210B3AA1B335B862E6E19C6F95C390DD",
+    "output_sha256": "3F0ADA771FB7D318A1C78D95934DE6DFEDA7C2CEAED6F9008C743190E9D712E3",
+    "dimensions": [
+      144,
+      32
+    ],
+    "origin": "git show HEAD:path, read-only; original committed graphics; no 039 working overrides",
+    "transform": "Indexed pixels + source JASC palette; index 0 transparent"
+  },
+  {
+    "name": "youngster",
+    "png": "graphics/object_events/pics/people/youngster.png",
+    "palette": "graphics/object_events/palettes/npc_1.pal",
+    "png_sha256": "02BDA8A5CA205A262621B24D3FBD7D93900E256DE41DAD4AF93A6E2A995993FD",
+    "palette_sha256": "D111D29894D946AE6641EBE27FA8FEE15AC8B41EC891C0D8F78994B512A8742C",
+    "output_sha256": "7A4F127BBD9C73F3B941063576989E6BA03F489CD77124F98FCE74B20983F73F",
+    "dimensions": [
+      144,
+      32
+    ],
+    "origin": "git show HEAD:path, read-only; original committed graphics; no 039 working overrides",
+    "transform": "Indexed pixels + source JASC palette; index 0 transparent"
+  }
+]

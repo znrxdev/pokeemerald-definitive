@@ -1,0 +1,2106 @@
+{
+  "TotalTicks": 3931,
+  "Inputs": [
+    {
+      "Tick": 1,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 17,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 18,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 34,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 35,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 51,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 52,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 68,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 69,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 85,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 86,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 102,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 103,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 119,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 120,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 140,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 141,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 157,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 158,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 174,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 175,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 195,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 210,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 226,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 227,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 243,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 244,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 260,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 261,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 281,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 282,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 298,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 299,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 315,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 316,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 332,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 333,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 349,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 350,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 370,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 371,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 387,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 388,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 408,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 409,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 429,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 430,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 446,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 447,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 463,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 464,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 480,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 481,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 497,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 498,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 514,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 515,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 531,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 532,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 548,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 549,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 569,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 570,
+      "Key": "Z",
+      "Pressed": true
+    },
+    {
+      "Tick": 571,
+      "Key": "Z",
+      "Pressed": false
+    },
+    {
+      "Tick": 572,
+      "Key": "Z",
+      "Pressed": true
+    },
+    {
+      "Tick": 573,
+      "Key": "Z",
+      "Pressed": false
+    },
+    {
+      "Tick": 574,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 594,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 595,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 611,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 612,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 632,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 633,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 649,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 650,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 666,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 667,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 687,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 688,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 704,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 705,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 721,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 722,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 738,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 739,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 759,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 760,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 776,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 777,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 797,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 812,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 832,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 833,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 853,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 854,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 874,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 875,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 891,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 892,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 908,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 909,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 929,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 930,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 946,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 947,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 963,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 964,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 980,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 981,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 997,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 998,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1014,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1015,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1031,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1032,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1048,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1049,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 1069,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 1070,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 1086,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 1087,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 1103,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 1104,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 1120,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 1121,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 1137,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 1138,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1158,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1173,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1189,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1190,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1206,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1207,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1223,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1224,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1240,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1241,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1257,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1258,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1274,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1289,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 1305,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 1306,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 1326,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 1327,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1347,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1348,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 1368,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 1369,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1389,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1404,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 1420,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 1421,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 1437,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 1438,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 1454,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 1455,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 1471,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 1472,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 1492,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 1493,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 1513,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 1514,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 1530,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 1531,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 1551,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 1552,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 1568,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 1569,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 1585,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 1586,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 1602,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 1603,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 1619,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 1620,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 1636,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 1637,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 1653,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 1654,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 1670,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 1671,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 1687,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 1688,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1708,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1723,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1739,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1740,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1756,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1757,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1773,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1774,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1790,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1791,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1807,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1808,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1824,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1839,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 1855,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 1856,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1876,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1877,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 1893,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 1908,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 1924,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 1925,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 1941,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 1942,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 1958,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 1959,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 1975,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 1976,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 1996,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 1997,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 2017,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 2018,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 2034,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 2035,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 2055,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 2056,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 2072,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 2073,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 2089,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 2090,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2110,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2111,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2127,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2128,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2144,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2145,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2161,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2162,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2178,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2179,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2195,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2196,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2212,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2213,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2229,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2230,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2246,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2247,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 2267,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 2268,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2288,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2289,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2305,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2306,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2322,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2323,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2339,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2340,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2356,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2357,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 2377,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 2378,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 2394,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 2395,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 2411,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 2412,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 2428,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 2429,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2449,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2450,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2466,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2467,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2483,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2484,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2500,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2501,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2517,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2518,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 2538,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 2539,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 2555,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 2556,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 2572,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 2573,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 2589,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 2590,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 2606,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 2607,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 2623,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 2624,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 2640,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 2641,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2661,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2662,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 2682,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 2683,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 2699,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 2700,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2720,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2721,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2737,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2738,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2754,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2755,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2771,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2772,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2788,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2789,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2805,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2806,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2822,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2823,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 2843,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 2844,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 2860,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 2861,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 2877,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 2878,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 2894,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 2895,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2915,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2916,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2932,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2933,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 2953,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 2954,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2974,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2975,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 2991,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 2992,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3008,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3009,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 3029,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 3030,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 3046,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 3047,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 3063,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 3064,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 3080,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 3081,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3101,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3116,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3132,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3133,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3149,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3150,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3166,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3167,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3183,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3184,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 3204,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 3205,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 3221,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 3222,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 3238,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 3239,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 3259,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 3260,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 3280,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 3281,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 3297,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 3298,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 3318,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 3319,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 3335,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 3336,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 3352,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 3353,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3373,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3374,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3390,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3391,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3407,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3408,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3424,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3425,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3441,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3442,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3458,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3459,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3475,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3476,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3492,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3493,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3509,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3510,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 3530,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 3531,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 3547,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 3548,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 3564,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 3565,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 3581,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 3582,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 3598,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 3599,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3619,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3620,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3636,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3651,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3667,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3668,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 3688,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 3689,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 3705,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 3706,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 3726,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 3727,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 3747,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 3748,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 3764,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 3765,
+      "Key": "Right",
+      "Pressed": true
+    },
+    {
+      "Tick": 3781,
+      "Key": "Right",
+      "Pressed": false
+    },
+    {
+      "Tick": 3782,
+      "Key": "Up",
+      "Pressed": true
+    },
+    {
+      "Tick": 3802,
+      "Key": "Up",
+      "Pressed": false
+    },
+    {
+      "Tick": 3803,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 3823,
+      "Key": "Down",
+      "Pressed": false
+    },
+    {
+      "Tick": 3824,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 3844,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 3845,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 3861,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 3862,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 3878,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 3879,
+      "Key": "Left",
+      "Pressed": true
+    },
+    {
+      "Tick": 3895,
+      "Key": "Left",
+      "Pressed": false
+    },
+    {
+      "Tick": 3896,
+      "Key": "Down",
+      "Pressed": true
+    },
+    {
+      "Tick": 3916,
+      "Key": "Down",
+      "Pressed": false
+    }
+  ],
+  "Description": "054 P1: Town10,10 \u2192 Lab twice \u002B bookshelf \u2192 both houses/floors \u2192 Route101 \u2192 Oldale Center/Mart; original warp IDs, source initial interior visibility, keyboard walking"
+}

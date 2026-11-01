@@ -1,0 +1,1022 @@
+{
+  "method": "Independent Python struct binary source + JSON objects/connections + BFS; no World/adapter calls",
+  "start": [
+    "MAP_LITTLEROOT_TOWN",
+    10,
+    10
+  ],
+  "blocked_attempt": {
+    "Map": "MAP_LITTLEROOT_TOWN",
+    "X": 11,
+    "Y": 8,
+    "Direction": "Right",
+    "Destination": [
+      12,
+      8
+    ],
+    "SourceCollision": 1
+  },
+  "completed_steps": [
+    {
+      "CompletedAtTick": 24,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 9,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 40,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 8,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 60,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 11,
+      "Y": 8,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 88,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 11,
+      "Y": 7,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 104,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 11,
+      "Y": 6,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 120,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 11,
+      "Y": 5,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 136,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 11,
+      "Y": 4,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 152,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 11,
+      "Y": 3,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 168,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 11,
+      "Y": 2,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 184,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 11,
+      "Y": 1,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 200,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 11,
+      "Y": 0,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 216,
+      "Map": "MAP_ROUTE101",
+      "X": 11,
+      "Y": 19,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 232,
+      "Map": "MAP_ROUTE101",
+      "X": 11,
+      "Y": 18,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 248,
+      "Map": "MAP_ROUTE101",
+      "X": 11,
+      "Y": 17,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 264,
+      "Map": "MAP_ROUTE101",
+      "X": 11,
+      "Y": 16,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 280,
+      "Map": "MAP_ROUTE101",
+      "X": 11,
+      "Y": 15,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 300,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 15,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 316,
+      "Map": "MAP_ROUTE101",
+      "X": 9,
+      "Y": 15,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 332,
+      "Map": "MAP_ROUTE101",
+      "X": 8,
+      "Y": 15,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 348,
+      "Map": "MAP_ROUTE101",
+      "X": 7,
+      "Y": 15,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 364,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 15,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 384,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 14,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 400,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 13,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 416,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 12,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 432,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 11,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 448,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 10,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 468,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 11,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 484,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 12,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 500,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 13,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 516,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 14,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 532,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 15,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 548,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 16,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 564,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 17,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 584,
+      "Map": "MAP_ROUTE101",
+      "X": 7,
+      "Y": 17,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 600,
+      "Map": "MAP_ROUTE101",
+      "X": 8,
+      "Y": 17,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 616,
+      "Map": "MAP_ROUTE101",
+      "X": 9,
+      "Y": 17,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 632,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 17,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 652,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 18,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 668,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 19,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 684,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 0,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 700,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 1,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 720,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 0,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 736,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 19,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 752,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 18,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 768,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 17,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 784,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 16,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 800,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 15,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 820,
+      "Map": "MAP_ROUTE101",
+      "X": 9,
+      "Y": 15,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 836,
+      "Map": "MAP_ROUTE101",
+      "X": 8,
+      "Y": 15,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 852,
+      "Map": "MAP_ROUTE101",
+      "X": 7,
+      "Y": 15,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 868,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 15,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 888,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 14,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 904,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 13,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 920,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 12,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 936,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 11,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 952,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 10,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 972,
+      "Map": "MAP_ROUTE101",
+      "X": 7,
+      "Y": 10,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 988,
+      "Map": "MAP_ROUTE101",
+      "X": 8,
+      "Y": 10,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1004,
+      "Map": "MAP_ROUTE101",
+      "X": 9,
+      "Y": 10,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1020,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 10,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1036,
+      "Map": "MAP_ROUTE101",
+      "X": 11,
+      "Y": 10,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1052,
+      "Map": "MAP_ROUTE101",
+      "X": 12,
+      "Y": 10,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1068,
+      "Map": "MAP_ROUTE101",
+      "X": 13,
+      "Y": 10,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1088,
+      "Map": "MAP_ROUTE101",
+      "X": 13,
+      "Y": 9,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 1108,
+      "Map": "MAP_ROUTE101",
+      "X": 14,
+      "Y": 9,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1124,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 9,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1144,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 8,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 1160,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 7,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 1176,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 6,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 1192,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 5,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 1208,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 4,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 1224,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 3,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 1240,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 2,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 1260,
+      "Map": "MAP_ROUTE101",
+      "X": 14,
+      "Y": 2,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1276,
+      "Map": "MAP_ROUTE101",
+      "X": 13,
+      "Y": 2,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1292,
+      "Map": "MAP_ROUTE101",
+      "X": 12,
+      "Y": 2,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1308,
+      "Map": "MAP_ROUTE101",
+      "X": 11,
+      "Y": 2,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1328,
+      "Map": "MAP_ROUTE101",
+      "X": 11,
+      "Y": 1,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 1344,
+      "Map": "MAP_ROUTE101",
+      "X": 11,
+      "Y": 0,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 1364,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 0,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1384,
+      "Map": "MAP_OLDALE_TOWN",
+      "X": 10,
+      "Y": 19,
+      "Facing": "Up"
+    },
+    {
+      "CompletedAtTick": 1404,
+      "Map": "MAP_OLDALE_TOWN",
+      "X": 9,
+      "Y": 19,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1420,
+      "Map": "MAP_OLDALE_TOWN",
+      "X": 8,
+      "Y": 19,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1436,
+      "Map": "MAP_OLDALE_TOWN",
+      "X": 7,
+      "Y": 19,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1452,
+      "Map": "MAP_OLDALE_TOWN",
+      "X": 6,
+      "Y": 19,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1472,
+      "Map": "MAP_OLDALE_TOWN",
+      "X": 7,
+      "Y": 19,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1488,
+      "Map": "MAP_OLDALE_TOWN",
+      "X": 8,
+      "Y": 19,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1508,
+      "Map": "MAP_ROUTE101",
+      "X": 8,
+      "Y": 0,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 1524,
+      "Map": "MAP_ROUTE101",
+      "X": 8,
+      "Y": 1,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 1540,
+      "Map": "MAP_ROUTE101",
+      "X": 8,
+      "Y": 2,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 1556,
+      "Map": "MAP_ROUTE101",
+      "X": 8,
+      "Y": 3,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 1572,
+      "Map": "MAP_ROUTE101",
+      "X": 8,
+      "Y": 4,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 1588,
+      "Map": "MAP_ROUTE101",
+      "X": 8,
+      "Y": 5,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 1608,
+      "Map": "MAP_ROUTE101",
+      "X": 9,
+      "Y": 5,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1624,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 5,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1640,
+      "Map": "MAP_ROUTE101",
+      "X": 11,
+      "Y": 5,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1656,
+      "Map": "MAP_ROUTE101",
+      "X": 12,
+      "Y": 5,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1672,
+      "Map": "MAP_ROUTE101",
+      "X": 13,
+      "Y": 5,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1692,
+      "Map": "MAP_ROUTE101",
+      "X": 13,
+      "Y": 6,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 1712,
+      "Map": "MAP_ROUTE101",
+      "X": 14,
+      "Y": 6,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1728,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 6,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 1748,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 7,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 1764,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 8,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 1780,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 9,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 1796,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 10,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 1812,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 11,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 1828,
+      "Map": "MAP_ROUTE101",
+      "X": 15,
+      "Y": 12,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 1848,
+      "Map": "MAP_ROUTE101",
+      "X": 14,
+      "Y": 12,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1864,
+      "Map": "MAP_ROUTE101",
+      "X": 13,
+      "Y": 12,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1880,
+      "Map": "MAP_ROUTE101",
+      "X": 12,
+      "Y": 12,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1896,
+      "Map": "MAP_ROUTE101",
+      "X": 11,
+      "Y": 12,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1912,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 12,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1928,
+      "Map": "MAP_ROUTE101",
+      "X": 9,
+      "Y": 12,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1944,
+      "Map": "MAP_ROUTE101",
+      "X": 8,
+      "Y": 12,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1960,
+      "Map": "MAP_ROUTE101",
+      "X": 7,
+      "Y": 12,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 1980,
+      "Map": "MAP_ROUTE101",
+      "X": 7,
+      "Y": 13,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2000,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 13,
+      "Facing": "Left"
+    },
+    {
+      "CompletedAtTick": 2020,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 14,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2036,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 15,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2052,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 16,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2068,
+      "Map": "MAP_ROUTE101",
+      "X": 6,
+      "Y": 17,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2088,
+      "Map": "MAP_ROUTE101",
+      "X": 7,
+      "Y": 17,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 2104,
+      "Map": "MAP_ROUTE101",
+      "X": 8,
+      "Y": 17,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 2120,
+      "Map": "MAP_ROUTE101",
+      "X": 9,
+      "Y": 17,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 2136,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 17,
+      "Facing": "Right"
+    },
+    {
+      "CompletedAtTick": 2156,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 18,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2172,
+      "Map": "MAP_ROUTE101",
+      "X": 10,
+      "Y": 19,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2188,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 0,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2204,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 1,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2220,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 2,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2236,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 3,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2252,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 4,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2268,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 5,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2284,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 6,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2300,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 7,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2316,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 8,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2332,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 9,
+      "Facing": "Down"
+    },
+    {
+      "CompletedAtTick": 2348,
+      "Map": "MAP_LITTLEROOT_TOWN",
+      "X": 10,
+      "Y": 10,
+      "Facing": "Down"
+    }
+  ],
+  "final_position": [
+    "MAP_LITTLEROOT_TOWN",
+    10,
+    10
+  ],
+  "total_ticks": 2357,
+  "transitions": 6,
+  "source_cells": {
+    "MAP_LITTLEROOT_TOWN": {
+      "width": 20,
+      "height": 20,
+      "behaviors": {
+        "0": 397,
+        "105": 3
+      }
+    },
+    "MAP_ROUTE101": {
+      "width": 20,
+      "height": 20,
+      "behaviors": {
+        "0": 296,
+        "2": 91,
+        "59": 12,
+        "62": 1
+      }
+    },
+    "MAP_OLDALE_TOWN": {
+      "width": 20,
+      "height": 20,
+      "behaviors": {
+        "0": 396,
+        "105": 4
+      }
+    }
+  }
+}

@@ -1,0 +1,2080 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "LittlerootTown_BrendansHouse_1F_EventScript_GoSeeRoom",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterLeft\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_BrendansHouse_1F_EventScript_MeetRival0",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_ExclamationMark\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_BrendansHouse_1F_EventScript_MeetRival1",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_ExclamationMark\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_BrendansHouse_1F_EventScript_MeetRival2",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_ExclamationMark\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_BrendansHouse_2F_EventScript_PC",
+      "program": null,
+      "blockReason": "KeyNotFoundException: Dialogue source label \u0027gText_PlayerHouseBootPC\u0027 was not found under data/maps/*/scripts.inc."
+    },
+    {
+      "id": "LittlerootTown_BrendansHouse_2F_EventScript_RivalsPokeBall",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_ExclamationMark\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_BrendansHouse_2F_EventScript_WallClock",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source event label \u0027LittlerootTown_BrendansHouse_2F_EventScript_WallClock\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_1F_EventScript_GoSeeRoom",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_1F_EventScript_MeetRival0",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_ExclamationMark\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_1F_EventScript_MeetRival1",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_ExclamationMark\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_1F_EventScript_MeetRival2",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_ExclamationMark\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_2F_EventScript_PC",
+      "program": null,
+      "blockReason": "KeyNotFoundException: Dialogue source label \u0027gText_PokemonTrainerSchoolEmail\u0027 was not found under data/maps/*/scripts.inc."
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_2F_EventScript_RivalsPokeBall",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_ExclamationMark\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_2F_EventScript_WallClock",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source event label \u0027LittlerootTown_MaysHouse_2F_EventScript_WallClock\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_EventScript_Aide",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_ProfessorBirchsLab_EventScript_Aide",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+        "sourceLine": 270,
+        "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_BIRCH_LAB_STATE",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 4,
+            "target": "9",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_BIRCH_AIDE_MET",
+            "value": 0,
+            "target": "12",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_BirchAwayOnFieldwork",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_BIRCH_AIDE_MET",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_BirchIsntOneForDeskWork",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_EventScript_Birch",
+      "program": null,
+      "blockReason": "KeyNotFoundException: The given key \u0027ProfBirch_EventScript_RatePokedexOrRegister\u0027 was not present in the dictionary."
+    },
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_EventScript_Book",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_ProfessorBirchsLab_EventScript_Book",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+        "sourceLine": 647,
+        "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_BookTooHardToRead",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_EventScript_Bookshelf",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_ProfessorBirchsLab_EventScript_Bookshelf",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+        "sourceLine": 643,
+        "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_CrammedWithBooksOnPokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_EventScript_Chikorita",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_EventScript_Cyndaquil",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+    },
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_EventScript_Machine",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_ProfessorBirchsLab_EventScript_Machine",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+        "sourceLine": 570,
+        "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_SeriousLookingMachine",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_EventScript_PC",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_ProfessorBirchsLab_EventScript_PC",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+        "sourceLine": 639,
+        "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_PCUsedForResearch",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_EventScript_Rival",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_ProfessorBirchsLab_EventScript_Rival",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+        "sourceLine": 575,
+        "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE",
+            "value": 5,
+            "target": "14",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 4,
+            "target": "21",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 4,
+            "target": "28",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "MALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "35",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "FEMALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "37",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "MALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "39",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "FEMALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "41",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "MALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "43",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "FEMALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "45",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "MALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "47",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "FEMALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "49",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_MayWhereShouldIGoNext",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_BrendanWhereShouldIGoNext",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_MayWhatNextImStayingHere",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_BrendanPreferCollectingSlowly",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_MayHaveYouGoneToBattleFrontier",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_BrendanHaveYouGoneToBattleFrontier",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_MayTakeBreakFromFieldwork",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_BrendanTakeBreakFromFieldwork",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_EventScript_Totodile",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_WalkInPlaceFasterRight\u0027 was not found."
+    },
+    {
+      "id": "OldaleTown_Mart_EventScript_Boy",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_Mart_EventScript_Boy",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/OldaleTown_Mart/scripts.inc",
+        "sourceLine": 51,
+        "sourceSha256": "380C9A8C855EAFE5FA18B7C6F803F410188258304F4CF85FAA443126B611C6E3",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Mart_Text_RestoreHPWithPotion",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_Mart_EventScript_Clerk",
+      "program": null,
+      "blockReason": "KeyNotFoundException: Dialogue source label \u0027gText_HowMayIServeYou\u0027 was not found under data/maps/*/scripts.inc."
+    },
+    {
+      "id": "OldaleTown_Mart_EventScript_Woman",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_Mart_EventScript_Woman",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown_Mart/scripts.inc",
+        "sourceLine": 39,
+        "sourceSha256": "380C9A8C855EAFE5FA18B7C6F803F410188258304F4CF85FAA443126B611C6E3",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_ADVENTURE_STARTED",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Mart_Text_PokeBallsAreSoldOut",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Mart_Text_ImGoingToBuyPokeBalls",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_PokemonCenter_1F_EventScript_Boy",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_PokemonCenter_1F_EventScript_Boy",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+        "sourceLine": 23,
+        "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_PokemonCenter_1F_EventScript_Gentleman",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_PokemonCenter_1F_EventScript_Gentleman",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+        "sourceLine": 19,
+        "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_PokemonCenter_1F_EventScript_Girl",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_PokemonCenter_1F_EventScript_Girl",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+        "sourceLine": 28,
+        "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_SYS_POKEDEX_GET",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_PokemonCenter_1F_Text_TradedInWirelessClub",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_PokemonCenter_1F_EventScript_Nurse",
+      "program": null,
+      "blockReason": "KeyNotFoundException: The given key \u0027Common_EventScript_PkmnCenterNurse\u0027 was not present in the dictionary."
+    },
+    {
+      "id": "PlayersHouse_1F_EventScript_Mom",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source event label \u0027PlayersHouse_1F_EventScript_Mom\u0027 was not found."
+    },
+    {
+      "id": "PlayersHouse_1F_EventScript_Vigoroth1",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source event label \u0027PlayersHouse_1F_EventScript_Vigoroth1\u0027 was not found."
+    },
+    {
+      "id": "PlayersHouse_1F_EventScript_Vigoroth2",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source event label \u0027PlayersHouse_1F_EventScript_Vigoroth2\u0027 was not found."
+    },
+    {
+      "id": "PlayersHouse_2F_EventScript_GameCube",
+      "program": {
+        "schemaVersion": 1,
+        "label": "PlayersHouse_2F_EventScript_GameCube",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+        "sourceLine": 268,
+        "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_2F_Text_ItsAGameCube",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "PlayersHouse_2F_EventScript_Notebook",
+      "program": {
+        "schemaVersion": 1,
+        "label": "PlayersHouse_2F_EventScript_Notebook",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+        "sourceLine": 264,
+        "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_2F_Text_Notebook",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RivalsHouse_1F_EventScript_RivalMom",
+      "program": {
+        "schemaVersion": 1,
+        "label": "RivalsHouse_1F_EventScript_RivalMom",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_MaysHouse_1F/scripts.inc",
+        "sourceLine": 113,
+        "sourceSha256": "9B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_DEFEATED_RIVAL_ROUTE103",
+            "value": 0,
+            "target": "9",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_SYS_POKEMON_GET",
+            "value": 0,
+            "target": "12",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_LITTLEROOT_RIVAL_STATE",
+            "value": 3,
+            "target": "15",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "GetRivalSonDaughterString",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_1F_Text_LikeChildLikeFather",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_1F_Text_ShouldGoHomeEverySoOften",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_1F_Text_WentOutToRoute103",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_1F_Text_TooBusyToNoticeVisit",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RivalsHouse_1F_EventScript_RivalSibling",
+      "program": {
+        "schemaVersion": 1,
+        "label": "RivalsHouse_1F_EventScript_RivalSibling",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown_MaysHouse_1F/scripts.inc",
+        "sourceLine": 138,
+        "sourceSha256": "9B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "GetPlayerBigGuyGirlString",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_1F_Text_DoYouHavePokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RivalsHouse_2F_EventScript_Rival",
+      "program": null,
+      "blockReason": "FileNotFoundException: Source movement label \u0027Common_Movement_FacePlayer\u0027 was not found."
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_BirchAwayOnFieldwork",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 659,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "Hunh? PROF. BIRCH?\\pThe PROF\u0027s away on fieldwork.\\nErgo, he isn\u0027t here.\\pOh, let me explain what fieldwork is.\\pIt is to study things in the natural\\nenvironment, like fields and mountains,\\linstead of a laboratory.\\pThe PROF isn\u0027t one for doing desk work.\\nHe\u0027s the type of person who would\\lrather go outside and experience\\lthings than read about them here.",
+      "displayText": "Hunh? PROF. BIRCH?\fThe PROF\u0027s away on fieldwork.\nErgo, he isn\u0027t here.\fOh, let me explain what fieldwork is.\fIt is to study things in the natural\nenvironment, like fields and mountains,\u001Binstead of a laboratory.\fThe PROF isn\u0027t one for doing desk work.\nHe\u0027s the type of person who would\u001Brather go outside and experience\u001Bthings than read about them here.",
+      "controls": [
+        "\\p",
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 678,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "PROF. BIRCH is studying the habitats\\nand distribution of POK\u00E9MON.\\pThe PROF enjoys {RIVAL}\u0027s help, too.\\nThere\u0027s a lot of love there.",
+      "displayText": "PROF. BIRCH is studying the habitats\nand distribution of POK\u00E9MON.\fThe PROF enjoys {RIVAL}\u0027s help, too.\nThere\u0027s a lot of love there.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_BirchIsntOneForDeskWork",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 672,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "The PROF isn\u0027t one for doing desk work.\\nHe\u0027s the type of person who would\\lrather go outside and experience\\lthings than read about them here.",
+      "displayText": "The PROF isn\u0027t one for doing desk work.\nHe\u0027s the type of person who would\u001Brather go outside and experience\u001Bthings than read about them here.",
+      "controls": [
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_BookTooHardToRead",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 815,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "It\u0027s a book that\u0027s too hard to read.",
+      "displayText": "It\u0027s a book that\u0027s too hard to read.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_CrammedWithBooksOnPokemon",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 812,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "It\u0027s crammed with books on POK\u00E9MON.",
+      "displayText": "It\u0027s crammed with books on POK\u00E9MON.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_SeriousLookingMachine",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 804,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "It\u0027s a serious-looking machine.\\nThe PROF must use this for research.",
+      "displayText": "It\u0027s a serious-looking machine.\nThe PROF must use this for research.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_PCUsedForResearch",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 808,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "It\u0027s a PC used for research.\\nBetter not mess around with it.",
+      "displayText": "It\u0027s a PC used for research.\nBetter not mess around with it.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_MayWhereShouldIGoNext",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 779,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "MAY: I wonder where I should go look\\nfor POK\u00E9MON next?",
+      "displayText": "MAY: I wonder where I should go look\nfor POK\u00E9MON next?",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_BrendanWhereShouldIGoNext",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 800,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "BRENDAN: Where should I look for\\nPOK\u00E9MON next\u2026",
+      "displayText": "BRENDAN: Where should I look for\nPOK\u00E9MON next\u2026",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_MayWhatNextImStayingHere",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 955,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "MAY: {PLAYER}{KUN}, after this\u2026\\nWhat are you going to do?\\pAre you going to keep battling\\nand sharpening your skills?\\pOr are you going to try filling\\nthe NATIONAL POK\u00E9DEX?\\pI\u0027m staying here to help the PROF.",
+      "displayText": "MAY: {PLAYER}{KUN}, after this\u2026\nWhat are you going to do?\fAre you going to keep battling\nand sharpening your skills?\fOr are you going to try filling\nthe NATIONAL POK\u00E9DEX?\fI\u0027m staying here to help the PROF.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_BrendanPreferCollectingSlowly",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 964,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "BRENDAN: Rather than collecting\\nPOK\u00E9MON, I prefer slowly and \\lsteadily raising the one I chose.",
+      "displayText": "BRENDAN: Rather than collecting\nPOK\u00E9MON, I prefer slowly and \u001Bsteadily raising the one I chose.",
+      "controls": [
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_MayHaveYouGoneToBattleFrontier",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 969,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "MAY: Oh, hi, {PLAYER}{KUN}!\\nHave you gone to that place,\\lthe BATTLE FRONTIER?",
+      "displayText": "MAY: Oh, hi, {PLAYER}{KUN}!\nHave you gone to that place,\u001Bthe BATTLE FRONTIER?",
+      "controls": [
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_BrendanHaveYouGoneToBattleFrontier",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 974,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "BRENDAN: Hey, {PLAYER}!\\nHave you gone out to that place,\\lthe BATTLE FRONTIER?",
+      "displayText": "BRENDAN: Hey, {PLAYER}!\nHave you gone out to that place,\u001Bthe BATTLE FRONTIER?",
+      "controls": [
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_MayTakeBreakFromFieldwork",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 865,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "MAY: I think I\u0027ll take a short break\\nfrom fieldwork.\\pI think I\u0027ll help the PROF here for\\na while.",
+      "displayText": "MAY: I think I\u0027ll take a short break\nfrom fieldwork.\fI think I\u0027ll help the PROF here for\na while.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_BrendanTakeBreakFromFieldwork",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 871,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "BRENDAN: For the time being,\\nI\u0027m taking a break from fieldwork.\\pI\u0027ll be helping out the PROF here\\nfor a while.",
+      "displayText": "BRENDAN: For the time being,\nI\u0027m taking a break from fieldwork.\fI\u0027ll be helping out the PROF here\nfor a while.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Mart_Text_RestoreHPWithPotion",
+      "sourcePath": "data/maps/OldaleTown_Mart/scripts.inc",
+      "sourceLine": 63,
+      "sourceSha256": "380C9A8C855EAFE5FA18B7C6F803F410188258304F4CF85FAA443126B611C6E3",
+      "rawText": "If a POK\u00E9MON gets hurt and loses its HP\\nand faints, it won\u0027t be able to battle.\\pTo prevent your POK\u00E9MON from fainting,\\nrestore its HP with a POTION.",
+      "displayText": "If a POK\u00E9MON gets hurt and loses its HP\nand faints, it won\u0027t be able to battle.\fTo prevent your POK\u00E9MON from fainting,\nrestore its HP with a POTION.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Mart_Text_PokeBallsAreSoldOut",
+      "sourcePath": "data/maps/OldaleTown_Mart/scripts.inc",
+      "sourceLine": 55,
+      "sourceSha256": "380C9A8C855EAFE5FA18B7C6F803F410188258304F4CF85FAA443126B611C6E3",
+      "rawText": "The clerk says they\u0027re all sold out.\\nI can\u0027t buy any POK\u00E9 BALLS.",
+      "displayText": "The clerk says they\u0027re all sold out.\nI can\u0027t buy any POK\u00E9 BALLS.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Mart_Text_ImGoingToBuyPokeBalls",
+      "sourcePath": "data/maps/OldaleTown_Mart/scripts.inc",
+      "sourceLine": 59,
+      "sourceSha256": "380C9A8C855EAFE5FA18B7C6F803F410188258304F4CF85FAA443126B611C6E3",
+      "rawText": "I\u0027m going to buy a bunch of POK\u00E9 BALLS\\nand catch a bunch of POK\u00E9MON!",
+      "displayText": "I\u0027m going to buy a bunch of POK\u00E9 BALLS\nand catch a bunch of POK\u00E9MON!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat",
+      "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+      "sourceLine": 46,
+      "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+      "rawText": "POK\u00E9MON CENTERS are great!\\pYou can use their services as much\\nas you like, and it\u0027s all for free.\\lYou never have to worry!",
+      "displayText": "POK\u00E9MON CENTERS are great!\fYou can use their services as much\nas you like, and it\u0027s all for free.\u001BYou never have to worry!",
+      "controls": [
+        "\\p",
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC",
+      "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+      "sourceLine": 40,
+      "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+      "rawText": "That PC in the corner there is\\nfor any POK\u00E9MON TRAINER to use.\\pNaturally, that means you\u0027re welcome\\nto use it, too.",
+      "displayText": "That PC in the corner there is\nfor any POK\u00E9MON TRAINER to use.\fNaturally, that means you\u0027re welcome\nto use it, too.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable",
+      "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+      "sourceLine": 52,
+      "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+      "rawText": "The POK\u00E9MON WIRELESS CLUB on\\nthe second floor was built recently.\\pBut they say they\u0027re still making\\nadjustments.",
+      "displayText": "The POK\u00E9MON WIRELESS CLUB on\nthe second floor was built recently.\fBut they say they\u0027re still making\nadjustments.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_PokemonCenter_1F_Text_TradedInWirelessClub",
+      "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+      "sourceLine": 58,
+      "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+      "rawText": "The POK\u00E9MON WIRELESS CLUB on\\nthe second floor was built recently.\\pI traded POK\u00E9MON right away.",
+      "displayText": "The POK\u00E9MON WIRELESS CLUB on\nthe second floor was built recently.\fI traded POK\u00E9MON right away.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_2F_Text_ItsAGameCube",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+      "sourceLine": 298,
+      "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+      "rawText": "It\u0027s a Nintendo GameCube.\\pA Game Boy Advance is connected to\\nserve as the Controller.",
+      "displayText": "It\u0027s a Nintendo GameCube.\fA Game Boy Advance is connected to\nserve as the Controller.",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_2F_Text_Notebook",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+      "sourceLine": 286,
+      "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+      "rawText": "{PLAYER} flipped open the notebook.\\pADVENTURE RULE NO. 1\\nOpen the MENU with START.\\pADVENTURE RULE NO. 2\\nRecord your progress with SAVE.\\pThe remaining pages are blank\u2026",
+      "displayText": "{PLAYER} flipped open the notebook.\fADVENTURE RULE NO. 1\nOpen the MENU with START.\fADVENTURE RULE NO. 2\nRecord your progress with SAVE.\fThe remaining pages are blank\u2026",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RivalsHouse_1F_Text_LikeChildLikeFather",
+      "sourcePath": "data/maps/LittlerootTown_MaysHouse_1F/scripts.inc",
+      "sourceLine": 331,
+      "sourceSha256": "9B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C",
+      "rawText": "Like child, like father.\\pMy husband is as wild about POK\u00E9MON\\nas our child.\\pIf he\u0027s not at his LAB, he\u0027s likely\\nscrabbling about in grassy places.",
+      "displayText": "Like child, like father.\fMy husband is as wild about POK\u00E9MON\nas our child.\fIf he\u0027s not at his LAB, he\u0027s likely\nscrabbling about in grassy places.",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RivalsHouse_1F_Text_ShouldGoHomeEverySoOften",
+      "sourcePath": "data/maps/LittlerootTown_MaysHouse_1F/scripts.inc",
+      "sourceLine": 350,
+      "sourceSha256": "9B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C",
+      "rawText": "I think it\u0027s wonderful for people to\\ntravel with POK\u00E9MON.\\pBut you should go home every so often\\nto let your mother know you\u0027re okay.\\pShe might not say it, but I\u0027m sure she\\nworries about you, {PLAYER}{KUN}.",
+      "displayText": "I think it\u0027s wonderful for people to\ntravel with POK\u00E9MON.\fBut you should go home every so often\nto let your mother know you\u0027re okay.\fShe might not say it, but I\u0027m sure she\nworries about you, {PLAYER}{KUN}.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RivalsHouse_1F_Text_WentOutToRoute103",
+      "sourcePath": "data/maps/LittlerootTown_MaysHouse_1F/scripts.inc",
+      "sourceLine": 344,
+      "sourceSha256": "9B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C",
+      "rawText": "Oh, {RIVAL} went out to ROUTE 103\\njust a little while ago.\\pLike father, like child.\\n{RIVAL} can\u0027t stay quietly at home.",
+      "displayText": "Oh, {RIVAL} went out to ROUTE 103\njust a little while ago.\fLike father, like child.\n{RIVAL} can\u0027t stay quietly at home.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RivalsHouse_1F_Text_TooBusyToNoticeVisit",
+      "sourcePath": "data/maps/LittlerootTown_MaysHouse_1F/scripts.inc",
+      "sourceLine": 338,
+      "sourceSha256": "9B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C",
+      "rawText": "That {RIVAL}!\\pI guess our child is too busy with\\nPOK\u00E9MON to notice that you came\\lto visit, {PLAYER}{KUN}.",
+      "displayText": "That {RIVAL}!\fI guess our child is too busy with\nPOK\u00E9MON to notice that you came\u001Bto visit, {PLAYER}{KUN}.",
+      "controls": [
+        "\\p",
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RivalsHouse_1F_Text_DoYouHavePokemon",
+      "sourcePath": "data/maps/LittlerootTown_MaysHouse_1F/scripts.inc",
+      "sourceLine": 402,
+      "sourceSha256": "9B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C",
+      "rawText": "Hi, neighbor!\\pDo you already have your\\nown POK\u00E9MON?",
+      "displayText": "Hi, neighbor!\fDo you already have your\nown POK\u00E9MON?",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

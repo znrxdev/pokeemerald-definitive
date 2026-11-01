@@ -1,0 +1,47 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Emerald.World;
+
+public sealed record SourceEventEntry(string Id,DataDrivenEventProgram? Program,string? BlockReason);
+public sealed record SourceEventBundle(int SchemaVersion,SourceEventEntry[] Events,SourceDialogueEntry[] Dialogues,string MacroSourceSha256);
+public sealed class EventContentCatalog
+{
+    public static JsonSerializerOptions JsonOptions { get; }=new(){WriteIndented=true,PropertyNamingPolicy=JsonNamingPolicy.CamelCase,Converters={new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)}};
+    private readonly IReadOnlyDictionary<string,SourceEventEntry> _events;
+    private readonly IReadOnlyDictionary<string,SourceDialogueEntry> _dialogues;
+    public bool MovementEnabled { get; }
+    public EventContentCatalog(SourceEventBundle bundle,bool movementEnabled=false)
+    {
+        MovementEnabled=movementEnabled;
+        if(bundle.SchemaVersion!=1 || bundle.MacroSourceSha256.Length!=64)throw new InvalidDataException("Invalid event bundle provenance.");
+        _events=bundle.Events.ToDictionary(e=>e.Id,StringComparer.Ordinal);
+        _dialogues=bundle.Dialogues.ToDictionary(e=>e.Id,StringComparer.Ordinal);
+    }
+    public static EventContentCatalog Read(string json)=>new(JsonSerializer.Deserialize<SourceEventBundle>(json,JsonOptions)??throw new InvalidDataException("Empty event bundle."));
+    public SourceDialogueEntry Dialogue(string id)=>_dialogues.GetValueOrDefault(id)??throw new InvalidDataException("Missing source dialogue: "+id);
+    public UnifiedSourceProgram GetExecutable(string id)
+    {
+        if(!_events.TryGetValue(id,out var entry))throw new NotSupportedException("Unimported source event: "+id);
+        if(entry.BlockReason is not null || entry.Program is null)throw new NotSupportedException(entry.BlockReason??"No compiled program.");
+        var result=DataDrivenEventProgramCodec.ToCompiled(entry.Program);
+        foreach(var op in result.Operations)
+        {
+            // No comenzar una escena cuyo siguiente servicio no puede completarse en este host.
+            if(!SupportedOperation(op.Code) && !(MovementEnabled && op.Code is EventOpCode.ApplyMovement or EventOpCode.Delay or EventOpCode.WaitMovement or EventOpCode.WaitMovementAll))throw new NotSupportedException("Unavailable host capability: "+op.Code);
+            if(MovementEnabled && op.Code==EventOpCode.ApplyMovement && string.IsNullOrEmpty(op.Argument2))throw new NotSupportedException("Legacy movement requires timed source compilation.");
+            if(op.Code==EventOpCode.ApplyMovement && !string.IsNullOrEmpty(op.Argument2))_=TimedMovementProgramCodec.Read(op.Argument2);
+            if(op.Code==EventOpCode.Message)
+            {
+                var text=Dialogue(op.Argument);
+                if(text.SourceSha256.Length!=64 || text.RawText.Contains('{') || System.Text.RegularExpressions.Regex.IsMatch(text.RawText,@"\\(?![npl])"))throw new NotSupportedException("Unsupported text controls/placeholders: "+text.Id);
+            }
+        }
+        return result;
+    }
+    public static bool SupportedOperation(EventOpCode code)=>code is EventOpCode.LockAll or EventOpCode.ReleaseAll or EventOpCode.Message or EventOpCode.CloseMessage
+        or EventOpCode.Face or EventOpCode.FacePlayer or EventOpCode.SetVar or EventOpCode.CopyVar or EventOpCode.AddVar or EventOpCode.SubVar
+        or EventOpCode.SetFlag or EventOpCode.ClearFlag or EventOpCode.BranchIf or EventOpCode.BranchIfNot or EventOpCode.BranchIfFlagSet or EventOpCode.BranchIfFlagUnset
+        or EventOpCode.Compare or EventOpCode.BranchIfComparison or EventOpCode.Call or EventOpCode.CallIfComparison or EventOpCode.CallIfFlagSet or EventOpCode.CallIfFlagUnset
+        or EventOpCode.Jump or EventOpCode.Return or EventOpCode.End;
+}

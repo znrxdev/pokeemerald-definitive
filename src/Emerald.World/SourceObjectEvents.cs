@@ -1,0 +1,280 @@
+namespace Emerald.World;
+public readonly record struct SourceObjectEvent(
+    string Map, string LocalId, string GraphicsId, ushort X, ushort Y,
+    Facing Facing, string MovementType, string ScriptSymbol, string MessageId,
+    string SourcePath, string VisibilityFlag, byte MovementRangeX = 0, byte MovementRangeY = 0,
+    string? SourceItem = null);
+
+public enum SourceObjectVisibilityKind : byte { AlwaysVisible, RequiredFlag, Unsupported }
+public readonly record struct SourceObjectVisibility(SourceObjectVisibilityKind Kind, bool IsVisible, bool IsSupported, string Reason);
+public static class SourceObjectVisibilityPolicy
+{
+    public static SourceObjectVisibility EvaluateVisibility(SourceObjectEvent definition, WorldState world)
+    {
+        if (string.IsNullOrWhiteSpace(definition.VisibilityFlag) || definition.VisibilityFlag == "0")
+            return new(SourceObjectVisibilityKind.AlwaysVisible, true, true, "source flag 0");
+        if (definition.VisibilityFlag.StartsWith("FLAG_", StringComparison.Ordinal))
+            // Expansion's object-event loader uses !FlagGet(template->flagId):
+            // an object is present while its hide/collected flag is clear and
+            // is removed after the flag is set.  This polarity is source
+            // semantics, not a test convention.
+            return new(SourceObjectVisibilityKind.RequiredFlag, !world.HasFlag(definition.VisibilityFlag), true,
+                $"visible while {definition.VisibilityFlag} is clear");
+        return new(SourceObjectVisibilityKind.Unsupported, false, false,
+            $"unsupported visibility predicate '{definition.VisibilityFlag}'");
+    }
+
+}
+public sealed class NativeObjectRegistry
+{
+    private readonly Dictionary<string, SourceObjectEvent> _definitions = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, NativeNpcState> _active = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (ushort X, ushort Y)> _permanentPositions = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _movementTypes = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _persistedRemoved = new(StringComparer.Ordinal);
+    public string? CurrentMap { get; private set; }
+    public IReadOnlyCollection<NativeNpcState> ActiveObjects => _active.Values;
+    public IReadOnlyCollection<SourceObjectEvent> RegisteredDefinitions => _definitions.Values;
+    public MapPosition? LastRemovedObjectPosition { get; private set; }
+    public IReadOnlyList<string> LastRestoreDiagnostics { get; private set; } = [];
+
+
+    public void EnterMap(string map, WorldState world, IEnumerable<SourceObjectEvent> definitions, bool restorePersisted = false)
+    {
+        ExitMap(world);
+        ValidateDefinitions(definitions);
+        foreach (var definition in definitions.Where(d => d.Map == map))
+        {
+            var key = $"{definition.Map}:{definition.LocalId}";
+            if (!_definitions.TryAdd(key, definition))
+                throw new InvalidOperationException($"Duplicate source object identity {key}.");
+        }
+        CurrentMap = map;
+        // Registry-owned occupancy replaces the fallback catalog occupancy so
+        // hidden objects can be removed without changing the source map.
+        world.SetSourceObjectsActive(false);
+        if (restorePersisted) RestorePersistedState(world);
+        RefreshVisibility(world);
+    }
+
+    /// <summary>Rehydrates only source identities known for the active map.
+    /// Persisted positions/visibility are applied before normal source
+    /// visibility evaluation; unknown entries are reported and ignored.</summary>
+    public IReadOnlyList<string> RestorePersistedState(WorldState world)
+    {
+        var diagnostics = new List<string>();
+        foreach (var snapshot in world.DynamicObjects.Where(x => x.Map == CurrentMap))
+        {
+            var localId = snapshot.LocalId.StartsWith(CurrentMap + ":", StringComparison.Ordinal)
+                ? snapshot.LocalId[(CurrentMap!.Length + 1)..] : snapshot.LocalId;
+            var key = $"{CurrentMap}:{localId}";
+            if (!_definitions.ContainsKey(key)) { diagnostics.Add($"ignored-unknown:{snapshot.LocalId}"); continue; }
+            if (world.HasRemovedSourceObject(CurrentMap!, localId)) { diagnostics.Add($"ignored-removed:{snapshot.LocalId}"); continue; }
+            var state = new NativeNpcState(_definitions[key]);
+            state.SetPosition(snapshot.X, snapshot.Y);
+            if (_movementTypes.TryGetValue(key, out var restoredMovementType)) state.SetMovementType(restoredMovementType);
+            _active[key] = state;
+            world.SetDynamicObjectPosition(snapshot.LocalId, snapshot.Map, snapshot.X, snapshot.Y);
+            if (!snapshot.Visible) world.HideDynamicObject(snapshot.LocalId);
+            diagnostics.Add($"restored:{snapshot.LocalId}:{snapshot.X},{snapshot.Y}:{snapshot.Visible}");
+        }
+        foreach (var removed in world.RemovedSourceObjects.Where(x => x.StartsWith(CurrentMap + ":", StringComparison.Ordinal)))
+        {
+            _persistedRemoved.Add(removed);
+            var localId = removed[(CurrentMap!.Length + 1)..];
+            var key = $"{CurrentMap}:{localId}";
+            if (_active.Remove(key)) world.RemoveDynamicObject(key);
+            diagnostics.Add($"removed:{removed}");
+        }
+        LastRestoreDiagnostics = diagnostics;
+        return diagnostics;
+    }
+
+    public SourceObjectVisibility GetVisibility(string localId, WorldState world)
+    {
+        var definition = _definitions.Values.FirstOrDefault(d => d.LocalId == localId);
+        if (string.IsNullOrEmpty(definition.LocalId))
+            throw new KeyNotFoundException($"Unknown source object {localId}.");
+        return SourceObjectVisibilityPolicy.EvaluateVisibility(definition, world);
+    }
+
+    public IReadOnlyList<string> RefreshVisibility(WorldState world)
+    {
+        var changes = new List<string>();
+        foreach (var pair in _definitions.ToArray())
+        {
+            var visible = _persistedRemoved.Contains(pair.Key)
+                ? new SourceObjectVisibility(SourceObjectVisibilityKind.RequiredFlag, false, true, "persisted source object removal")
+                : SourceObjectVisibilityPolicy.EvaluateVisibility(pair.Value, world);
+            var active = _active.ContainsKey(pair.Key);
+            if (visible.IsVisible && visible.IsSupported && !active)
+            {
+                var state = new NativeNpcState(pair.Value);
+                if (_permanentPositions.TryGetValue(pair.Key, out var permanent)) state.SetPosition(permanent.X, permanent.Y);
+                if (_movementTypes.TryGetValue(pair.Key, out var movementType)) state.SetMovementType(movementType);
+                _active.Add(pair.Key, state);
+                world.SetDynamicObjectPosition(pair.Key, pair.Value.Map, pair.Value.X, pair.Value.Y);
+                changes.Add($"{pair.Key}:hidden->visible");
+            }
+            else if ((!visible.IsVisible || !visible.IsSupported) && active)
+            {
+                _active.Remove(pair.Key);
+                world.RemoveDynamicObject(pair.Key);
+                changes.Add($"{pair.Key}:visible->hidden ({visible.Reason})");
+            }
+        }
+        return changes;
+    }
+
+    public static void ValidateDefinitions(IEnumerable<SourceObjectEvent> definitions)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var definition in definitions)
+        {
+            var key = $"{definition.Map}:{definition.LocalId}";
+            if (!seen.Add(key)) throw new InvalidOperationException($"Duplicate source object identity {key}.");
+        }
+    }
+
+    public void ExitMap(WorldState world)
+    {
+        foreach (var key in _active.Keys.ToArray()) world.RemoveDynamicObject(key);
+        _active.Clear();
+        _definitions.Clear();
+        _persistedRemoved.Clear();
+        world.SetSourceObjectsActive(false);
+        CurrentMap = null;
+    }
+
+    public NativeNpcState? Find(string localId)
+        => _active.Values.FirstOrDefault(state => state.Definition.LocalId == localId);
+
+    public bool AddObject(WorldState world, string localId)
+    {
+        if (string.IsNullOrWhiteSpace(localId) || CurrentMap != world.CurrentMap) return false;
+        var key = $"{CurrentMap}:{localId}";
+        if (_active.ContainsKey(key)) return true;
+        if (!_definitions.TryGetValue(key, out var definition)) return false;
+        var state = new NativeNpcState(definition);
+        if (_permanentPositions.TryGetValue(key, out var permanent)) state.SetPosition(permanent.X, permanent.Y);
+        if (_movementTypes.TryGetValue(key, out var movementType)) state.SetMovementType(movementType);
+        _active.Add(key, state);
+        world.SetDynamicObjectPosition(key, definition.Map, definition.X, definition.Y);
+        return true;
+    }
+
+    public bool RemoveObject(WorldState world, string localId)
+    {
+        if (string.IsNullOrWhiteSpace(localId) || CurrentMap != world.CurrentMap) return false;
+        var key = $"{CurrentMap}:{localId}";
+        if (!_active.TryGetValue(key, out var removed)) return false;
+        LastRemovedObjectPosition = removed.Position;
+        _active.Remove(key);
+        world.RemoveDynamicObject(key);
+        return true;
+    }
+
+    public bool SetObjectPermanentPosition(WorldState world, string localId, ushort x, ushort y)
+    {
+        if (string.IsNullOrWhiteSpace(localId) || CurrentMap != world.CurrentMap) return false;
+        var key = $"{CurrentMap}:{localId}";
+        if (!_definitions.ContainsKey(key)) return false;
+        _permanentPositions[key] = (x, y);
+        if (_active.TryGetValue(key, out var active))
+        {
+            active.SetPosition(x, y);
+            world.SetDynamicObjectPosition(key, CurrentMap, x, y);
+        }
+        return true;
+    }
+
+    /// <summary>Applies the source setobjectmovementtype command to the active
+    /// object. Unsupported movement tables fail closed; FACE_* types also
+    /// update the object's facing just like the production object template.</summary>
+    public bool SetObjectMovementType(WorldState world, string localId, string movementType)
+    {
+        if (string.IsNullOrWhiteSpace(localId) || CurrentMap != world.CurrentMap || string.IsNullOrWhiteSpace(movementType)) return false;
+        var key = $"{CurrentMap}:{localId}";
+        if (!_definitions.ContainsKey(key) || !NativeNpcState.IsSupportedMovementType(movementType)) return false;
+        _movementTypes[key] = movementType;
+        if (_active.TryGetValue(key, out var active)) active.SetMovementType(movementType);
+        return true;
+    }
+
+    /// <summary>Returns whether an active source object already owns a tile.
+    /// Movement arbitration uses this before committing a second object's
+    /// destination, preserving the production world's single-occupancy rule.</summary>
+    public bool IsOccupied(string map, ushort x, ushort y, string? exceptLocalId = null)
+        => _active.Values.Any(state => state.Definition.Map == map &&
+            state.Definition.LocalId != exceptLocalId && state.X == x && state.Y == y);
+}
+
+/// <summary>Bounded deterministic subset of the source
+/// MOVEMENT_TYPE_WANDER_AROUND behavior. The source movement table is
+/// stateful/randomized; this testable cycle preserves its range and collision
+/// contracts without claiming identical RNG timing.</summary>
+public sealed class NativeNpcState
+{
+    private static readonly Facing[] WanderCycle = [Facing.Right, Facing.Left, Facing.Down, Facing.Up];
+    private int _cycleIndex;
+    public SourceObjectEvent Definition { get; }
+    public string MovementType { get; private set; }
+    public ushort X { get; private set; }
+    public ushort Y { get; private set; }
+    public Facing Facing { get; private set; }
+    public bool MovementLocked { get; private set; }
+    public int AcceptedMoves { get; private set; }
+    public NativeNpcState(SourceObjectEvent definition)
+    {
+        Definition = definition;
+        MovementType = definition.MovementType;
+        X = definition.X; Y = definition.Y; Facing = definition.Facing;
+    }
+    public void SetMovementLocked(bool locked) => MovementLocked = locked;
+    public void SetFacing(Facing direction) => Facing = direction;
+    public void SetPosition(ushort x, ushort y) { X = x; Y = y; }
+    public void SetMovementType(string movementType)
+    {
+        if (!IsSupportedMovementType(movementType)) throw new ArgumentException($"Unsupported movement type '{movementType}'.", nameof(movementType));
+        MovementType = movementType;
+        Facing = movementType switch
+        {
+            "MOVEMENT_TYPE_FACE_UP" => Facing.Up,
+            "MOVEMENT_TYPE_FACE_DOWN" => Facing.Down,
+            "MOVEMENT_TYPE_FACE_LEFT" => Facing.Left,
+            "MOVEMENT_TYPE_FACE_RIGHT" => Facing.Right,
+            _ => Facing
+        };
+    }
+    public static bool IsSupportedMovementType(string movementType)
+        => movementType is "MOVEMENT_TYPE_FACE_UP" or "MOVEMENT_TYPE_FACE_DOWN" or "MOVEMENT_TYPE_FACE_LEFT" or "MOVEMENT_TYPE_FACE_RIGHT"
+            or "MOVEMENT_TYPE_WANDER_AROUND" or "MOVEMENT_TYPE_LOOK_AROUND" or "MOVEMENT_TYPE_INVISIBLE";
+    public bool TryMove(WorldState world, Facing direction)
+    {
+        if (MovementLocked || world.CurrentMap != Definition.Map) return false;
+        var nx = direction == Facing.Left ? X - 1 : direction == Facing.Right ? X + 1 : X;
+        var ny = direction == Facing.Up ? Y - 1 : direction == Facing.Down ? Y + 1 : Y;
+        if (!world.CanMoveObject(Definition.Map, X, Y, nx, ny, direction)) return false;
+        Facing = direction;
+        X = (ushort)nx; Y = (ushort)ny;
+        world.SetDynamicObjectPosition($"{Definition.Map}:{Definition.LocalId}", Definition.Map, X, Y);
+        return true;
+    }
+    public bool Tick(WorldState world)
+    {
+        if (MovementLocked || MovementType != "MOVEMENT_TYPE_WANDER_AROUND") return false;
+        var direction = WanderCycle[_cycleIndex++ % WanderCycle.Length];
+        Facing = direction;
+        var nx = direction == Emerald.World.Facing.Left ? X - 1 : direction == Emerald.World.Facing.Right ? X + 1 : X;
+        var ny = direction == Emerald.World.Facing.Up ? Y - 1 : direction == Emerald.World.Facing.Down ? Y + 1 : Y;
+        var minX = Definition.X - Definition.MovementRangeX;
+        var maxX = Definition.X + Definition.MovementRangeX;
+        var minY = Definition.Y - Definition.MovementRangeY;
+        var maxY = Definition.Y + Definition.MovementRangeY;
+        if (nx < minX || nx > maxX || ny < minY || ny > maxY || (nx, ny) == (world.Position.X, world.Position.Y) ||
+            !world.CanMoveObject(Definition.Map, X, Y, nx, ny, direction)) return false;
+        X = (ushort)nx; Y = (ushort)ny; AcceptedMoves++; return true;
+    }
+    public MapPosition Position => new(Definition.Map, X, Y);
+}
+

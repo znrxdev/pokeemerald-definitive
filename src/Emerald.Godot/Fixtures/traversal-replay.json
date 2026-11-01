@@ -1,0 +1,146 @@
+{
+  "TotalTicks": 2357,
+  "Inputs": [
+    {
+      "Tick": 1,
+      "Direction": "Up"
+    },
+    {
+      "Tick": 5,
+      "Direction": null
+    },
+    {
+      "Tick": 9,
+      "Direction": "Up"
+    },
+    {
+      "Tick": 41,
+      "Direction": "Right"
+    },
+    {
+      "Tick": 69,
+      "Direction": "Up"
+    },
+    {
+      "Tick": 281,
+      "Direction": "Left"
+    },
+    {
+      "Tick": 365,
+      "Direction": "Up"
+    },
+    {
+      "Tick": 449,
+      "Direction": "Down"
+    },
+    {
+      "Tick": 565,
+      "Direction": "Right"
+    },
+    {
+      "Tick": 633,
+      "Direction": "Down"
+    },
+    {
+      "Tick": 701,
+      "Direction": "Up"
+    },
+    {
+      "Tick": 801,
+      "Direction": "Left"
+    },
+    {
+      "Tick": 869,
+      "Direction": "Up"
+    },
+    {
+      "Tick": 953,
+      "Direction": "Right"
+    },
+    {
+      "Tick": 1069,
+      "Direction": "Up"
+    },
+    {
+      "Tick": 1089,
+      "Direction": "Right"
+    },
+    {
+      "Tick": 1125,
+      "Direction": "Up"
+    },
+    {
+      "Tick": 1241,
+      "Direction": "Left"
+    },
+    {
+      "Tick": 1309,
+      "Direction": "Up"
+    },
+    {
+      "Tick": 1345,
+      "Direction": "Left"
+    },
+    {
+      "Tick": 1365,
+      "Direction": "Up"
+    },
+    {
+      "Tick": 1385,
+      "Direction": "Left"
+    },
+    {
+      "Tick": 1453,
+      "Direction": "Right"
+    },
+    {
+      "Tick": 1489,
+      "Direction": "Down"
+    },
+    {
+      "Tick": 1589,
+      "Direction": "Right"
+    },
+    {
+      "Tick": 1673,
+      "Direction": "Down"
+    },
+    {
+      "Tick": 1693,
+      "Direction": "Right"
+    },
+    {
+      "Tick": 1729,
+      "Direction": "Down"
+    },
+    {
+      "Tick": 1829,
+      "Direction": "Left"
+    },
+    {
+      "Tick": 1961,
+      "Direction": "Down"
+    },
+    {
+      "Tick": 1981,
+      "Direction": "Left"
+    },
+    {
+      "Tick": 2001,
+      "Direction": "Down"
+    },
+    {
+      "Tick": 2069,
+      "Direction": "Right"
+    },
+    {
+      "Tick": 2137,
+      "Direction": "Down"
+    },
+    {
+      "Tick": 2349,
+      "Direction": null
+    }
+  ],
+  "Description": "Original binary/JSON BFS, fixed input ticks; turn-only, solid collision, Town→Route→Town→Route→Oldale→Route→Town. Flags clear/vars zero diagnostic session."
+}

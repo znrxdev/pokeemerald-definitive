@@ -1,0 +1,19 @@
+{
+  "source": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-049\\references\\historical",
+  "selected": [
+    "WorldState class and records",
+    "NativeMovementScheduler complete",
+    "SourceObjectEvent record; NativeObjectRegistry and NativeNpcState; visibility predicate",
+    "Facing and MapPosition declarations"
+  ],
+  "omitted": "Static WorldWarpCatalog, hardcoded object catalogues, narrative, scenarios, battles, save serialization",
+  "changes": "Injected map catalogue and source-backed traversal, strict validation; NPC terrain delegated to same rules; source item optional type string outside item subsystem",
+  "original_hashes": {
+    "NativeEventServices.cs": "C0526CC55A3E68C7D5E645847E86DB94E6570BEE522C3D2EDD4388361AC573D3",
+    "NativeMovementScheduler.cs": "C37D8A476D494C52FD7BF81693C755DBEBE2297ACE577507F33BB23BB5EF14D6",
+    "Route101World.cs": "CDEC3CF96F47F5021DB26F974BDF5E8EB0ABB942B367EA539D06330B56A895F4",
+    "SourceObjectEvents.cs": "7726E9CEDB7ABBE7FCAF86903A6519B4CACC57FE9E40F19887BBFE7C266D449D",
+    "WorldBattle.cs": "8DAB3B11FBF2D8C68C2C2F4EBCD1E4526C17636FEF517A294305213626E57D1D",
+    "WorldState.cs": "CCF92EE5127FE6609CBAAFD09C82605FDF0D7499464AECD86E31C171488832CD"
+  }
+}

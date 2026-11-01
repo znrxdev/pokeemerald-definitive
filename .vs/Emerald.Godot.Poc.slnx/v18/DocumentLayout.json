@@ -1,0 +1,58 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\csharp\\game\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{68AD932A-FF7F-CDFD-168D-0D57CC588138}|src\\Emerald.Application\\Emerald.Application.csproj|c:\\users\\pc\\documents\\codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\csharp\\game\\src\\emerald.application\\importedworldadapter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{68AD932A-FF7F-CDFD-168D-0D57CC588138}|src\\Emerald.Application\\Emerald.Application.csproj|solutionrelative:src\\emerald.application\\importedworldadapter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{68AD932A-FF7F-CDFD-168D-0D57CC588138}|src\\Emerald.Application\\Emerald.Application.csproj|c:\\users\\pc\\documents\\codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\csharp\\game\\src\\emerald.application\\eventreplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{68AD932A-FF7F-CDFD-168D-0D57CC588138}|src\\Emerald.Application\\Emerald.Application.csproj|solutionrelative:src\\emerald.application\\eventreplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{56df62a4-05a3-4e5b-aa1a-99371ccfb997}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ImportedWorldAdapter.cs",
+              "DocumentMoniker": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\csharp\\game\\src\\Emerald.Application\\ImportedWorldAdapter.cs",
+              "RelativeDocumentMoniker": "src\\Emerald.Application\\ImportedWorldAdapter.cs",
+              "ToolTip": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\csharp\\game\\src\\Emerald.Application\\ImportedWorldAdapter.cs",
+              "RelativeToolTip": "src\\Emerald.Application\\ImportedWorldAdapter.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-29T13:39:39.813Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "EventReplay.cs",
+              "DocumentMoniker": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\csharp\\game\\src\\Emerald.Application\\EventReplay.cs",
+              "RelativeDocumentMoniker": "src\\Emerald.Application\\EventReplay.cs",
+              "ToolTip": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\csharp\\game\\src\\Emerald.Application\\EventReplay.cs",
+              "RelativeToolTip": "src\\Emerald.Application\\EventReplay.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-29T13:39:38.685Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

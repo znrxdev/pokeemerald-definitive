@@ -1,0 +1,7 @@
+# Future canonical repository policy; no Git repository was created by 051.
+.local/
+**/bin/
+**/obj/
+**/.godot/
+**/__pycache__/
+config/toolchain.local.json

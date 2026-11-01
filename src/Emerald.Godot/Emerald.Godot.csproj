@@ -1,0 +1,5 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <PropertyGroup><EnableDynamicLoading>true</EnableDynamicLoading><AssemblyName>Emerald.Godot</AssemblyName><TargetFramework>net8.0</TargetFramework></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Emerald.Application/Emerald.Application.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Emerald.MapImport/Emerald.MapImport.csproj" /></ItemGroup>
+</Project>

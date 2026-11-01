@@ -1,0 +1,1765 @@
+{
+    "schemaVersion":  2,
+    "extraction":  "source-backed-species-and-level-up-learnsets",
+    "configuration":  {
+                          "toolchain":  "MSYS2 UCRT64 gcc",
+                          "defines":  [
+                                          "MODERN=1",
+                                          "TESTING=0",
+                                          "EMERALD=1",
+                                          "PORTABLE",
+                                          "UBFIX",
+                                          "VER_64BIT"
+                                      ],
+                          "includeDirectories":  [
+                                                     "include",
+                                                     "src",
+                                                     "."
+                                                 ],
+                          "probe":  "build/evidence/csharp-024c-reward/species_probe.c"
+                      },
+    "coverage":  {
+                     "selectedSpecies":  18,
+                     "learnsets":  18,
+                     "learnsetEntries":  164,
+                     "speciesSource":  "src/data/pokemon/species_info/gen_3_families.h",
+                     "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h"
+                 },
+    "species":  [
+                    {
+                        "id":  252,
+                        "identifier":  "TREECKO",
+                        "name":  "Treecko",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  40,
+                                          "attack":  45,
+                                          "defense":  35,
+                                          "speed":  70,
+                                          "specialAttack":  65,
+                                          "specialDefense":  55
+                                      },
+                        "types":  [
+                                      "TYPE_GRASS"
+                                  ],
+                        "typeIds":  [
+                                        13
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_SLOW",
+                        "abilities":  [
+                                          "ABILITY_OVERGROW",
+                                          "ABILITY_NONE",
+                                          "ABILITY_UNBURDEN"
+                                      ],
+                        "abilityIds":  [
+                                           65,
+                                           0,
+                                           84
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  255,
+                        "identifier":  "TORCHIC",
+                        "name":  "Torchic",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  45,
+                                          "attack":  60,
+                                          "defense":  40,
+                                          "speed":  45,
+                                          "specialAttack":  70,
+                                          "specialDefense":  50
+                                      },
+                        "types":  [
+                                      "TYPE_FIRE"
+                                  ],
+                        "typeIds":  [
+                                        11
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_SLOW",
+                        "abilities":  [
+                                          "ABILITY_BLAZE",
+                                          "ABILITY_NONE",
+                                          "ABILITY_SPEED_BOOST"
+                                      ],
+                        "abilityIds":  [
+                                           66,
+                                           0,
+                                           3
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  258,
+                        "identifier":  "MUDKIP",
+                        "name":  "Mudkip",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  50,
+                                          "attack":  70,
+                                          "defense":  50,
+                                          "speed":  40,
+                                          "specialAttack":  50,
+                                          "specialDefense":  50
+                                      },
+                        "types":  [
+                                      "TYPE_WATER"
+                                  ],
+                        "typeIds":  [
+                                        12
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_SLOW",
+                        "abilities":  [
+                                          "ABILITY_TORRENT",
+                                          "ABILITY_NONE",
+                                          "ABILITY_DAMP"
+                                      ],
+                        "abilityIds":  [
+                                           67,
+                                           0,
+                                           6
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  263,
+                        "identifier":  "ZIGZAGOON",
+                        "name":  "Zigzagoon",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  38,
+                                          "attack":  30,
+                                          "defense":  41,
+                                          "speed":  60,
+                                          "specialAttack":  30,
+                                          "specialDefense":  41
+                                      },
+                        "types":  [
+                                      "TYPE_NORMAL"
+                                  ],
+                        "typeIds":  [
+                                        1
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_FAST",
+                        "abilities":  [
+                                          "ABILITY_PICKUP",
+                                          "ABILITY_GLUTTONY",
+                                          "ABILITY_QUICK_FEET"
+                                      ],
+                        "abilityIds":  [
+                                           53,
+                                           82,
+                                           95
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  261,
+                        "identifier":  "POOCHYENA",
+                        "name":  "Poochyena",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  35,
+                                          "attack":  55,
+                                          "defense":  35,
+                                          "speed":  35,
+                                          "specialAttack":  30,
+                                          "specialDefense":  30
+                                      },
+                        "types":  [
+                                      "TYPE_DARK"
+                                  ],
+                        "typeIds":  [
+                                        18
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_FAST",
+                        "abilities":  [
+                                          "ABILITY_RUN_AWAY",
+                                          "ABILITY_QUICK_FEET",
+                                          "ABILITY_RATTLED"
+                                      ],
+                        "abilityIds":  [
+                                           50,
+                                           95,
+                                           155
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  265,
+                        "identifier":  "WURMPLE",
+                        "name":  "Wurmple",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  45,
+                                          "attack":  45,
+                                          "defense":  35,
+                                          "speed":  20,
+                                          "specialAttack":  20,
+                                          "specialDefense":  30
+                                      },
+                        "types":  [
+                                      "TYPE_BUG"
+                                  ],
+                        "typeIds":  [
+                                        7
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_FAST",
+                        "abilities":  [
+                                          "ABILITY_SHIELD_DUST",
+                                          "ABILITY_NONE",
+                                          "ABILITY_RUN_AWAY"
+                                      ],
+                        "abilityIds":  [
+                                           19,
+                                           0,
+                                           50
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  266,
+                        "identifier":  "SILCOON",
+                        "name":  "Silcoon",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  50,
+                                          "attack":  35,
+                                          "defense":  55,
+                                          "speed":  15,
+                                          "specialAttack":  25,
+                                          "specialDefense":  25
+                                      },
+                        "types":  [
+                                      "TYPE_BUG"
+                                  ],
+                        "typeIds":  [
+                                        7
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_FAST",
+                        "abilities":  [
+                                          "ABILITY_SHED_SKIN",
+                                          "ABILITY_NONE",
+                                          "ABILITY_NONE"
+                                      ],
+                        "abilityIds":  [
+                                           61,
+                                           0,
+                                           0
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  268,
+                        "identifier":  "CASCOON",
+                        "name":  "Cascoon",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  50,
+                                          "attack":  35,
+                                          "defense":  55,
+                                          "speed":  15,
+                                          "specialAttack":  25,
+                                          "specialDefense":  25
+                                      },
+                        "types":  [
+                                      "TYPE_BUG"
+                                  ],
+                        "typeIds":  [
+                                        7
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_FAST",
+                        "abilities":  [
+                                          "ABILITY_SHED_SKIN",
+                                          "ABILITY_NONE",
+                                          "ABILITY_NONE"
+                                      ],
+                        "abilityIds":  [
+                                           61,
+                                           0,
+                                           0
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  270,
+                        "identifier":  "LOTAD",
+                        "name":  "Lotad",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  40,
+                                          "attack":  30,
+                                          "defense":  30,
+                                          "speed":  30,
+                                          "specialAttack":  40,
+                                          "specialDefense":  50
+                                      },
+                        "types":  [
+                                      "TYPE_WATER",
+                                      "TYPE_GRASS"
+                                  ],
+                        "typeIds":  [
+                                        12,
+                                        13
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_SLOW",
+                        "abilities":  [
+                                          "ABILITY_SWIFT_SWIM",
+                                          "ABILITY_RAIN_DISH",
+                                          "ABILITY_OWN_TEMPO"
+                                      ],
+                        "abilityIds":  [
+                                           33,
+                                           44,
+                                           20
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  276,
+                        "identifier":  "TAILLOW",
+                        "name":  "Taillow",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  40,
+                                          "attack":  55,
+                                          "defense":  30,
+                                          "speed":  85,
+                                          "specialAttack":  30,
+                                          "specialDefense":  30
+                                      },
+                        "types":  [
+                                      "TYPE_NORMAL",
+                                      "TYPE_FLYING"
+                                  ],
+                        "typeIds":  [
+                                        1,
+                                        3
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_SLOW",
+                        "abilities":  [
+                                          "ABILITY_GUTS",
+                                          "ABILITY_NONE",
+                                          "ABILITY_SCRAPPY"
+                                      ],
+                        "abilityIds":  [
+                                           62,
+                                           0,
+                                           113
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  278,
+                        "identifier":  "WINGULL",
+                        "name":  "Wingull",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  40,
+                                          "attack":  30,
+                                          "defense":  30,
+                                          "speed":  85,
+                                          "specialAttack":  55,
+                                          "specialDefense":  30
+                                      },
+                        "types":  [
+                                      "TYPE_WATER",
+                                      "TYPE_FLYING"
+                                  ],
+                        "typeIds":  [
+                                        12,
+                                        3
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_FAST",
+                        "abilities":  [
+                                          "ABILITY_KEEN_EYE",
+                                          "ABILITY_HYDRATION",
+                                          "ABILITY_RAIN_DISH"
+                                      ],
+                        "abilityIds":  [
+                                           51,
+                                           93,
+                                           44
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  290,
+                        "identifier":  "NINCADA",
+                        "name":  "Nincada",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  31,
+                                          "attack":  45,
+                                          "defense":  90,
+                                          "speed":  40,
+                                          "specialAttack":  30,
+                                          "specialDefense":  30
+                                      },
+                        "types":  [
+                                      "TYPE_BUG",
+                                      "TYPE_GROUND"
+                                  ],
+                        "typeIds":  [
+                                        7,
+                                        5
+                                    ],
+                        "growthRate":  "GROWTH_ERRATIC",
+                        "abilities":  [
+                                          "ABILITY_COMPOUND_EYES",
+                                          "ABILITY_NONE",
+                                          "ABILITY_RUN_AWAY"
+                                      ],
+                        "abilityIds":  [
+                                           14,
+                                           0,
+                                           50
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  285,
+                        "identifier":  "SHROOMISH",
+                        "name":  "Shroomish",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  60,
+                                          "attack":  40,
+                                          "defense":  60,
+                                          "speed":  35,
+                                          "specialAttack":  40,
+                                          "specialDefense":  60
+                                      },
+                        "types":  [
+                                      "TYPE_GRASS"
+                                  ],
+                        "typeIds":  [
+                                        13
+                                    ],
+                        "growthRate":  "GROWTH_FLUCTUATING",
+                        "abilities":  [
+                                          "ABILITY_EFFECT_SPORE",
+                                          "ABILITY_POISON_HEAL",
+                                          "ABILITY_QUICK_FEET"
+                                      ],
+                        "abilityIds":  [
+                                           27,
+                                           90,
+                                           95
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  293,
+                        "identifier":  "WHISMUR",
+                        "name":  "Whismur",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  64,
+                                          "attack":  51,
+                                          "defense":  23,
+                                          "speed":  28,
+                                          "specialAttack":  51,
+                                          "specialDefense":  23
+                                      },
+                        "types":  [
+                                      "TYPE_NORMAL"
+                                  ],
+                        "typeIds":  [
+                                        1
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_SLOW",
+                        "abilities":  [
+                                          "ABILITY_SOUNDPROOF",
+                                          "ABILITY_NONE",
+                                          "ABILITY_RATTLED"
+                                      ],
+                        "abilityIds":  [
+                                           43,
+                                           0,
+                                           155
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  309,
+                        "identifier":  "ELECTRIKE",
+                        "name":  "Electrike",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  40,
+                                          "attack":  45,
+                                          "defense":  40,
+                                          "speed":  65,
+                                          "specialAttack":  65,
+                                          "specialDefense":  40
+                                      },
+                        "types":  [
+                                      "TYPE_ELECTRIC"
+                                  ],
+                        "typeIds":  [
+                                        14
+                                    ],
+                        "growthRate":  "GROWTH_SLOW",
+                        "abilities":  [
+                                          "ABILITY_STATIC",
+                                          "ABILITY_LIGHTNING_ROD",
+                                          "ABILITY_MINUS"
+                                      ],
+                        "abilityIds":  [
+                                           9,
+                                           31,
+                                           58
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  304,
+                        "identifier":  "ARON",
+                        "name":  "Aron",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  50,
+                                          "attack":  70,
+                                          "defense":  100,
+                                          "speed":  30,
+                                          "specialAttack":  40,
+                                          "specialDefense":  40
+                                      },
+                        "types":  [
+                                      "TYPE_STEEL",
+                                      "TYPE_ROCK"
+                                  ],
+                        "typeIds":  [
+                                        9,
+                                        6
+                                    ],
+                        "growthRate":  "GROWTH_SLOW",
+                        "abilities":  [
+                                          "ABILITY_STURDY",
+                                          "ABILITY_ROCK_HEAD",
+                                          "ABILITY_HEAVY_METAL"
+                                      ],
+                        "abilityIds":  [
+                                           5,
+                                           69,
+                                           134
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  74,
+                        "identifier":  "GEODUDE",
+                        "name":  "Geodude",
+                        "source":  "src/data/pokemon/species_info/gen_1_families.h",
+                        "baseStats":  {
+                                          "hp":  40,
+                                          "attack":  80,
+                                          "defense":  100,
+                                          "speed":  20,
+                                          "specialAttack":  30,
+                                          "specialDefense":  30
+                                      },
+                        "types":  [
+                                      "TYPE_ROCK",
+                                      "TYPE_GROUND"
+                                  ],
+                        "typeIds":  [
+                                        6,
+                                        5
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_SLOW",
+                        "abilities":  [
+                                          "ABILITY_ROCK_HEAD",
+                                          "ABILITY_STURDY",
+                                          "ABILITY_SAND_VEIL"
+                                      ],
+                        "abilityIds":  [
+                                           69,
+                                           5,
+                                           8
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    },
+                    {
+                        "id":  299,
+                        "identifier":  "NOSEPASS",
+                        "name":  "Nosepass",
+                        "source":  "src/data/pokemon/species_info/gen_3_families.h",
+                        "baseStats":  {
+                                          "hp":  30,
+                                          "attack":  45,
+                                          "defense":  135,
+                                          "speed":  30,
+                                          "specialAttack":  45,
+                                          "specialDefense":  90
+                                      },
+                        "types":  [
+                                      "TYPE_ROCK"
+                                  ],
+                        "typeIds":  [
+                                        6
+                                    ],
+                        "growthRate":  "GROWTH_MEDIUM_FAST",
+                        "abilities":  [
+                                          "ABILITY_STURDY",
+                                          "ABILITY_MAGNET_PULL",
+                                          "ABILITY_SAND_FORCE"
+                                      ],
+                        "abilityIds":  [
+                                           5,
+                                           42,
+                                           159
+                                       ],
+                        "learnsetSource":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                        "provenance":  "raw configured Expansion source block; enum IDs verified by compiled probe"
+                    }
+                ],
+    "learnsets":  [
+                      {
+                          "speciesId":  252,
+                          "speciesIdentifier":  "TREECKO",
+                          "symbol":  "sTreeckoLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  1,
+                                            "moveIdentifier":  "POUND"
+                                        },
+                                        {
+                                            "level":  1,
+                                            "moveId":  43,
+                                            "moveIdentifier":  "LEER"
+                                        },
+                                        {
+                                            "level":  6,
+                                            "moveId":  71,
+                                            "moveIdentifier":  "ABSORB"
+                                        },
+                                        {
+                                            "level":  11,
+                                            "moveId":  98,
+                                            "moveIdentifier":  "QUICK_ATTACK"
+                                        },
+                                        {
+                                            "level":  16,
+                                            "moveId":  228,
+                                            "moveIdentifier":  "PURSUIT"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  103,
+                                            "moveIdentifier":  "SCREECH"
+                                        },
+                                        {
+                                            "level":  26,
+                                            "moveId":  72,
+                                            "moveIdentifier":  "MEGA_DRAIN"
+                                        },
+                                        {
+                                            "level":  31,
+                                            "moveId":  97,
+                                            "moveIdentifier":  "AGILITY"
+                                        },
+                                        {
+                                            "level":  36,
+                                            "moveId":  21,
+                                            "moveIdentifier":  "SLAM"
+                                        },
+                                        {
+                                            "level":  41,
+                                            "moveId":  197,
+                                            "moveIdentifier":  "DETECT"
+                                        },
+                                        {
+                                            "level":  46,
+                                            "moveId":  202,
+                                            "moveIdentifier":  "GIGA_DRAIN"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  255,
+                          "speciesIdentifier":  "TORCHIC",
+                          "symbol":  "sTorchicLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  10,
+                                            "moveIdentifier":  "SCRATCH"
+                                        },
+                                        {
+                                            "level":  1,
+                                            "moveId":  45,
+                                            "moveIdentifier":  "GROWL"
+                                        },
+                                        {
+                                            "level":  7,
+                                            "moveId":  116,
+                                            "moveIdentifier":  "FOCUS_ENERGY"
+                                        },
+                                        {
+                                            "level":  10,
+                                            "moveId":  52,
+                                            "moveIdentifier":  "EMBER"
+                                        },
+                                        {
+                                            "level":  16,
+                                            "moveId":  64,
+                                            "moveIdentifier":  "PECK"
+                                        },
+                                        {
+                                            "level":  19,
+                                            "moveId":  28,
+                                            "moveIdentifier":  "SAND_ATTACK"
+                                        },
+                                        {
+                                            "level":  25,
+                                            "moveId":  83,
+                                            "moveIdentifier":  "FIRE_SPIN"
+                                        },
+                                        {
+                                            "level":  28,
+                                            "moveId":  98,
+                                            "moveIdentifier":  "QUICK_ATTACK"
+                                        },
+                                        {
+                                            "level":  34,
+                                            "moveId":  163,
+                                            "moveIdentifier":  "SLASH"
+                                        },
+                                        {
+                                            "level":  37,
+                                            "moveId":  119,
+                                            "moveIdentifier":  "MIRROR_MOVE"
+                                        },
+                                        {
+                                            "level":  43,
+                                            "moveId":  53,
+                                            "moveIdentifier":  "FLAMETHROWER"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  258,
+                          "speciesIdentifier":  "MUDKIP",
+                          "symbol":  "sMudkipLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  33,
+                                            "moveIdentifier":  "TACKLE"
+                                        },
+                                        {
+                                            "level":  1,
+                                            "moveId":  45,
+                                            "moveIdentifier":  "GROWL"
+                                        },
+                                        {
+                                            "level":  6,
+                                            "moveId":  189,
+                                            "moveIdentifier":  "MUD_SLAP"
+                                        },
+                                        {
+                                            "level":  10,
+                                            "moveId":  55,
+                                            "moveIdentifier":  "WATER_GUN"
+                                        },
+                                        {
+                                            "level":  15,
+                                            "moveId":  117,
+                                            "moveIdentifier":  "BIDE"
+                                        },
+                                        {
+                                            "level":  19,
+                                            "moveId":  193,
+                                            "moveIdentifier":  "FORESIGHT"
+                                        },
+                                        {
+                                            "level":  24,
+                                            "moveId":  300,
+                                            "moveIdentifier":  "MUD_SPORT"
+                                        },
+                                        {
+                                            "level":  28,
+                                            "moveId":  36,
+                                            "moveIdentifier":  "TAKE_DOWN"
+                                        },
+                                        {
+                                            "level":  33,
+                                            "moveId":  250,
+                                            "moveIdentifier":  "WHIRLPOOL"
+                                        },
+                                        {
+                                            "level":  37,
+                                            "moveId":  182,
+                                            "moveIdentifier":  "PROTECT"
+                                        },
+                                        {
+                                            "level":  42,
+                                            "moveId":  56,
+                                            "moveIdentifier":  "HYDRO_PUMP"
+                                        },
+                                        {
+                                            "level":  46,
+                                            "moveId":  283,
+                                            "moveIdentifier":  "ENDEAVOR"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  263,
+                          "speciesIdentifier":  "ZIGZAGOON",
+                          "symbol":  "sZigzagoonLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  33,
+                                            "moveIdentifier":  "TACKLE"
+                                        },
+                                        {
+                                            "level":  1,
+                                            "moveId":  45,
+                                            "moveIdentifier":  "GROWL"
+                                        },
+                                        {
+                                            "level":  5,
+                                            "moveId":  39,
+                                            "moveIdentifier":  "TAIL_WHIP"
+                                        },
+                                        {
+                                            "level":  9,
+                                            "moveId":  29,
+                                            "moveIdentifier":  "HEADBUTT"
+                                        },
+                                        {
+                                            "level":  13,
+                                            "moveId":  28,
+                                            "moveIdentifier":  "SAND_ATTACK"
+                                        },
+                                        {
+                                            "level":  17,
+                                            "moveId":  316,
+                                            "moveIdentifier":  "ODOR_SLEUTH"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  300,
+                                            "moveIdentifier":  "MUD_SPORT"
+                                        },
+                                        {
+                                            "level":  25,
+                                            "moveId":  42,
+                                            "moveIdentifier":  "PIN_MISSILE"
+                                        },
+                                        {
+                                            "level":  29,
+                                            "moveId":  343,
+                                            "moveIdentifier":  "COVET"
+                                        },
+                                        {
+                                            "level":  33,
+                                            "moveId":  175,
+                                            "moveIdentifier":  "FLAIL"
+                                        },
+                                        {
+                                            "level":  37,
+                                            "moveId":  156,
+                                            "moveIdentifier":  "REST"
+                                        },
+                                        {
+                                            "level":  41,
+                                            "moveId":  187,
+                                            "moveIdentifier":  "BELLY_DRUM"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  261,
+                          "speciesIdentifier":  "POOCHYENA",
+                          "symbol":  "sPoochyenaLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  33,
+                                            "moveIdentifier":  "TACKLE"
+                                        },
+                                        {
+                                            "level":  5,
+                                            "moveId":  336,
+                                            "moveIdentifier":  "HOWL"
+                                        },
+                                        {
+                                            "level":  9,
+                                            "moveId":  28,
+                                            "moveIdentifier":  "SAND_ATTACK"
+                                        },
+                                        {
+                                            "level":  13,
+                                            "moveId":  44,
+                                            "moveIdentifier":  "BITE"
+                                        },
+                                        {
+                                            "level":  17,
+                                            "moveId":  316,
+                                            "moveIdentifier":  "ODOR_SLEUTH"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  46,
+                                            "moveIdentifier":  "ROAR"
+                                        },
+                                        {
+                                            "level":  25,
+                                            "moveId":  207,
+                                            "moveIdentifier":  "SWAGGER"
+                                        },
+                                        {
+                                            "level":  29,
+                                            "moveId":  184,
+                                            "moveIdentifier":  "SCARY_FACE"
+                                        },
+                                        {
+                                            "level":  33,
+                                            "moveId":  36,
+                                            "moveIdentifier":  "TAKE_DOWN"
+                                        },
+                                        {
+                                            "level":  37,
+                                            "moveId":  269,
+                                            "moveIdentifier":  "TAUNT"
+                                        },
+                                        {
+                                            "level":  41,
+                                            "moveId":  242,
+                                            "moveIdentifier":  "CRUNCH"
+                                        },
+                                        {
+                                            "level":  45,
+                                            "moveId":  168,
+                                            "moveIdentifier":  "THIEF"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  265,
+                          "speciesIdentifier":  "WURMPLE",
+                          "symbol":  "sWurmpleLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  33,
+                                            "moveIdentifier":  "TACKLE"
+                                        },
+                                        {
+                                            "level":  1,
+                                            "moveId":  81,
+                                            "moveIdentifier":  "STRING_SHOT"
+                                        },
+                                        {
+                                            "level":  5,
+                                            "moveId":  40,
+                                            "moveIdentifier":  "POISON_STING"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  266,
+                          "speciesIdentifier":  "SILCOON",
+                          "symbol":  "sSilcoonLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  106,
+                                            "moveIdentifier":  "HARDEN"
+                                        },
+                                        {
+                                            "level":  7,
+                                            "moveId":  106,
+                                            "moveIdentifier":  "HARDEN"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  268,
+                          "speciesIdentifier":  "CASCOON",
+                          "symbol":  "sCascoonLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  106,
+                                            "moveIdentifier":  "HARDEN"
+                                        },
+                                        {
+                                            "level":  7,
+                                            "moveId":  106,
+                                            "moveIdentifier":  "HARDEN"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  270,
+                          "speciesIdentifier":  "LOTAD",
+                          "symbol":  "sLotadLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  310,
+                                            "moveIdentifier":  "ASTONISH"
+                                        },
+                                        {
+                                            "level":  3,
+                                            "moveId":  45,
+                                            "moveIdentifier":  "GROWL"
+                                        },
+                                        {
+                                            "level":  7,
+                                            "moveId":  71,
+                                            "moveIdentifier":  "ABSORB"
+                                        },
+                                        {
+                                            "level":  13,
+                                            "moveId":  267,
+                                            "moveIdentifier":  "NATURE_POWER"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  54,
+                                            "moveIdentifier":  "MIST"
+                                        },
+                                        {
+                                            "level":  31,
+                                            "moveId":  240,
+                                            "moveIdentifier":  "RAIN_DANCE"
+                                        },
+                                        {
+                                            "level":  43,
+                                            "moveId":  72,
+                                            "moveIdentifier":  "MEGA_DRAIN"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  276,
+                          "speciesIdentifier":  "TAILLOW",
+                          "symbol":  "sTaillowLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  64,
+                                            "moveIdentifier":  "PECK"
+                                        },
+                                        {
+                                            "level":  1,
+                                            "moveId":  45,
+                                            "moveIdentifier":  "GROWL"
+                                        },
+                                        {
+                                            "level":  4,
+                                            "moveId":  116,
+                                            "moveIdentifier":  "FOCUS_ENERGY"
+                                        },
+                                        {
+                                            "level":  8,
+                                            "moveId":  98,
+                                            "moveIdentifier":  "QUICK_ATTACK"
+                                        },
+                                        {
+                                            "level":  13,
+                                            "moveId":  17,
+                                            "moveIdentifier":  "WING_ATTACK"
+                                        },
+                                        {
+                                            "level":  19,
+                                            "moveId":  104,
+                                            "moveIdentifier":  "DOUBLE_TEAM"
+                                        },
+                                        {
+                                            "level":  26,
+                                            "moveId":  283,
+                                            "moveIdentifier":  "ENDEAVOR"
+                                        },
+                                        {
+                                            "level":  34,
+                                            "moveId":  332,
+                                            "moveIdentifier":  "AERIAL_ACE"
+                                        },
+                                        {
+                                            "level":  43,
+                                            "moveId":  97,
+                                            "moveIdentifier":  "AGILITY"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  278,
+                          "speciesIdentifier":  "WINGULL",
+                          "symbol":  "sWingullLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  45,
+                                            "moveIdentifier":  "GROWL"
+                                        },
+                                        {
+                                            "level":  1,
+                                            "moveId":  55,
+                                            "moveIdentifier":  "WATER_GUN"
+                                        },
+                                        {
+                                            "level":  7,
+                                            "moveId":  48,
+                                            "moveIdentifier":  "SUPERSONIC"
+                                        },
+                                        {
+                                            "level":  13,
+                                            "moveId":  17,
+                                            "moveIdentifier":  "WING_ATTACK"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  54,
+                                            "moveIdentifier":  "MIST"
+                                        },
+                                        {
+                                            "level":  31,
+                                            "moveId":  98,
+                                            "moveIdentifier":  "QUICK_ATTACK"
+                                        },
+                                        {
+                                            "level":  43,
+                                            "moveId":  228,
+                                            "moveIdentifier":  "PURSUIT"
+                                        },
+                                        {
+                                            "level":  55,
+                                            "moveId":  97,
+                                            "moveIdentifier":  "AGILITY"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  290,
+                          "speciesIdentifier":  "NINCADA",
+                          "symbol":  "sNincadaLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  10,
+                                            "moveIdentifier":  "SCRATCH"
+                                        },
+                                        {
+                                            "level":  1,
+                                            "moveId":  106,
+                                            "moveIdentifier":  "HARDEN"
+                                        },
+                                        {
+                                            "level":  5,
+                                            "moveId":  141,
+                                            "moveIdentifier":  "LEECH_LIFE"
+                                        },
+                                        {
+                                            "level":  9,
+                                            "moveId":  28,
+                                            "moveIdentifier":  "SAND_ATTACK"
+                                        },
+                                        {
+                                            "level":  14,
+                                            "moveId":  154,
+                                            "moveIdentifier":  "FURY_SWIPES"
+                                        },
+                                        {
+                                            "level":  19,
+                                            "moveId":  170,
+                                            "moveIdentifier":  "MIND_READER"
+                                        },
+                                        {
+                                            "level":  25,
+                                            "moveId":  206,
+                                            "moveIdentifier":  "FALSE_SWIPE"
+                                        },
+                                        {
+                                            "level":  31,
+                                            "moveId":  189,
+                                            "moveIdentifier":  "MUD_SLAP"
+                                        },
+                                        {
+                                            "level":  38,
+                                            "moveId":  232,
+                                            "moveIdentifier":  "METAL_CLAW"
+                                        },
+                                        {
+                                            "level":  45,
+                                            "moveId":  91,
+                                            "moveIdentifier":  "DIG"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  285,
+                          "speciesIdentifier":  "SHROOMISH",
+                          "symbol":  "sShroomishLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  71,
+                                            "moveIdentifier":  "ABSORB"
+                                        },
+                                        {
+                                            "level":  4,
+                                            "moveId":  33,
+                                            "moveIdentifier":  "TACKLE"
+                                        },
+                                        {
+                                            "level":  7,
+                                            "moveId":  78,
+                                            "moveIdentifier":  "STUN_SPORE"
+                                        },
+                                        {
+                                            "level":  10,
+                                            "moveId":  73,
+                                            "moveIdentifier":  "LEECH_SEED"
+                                        },
+                                        {
+                                            "level":  16,
+                                            "moveId":  72,
+                                            "moveIdentifier":  "MEGA_DRAIN"
+                                        },
+                                        {
+                                            "level":  22,
+                                            "moveId":  29,
+                                            "moveIdentifier":  "HEADBUTT"
+                                        },
+                                        {
+                                            "level":  28,
+                                            "moveId":  77,
+                                            "moveIdentifier":  "POISON_POWDER"
+                                        },
+                                        {
+                                            "level":  36,
+                                            "moveId":  74,
+                                            "moveIdentifier":  "GROWTH"
+                                        },
+                                        {
+                                            "level":  45,
+                                            "moveId":  202,
+                                            "moveIdentifier":  "GIGA_DRAIN"
+                                        },
+                                        {
+                                            "level":  54,
+                                            "moveId":  147,
+                                            "moveIdentifier":  "SPORE"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  293,
+                          "speciesIdentifier":  "WHISMUR",
+                          "symbol":  "sWhismurLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  1,
+                                            "moveIdentifier":  "POUND"
+                                        },
+                                        {
+                                            "level":  5,
+                                            "moveId":  253,
+                                            "moveIdentifier":  "UPROAR"
+                                        },
+                                        {
+                                            "level":  11,
+                                            "moveId":  310,
+                                            "moveIdentifier":  "ASTONISH"
+                                        },
+                                        {
+                                            "level":  15,
+                                            "moveId":  336,
+                                            "moveIdentifier":  "HOWL"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  48,
+                                            "moveIdentifier":  "SUPERSONIC"
+                                        },
+                                        {
+                                            "level":  25,
+                                            "moveId":  23,
+                                            "moveIdentifier":  "STOMP"
+                                        },
+                                        {
+                                            "level":  31,
+                                            "moveId":  103,
+                                            "moveIdentifier":  "SCREECH"
+                                        },
+                                        {
+                                            "level":  35,
+                                            "moveId":  46,
+                                            "moveIdentifier":  "ROAR"
+                                        },
+                                        {
+                                            "level":  41,
+                                            "moveId":  156,
+                                            "moveIdentifier":  "REST"
+                                        },
+                                        {
+                                            "level":  41,
+                                            "moveId":  214,
+                                            "moveIdentifier":  "SLEEP_TALK"
+                                        },
+                                        {
+                                            "level":  45,
+                                            "moveId":  304,
+                                            "moveIdentifier":  "HYPER_VOICE"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  309,
+                          "speciesIdentifier":  "ELECTRIKE",
+                          "symbol":  "sElectrikeLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  33,
+                                            "moveIdentifier":  "TACKLE"
+                                        },
+                                        {
+                                            "level":  4,
+                                            "moveId":  86,
+                                            "moveIdentifier":  "THUNDER_WAVE"
+                                        },
+                                        {
+                                            "level":  9,
+                                            "moveId":  43,
+                                            "moveIdentifier":  "LEER"
+                                        },
+                                        {
+                                            "level":  12,
+                                            "moveId":  336,
+                                            "moveIdentifier":  "HOWL"
+                                        },
+                                        {
+                                            "level":  17,
+                                            "moveId":  98,
+                                            "moveIdentifier":  "QUICK_ATTACK"
+                                        },
+                                        {
+                                            "level":  20,
+                                            "moveId":  209,
+                                            "moveIdentifier":  "SPARK"
+                                        },
+                                        {
+                                            "level":  25,
+                                            "moveId":  316,
+                                            "moveIdentifier":  "ODOR_SLEUTH"
+                                        },
+                                        {
+                                            "level":  28,
+                                            "moveId":  46,
+                                            "moveIdentifier":  "ROAR"
+                                        },
+                                        {
+                                            "level":  33,
+                                            "moveId":  44,
+                                            "moveIdentifier":  "BITE"
+                                        },
+                                        {
+                                            "level":  36,
+                                            "moveId":  87,
+                                            "moveIdentifier":  "THUNDER"
+                                        },
+                                        {
+                                            "level":  41,
+                                            "moveId":  268,
+                                            "moveIdentifier":  "CHARGE"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  304,
+                          "speciesIdentifier":  "ARON",
+                          "symbol":  "sAronLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  33,
+                                            "moveIdentifier":  "TACKLE"
+                                        },
+                                        {
+                                            "level":  4,
+                                            "moveId":  106,
+                                            "moveIdentifier":  "HARDEN"
+                                        },
+                                        {
+                                            "level":  7,
+                                            "moveId":  189,
+                                            "moveIdentifier":  "MUD_SLAP"
+                                        },
+                                        {
+                                            "level":  10,
+                                            "moveId":  29,
+                                            "moveIdentifier":  "HEADBUTT"
+                                        },
+                                        {
+                                            "level":  13,
+                                            "moveId":  232,
+                                            "moveIdentifier":  "METAL_CLAW"
+                                        },
+                                        {
+                                            "level":  17,
+                                            "moveId":  334,
+                                            "moveIdentifier":  "IRON_DEFENSE"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  46,
+                                            "moveIdentifier":  "ROAR"
+                                        },
+                                        {
+                                            "level":  25,
+                                            "moveId":  36,
+                                            "moveIdentifier":  "TAKE_DOWN"
+                                        },
+                                        {
+                                            "level":  29,
+                                            "moveId":  231,
+                                            "moveIdentifier":  "IRON_TAIL"
+                                        },
+                                        {
+                                            "level":  34,
+                                            "moveId":  182,
+                                            "moveIdentifier":  "PROTECT"
+                                        },
+                                        {
+                                            "level":  39,
+                                            "moveId":  319,
+                                            "moveIdentifier":  "METAL_SOUND"
+                                        },
+                                        {
+                                            "level":  44,
+                                            "moveId":  38,
+                                            "moveIdentifier":  "DOUBLE_EDGE"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  74,
+                          "speciesIdentifier":  "GEODUDE",
+                          "symbol":  "sGeodudeLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  33,
+                                            "moveIdentifier":  "TACKLE"
+                                        },
+                                        {
+                                            "level":  1,
+                                            "moveId":  111,
+                                            "moveIdentifier":  "DEFENSE_CURL"
+                                        },
+                                        {
+                                            "level":  6,
+                                            "moveId":  300,
+                                            "moveIdentifier":  "MUD_SPORT"
+                                        },
+                                        {
+                                            "level":  11,
+                                            "moveId":  88,
+                                            "moveIdentifier":  "ROCK_THROW"
+                                        },
+                                        {
+                                            "level":  16,
+                                            "moveId":  222,
+                                            "moveIdentifier":  "MAGNITUDE"
+                                        },
+                                        {
+                                            "level":  21,
+                                            "moveId":  120,
+                                            "moveIdentifier":  "SELF_DESTRUCT"
+                                        },
+                                        {
+                                            "level":  26,
+                                            "moveId":  205,
+                                            "moveIdentifier":  "ROLLOUT"
+                                        },
+                                        {
+                                            "level":  31,
+                                            "moveId":  350,
+                                            "moveIdentifier":  "ROCK_BLAST"
+                                        },
+                                        {
+                                            "level":  36,
+                                            "moveId":  89,
+                                            "moveIdentifier":  "EARTHQUAKE"
+                                        },
+                                        {
+                                            "level":  41,
+                                            "moveId":  153,
+                                            "moveIdentifier":  "EXPLOSION"
+                                        },
+                                        {
+                                            "level":  46,
+                                            "moveId":  38,
+                                            "moveIdentifier":  "DOUBLE_EDGE"
+                                        }
+                                    ]
+                      },
+                      {
+                          "speciesId":  299,
+                          "speciesIdentifier":  "NOSEPASS",
+                          "symbol":  "sNosepassLevelUpLearnset",
+                          "source":  "src/data/pokemon/level_up_learnsets/gen_3.h",
+                          "moves":  [
+                                        {
+                                            "level":  1,
+                                            "moveId":  33,
+                                            "moveIdentifier":  "TACKLE"
+                                        },
+                                        {
+                                            "level":  7,
+                                            "moveId":  106,
+                                            "moveIdentifier":  "HARDEN"
+                                        },
+                                        {
+                                            "level":  13,
+                                            "moveId":  88,
+                                            "moveIdentifier":  "ROCK_THROW"
+                                        },
+                                        {
+                                            "level":  16,
+                                            "moveId":  335,
+                                            "moveIdentifier":  "BLOCK"
+                                        },
+                                        {
+                                            "level":  22,
+                                            "moveId":  86,
+                                            "moveIdentifier":  "THUNDER_WAVE"
+                                        },
+                                        {
+                                            "level":  28,
+                                            "moveId":  157,
+                                            "moveIdentifier":  "ROCK_SLIDE"
+                                        },
+                                        {
+                                            "level":  31,
+                                            "moveId":  201,
+                                            "moveIdentifier":  "SANDSTORM"
+                                        },
+                                        {
+                                            "level":  37,
+                                            "moveId":  156,
+                                            "moveIdentifier":  "REST"
+                                        },
+                                        {
+                                            "level":  43,
+                                            "moveId":  192,
+                                            "moveIdentifier":  "ZAP_CANNON"
+                                        },
+                                        {
+                                            "level":  46,
+                                            "moveId":  199,
+                                            "moveIdentifier":  "LOCK_ON"
+                                        }
+                                    ]
+                      }
+                  ],
+    "compiledProbe":  {
+                          "executable":  "build/evidence/csharp-024c-reward/species_probe.exe",
+                          "records":  [
+                                          "species|TREECKO|252",
+                                          "species|TORCHIC|255",
+                                          "species|MUDKIP|258",
+                                          "species|ZIGZAGOON|263",
+                                          "species|POOCHYENA|261",
+                                          "species|WURMPLE|265",
+                                          "species|SILCOON|266",
+                                          "species|CASCOON|268",
+                                          "species|LOTAD|270",
+                                          "species|TAILLOW|276",
+                                          "species|WINGULL|278",
+                                          "species|NINCADA|290",
+                                          "species|SHROOMISH|285",
+                                          "species|WHISMUR|293",
+                                          "species|ELECTRIKE|309",
+                                          "species|ARON|304",
+                                          "species|GEODUDE|74",
+                                          "species|NOSEPASS|299",
+                                          "type|TYPE_GRASS|13",
+                                          "type|TYPE_FIRE|11",
+                                          "type|TYPE_WATER|12",
+                                          "type|TYPE_NORMAL|1",
+                                          "type|TYPE_DARK|18",
+                                          "type|TYPE_BUG|7",
+                                          "type|TYPE_FLYING|3",
+                                          "type|TYPE_GROUND|5",
+                                          "type|TYPE_ELECTRIC|14",
+                                          "type|TYPE_STEEL|9",
+                                          "type|TYPE_ROCK|6",
+                                          "ability|ABILITY_OVERGROW|65",
+                                          "ability|ABILITY_NONE|0",
+                                          "ability|ABILITY_UNBURDEN|84",
+                                          "ability|ABILITY_BLAZE|66",
+                                          "ability|ABILITY_SPEED_BOOST|3",
+                                          "ability|ABILITY_TORRENT|67",
+                                          "ability|ABILITY_DAMP|6",
+                                          "ability|ABILITY_PICKUP|53",
+                                          "ability|ABILITY_GLUTTONY|82",
+                                          "ability|ABILITY_QUICK_FEET|95",
+                                          "ability|ABILITY_RUN_AWAY|50",
+                                          "ability|ABILITY_RATTLED|155",
+                                          "ability|ABILITY_SHIELD_DUST|19",
+                                          "ability|ABILITY_SHED_SKIN|61",
+                                          "ability|ABILITY_SWIFT_SWIM|33",
+                                          "ability|ABILITY_RAIN_DISH|44",
+                                          "ability|ABILITY_OWN_TEMPO|20",
+                                          "ability|ABILITY_GUTS|62",
+                                          "ability|ABILITY_SCRAPPY|113",
+                                          "ability|ABILITY_KEEN_EYE|51",
+                                          "ability|ABILITY_HYDRATION|93",
+                                          "ability|ABILITY_COMPOUND_EYES|14",
+                                          "ability|ABILITY_EFFECT_SPORE|27",
+                                          "ability|ABILITY_POISON_HEAL|90",
+                                          "ability|ABILITY_SOUNDPROOF|43",
+                                          "ability|ABILITY_STATIC|9",
+                                          "ability|ABILITY_LIGHTNING_ROD|31",
+                                          "ability|ABILITY_MINUS|58",
+                                          "ability|ABILITY_STURDY|5",
+                                          "ability|ABILITY_ROCK_HEAD|69",
+                                          "ability|ABILITY_HEAVY_METAL|134",
+                                          "ability|ABILITY_SAND_VEIL|8",
+                                          "ability|ABILITY_MAGNET_PULL|42",
+                                          "ability|ABILITY_SAND_FORCE|159",
+                                          "move|POUND|1",
+                                          "move|LEER|43",
+                                          "move|ABSORB|71",
+                                          "move|QUICK_ATTACK|98",
+                                          "move|PURSUIT|228",
+                                          "move|SCREECH|103",
+                                          "move|MEGA_DRAIN|72",
+                                          "move|AGILITY|97",
+                                          "move|SLAM|21",
+                                          "move|DETECT|197",
+                                          "move|GIGA_DRAIN|202",
+                                          "move|SCRATCH|10",
+                                          "move|GROWL|45",
+                                          "move|FOCUS_ENERGY|116",
+                                          "move|EMBER|52",
+                                          "move|PECK|64",
+                                          "move|SAND_ATTACK|28",
+                                          "move|FIRE_SPIN|83",
+                                          "move|SLASH|163",
+                                          "move|MIRROR_MOVE|119",
+                                          "move|FLAMETHROWER|53",
+                                          "move|TACKLE|33",
+                                          "move|MUD_SLAP|189",
+                                          "move|WATER_GUN|55",
+                                          "move|BIDE|117",
+                                          "move|FORESIGHT|193",
+                                          "move|MUD_SPORT|300",
+                                          "move|TAKE_DOWN|36",
+                                          "move|WHIRLPOOL|250",
+                                          "move|PROTECT|182",
+                                          "move|HYDRO_PUMP|56",
+                                          "move|ENDEAVOR|283",
+                                          "move|TAIL_WHIP|39",
+                                          "move|HEADBUTT|29",
+                                          "move|ODOR_SLEUTH|316",
+                                          "move|PIN_MISSILE|42",
+                                          "move|COVET|343",
+                                          "move|FLAIL|175",
+                                          "move|REST|156",
+                                          "move|BELLY_DRUM|187",
+                                          "move|HOWL|336",
+                                          "move|BITE|44",
+                                          "move|ROAR|46",
+                                          "move|SWAGGER|207",
+                                          "move|SCARY_FACE|184",
+                                          "move|TAUNT|269",
+                                          "move|CRUNCH|242",
+                                          "move|THIEF|168",
+                                          "move|STRING_SHOT|81",
+                                          "move|POISON_STING|40",
+                                          "move|HARDEN|106",
+                                          "move|ASTONISH|310",
+                                          "move|NATURE_POWER|267",
+                                          "move|MIST|54",
+                                          "move|RAIN_DANCE|240",
+                                          "move|WING_ATTACK|17",
+                                          "move|DOUBLE_TEAM|104",
+                                          "move|AERIAL_ACE|332",
+                                          "move|SUPERSONIC|48",
+                                          "move|LEECH_LIFE|141",
+                                          "move|FURY_SWIPES|154",
+                                          "move|MIND_READER|170",
+                                          "move|FALSE_SWIPE|206",
+                                          "move|METAL_CLAW|232",
+                                          "move|DIG|91",
+                                          "move|STUN_SPORE|78",
+                                          "move|LEECH_SEED|73",
+                                          "move|POISON_POWDER|77",
+                                          "move|GROWTH|74",
+                                          "move|SPORE|147",
+                                          "move|UPROAR|253",
+                                          "move|STOMP|23",
+                                          "move|SLEEP_TALK|214",
+                                          "move|HYPER_VOICE|304",
+                                          "move|THUNDER_WAVE|86",
+                                          "move|SPARK|209",
+                                          "move|THUNDER|87",
+                                          "move|CHARGE|268",
+                                          "move|IRON_DEFENSE|334",
+                                          "move|IRON_TAIL|231",
+                                          "move|METAL_SOUND|319",
+                                          "move|DOUBLE_EDGE|38",
+                                          "move|DEFENSE_CURL|111",
+                                          "move|ROCK_THROW|88",
+                                          "move|MAGNITUDE|222",
+                                          "move|SELF_DESTRUCT|120",
+                                          "move|ROLLOUT|205",
+                                          "move|ROCK_BLAST|350",
+                                          "move|EARTHQUAKE|89",
+                                          "move|EXPLOSION|153",
+                                          "move|BLOCK|335",
+                                          "move|ROCK_SLIDE|157",
+                                          "move|SANDSTORM|201",
+                                          "move|ZAP_CANNON|192",
+                                          "move|LOCK_ON|199"
+                                      ]
+                      }
+}
