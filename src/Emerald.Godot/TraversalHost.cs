@@ -46,6 +46,7 @@ public partial class TraversalHost : Control
         try
         {
             var args=OS.GetCmdlineUserArgs();
+            if(args.Contains("--build-battle-cards001")){BattleArtAssets001.BuildOriginalCards(args.FirstOrDefault(a=>a.StartsWith("--card-output="))?[14..]);GetTree().Quit();return;}
             if(args.Contains("--build-battle-art001")){BattleArtAssets001.Build(args.First(a=>a.StartsWith("--art-source="))[13..]);GetTree().Quit();return;}
             ReadGameSaveArguments(args);
             var development=ReadTrainerDevelopmentStart(args);

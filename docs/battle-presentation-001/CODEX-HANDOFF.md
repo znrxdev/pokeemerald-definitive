@@ -1,5 +1,7 @@
 # CODEX-HANDOFF — Battle Presentation Baseline 001
 
+> Actualización vigente: [ORIGINAL-CARD-REFINEMENT.md](ORIGINAL-CARD-REFINEMENT.md). El propietario aprobó el encaje del sprite; la card ahora sigue la distribución original y usa tipografía compacta, HP y EXP reales. Resultado/commit actuales en C:\Users\PC\Documents\Codex\battle-presentation-001\reports\HUD-ORIGINAL-FINAL-RESULT.json. Los apartados siguientes conservan el informe de la primera baseline e542308 y sus resultados históricos.
+
 TASK_ID: EMERALD-CANONICAL-BATTLE-PRESENTATION-BASELINE-001
 STATUS: CANONICAL_IMPLEMENTED_RUNTIME_VERIFIED; OWNER_FINAL_VISUAL_REVIEW_PENDING.
 

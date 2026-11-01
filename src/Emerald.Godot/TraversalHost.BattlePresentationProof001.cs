@@ -21,17 +21,19 @@ public partial class TraversalHost
                 .Select((id, i) => { var m = MoveCatalog.Get(id); return new CampaignMoveView(id, m.Name, i == 2 ? (byte)0 : m.Pp, m.Pp) { Type = m.Type }; }).ToArray();
             CampaignBattleSnapshot Sample(SpeciesId player, SpeciesId opponent, ushort hp, ushort maximum, int move) => new(
                 "UI_FIXTURE_NOT_GAMEPLAY", 1, "Moves", 0, true, 0, move, "A shared view of the current battle.", player, opponent,
-                100, 84, hp, maximum, 91, 133, moves, null, _session.GameState.RandomState);
-            var first = Sample(SpeciesId.Treecko, SpeciesId.Wurmple, 73, 73, 0) with { PlayerLevel = 30, OpponentLevel = 4, OpponentHp = 17, OpponentMaxHp = 17 };
+                100, 84, hp, maximum, 91, 133, moves, null, _session.GameState.RandomState)
+                {PlayerExperience=new(1000000,1000000,1000000,true),PlayerGender=BattleDisplayGender001.Male,OpponentGender=BattleDisplayGender001.Female};
+            var first = Sample(SpeciesId.Treecko, SpeciesId.Wurmple, 73, 73, 0) with { PlayerLevel = 30, OpponentLevel = 4, OpponentHp = 17, OpponentMaxHp = 17,PlayerExperience=new(23027,21760,24294,false) };
             var cases = new[]
             {
                 ("treecko-wurmple-high", first),
-                ("tall-marshtomp-wide-wingull-mid", Sample(SpeciesId.Marshtomp,SpeciesId.Wingull,120,240,1) with { PlayerStatus=PrimaryStatusCondition.Paralysis,PlayerName="WWWWWWWWWWWW" }),
-                ("wide-carvanha-large-marshtomp-critical", Sample(SpeciesId.Carvanha,SpeciesId.Marshtomp,9,333,2) with { PlayerStatus=PrimaryStatusCondition.Poison,OpponentStatus=PrimaryStatusCondition.Burn }),
-                ("transparent-padding-actions",Sample(SpeciesId.Shroomish,SpeciesId.Duskull,60,60,3) with { Phase="Actions",ActionSelection=2 }),
+                ("tall-marshtomp-wide-wingull-mid", Sample(SpeciesId.Marshtomp,SpeciesId.Wingull,120,240,1) with { PlayerLevel=30,PlayerExperience=new(24293,21760,24294,false),PlayerStatus=PrimaryStatusCondition.Paralysis,PlayerName="WWWWWWWWWWWW" }),
+                ("wide-carvanha-large-marshtomp-critical", Sample(SpeciesId.Carvanha,SpeciesId.Marshtomp,9,333,2) with { PlayerLevel=30,PlayerExperience=new(21761,21760,24294,false),PlayerStatus=PrimaryStatusCondition.Poison,OpponentStatus=PrimaryStatusCondition.Burn }),
+                ("transparent-padding-actions",Sample(SpeciesId.Shroomish,SpeciesId.Duskull,60,60,3) with { Phase="Actions",ActionSelection=2,OpponentGender=BattleDisplayGender001.Genderless }),
                 ("four-real-choice-labels",first with { Phase="Party",Choices=new[]{"Marshtomp 140/210","Carvanha 9/333","Shroomish 60/60","Wingull 91/133"},ChoiceSelection=3 }),
                 ("dynamic-message",first with { Phase="Message",Message="The turn has resolved. Choose your next action." }),
-                ("saved-name-glyph-fallback",first with { PlayerName="ÁrbolΩ",PlayerStatus=PrimaryStatusCondition.Burn })
+                ("saved-name-glyph-fallback",first with { PlayerName="ÁrbolΩ",PlayerStatus=PrimaryStatusCondition.Burn }),
+                ("original-reference-card-12-of-36",first with { PlayerLevel=13,PlayerHp=12,PlayerMaxHp=36,PlayerExperience=new(1524,1261,1612,false) })
             };
             // Warm up and sample actual rendered frames, rather than labelling a cap as measured FPS.
             for(int i=0;i<32;i++)await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);

@@ -40,6 +40,49 @@ public static class BattleArtAssets001
             image.SetPixel(x, y, nearest);
         }
     }
+    public static void BuildOriginalCards(string? output = null)
+    {
+        string target=output ?? ProjectSettings.GlobalizePath("res://BattlePresentation001");
+        Directory.CreateDirectory(Path.Combine(target,"OriginalCards"));
+        Save(OriginalCard(true),target,"OriginalCards/player-card.png");
+        Save(OriginalCard(false),target,"OriginalCards/opponent-card.png");
+        GD.Print("ORIGINAL_CARDS001_BUILT separate frames; no names, numbers or filled HP/EXP baked in");
+    }
+    private static Image OriginalCard(bool player)
+    {
+        int height=player?40:30,body=player?34:26;
+        var image=Image.CreateEmpty(112,height,false,Image.Format.Rgba8);image.Fill(Colors.Transparent);
+        image.FillRect(new(6,4,106,body),new Color("4c6557"));
+        foreach(var (inset,hex) in new[]{(0,"243c2f"),(1,"7b8659"),(2,"b9c18c"),(3,"f8f8da")})
+            for(int y=inset;y<body-inset;y++)
+            {
+                int edge=Math.Min(y-inset,body-inset-1-y);int cut=edge==0?3:edge==1?1:0;
+                image.FillRect(new(inset+cut,y,108-2*(inset+cut),1),new Color(hex));
+            }
+        image.FillRect(new(29,13,17,9),new Color("425d4f"));
+        TinyLegend(image,"HP",32,15,new Color("efa96c"));
+        image.FillRect(new(46,14,62,7),new Color("344c42"));
+        image.FillRect(new(47,15,60,5),new Color("d8dec0"));
+        image.FillRect(new(48,16,58,4),new Color("7e8e7e"));
+        if(player)
+        {
+            image.FillRect(new(5,32,103,8),new Color("536d61"));
+            TinyLegend(image,"EXP",12,34,new Color("f0de5b"));
+            image.FillRect(new(27,34,80,5),new Color("4b5962"));
+            image.FillRect(new(28,35,78,3),new Color("bcc5a7"));
+            for(int x=34;x<106;x+=8)image.FillRect(new(x,35,1,3),new Color("91a38e"));
+        }
+        return image;
+    }
+    private static void TinyLegend(Image image,string text,int x,int y,Color color)
+    {
+        var glyphs=new Dictionary<char,string[]>
+        {
+            ['H']=["101","101","111","101","101"],['P']=["110","101","110","100","100"],
+            ['E']=["111","100","110","100","111"],['X']=["101","101","010","101","101"]
+        };
+        foreach(char c in text){var glyph=glyphs[c];for(int row=0;row<5;row++)for(int col=0;col<3;col++)if(glyph[row][col]=='1')image.SetPixel(x+col,y+row,color);x+=4;}
+    }
     private static Image Frame(int width, int height)
     {
         var image = Image.CreateEmpty(width, height, false, Image.Format.Rgba8); image.Fill(Colors.Transparent);

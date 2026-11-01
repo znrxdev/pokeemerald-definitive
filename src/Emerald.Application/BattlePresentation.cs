@@ -14,5 +14,8 @@ public sealed record CampaignBattleSnapshot(string ExecutionId,long Revision,str
     public string? OpponentName {get;init;}
     public PrimaryStatusCondition PlayerStatus {get;init;}
     public PrimaryStatusCondition OpponentStatus {get;init;}
+    public BattleExperienceView001? PlayerExperience {get;init;}
+    public BattleDisplayGender001? PlayerGender {get;init;}
+    public BattleDisplayGender001? OpponentGender {get;init;}
 }
 public sealed record CampaignTurn066(int Number,MoveId PlayerMove,MoveId? OpponentMove,TurnResult? Result,string Outcome,Sfc32State Before,Sfc32State After);

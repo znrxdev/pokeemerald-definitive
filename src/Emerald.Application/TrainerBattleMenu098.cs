@@ -40,7 +40,10 @@ public sealed class TrainerBattleMenu098(WorldEventSession events)
             {
                 PlayerName=campaign.Party.Active!.Nickname??SpeciesCatalog.Get(battle.Player.Species).Name,
                 OpponentName=session.TrainerParty.Active!.Nickname??SpeciesCatalog.Get(battle.Opponent.Species).Name,
-                PlayerStatus=battle.PlayerPersistentStatus.Condition,OpponentStatus=battle.OpponentPersistentStatus.Condition
+                PlayerStatus=battle.PlayerPersistentStatus.Condition,OpponentStatus=battle.OpponentPersistentStatus.Condition,
+                PlayerExperience=BattleExperienceView001.From(campaign.Party.Active!.Pokemon),
+                PlayerGender=BattleCardData001.Gender(campaign.Party.Active!.Personality,SpeciesCatalog.Get(battle.Player.Species).GenderRatio),
+                OpponentGender=BattleCardData001.Gender(session.TrainerParty.Active!.Personality,SpeciesCatalog.Get(battle.Opponent.Species).GenderRatio)
             };
         }
     }

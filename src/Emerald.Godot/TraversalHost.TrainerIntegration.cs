@@ -11,6 +11,7 @@ public partial class TraversalHost
     private string? _trainerProofExecution;
     private int _trainerProofReturns;
     private bool _trainerProofStarted, _trainerProofBattleSeen, _trainerProofBusy, _trainerProofCaptured;
+    private bool _trainerProofExperienceCaptured;
     private readonly List<object> _trainerProofSignals = [];
     private string? _trainerProofPartyBefore;
     private Emerald.Core.Sfc32State _trainerProofRandomBefore;
@@ -73,6 +74,13 @@ public partial class TraversalHost
         }
         if (_trainerMenu?.Snapshot is { } battle)
         {
+            if (!_trainerProofExperienceCaptured && battle.PlayerExperience is { } experience && experience.Total > experience.LevelStart)
+            {
+                _trainerProofExperienceCaptured = true;
+                _trainerProofSignals.Add(new { tick, kind = "RealExperienceProgress", experience, battle.PlayerLevel,
+                    pixels = BattleLayout001.ExperienceFill(experience, BattleLayout001.ExperienceInnerWidth) });
+                Capture("trainer-exp-progress");
+            }
             if (!_trainerProofBattleSeen)
             {
                 _trainerProofBattleSeen = true;

@@ -56,7 +56,7 @@ public sealed class BattlePresentation001Tests
     [InlineData(7,73,9)]
     [InlineData(0,73,0)]
     [InlineData(0,0,0)]
-    [InlineData(1,333,0)]
+    [InlineData(1,333,1)] // source keeps one visible pixel for nonzero HP
     public void HpBarUsesLiteralIntegerGeometryWithoutChangingHealth(int hp,int maximum,int expected)
         =>Assert.Equal(expected,BattleLayout001.HpFill((ushort)hp,(ushort)maximum,98));
 

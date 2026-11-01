@@ -1,10 +1,7 @@
 # NEXT_EXACT_TASK
 
-TASK_ID: EMERALD-CANONICAL-BATTLE-PRESENTATION-BASELINE-001
-Estado: implementación canónica y validación runtime cerradas; revisión artística final del propietario pendiente.
+El encaje de los sprites fue aprobado por el propietario. Se incorporaron su distribución de card original, HP/EXP reales y tipografía compacta con píxeles enteros.
 
-Revisar el encaje corregido de Treecko y los otros sprites traseros detrás del panel, con los PNG originales intactos. Revisar fondo, plataformas, HUD y caja dinámica sobre la build bp001-can. Conservar baseline GameSave 8ddd0eb y sv001-can para recuperación.
+Revisar visualmente la card compacta y la build bp001-card. Conservar los checkpoints/builds anteriores. Ver ORIGINAL-CARD-REFINEMENT.md y el informe final C:\Users\PC\Documents\Codex\battle-presentation-001\reports\HUD-ORIGINAL-FINAL-RESULT.json para el commit y evidencia actualizados.
 
-No iniciar identidad nativa/OTID/CRC/RNG, GameSave V2, nuevos biomas ni otro incremento Battle automáticamente. Esperar el siguiente encargo tras esta entrega.
-
-Ver CODEX-HANDOFF.md y LAYOUT-AND-PROVENANCE.md de esta misma carpeta. Checkpoint canónico final y hashes en C:\Users\PC\Documents\Codex\battle-presentation-001\reports\FINAL-RESULT.json.
+No continuar automáticamente con Battle, identidad nativa/OTID/CRC/RNG, GameSave V2 o nuevos biomas. Esperar el siguiente encargo. Battle global PARTIAL; gameplay autónomo NOT_TESTED.

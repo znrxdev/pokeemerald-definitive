@@ -1,0 +1,15 @@
+{
+  "reference": "original-player-card-reference.png",
+  "sha256": "4bff9609dbf610f9bcf06f70d02443989519830d4ff11d8469455c27edfb12a9",
+  "authority": "Owner-provided original-game card layout and follow-up approval of smaller typography",
+  "frames": "Code-native separate player/opponent frames; static border/HP/EXP legends and empty rails only",
+  "dynamicData": "Real HP/current max, existing-personality gender, existing growth-table experience, level and nickname; no rule changes",
+  "font": "Code-native card-only variable 4x7 pixel glyphs with 1px shadow; original menu font preserved. No fractional filtering or sprite art changes.",
+  "builder": "BattleArtAssets001.BuildOriginalCards; --build-battle-cards001 --card-output=NEW_PRIVATE_DIRECTORY",
+  "sourceVerification": [
+    "pokemon.c:GetGenderFromSpeciesAndPersonality",
+    "battle_interface.c:UpdateHealthboxAttribute EXP range, CalcBarFilledPixels nonzero minimum, MoveBattleBarGraphically max-level EXP cleared",
+    "Existing Core ExperienceTables and SpeciesCatalog growth/gender metadata"
+  ],
+  "sourceAccess": "Static textual consultation only. No frozen C execution, compilation or writes."
+}

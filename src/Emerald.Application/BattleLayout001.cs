@@ -21,8 +21,9 @@ public static class BattleLayout001
     public const int Width = 240, Height = 160, CommandHeight = 42;
     public static BattleRect Screen => new(0, 0, Width, Height);
     public static BattleRect Commands => new(0, Height - CommandHeight, Width, CommandHeight);
-    public static BattleRect OpponentHud => new(6, 6, 112, 38);
-    public static BattleRect PlayerHud => new(Width - 118, Commands.Y - 40, 112, 38);
+    public static BattleRect OpponentHud => new(6, 6, 112, 30);
+    public static BattleRect PlayerHud => new(Width - 118, Commands.Y - 42, 112, 40);
+    public const int HpInnerWidth = 58, ExperienceInnerWidth = 78;
     public static BattleRect PlayerArea => new(8, OpponentHud.Bottom + 2, 104, Commands.Y - OpponentHud.Bottom - 2);
     public static BattleRect OpponentArea => new(128, 4, 104, PlayerHud.Y - 8);
     public static BattleRect PlayerPlatform => new(12, Commands.Y - 13, 115, 22);
@@ -49,7 +50,16 @@ public static class BattleLayout001
     public static int HpFill(ushort hp, ushort maximum, int innerWidth)
     {
         if (innerWidth < 0 || hp > maximum) throw new ArgumentOutOfRangeException(nameof(hp));
-        return maximum == 0 ? 0 : (int)((uint)hp * (uint)innerWidth / maximum);
+        return maximum == 0 || hp == 0 || innerWidth == 0 ? 0 : Math.Max(1,(int)((uint)hp * (uint)innerWidth / maximum));
+    }
+
+    public static int ExperienceFill(BattleExperienceView001? experience, int innerWidth)
+    {
+        if(innerWidth < 0)throw new ArgumentOutOfRangeException(nameof(innerWidth));
+        if(experience is null || experience.AtLevelCap || innerWidth == 0)return 0;
+        if(experience.NextLevelStart <= experience.LevelStart)throw new ArgumentException("Invalid experience interval.",nameof(experience));
+        uint progress=experience.Total <= experience.LevelStart?0:Math.Min(experience.Total-experience.LevelStart,experience.NextLevelStart-experience.LevelStart);
+        return progress==0?0:Math.Max(1,(int)((ulong)progress*(uint)innerWidth/(experience.NextLevelStart-experience.LevelStart)));
     }
 
     public static string Fit(string text, int maximumWidth, Func<string, int> measure)

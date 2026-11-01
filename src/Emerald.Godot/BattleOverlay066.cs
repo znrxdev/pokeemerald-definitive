@@ -8,7 +8,8 @@ public partial class BattleOverlay066 : Control
     private sealed record SpriteSource(Texture2D Texture, BattleRect Ink);
     private CampaignBattleSnapshot? _snapshot;
     private SourceBitmapFont066 _font = null!;
-    private Texture2D _background = null!, _playerGround = null!, _opponentGround = null!, _hud = null!, _commands = null!;
+    private BattleCardFont001 _cardFont = null!;
+    private Texture2D _background = null!, _playerGround = null!, _opponentGround = null!, _hud = null!, _opponentHud = null!, _commands = null!;
     private readonly Dictionary<(SpeciesId Species, bool Player), SpriteSource> _sprites = [];
     public bool ShowSafeAreas { get; set; }
     private readonly List<object> _geometry = [];
@@ -17,11 +18,12 @@ public partial class BattleOverlay066 : Control
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore; TextureFilter = TextureFilterEnum.Nearest; ClipContents = false;
-        Size = new(BattleLayout001.Width, BattleLayout001.Height); _font = new();
+        Size = new(BattleLayout001.Width, BattleLayout001.Height); _font = new(); _cardFont = new();
         _background = GD.Load<Texture2D>("res://BattlePresentation001/background.png");
         _playerGround = GD.Load<Texture2D>("res://BattlePresentation001/platform-player.png");
         _opponentGround = GD.Load<Texture2D>("res://BattlePresentation001/platform-opponent.png");
-        _hud = GD.Load<Texture2D>("res://BattlePresentation001/hud-frame.png");
+        _hud = GD.Load<Texture2D>("res://BattlePresentation001/OriginalCards/player-card.png");
+        _opponentHud = GD.Load<Texture2D>("res://BattlePresentation001/OriginalCards/opponent-card.png");
         _commands = GD.Load<Texture2D>("res://BattlePresentation001/command-frame.png");
         foreach (string file in System.Text.Json.JsonSerializer.Deserialize<string[]>(Godot.FileAccess.GetFileAsString("res://BattlePresentation001/sprites.json"))!)
         {
@@ -40,6 +42,11 @@ public partial class BattleOverlay066 : Control
         _geometry.Add(new{kind="text",text,shown,x,y,budget=width,measured=_font.Measure(shown),withinScreen=x>=0&&x+_font.Measure(shown)<=BattleLayout001.Width&&y>=0&&y+16<=BattleLayout001.Height});
     }
     private void Cursor(int x, int y) => DrawColoredPolygon([new Vector2(x,y+4),new(x+4,y+8),new(x,y+12)],new Color("16454b"));
+    private void CardText(string text,int x,int y,int width)
+    {
+        string shown=BattleLayout001.Fit(text,width,_cardFont.Measure);_cardFont.Draw(this,shown,x,y);
+        _geometry.Add(new{kind="text",text,shown,x,y,budget=width,measured=_cardFont.Measure(shown),font="card-native-4x7-plus-shadow",withinScreen=x>=0&&x+_cardFont.Measure(shown)<=BattleLayout001.Width&&y>=0&&y+8<=BattleLayout001.Height});
+    }
     public override void _Draw()
     {
         if (_snapshot is not { } s || _font is null) return;
@@ -48,8 +55,8 @@ public partial class BattleOverlay066 : Control
         DrawTexture(_playerGround,new(BattleLayout001.PlayerPlatform.X,BattleLayout001.PlayerPlatform.Y));
         if(s.Opponent is {} opponent)Battler(opponent,false);
         if(s.Player is {} player)Battler(player,true);
-        Hud(BattleLayout001.OpponentHud,s.OpponentName??DisplayName(s.Opponent),s.OpponentLevel,s.OpponentHp,s.OpponentMaxHp,s.OpponentStatus,false);
-        Hud(BattleLayout001.PlayerHud,s.PlayerName??DisplayName(s.Player),s.PlayerLevel,s.PlayerHp,s.PlayerMaxHp,s.PlayerStatus,true);
+        Hud(BattleLayout001.OpponentHud,s.OpponentName??DisplayName(s.Opponent),s.OpponentLevel,s.OpponentHp,s.OpponentMaxHp,s.OpponentStatus,false,s.OpponentGender,null);
+        Hud(BattleLayout001.PlayerHud,s.PlayerName??DisplayName(s.Player),s.PlayerLevel,s.PlayerHp,s.PlayerMaxHp,s.PlayerStatus,true,s.PlayerGender,s.PlayerExperience);
         DrawTexture(_commands,new(BattleLayout001.Commands.X,BattleLayout001.Commands.Y));Menu(s);
         if(ShowSafeAreas)foreach(var area in new[]{BattleLayout001.PlayerArea,BattleLayout001.OpponentArea,BattleLayout001.PlayerHud,BattleLayout001.OpponentHud,BattleLayout001.Commands})
             DrawRect(Rect(area),new Color(1,0,1,0.8f),false,1);
@@ -66,21 +73,45 @@ public partial class BattleOverlay066 : Control
             intersectsCommands=placed.Visible.Intersects(BattleLayout001.Commands),nativeScale=1,
             intentionalForegroundOcclusion=placed.HiddenBottomPixels,drawnSourceHeight=drawnHeight});
     }
-    private void Hud(BattleRect rect,string name,byte level,ushort hp,ushort maximum,PrimaryStatusCondition status,bool player)
+    private void Hud(BattleRect rect,string name,byte level,ushort hp,ushort maximum,PrimaryStatusCondition status,bool player,BattleDisplayGender001? gender,BattleExperienceView001? experience)
     {
-        DrawTexture(_hud,new(rect.X,rect.Y));
+        DrawTexture(player?_hud:_opponentHud,new(rect.X,rect.Y));
         string badge=status switch{PrimaryStatusCondition.Burn=>"BRN",PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison=>"PSN",PrimaryStatusCondition.Paralysis=>"PAR",PrimaryStatusCondition.Sleep=>"SLP",PrimaryStatusCondition.Freeze=>"FRZ",_=>""};
-        int nameWidth=rect.Width-12-(badge.Length==0?0:23);
-        string shownName=BattleLayout001.Fit(name,nameWidth,_font.Measure);Text(shownName,rect.X+6,rect.Y,nameWidth);
-        if(badge.Length>0){DrawRect(new(rect.Right-25,rect.Y+4,20,10),new Color("e2c59a"));Text(badge,rect.Right-24,rect.Y,19);}
-        Text("Lv"+level,rect.X+7,rect.Y+13,32);
-        string numbers=hp+"/"+maximum;Text(numbers,rect.Right-7-_font.Measure(numbers),rect.Y+13,63);
-        DrawRect(new(rect.X+6,rect.Y+29,rect.Width-12,6),new Color("284e4c"));
-        DrawRect(new(rect.X+7,rect.Y+30,rect.Width-14,4),new Color("829883"));
-        int pixels=BattleLayout001.HpFill(hp,maximum,rect.Width-14);
-        Color color=hp*2>maximum?new("4fbc79"):hp*5>maximum?new("e2bd4b"):new("db665a");
-        if(pixels>0)DrawRect(new(rect.X+7,rect.Y+30,pixels,4),color);
-        _geometry.Add(new{kind="hud",player,rect,name,shownName,nameWidth,measuredName=_font.Measure(shownName),level,hp,maximum,hpFillPixels=pixels,innerHpWidth=rect.Width-14,status,badge});
+        string levelText="Lv"+level;
+        int levelX=rect.Right-8-_cardFont.Measure(levelText);
+        int nameX=rect.X+9,genderWidth=gender is null or BattleDisplayGender001.Genderless?0:9;
+        int nameWidth=levelX-nameX-3-genderWidth;
+        string shownName=BattleLayout001.Fit(name.ToUpperInvariant(),nameWidth,_cardFont.Measure);
+        CardText(shownName,nameX,rect.Y+5,nameWidth);CardText(levelText,levelX,rect.Y+5,_cardFont.Measure(levelText));
+        if(genderWidth>0)DrawGender(gender!.Value,nameX+_cardFont.Measure(shownName)+2,rect.Y+5);
+        if(badge.Length>0){DrawRect(new(rect.X+7,rect.Y+16,19,9),new Color("ded2aa"));CardText(badge,rect.X+8,rect.Y+17,18);}
+        int pixels=BattleLayout001.HpFill(hp,maximum,BattleLayout001.HpInnerWidth);
+        Color fill=hp*2>maximum?new("58c878"):hp*5>maximum?new("e8c848"):new("e86b58");
+        if(pixels>0)
+        {
+            DrawRect(new(rect.X+48,rect.Y+16,pixels,4),fill);
+            DrawRect(new(rect.X+48,rect.Y+16,pixels,1),fill.Lightened(0.25f));
+            DrawRect(new(rect.X+48,rect.Y+19,pixels,1),fill.Darkened(0.25f));
+        }
+        int expPixels=0;
+        if(player)
+        {
+            string numbers=hp+"/"+maximum;CardText(numbers,rect.Right-8-_cardFont.Measure(numbers),rect.Y+22,_cardFont.Measure(numbers));
+            expPixels=BattleLayout001.ExperienceFill(experience,BattleLayout001.ExperienceInnerWidth);
+            if(expPixels>0)
+            {
+                DrawRect(new(rect.X+28,rect.Y+35,expPixels,3),new Color("36b5e5"));
+                DrawRect(new(rect.X+28,rect.Y+35,expPixels,1),new Color("70e0f5"));
+                DrawRect(new(rect.X+28,rect.Y+37,expPixels,1),new Color("2385c6"));
+            }
+        }
+        _geometry.Add(new{kind="hud",player,rect,name,shownName,nameWidth,measuredName=_cardFont.Measure(shownName),level,hp,maximum,hpFillPixels=pixels,innerHpWidth=BattleLayout001.HpInnerWidth,status,badge,gender,experience,expFillPixels=expPixels,innerExpWidth=BattleLayout001.ExperienceInnerWidth,levelX,nameX,hpRail=new BattleRect(rect.X+48,rect.Y+16,58,4),expRail=player?new BattleRect(rect.X+28,rect.Y+35,78,3):(BattleRect?)null});
+    }
+    private void DrawGender(BattleDisplayGender001 gender,int x,int y)
+    {
+        string[] glyph=gender==BattleDisplayGender001.Male?["0000111","0000011","0110101","1001000","1001000","0110000","0000000"]:["0111000","1000100","1000100","0111000","0010000","0111000","0010000"];
+        Color color=gender==BattleDisplayGender001.Male?new("409cbd"):new("d87091");
+        for(int row=0;row<glyph.Length;row++)for(int col=0;col<glyph[row].Length;col++)if(glyph[row][col]=='1')DrawRect(new(x+col,y+row,1,1),color);
     }
     private void Menu(CampaignBattleSnapshot s)
     {

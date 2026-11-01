@@ -2,6 +2,8 @@
 
 Task: `EMERALD-CANONICAL-BATTLE-PRESENTATION-BASELINE-001`.
 
+Latest card refinement: see [ORIGINAL-CARD-REFINEMENT.md](ORIGINAL-CARD-REFINEMENT.md), including the owner-requested original layout, live EXP and smaller card typography. The sprite composition approved by the owner is preserved.
+
 Base: canonical GameSave V1 commit `8ddd0eb37672735b1064ea5639b5a040fb4b46a1`.
 The approved concept defines environments, frames and composition; it is not a source of Pokémon sprites.
 
@@ -11,11 +13,11 @@ The existing SubViewport remains **240×160**, presented at nearest-neighbour **
 
 | Region | x | y | width | height |
 |---|---:|---:|---:|---:|
-| Opponent HUD | 6 | 6 | 112 | 38 |
-| Player HUD | 122 | 78 | 112 | 38 |
+| Opponent HUD | 6 | 6 | 112 | 30 |
+| Player HUD | 122 | 76 | 112 | 40 |
 | Command foreground | 0 | 118 | 240 | 42 |
-| Player visible safe area | 8 | 46 | 104 | 72 |
-| Opponent safe area | 128 | 4 | 104 | 70 |
+| Player visible safe area | 8 | 38 | 104 | 80 |
+| Opponent safe area | 128 | 4 | 104 | 68 |
 | Near platform, partly behind foreground | 12 | 105 | 115 | 22 |
 | Far platform | 135 | 58 | 98 | 17 |
 
@@ -55,7 +57,7 @@ dotnet build PokemonEmeraldDefinitive.slnx --no-restore -p:UseSharedCompilation=
 dotnet test PokemonEmeraldDefinitive.slnx --no-build --no-restore --logger trx
 ```
 
-The compiled production host accepts `--battle-presentation-proof --evidence-dir=NEW_DIRECTORY` after the engine `--` separator. It uses the real view and seven labelled **VISUAL_FIXTURE_NOT_GAMEPLAY** cases, captures geometry/PNGs and checks that party/RNG/money remain unchanged. Run with `--max-fps 30` and `60`. The existing `--gamesave-proof=write/read` independently tests actual NPC/menu/turns, confirmed victory, world return, save, full process exit and a second process loading the file without replaying the battle or reward.
+The compiled production host accepts `--battle-presentation-proof --evidence-dir=NEW_DIRECTORY` after the engine `--` separator. It uses the real view and eight labelled **VISUAL_FIXTURE_NOT_GAMEPLAY** cases, captures geometry/PNGs and checks that party/RNG/money remain unchanged. Run with `--max-fps 30` and `60`. The existing `--gamesave-proof=write/read` independently tests actual NPC/menu/turns, confirmed victory, world return, save, full process exit and a second process loading the file without replaying the battle or reward.
 
 Automated graphical validation uses the retained private-desktop harness in `C:\Users\PC\Documents\Codex\battle-presentation-001\tools`; it never switches desktop or falls back to foreground execution. Receipts and independent cross-process assertions are in that workspace's `evidence/` and `private-saves/`. Tests operate on private saves only.
 
