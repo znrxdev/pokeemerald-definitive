@@ -1,0 +1,132 @@
+{
+  "Schema": 1,
+  "Kind": "ORIGINAL_STATIC_CLOCK_ASSETS",
+  "SourceRoot": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+  "Sources": [
+    {
+      "Path": "graphics/wallclock/clock.png",
+      "Sha256": "3AE1B4976231883CB816CE2E33790A0FCBDB91BD6FF748712FE18A93F7119CFA",
+      "Bytes": 1195
+    },
+    {
+      "Path": "graphics/wallclock/clock_start.bin",
+      "Sha256": "5D6A6408AABA63E5CB5C4C2C34295E53DA9A61F837DC92256F990965A09AFB0D",
+      "Bytes": 1280
+    },
+    {
+      "Path": "graphics/wallclock/clock_view.bin",
+      "Sha256": "CA67C987592CD16CFFDCC40C10D2F7CB5BEE3B1463DAEAE8C9B891399970E90C",
+      "Bytes": 1280
+    },
+    {
+      "Path": "graphics/wallclock/female.pal",
+      "Sha256": "C770380790EE71F3647CAE5812B1E7B0F041A887972CA26BB454C0719EFCC67B",
+      "Bytes": 211
+    },
+    {
+      "Path": "graphics/wallclock/hand.png",
+      "Sha256": "7A8B19BBC80630A1635F4B8EB5BD53A5E8C2E59608CB1E6C3C99C7AB97000187",
+      "Bytes": 204
+    },
+    {
+      "Path": "graphics/wallclock/male.pal",
+      "Sha256": "BEC80CD474B57F736CB7FFFC82EFA8DD84FC1898A14A9246A269155FDCFCF77C",
+      "Bytes": 208
+    },
+    {
+      "Path": "src/wallclock.c",
+      "Sha256": "CBB350A9F0520C914732DD527E7772CBC9F6D68D41762669A1BFDD7DA7B6EB0F",
+      "Bytes": 26474
+    }
+  ],
+  "Outputs": [
+    {
+      "Name": "clock-male-start.png",
+      "Width": 240,
+      "Height": 160,
+      "Sha256": "BD443074CADE20BA141E446DB8C74C735DD57F1F26EF248490F0F8DD2A11B86F",
+      "RgbaSha256": "730E522984D2F14618658293B777111E40F8BAB4878E753D7AA2B0BEF26D0B16"
+    },
+    {
+      "Name": "clock-male-view.png",
+      "Width": 240,
+      "Height": 160,
+      "Sha256": "70E417D211C4DCE4E2CA314FD1CDCD0C3D0DB7069C3776409B3D64D9A196BE09",
+      "RgbaSha256": "73E835331CC9A2CF7364E71B6D45E0284910CE6C5BA28FACE95E9E7DC0F63B09"
+    },
+    {
+      "Name": "clock-male-minute.png",
+      "Width": 64,
+      "Height": 64,
+      "Sha256": "C9968CD99F9F753530B10F10F303C4A3A29144590C08E962695D46F0A2C38987",
+      "RgbaSha256": "4300446A8F33656E51FF29DF755E1B87285D4B68D4070AA223A981144B90EB32"
+    },
+    {
+      "Name": "clock-male-hour.png",
+      "Width": 64,
+      "Height": 64,
+      "Sha256": "B072E5CBFB50E5C669B2978195AB54EB01D2D9191C49D5B4A6B8127BB46F6248",
+      "RgbaSha256": "D5BB2A5838C128A9C3CF743A95B1A625AED172C2CE3A6D8D2828B34A55D94C4A"
+    },
+    {
+      "Name": "clock-male-am.png",
+      "Width": 16,
+      "Height": 16,
+      "Sha256": "C1BC5A711F375DCE5F2C4CA5A988729E6DA0F4FE96087F65DBAEF71C27730DBE",
+      "RgbaSha256": "6CC5175E0E50194226C8588B8399F3CDEB88549CF5558259B67C28A25CC87701"
+    },
+    {
+      "Name": "clock-male-pm.png",
+      "Width": 16,
+      "Height": 16,
+      "Sha256": "CF4317693D9B2E0A2D055C598FBCF3AA3A13988F016C5ABF2D79622581A0264F",
+      "RgbaSha256": "8E5AFACFBCC6208BA7E41036EC85CFE0BF855CA75B12761F9B9DCC209CB188E5"
+    },
+    {
+      "Name": "clock-female-start.png",
+      "Width": 240,
+      "Height": 160,
+      "Sha256": "B0B3CEEDD07D4D0E3F77B503A5B217D04C4828A0CE331D5882D17244C82E97C1",
+      "RgbaSha256": "20CDE71929548715CB584EB64F2DE7B2682B421F141D35FC4865F9D32A02A650"
+    },
+    {
+      "Name": "clock-female-view.png",
+      "Width": 240,
+      "Height": 160,
+      "Sha256": "95C7FFABF3C93E28957C5F71CDF096DD46F3556DF07BC2F0EEBC006688F88C10",
+      "RgbaSha256": "17FD43F207641DB7D399E36C581587DA2CA4A35B986BB241BF8CE6AD65A9EB22"
+    },
+    {
+      "Name": "clock-female-minute.png",
+      "Width": 64,
+      "Height": 64,
+      "Sha256": "C9968CD99F9F753530B10F10F303C4A3A29144590C08E962695D46F0A2C38987",
+      "RgbaSha256": "4300446A8F33656E51FF29DF755E1B87285D4B68D4070AA223A981144B90EB32"
+    },
+    {
+      "Name": "clock-female-hour.png",
+      "Width": 64,
+      "Height": 64,
+      "Sha256": "B072E5CBFB50E5C669B2978195AB54EB01D2D9191C49D5B4A6B8127BB46F6248",
+      "RgbaSha256": "D5BB2A5838C128A9C3CF743A95B1A625AED172C2CE3A6D8D2828B34A55D94C4A"
+    },
+    {
+      "Name": "clock-female-am.png",
+      "Width": 16,
+      "Height": 16,
+      "Sha256": "C1BC5A711F375DCE5F2C4CA5A988729E6DA0F4FE96087F65DBAEF71C27730DBE",
+      "RgbaSha256": "6CC5175E0E50194226C8588B8399F3CDEB88549CF5558259B67C28A25CC87701"
+    },
+    {
+      "Name": "clock-female-pm.png",
+      "Width": 16,
+      "Height": 16,
+      "Sha256": "CF4317693D9B2E0A2D055C598FBCF3AA3A13988F016C5ABF2D79622581A0264F",
+      "RgbaSha256": "8E5AFACFBCC6208BA7E41036EC85CFE0BF855CA75B12761F9B9DCC209CB188E5"
+    }
+  ],
+  "Background": "Original32x20tilemap visible30x20; palette0 index0 opaque",
+  "Hands": "OAM1D sprite tile order; original360 pivot offsets",
+  "Filtering": "nearest, fix_alpha_border=false",
+  "SourceExecuted": false
+}

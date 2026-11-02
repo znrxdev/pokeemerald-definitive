@@ -11,6 +11,7 @@ public partial class TraversalHost
     private string? _nicknameOwner;
     private SourceActorCatalog? _campaignActors;
     private readonly Dictionary<Sprite2D,SourceActorDefinition> _campaignActorDefinitions=[];
+    private readonly Dictionary<Sprite2D,SourceActorAnimationClock> _campaignActorClocks=[];
     private readonly DoorPresenter066 _campaignDoors=new();
     private readonly Dictionary<string,Sprite2D> _campaignEmotes=[];
     private readonly HashSet<SourceMetatileChange> _drawnCampaignMetatiles=[];
@@ -32,11 +33,20 @@ public partial class TraversalHost
         if(!_normalCampaign)return;
         foreach(var child in GetChildren())if(child is Control control)control.Visible=false;
         _picture.GetParent().RemoveChild(_picture);AddChild(_picture);_picture.Visible=true;
-        void CenterWorld()=>_picture.Position=(Size-new Vector2(720,480))/2;
+        void CenterWorld()
+        {
+            var nativeDisplay=new Vector2(720,480);
+            float scale=Math.Min(Size.X/nativeDisplay.X,Size.Y/nativeDisplay.Y);
+            _picture.Size=nativeDisplay;_picture.Scale=new(scale,scale);
+            _picture.Position=(Size-nativeDisplay*scale)/2;
+            if(_campaignSaveStatus is not null)
+            {_campaignSaveStatus.Position=new(24,Size.Y-25);_campaignSaveStatus.Size=new(Size.X-48,20);}
+        }
         CenterWorld();Resized+=CenterWorld;
         _dialogueSpeaker.Visible=false;
         _campaignSaveStatus=Text($"F5: guardar · F9: cargar · {_productBindings.Start}: menú · {_productBindings.A}: interactuar",15);
         _campaignSaveStatus.Position=new(24,Size.Y-42);AddChild(_campaignSaveStatus);
+        _campaignSaveStatus.AutowrapMode=TextServer.AutowrapMode.Off;CenterWorld();
         _campaignActors=new(Godot.FileAccess.GetFileAsString("res://Actors066/catalog.json"));
         BindCampaignActor(_avatar,_campaignActors.Find(_session.PlayerGender==0?"OBJ_EVENT_GFX_BRENDAN_NORMAL":"OBJ_EVENT_GFX_MAY_NORMAL")!);
         SetupProductUi();
@@ -71,6 +81,7 @@ public partial class TraversalHost
     private void UpdateCampaignPresentation()
     {
         if(!_normalCampaign)return;
+        _campaignSaveStatus!.Visible=_session.Events?.Clock.Snapshot is null&&RawBattle003() is null;
         if(_session.WildFailure is not null)_campaignSaveStatus!.Text="Este contexto de encuentro todavía no está disponible.";
         _avatar.Visible=!_session.IsPlayerHidden;
         if(_session.Events?.Choice is {} choice)
@@ -83,7 +94,10 @@ public partial class TraversalHost
         else if(_campaignNicknameInput is not null){_campaignNicknameInput.Visible=false;_nicknameOwner=null;}
         var world=_session.Snapshot;
         var moving=_session.Events?.MovementPoses.FirstOrDefault(p=>p.ObjectId=="PLAYER");
-        PoseCampaignActor(_avatar,_campaignActorDefinitions[_avatar],moving?.Facing??world.Facing,moving?.Command.StartsWith("walk",StringComparison.Ordinal)==true||world.Phase is "Walking" or "Transition",moving?.ElapsedTicks??world.DurationTicks-world.RemainingTicks);
+        bool playerWalking=moving?.Command.StartsWith("walk",StringComparison.Ordinal)==true||world.Phase is "Walking" or "Transition";
+        var playerFacing=moving?.Facing??world.Facing;
+        int playerElapsed=_campaignActorClocks[_avatar].Sample(world.Tick,playerFacing,playerWalking,moving is null&&world.Phase=="Idle"&&HeldDirection()==playerFacing);
+        PoseCampaignActor(_avatar,_campaignActorDefinitions[_avatar],playerFacing,playerWalking,playerElapsed);
         foreach(var pair in _npcs)
         {
             var map=_session.Catalogue.Maps.FirstOrDefault(m=>pair.Key.StartsWith(m.Id+":",StringComparison.Ordinal));
@@ -95,7 +109,10 @@ public partial class TraversalHost
             if(actor is null)continue;
             var pose=_session.Events?.MovementPoses.FirstOrDefault(p=>p.ObjectId==actor.LocalId);
             bool idle=definition.MovementType.StartsWith("MOVEMENT_TYPE_WALK_IN_PLACE",StringComparison.Ordinal);
-            PoseCampaignActor(pair.Value,asset,pose?.Facing??actor.Facing,pose?.Command.StartsWith("walk",StringComparison.Ordinal)==true||idle,idle?(int)world.Tick:pose?.ElapsedTicks??0);
+            var facing=pose?.Facing??actor.Facing;
+            bool walking=pose?.Command.StartsWith("walk",StringComparison.Ordinal)==true||idle;
+            int elapsed=_campaignActorClocks[pair.Value].Sample(world.Tick,facing,walking);
+            PoseCampaignActor(pair.Value,asset,facing,walking,elapsed);
             if(world.Map=="MAP_INSIDE_OF_TRUCK"&&_session.Truck is {} truck)
             {
                 var t=truck.Snapshot;var offset=actor.LocalId=="LOCALID_TRUCK_BOX_TOP"?new Vector2(3-t.CameraX,t.BoxTopY):actor.LocalId=="LOCALID_TRUCK_BOX_BOTTOM_L"?new Vector2(-t.CameraX,t.BoxLeftY):new Vector2(-3-t.CameraX,t.BoxRightY);
@@ -104,7 +121,7 @@ public partial class TraversalHost
         }
         if(world.Map=="MAP_INSIDE_OF_TRUCK"&&_session.Truck is {} sequence)_camera.Offset=new(sequence.Snapshot.CameraX,sequence.Snapshot.CameraY);else _camera.Offset=Vector2.Zero;
         _campaignDoors.Update(_session.Events?.Doors?.Poses??[],_nodes,_maps);
-        _clockOverlay?.Present(_session.Events?.Clock.Snapshot);
+        _clockOverlay?.Present(_session.Events?.Clock.Snapshot,_session.PlayerGender);
         if(_session.Snapshot.Map=="MAP_INSIDE_OF_TRUCK")UpdateTruckDoor();
         _warpShade.Color=new(0,0,0,Math.Max(_session.Events?.SceneDarkness??0,_session.Truck?.Snapshot.Darkness??0));
         foreach(var old in _drawnCampaignMetatiles.Where(m=>!_session.MetatileChanges.Contains(m)).ToArray())
@@ -128,8 +145,8 @@ public partial class TraversalHost
     private void BindCampaignActor(Sprite2D sprite,SourceActorDefinition definition)
     {
         foreach(var marker in sprite.GetChildren())marker.QueueFree();
-        string texture=definition.GraphicsId switch{"OBJ_EVENT_GFX_BRENDAN_NORMAL"=>"res://Startup001/brendan-walk.png","OBJ_EVENT_GFX_MAY_NORMAL"=>"res://Startup001/may-walk.png",_=>definition.Texture};
-        sprite.Texture=GD.Load<Texture2D>(texture)??throw new InvalidDataException("Source-compatible actor texture missing.");sprite.Offset=new(0,-definition.Height/2f);sprite.RegionEnabled=true;sprite.RegionRect=new(0,0,definition.Width,definition.Height);_campaignActorDefinitions[sprite]=definition;
+        sprite.Texture=GD.Load<Texture2D>(definition.Texture)??throw new InvalidDataException("Original actor texture missing.");sprite.Scale=Vector2.One;sprite.Offset=new(0,-definition.Height/2f);sprite.RegionEnabled=true;sprite.RegionRect=new(0,0,definition.Width,definition.Height);_campaignActorDefinitions[sprite]=definition;
+        _campaignActorClocks[sprite]=new();
     }
     private static void PoseCampaignActor(Sprite2D sprite,SourceActorDefinition definition,Facing facing,bool walk,int elapsed)
     {var frame=SourceActorCatalog.Pose(definition,facing,walk,elapsed);sprite.RegionRect=new(frame.Frame*definition.Width,0,definition.Width,definition.Height);sprite.FlipH=frame.FlipH;}

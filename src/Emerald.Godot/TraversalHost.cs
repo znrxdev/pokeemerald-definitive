@@ -12,6 +12,7 @@ public partial class TraversalHost : Control
     private SubViewport _viewport=null!;
     private Camera2D _camera=null!;
     private Sprite2D _avatar=null!;
+    private Node2D _actorLayer=null!;
     private Label _status=null!,_details=null!,_inspect=null!;
     private TextureRect _picture=null!;
     private readonly Dictionary<string,Node2D> _nodes=[];
@@ -51,6 +52,7 @@ public partial class TraversalHost : Control
         try
         {
             var args=OS.GetCmdlineUserArgs();
+            if(args.FirstOrDefault(a=>a.StartsWith("--build-world-presentation001=")) is{} worldAssets){WorldPresentationAssets001.Build(worldAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.FirstOrDefault(a=>a.StartsWith("--build-battle-visual-assets003=")) is{} visualAssets){BattleVisualAssets003.Build(visualAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.Contains("--startup-art-proof")){var gallery=new HeroArtGallery001();AddChild(gallery);gallery.Run(args.First(a=>a.StartsWith("--evidence-dir="))[15..]);return;}
             if(args.FirstOrDefault(a=>a.StartsWith("--build-startup-assets=")) is {} startupAssets){StartupAssets001.Build(startupAssets.Split('=',2)[1]);GetTree().Quit();return;}
@@ -133,6 +135,7 @@ public partial class TraversalHost : Control
             foreach(var map in catalogue.Maps)placements.TryAdd(map.Id,new(map.Id,0,0));
             _placements=placements;
             BuildUi();BuildWorld();SetupTrainerPresentation();SetupGameSavePresentation();SetupCampaignPresentation();_ready=true;UpdateVisual(0);
+            if(args.Contains("--world-fixes-validation=depth")){RunActorDepthProof001();return;}
             if(args.Contains("--battle-presentation-proof")){RunBattlePresentationProof001();return;}
             GD.Print($"TRAVERSAL_READY original avatar; Application→World; maps={_maps.Count}; fixed ticks=60; no Godot collision authority");
         }
@@ -156,7 +159,8 @@ public partial class TraversalHost : Control
         var dialogueBox=new VBoxContainer();_dialoguePanel.AddChild(dialogueBox);
         _dialogueSpeaker=Text("",14);_dialogueText=Text("",17);_dialogueHint=Text("",13);
         foreach(var label in new[]{_dialogueSpeaker,_dialogueText,_dialogueHint}){label.AddThemeColorOverride("font_color",new Color("263b50"));dialogueBox.AddChild(label);}
-        _warpShade=new ColorRect{Size=new Vector2(720,480),Color=new Color(0,0,0,0),MouseFilter=MouseFilterEnum.Ignore};_picture.AddChild(_warpShade);
+        _warpShade=new ColorRect{Size=new Vector2(240,160),Color=new Color(0,0,0,0),MouseFilter=MouseFilterEnum.Ignore};
+        var fadeLayer=new CanvasLayer{Layer=90};_viewport.AddChild(fadeLayer);fadeLayer.AddChild(_warpShade);
         visual.AddChild(Text("Flechas / WASD: caminar · F2: visor de mapas 044 · F3: estadísticas 043",14));
         visual.AddChild(Text("Vista original 240 × 160 a escala 3× · clic: inspeccionar celda visible",14));
         var side=new VBoxContainer{CustomMinimumSize=new Vector2(390,0),SizeFlagsHorizontal=SizeFlags.ExpandFill};side.AddThemeConstantOverride("separation",10);body.AddChild(side);
@@ -171,24 +175,26 @@ public partial class TraversalHost : Control
     }
     private void BuildWorld()
     {
+        _actorLayer=new Node2D{Name="WorldActors",ZIndex=15,YSortEnabled=true};_viewport.AddChild(_actorLayer);
         foreach(var pair in _placements)
         {
             var map=_maps[pair.Key];
             if(!ResourceLoader.Exists($"res://Imported/{map.Name}/{map.Name}.tscn") || !ResourceLoader.Exists($"res://Imported/{map.Name}/atlas.png"))
             {GD.Print($"MAP_PRESENTATION_UNAVAILABLE {map.Name}; warps will reject before commit");continue;}
             var node=GD.Load<PackedScene>($"res://Imported/{map.Name}/{map.Name}.tscn").Instantiate<Node2D>();node.Position=new(pair.Value.X,pair.Value.Y);_viewport.AddChild(node);_nodes[pair.Key]=node;
-            var gaps=new Node2D{Name="SourceGapOverlay",ZIndex=100};node.AddChild(gaps);
+            var gaps=new Node2D{Name="SourceGapOverlay",ZIndex=100,Visible=!_normalCampaign};node.AddChild(gaps);
             gaps.Draw+=()=>{var ids=map.SourceGaps.Select(g=>g.AtlasIndex).ToHashSet();foreach(var c in map.DrawCells.Where(c=>ids.Contains(c.AtlasIndex)))gaps.DrawRect(new Rect2(c.X*8,c.Y*8,8,8),new Color(1,.1f,.8f,.75f));};gaps.QueueRedraw();
             foreach(var obj in _session.Catalogue.Find(pair.Key)!.Objects)
             {
                 string? asset=obj.GraphicsId switch{"OBJ_EVENT_GFX_BOY_2"=>"boy2","OBJ_EVENT_GFX_TWIN"=>"twin","OBJ_EVENT_GFX_YOUNGSTER"=>"youngster","OBJ_EVENT_GFX_BUG_CATCHER"=>"bug_catcher",_=>null};
-                var npc=new Sprite2D{Position=node.Position+new Vector2(obj.X*16+8,obj.Y*16+16),ZIndex=15,Offset=new Vector2(0,-16),TextureFilter=TextureFilterEnum.Nearest};
+                var npc=new Sprite2D{Position=node.Position+new Vector2(obj.X*16+8,obj.Y*16+16),Offset=new Vector2(0,-16),TextureFilter=TextureFilterEnum.Nearest};
                 if(asset is not null){npc.Texture=GD.Load<Texture2D>($"res://Actors/{asset}.png");npc.RegionEnabled=true;npc.RegionRect=new Rect2(0,0,16,32);}
                 else{var marker=new Polygon2D{Polygon=[new(-4,-8),new(0,-12),new(4,-8),new(0,-4)],Color=new Color("e8b765")};npc.AddChild(marker);}
-                _viewport.AddChild(npc);_npcs[$"{pair.Key}:{obj.LocalId}"]=npc;
+                _actorLayer.AddChild(npc);_npcs[$"{pair.Key}:{obj.LocalId}"]=npc;
             }
         }
-        _avatar=new Sprite2D{Texture=GD.Load<Texture2D>("res://Actors/brendan.png"),RegionEnabled=true,RegionRect=new Rect2(0,0,16,32),Offset=new Vector2(0,-16),ZIndex=16,TextureFilter=TextureFilterEnum.Nearest};_viewport.AddChild(_avatar);
+        BuildWorldBorders();
+        _avatar=new Sprite2D{Texture=GD.Load<Texture2D>("res://Actors/brendan.png"),RegionEnabled=true,RegionRect=new Rect2(0,0,16,32),Offset=new Vector2(0,-16),TextureFilter=TextureFilterEnum.Nearest};_actorLayer.AddChild(_avatar);
         _camera=new Camera2D{Enabled=true,PositionSmoothingEnabled=false,LimitLeft=_placements.Values.Min(p=>p.X),LimitTop=_placements.Values.Min(p=>p.Y),LimitRight=_placements.Max(p=>p.Value.X+_maps[p.Key].Width*16),LimitBottom=_placements.Max(p=>p.Value.Y+_maps[p.Key].Height*16)};_viewport.AddChild(_camera);
     }
     public override void _Input(InputEvent input)
@@ -225,6 +231,7 @@ public partial class TraversalHost : Control
     public override void _PhysicsProcess(double delta)
     {
         if(!_ready||_finishing)return;
+        if(_worldFixCapturePending)return;
         DriveStartupWorldValidation();
         if(_finishing)return;
         if(_productPause)return;
@@ -232,6 +239,8 @@ public partial class TraversalHost : Control
         {
             if(AdvanceBattleVisual003())return;
             long next=_session.Snapshot.Tick+1;
+            DriveWorldFixes001(next);
+            if(_finishing)return;
             DriveWildCampaignValidation(next);
             DriveNewGameValidation(next);
             DriveBreakthroughProof(next);
@@ -295,6 +304,8 @@ public partial class TraversalHost : Control
             // Los interiores menores que la pantalla se centran sobre fondo negro, sin estirar sus tiles.
             _camera.LimitLeft=left-Math.Max(0,(240-width)/2);_camera.LimitRight=left+width+Math.Max(0,(240-width)/2);
             _camera.LimitTop=top-Math.Max(0,(160-height)/2);_camera.LimitBottom=top+height+Math.Max(0,(160-height)/2);
+            if(IsOutdoor(_maps[s.Map]))
+            {_camera.LimitLeft=left-120;_camera.LimitRight=left+width+120;_camera.LimitTop=top-80;_camera.LimitBottom=top+height+80;}
             _visibleMap=s.Map;
         }
         _warpShade.Color=new Color(0,0,0,_session.WarpSnapshot.InputLocked?.7f:0);
@@ -334,6 +345,7 @@ public partial class TraversalHost : Control
             if(d is not null){_dialogueSpeaker.Text=$"{(d.Speaker=="LOCALID_3"?"Niño de Villa Raíz":d.Speaker=="Sign"?"Cartel":d.Speaker)}";_dialogueText.Text=d.VisibleText??d.Text;_dialogueHint.Text=$"Z / Enter: continuar     {d.Page} / {d.PageCount}";}
         }
         UpdateCampaignPresentation();
+        ObserveWorldFixes001();
     }
     private void Inspect(InputEvent input)
     {

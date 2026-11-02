@@ -122,7 +122,17 @@ public sealed partial class WorldEventSession
     }
     public bool SubmitNickname(string owner,string? name)=>_specials?.SubmitNickname(owner,name)==true;
     public void ValidateProgram(string id)=>_content.GetExecutable(id,_world);
-    public EventCommandResult RunMapCallback(string map,string id) => map==_world.CurrentMap?Begin(id,null,"Map callback"):Result(false,"StaleMapCallback");
+    public EventCommandResult RunMapCallback(string map,string id)
+    {
+        if(map!=_world.CurrentMap)return Result(false,"StaleMapCallback");
+        bool priorNeutral=RequiresNeutralInput;int priorLocks=_host.LockCount;
+        var result=Begin(id,null,"Map callback");
+        // Synchronous housekeeping callbacks do not take player control. A
+        // dialogue, movement, battle, error or explicit lock retains its gate.
+        if(result.Accepted&&!IsActive&&_lastResult=="EventCompleted"&&_host.LockCount==priorLocks)
+            RequiresNeutralInput=priorNeutral;
+        return result;
+    }
     public bool SubmitStarterCommand(string owner,long revision,CampaignBattleCommand command)
     {
         if(!IsActive||_executor?.ExecutionId!=owner||StarterBattle?.Submit(owner,revision,command)!=true)return false;

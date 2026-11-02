@@ -13,6 +13,7 @@ window/size/window_height_override=900
 window/size/resizable=true
 window/size/no_focus=true
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 window/size/window_min_width=980
 window/size/window_min_height=820
 

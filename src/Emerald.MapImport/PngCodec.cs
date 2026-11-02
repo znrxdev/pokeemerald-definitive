@@ -18,10 +18,10 @@ public sealed record IndexedImage(int Width, int Height, byte[] Indices)
 public static class PngCodec
 {
     private static readonly byte[] Signature = [137, 80, 78, 71, 13, 10, 26, 10];
-    public static IndexedImage ReadIndexed(byte[] bytes,int maximumIndex=15)
+    public static IndexedImage ReadIndexed(byte[] bytes,int maximumIndex=15,bool allowInvertedGrayscale4Bpp=false)
     {
         if (bytes.Length < 33 || !bytes.AsSpan(0, 8).SequenceEqual(Signature))throw new InvalidDataException("Not a PNG.");
-        int offset = 8, width = 0, height = 0, depth = 0;bool ended = false;using var compressed = new MemoryStream();
+        int offset = 8, width = 0, height = 0, depth = 0,colorType=-1;bool ended = false;using var compressed = new MemoryStream();
         while (offset + 12 <= bytes.Length)
         {
             int length = checked((int)BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(offset, 4)));
@@ -32,7 +32,9 @@ public static class PngCodec
             {
                 if (length != 13)throw new InvalidDataException("Invalid IHDR.");
                 width = checked((int)BinaryPrimitives.ReadUInt32BigEndian(data[..4]));height = checked((int)BinaryPrimitives.ReadUInt32BigEndian(data.Slice(4, 4)));depth = data[8];
-                if (maximumIndex is not(15 or 255)||width is < 1 or > 8192 || height is < 1 or > 8192 || data[9] != 3 || data[10] != 0 || data[11] != 0 || data[12] != 0 || depth is not (1 or 2 or 4 or 8))throw new InvalidDataException("Only reviewed non-interlaced indexed PNG is supported.");
+                colorType=data[9];
+                bool reviewedColor=colorType==3||allowInvertedGrayscale4Bpp&&colorType==0&&depth==4&&maximumIndex==15;
+                if (maximumIndex is not(15 or 255)||width is < 1 or > 8192 || height is < 1 or > 8192 || !reviewedColor || data[10] != 0 || data[11] != 0 || data[12] != 0 || depth is not (1 or 2 or 4 or 8))throw new InvalidDataException("Only reviewed non-interlaced indexed PNG is supported.");
             }
             else if (type == "IDAT")compressed.Write(data);
             else if (type == "IEND") { ended = true;break; }
@@ -55,6 +57,9 @@ public static class PngCodec
             }
             for (int x = 0; x < width; x++)indices[y * width + x] = (byte)((packed[y * stride + x * depth / 8] >> (8 - depth - (x * depth % 8))) & ((1 << depth) - 1));
         }
+        // gbagfx/main.c WriteTileImage(...,!image.hasPalette), gfx.c4bpp:
+        // grayscale white15 is transparent index0; black0 becomes index15.
+        if(colorType==0)for(int i=0;i<indices.Length;i++)indices[i]=(byte)(15-indices[i]);
         if (indices.Any(x => x > maximumIndex))throw new InvalidDataException("PNG contains indices outside the requested bitplane.");
         return new(width, height, indices);
     }

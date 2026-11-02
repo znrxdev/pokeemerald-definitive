@@ -26,7 +26,7 @@ public partial class BootHost : Control
             var args=OS.GetCmdlineUserArgs();
             if(args.Contains("--battle-animation-gallery003")){AddChild(new BattleAnimationGallery003{Output=args.First(a=>a.StartsWith("--evidence-dir="))[15..],Size=Size});return;}
             if(args.Any(Legacy)){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://TraversalHost.tscn");return;}
-            _replay=args.Any(a=>a.StartsWith("--new-game-validation=")||a.StartsWith("--wild-campaign-validation=")||a.StartsWith("--startup-world-validation="));_female=args.Contains("--new-game-may");
+            _replay=args.Any(a=>a.StartsWith("--new-game-validation=")||a.StartsWith("--wild-campaign-validation=")||a.StartsWith("--startup-world-validation=")||a.StartsWith("--world-fixes-validation="));_female=args.Contains("--new-game-may");
             _evidence=args.FirstOrDefault(a=>a.StartsWith("--evidence-dir="))?[15..];
             _saveDirectory=Path.GetFullPath(args.FirstOrDefault(a=>a.StartsWith("--save-dir="))?.Split('=',2)[1]??ProjectSettings.GlobalizePath("user://saves"));
             _continue=File.Exists(Path.Combine(_saveDirectory,"gamesave-v1.json"));
@@ -42,7 +42,7 @@ public partial class BootHost : Control
         }
         catch(Exception ex){Fail(ex);}
     }
-    private void Layout(){if(_canvas is null)return;float scale=Math.Max(1,MathF.Floor(Math.Min(Size.X/240,Size.Y/160)));_canvas.Scale=new(scale,scale);_canvas.Position=(Size-new Vector2(240,160)*scale)/2;}
+    private void Layout(){if(_canvas is null)return;var logical=_canvas.Size;float scale=Math.Min(Size.X/logical.X,Size.Y/logical.Y);_canvas.Scale=new(scale,scale);_canvas.Position=(Size-logical*scale)/2;}
     private void SavePreferences()
     {
         if(_preferencesBlocked)return;
@@ -139,6 +139,7 @@ public partial class BootHost : Control
     }
     private void ReplayInput()
     {
+        if(CaptureWorldFixFrontend001())return;
         var phase=_session.Snapshot.Phase;
         if(phase==FrontendPhase.Gender&&_female&&!_genderSelected){_genderSelected=true;Send(Enum.Parse<Key>(_bindings.Down));return;}
         if(phase==FrontendPhase.NameEntry)

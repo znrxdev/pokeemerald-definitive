@@ -20,6 +20,7 @@ public sealed partial class TraversalSession : IEventWarpService
     private bool _warpNeutral;
     private ResolvedWorldWarp? _pendingWarp;
     private MapPosition _warpRollback;
+    private string? _warpDoorOwner;
     public WarpTransitionSnapshot WarpSnapshot => new(_warpPhase, _warpTicks > 0, _warpNeutral, _warpSequence, _warpResult, _pendingWarp);
     public const int WalkTicks=16, TurnTicks=4;
     private readonly WorldState _world;
@@ -184,10 +185,30 @@ public sealed partial class TraversalSession : IEventWarpService
         _pendingWarp=resolution.Warp;
         _warpSequence++;
         _warpPhase="Preparing";_warpResult=resolution.Reason;_warpTicks=6;
+        if(resolution.Accepted&&CanAnimateWarpDoor(_world.Position))
+        {
+            _warpDoorOwner="warp-door-"+_warpSequence;
+            Events!.Doors!.Start(_warpDoorOwner,_world.Position.X,_world.Position.Y,true);
+            _warpPhase="OpeningDoor";_warpTicks=20;
+            WarpSignal("DoorOpening",_warpDoorOwner);
+        }
         WarpSignal("WarpPreparing",resolution.Reason);
+    }
+    private bool CanAnimateWarpDoor(MapPosition p)
+    {
+        var map=Catalogue.Find(p.Map);var cell=map?.Cell(p.X,p.Y);
+        return Events?.Doors is not null&&_doors is not null&&cell?.Behavior==0x69
+            &&_doors.Definitions.Any(d=>d.MetatileId==cell.MetatileId&&map!.OriginalLayoutJson.Contains(d.Tileset,StringComparison.Ordinal));
     }
     private void AdvanceWarp()
     {
+        if(_warpPhase is "OpeningDoor" or "ClosingDoor")
+        {
+            Events!.Doors!.AdvanceClock(_warpDoorOwner!,_tick);
+            if(--_warpTicks>0)return;
+            if(_warpPhase=="OpeningDoor"){_warpPhase="Preparing";_warpTicks=6;return;}
+        }
+        else
         if (--_warpTicks>0) return;
         if (_warpPhase=="Preparing")
         {
@@ -211,10 +232,17 @@ public sealed partial class TraversalSession : IEventWarpService
             catch(Exception ex) { reason="ResourceLoadFailed:"+ex.GetType().Name+":"+ex.Message; }
             if (ready)
             {
+                if(_warpDoorOwner is{} oldDoor){Events?.Doors?.ClearExecution(oldDoor);_warpDoorOwner=null;}
                 _world.SetPlayerHidden(false);
                 EnterMap();_from=_to=_world.Position;
                 _warpResult="Committed";_warpPhase="Revealing";
                 WarpSignal("WarpCommitted",System.Text.Json.JsonSerializer.Serialize(_pendingWarp));
+                if(_scriptWarpOwner is null&&CanAnimateWarpDoor(_pendingWarp!.WarpPosition))
+                {
+                    var door=_pendingWarp.WarpPosition;_warpDoorOwner="warp-door-"+_warpSequence;
+                    Events!.Doors!.Start(_warpDoorOwner,door.X,door.Y,false);
+                    _warpPhase="RevealingDoor";
+                }
             }
             else
             {
@@ -226,6 +254,9 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         else
         {
+            if(_warpPhase=="RevealingDoor")
+            {_warpPhase="ClosingDoor";_warpTicks=20;WarpSignal("DoorClosing",_warpDoorOwner!);return;}
+            if(_warpDoorOwner is{} doorOwner){Events?.Doors?.ClearExecution(doorOwner);_warpDoorOwner=null;}
             // La entrada retenida no puede producir otra transición ni consumir el paso dos veces.
             _warpPhase="Idle";_warpNeutral=true;_phase="Idle";
             if(_scriptWarpOwner is {} owner){if(_warpResult=="Committed")_scriptWarpCompleted=owner;else _scriptWarpFailure=_warpResult;_scriptWarpOwner=null;}

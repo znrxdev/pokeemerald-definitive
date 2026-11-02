@@ -112,6 +112,7 @@ public partial class TraversalHost
                 loadedFingerprint=_newGameInitialLoadedFingerprint,fingerprint=LegalFingerprint(_session),save=SaveFile,saveSha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))),
                 turns=_session.Events?.StarterBattle?.Turns,observations=_newGameObservations,inputEvents=_inputEvents
             },new JsonSerializerOptions{WriteIndented=true}));
+            WriteWorldFixes001();
             GD.Print("LEGAL_NEW_GAME001 PASS "+_newGameProbe);GetTree().Quit();
         }
         catch(Exception ex){Fail(ex);}
