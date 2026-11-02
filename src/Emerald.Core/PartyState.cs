@@ -12,6 +12,10 @@ public sealed record PartyPokemon(
     IReadOnlyList<MoveState> Moves,
     PersistentStatus Status)
 {
+    /// <summary>Absent in legacy data; populated explicitly for source-owned campaign acquisitions.</summary>
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+    public uint? OriginalTrainerId {get;init;}
+
     /// <summary>Null means the source species name is displayed. The saved
     /// nickname is deliberately separate from PersistentPokemon.Species.</summary>
     public string? Nickname { get; init; }

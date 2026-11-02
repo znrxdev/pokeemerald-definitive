@@ -12,24 +12,28 @@ public sealed class EventContentCatalog
     private readonly IReadOnlyDictionary<string,SourceDialogueEntry> _dialogues;
     public bool MovementEnabled { get; }
     public bool TrainerBattlesEnabled { get; }
-    public EventContentCatalog(SourceEventBundle bundle,bool movementEnabled=false,bool trainerBattlesEnabled=false)
+    public bool SourceObjectsEnabled {get;}
+    public bool SceneServicesEnabled {get;}
+    public EventContentCatalog(SourceEventBundle bundle,bool movementEnabled=false,bool trainerBattlesEnabled=false,bool sourceObjectsEnabled=false,bool sceneServicesEnabled=false)
     {
-        MovementEnabled=movementEnabled;TrainerBattlesEnabled=trainerBattlesEnabled;
+        MovementEnabled=movementEnabled;TrainerBattlesEnabled=trainerBattlesEnabled;SourceObjectsEnabled=sourceObjectsEnabled;SceneServicesEnabled=sceneServicesEnabled;
         if(bundle.SchemaVersion!=1 || bundle.MacroSourceSha256.Length!=64)throw new InvalidDataException("Invalid event bundle provenance.");
         _events=bundle.Events.ToDictionary(e=>e.Id,StringComparer.Ordinal);
         _dialogues=bundle.Dialogues.ToDictionary(e=>e.Id,StringComparer.Ordinal);
     }
     public static EventContentCatalog Read(string json)=>new(JsonSerializer.Deserialize<SourceEventBundle>(json,JsonOptions)??throw new InvalidDataException("Empty event bundle."));
     public SourceDialogueEntry Dialogue(string id)=>_dialogues.GetValueOrDefault(id)??throw new InvalidDataException("Missing source dialogue: "+id);
-    public UnifiedSourceProgram GetExecutable(string id)
+    public UnifiedSourceProgram GetExecutable(string id,WorldState? world=null)
     {
         if(!_events.TryGetValue(id,out var entry))throw new NotSupportedException("Unimported source event: "+id);
         if(entry.BlockReason is not null || entry.Program is null)throw new NotSupportedException(entry.BlockReason??"No compiled program.");
         var result=DataDrivenEventProgramCodec.ToCompiled(entry.Program);
+        if(result.EntryConditions is{Count:>0} constraints&&(world is null||constraints.Any(p=>world.GetVar(p.Key)!=p.Value)))throw new NotSupportedException("Source entry conditions not satisfied: "+id);
         foreach(var op in result.Operations)
         {
             // No comenzar una escena cuyo siguiente servicio no puede completarse en este host.
-            if(!SupportedOperation(op.Code) && !(TrainerBattlesEnabled && op.Code==EventOpCode.StartTrainerBattle) && !(MovementEnabled && op.Code is EventOpCode.ApplyMovement or EventOpCode.Delay or EventOpCode.WaitMovement or EventOpCode.WaitMovementAll))throw new NotSupportedException("Unavailable host capability: "+op.Code);
+            bool sceneSpecial=SceneServicesEnabled&&(op.Code==EventOpCode.Special&&op.Argument is "StartWallClock" or "Special_ViewWallClock" or "InitSecretBaseDecorationSprites" or "TurnOffTVScreen" or "GetRivalSonDaughterString" or "GetPlayerBigGuyGirlString" or "ChooseStarter" or "HealPlayerParty" or "BufferLeadSpeciesName" or "ChangePokemonNickname"||op.Code is EventOpCode.PlayBgm or EventOpCode.SaveBgm or EventOpCode.FadeDefaultBgm);
+            if(!(TrainerBattlesEnabled&&op.Code==EventOpCode.StartTrainerBattle)&&!sceneSpecial&&!(SceneServicesEnabled&&op.Code==EventOpCode.Special && op.Argument=="CheckPlayerGender") && !(SceneServicesEnabled&&op.Code is EventOpCode.OpenDoor or EventOpCode.CloseDoor or EventOpCode.WaitDoorAnimation or EventOpCode.WarpSilent or EventOpCode.WarpToPosition or EventOpCode.WaitState or EventOpCode.PlaySe or EventOpCode.HidePlayer or EventOpCode.ShowPlayer or EventOpCode.FadeScreen or EventOpCode.SetMetatile or EventOpCode.SetDynamicWarp or EventOpCode.SetRespawn or EventOpCode.InitializeBerryTree or EventOpCode.SetGraphicsVariable or EventOpCode.Choice or EventOpCode.PlayFanfare or EventOpCode.WaitFanfare) && !(SourceObjectsEnabled && op.Code is EventOpCode.SetObjectPosition or EventOpCode.SetObjectPermanentPosition or EventOpCode.SetObjectMovementType or EventOpCode.AddObject or EventOpCode.RemoveObject) && !SupportedOperation(op.Code) && !(MovementEnabled && op.Code is EventOpCode.ApplyMovement or EventOpCode.Delay or EventOpCode.WaitMovement or EventOpCode.WaitMovementAll))throw new NotSupportedException("Unavailable host capability: "+op.Code);
             if(MovementEnabled && op.Code==EventOpCode.ApplyMovement && string.IsNullOrEmpty(op.Argument2))throw new NotSupportedException("Legacy movement requires timed source compilation.");
             if(op.Code==EventOpCode.ApplyMovement && !string.IsNullOrEmpty(op.Argument2))_=TimedMovementProgramCodec.Read(op.Argument2);
             if(op.Code==EventOpCode.StartTrainerBattle)
@@ -40,7 +44,8 @@ public sealed class EventContentCatalog
             if(op.Code==EventOpCode.Message)
             {
                 var text=Dialogue(op.Argument);
-                if(text.SourceSha256.Length!=64 || text.RawText.Contains('{') || System.Text.RegularExpressions.Regex.IsMatch(text.RawText,@"\\(?![npl])"))throw new NotSupportedException("Unsupported text controls/placeholders: "+text.Id);
+                if(SceneServicesEnabled)SourceTextVariables.Validate(text.RawText);
+                if(text.SourceSha256.Length!=64 || !SceneServicesEnabled&&text.RawText.Contains('{') || System.Text.RegularExpressions.Regex.IsMatch(text.RawText,@"\\(?![npl])"))throw new NotSupportedException("Unsupported text controls/placeholders: "+text.Id);
             }
         }
         return result;

@@ -15,6 +15,8 @@ public sealed record DataDrivenEventProgram(
     IReadOnlyList<string> UnsupportedCommands,
     IReadOnlyList<DataDrivenEventOperation> Operations)
 {
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string,int>? EntryConditions {get;init;}
     public bool IsSupported => UnsupportedCommands.Count == 0 && Operations.Count > 0;
 }
 
@@ -47,16 +49,17 @@ public static class DataDrivenEventProgramCodec
     public static DataDrivenEventProgram FromCompiled(UnifiedSourceProgram program)
     {
         ArgumentNullException.ThrowIfNull(program);
-        return new(CurrentSchemaVersion, program.Label, program.Backend, program.SourcePath,
+        return new(program.EntryConditions is{Count:>0}?2:CurrentSchemaVersion, program.Label, program.Backend, program.SourcePath,
             program.SourceLine, program.SourceSha256, program.UnsupportedCommands,
-            program.Operations.Select(DataDrivenEventOperation.FromRuntime).ToArray());
+            program.Operations.Select(DataDrivenEventOperation.FromRuntime).ToArray()){EntryConditions=program.EntryConditions};
     }
 
     public static UnifiedSourceProgram ToCompiled(DataDrivenEventProgram program)
     {
         ArgumentNullException.ThrowIfNull(program);
-        if (program.SchemaVersion != CurrentSchemaVersion)
+        if (program.SchemaVersion != CurrentSchemaVersion && !(program.SchemaVersion==2&&program.Backend=="control-flow-constraints-v1"&&program.EntryConditions is{Count:>0}))
             throw new NotSupportedException($"Unsupported event-content schema {program.SchemaVersion}; expected {CurrentSchemaVersion}.");
+        if(program.SchemaVersion==1&&program.EntryConditions is not null||program.EntryConditions?.Any(p=>!Regex.IsMatch(p.Key,@"^VAR_[A-Za-z0-9_]+$")||p.Value is <0 or >65535)==true)throw new InvalidDataException("Invalid constrained event schema/guards.");
         ArgumentNullException.ThrowIfNull(program.UnsupportedCommands);
         ArgumentNullException.ThrowIfNull(program.Operations);
         if (string.IsNullOrWhiteSpace(program.Label) || string.IsNullOrWhiteSpace(program.Backend) || string.IsNullOrWhiteSpace(program.SourcePath) ||
@@ -76,7 +79,7 @@ public static class DataDrivenEventProgramCodec
             operations.Add(operation.ToRuntime());
         }
         return new(program.Label, program.Backend, program.SourcePath, program.SourceLine,
-            program.SourceSha256, operations, []);
+            program.SourceSha256, operations, []){EntryConditions=program.EntryConditions};
     }
 
     public static SourceHashVerification VerifySourceHash(DataDrivenEventProgram program, string? repositoryRoot = null)
@@ -94,7 +97,7 @@ public static class DataDrivenEventProgramCodec
     {
         var needsArgument = operation.Code is EventOpCode.Special or EventOpCode.SpecialVar or EventOpCode.Message or EventOpCode.SetVar or EventOpCode.CopyVar
             or EventOpCode.SetFlag or EventOpCode.ClearFlag or EventOpCode.GiveItem or EventOpCode.RemoveItem
-            or EventOpCode.CheckItem or EventOpCode.Warp or EventOpCode.WarpSilent or EventOpCode.WarpToPosition or EventOpCode.ApplyMovement
+            or EventOpCode.SetDynamicWarp or EventOpCode.SetRespawn or EventOpCode.CheckItem or EventOpCode.Warp or EventOpCode.WarpSilent or EventOpCode.WarpToPosition or EventOpCode.ApplyMovement
             or EventOpCode.AnimateInPlace or EventOpCode.WaitState or EventOpCode.Call or EventOpCode.Jump;
         if (needsArgument && string.IsNullOrWhiteSpace(operation.Argument))
             throw new InvalidDataException($"Event '{label}' has opcode {operation.Code} without its required argument.");
@@ -103,7 +106,7 @@ public static class DataDrivenEventProgramCodec
             throw new InvalidDataException($"Event '{label}' has specialvar without a VAR_ destination.");
         if (operation.Code is EventOpCode.Delay or EventOpCode.MovementDelay && operation.Value < 0)
             throw new InvalidDataException($"Event '{label}' has a negative delay.");
-        if (operation.Code is EventOpCode.SetObjectPosition or EventOpCode.SetObjectPermanentPosition or EventOpCode.WarpToPosition
+        if (operation.Code is EventOpCode.SetObjectPosition or EventOpCode.SetObjectPermanentPosition or EventOpCode.WarpToPosition or EventOpCode.SetDynamicWarp
             && (operation.Value < 0 || operation.Value2 < 0))
             throw new InvalidDataException($"Event '{label}' has a negative coordinate.");
     }

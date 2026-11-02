@@ -1,0 +1,2347 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "LittlerootTown_BrendansHouse_1F_EventScript_PetalburgGymReport",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_BrendansHouse_1F_EventScript_PetalburgGymReport",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+        "sourceLine": 81,
+        "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8005",
+            "value": 0,
+            "target": "LOCALID_PLAYERS_HOUSE_1F_MOM",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "5",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "VAR_0x8005",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "28",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_1F_Movement_PlayerApproachTVForGymMale",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_1F_Movement_PlayerApproachTVForGymMale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playBgm",
+            "argument": "MUS_ENCOUNTER_INTERVIEWER",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_MaybeDadWillBeOn",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_1F_Movement_MomMakeRoomToSeeTVMale",
+            "value": 0,
+            "target": "VAR_0x8005",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_1F_Movement_MomMakeRoomToSeeTVMale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_1F_Movement_PlayerMoveToTVMale",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_1F_Movement_PlayerMoveToTVMale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "36",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterLeft",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterLeft\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_ItsOverWeMissedHim",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_GoIntroduceYourselfNextDoor",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_TEMP_1",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_1F_Movement_MomReturnToSeatMale",
+            "value": 0,
+            "target": "VAR_0x8005",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_1F_Movement_MomReturnToSeatMale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "44",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_PIN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_ExclamationMark",
+            "value": 0,
+            "target": "VAR_0x8005",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_ExclamationMark\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022emote_exclamation_mark\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:9,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_Delay48",
+            "value": 0,
+            "target": "VAR_0x8005",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_Delay48\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_OhComeQuickly",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterUp",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterUp\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_ReportFromPetalburgGym",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeDefaultBgm",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "TurnOffTVScreen",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SYS_TV_HOME",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 35,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_INTRO_STATE",
+            "value": 7,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_BrendansHouse_1F_EventScript_YoureNewNeighbor",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_BrendansHouse_1F_EventScript_YoureNewNeighbor",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+        "sourceLine": 87,
+        "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_PIN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_ExclamationMark",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_1F_MOM",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_ExclamationMark\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022emote_exclamation_mark\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:9,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_Delay48",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_1F_MOM",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_Delay48\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterLeft",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterLeft\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_1F_Movement_RivalMomApproach",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_1F_MOM",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_1F_Movement_RivalMomApproach\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00221725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "GetRivalSonDaughterString",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_1F_Text_OhYoureTheNewNeighbor",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_MET_RIVAL_MOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_HOUSES_STATE_MAY",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_BrendansHouse_2F_EventScript_RivalsPokeBall",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_BrendansHouse_2F_EventScript_RivalsPokeBall",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+        "sourceLine": 50,
+        "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_LITTLEROOT_RIVAL_STATE",
+            "value": 2,
+            "target": "5",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_2F_Text_ItsRivalsPokeBall",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 10,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "addObject",
+            "argument": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_2F_Movement_BrendanEnters",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_2F_Movement_BrendanEnters\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00224EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_PIN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_ExclamationMark",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_ExclamationMark\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022emote_exclamation_mark\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:9,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_Delay48",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_Delay48\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 10,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playBgm",
+            "argument": "MUS_ENCOUNTER_BRENDAN",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_FACING",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "32",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_FACING",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "42",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_FACING",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "52",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_FACING",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "62",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_RIVAL_STATE",
+            "value": 3,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F_POKE_BALL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_TOWN_STATE",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "saveBgm",
+            "argument": "MUS_DUMMY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeDefaultBgm",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_2F_Movement_BrendanApproachPlayerNorth",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_2F_Movement_BrendanApproachPlayerNorth\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00224EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_2F_Text_BrendanWhoAreYou",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_2F_Movement_PlayerWatchBrendanNorth",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_2F_Movement_PlayerWatchBrendanNorth\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00224EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_2F_Movement_BrendanWalkToPCNorth",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_2F_Movement_BrendanWalkToPCNorth\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00224EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_2F_Movement_BrendanApproachPlayerSouth",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_2F_Movement_BrendanApproachPlayerSouth\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00224EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_2F_Text_BrendanWhoAreYou",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_2F_Movement_PlayerWatchBrendanSouth",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_2F_Movement_PlayerWatchBrendanSouth\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00224EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_2F_Movement_BrendanWalkToPCSouth",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_2F_Movement_BrendanWalkToPCSouth\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00224EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_2F_Movement_BrendanApproachPlayerWest",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_2F_Movement_BrendanApproachPlayerWest\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00224EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_2F_Text_BrendanWhoAreYou",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_2F_Movement_PlayerWatchBrendanWest",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_2F_Movement_PlayerWatchBrendanWest\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00224EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_2F_Movement_BrendanWalkToPCWest",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_2F_Movement_BrendanWalkToPCWest\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00224EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_2F_Movement_BrendanApproachPlayerEast",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_2F_Movement_BrendanApproachPlayerEast\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00224EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterUp",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterUp\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_2F_Text_BrendanWhoAreYou",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_2F_Movement_BrendanWalkToPCEast",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_2F_Movement_BrendanWalkToPCEast\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00224EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_1F_EventScript_PetalburgGymReport",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_MaysHouse_1F_EventScript_PetalburgGymReport",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_MaysHouse_1F/scripts.inc",
+        "sourceLine": 80,
+        "sourceSha256": "9B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8005",
+            "value": 0,
+            "target": "LOCALID_PLAYERS_HOUSE_1F_MOM",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "5",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterLeft",
+            "value": 0,
+            "target": "VAR_0x8005",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterLeft\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "28",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_1F_Movement_PlayerApproachTVForGymFemale",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_1F_Movement_PlayerApproachTVForGymFemale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playBgm",
+            "argument": "MUS_ENCOUNTER_INTERVIEWER",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_MaybeDadWillBeOn",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_1F_Movement_MomMakeRoomToSeeTVFemale",
+            "value": 0,
+            "target": "VAR_0x8005",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_1F_Movement_MomMakeRoomToSeeTVFemale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_1F_Movement_PlayerMoveToTVFemale",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_1F_Movement_PlayerMoveToTVFemale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "36",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_ItsOverWeMissedHim",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_GoIntroduceYourselfNextDoor",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_TEMP_1",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_1F_Movement_MomReturnToSeatFemale",
+            "value": 0,
+            "target": "VAR_0x8005",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_1F_Movement_MomReturnToSeatFemale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "44",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_PIN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_ExclamationMark",
+            "value": 0,
+            "target": "VAR_0x8005",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_ExclamationMark\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022emote_exclamation_mark\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:9,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_Delay48",
+            "value": 0,
+            "target": "VAR_0x8005",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_Delay48\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_OhComeQuickly",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterUp",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterUp\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_ReportFromPetalburgGym",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeDefaultBgm",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "TurnOffTVScreen",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SYS_TV_HOME",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 35,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_INTRO_STATE",
+            "value": 7,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_1F_EventScript_YoureNewNeighbor",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_MaysHouse_1F_EventScript_YoureNewNeighbor",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown_MaysHouse_1F/scripts.inc",
+        "sourceLine": 86,
+        "sourceSha256": "9B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_PIN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_ExclamationMark",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_1F_MOM",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_ExclamationMark\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022emote_exclamation_mark\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:9,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_Delay48",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_1F_MOM",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_Delay48\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_1F_Movement_RivalMomApproach",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_1F_MOM",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_1F_Movement_RivalMomApproach\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_1F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00229B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "GetRivalSonDaughterString",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_1F_Text_OhYoureTheNewNeighbor",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_MET_RIVAL_MOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_HOUSES_STATE_BRENDAN",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_2F_EventScript_RivalsPokeBall",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_MaysHouse_2F_EventScript_RivalsPokeBall",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_MaysHouse_2F/scripts.inc",
+        "sourceLine": 49,
+        "sourceSha256": "CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_LITTLEROOT_RIVAL_STATE",
+            "value": 2,
+            "target": "5",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_2F_Text_ItsRivalsPokeBall",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 10,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "addObject",
+            "argument": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_2F_Movement_MayEnters",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_2F_Movement_MayEnters\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_PIN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_ExclamationMark",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_ExclamationMark\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022emote_exclamation_mark\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:9,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_Delay48",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_Delay48\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 10,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playBgm",
+            "argument": "MUS_ENCOUNTER_MAY",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_FACING",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "32",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_FACING",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "42",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_FACING",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "52",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_FACING",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "61",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_RIVAL_STATE",
+            "value": 3,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_2F_POKE_BALL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_TOWN_STATE",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "saveBgm",
+            "argument": "MUS_DUMMY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeDefaultBgm",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_2F_Movement_MayApproachPlayerNorth",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_2F_Movement_MayApproachPlayerNorth\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterLeft",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterLeft\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_2F_Text_MayWhoAreYou",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_2F_Movement_PlayerWatchMayNorth",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_2F_Movement_PlayerWatchMayNorth\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_2F_Movement_MayWalkToPCNorth",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_2F_Movement_MayWalkToPCNorth\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_2F_Movement_MayApproachPlayerSouth",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_2F_Movement_MayApproachPlayerSouth\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterLeft",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterLeft\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_2F_Text_MayWhoAreYou",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_2F_Movement_PlayerWatchMaySouth",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_2F_Movement_PlayerWatchMaySouth\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_2F_Movement_MayWalkToPCSouth",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_2F_Movement_MayWalkToPCSouth\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_2F_Movement_MayApproachPlayerWest",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_2F_Movement_MayApproachPlayerWest\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterUp",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterUp\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_2F_Text_MayWhoAreYou",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_2F_Movement_MayWalkToPCWest",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_2F_Movement_MayWalkToPCWest\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_2F_Movement_MayApproachPlayerEast",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_2F_Movement_MayApproachPlayerEast\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterLeft",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterLeft\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RivalsHouse_2F_Text_MayWhoAreYou",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_2F_Movement_PlayerWatchMayEast",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_2F_Movement_PlayerWatchMayEast\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_2F_Movement_MayWalkToPCEast",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_2F_Movement_MayWalkToPCEast\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_2F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_1F_Text_MaybeDadWillBeOn",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+      "sourceLine": 313,
+      "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+      "rawText": "MOM: Look! It\u0027s PETALBURG GYM!\\nMaybe DAD will be on!",
+      "displayText": "MOM: Look! It\u0027s PETALBURG GYM!\nMaybe DAD will be on!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_1F_Text_ItsOverWeMissedHim",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+      "sourceLine": 317,
+      "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+      "rawText": "MOM: Oh\u2026 It\u0027s over.\\pI think DAD was on, but we missed him.\\nToo bad.",
+      "displayText": "MOM: Oh\u2026 It\u0027s over.\fI think DAD was on, but we missed him.\nToo bad.",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_1F_Text_GoIntroduceYourselfNextDoor",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+      "sourceLine": 322,
+      "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+      "rawText": "Oh, yes.\\nOne of DAD\u0027s friends lives in town.\\pPROF. BIRCH is his name.\\pHe lives right next door, so you should\\ngo over and introduce yourself.",
+      "displayText": "Oh, yes.\nOne of DAD\u0027s friends lives in town.\fPROF. BIRCH is his name.\fHe lives right next door, so you should\ngo over and introduce yourself.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_1F_Text_OhComeQuickly",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+      "sourceLine": 309,
+      "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+      "rawText": "MOM: Oh! {PLAYER}, {PLAYER}!\\nQuick! Come quickly!",
+      "displayText": "MOM: Oh! {PLAYER}, {PLAYER}!\nQuick! Come quickly!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_1F_Text_ReportFromPetalburgGym",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+      "sourceLine": 370,
+      "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+      "rawText": "INTERVIEWER: \u2026We brought you this\\nreport from in front of PETALBURG GYM.",
+      "displayText": "INTERVIEWER: \u2026We brought you this\nreport from in front of PETALBURG GYM.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RivalsHouse_1F_Text_OhYoureTheNewNeighbor",
+      "sourcePath": "data/maps/LittlerootTown_MaysHouse_1F/scripts.inc",
+      "sourceLine": 319,
+      "sourceSha256": "9B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C",
+      "rawText": "Oh, hello. And you are?\\p\u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026\\n\u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026\\pOh, you\u0027re {PLAYER}{KUN}, our new next-door\\nneighbor! Hi!\\pWe have a {STR_VAR_1} about the same\\nage as you.\\pOur {STR_VAR_1} was excited about making\\na new friend.\\pOur {STR_VAR_1} is upstairs, I think.",
+      "displayText": "Oh, hello. And you are?\f\u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026\n\u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026\fOh, you\u0027re {PLAYER}{KUN}, our new next-door\nneighbor! Hi!\fWe have a {STR_VAR_1} about the same\nage as you.\fOur {STR_VAR_1} was excited about making\na new friend.\fOur {STR_VAR_1} is upstairs, I think.",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RivalsHouse_2F_Text_ItsRivalsPokeBall",
+      "sourcePath": "data/maps/LittlerootTown_MaysHouse_2F/scripts.inc",
+      "sourceLine": 362,
+      "sourceSha256": "CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376",
+      "rawText": "It\u0027s {RIVAL}\u0027s POK\u00E9 BALL!\\pBetter leave it right where it is.",
+      "displayText": "It\u0027s {RIVAL}\u0027s POK\u00E9 BALL!\fBetter leave it right where it is.",
+      "controls": [
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RivalsHouse_2F_Text_BrendanWhoAreYou",
+      "sourcePath": "data/maps/LittlerootTown_MaysHouse_2F/scripts.inc",
+      "sourceLine": 338,
+      "sourceSha256": "CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376",
+      "rawText": "Hey!\\nYou\u2026\\pWho are you?\\pOh, you\u0027re {PLAYER}, aren\u0027t you?\\nMoved in next door, right?\\pI didn\u0027t know that you\u0027re a girl.\\pDad, PROF. BIRCH, said that our new\\nnext-door neighbor is a GYM LEADER\u0027s\\lkid, so I assumed you\u0027d be a guy.\\pMy name\u0027s BRENDAN.\\nSo, hi, neighbor!\\pHuh? Hey, {PLAYER}, don\u0027t you have\\na POK\u00E9MON?\\pDo you want me to go catch you one?\\pAw, darn, I forgot\u2026\\pI\u0027m supposed to go help my dad catch\\nsome wild POK\u00E9MON.\\pSome other time, okay?",
+      "displayText": "Hey!\nYou\u2026\fWho are you?\fOh, you\u0027re {PLAYER}, aren\u0027t you?\nMoved in next door, right?\fI didn\u0027t know that you\u0027re a girl.\fDad, PROF. BIRCH, said that our new\nnext-door neighbor is a GYM LEADER\u0027s\u001Bkid, so I assumed you\u0027d be a guy.\fMy name\u0027s BRENDAN.\nSo, hi, neighbor!\fHuh? Hey, {PLAYER}, don\u0027t you have\na POK\u00E9MON?\fDo you want me to go catch you one?\fAw, darn, I forgot\u2026\fI\u0027m supposed to go help my dad catch\nsome wild POK\u00E9MON.\fSome other time, okay?",
+      "controls": [
+        "\\n",
+        "\\p",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RivalsHouse_2F_Text_MayWhoAreYou",
+      "sourcePath": "data/maps/LittlerootTown_MaysHouse_2F/scripts.inc",
+      "sourceLine": 310,
+      "sourceSha256": "CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376",
+      "rawText": "Huh?\\nWho\u2026 Who are you?\\p\u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026\\n\u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026\\pOh, you\u0027re {PLAYER}{KUN}.\\nSo your move was today.\\pUm\u2026 I\u0027m MAY.\\nGlad to meet you!\\pI\u2026\\nI have this dream of becoming friends\\lwith POK\u00E9MON all over the world.\\pI\u2026 I heard about you, {PLAYER}{KUN}, from\\nmy dad, PROF. BIRCH.\\pI was hoping that you would be nice,\\n{PLAYER}{KUN}, and that we could be friends.\\pOh, this is silly, isn\u0027t it?\\nI\u2026 I\u0027ve just met you, {PLAYER}{KUN}.\\pEheheh\u2026\\pOh, no! I forgot!\\pI was supposed to go help Dad catch\\nsome wild POK\u00E9MON!\\p{PLAYER}{KUN}, I\u0027ll catch you later!",
+      "displayText": "Huh?\nWho\u2026 Who are you?\f\u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026\n\u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026\fOh, you\u0027re {PLAYER}{KUN}.\nSo your move was today.\fUm\u2026 I\u0027m MAY.\nGlad to meet you!\fI\u2026\nI have this dream of becoming friends\u001Bwith POK\u00E9MON all over the world.\fI\u2026 I heard about you, {PLAYER}{KUN}, from\nmy dad, PROF. BIRCH.\fI was hoping that you would be nice,\n{PLAYER}{KUN}, and that we could be friends.\fOh, this is silly, isn\u0027t it?\nI\u2026 I\u0027ve just met you, {PLAYER}{KUN}.\fEheheh\u2026\fOh, no! I forgot!\fI was supposed to go help Dad catch\nsome wild POK\u00E9MON!\f{PLAYER}{KUN}, I\u0027ll catch you later!",
+      "controls": [
+        "\\n",
+        "\\p",
+        "\\l"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

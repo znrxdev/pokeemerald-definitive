@@ -1,0 +1,2197 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "LittlerootTown_BrendansHouse_1F_EventScript_GoUpstairsToSetClock",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_BrendansHouse_1F_EventScript_GoUpstairsToSetClock",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+        "sourceLine": 57,
+        "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_GoSetTheClock",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_1F_Movement_PushTowardStairs",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_1F_Movement_PushTowardStairs\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00221725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_BrendansHouse_1F_Movement_PushTowardStairs",
+            "value": 0,
+            "target": "LOCALID_PLAYERS_HOUSE_1F_MOM",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_BrendansHouse_1F_Movement_PushTowardStairs\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00221725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "warpToPosition",
+            "argument": "MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F:7:1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitState",
+            "argument": "MAP_TRANSITION",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_BrendansHouse_1F_OnLoad",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_BrendansHouse_1F_OnLoad",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+        "sourceLine": 8,
+        "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "compare",
+            "argument": "VAR_LITTLEROOT_INTRO_STATE",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfFlagSet",
+            "argument": "FLAG_RECEIVED_RUNNING_SHOES",
+            "value": 0,
+            "target": "7",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setMetatile",
+            "argument": "5:4:METATILE_BrendansMaysHouse_MovingBox_Open:True",
+            "value": 624,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setMetatile",
+            "argument": "5:2:METATILE_BrendansMaysHouse_MovingBox_Closed:True",
+            "value": 616,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "10",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setMetatile",
+            "argument": "3:7:METATILE_BrendansMaysHouse_BookOnTable:True",
+            "value": 659,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_BrendansHouse_2F_EventScript_CheckInitDecor",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_BrendansHouse_2F_EventScript_CheckInitDecor",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+        "sourceLine": 45,
+        "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8005",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "InitSecretBaseDecorationSprites",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_SECRET_BASE_INITIALIZED",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_BrendansHouse_2F_EventScript_WallClock",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_BrendansHouse_2F_EventScript_WallClock",
+        "backend": "control-flow",
+        "sourcePath": "data/scripts/players_house.inc",
+        "sourceLine": 44,
+        "sourceSha256": "69FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "4",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_SET_WALL_CLOCK",
+            "value": 0,
+            "target": "21",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_2F_Text_ClockIsStopped",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "26",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 30,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_INTRO_STATE",
+            "value": 6,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SET_WALL_CLOCK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "MALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "29",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "FEMALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "40",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_EXIT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "removeObject",
+            "argument": "",
+            "value": 0,
+            "target": "VAR_0x8008",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "GAME_STAT_GAME_STAT_CHECKED_CLOCK",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeScreen",
+            "argument": "FADE_TO_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "Special_ViewWallClock",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeScreen",
+            "argument": "FADE_TO_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "StartWallClock",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "LOCALID_PLAYERS_HOUSE_2F_MOM",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "addObject",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_2F_Movement_MomEntersMale",
+            "value": 0,
+            "target": "VAR_0x8008",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_2F_Movement_MomEntersMale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_2F_Text_HowDoYouLikeYourRoom",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_2F_Movement_MomExitsMale",
+            "value": 0,
+            "target": "VAR_0x8008",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_2F_Movement_MomExitsMale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "LOCALID_PLAYERS_HOUSE_2F_MOM",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "addObject",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_2F_Movement_MomEntersFemale",
+            "value": 0,
+            "target": "VAR_0x8008",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_2F_Movement_MomEntersFemale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterLeft",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterLeft\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_2F_Text_HowDoYouLikeYourRoom",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_2F_Movement_MomExitsFemale",
+            "value": 0,
+            "target": "VAR_0x8008",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_2F_Movement_MomExitsFemale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_BrendansHouse_2F_OnTransition",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_BrendansHouse_2F_OnTransition",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+        "sourceLine": 7,
+        "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "compare",
+            "argument": "VAR_LITTLEROOT_RIVAL_STATE",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 0,
+            "target": "9",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_LITTLEROOT_RIVAL_STATE",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 4,
+            "target": "12",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_LITTLEROOT_INTRO_STATE",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "16",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "18",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_SECRET_BASE_INITIALIZED",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "33",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_MET_RIVAL_LILYCOVE",
+            "value": 0,
+            "target": "35",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_BIRCH_LAB_STATE",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 4,
+            "target": "42",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "35",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_INTRO_STATE",
+            "value": 5,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_3",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_4",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_5",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_6",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_7",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_8",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_9",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_10",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_11",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_12",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_13",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_14",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_RIVAL_STATE",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "42",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 4,
+            "target": "43",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPermanentPosition",
+            "argument": "",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 2,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectMovementType",
+            "argument": "MOVEMENT_TYPE_FACE_UP",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_1F_EventScript_GoUpstairsToSetClock",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_MaysHouse_1F_EventScript_GoUpstairsToSetClock",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown_MaysHouse_1F/scripts.inc",
+        "sourceLine": 56,
+        "sourceSha256": "9B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_GoSetTheClock",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_1F_Movement_PushTowardStairs",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_1F_Movement_PushTowardStairs\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_1F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00229B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_MaysHouse_1F_Movement_PushTowardStairs",
+            "value": 0,
+            "target": "LOCALID_PLAYERS_HOUSE_1F_MOM",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_MaysHouse_1F_Movement_PushTowardStairs\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_MaysHouse_1F/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00229B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "warpToPosition",
+            "argument": "MAP_LITTLEROOT_TOWN_MAYS_HOUSE_2F:1:1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitState",
+            "argument": "MAP_TRANSITION",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_1F_OnLoad",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_MaysHouse_1F_OnLoad",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_MaysHouse_1F/scripts.inc",
+        "sourceLine": 8,
+        "sourceSha256": "9B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "compare",
+            "argument": "VAR_LITTLEROOT_INTRO_STATE",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfFlagSet",
+            "argument": "FLAG_RECEIVED_RUNNING_SHOES",
+            "value": 0,
+            "target": "7",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setMetatile",
+            "argument": "5:4:METATILE_BrendansMaysHouse_MovingBox_Open:True",
+            "value": 624,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setMetatile",
+            "argument": "5:2:METATILE_BrendansMaysHouse_MovingBox_Closed:True",
+            "value": 616,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "10",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setMetatile",
+            "argument": "6:7:METATILE_BrendansMaysHouse_BookOnTable:True",
+            "value": 659,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_2F_EventScript_CheckInitDecor",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_MaysHouse_2F_EventScript_CheckInitDecor",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_MaysHouse_2F/scripts.inc",
+        "sourceLine": 44,
+        "sourceSha256": "CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8005",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "InitSecretBaseDecorationSprites",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_SECRET_BASE_INITIALIZED",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_2F_EventScript_WallClock",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_MaysHouse_2F_EventScript_WallClock",
+        "backend": "control-flow",
+        "sourcePath": "data/scripts/players_house.inc",
+        "sourceLine": 50,
+        "sourceSha256": "69FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "4",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_SET_WALL_CLOCK",
+            "value": 0,
+            "target": "21",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_2F_Text_ClockIsStopped",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "26",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 30,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_INTRO_STATE",
+            "value": 6,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SET_WALL_CLOCK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "MALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "29",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "FEMALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "40",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_EXIT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "removeObject",
+            "argument": "",
+            "value": 0,
+            "target": "VAR_0x8008",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "GAME_STAT_GAME_STAT_CHECKED_CLOCK",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeScreen",
+            "argument": "FADE_TO_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "Special_ViewWallClock",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeScreen",
+            "argument": "FADE_TO_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "StartWallClock",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "LOCALID_PLAYERS_HOUSE_2F_MOM",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "addObject",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_2F_Movement_MomEntersMale",
+            "value": 0,
+            "target": "VAR_0x8008",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_2F_Movement_MomEntersMale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_2F_Text_HowDoYouLikeYourRoom",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_2F_Movement_MomExitsMale",
+            "value": 0,
+            "target": "VAR_0x8008",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_2F_Movement_MomExitsMale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "LOCALID_PLAYERS_HOUSE_2F_MOM",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "addObject",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_2F_Movement_MomEntersFemale",
+            "value": 0,
+            "target": "VAR_0x8008",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_2F_Movement_MomEntersFemale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterLeft",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterLeft\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_2F_Text_HowDoYouLikeYourRoom",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PlayersHouse_2F_Movement_MomExitsFemale",
+            "value": 0,
+            "target": "VAR_0x8008",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PlayersHouse_2F_Movement_MomExitsFemale\u0022,\u0022SourcePath\u0022:\u0022data/scripts/players_house.inc\u0022,\u0022SourceSha256\u0022:\u002269FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_2F_OnTransition",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_MaysHouse_2F_OnTransition",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_MaysHouse_2F/scripts.inc",
+        "sourceLine": 7,
+        "sourceSha256": "CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "compare",
+            "argument": "VAR_LITTLEROOT_RIVAL_STATE",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 0,
+            "target": "9",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_LITTLEROOT_RIVAL_STATE",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 4,
+            "target": "12",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_LITTLEROOT_INTRO_STATE",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "16",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "18",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_SECRET_BASE_INITIALIZED",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "33",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_MET_RIVAL_LILYCOVE",
+            "value": 0,
+            "target": "35",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_BIRCH_LAB_STATE",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 4,
+            "target": "42",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "35",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_INTRO_STATE",
+            "value": 5,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_3",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_4",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_5",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_6",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_7",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_8",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_9",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_10",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_11",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_12",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_13",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DECORATION_14",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_RIVAL_STATE",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "42",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 4,
+            "target": "42",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPermanentPosition",
+            "argument": "",
+            "value": 8,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 2,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectMovementType",
+            "argument": "MOVEMENT_TYPE_FACE_UP",
+            "value": 0,
+            "target": "LOCALID_RIVALS_HOUSE_2F_RIVAL",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_1F_Text_GoSetTheClock",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+      "sourceLine": 305,
+      "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+      "rawText": "MOM: {PLAYER}.\\pGo set the clock in your room, honey.",
+      "displayText": "MOM: {PLAYER}.\fGo set the clock in your room, honey.",
+      "controls": [
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_2F_Text_ClockIsStopped",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+      "sourceLine": 272,
+      "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+      "rawText": "The clock is stopped\u2026\\pBetter set it and start it!",
+      "displayText": "The clock is stopped\u2026\fBetter set it and start it!",
+      "controls": [
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_2F_Text_HowDoYouLikeYourRoom",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+      "sourceLine": 276,
+      "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+      "rawText": "MOM: {PLAYER}, how do you like your\\nnew room?\\pGood! Everything\u0027s put away neatly!\\pThey finished moving everything in\\ndownstairs, too.\\pPOK\u00E9MON movers are so convenient!\\pOh, you should make sure that\\neverything\u0027s all there on your desk.",
+      "displayText": "MOM: {PLAYER}, how do you like your\nnew room?\fGood! Everything\u0027s put away neatly!\fThey finished moving everything in\ndownstairs, too.\fPOK\u00E9MON movers are so convenient!\fOh, you should make sure that\neverything\u0027s all there on your desk.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

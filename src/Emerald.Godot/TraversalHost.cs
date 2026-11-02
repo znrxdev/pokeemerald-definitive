@@ -40,6 +40,9 @@ public partial class TraversalHost : Control
     private string? _shownExecution;
     private string? _evidence;
     private string? _replayDirection;
+    private bool _normalCampaign;
+    private ClockOverlay066? _clockOverlay;
+    private int _truckDoorState=-1;
     private bool _finishing,_ready;
     public override void _Ready()
     {
@@ -52,6 +55,7 @@ public partial class TraversalHost : Control
             var development=ReadTrainerDevelopmentStart(args);
             if(args.Contains("--map-replay")){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://MapHost.tscn");return;}
             if(args.Contains("--poc-replay")){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://Main.tscn");return;}
+            if(args.FirstOrDefault(a=>a.StartsWith("--build-map=",StringComparison.Ordinal)) is {} mapBuild){MapResourceBuilder.Build(mapBuild.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.Contains("--build-map-resources")){foreach(var name in new[]{"LittlerootTown","Route101","OldaleTown"})MapResourceBuilder.Build(name);GetTree().Quit();return;}
             if(args.Contains("--build-interior-resources")){foreach(var name in RegisteredMaps().Skip(3))MapResourceBuilder.Build(name);GetTree().Quit();return;}
             if(args.Contains("--interior-visuals")){var oracle=new InteriorVisualCapture();AddChild(oracle);oracle.Run(RegisteredMaps().Skip(3).ToArray(),args.First(a=>a.StartsWith("--evidence-dir="))[15..]);return;}
@@ -61,6 +65,8 @@ public partial class TraversalHost : Control
             if(args.Contains("--events-replay"))_eventReplay=JsonSerializer.Deserialize<EventReplayDefinition>(Godot.FileAccess.GetFileAsString("res://Fixtures/events-052-replay.json"))!;
             if(args.Contains("--interiors-replay"))_interiorReplay=JsonSerializer.Deserialize<EventReplayDefinition>(Godot.FileAccess.GetFileAsString("res://Fixtures/interiors-054-replay.json"))!;
             if(args.Contains("--movement-replay"))_movementReplay=JsonSerializer.Deserialize<MovementReplayDefinition>(Godot.FileAccess.GetFileAsString("res://Fixtures/movement-057-replay.json"))!;
+            var menuOwner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
+            _normalCampaign=menuOwner?.NewGameProfile is not null||menuOwner?.RequestedContinue==true||menuOwner?.Session?.IsCampaign==true;
             foreach(string name in (_replay is not null || _eventReplay is not null ? new[]{"LittlerootTown","Route101","OldaleTown"}:RegisteredMaps()))
             {
                 try
@@ -91,7 +97,22 @@ public partial class TraversalHost : Control
                     original.Dialogues.Concat(interiors.Dialogues).Concat(movements.Dialogues).DistinctBy(d=>d.Id).ToArray(),original.MacroSourceSha256),movementEnabled:true,trainerBattlesEnabled:true);
             }
             var start=_movementReplay?.Start;
-            var existingOwner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
+            var existingOwner=menuOwner;
+            if(_normalCampaign){content=ReadCampaignContent();startup=null;}
+            if(_normalCampaign&&existingOwner?.NewGameProfile is {} profile)
+            {
+                var reset=ReadCampaignReset();
+                _session=NewGameSessionFactory.Create(catalogue,content!,profile,reset,ReadCampaignScripts(),ReadCampaignDoors(),ValidateWarpResources,existingOwner.Options);
+                existingOwner.NewGameProfile=null;
+            }
+            else if(_normalCampaign)
+            {
+                // Only an unpublished load template. It never becomes a new party or invents an OTID.
+                _session=existingOwner?.Session??new(catalogue,"MAP_INSIDE_OF_TRUCK",2,2,eventContent:content,warpResources:ValidateWarpResources,
+                    gameState:ApplicationGameState.Empty(0),mapScripts:ReadCampaignScripts(),doors:ReadCampaignDoors(),deferLifecycle:true);
+                if(existingOwner?.RequestedContinue==true){_requestedLoad=_saveSlot;existingOwner.RequestedContinue=false;}
+            }
+            else
             _session=new(catalogue,start?.Map??development?.Map??"MAP_LITTLEROOT_TOWN",start?.X??development?.X??10,start?.Y??development?.Y??10,start?.Facing??development?.Facing??Facing.Down,eventContent:content,
                 warpResources:_replay is null && _eventReplay is null ? ValidateWarpResources:null,startup:startup,
                 gameState:PrepareBreakthroughIdentity(existingOwner?.Session?.GameState??development?.CreateState(),args),trainers:BreakthroughTrainerConfiguration(args,development));
@@ -100,12 +121,12 @@ public partial class TraversalHost : Control
             {
                 var owner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
                 if(owner is null){owner=new(){Name="OverworldSessionOwner"};GetTree().Root.CallDeferred(Node.MethodName.AddChild,owner);}
-                if(owner.Session is not null && _requestedLoad is null && development is null && _movementReplay is null && _interiorReplay is null && _eventReplay is null)_session=owner.Session;else owner.Session=_session;
+                if(owner.Session is not null && !_normalCampaign && _requestedLoad is null && development is null && _movementReplay is null && _interiorReplay is null && _eventReplay is null)_session=owner.Session;else owner.Session=_session;
             }
             var placements=new Dictionary<string,MapPlacement>(ConnectedMapLayout.Place(catalogue,"MAP_LITTLEROOT_TOWN"));
             foreach(var map in catalogue.Maps)placements.TryAdd(map.Id,new(map.Id,0,0));
             _placements=placements;
-            BuildUi();BuildWorld();SetupTrainerPresentation();SetupGameSavePresentation();_ready=true;UpdateVisual(0);
+            BuildUi();BuildWorld();SetupTrainerPresentation();SetupGameSavePresentation();SetupCampaignPresentation();_ready=true;UpdateVisual(0);
             if(args.Contains("--battle-presentation-proof")){RunBattlePresentationProof001();return;}
             GD.Print($"TRAVERSAL_READY original avatar; Application→World; maps={_maps.Count}; fixed ticks=60; no Godot collision authority");
         }
@@ -198,6 +219,7 @@ public partial class TraversalHost : Control
         try
         {
             long next=_session.Snapshot.Tick+1;
+            DriveNewGameValidation(next);
             DriveBreakthroughProof(next);
             DriveGameSaveReadProof(next);
             DriveTrainerIntegrationProof(next);
@@ -282,6 +304,7 @@ public partial class TraversalHost : Control
             if(actor is not null)
             {
                 var motion=_session.Events?.MovementPoses.FirstOrDefault(p=>p.ObjectId==actor.LocalId);
+                pair.Value.Visible=pair.Value.Visible&&!actor.IsInvisible;
                 pair.Value.Position=motion is null?Pixel(new(actor.Map,actor.X,actor.Y)):MotionPixel(motion,fraction);
             }
             if(actor is not null && pair.Value.Texture is not null)
@@ -289,13 +312,14 @@ public partial class TraversalHost : Control
         }
         _status.Text=$"{_maps[s.Map].Name}\nCelda ({s.X}, {s.Y}) · {s.Facing}\nElevación {s.Elevation} · {s.Phase}";
         _details.Text=$"Tick {s.Tick} · paso {s.StepId}\nPasos completos {s.CompletedSteps}\nTransiciones {s.Transitions}\nResultado: {s.LastOutcome}\n\nPosición: Emerald.World\nCámara: presentación\nTriggers detectados: {_session.Signals.Count(e=>e.Kind=="CoordTriggerRecognized")}";
-        _trainerOverlay?.Present(_trainerMenu?.Snapshot);
+        _trainerOverlay?.Present(_session.Events?.StarterBattle?.Snapshot??_trainerMenu?.Snapshot);
         if(_session.Events is {} events)
         {
             var e=events.Snapshot;_details.Text+=$"\n\nEvento: {e.Phase}\nControl: {(e.InputLocked?"bloqueado":"libre")}\n{e.LastResult}";
             var d=e.Dialogue;_dialoguePanel.Visible=d is not null;
-            if(d is not null){_dialogueSpeaker.Text=$"{(d.Speaker=="LOCALID_3"?"Niño de Villa Raíz":d.Speaker=="Sign"?"Cartel":d.Speaker)}";_dialogueText.Text=d.Text;_dialogueHint.Text=$"Z / Enter: continuar     {d.Page} / {d.PageCount}";}
+            if(d is not null){_dialogueSpeaker.Text=$"{(d.Speaker=="LOCALID_3"?"Niño de Villa Raíz":d.Speaker=="Sign"?"Cartel":d.Speaker)}";_dialogueText.Text=d.VisibleText??d.Text;_dialogueHint.Text=$"Z / Enter: continuar     {d.Page} / {d.PageCount}";}
         }
+        UpdateCampaignPresentation();
     }
     private void Inspect(InputEvent input)
     {
@@ -329,7 +353,7 @@ public partial class TraversalHost : Control
     private Vector2 MotionPixel(TimedMovementPose motion,float fraction)
     {
         float progress=Math.Clamp((motion.ElapsedTicks+fraction)/motion.DurationTicks,0,1);
-        return Pixel(motion.From).Lerp(Pixel(motion.To),progress).Round();
+        return Pixel(motion.From).Lerp(Pixel(motion.To),progress).Round()+new Vector2(0,motion.OffsetY);
     }
     private async void FinishMovementReplay()
     {

@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "LittlerootTown_OnTransition",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_OnTransition",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown/scripts.inc",
+        "sourceLine": 38,
+        "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_VISITED_LITTLEROOT_TOWN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "20",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_LITTLEROOT_INTRO_STATE",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "24",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfFlagUnset",
+            "argument": "FLAG_RESCUED_BIRCH",
+            "value": 0,
+            "target": "26",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_LITTLEROOT_TOWN_STATE",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "30",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_LITTLEROOT_HOUSES_STATE_MAY",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "38",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_LITTLEROOT_HOUSES_STATE_BRENDAN",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "38",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_OLDALE_RIVAL_STATE",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "41",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_LITTLEROOT_RIVAL_STATE",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "44",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "46",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "48",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "50",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "52",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPermanentPosition",
+            "argument": "",
+            "value": 14,
+            "target": "LOCALID_LITTLEROOT_MOM",
+            "value2": 8,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_LITTLEROOT_TOWN_STATE",
+            "value": 0,
+            "target": "54",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPermanentPosition",
+            "argument": "",
+            "value": 10,
+            "target": "LOCALID_LITTLEROOT_TWIN",
+            "value2": 1,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectMovementType",
+            "argument": "MOVEMENT_TYPE_FACE_UP",
+            "value": 0,
+            "target": "LOCALID_LITTLEROOT_TWIN",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectMovementType",
+            "argument": "MOVEMENT_TYPE_FACE_DOWN",
+            "value": 0,
+            "target": "LOCALID_LITTLEROOT_MOM",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "MALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "57",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "FEMALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "59",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_HOUSES_STATE_MAY",
+            "value": 5,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_HOUSES_STATE_BRENDAN",
+            "value": 5,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_OLDALE_RIVAL_STATE",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_OLDALE_TOWN_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_RIVAL_LEFT_FOR_ROUTE103",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MAP_NAME_POPUP",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE",
+            "value": 3,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setGraphicsVariable",
+            "argument": "VAR_OBJ_GFX_ID_0",
+            "value": 105,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL"
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setGraphicsVariable",
+            "argument": "VAR_OBJ_GFX_ID_0",
+            "value": 100,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL"
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPermanentPosition",
+            "argument": "",
+            "value": 7,
+            "target": "LOCALID_LITTLEROOT_TWIN",
+            "value2": 2,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectMovementType",
+            "argument": "MOVEMENT_TYPE_FACE_DOWN",
+            "value": 0,
+            "target": "LOCALID_LITTLEROOT_TWIN",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPermanentPosition",
+            "argument": "",
+            "value": 5,
+            "target": "LOCALID_LITTLEROOT_MOM",
+            "value2": 9,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPermanentPosition",
+            "argument": "",
+            "value": 14,
+            "target": "LOCALID_LITTLEROOT_MOM",
+            "value2": 9,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

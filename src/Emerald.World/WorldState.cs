@@ -5,6 +5,33 @@ namespace Emerald.World;
 /// map JSON files; this type intentionally does not serialize saves.</summary>
 public sealed partial class WorldState
 {
+    public bool IsFreshNewGame {get;private set;}
+    public void MarkFreshNewGame()=>IsFreshNewGame=true;
+    public int? BerryTimeOriginMinutes {get;private set;}
+    public void InitializeBerryTimeOrigin(int minutes){if(minutes is <0 or >=1440)throw new ArgumentOutOfRangeException(nameof(minutes));BerryTimeOriginMinutes=minutes;}
+    private readonly Dictionary<string,string> _textVariables=new(StringComparer.Ordinal);
+    public void SetTextVariable(string key,string value)
+    {if(key is not("STR_VAR_1"or"STR_VAR_2"or"STR_VAR_3"))throw new NotSupportedException("Unsupported source text buffer.");_textVariables[key]=value;}
+    public IReadOnlyDictionary<string,string> TextVariables=>new Dictionary<string,string>(_textVariables,StringComparer.Ordinal){{"PLAYER",PlayerName},{"KUN",""},{"RIVAL",SourceSceneRules066.Text(GetVar("VAR_PLAYER_GENDER")==0?"May":"Brendan")}};
+    public string? SavedMusic {get;private set;}
+    public void SaveMusic(string id){if(!id.StartsWith("MUS_",StringComparison.Ordinal))throw new InvalidDataException("Unresolved music ID.");SavedMusic=id=="MUS_DUMMY"?null:id;}
+    public string DefaultMusic
+    {get{using var h=System.Text.Json.JsonDocument.Parse(Maps.Find(CurrentMap)!.OriginalHeaderJson);return SavedMusic??h.RootElement.GetProperty("music").GetString()!;}}
+    private readonly Dictionary<MapPosition,SourceMetatileChange> _sourceMetatiles=[];
+    public IReadOnlyList<SourceMetatileChange> MetatileChanges=>_sourceMetatiles.Values.ToArray();
+    public void ResetMapMetatiles(string map){foreach(var key in _sourceMetatiles.Keys.Where(k=>k.Map==map).ToArray())_sourceMetatiles.Remove(key);}
+    public void ApplySourceMetatile(ushort x,ushort y,int id,bool collision)
+    {
+        if(Maps.Find(CurrentMap) is not {} map||map.Cell(x,y) is null||map.Metatiles?.ContainsKey(id)!=true)throw new InvalidDataException("Unimported source metatile change.");
+        var key=new MapPosition(CurrentMap,x,y);_sourceMetatiles[key]=new(key,id,collision);
+    }
+    public WorldCell? EffectiveCell(string map,int x,int y)
+    {
+        var cell=Maps.Find(map)?.Cell(x,y);if(cell is null)return null;
+        if(!_sourceMetatiles.TryGetValue(new(map,(ushort)x,(ushort)y),out var change))return cell;
+        var meta=Maps.Find(map)!.Metatiles![change.MetatileId];
+        return cell with{MetatileId=change.MetatileId,Collision=(byte)(change.Collision?1:0),Behavior=meta.Behavior,RawAttributes=meta.RawAttributes};
+    }
     private readonly Dictionary<string, int> _vars = new(StringComparer.Ordinal);
     private readonly HashSet<string> _flags = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (string Map, ushort X, ushort Y)> _dynamicObjects = new(StringComparer.Ordinal);
@@ -23,6 +50,29 @@ public sealed partial class WorldState
     private bool _sourceObjectsActive = true;
     public IWorldMapData Maps { get; }
     public byte Elevation { get; private set; }
+    private readonly Dictionary<string,InitialBerryTree> _initialBerryTrees=new(StringComparer.Ordinal);
+    public IReadOnlyList<InitialBerryTree> InitialBerryTrees=>_initialBerryTrees.Values.OrderBy(t=>t.TreeId,StringComparer.Ordinal).ToArray();
+    public void InitializeBerryTree(string tree,string berry,int yield,int minutes)
+    {
+        if(!tree.StartsWith("BERRY_TREE_",StringComparison.Ordinal)||!berry.StartsWith("BERRY_ID_",StringComparison.Ordinal)||yield<1||minutes<1)throw new InvalidDataException("Invalid original berry initialization.");
+        _initialBerryTrees[tree]=new(tree,berry,5,yield,minutes,100,true);
+    }
+    private readonly Dictionary<string,string> _sourceGraphics=new(StringComparer.Ordinal);
+    public IReadOnlyDictionary<string,string> SourceGraphics=>_sourceGraphics;
+    public void SetSourceGraphics(string variable,int value,string symbol)
+    {
+        if(!variable.StartsWith("VAR_OBJ_GFX_ID_",StringComparison.Ordinal)||!symbol.StartsWith("OBJ_EVENT_GFX_",StringComparison.Ordinal)||value<0)throw new InvalidDataException("Invalid source graphics variable.");
+        SetVar(variable,value);_sourceGraphics[variable]=symbol;
+    }
+    public MapPosition? DynamicWarp { get; private set; }
+    public string? Respawn { get; private set; }
+    public void SetRespawn(string id)
+    {if(!id.StartsWith("HEAL_LOCATION_",StringComparison.Ordinal))throw new InvalidDataException("Invalid source respawn.");Respawn=id;}
+    public void SetDynamicWarp(string map,ushort x,ushort y)
+    {
+        if(Maps.Find(map)?.Cell(x,y) is not {} cell || cell.Collision!=0)throw new InvalidDataException("Invalid source dynamic destination.");
+        DynamicWarp=new(map,x,y);
+    }
     public bool EnableInteriorWarps { get; set; }
     public bool EnableHistoricalRoute101Gate { get; set; }
     private int _warpCount;
@@ -159,7 +209,7 @@ public sealed partial class WorldState
         LastMovementBlockReason = WorldMovementBlockReason.None;
         if (!Enum.IsDefined(direction)) return Block(WorldMovementBlockReason.InvalidCommand);
         var source = Maps.Find(CurrentMap);
-        if (source is null || source.Cell(Position.X, Position.Y) is not {} origin)
+        if (source is null || EffectiveCell(CurrentMap,Position.X, Position.Y) is not {} origin)
             return Block(WorldMovementBlockReason.UnsupportedMetadata);
         Facing = direction;
         int x = Position.X + (direction == Facing.Left ? -1 : direction == Facing.Right ? 1 : 0);
@@ -177,7 +227,7 @@ public sealed partial class WorldState
             x = direction is Facing.Up or Facing.Down ? Position.X - connection.Offset : direction == Facing.Left ? target.Width - 1 : 0;
             y = direction is Facing.Left or Facing.Right ? Position.Y - connection.Offset : direction == Facing.Up ? target.Height - 1 : 0;
         }
-        if (target.Cell(x,y) is not {} destination) return Block(WorldMovementBlockReason.Boundary);
+        if (EffectiveCell(target.Id,x,y) is not {} destination) return Block(WorldMovementBlockReason.Boundary);
         // La puerta animada es sólida para andar, pero admite la entrada norte original.
         bool targetWarp = WorldWarpResolver.Find(target, x, y, Elevation) >= 0;
         bool supportedWarp = EnableInteriorWarps && targetWarp && WorldWarpResolver.IsSupported(destination.Behavior);
@@ -212,12 +262,15 @@ public sealed partial class WorldState
             && pair.Value.Map == map && pair.Value.X == x && pair.Value.Y == y);
 
     public bool CanMoveObject(string map, int x, int y, int nx, int ny, Facing direction)
-        => Maps.Find(map) is {} data && data.Cell(x,y) is {} source && data.Cell(nx,ny) is {} dest
-           && TerrainRules.Check(source,dest,direction,source.Elevation) == WorldMovementBlockReason.None;
+    {
+        if(EffectiveCell(map,x,y) is not {} source||EffectiveCell(map,nx,ny) is not {} dest)return false;
+        if(EnableInteriorWarps&&WorldWarpResolver.IsSupported(source.Behavior)&&WorldWarpResolver.Find(Maps.Find(map)!,x,y,source.Elevation)>=0)source=source with{Behavior=0};
+        return TerrainRules.Check(source,dest,direction,source.Elevation)==WorldMovementBlockReason.None;
+    }
 
     public bool TryCommitWarp(ResolvedWorldWarp warp, out string reason)
     {
-        var resolved = WorldWarpResolver.Resolve(Maps, Position, Elevation, Facing);
+        var resolved = warp.SpawnPolicy=="OriginalScriptCoordinates"?WorldWarpResolver.ResolveScripted(Maps,Position,warp.DestinationMap,warp.ArrivalPosition.X,warp.ArrivalPosition.Y):WorldWarpResolver.Resolve(Maps, Position, Elevation, Facing, DynamicWarp);
         if (resolved.Warp != warp) { reason = "StaleOrInvalidWarp"; return false; }
         var target = Maps.Find(warp.DestinationMap)!;
         var arrival = warp.ArrivalPosition;

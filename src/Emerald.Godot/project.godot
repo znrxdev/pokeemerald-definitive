@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Pokémon Esmeralda · Edición Definitiva · Overworld 049"
-run/main_scene="res://TraversalHost.tscn"
+run/main_scene="res://BootHost.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 
 [display]

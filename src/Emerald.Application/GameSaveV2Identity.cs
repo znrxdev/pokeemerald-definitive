@@ -8,7 +8,7 @@ public sealed record GameSaveStateV2Identity(GameSaveStateV1 Domain, PlayerTrain
 public sealed record GameSaveV2Identity(string Format, int SchemaVersion, string Compatibility,
     GameSaveStateV2Identity State, string IntegritySha256);
 
-internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerIdentity001? PlayerIdentity, int SchemaVersion);
+internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerIdentity001? PlayerIdentity, int SchemaVersion,CampaignStateV1? Campaign=null);
 
 internal static class GameSaveIdentityCodec001
 {
@@ -17,6 +17,7 @@ internal static class GameSaveIdentityCodec001
     internal static byte[] Encode(TraversalSession session)
     {
         var domain = session.CaptureGameSave();
+        if(session.IsCampaign)return CampaignSaveCodec.Encode(session,domain);
         if (session.GameState.PlayerIdentity is not { } identity) return GameSaveJson.Encode(domain);
         var payload = new GameSaveStateV2Identity(domain, identity);
         string digest = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload, GameSaveJson.Options)));
@@ -32,6 +33,7 @@ internal static class GameSaveIdentityCodec001
         GameSaveJson.Shape(root, "format schemaVersion compatibility state integritySha256");
         int schema = root.GetProperty("schemaVersion").GetInt32();
         if (schema == 1) return new(GameSaveJson.Decode(bytes), null, 1);
+        if(schema==2&&root.GetProperty("format").GetString()==GameSaveJson.Format&&root.GetProperty("compatibility").GetString()==CampaignSaveCodec.Compatibility)return CampaignSaveCodec.Decode(bytes,root);
         if (schema != 2 || root.GetProperty("format").GetString() != GameSaveJson.Format
             || root.GetProperty("compatibility").GetString() != V2Compatibility)
             throw new InvalidDataException("Unsupported GameSave schema version or identity compatibility contract.");

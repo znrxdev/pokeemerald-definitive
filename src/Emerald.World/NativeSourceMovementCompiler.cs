@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Emerald.World;
 
-public enum SourceMovementKind : byte { Directional, InPlace, Delay, OriginalDirection, Visibility, FacePlayer, Facing, FacingLock }
+public enum SourceMovementKind : byte { Directional, InPlace, Delay, OriginalDirection, Visibility, FacePlayer, Facing, FacingLock, Jump, Emote }
 public readonly record struct SourceMovementInstruction(string Command, Facing? Direction, bool Supported, SourceMovementKind Kind = SourceMovementKind.Directional, int DurationTicks = 1);
 public sealed record SourceMovementProgram(string Label, string SourcePath,
     IReadOnlyList<SourceMovementInstruction> Instructions, IReadOnlyList<string> UnsupportedCommands)
@@ -110,6 +110,13 @@ public static class NativeSourceMovementCompiler
 
     public static SourceMovementInstruction DecodeTimed(string command)
     {
+        if(command=="emote_exclamation_mark")return new(command,null,true,SourceMovementKind.Emote,1);
+        if(command is "set_invisible" or "set_visible")return new(command,null,true,SourceMovementKind.Visibility,1);
+        if(command is "jump_up" or "jump_down" or "jump_left" or "jump_right")
+        {
+            var facing=command.EndsWith("up",StringComparison.Ordinal)?Facing.Up:command.EndsWith("down",StringComparison.Ordinal)?Facing.Down:command.EndsWith("left",StringComparison.Ordinal)?Facing.Left:Facing.Right;
+            return new(command,facing,true,SourceMovementKind.Jump,SourceMovementRules.NormalJumpTicks);
+        }
         if(command is "lock_facing_direction" or "unlock_facing_direction")return new(command,null,true,SourceMovementKind.FacingLock,1);
         if(command=="face_original_direction")return new(command,null,true,SourceMovementKind.OriginalDirection,1);
         if(command=="face_player")return new(command,null,true,SourceMovementKind.FacePlayer,1);
@@ -136,6 +143,8 @@ public static class NativeSourceMovementCompiler
 
     internal static IEnumerable<string> EnumerateSourceScriptFiles(string root)
     {
+        var shared=Path.Combine(root,"data","event_scripts.s");
+        if(File.Exists(shared))yield return shared;
         var scripts = Path.Combine(root, "data", "scripts");
         var maps = Path.Combine(root, "data", "maps");
         if (Directory.Exists(scripts))

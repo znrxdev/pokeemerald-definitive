@@ -1,0 +1,30 @@
+{
+  "Schema": 1,
+  "Durations": {
+    "MUS_LEVEL_UP": 80,
+    "MUS_OBTAIN_ITEM": 160,
+    "MUS_EVOLVED": 220,
+    "MUS_OBTAIN_TMHM": 220,
+    "MUS_HEAL": 160,
+    "MUS_OBTAIN_BADGE": 340,
+    "MUS_MOVE_DELETED": 180,
+    "MUS_OBTAIN_BERRY": 120,
+    "MUS_AWAKEN_LEGEND": 710,
+    "MUS_SLOTS_JACKPOT": 250,
+    "MUS_SLOTS_WIN": 150,
+    "MUS_TOO_BAD": 160,
+    "MUS_RG_POKE_FLUTE": 450,
+    "MUS_RG_OBTAIN_KEY_ITEM": 170,
+    "MUS_RG_DEX_RATING": 196,
+    "MUS_OBTAIN_B_POINTS": 313,
+    "MUS_OBTAIN_SYMBOL": 318,
+    "MUS_REGISTER_MATCH_CALL": 135
+  },
+  "SourceHashes": {
+    "sound/songs/midi/mus_heal.mid": "d45a5966975fcc452c307354e2caee0e68134960f06fb5533e0dcd5577ccf740",
+    "sound/songs/midi/mus_heal.s": "d1bb351642830611031c9d6475051afb18690c51fd1e674b81c6e1ea7210f603",
+    "src/scrcmd.c": "8a3b574684577a08b623d199a8832eca93af2013b80a543e15ab0aaf6a200412",
+    "src/sound.c": "a00e1fa37926e37af99b11604758c2d2aad4b9ae9bc01fefe4851858318ddd91"
+  },
+  "AudioStatus": "MIDI/MPlay source available; rendered audio unavailable. No audible playback certification."
+}

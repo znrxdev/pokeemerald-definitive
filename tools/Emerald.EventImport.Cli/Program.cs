@@ -2,6 +2,14 @@ using Emerald.World;
 using System.Text.Json;
 using System.Security.Cryptography;
 
+if(args.Length==4&&args[0]=="map-callbacks")
+{
+    string source=Path.GetFullPath(args[1]),target=Path.GetFullPath(args[3]);
+    if(target.StartsWith(source+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)||File.Exists(target))throw new InvalidOperationException("Use a new callback output outside source.");
+    var map=SourceMapScriptImporter.Import(source,args[2]);Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+    using var file=new FileStream(target,FileMode.CreateNew,FileAccess.Write);file.Write(JsonSerializer.SerializeToUtf8Bytes(new[]{map}));file.Flush(true);Console.WriteLine("SOURCE_MAP_CALLBACKS "+map.Map);return;
+}
+
 if(args.Length<2)throw new ArgumentException("Expected selected source bundle and new output JSON");
 string root=Path.GetFullPath(args[0]),output=Path.GetFullPath(args[1]);
 if(File.Exists(output) || output.StartsWith(root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Use a new output outside source.");
@@ -20,7 +28,8 @@ foreach(string id in ids)
 {
     try
     {
-        var compiled=NativeSourceScriptCompiler.Compile(id,root,timedMovements:timed);
+        var guards=args.Where(a=>a.StartsWith("--entry-var=",StringComparison.Ordinal)).Select(a=>a[12..].Split('=',2)).ToDictionary(a=>a[0],a=>int.Parse(a[1]));
+        var compiled=NativeSourceScriptCompiler.Compile(id,root,timedMovements:timed,entryConditions:guards.Count>0?guards:null);
         foreach(var op in compiled.Operations.Where(o=>o.Code==EventOpCode.Message))
             if(!dialogues.ContainsKey(op.Argument))dialogues.Add(op.Argument,SourceDialogueImporter.Import(op.Argument,root));
         foreach(var op in compiled.Operations.Where(o=>o.Code==EventOpCode.StartTrainerBattle))

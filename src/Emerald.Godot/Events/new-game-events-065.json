@@ -1,0 +1,2285 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "EventScript_ResetAllMapFlags",
+      "program": {
+        "schemaVersion": 1,
+        "label": "EventScript_ResetAllMapFlags",
+        "backend": "control-flow",
+        "sourcePath": "data/scripts/new_game.inc",
+        "sourceLine": 116,
+        "sourceSha256": "6603C62CC630BADDAEC5B87C298FED16A2C3CFE907E21F8A763DBFC3DF5C22F6",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_CONTEST_POKE_BALL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_111_VICTORIA_WINSTRATE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_111_VIVI_WINSTRATE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_111_VICKY_WINSTRATE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_CYNDAQUIL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_TOTODILE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_CHIKORITA",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_PETALBURG_CITY_WALLY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_UNKNOWN_0x363",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_RUSTBORO_CITY_AQUA_GRUNT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_RUSTBORO_CITY_DEVON_EMPLOYEE_1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_RUSTBORO_CITY_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_RUSTBORO_CITY_SCIENTIST",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_FAT_MAN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_BRINEYS_HOUSE_PEEKO",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_104_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MR_BRINEY_DEWFORD_TOWN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_109_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MR_BRINEY_BOAT_DEWFORD_TOWN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_109_MR_BRINEY_BOAT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_104_WHITE_HERB_FLORIST",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_110_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_CONTEST_ATTENDANT_1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_CONTEST_ATTENDANT_2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_MUSEUM_PATRON_1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_MUSEUM_PATRON_2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_MUSEUM_PATRON_3",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_MUSEUM_PATRON_4",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_MUSEUM_TOURISTS",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_PETALBURG_GYM_GREETER",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_PETALBURG_GYM_WALLYS_DAD",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_BRENDAN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MAY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_PLAYERS_HOUSE_DAD",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_2F_PICHU_DOLL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F_SWABLU_DOLL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_FANCLUB_OLD_LADY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_FANCLUB_BOY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_FANCLUB_LITTLE_BOY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_FANCLUB_LADY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_FAN_CLUB_INTERVIEWER",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_118_GABBY_AND_TY_1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_120_GABBY_AND_TY_1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_111_GABBY_AND_TY_2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_118_GABBY_AND_TY_2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_120_GABBY_AND_TY_2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_111_GABBY_AND_TY_3",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_118_GABBY_AND_TY_3",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_CONTEST_REPORTER",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_REPORTER",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_VERDANTURF_TOWN_WANDAS_HOUSE_WALLY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_VERDANTURF_TOWN_WANDAS_HOUSE_WANDAS_BOYFRIEND",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_VERDANTURF_TOWN_WANDAS_HOUSE_WALLYS_UNCLE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_VERDANTURF_TOWN_WANDAS_HOUSE_WANDA",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_VERDANTURF_TOWN_SCOTT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_PETALBURG_CITY_WALLYS_DAD",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_PETALBURG_GYM_WALLY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_STERNS_SHIPYARD_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_ARCHIE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAXIE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAGMA_GRUNTS",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MAGMA_HIDEOUT_4F_GROUDON",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_HARBOR_CAPTAIN_STERN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_HARBOR_AQUA_GRUNT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_HARBOR_ARCHIE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_HARBOR_SS_TIDAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_HARBOR_SSTIDAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_GABBY_AND_TY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_CAPTAIN_STERN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_HARBOR_SUBMARINE_SHADOW",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_119_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_119_SCOTT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SOOTOPOLIS_CITY_STEVEN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SOOTOPOLIS_CITY_WALLACE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LANETTES_HOUSE_LANETTE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_TRICK_HOUSE_ENTRANCE_MAN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MT_CHIMNEY_TRAINERS",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MT_CHIMNEY_LAVA_COOKIE_LADY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_RUSTURF_TUNNEL_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_116_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_RUSTURF_TUNNEL_PEEKO",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_RUSTURF_TUNNEL_AQUA_GRUNT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_RUSTURF_TUNNEL_WANDAS_BOYFRIEND",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_RUSTURF_TUNNEL_WANDA",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_2F_ARCHIE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_2F_AQUA_GRUNT_1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_2F_AQUA_GRUNT_2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_BATTLE_TOWER_OPPONENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_BEDROOM_MOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_WEATHER_INSTITUTE_1F_WORKERS",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_UNKNOWN_0x380",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_101_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_103_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_HARBOR_FERRY_SAILOR",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_HARBOR_EVENT_TICKET_TAKER",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SOUTHERN_ISLAND_EON_STONE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SOUTHERN_ISLAND_UNCHOSEN_EON_DUO_MON",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_UNKNOWN_0x393",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MT_PYRE_SUMMIT_MAXIE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MAUVILLE_CITY_WATTSON",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MAUVILLE_CITY_SCOTT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_CHAMPIONS_ROOM_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_CHAMPIONS_ROOM_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_110_RIVAL_ON_BIKE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_119_RIVAL_ON_BIKE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_104_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_MOTEL_GAME_DESIGNERS",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LAVARIDGE_TOWN_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LAVARIDGE_TOWN_RIVAL_ON_BIKE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MOSSDEEP_CITY_HOUSE_2_WINGULL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_METEOR_FALLS_TEAM_AQUA",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_DEWFORD_HALL_SLUDGE_BOMB_MAN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_FALLARBOR_HOUSE_PROF_COZMO",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_128_STEVEN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_128_ARCHIE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_128_MAXIE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_116_DEVON_EMPLOYEE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_TM_SALESMAN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SLATEPORT_CITY_SCOTT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_VICTORY_ROAD_ENTRANCE_WALLY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_VICTORY_ROAD_EXIT_WALLY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SS_TIDAL_CORRIDOR_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MOSSDEEP_CITY_STEVENS_HOUSE_STEVEN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MOSSDEEP_CITY_STEVENS_HOUSE_BELDUM_POKEBALL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MOSSDEEP_CITY_STEVENS_HOUSE_INVISIBLE_NINJA_BOY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_OLDALE_TOWN_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_101_BOY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_PETALBURG_CITY_SCOTT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SOOTOPOLIS_CITY_RAYQUAZA",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SOOTOPOLIS_CITY_KYOGRE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SOOTOPOLIS_CITY_GROUDON",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SOOTOPOLIS_CITY_RESIDENTS",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SOOTOPOLIS_CITY_ARCHIE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SOOTOPOLIS_CITY_MAXIE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_111_DESERT_FOSSIL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_111_PLAYER_DESCENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_DESERT_UNDERPASS_FOSSIL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MOSSDEEP_CITY_TEAM_MAGMA",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_1F_TEAM_MAGMA",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_STEVEN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_DEOXYS",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SAFARI_ZONE_SOUTH_EAST_EXPANSION",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_FALLARBOR_TOWN_BATTLE_TENT_SCOTT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_EVER_GRANDE_POKEMON_CENTER_1F_SCOTT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SKY_PILLAR_WALLACE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA_STILL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "161",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_102_ORAN",
+            "value": 2,
+            "target": "BERRY_ID_ORAN",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_102_PECHA",
+            "value": 2,
+            "target": "BERRY_ID_PECHA",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_104_ORAN_2",
+            "value": 2,
+            "target": "BERRY_ID_ORAN",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_104_PECHA",
+            "value": 2,
+            "target": "BERRY_ID_PECHA",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_104_ORAN_1",
+            "value": 2,
+            "target": "BERRY_ID_ORAN",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_104_CHERI_2",
+            "value": 2,
+            "target": "BERRY_ID_CHERI",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_104_CHERI_1",
+            "value": 2,
+            "target": "BERRY_ID_CHERI",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_104_LEPPA",
+            "value": 2,
+            "target": "BERRY_ID_LEPPA",
+            "value2": 960,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_116_PINAP_1",
+            "value": 3,
+            "target": "BERRY_ID_PINAP",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_116_CHESTO_1",
+            "value": 2,
+            "target": "BERRY_ID_CHESTO",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_116_CHESTO_2",
+            "value": 2,
+            "target": "BERRY_ID_CHESTO",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_116_PINAP_2",
+            "value": 3,
+            "target": "BERRY_ID_PINAP",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_115_KELPSY_1",
+            "value": 2,
+            "target": "BERRY_ID_KELPSY",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_115_KELPSY_2",
+            "value": 2,
+            "target": "BERRY_ID_KELPSY",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_115_KELPSY_3",
+            "value": 2,
+            "target": "BERRY_ID_KELPSY",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_115_BLUK_1",
+            "value": 3,
+            "target": "BERRY_ID_BLUK",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_115_BLUK_2",
+            "value": 3,
+            "target": "BERRY_ID_BLUK",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_103_CHERI_1",
+            "value": 2,
+            "target": "BERRY_ID_CHERI",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_103_LEPPA",
+            "value": 2,
+            "target": "BERRY_ID_LEPPA",
+            "value2": 960,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_103_CHERI_2",
+            "value": 2,
+            "target": "BERRY_ID_CHERI",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_110_NANAB_1",
+            "value": 3,
+            "target": "BERRY_ID_NANAB",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_110_NANAB_2",
+            "value": 3,
+            "target": "BERRY_ID_NANAB",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_110_NANAB_3",
+            "value": 3,
+            "target": "BERRY_ID_NANAB",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_117_WEPEAR_3",
+            "value": 3,
+            "target": "BERRY_ID_WEPEAR",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_117_WEPEAR_2",
+            "value": 3,
+            "target": "BERRY_ID_WEPEAR",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_117_WEPEAR_1",
+            "value": 3,
+            "target": "BERRY_ID_WEPEAR",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_112_RAWST_2",
+            "value": 2,
+            "target": "BERRY_ID_RAWST",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_112_PECHA_2",
+            "value": 2,
+            "target": "BERRY_ID_PECHA",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_112_PECHA_1",
+            "value": 2,
+            "target": "BERRY_ID_PECHA",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_112_RAWST_1",
+            "value": 2,
+            "target": "BERRY_ID_RAWST",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_111_RAZZ_1",
+            "value": 3,
+            "target": "BERRY_ID_RAZZ",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_111_RAZZ_2",
+            "value": 3,
+            "target": "BERRY_ID_RAZZ",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_111_ORAN_1",
+            "value": 2,
+            "target": "BERRY_ID_ORAN",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_111_ORAN_2",
+            "value": 2,
+            "target": "BERRY_ID_ORAN",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_114_PERSIM_2",
+            "value": 2,
+            "target": "BERRY_ID_PERSIM",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_114_PERSIM_3",
+            "value": 2,
+            "target": "BERRY_ID_PERSIM",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_114_PERSIM_1",
+            "value": 2,
+            "target": "BERRY_ID_PERSIM",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_118_SITRUS_1",
+            "value": 2,
+            "target": "BERRY_ID_SITRUS",
+            "value2": 1440,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_118_SITRUS_2",
+            "value": 2,
+            "target": "BERRY_ID_SITRUS",
+            "value2": 1440,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_119_POMEG_1",
+            "value": 2,
+            "target": "BERRY_ID_POMEG",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_119_POMEG_2",
+            "value": 2,
+            "target": "BERRY_ID_POMEG",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_119_POMEG_3",
+            "value": 2,
+            "target": "BERRY_ID_POMEG",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_119_HONDEW_1",
+            "value": 2,
+            "target": "BERRY_ID_HONDEW",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_119_HONDEW_2",
+            "value": 2,
+            "target": "BERRY_ID_HONDEW",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_119_SITRUS",
+            "value": 2,
+            "target": "BERRY_ID_SITRUS",
+            "value2": 1440,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_119_LEPPA",
+            "value": 2,
+            "target": "BERRY_ID_LEPPA",
+            "value2": 960,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_120_ASPEAR_1",
+            "value": 2,
+            "target": "BERRY_ID_ASPEAR",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_120_ASPEAR_2",
+            "value": 2,
+            "target": "BERRY_ID_ASPEAR",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_120_ASPEAR_3",
+            "value": 2,
+            "target": "BERRY_ID_ASPEAR",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_120_PECHA_1",
+            "value": 2,
+            "target": "BERRY_ID_PECHA",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_120_PECHA_2",
+            "value": 2,
+            "target": "BERRY_ID_PECHA",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_120_PECHA_3",
+            "value": 2,
+            "target": "BERRY_ID_PECHA",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_120_WEPEAR",
+            "value": 3,
+            "target": "BERRY_ID_WEPEAR",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_120_PINAP",
+            "value": 3,
+            "target": "BERRY_ID_PINAP",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_120_NANAB",
+            "value": 3,
+            "target": "BERRY_ID_NANAB",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_120_RAZZ",
+            "value": 3,
+            "target": "BERRY_ID_RAZZ",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_121_PERSIM",
+            "value": 2,
+            "target": "BERRY_ID_PERSIM",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_121_ASPEAR",
+            "value": 2,
+            "target": "BERRY_ID_ASPEAR",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_121_RAWST",
+            "value": 2,
+            "target": "BERRY_ID_RAWST",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_121_CHESTO",
+            "value": 2,
+            "target": "BERRY_ID_CHESTO",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_121_NANAB_1",
+            "value": 3,
+            "target": "BERRY_ID_NANAB",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_121_NANAB_2",
+            "value": 3,
+            "target": "BERRY_ID_NANAB",
+            "value2": 240,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_LEPPA_1",
+            "value": 2,
+            "target": "BERRY_ID_LEPPA",
+            "value2": 960,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_LEPPA_2",
+            "value": 2,
+            "target": "BERRY_ID_LEPPA",
+            "value2": 960,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_POMEG_3",
+            "value": 2,
+            "target": "BERRY_ID_POMEG",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_POMEG_4",
+            "value": 2,
+            "target": "BERRY_ID_POMEG",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_GREPA_1",
+            "value": 2,
+            "target": "BERRY_ID_GREPA",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_GREPA_2",
+            "value": 2,
+            "target": "BERRY_ID_GREPA",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_QUALOT_4",
+            "value": 2,
+            "target": "BERRY_ID_QUALOT",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_QUALOT_1",
+            "value": 2,
+            "target": "BERRY_ID_QUALOT",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_POMEG_1",
+            "value": 2,
+            "target": "BERRY_ID_POMEG",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_POMEG_2",
+            "value": 2,
+            "target": "BERRY_ID_POMEG",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_GREPA_3",
+            "value": 2,
+            "target": "BERRY_ID_GREPA",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_GREPA_4",
+            "value": 2,
+            "target": "BERRY_ID_GREPA",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_QUALOT_2",
+            "value": 2,
+            "target": "BERRY_ID_QUALOT",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_QUALOT_3",
+            "value": 2,
+            "target": "BERRY_ID_QUALOT",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_PECHA",
+            "value": 2,
+            "target": "BERRY_ID_PECHA",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_SITRUS",
+            "value": 2,
+            "target": "BERRY_ID_SITRUS",
+            "value2": 1440,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_123_RAWST",
+            "value": 2,
+            "target": "BERRY_ID_RAWST",
+            "value2": 720,
+            "argument2": ""
+          },
+          {
+            "code": "initializeBerryTree",
+            "argument": "BERRY_TREE_ROUTE_130_LIECHI",
+            "value": 1,
+            "target": "BERRY_ID_LIECHI",
+            "value2": 5760,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "InsideOfTruck_EventScript_MovingBox",
+      "program": {
+        "schemaVersion": 1,
+        "label": "InsideOfTruck_EventScript_MovingBox",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/InsideOfTruck/scripts.inc",
+        "sourceLine": 50,
+        "sourceSha256": "0A21644805E50BF1F0AEBAF2FA3509F2550A95624C0B932A59EF322E5B06677F",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "InsideOfTruck_Text_BoxPrintedWithMonLogo",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "InsideOfTruck_EventScript_SetIntroFlags",
+      "program": {
+        "schemaVersion": 1,
+        "label": "InsideOfTruck_EventScript_SetIntroFlags",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/InsideOfTruck/scripts.inc",
+        "sourceLine": 17,
+        "sourceSha256": "0A21644805E50BF1F0AEBAF2FA3509F2550A95624C0B932A59EF322E5B06677F",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MAP_NAME_POPUP",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "17",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setRespawn",
+            "argument": "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_INTRO_STATE",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_MOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_SIBLING",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F_POKE_BALL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_HOUSES_STATE_BRENDAN",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setDynamicWarp",
+            "argument": "MAP_LITTLEROOT_TOWN",
+            "value": 3,
+            "target": "PLAYER",
+            "value2": 10,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setRespawn",
+            "argument": "HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_INTRO_STATE",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_MOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_MOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_SIBLING",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_2F_POKE_BALL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_HOUSES_STATE_MAY",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setDynamicWarp",
+            "argument": "MAP_LITTLEROOT_TOWN",
+            "value": 12,
+            "target": "PLAYER",
+            "value2": 10,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "InsideOfTruck_Text_BoxPrintedWithMonLogo",
+      "sourcePath": "data/maps/InsideOfTruck/scripts.inc",
+      "sourceLine": 54,
+      "sourceSha256": "0A21644805E50BF1F0AEBAF2FA3509F2550A95624C0B932A59EF322E5B06677F",
+      "rawText": "The box is printed with a POK\u00E9MON logo.\\pIt\u0027s a POK\u00E9MON brand moving and\\ndelivery service.",
+      "displayText": "The box is printed with a POK\u00E9MON logo.\fIt\u0027s a POK\u00E9MON brand moving and\ndelivery service.",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

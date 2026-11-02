@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_OnTransition",
+      "program": {
+        "schemaVersion": 2,
+        "label": "LittlerootTown_ProfessorBirchsLab_OnTransition",
+        "backend": "control-flow-constraints-v1",
+        "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+        "sourceLine": 23,
+        "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "call",
+            "argument": "3",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "7",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "8",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "10",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "12",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setGraphicsVariable",
+            "argument": "VAR_OBJ_GFX_ID_0",
+            "value": 105,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL"
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setGraphicsVariable",
+            "argument": "VAR_OBJ_GFX_ID_0",
+            "value": 100,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL"
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "entryConditions": {
+          "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": 0,
+          "VAR_PETALBURG_GYM_STATE": 0
+        },
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_EventScript_SetPlayerPosForReceiveStarter",
+      "program": {
+        "schemaVersion": 2,
+        "label": "LittlerootTown_ProfessorBirchsLab_EventScript_SetPlayerPosForReceiveStarter",
+        "backend": "control-flow-constraints-v1",
+        "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+        "sourceLine": 62,
+        "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "face",
+            "argument": "NORTH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "entryConditions": {
+          "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": 0,
+          "VAR_PETALBURG_GYM_STATE": 0
+        },
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_EventScript_GiveStarterEvent",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_ProfessorBirchsLab_EventScript_GiveStarterEvent",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+        "sourceLine": 108,
+        "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "BufferLeadSpeciesName",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playFanfare",
+            "argument": "MUS_OBTAIN_ITEM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitFanfare",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "choice",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "11",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "15",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "20",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "15",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "choice",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "23",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "28",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeScreen",
+            "argument": "FADE_TO_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ChangePokemonNickname",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_ROUTE_101_BOY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_BIRCH_LAB_STATE",
+            "value": 3,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_DontBeThatWay",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "choice",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "23",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "28",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 684,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "PROF. BIRCH: So, {PLAYER}{KUN}.\\pI've heard so much about you from\\nyour father.\\pI've heard that you don't have your\\nown POKéMON yet.\\pBut the way you battled earlier,\\nyou pulled it off with aplomb!\\pI guess you have your father's blood\\nin your veins after all!\\pOh, yes. As thanks for rescuing me,\\nI'd like you to have the POKéMON you\\lused earlier.\\p{PLAYER} received the {STR_VAR_1}!",
+      "displayText": "PROF. BIRCH: So, {PLAYER}{KUN}.\fI've heard so much about you from\nyour father.\fI've heard that you don't have your\nown POKéMON yet.\fBut the way you battled earlier,\nyou pulled it off with aplomb!\fI guess you have your father's blood\nin your veins after all!\fOh, yes. As thanks for rescuing me,\nI'd like you to have the POKéMON you\u001bused earlier.\f{PLAYER} received the {STR_VAR_1}!",
+      "controls": [
+        "\\p",
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 699,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "PROF. BIRCH: While you're at it, why not\\ngive a nickname to that {STR_VAR_1}?",
+      "displayText": "PROF. BIRCH: While you're at it, why not\ngive a nickname to that {STR_VAR_1}?",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 703,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "PROF. BIRCH: If you work at POKéMON\\nand gain experience, I think you'll make\\lan extremely good TRAINER.\\pMy kid, {RIVAL}, is also studying\\nPOKéMON while helping me out.\\p{PLAYER}{KUN}, don't you think it might be\\na good idea to go see {RIVAL}?",
+      "displayText": "PROF. BIRCH: If you work at POKéMON\nand gain experience, I think you'll make\u001ban extremely good TRAINER.\fMy kid, {RIVAL}, is also studying\nPOKéMON while helping me out.\f{PLAYER}{KUN}, don't you think it might be\na good idea to go see {RIVAL}?",
+      "controls": [
+        "\\n",
+        "\\l",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 712,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "PROF. BIRCH: Great!\\n{RIVAL} should be happy, too.\\pGet {RIVAL} to teach you what it\\nmeans to be a TRAINER.",
+      "displayText": "PROF. BIRCH: Great!\n{RIVAL} should be happy, too.\fGet {RIVAL} to teach you what it\nmeans to be a TRAINER.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_DontBeThatWay",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 718,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "PROF. BIRCH: Oh, don't be that way.\\nYou should go meet my kid.",
+      "displayText": "PROF. BIRCH: Oh, don't be that way.\nYou should go meet my kid.",
+      "controls": [
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

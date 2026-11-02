@@ -50,7 +50,7 @@ public static class MapImporter
     }
     public static byte Expand5(int value) => (byte)((value << 3) | (value >> 2));
 
-    public static ImportResult Import(SourceBundle source, string mapName, bool allowSourceGaps = false)
+    public static ImportResult Import(SourceBundle source, string mapName, bool allowSourceGaps = false,IReadOnlyList<int>? extraMetatiles=null)
     {
         string headerText = source.Text($"data/maps/{mapName}/map.json");
         var header = JsonDocument.Parse(headerText).RootElement.Clone();
@@ -76,7 +76,7 @@ public static class MapImporter
         var mapWords = Words(source.Bytes(layout.GetProperty("blockdata_filepath").GetString()!));
         if (mapWords.Length != checked(width * height))throw new InvalidDataException("Layout length does not match dimensions.");
         var cells = mapWords.Select((raw,i) => DecodeCell(i % width, i / width, raw)).ToArray();
-        var metatiles = cells.Select(c => c.MetatileId).Distinct().Order().Select(id =>
+        var metatiles = cells.Select(c => c.MetatileId).Concat(extraMetatiles??[]).Distinct().Order().Select(id =>
         {
             var data = id < primaryMetatiles ? primary : secondary;int local = id < primaryMetatiles ? id : id - primaryMetatiles;
             if ((uint)local >= data.Attributes.Length || local * 8 + 7 >= data.Words.Length)throw new InvalidDataException($"Metatile {id} outside source table.");
@@ -96,7 +96,7 @@ public static class MapImporter
         }
         var animationImages = tracks.Select(t => (Track:t,Image:PngCodec.ReadIndexed(source.Bytes(t.Frames[0])))).ToArray();
         foreach (var (track,image)in animationImages)if (image.TileCount < track.TileCount)throw new InvalidDataException("Animation frame is shorter than source DMA length.");
-        var keys = pending.Select(p => (p.Tile.TileId,p.Tile.Palette)).Distinct().OrderBy(x => x.TileId).ThenBy(x => x.Palette).ToArray();
+        var keys = pending.Select(p => (p.Tile.TileId,p.Tile.Palette)).Concat(metatiles.Where(m=>(extraMetatiles??[]).Contains(m.Id)).SelectMany(m=>m.Tiles).Select(t=>(t.TileId,t.Palette))).Distinct().OrderBy(x => x.TileId).ThenBy(x => x.Palette).ToArray();
         var atlas = keys.Select((key,index) => new AtlasEntry(index,key.TileId,key.Palette,key.TileId < primaryTiles ? primary.Info.TilesPath : secondary.Info.TilesPath,key.TileId < primaryTiles ? key.TileId : key.TileId - primaryTiles)).ToArray();
         const int columns = 32;int atlasWidth = columns * 8, atlasHeight = Math.Max(1,(atlas.Length + columns - 1) / columns) * 8;
         var rgba = new byte[atlasWidth * atlasHeight * 4];var gaps = new List<SourceGap>();

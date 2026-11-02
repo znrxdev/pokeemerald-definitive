@@ -1,0 +1,29 @@
+{
+  "Schema": 1,
+  "NormalJumpTicks": 16,
+  "NormalJumpOffsetsY": [
+    -2,
+    -4,
+    -6,
+    -8,
+    -9,
+    -10,
+    -10,
+    -10,
+    -9,
+    -8,
+    -6,
+    -5,
+    -3,
+    -2,
+    0,
+    0
+  ],
+  "NormalJumpTiles": 1,
+  "SourceHashes": {
+    "src/data/object_events/movement_action_func_tables.h": "03e20c7d7d32ab5b4db75abe5c750896be77fe3055f4ccd1e59aed0c0804be0d",
+    "src/event_object_movement.c": "31f141c5471d30553890e3473558a625a7bdd7abf65030e2e5948d1c8c6f5b09"
+  },
+  "SourcePlanSha256": "743873c853433b1826c2344bda6b7f2c0a5012c6d55ec3637fbee7fbdab814a3",
+  "Scope": "Normal one-tile jump curve/duration and render visibility commands only; no shadows/audio/ledge2/follower variants."
+}

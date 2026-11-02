@@ -28,13 +28,14 @@ public static class ImportedWorldAdapter
             Str(o,"graphics_id"),checked((ushort)Int(o,"x")),checked((ushort)Int(o,"y")),checked((byte)Int(o,"elevation")),Str(o,"movement_type"),Str(o,"flag"),o.GetRawText())).ToArray();
         if (objects.Select(o=>o.LocalId).Distinct().Count()!=objects.Length)throw new InvalidDataException("Duplicate object identities.");
         foreach (var o in objects)if (o.Flag!="0" && !o.Flag.StartsWith("FLAG_",StringComparison.Ordinal))throw new InvalidDataException("Unknown object visibility predicate.");
-        var warps = Items(header,"warp_events").Select(w=>new WorldWarp(Int(w,"x"),Int(w,"y"),Str(w,"dest_map"),Int(w,"dest_warp_id"),w.GetRawText())).ToArray();
+        var warps = Items(header,"warp_events").Select(w=>new WorldWarp(Int(w,"x"),Int(w,"y"),Str(w,"dest_map"),WarpId(w),w.GetRawText())).ToArray();
         var coords = Items(header,"coord_events").Select((e,i)=>new WorldCoordEvent(i,Int(e,"x"),Int(e,"y"),Int(e,"elevation"),Str(e,"var"),Int(e,"var_value"),Str(e,"script"),e.GetRawText())).ToArray();
         return new(id,map.Name,map.Width,map.Height,Array.AsReadOnly(cells),Array.AsReadOnly(connections),Array.AsReadOnly(objects),Array.AsReadOnly(warps),Array.AsReadOnly(coords),
-            header.GetRawText(),map.Layout.GetRawText(),JsonSerializer.Serialize(map.Sources));
+            header.GetRawText(),map.Layout.GetRawText(),JsonSerializer.Serialize(map.Sources),map.Metatiles.ToDictionary(m=>m.Id,m=>new WorldMetatile(m.Behavior,m.RawAttributes)));
     }
     private static IEnumerable<JsonElement> Items(JsonElement root,string key) => root.TryGetProperty(key,out var e) && e.ValueKind==JsonValueKind.Array ? e.EnumerateArray() : [];
     private static string Str(JsonElement e,string key) => e.GetProperty(key).GetString() ?? throw new InvalidDataException(key);
+    private static int WarpId(JsonElement w) => w.GetProperty("dest_warp_id").ValueKind==JsonValueKind.String && w.GetProperty("dest_warp_id").GetString()=="WARP_ID_DYNAMIC" ? 0x7F : Int(w,"dest_warp_id");
     private static int Int(JsonElement e,string key) {var v=e.GetProperty(key);return v.ValueKind==JsonValueKind.Number ? v.GetInt32() : int.Parse(v.GetString()!,System.Globalization.CultureInfo.InvariantCulture);}
     public static Facing Direction(string d) => d.ToLowerInvariant() switch {"up"=>Facing.Up,"down"=>Facing.Down,"left"=>Facing.Left,"right"=>Facing.Right,_=>throw new InvalidDataException("Unknown direction "+d)};
 }

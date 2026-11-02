@@ -2771,6 +2771,71 @@
       ]
     },
     {
+      "Id": 616,
+      "Tileset": "gTileset_BrendansMaysHouse",
+      "RawAttributes": 4096,
+      "Behavior": 0,
+      "LayerType": 1,
+      "Tiles": [
+        {
+          "Raw": 25137,
+          "TileId": 561,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25138,
+          "TileId": 562,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25155,
+          "TileId": 579,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25156,
+          "TileId": 580,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33696,
+          "TileId": 928,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33697,
+          "TileId": 929,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33712,
+          "TileId": 944,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33713,
+          "TileId": 945,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        }
+      ]
+    },
+    {
       "Id": 621,
       "Tileset": "gTileset_BrendansMaysHouse",
       "RawAttributes": 0,
@@ -2960,6 +3025,71 @@
           "Raw": 0,
           "TileId": 0,
           "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        }
+      ]
+    },
+    {
+      "Id": 624,
+      "Tileset": "gTileset_BrendansMaysHouse",
+      "RawAttributes": 4096,
+      "Behavior": 0,
+      "LayerType": 1,
+      "Tiles": [
+        {
+          "Raw": 25139,
+          "TileId": 563,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25140,
+          "TileId": 564,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25155,
+          "TileId": 579,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25156,
+          "TileId": 580,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33728,
+          "TileId": 960,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33729,
+          "TileId": 961,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33744,
+          "TileId": 976,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33745,
+          "TileId": 977,
+          "Palette": 8,
           "FlipH": false,
           "FlipV": false
         }
@@ -3284,6 +3414,71 @@
         {
           "Raw": 25508,
           "TileId": 932,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        }
+      ]
+    },
+    {
+      "Id": 659,
+      "Tileset": "gTileset_BrendansMaysHouse",
+      "RawAttributes": 4238,
+      "Behavior": 142,
+      "LayerType": 1,
+      "Tiles": [
+        {
+          "Raw": 25113,
+          "TileId": 537,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25113,
+          "TileId": 537,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25113,
+          "TileId": 537,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25146,
+          "TileId": 570,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25416,
+          "TileId": 840,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25417,
+          "TileId": 841,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25426,
+          "TileId": 850,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25427,
+          "TileId": 851,
           "Palette": 6,
           "FlipH": false,
           "FlipV": false
@@ -5032,7 +5227,7 @@
       "Y": 3,
       "Background": 1,
       "RawTile": 25160,
-      "AtlasIndex": 50,
+      "AtlasIndex": 51,
       "FlipH": false,
       "FlipV": false
     },
@@ -5041,7 +5236,7 @@
       "Y": 3,
       "Background": 1,
       "RawTile": 25160,
-      "AtlasIndex": 50,
+      "AtlasIndex": 51,
       "FlipH": false,
       "FlipV": false
     },
@@ -5473,7 +5668,7 @@
       "Y": 5,
       "Background": 1,
       "RawTile": 25508,
-      "AtlasIndex": 117,
+      "AtlasIndex": 124,
       "FlipH": false,
       "FlipV": false
     },
@@ -5671,7 +5866,7 @@
       "Y": 6,
       "Background": 1,
       "RawTile": 25508,
-      "AtlasIndex": 117,
+      "AtlasIndex": 124,
       "FlipH": false,
       "FlipV": false
     },
@@ -5860,7 +6055,7 @@
       "Y": 7,
       "Background": 1,
       "RawTile": 25508,
-      "AtlasIndex": 117,
+      "AtlasIndex": 124,
       "FlipH": false,
       "FlipV": false
     },
@@ -5869,7 +6064,7 @@
       "Y": 7,
       "Background": 1,
       "RawTile": 25508,
-      "AtlasIndex": 117,
+      "AtlasIndex": 124,
       "FlipH": false,
       "FlipV": false
     },
@@ -5896,7 +6091,7 @@
       "Y": 7,
       "Background": 1,
       "RawTile": 25353,
-      "AtlasIndex": 62,
+      "AtlasIndex": 63,
       "FlipH": false,
       "FlipV": false
     },
@@ -5905,7 +6100,7 @@
       "Y": 7,
       "Background": 1,
       "RawTile": 25354,
-      "AtlasIndex": 63,
+      "AtlasIndex": 64,
       "FlipH": false,
       "FlipV": false
     },
@@ -8227,7 +8422,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 26139,
-      "AtlasIndex": 19,
+      "AtlasIndex": 20,
       "FlipH": true,
       "FlipV": false
     },
@@ -8236,7 +8431,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25142,
-      "AtlasIndex": 36,
+      "AtlasIndex": 37,
       "FlipH": false,
       "FlipV": false
     },
@@ -8245,7 +8440,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25143,
-      "AtlasIndex": 37,
+      "AtlasIndex": 38,
       "FlipH": false,
       "FlipV": false
     },
@@ -8254,7 +8449,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25142,
-      "AtlasIndex": 36,
+      "AtlasIndex": 37,
       "FlipH": false,
       "FlipV": false
     },
@@ -8263,7 +8458,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25143,
-      "AtlasIndex": 37,
+      "AtlasIndex": 38,
       "FlipH": false,
       "FlipV": false
     },
@@ -8326,7 +8521,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25142,
-      "AtlasIndex": 36,
+      "AtlasIndex": 37,
       "FlipH": false,
       "FlipV": false
     },
@@ -8335,7 +8530,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25143,
-      "AtlasIndex": 37,
+      "AtlasIndex": 38,
       "FlipH": false,
       "FlipV": false
     },
@@ -8425,7 +8620,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 26155,
-      "AtlasIndex": 26,
+      "AtlasIndex": 27,
       "FlipH": true,
       "FlipV": false
     },
@@ -8434,7 +8629,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25158,
-      "AtlasIndex": 48,
+      "AtlasIndex": 49,
       "FlipH": false,
       "FlipV": false
     },
@@ -8443,7 +8638,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25159,
-      "AtlasIndex": 49,
+      "AtlasIndex": 50,
       "FlipH": false,
       "FlipV": false
     },
@@ -8452,7 +8647,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25158,
-      "AtlasIndex": 48,
+      "AtlasIndex": 49,
       "FlipH": false,
       "FlipV": false
     },
@@ -8461,7 +8656,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25159,
-      "AtlasIndex": 49,
+      "AtlasIndex": 50,
       "FlipH": false,
       "FlipV": false
     },
@@ -8479,7 +8674,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 29446,
-      "AtlasIndex": 59,
+      "AtlasIndex": 60,
       "FlipH": false,
       "FlipV": false
     },
@@ -8488,7 +8683,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 29447,
-      "AtlasIndex": 60,
+      "AtlasIndex": 61,
       "FlipH": false,
       "FlipV": false
     },
@@ -8497,7 +8692,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 29448,
-      "AtlasIndex": 61,
+      "AtlasIndex": 62,
       "FlipH": false,
       "FlipV": false
     },
@@ -8506,7 +8701,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25346,
-      "AtlasIndex": 55,
+      "AtlasIndex": 56,
       "FlipH": false,
       "FlipV": false
     },
@@ -8515,7 +8710,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25347,
-      "AtlasIndex": 56,
+      "AtlasIndex": 57,
       "FlipH": false,
       "FlipV": false
     },
@@ -8524,7 +8719,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25348,
-      "AtlasIndex": 57,
+      "AtlasIndex": 58,
       "FlipH": false,
       "FlipV": false
     },
@@ -8533,7 +8728,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25349,
-      "AtlasIndex": 58,
+      "AtlasIndex": 59,
       "FlipH": false,
       "FlipV": false
     },
@@ -8542,7 +8737,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25344,
-      "AtlasIndex": 53,
+      "AtlasIndex": 54,
       "FlipH": false,
       "FlipV": false
     },
@@ -8551,7 +8746,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25345,
-      "AtlasIndex": 54,
+      "AtlasIndex": 55,
       "FlipH": false,
       "FlipV": false
     },
@@ -8632,7 +8827,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -8641,7 +8836,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -8650,7 +8845,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -8659,7 +8854,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -8677,7 +8872,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 29462,
-      "AtlasIndex": 70,
+      "AtlasIndex": 71,
       "FlipH": false,
       "FlipV": false
     },
@@ -8686,7 +8881,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 29463,
-      "AtlasIndex": 71,
+      "AtlasIndex": 72,
       "FlipH": false,
       "FlipV": false
     },
@@ -8695,7 +8890,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 29464,
-      "AtlasIndex": 72,
+      "AtlasIndex": 73,
       "FlipH": false,
       "FlipV": false
     },
@@ -8704,7 +8899,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25362,
-      "AtlasIndex": 66,
+      "AtlasIndex": 67,
       "FlipH": false,
       "FlipV": false
     },
@@ -8713,7 +8908,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25363,
-      "AtlasIndex": 67,
+      "AtlasIndex": 68,
       "FlipH": false,
       "FlipV": false
     },
@@ -8722,7 +8917,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25364,
-      "AtlasIndex": 68,
+      "AtlasIndex": 69,
       "FlipH": false,
       "FlipV": false
     },
@@ -8731,7 +8926,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25365,
-      "AtlasIndex": 69,
+      "AtlasIndex": 70,
       "FlipH": false,
       "FlipV": false
     },
@@ -8740,7 +8935,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25360,
-      "AtlasIndex": 64,
+      "AtlasIndex": 65,
       "FlipH": false,
       "FlipV": false
     },
@@ -8749,7 +8944,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25361,
-      "AtlasIndex": 65,
+      "AtlasIndex": 66,
       "FlipH": false,
       "FlipV": false
     },
@@ -8830,7 +9025,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -8839,7 +9034,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -8848,7 +9043,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -8857,7 +9052,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -8875,7 +9070,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 29478,
-      "AtlasIndex": 83,
+      "AtlasIndex": 84,
       "FlipH": false,
       "FlipV": false
     },
@@ -8884,7 +9079,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 29479,
-      "AtlasIndex": 84,
+      "AtlasIndex": 85,
       "FlipH": false,
       "FlipV": false
     },
@@ -8893,7 +9088,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 29480,
-      "AtlasIndex": 85,
+      "AtlasIndex": 86,
       "FlipH": false,
       "FlipV": false
     },
@@ -8902,7 +9097,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25378,
-      "AtlasIndex": 79,
+      "AtlasIndex": 80,
       "FlipH": false,
       "FlipV": false
     },
@@ -8911,7 +9106,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25379,
-      "AtlasIndex": 80,
+      "AtlasIndex": 81,
       "FlipH": false,
       "FlipV": false
     },
@@ -8920,7 +9115,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25380,
-      "AtlasIndex": 81,
+      "AtlasIndex": 82,
       "FlipH": false,
       "FlipV": false
     },
@@ -8929,7 +9124,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25381,
-      "AtlasIndex": 82,
+      "AtlasIndex": 83,
       "FlipH": false,
       "FlipV": false
     },
@@ -8938,7 +9133,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25376,
-      "AtlasIndex": 77,
+      "AtlasIndex": 78,
       "FlipH": false,
       "FlipV": false
     },
@@ -8947,7 +9142,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25377,
-      "AtlasIndex": 78,
+      "AtlasIndex": 79,
       "FlipH": false,
       "FlipV": false
     },
@@ -8956,7 +9151,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -8965,7 +9160,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -8974,7 +9169,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -8983,7 +9178,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25122,
-      "AtlasIndex": 22,
+      "AtlasIndex": 23,
       "FlipH": false,
       "FlipV": false
     },
@@ -8992,7 +9187,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25123,
-      "AtlasIndex": 23,
+      "AtlasIndex": 24,
       "FlipH": false,
       "FlipV": false
     },
@@ -9001,7 +9196,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25124,
-      "AtlasIndex": 24,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -9010,7 +9205,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25125,
-      "AtlasIndex": 25,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -9019,7 +9214,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 26140,
-      "AtlasIndex": 20,
+      "AtlasIndex": 21,
       "FlipH": true,
       "FlipV": false
     },
@@ -9028,7 +9223,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25153,
-      "AtlasIndex": 44,
+      "AtlasIndex": 45,
       "FlipH": false,
       "FlipV": false
     },
@@ -9037,7 +9232,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9046,7 +9241,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9055,7 +9250,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9073,7 +9268,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 29494,
-      "AtlasIndex": 96,
+      "AtlasIndex": 97,
       "FlipH": false,
       "FlipV": false
     },
@@ -9082,7 +9277,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 29495,
-      "AtlasIndex": 97,
+      "AtlasIndex": 98,
       "FlipH": false,
       "FlipV": false
     },
@@ -9091,7 +9286,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 29496,
-      "AtlasIndex": 98,
+      "AtlasIndex": 99,
       "FlipH": false,
       "FlipV": false
     },
@@ -9100,7 +9295,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25394,
-      "AtlasIndex": 92,
+      "AtlasIndex": 93,
       "FlipH": false,
       "FlipV": false
     },
@@ -9109,7 +9304,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25395,
-      "AtlasIndex": 93,
+      "AtlasIndex": 94,
       "FlipH": false,
       "FlipV": false
     },
@@ -9118,7 +9313,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25396,
-      "AtlasIndex": 94,
+      "AtlasIndex": 95,
       "FlipH": false,
       "FlipV": false
     },
@@ -9127,7 +9322,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25397,
-      "AtlasIndex": 95,
+      "AtlasIndex": 96,
       "FlipH": false,
       "FlipV": false
     },
@@ -9136,7 +9331,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25392,
-      "AtlasIndex": 90,
+      "AtlasIndex": 91,
       "FlipH": false,
       "FlipV": false
     },
@@ -9145,7 +9340,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25393,
-      "AtlasIndex": 91,
+      "AtlasIndex": 92,
       "FlipH": false,
       "FlipV": false
     },
@@ -9154,7 +9349,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -9163,7 +9358,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -9190,7 +9385,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -9199,7 +9394,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -9226,7 +9421,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -9235,7 +9430,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9244,7 +9439,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9253,7 +9448,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -9262,7 +9457,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9271,7 +9466,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25141,
-      "AtlasIndex": 35,
+      "AtlasIndex": 36,
       "FlipH": false,
       "FlipV": false
     },
@@ -9280,7 +9475,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -9289,7 +9484,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -9298,7 +9493,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -9307,7 +9502,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -9316,7 +9511,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -9325,7 +9520,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -9334,7 +9529,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -9343,7 +9538,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -9352,7 +9547,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25153,
-      "AtlasIndex": 44,
+      "AtlasIndex": 45,
       "FlipH": false,
       "FlipV": false
     },
@@ -9361,7 +9556,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25154,
-      "AtlasIndex": 45,
+      "AtlasIndex": 46,
       "FlipH": false,
       "FlipV": false
     },
@@ -9388,7 +9583,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9397,7 +9592,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9424,7 +9619,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9433,7 +9628,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9442,7 +9637,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9451,7 +9646,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9460,7 +9655,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9469,7 +9664,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9478,7 +9673,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9487,7 +9682,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9496,7 +9691,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9505,7 +9700,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9514,7 +9709,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9523,7 +9718,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9532,7 +9727,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9541,7 +9736,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9550,7 +9745,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -9559,7 +9754,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -9568,7 +9763,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9577,7 +9772,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -9586,7 +9781,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9595,7 +9790,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -9604,7 +9799,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9613,7 +9808,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -9622,7 +9817,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9631,7 +9826,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -9640,7 +9835,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9649,7 +9844,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -9676,7 +9871,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25371,
-      "AtlasIndex": 73,
+      "AtlasIndex": 74,
       "FlipH": false,
       "FlipV": false
     },
@@ -9685,7 +9880,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25372,
-      "AtlasIndex": 74,
+      "AtlasIndex": 75,
       "FlipH": false,
       "FlipV": false
     },
@@ -9694,7 +9889,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25373,
-      "AtlasIndex": 75,
+      "AtlasIndex": 76,
       "FlipH": false,
       "FlipV": false
     },
@@ -9703,7 +9898,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25374,
-      "AtlasIndex": 76,
+      "AtlasIndex": 77,
       "FlipH": false,
       "FlipV": false
     },
@@ -9712,7 +9907,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9721,7 +9916,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -9730,7 +9925,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9739,7 +9934,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -9748,7 +9943,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25153,
-      "AtlasIndex": 44,
+      "AtlasIndex": 45,
       "FlipH": false,
       "FlipV": false
     },
@@ -9757,7 +9952,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25154,
-      "AtlasIndex": 45,
+      "AtlasIndex": 46,
       "FlipH": false,
       "FlipV": false
     },
@@ -9766,7 +9961,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9775,7 +9970,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9784,7 +9979,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9793,7 +9988,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9802,7 +9997,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9811,7 +10006,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9820,7 +10015,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9829,7 +10024,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9838,7 +10033,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9847,7 +10042,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9874,7 +10069,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25387,
-      "AtlasIndex": 86,
+      "AtlasIndex": 87,
       "FlipH": false,
       "FlipV": false
     },
@@ -9883,7 +10078,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25388,
-      "AtlasIndex": 87,
+      "AtlasIndex": 88,
       "FlipH": false,
       "FlipV": false
     },
@@ -9892,7 +10087,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25389,
-      "AtlasIndex": 88,
+      "AtlasIndex": 89,
       "FlipH": false,
       "FlipV": false
     },
@@ -9901,7 +10096,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25390,
-      "AtlasIndex": 89,
+      "AtlasIndex": 90,
       "FlipH": false,
       "FlipV": false
     },
@@ -9910,7 +10105,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9919,7 +10114,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9928,7 +10123,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -9937,7 +10132,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -9946,7 +10141,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -9955,7 +10150,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -9964,7 +10159,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9973,7 +10168,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -9982,7 +10177,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -9991,7 +10186,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10000,7 +10195,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -10009,7 +10204,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10018,7 +10213,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -10027,7 +10222,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10036,7 +10231,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -10045,7 +10240,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10054,7 +10249,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25401,
-      "AtlasIndex": 99,
+      "AtlasIndex": 100,
       "FlipH": false,
       "FlipV": false
     },
@@ -10063,7 +10258,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25402,
-      "AtlasIndex": 100,
+      "AtlasIndex": 101,
       "FlipH": false,
       "FlipV": false
     },
@@ -10072,7 +10267,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25403,
-      "AtlasIndex": 101,
+      "AtlasIndex": 102,
       "FlipH": false,
       "FlipV": false
     },
@@ -10081,7 +10276,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25404,
-      "AtlasIndex": 102,
+      "AtlasIndex": 103,
       "FlipH": false,
       "FlipV": false
     },
@@ -10090,7 +10285,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25405,
-      "AtlasIndex": 103,
+      "AtlasIndex": 104,
       "FlipH": false,
       "FlipV": false
     },
@@ -10099,7 +10294,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25406,
-      "AtlasIndex": 104,
+      "AtlasIndex": 105,
       "FlipH": false,
       "FlipV": false
     },
@@ -10108,7 +10303,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -10117,7 +10312,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10126,7 +10321,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -10135,7 +10330,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10144,7 +10339,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25153,
-      "AtlasIndex": 44,
+      "AtlasIndex": 45,
       "FlipH": false,
       "FlipV": false
     },
@@ -10153,7 +10348,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25154,
-      "AtlasIndex": 45,
+      "AtlasIndex": 46,
       "FlipH": false,
       "FlipV": false
     },
@@ -10162,7 +10357,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -10171,7 +10366,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -10180,7 +10375,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -10189,7 +10384,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -10198,7 +10393,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -10207,7 +10402,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -10216,7 +10411,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25134,
-      "AtlasIndex": 29,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -10225,7 +10420,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25135,
-      "AtlasIndex": 30,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -10234,7 +10429,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25135,
-      "AtlasIndex": 30,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -10243,7 +10438,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25135,
-      "AtlasIndex": 30,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -10252,7 +10447,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25135,
-      "AtlasIndex": 30,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -10261,7 +10456,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25135,
-      "AtlasIndex": 30,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -10270,7 +10465,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25135,
-      "AtlasIndex": 30,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -10279,7 +10474,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25135,
-      "AtlasIndex": 30,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -10288,7 +10483,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25135,
-      "AtlasIndex": 30,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -10297,7 +10492,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25135,
-      "AtlasIndex": 30,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -10306,7 +10501,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25135,
-      "AtlasIndex": 30,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -10315,7 +10510,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 26158,
-      "AtlasIndex": 29,
+      "AtlasIndex": 30,
       "FlipH": true,
       "FlipV": false
     },
@@ -10324,7 +10519,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -10333,7 +10528,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -10342,7 +10537,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -10351,7 +10546,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -10360,7 +10555,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -10369,7 +10564,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10378,7 +10573,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -10387,7 +10582,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10396,7 +10591,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -10405,7 +10600,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10414,7 +10609,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25150,
-      "AtlasIndex": 42,
+      "AtlasIndex": 43,
       "FlipH": false,
       "FlipV": false
     },
@@ -10423,7 +10618,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -10432,7 +10627,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 34629,
-      "AtlasIndex": 110,
+      "AtlasIndex": 111,
       "FlipH": true,
       "FlipV": false
     },
@@ -10441,7 +10636,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 34628,
-      "AtlasIndex": 109,
+      "AtlasIndex": 110,
       "FlipH": true,
       "FlipV": false
     },
@@ -10450,7 +10645,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 37696,
-      "AtlasIndex": 105,
+      "AtlasIndex": 106,
       "FlipH": false,
       "FlipV": false
     },
@@ -10459,7 +10654,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 37697,
-      "AtlasIndex": 106,
+      "AtlasIndex": 107,
       "FlipH": false,
       "FlipV": false
     },
@@ -10468,7 +10663,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 38721,
-      "AtlasIndex": 106,
+      "AtlasIndex": 107,
       "FlipH": true,
       "FlipV": false
     },
@@ -10477,7 +10672,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 38720,
-      "AtlasIndex": 105,
+      "AtlasIndex": 106,
       "FlipH": true,
       "FlipV": false
     },
@@ -10486,7 +10681,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 33604,
-      "AtlasIndex": 109,
+      "AtlasIndex": 110,
       "FlipH": false,
       "FlipV": false
     },
@@ -10495,7 +10690,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 33605,
-      "AtlasIndex": 110,
+      "AtlasIndex": 111,
       "FlipH": false,
       "FlipV": false
     },
@@ -10504,7 +10699,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -10513,7 +10708,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 26174,
-      "AtlasIndex": 42,
+      "AtlasIndex": 43,
       "FlipH": true,
       "FlipV": false
     },
@@ -10522,7 +10717,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -10531,7 +10726,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10540,7 +10735,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25153,
-      "AtlasIndex": 44,
+      "AtlasIndex": 45,
       "FlipH": false,
       "FlipV": false
     },
@@ -10549,7 +10744,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25154,
-      "AtlasIndex": 45,
+      "AtlasIndex": 46,
       "FlipH": false,
       "FlipV": false
     },
@@ -10558,7 +10753,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -10567,7 +10762,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -10576,7 +10771,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -10585,7 +10780,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -10594,7 +10789,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -10603,7 +10798,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -10612,7 +10807,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25150,
-      "AtlasIndex": 42,
+      "AtlasIndex": 43,
       "FlipH": false,
       "FlipV": false
     },
@@ -10621,7 +10816,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -10630,7 +10825,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 34645,
-      "AtlasIndex": 116,
+      "AtlasIndex": 121,
       "FlipH": true,
       "FlipV": false
     },
@@ -10639,7 +10834,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 34644,
-      "AtlasIndex": 115,
+      "AtlasIndex": 120,
       "FlipH": true,
       "FlipV": false
     },
@@ -10648,7 +10843,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 37712,
-      "AtlasIndex": 111,
+      "AtlasIndex": 114,
       "FlipH": false,
       "FlipV": false
     },
@@ -10657,7 +10852,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 37713,
-      "AtlasIndex": 112,
+      "AtlasIndex": 115,
       "FlipH": false,
       "FlipV": false
     },
@@ -10666,7 +10861,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 38737,
-      "AtlasIndex": 112,
+      "AtlasIndex": 115,
       "FlipH": true,
       "FlipV": false
     },
@@ -10675,7 +10870,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 38736,
-      "AtlasIndex": 111,
+      "AtlasIndex": 114,
       "FlipH": true,
       "FlipV": false
     },
@@ -10684,7 +10879,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 33620,
-      "AtlasIndex": 115,
+      "AtlasIndex": 120,
       "FlipH": false,
       "FlipV": false
     },
@@ -10693,7 +10888,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 33621,
-      "AtlasIndex": 116,
+      "AtlasIndex": 121,
       "FlipH": false,
       "FlipV": false
     },
@@ -10702,7 +10897,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -10711,7 +10906,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 26174,
-      "AtlasIndex": 42,
+      "AtlasIndex": 43,
       "FlipH": true,
       "FlipV": false
     },
@@ -10720,7 +10915,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -10729,7 +10924,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -10738,7 +10933,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -10747,7 +10942,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -10756,7 +10951,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -10765,7 +10960,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10774,7 +10969,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -10783,7 +10978,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10792,7 +10987,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -10801,7 +10996,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10810,7 +11005,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25150,
-      "AtlasIndex": 42,
+      "AtlasIndex": 43,
       "FlipH": false,
       "FlipV": false
     },
@@ -10819,7 +11014,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -10828,7 +11023,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 34629,
-      "AtlasIndex": 110,
+      "AtlasIndex": 111,
       "FlipH": true,
       "FlipV": false
     },
@@ -10837,7 +11032,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 34628,
-      "AtlasIndex": 109,
+      "AtlasIndex": 110,
       "FlipH": true,
       "FlipV": false
     },
@@ -10846,7 +11041,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 37698,
-      "AtlasIndex": 107,
+      "AtlasIndex": 108,
       "FlipH": false,
       "FlipV": false
     },
@@ -10855,7 +11050,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 37699,
-      "AtlasIndex": 108,
+      "AtlasIndex": 109,
       "FlipH": false,
       "FlipV": false
     },
@@ -10864,7 +11059,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 38723,
-      "AtlasIndex": 108,
+      "AtlasIndex": 109,
       "FlipH": true,
       "FlipV": false
     },
@@ -10873,7 +11068,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 38722,
-      "AtlasIndex": 107,
+      "AtlasIndex": 108,
       "FlipH": true,
       "FlipV": false
     },
@@ -10882,7 +11077,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 33604,
-      "AtlasIndex": 109,
+      "AtlasIndex": 110,
       "FlipH": false,
       "FlipV": false
     },
@@ -10891,7 +11086,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 33605,
-      "AtlasIndex": 110,
+      "AtlasIndex": 111,
       "FlipH": false,
       "FlipV": false
     },
@@ -10900,7 +11095,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -10909,7 +11104,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 26174,
-      "AtlasIndex": 42,
+      "AtlasIndex": 43,
       "FlipH": true,
       "FlipV": false
     },
@@ -10918,7 +11113,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -10927,7 +11122,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -10936,7 +11131,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25153,
-      "AtlasIndex": 44,
+      "AtlasIndex": 45,
       "FlipH": false,
       "FlipV": false
     },
@@ -10945,7 +11140,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25154,
-      "AtlasIndex": 45,
+      "AtlasIndex": 46,
       "FlipH": false,
       "FlipV": false
     },
@@ -10954,7 +11149,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -10963,7 +11158,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -10972,7 +11167,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -10981,7 +11176,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -10990,7 +11185,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -10999,7 +11194,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -11008,7 +11203,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25150,
-      "AtlasIndex": 42,
+      "AtlasIndex": 43,
       "FlipH": false,
       "FlipV": false
     },
@@ -11017,7 +11212,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -11026,7 +11221,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 34645,
-      "AtlasIndex": 116,
+      "AtlasIndex": 121,
       "FlipH": true,
       "FlipV": false
     },
@@ -11035,7 +11230,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 34644,
-      "AtlasIndex": 115,
+      "AtlasIndex": 120,
       "FlipH": true,
       "FlipV": false
     },
@@ -11044,7 +11239,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 37714,
-      "AtlasIndex": 113,
+      "AtlasIndex": 117,
       "FlipH": false,
       "FlipV": false
     },
@@ -11053,7 +11248,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 37715,
-      "AtlasIndex": 114,
+      "AtlasIndex": 119,
       "FlipH": false,
       "FlipV": false
     },
@@ -11062,7 +11257,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 38739,
-      "AtlasIndex": 114,
+      "AtlasIndex": 119,
       "FlipH": true,
       "FlipV": false
     },
@@ -11071,7 +11266,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 38738,
-      "AtlasIndex": 113,
+      "AtlasIndex": 117,
       "FlipH": true,
       "FlipV": false
     },
@@ -11080,7 +11275,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 33620,
-      "AtlasIndex": 115,
+      "AtlasIndex": 120,
       "FlipH": false,
       "FlipV": false
     },
@@ -11089,7 +11284,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 33621,
-      "AtlasIndex": 116,
+      "AtlasIndex": 121,
       "FlipH": false,
       "FlipV": false
     },
@@ -11098,7 +11293,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -11107,7 +11302,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 26174,
-      "AtlasIndex": 42,
+      "AtlasIndex": 43,
       "FlipH": true,
       "FlipV": false
     },
@@ -11116,7 +11311,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -11125,7 +11320,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -11134,7 +11329,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -11143,7 +11338,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -11152,7 +11347,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 29228,
-      "AtlasIndex": 27,
+      "AtlasIndex": 28,
       "FlipH": false,
       "FlipV": false
     },
@@ -11161,7 +11356,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 29229,
-      "AtlasIndex": 28,
+      "AtlasIndex": 29,
       "FlipH": false,
       "FlipV": false
     },
@@ -11170,7 +11365,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 30253,
-      "AtlasIndex": 28,
+      "AtlasIndex": 29,
       "FlipH": true,
       "FlipV": false
     },
@@ -11179,7 +11374,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 30252,
-      "AtlasIndex": 27,
+      "AtlasIndex": 28,
       "FlipH": true,
       "FlipV": false
     },
@@ -11188,7 +11383,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -11197,7 +11392,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -11206,7 +11401,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25150,
-      "AtlasIndex": 42,
+      "AtlasIndex": 43,
       "FlipH": false,
       "FlipV": false
     },
@@ -11215,7 +11410,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -11296,7 +11491,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -11305,7 +11500,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 26174,
-      "AtlasIndex": 42,
+      "AtlasIndex": 43,
       "FlipH": true,
       "FlipV": false
     },
@@ -11314,7 +11509,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -11323,7 +11518,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 34,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -11332,7 +11527,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25153,
-      "AtlasIndex": 44,
+      "AtlasIndex": 45,
       "FlipH": false,
       "FlipV": false
     },
@@ -11341,7 +11536,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25154,
-      "AtlasIndex": 45,
+      "AtlasIndex": 46,
       "FlipH": false,
       "FlipV": false
     },
@@ -11350,7 +11545,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 29244,
-      "AtlasIndex": 40,
+      "AtlasIndex": 41,
       "FlipH": false,
       "FlipV": false
     },
@@ -11359,7 +11554,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 29245,
-      "AtlasIndex": 41,
+      "AtlasIndex": 42,
       "FlipH": false,
       "FlipV": false
     },
@@ -11368,7 +11563,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 30269,
-      "AtlasIndex": 41,
+      "AtlasIndex": 42,
       "FlipH": true,
       "FlipV": false
     },
@@ -11377,7 +11572,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 30268,
-      "AtlasIndex": 40,
+      "AtlasIndex": 41,
       "FlipH": true,
       "FlipV": false
     },
@@ -11386,7 +11581,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -11395,7 +11590,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -11404,7 +11599,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25166,
-      "AtlasIndex": 51,
+      "AtlasIndex": 52,
       "FlipH": false,
       "FlipV": false
     },
@@ -11413,7 +11608,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25167,
-      "AtlasIndex": 52,
+      "AtlasIndex": 53,
       "FlipH": false,
       "FlipV": false
     },
@@ -11494,7 +11689,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25167,
-      "AtlasIndex": 52,
+      "AtlasIndex": 53,
       "FlipH": false,
       "FlipV": false
     },
@@ -11503,7 +11698,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 26190,
-      "AtlasIndex": 51,
+      "AtlasIndex": 52,
       "FlipH": true,
       "FlipV": false
     },
@@ -11512,7 +11707,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -11521,7 +11716,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -12088,7 +12283,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25158,
-      "AtlasIndex": 48,
+      "AtlasIndex": 49,
       "FlipH": false,
       "FlipV": false
     },
@@ -12097,7 +12292,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25159,
-      "AtlasIndex": 49,
+      "AtlasIndex": 50,
       "FlipH": false,
       "FlipV": false
     },
@@ -12232,7 +12427,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -12241,7 +12436,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -12250,7 +12445,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -12259,7 +12454,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -12268,7 +12463,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -12277,7 +12472,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -12286,7 +12481,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -12295,7 +12490,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -12304,7 +12499,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -12313,7 +12508,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 21,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -12430,7 +12625,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -12439,7 +12634,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -12448,7 +12643,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -12457,7 +12652,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -12466,7 +12661,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -12475,7 +12670,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -12484,7 +12679,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -12493,7 +12688,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -12502,7 +12697,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -12511,7 +12706,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -12628,7 +12823,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -12637,7 +12832,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -12646,7 +12841,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 44,
+      "AtlasIndex": 45,
       "FlipH": false,
       "FlipV": false
     },
@@ -12655,7 +12850,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25154,
-      "AtlasIndex": 45,
+      "AtlasIndex": 46,
       "FlipH": false,
       "FlipV": false
     },
@@ -12664,7 +12859,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 44,
+      "AtlasIndex": 45,
       "FlipH": false,
       "FlipV": false
     },
@@ -12673,7 +12868,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25154,
-      "AtlasIndex": 45,
+      "AtlasIndex": 46,
       "FlipH": false,
       "FlipV": false
     },
@@ -12682,7 +12877,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 44,
+      "AtlasIndex": 45,
       "FlipH": false,
       "FlipV": false
     },
@@ -12691,7 +12886,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25154,
-      "AtlasIndex": 45,
+      "AtlasIndex": 46,
       "FlipH": false,
       "FlipV": false
     },
@@ -12700,7 +12895,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 44,
+      "AtlasIndex": 45,
       "FlipH": false,
       "FlipV": false
     },
@@ -12709,7 +12904,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25154,
-      "AtlasIndex": 45,
+      "AtlasIndex": 46,
       "FlipH": false,
       "FlipV": false
     },
@@ -12736,7 +12931,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -12745,7 +12940,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25144,
-      "AtlasIndex": 38,
+      "AtlasIndex": 39,
       "FlipH": false,
       "FlipV": false
     },
@@ -12772,7 +12967,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 26168,
-      "AtlasIndex": 38,
+      "AtlasIndex": 39,
       "FlipH": true,
       "FlipV": false
     },
@@ -12781,7 +12976,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -12934,7 +13129,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -12943,7 +13138,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -12970,7 +13165,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25155,
-      "AtlasIndex": 46,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -12979,7 +13174,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25156,
-      "AtlasIndex": 47,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -13240,7 +13435,7 @@
       "Y": 8,
       "Background": 3,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -13249,7 +13444,7 @@
       "Y": 8,
       "Background": 3,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -13258,7 +13453,7 @@
       "Y": 8,
       "Background": 3,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -13267,7 +13462,7 @@
       "Y": 8,
       "Background": 3,
       "RawTile": 25139,
-      "AtlasIndex": 33,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -13438,7 +13633,7 @@
       "Y": 9,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -13447,7 +13642,7 @@
       "Y": 9,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -13456,7 +13651,7 @@
       "Y": 9,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -13465,7 +13660,7 @@
       "Y": 9,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -13618,7 +13813,7 @@
       "Y": 10,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -13627,7 +13822,7 @@
       "Y": 10,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -13636,7 +13831,7 @@
       "Y": 10,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -13645,7 +13840,7 @@
       "Y": 10,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -13654,7 +13849,7 @@
       "Y": 10,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -13663,7 +13858,7 @@
       "Y": 10,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -13816,7 +14011,7 @@
       "Y": 11,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -13825,7 +14020,7 @@
       "Y": 11,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -13834,7 +14029,7 @@
       "Y": 11,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -13843,7 +14038,7 @@
       "Y": 11,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -13852,7 +14047,7 @@
       "Y": 11,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 32,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -13861,7 +14056,7 @@
       "Y": 11,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 31,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -13996,7 +14191,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14005,7 +14200,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14014,7 +14209,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14023,7 +14218,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14032,7 +14227,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14041,7 +14236,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14050,7 +14245,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14059,7 +14254,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14194,7 +14389,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25146,
-      "AtlasIndex": 39,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -14203,7 +14398,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25146,
-      "AtlasIndex": 39,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -14212,7 +14407,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14221,7 +14416,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14230,7 +14425,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14239,7 +14434,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14248,7 +14443,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25146,
-      "AtlasIndex": 39,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -14257,7 +14452,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25146,
-      "AtlasIndex": 39,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -14392,7 +14587,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14401,7 +14596,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14410,7 +14605,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14419,7 +14614,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14428,7 +14623,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14437,7 +14632,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14446,7 +14641,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14455,7 +14650,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14590,7 +14785,7 @@
       "Y": 15,
       "Background": 3,
       "RawTile": 25146,
-      "AtlasIndex": 39,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -14599,7 +14794,7 @@
       "Y": 15,
       "Background": 3,
       "RawTile": 25146,
-      "AtlasIndex": 39,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -14608,7 +14803,7 @@
       "Y": 15,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14617,7 +14812,7 @@
       "Y": 15,
       "Background": 3,
       "RawTile": 25146,
-      "AtlasIndex": 39,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -14626,7 +14821,7 @@
       "Y": 15,
       "Background": 3,
       "RawTile": 25146,
-      "AtlasIndex": 39,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -14635,7 +14830,7 @@
       "Y": 15,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14644,7 +14839,7 @@
       "Y": 15,
       "Background": 3,
       "RawTile": 25146,
-      "AtlasIndex": 39,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -14653,7 +14848,7 @@
       "Y": 15,
       "Background": 3,
       "RawTile": 25146,
-      "AtlasIndex": 39,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -14788,7 +14983,7 @@
       "Y": 16,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14797,7 +14992,7 @@
       "Y": 16,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14806,7 +15001,7 @@
       "Y": 16,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14815,7 +15010,7 @@
       "Y": 16,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14824,7 +15019,7 @@
       "Y": 16,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14833,7 +15028,7 @@
       "Y": 16,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14842,7 +15037,7 @@
       "Y": 16,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14851,7 +15046,7 @@
       "Y": 16,
       "Background": 3,
       "RawTile": 25151,
-      "AtlasIndex": 43,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -14986,7 +15181,7 @@
       "Y": 17,
       "Background": 3,
       "RawTile": 25167,
-      "AtlasIndex": 52,
+      "AtlasIndex": 53,
       "FlipH": false,
       "FlipV": false
     },
@@ -14995,7 +15190,7 @@
       "Y": 17,
       "Background": 3,
       "RawTile": 25167,
-      "AtlasIndex": 52,
+      "AtlasIndex": 53,
       "FlipH": false,
       "FlipV": false
     },
@@ -15004,7 +15199,7 @@
       "Y": 17,
       "Background": 3,
       "RawTile": 25167,
-      "AtlasIndex": 52,
+      "AtlasIndex": 53,
       "FlipH": false,
       "FlipV": false
     },
@@ -15013,7 +15208,7 @@
       "Y": 17,
       "Background": 3,
       "RawTile": 25167,
-      "AtlasIndex": 52,
+      "AtlasIndex": 53,
       "FlipH": false,
       "FlipV": false
     },
@@ -15022,7 +15217,7 @@
       "Y": 17,
       "Background": 3,
       "RawTile": 25167,
-      "AtlasIndex": 52,
+      "AtlasIndex": 53,
       "FlipH": false,
       "FlipV": false
     },
@@ -15031,7 +15226,7 @@
       "Y": 17,
       "Background": 3,
       "RawTile": 25167,
-      "AtlasIndex": 52,
+      "AtlasIndex": 53,
       "FlipH": false,
       "FlipV": false
     },
@@ -15040,7 +15235,7 @@
       "Y": 17,
       "Background": 3,
       "RawTile": 25167,
-      "AtlasIndex": 52,
+      "AtlasIndex": 53,
       "FlipH": false,
       "FlipV": false
     },
@@ -15049,7 +15244,7 @@
       "Y": 17,
       "Background": 3,
       "RawTile": 25167,
-      "AtlasIndex": 52,
+      "AtlasIndex": 53,
       "FlipH": false,
       "FlipV": false
     },
@@ -15226,696 +15421,787 @@
     },
     {
       "Index": 19,
+      "TileId": 537,
+      "Palette": 6,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 25
+    },
+    {
+      "Index": 20,
       "TileId": 539,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 27
     },
     {
-      "Index": 20,
+      "Index": 21,
       "TileId": 540,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 28
     },
     {
-      "Index": 21,
+      "Index": 22,
       "TileId": 545,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 33
     },
     {
-      "Index": 22,
+      "Index": 23,
       "TileId": 546,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 34
     },
     {
-      "Index": 23,
+      "Index": 24,
       "TileId": 547,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 35
     },
     {
-      "Index": 24,
+      "Index": 25,
       "TileId": 548,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 36
     },
     {
-      "Index": 25,
+      "Index": 26,
       "TileId": 549,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 37
     },
     {
-      "Index": 26,
+      "Index": 27,
       "TileId": 555,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 43
     },
     {
-      "Index": 27,
+      "Index": 28,
       "TileId": 556,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 44
     },
     {
-      "Index": 28,
+      "Index": 29,
       "TileId": 557,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 45
     },
     {
-      "Index": 29,
+      "Index": 30,
       "TileId": 558,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 46
     },
     {
-      "Index": 30,
+      "Index": 31,
       "TileId": 559,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 47
     },
     {
-      "Index": 31,
+      "Index": 32,
       "TileId": 561,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 49
     },
     {
-      "Index": 32,
+      "Index": 33,
       "TileId": 562,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 50
     },
     {
-      "Index": 33,
+      "Index": 34,
       "TileId": 563,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 51
     },
     {
-      "Index": 34,
+      "Index": 35,
       "TileId": 564,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 52
     },
     {
-      "Index": 35,
+      "Index": 36,
       "TileId": 565,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 53
     },
     {
-      "Index": 36,
+      "Index": 37,
       "TileId": 566,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 54
     },
     {
-      "Index": 37,
+      "Index": 38,
       "TileId": 567,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 55
     },
     {
-      "Index": 38,
+      "Index": 39,
       "TileId": 568,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 56
     },
     {
-      "Index": 39,
+      "Index": 40,
       "TileId": 570,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 58
     },
     {
-      "Index": 40,
+      "Index": 41,
       "TileId": 572,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 60
     },
     {
-      "Index": 41,
+      "Index": 42,
       "TileId": 573,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 61
     },
     {
-      "Index": 42,
+      "Index": 43,
       "TileId": 574,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 62
     },
     {
-      "Index": 43,
+      "Index": 44,
       "TileId": 575,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 63
     },
     {
-      "Index": 44,
+      "Index": 45,
       "TileId": 577,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 65
     },
     {
-      "Index": 45,
+      "Index": 46,
       "TileId": 578,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 66
     },
     {
-      "Index": 46,
+      "Index": 47,
       "TileId": 579,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 67
     },
     {
-      "Index": 47,
+      "Index": 48,
       "TileId": 580,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 68
     },
     {
-      "Index": 48,
+      "Index": 49,
       "TileId": 582,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 70
     },
     {
-      "Index": 49,
+      "Index": 50,
       "TileId": 583,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 71
     },
     {
-      "Index": 50,
+      "Index": 51,
       "TileId": 584,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 72
     },
     {
-      "Index": 51,
+      "Index": 52,
       "TileId": 590,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 78
     },
     {
-      "Index": 52,
+      "Index": 53,
       "TileId": 591,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 79
     },
     {
-      "Index": 53,
+      "Index": 54,
       "TileId": 768,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 256
     },
     {
-      "Index": 54,
+      "Index": 55,
       "TileId": 769,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 257
     },
     {
-      "Index": 55,
+      "Index": 56,
       "TileId": 770,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 258
     },
     {
-      "Index": 56,
+      "Index": 57,
       "TileId": 771,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 259
     },
     {
-      "Index": 57,
+      "Index": 58,
       "TileId": 772,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 260
     },
     {
-      "Index": 58,
+      "Index": 59,
       "TileId": 773,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 261
     },
     {
-      "Index": 59,
+      "Index": 60,
       "TileId": 774,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 262
     },
     {
-      "Index": 60,
+      "Index": 61,
       "TileId": 775,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 263
     },
     {
-      "Index": 61,
+      "Index": 62,
       "TileId": 776,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 264
     },
     {
-      "Index": 62,
+      "Index": 63,
       "TileId": 777,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 265
     },
     {
-      "Index": 63,
+      "Index": 64,
       "TileId": 778,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 266
     },
     {
-      "Index": 64,
+      "Index": 65,
       "TileId": 784,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 272
     },
     {
-      "Index": 65,
+      "Index": 66,
       "TileId": 785,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 273
     },
     {
-      "Index": 66,
+      "Index": 67,
       "TileId": 786,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 274
     },
     {
-      "Index": 67,
+      "Index": 68,
       "TileId": 787,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 275
     },
     {
-      "Index": 68,
+      "Index": 69,
       "TileId": 788,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 276
     },
     {
-      "Index": 69,
+      "Index": 70,
       "TileId": 789,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 277
     },
     {
-      "Index": 70,
+      "Index": 71,
       "TileId": 790,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 278
     },
     {
-      "Index": 71,
+      "Index": 72,
       "TileId": 791,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 279
     },
     {
-      "Index": 72,
+      "Index": 73,
       "TileId": 792,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 280
     },
     {
-      "Index": 73,
+      "Index": 74,
       "TileId": 795,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 283
     },
     {
-      "Index": 74,
+      "Index": 75,
       "TileId": 796,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 284
     },
     {
-      "Index": 75,
+      "Index": 76,
       "TileId": 797,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 285
     },
     {
-      "Index": 76,
+      "Index": 77,
       "TileId": 798,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 286
     },
     {
-      "Index": 77,
+      "Index": 78,
       "TileId": 800,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 288
     },
     {
-      "Index": 78,
+      "Index": 79,
       "TileId": 801,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 289
     },
     {
-      "Index": 79,
+      "Index": 80,
       "TileId": 802,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 290
     },
     {
-      "Index": 80,
+      "Index": 81,
       "TileId": 803,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 291
     },
     {
-      "Index": 81,
+      "Index": 82,
       "TileId": 804,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 292
     },
     {
-      "Index": 82,
+      "Index": 83,
       "TileId": 805,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 293
     },
     {
-      "Index": 83,
+      "Index": 84,
       "TileId": 806,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 294
     },
     {
-      "Index": 84,
+      "Index": 85,
       "TileId": 807,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 295
     },
     {
-      "Index": 85,
+      "Index": 86,
       "TileId": 808,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 296
     },
     {
-      "Index": 86,
+      "Index": 87,
       "TileId": 811,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 299
     },
     {
-      "Index": 87,
+      "Index": 88,
       "TileId": 812,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 300
     },
     {
-      "Index": 88,
+      "Index": 89,
       "TileId": 813,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 301
     },
     {
-      "Index": 89,
+      "Index": 90,
       "TileId": 814,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 302
     },
     {
-      "Index": 90,
+      "Index": 91,
       "TileId": 816,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 304
     },
     {
-      "Index": 91,
+      "Index": 92,
       "TileId": 817,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 305
     },
     {
-      "Index": 92,
+      "Index": 93,
       "TileId": 818,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 306
     },
     {
-      "Index": 93,
+      "Index": 94,
       "TileId": 819,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 307
     },
     {
-      "Index": 94,
+      "Index": 95,
       "TileId": 820,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 308
     },
     {
-      "Index": 95,
+      "Index": 96,
       "TileId": 821,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 309
     },
     {
-      "Index": 96,
+      "Index": 97,
       "TileId": 822,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 310
     },
     {
-      "Index": 97,
+      "Index": 98,
       "TileId": 823,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 311
     },
     {
-      "Index": 98,
+      "Index": 99,
       "TileId": 824,
       "Palette": 7,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 312
     },
     {
-      "Index": 99,
+      "Index": 100,
       "TileId": 825,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 313
     },
     {
-      "Index": 100,
+      "Index": 101,
       "TileId": 826,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 314
     },
     {
-      "Index": 101,
+      "Index": 102,
       "TileId": 827,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 315
     },
     {
-      "Index": 102,
+      "Index": 103,
       "TileId": 828,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 316
     },
     {
-      "Index": 103,
+      "Index": 104,
       "TileId": 829,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 317
     },
     {
-      "Index": 104,
+      "Index": 105,
       "TileId": 830,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 318
     },
     {
-      "Index": 105,
+      "Index": 106,
       "TileId": 832,
       "Palette": 9,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 320
     },
     {
-      "Index": 106,
+      "Index": 107,
       "TileId": 833,
       "Palette": 9,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 321
     },
     {
-      "Index": 107,
+      "Index": 108,
       "TileId": 834,
       "Palette": 9,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 322
     },
     {
-      "Index": 108,
+      "Index": 109,
       "TileId": 835,
       "Palette": 9,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 323
     },
     {
-      "Index": 109,
+      "Index": 110,
       "TileId": 836,
       "Palette": 8,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 324
     },
     {
-      "Index": 110,
+      "Index": 111,
       "TileId": 837,
       "Palette": 8,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 325
     },
     {
-      "Index": 111,
+      "Index": 112,
+      "TileId": 840,
+      "Palette": 6,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 328
+    },
+    {
+      "Index": 113,
+      "TileId": 841,
+      "Palette": 6,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 329
+    },
+    {
+      "Index": 114,
       "TileId": 848,
       "Palette": 9,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 336
     },
     {
-      "Index": 112,
+      "Index": 115,
       "TileId": 849,
       "Palette": 9,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 337
     },
     {
-      "Index": 113,
+      "Index": 116,
+      "TileId": 850,
+      "Palette": 6,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 338
+    },
+    {
+      "Index": 117,
       "TileId": 850,
       "Palette": 9,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 338
     },
     {
-      "Index": 114,
+      "Index": 118,
+      "TileId": 851,
+      "Palette": 6,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 339
+    },
+    {
+      "Index": 119,
       "TileId": 851,
       "Palette": 9,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 339
     },
     {
-      "Index": 115,
+      "Index": 120,
       "TileId": 852,
       "Palette": 8,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 340
     },
     {
-      "Index": 116,
+      "Index": 121,
       "TileId": 853,
       "Palette": 8,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 341
     },
     {
-      "Index": 117,
+      "Index": 122,
+      "TileId": 928,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 416
+    },
+    {
+      "Index": 123,
+      "TileId": 929,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 417
+    },
+    {
+      "Index": 124,
       "TileId": 932,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 420
+    },
+    {
+      "Index": 125,
+      "TileId": 944,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 432
+    },
+    {
+      "Index": 126,
+      "TileId": 945,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 433
+    },
+    {
+      "Index": 127,
+      "TileId": 960,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 448
+    },
+    {
+      "Index": 128,
+      "TileId": 961,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 449
+    },
+    {
+      "Index": 129,
+      "TileId": 976,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 464
+    },
+    {
+      "Index": 130,
+      "TileId": 977,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 465
     }
   ],
   "PaletteBgr555": [

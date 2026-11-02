@@ -3,6 +3,7 @@ namespace Emerald.World;
 public sealed record UnifiedSourceProgram(string Label, string Backend, string SourcePath, int SourceLine,
     string SourceSha256, IReadOnlyList<EventOperation> Operations, IReadOnlyList<string> UnsupportedCommands)
 {
+    public IReadOnlyDictionary<string,int>? EntryConditions {get;init;}
     public bool IsSupported => Operations.Count > 0 && UnsupportedCommands.Count == 0;
 }
 
@@ -14,15 +15,15 @@ public static class NativeSourceScriptCompiler
 {
     private static readonly string[] FlowCommands = ["goto", "call", "return", "goto_if_"];
 
-    public static UnifiedSourceProgram Compile(string label, string? repositoryRoot = null, bool timedMovements = false)
+    public static UnifiedSourceProgram Compile(string label, string? repositoryRoot = null, bool timedMovements = false,IReadOnlyDictionary<string,int>? entryConditions=null)
     {
         var root = SourceTextResolver.FindRepositoryRoot(repositoryRoot ?? Directory.GetCurrentDirectory());
-        var flow = HasControlFlow(label, root);
+        var flow = entryConditions is{Count:>0}||HasControlFlow(label, root);
         if (flow)
         {
-            var program = NativeSourceControlFlowCompiler.Compile(label, root, timedMovements);
-            return new(program.Label, "control-flow", program.SourcePath, program.SourceLine,
-                program.SourceSha256, program.Operations, program.UnsupportedCommands);
+            var program = NativeSourceControlFlowCompiler.Compile(label, root, timedMovements,entryConditions);
+            return new(program.Label, entryConditions is{Count:>0}?"control-flow-constraints-v1":"control-flow", program.SourcePath, program.SourceLine,
+                program.SourceSha256, program.Operations, program.UnsupportedCommands){EntryConditions=entryConditions};
         }
         var linear = NativeSourceEventCompiler.Compile(label, root, timedMovements);
         return new(linear.Label, "linear-event", linear.SourcePath, linear.SourceLine,

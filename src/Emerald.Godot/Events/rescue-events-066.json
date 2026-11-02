@@ -1,0 +1,1237 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "LittlerootTown_EventScript_GoSaveBirchTrigger",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_EventScript_GoSaveBirchTrigger",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown/scripts.inc",
+        "sourceLine": 375,
+        "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "LOCALID_LITTLEROOT_TWIN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterLeft",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterLeft\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "GetPlayerBigGuyGirlString",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_Text_CanYouGoSeeWhatsHappening",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_FaceOriginalDirection",
+            "value": 0,
+            "target": "LOCALID_LITTLEROOT_TWIN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_FaceOriginalDirection\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022face_original_direction\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:3,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_TOWN_STATE",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route101_EventScript_BirchsBag",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route101_EventScript_BirchsBag",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/Route101/scripts.inc",
+        "sourceLine": 219,
+        "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SYS_POKEMON_GET",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_RESCUED_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeScreen",
+            "argument": "FADE_TO_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "removeObject",
+            "argument": "",
+            "value": 0,
+            "target": "LOCALID_ROUTE101_ZIGZAGOON",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPosition",
+            "argument": "",
+            "value": 6,
+            "target": "PLAYER",
+            "value2": 13,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterLeft",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterLeft\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ChooseStarter",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route101_Movement_BirchApproachPlayer",
+            "value": 0,
+            "target": "LOCALID_ROUTE101_BIRCH",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Route101_Movement_BirchApproachPlayer\u0022,\u0022SourcePath\u0022:\u0022data/maps/Route101/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route101_Text_YouSavedMe",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "HealPlayerParty",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_BIRCH_LAB_STATE",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_ROUTE101_STATE",
+            "value": 3,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_MAP_NAME_POPUP",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "MALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "29",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "FEMALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "31",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "warpToPosition",
+            "argument": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB:6:5",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitState",
+            "argument": "MAP_TRANSITION",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route101_EventScript_HideMapNamePopup",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route101_EventScript_HideMapNamePopup",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route101/scripts.inc",
+        "sourceLine": 14,
+        "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MAP_NAME_POPUP",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_ROUTE101_STATE",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route101_EventScript_PreventExitNorth",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route101_EventScript_PreventExitNorth",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route101/scripts.inc",
+        "sourceLine": 62,
+        "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route101_Text_DontLeaveMe",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route101_Movement_PreventExitNorth",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Route101_Movement_PreventExitNorth\u0022,\u0022SourcePath\u0022:\u0022data/maps/Route101/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route101_EventScript_PreventExitSouth",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route101_EventScript_PreventExitSouth",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route101/scripts.inc",
+        "sourceLine": 44,
+        "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route101_Text_DontLeaveMe",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route101_Movement_PreventExitSouth",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Route101_Movement_PreventExitSouth\u0022,\u0022SourcePath\u0022:\u0022data/maps/Route101/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route101_EventScript_PreventExitWest",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route101_EventScript_PreventExitWest",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route101/scripts.inc",
+        "sourceLine": 53,
+        "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route101_Text_DontLeaveMe",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route101_Movement_PreventExitWest",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Route101_Movement_PreventExitWest\u0022,\u0022SourcePath\u0022:\u0022data/maps/Route101/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route101_EventScript_StartBirchRescue",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route101_EventScript_StartBirchRescue",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route101/scripts.inc",
+        "sourceLine": 19,
+        "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playBgm",
+            "argument": "MUS_HELP",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route101_Text_HelpMe",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPosition",
+            "argument": "",
+            "value": 0,
+            "target": "LOCALID_ROUTE101_BIRCH",
+            "value2": 15,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPosition",
+            "argument": "",
+            "value": 0,
+            "target": "LOCALID_ROUTE101_ZIGZAGOON",
+            "value2": 16,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route101_Movement_EnterScene",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Route101_Movement_EnterScene\u0022,\u0022SourcePath\u0022:\u0022data/maps/Route101/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route101_Movement_BirchRunAway1",
+            "value": 0,
+            "target": "LOCALID_ROUTE101_BIRCH",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Route101_Movement_BirchRunAway1\u0022,\u0022SourcePath\u0022:\u0022data/maps/Route101/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route101_Movement_ZigzagoonChase1",
+            "value": 0,
+            "target": "LOCALID_ROUTE101_ZIGZAGOON",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Route101_Movement_ZigzagoonChase1\u0022,\u0022SourcePath\u0022:\u0022data/maps/Route101/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route101_Movement_ZigzagoonChaseInCircles",
+            "value": 0,
+            "target": "LOCALID_ROUTE101_ZIGZAGOON",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Route101_Movement_ZigzagoonChaseInCircles\u0022,\u0022SourcePath\u0022:\u0022data/maps/Route101/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route101_Movement_BirchRunInCircles",
+            "value": 0,
+            "target": "LOCALID_ROUTE101_BIRCH",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Route101_Movement_BirchRunInCircles\u0022,\u0022SourcePath\u0022:\u0022data/maps/Route101/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "LOCALID_ROUTE101_BIRCH",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route101_Movement_ZigzagoonFaceBirch",
+            "value": 0,
+            "target": "LOCALID_ROUTE101_ZIGZAGOON",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Route101_Movement_ZigzagoonFaceBirch\u0022,\u0022SourcePath\u0022:\u0022data/maps/Route101/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_in_place_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_in_place_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_in_place_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route101_Movement_BirchFaceZigzagoon",
+            "value": 0,
+            "target": "LOCALID_ROUTE101_BIRCH",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Route101_Movement_BirchFaceZigzagoon\u0022,\u0022SourcePath\u0022:\u0022data/maps/Route101/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_in_place_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_in_place_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_in_place_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route101_Text_PleaseHelp",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_ROUTE101_STATE",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route101_OnTransition",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route101_OnTransition",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/Route101/scripts.inc",
+        "sourceLine": 7,
+        "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "call",
+            "argument": "2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_PETALBURG_GYM_STATE",
+            "value": 0,
+            "target": "21",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_SYS_GAME_CLEAR",
+            "value": 0,
+            "target": "22",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_BIRCH_STATE",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "22",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_BIRCH_STATE",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "22",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_BIRCH_STATE",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "27",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_BIRCH_STATE",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "27",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_BIRCH_STATE",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "32",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_BIRCH_STATE",
+            "value": 0,
+            "target": "5",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "32",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_BIRCH_STATE",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "22",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_BIRCH_STATE",
+            "value": 0,
+            "target": "7",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "22",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_UNKNOWN_0x380",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_101_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_103_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_ROUTE_101_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_UNKNOWN_0x380",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_103_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_ROUTE_103_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_101_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_UNKNOWN_0x380",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_Text_CanYouGoSeeWhatsHappening",
+      "sourcePath": "data/maps/LittlerootTown/scripts.inc",
+      "sourceLine": 976,
+      "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+      "rawText": "Um, hi!\\pThere are scary POK\u00E9MON outside!\\nI can hear their cries!\\pI want to go see what\u0027s going on,\\nbut I don\u0027t have any POK\u00E9MON\u2026\\pCan you go see what\u0027s happening\\nfor me?",
+      "displayText": "Um, hi!\fThere are scary POK\u00E9MON outside!\nI can hear their cries!\fI want to go see what\u0027s going on,\nbut I don\u0027t have any POK\u00E9MON\u2026\fCan you go see what\u0027s happening\nfor me?",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route101_Text_YouSavedMe",
+      "sourcePath": "data/maps/Route101/scripts.inc",
+      "sourceLine": 272,
+      "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
+      "rawText": "PROF. BIRCH: Whew\u2026\\pI was in the tall grass studying wild\\nPOK\u00E9MON when I was jumped.\\pYou saved me.\\nThanks a lot!\\pOh?\\pHi, you\u0027re {PLAYER}{KUN}!\\pThis is not the place to chat, so come\\nby my POK\u00E9MON LAB later, okay?",
+      "displayText": "PROF. BIRCH: Whew\u2026\fI was in the tall grass studying wild\nPOK\u00E9MON when I was jumped.\fYou saved me.\nThanks a lot!\fOh?\fHi, you\u0027re {PLAYER}{KUN}!\fThis is not the place to chat, so come\nby my POK\u00E9MON LAB later, okay?",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route101_Text_DontLeaveMe",
+      "sourcePath": "data/maps/Route101/scripts.inc",
+      "sourceLine": 268,
+      "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
+      "rawText": "Wh-Where are you going?!\\nDon\u0027t leave me like this!",
+      "displayText": "Wh-Where are you going?!\nDon\u0027t leave me like this!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route101_Text_HelpMe",
+      "sourcePath": "data/maps/Route101/scripts.inc",
+      "sourceLine": 259,
+      "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
+      "rawText": "H-help me!",
+      "displayText": "H-help me!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route101_Text_PleaseHelp",
+      "sourcePath": "data/maps/Route101/scripts.inc",
+      "sourceLine": 262,
+      "sourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
+      "rawText": "Hello! You over there!\\nPlease! Help!\\pIn my BAG!\\nThere\u0027s a POK\u00E9 BALL!",
+      "displayText": "Hello! You over there!\nPlease! Help!\fIn my BAG!\nThere\u0027s a POK\u00E9 BALL!",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

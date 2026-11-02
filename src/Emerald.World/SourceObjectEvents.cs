@@ -32,6 +32,7 @@ public sealed partial class NativeObjectRegistry
     private readonly Dictionary<string, (ushort X, ushort Y)> _permanentPositions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _movementTypes = new(StringComparer.Ordinal);
     private readonly HashSet<string> _persistedRemoved = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _explicitlyAdded = new(StringComparer.Ordinal);
     public string? CurrentMap { get; private set; }
     public IReadOnlyCollection<NativeNpcState> ActiveObjects => _active.Values;
     public IReadOnlyCollection<SourceObjectEvent> RegisteredDefinitions => _definitions.Values;
@@ -103,7 +104,9 @@ public sealed partial class NativeObjectRegistry
         var changes = new List<string>();
         foreach (var pair in _definitions.ToArray())
         {
-            var visible = _persistedRemoved.Contains(pair.Key)
+            var visible = _explicitlyAdded.Contains(pair.Key)
+                ? new SourceObjectVisibility(SourceObjectVisibilityKind.AlwaysVisible,true,true,"Explicit source addobject until removal or map exit")
+                : _persistedRemoved.Contains(pair.Key)
                 ? new SourceObjectVisibility(SourceObjectVisibilityKind.RequiredFlag, false, true, "persisted source object removal")
                 : SourceObjectVisibilityPolicy.EvaluateVisibility(pair.Value, world);
             var active = _active.ContainsKey(pair.Key);
@@ -113,7 +116,7 @@ public sealed partial class NativeObjectRegistry
                 if (_permanentPositions.TryGetValue(pair.Key, out var permanent)) state.SetPosition(permanent.X, permanent.Y);
                 if (_movementTypes.TryGetValue(pair.Key, out var movementType)) state.SetMovementType(movementType);
                 _active.Add(pair.Key, state);
-                world.SetDynamicObjectPosition(pair.Key, pair.Value.Map, pair.Value.X, pair.Value.Y);
+                world.SetDynamicObjectPosition(pair.Key, pair.Value.Map, state.X, state.Y);
                 changes.Add($"{pair.Key}:hidden->visible");
             }
             else if ((!visible.IsVisible || !visible.IsSupported) && active)
@@ -138,6 +141,7 @@ public sealed partial class NativeObjectRegistry
 
     public void ExitMap(WorldState world)
     {
+        _explicitlyAdded.Clear();
         foreach (var key in _active.Keys.ToArray()) world.RemoveDynamicObject(key);
         _active.Clear();
         _definitions.Clear();
@@ -153,13 +157,15 @@ public sealed partial class NativeObjectRegistry
     {
         if (string.IsNullOrWhiteSpace(localId) || CurrentMap != world.CurrentMap) return false;
         var key = $"{CurrentMap}:{localId}";
+        if(!_definitions.ContainsKey(key))return false;
+        _explicitlyAdded.Add(key);
         if (_active.ContainsKey(key)) return true;
         if (!_definitions.TryGetValue(key, out var definition)) return false;
         var state = new NativeNpcState(definition);
         if (_permanentPositions.TryGetValue(key, out var permanent)) state.SetPosition(permanent.X, permanent.Y);
         if (_movementTypes.TryGetValue(key, out var movementType)) state.SetMovementType(movementType);
         _active.Add(key, state);
-        world.SetDynamicObjectPosition(key, definition.Map, definition.X, definition.Y);
+        world.SetDynamicObjectPosition(key, definition.Map, state.X, state.Y);
         return true;
     }
 
@@ -168,12 +174,21 @@ public sealed partial class NativeObjectRegistry
         if (string.IsNullOrWhiteSpace(localId) || CurrentMap != world.CurrentMap) return false;
         var key = $"{CurrentMap}:{localId}";
         if (!_active.TryGetValue(key, out var removed)) return false;
+        _explicitlyAdded.Remove(key);
         LastRemovedObjectPosition = removed.Position;
         _active.Remove(key);
         world.RemoveDynamicObject(key);
         return true;
     }
 
+    public bool SetObjectPosition(WorldState world,string localId,ushort x,ushort y)
+    {
+        if(CurrentMap!=world.CurrentMap||world.Maps.Find(CurrentMap)?.Cell(x,y) is null)return false;
+        if(localId=="PLAYER"){world.SetPosition(CurrentMap,x,y);return true;}
+        var key=$"{CurrentMap}:{localId}";
+        if(!_active.TryGetValue(key,out var active))return false;
+        active.SetPosition(x,y);world.SetDynamicObjectPosition(key,CurrentMap,x,y);return true;
+    }
     public bool SetObjectPermanentPosition(WorldState world, string localId, ushort x, ushort y)
     {
         if (string.IsNullOrWhiteSpace(localId) || CurrentMap != world.CurrentMap) return false;
@@ -223,6 +238,8 @@ public sealed partial class NativeNpcState
     public ushort Y { get; private set; }
     public Facing Facing { get; private set; }
     public bool MovementLocked { get; private set; }
+    public bool IsInvisible {get;private set;}
+    public void SetInvisible(bool invisible)=>IsInvisible=invisible;
     public int AcceptedMoves { get; private set; }
     public NativeNpcState(SourceObjectEvent definition)
     {

@@ -7,6 +7,7 @@ public sealed record SourceControlFlowProgram(string Label, string SourcePath, i
     string SourceSha256, IReadOnlyList<EventOperation> Operations,
     IReadOnlyList<string> UnsupportedCommands, int EntryOperationPc)
 {
+    public IReadOnlyDictionary<string,int>? EntryConditions {get;init;}
     public bool IsSupported => Operations.Count > 0 && UnsupportedCommands.Count == 0;
 }
 
@@ -19,7 +20,7 @@ public static class NativeSourceControlFlowCompiler
 
     private sealed record SourceLine(string Command, string Args, int Line);
 
-    public static SourceControlFlowProgram Compile(string label, string? repositoryRoot = null, bool timedMovements = false)
+    public static SourceControlFlowProgram Compile(string label, string? repositoryRoot = null, bool timedMovements = false,IReadOnlyDictionary<string,int>? entryConditions=null)
     {
         var root = SourceTextResolver.FindRepositoryRoot(repositoryRoot ?? Directory.GetCurrentDirectory());
         var allBlocks = new Dictionary<string, List<SourceLine>>(StringComparer.Ordinal);
@@ -41,6 +42,11 @@ public static class NativeSourceControlFlowCompiler
             }
         }
         if (entryPath is null) throw new FileNotFoundException($"Source control-flow label '{label}' was not found.");
+        if(entryConditions is{Count:>0})
+        {
+            if(entryConditions.Any(p=>!Regex.IsMatch(p.Key,@"^VAR_[A-Za-z0-9_]+$")||p.Value is <0 or >65535))throw new InvalidDataException("Invalid source entry constraints.");
+            allBlocks=allBlocks.ToDictionary(p=>p.Key,p=>Constrain(p.Value,entryConditions),StringComparer.Ordinal);
+        }
         {
             var reachable = new HashSet<string>(StringComparer.Ordinal);
             var order = new List<string>();
@@ -54,6 +60,10 @@ public static class NativeSourceControlFlowCompiler
                 if (!allBlocks.TryGetValue(current, out var body)) { unsupported.Add($"missing-label:{current}"); continue; }
                 foreach (var line in body)
                 {
+                    if(entryConditions is{Count:>0}&&(line.Command is "special" or "specialvar" or "trainerbattle_single"))throw new NotSupportedException("Cannot prove constrained vars unchanged across an implicit source service.");
+                    if(entryConditions?.ContainsKey("VAR_RESULT")==true&&(line.Command=="checkplayergender"||line.Command=="msgbox"&&line.Args.Contains("MSGBOX_YESNO",StringComparison.Ordinal)))throw new NotSupportedException("Constrained result is modified implicitly.");
+                    var assigned=line.Args.Split(',',StringSplitOptions.TrimEntries);
+                    if(entryConditions is{Count:>0}&&(line.Command is "setvar" or "copyvar" or "addvar" or "subvar")&&entryConditions.ContainsKey(assigned[0]))throw new NotSupportedException("A constrained source variable is written by a reachable block.");
                     var (target, kind) = TargetOf(line);
                     if (target is not null && (kind is "goto" or "call" or "branch")) pending.Enqueue(target);
                     if (!IsSupportedCommand(line.Command)) unsupported.Add(line.Command);
@@ -82,10 +92,28 @@ public static class NativeSourceControlFlowCompiler
             }
             return new(label, Path.GetRelativePath(root, entryPath).Replace('\\', '/'), entryLine,
                 Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(entryPath))), operations,
-                unsupported.Distinct(StringComparer.Ordinal).ToArray(), starts[label]);
+                unsupported.Distinct(StringComparer.Ordinal).ToArray(), starts[label]) {EntryConditions=entryConditions};
         }
     }
 
+    private static List<SourceLine> Constrain(List<SourceLine> body,IReadOnlyDictionary<string,int> conditions)
+    {
+        var result=new List<SourceLine>();
+        foreach(var line in body)
+        {
+            var a=line.Args.Split(',',StringSplitOptions.TrimEntries);
+            var lowered=line;
+            if(a.Length==3&&conditions.TryGetValue(a[0],out int actual)&&ResolveLiteral(a[1],out int expected))
+            {
+                bool? matches=line.Command switch{"goto_if_eq" or "call_if_eq"=>actual==expected,"goto_if_ne" or "call_if_ne"=>actual!=expected,"goto_if_lt" or "call_if_lt"=>actual<expected,"goto_if_ge" or "call_if_ge"=>actual>=expected,_=>null};
+                if(matches==false)continue;
+                if(matches==true)lowered=new(line.Command.StartsWith("call",StringComparison.Ordinal)?"call":"goto",a[2],line.Line);
+            }
+            result.Add(lowered);
+            if(lowered.Command is "goto" or "return" or "end")break;
+        }
+        return result;
+    }
     private static Dictionary<string, List<SourceLine>> ParseBlocks(string[] lines)
     {
         var result = new Dictionary<string, List<SourceLine>>(StringComparer.Ordinal);
@@ -108,7 +136,7 @@ public static class NativeSourceControlFlowCompiler
         return line.Command switch
         {
             "goto" or "call" => (p.LastOrDefault(), line.Command),
-            "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" => (p.LastOrDefault(), "branch"),
+            "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" => (p.LastOrDefault(), "branch"),
             _ => (null, "")
         };
     }
@@ -116,9 +144,9 @@ public static class NativeSourceControlFlowCompiler
     private static bool IsSupportedCommand(string command) => command switch
     {
         "faceplayer" or "lock" or "lockall" or "release" or "releaseall" or "msgbox" or "message" or "closemessage" or
-        "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "fadescreen" or "checkplayergender" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
-        "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" or "waitmessage" or "waitbuttonpress" or "applymovement" or "waitmovement" or "delay" or "trainerbattle_single" or
-        "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "setobjectmovementtype" => true,
+        "bufferleadmonspeciesname" or "turnobject" or "savebgm" or "fadedefaultbgm" or "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "fadescreen" or "checkplayergender" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
+        "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" or "waitmessage" or "waitbuttonpress" or "applymovement" or "waitmovement" or "delay" or "trainerbattle_single" or
+        "setmetatile" or "setberrytree" or "setrespawn" or "setdynamicwarp" or "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "setobjectmovementtype" => true,
         _ => false
     };
 
@@ -126,6 +154,12 @@ public static class NativeSourceControlFlowCompiler
         List<(int Pc, string Target, bool Call, string? Variable, int Value, EventOpCode Code)> fixups, List<string> unsupported, string root, bool timedMovements)
     {
         var a = line.Args.Split(',', StringSplitOptions.TrimEntries);
+        bool Literal(string token,out int value)
+        {
+            if(ResolveLiteral(token,out value))return true;
+            if(!token.StartsWith("DIR_",StringComparison.Ordinal))return false;
+            value=SourceSceneRules066.ResolveDirection(root,token);return true;
+        }
         switch (line.Command)
         {
             case "lock" or "lockall": ops.Add(new(EventOpCode.LockAll)); break;
@@ -135,7 +169,9 @@ public static class NativeSourceControlFlowCompiler
             case "faceplayer": ops.Add(new(EventOpCode.FacePlayer,Target:"SELECTED")); break;
             case "closemessage": ops.Add(new(EventOpCode.CloseMessage)); break;
             case "playse": ops.Add(new(EventOpCode.PlaySe, a.FirstOrDefault() ?? "")); break;
-            case "playbgm": ops.Add(new(EventOpCode.PlayBgm, a.FirstOrDefault() ?? "")); break;
+            case "playbgm": ops.Add(new(EventOpCode.PlayBgm, a.FirstOrDefault() ?? "",a.Length>1&&a[1]=="TRUE"?1:0)); break;
+            case "savebgm":ops.Add(new(EventOpCode.SaveBgm,a[0]));break;
+            case "fadedefaultbgm":ops.Add(new(EventOpCode.FadeDefaultBgm));break;
             case "playfanfare": ops.Add(new(EventOpCode.PlayFanfare, a.FirstOrDefault() ?? "")); break;
             case "waitfanfare": ops.Add(new(EventOpCode.WaitFanfare)); break;
             case "special": ops.Add(new(EventOpCode.Special, a.FirstOrDefault() ?? "")); break;
@@ -143,7 +179,18 @@ public static class NativeSourceControlFlowCompiler
                 ops.Add(new(EventOpCode.SpecialVar, a[1], Target: a[0])); break;
             case "trainerbattle_single" when a.Length == 3 && a.All(value => !string.IsNullOrWhiteSpace(value)):
                 ops.Add(new(EventOpCode.StartTrainerBattle, a[0], Target: a[1], Argument2: a[2])); break;
+            case "bufferleadmonspeciesname" when a.Length==1&&a[0]=="STR_VAR_1":ops.Add(new(EventOpCode.Special,"BufferLeadSpeciesName"));break;
+            case "turnobject" when a.Length==2:
+                _=SourceSceneRules066.ResolveDirection(root,a[1]);ops.Add(new(EventOpCode.Face,a[1].Replace("DIR_","",StringComparison.Ordinal),Target:a[0]=="LOCALID_PLAYER"?"PLAYER":a[0]));break;
             case "fadescreen": ops.Add(new(EventOpCode.FadeScreen, a.FirstOrDefault() ?? "")); break;
+            case "setberrytree":ops.Add(NativeBerryInitializationCompiler.Lower(line.Args,root));break;
+            case "setmetatile" when a.Length==4&&ushort.TryParse(a[0],out var mx)&&ushort.TryParse(a[1],out var my)&&a[3] is "TRUE" or "FALSE":
+                var match=Regex.Match(File.ReadAllText(Path.Combine(root,"include/constants/metatile_labels.h")),@"(?m)^#define\s+"+Regex.Escape(a[2])+@"\s+0x([0-9a-fA-F]+)\s*$");
+                if(!match.Success)throw new NotSupportedException("Unresolved metatile: "+a[2]);
+                ops.Add(new(EventOpCode.SetMetatile,$"{mx}:{my}:{a[2]}:{a[3]=="TRUE"}",Convert.ToInt32(match.Groups[1].Value,16)));break;
+            case "setrespawn" when a.Length==1:ops.Add(new(EventOpCode.SetRespawn,a[0]));break;
+            case "setdynamicwarp" when a.Length==3 && int.TryParse(a[1],out var dx) && int.TryParse(a[2],out var dy) && dx>=0 && dy>=0:
+                ops.Add(new(EventOpCode.SetDynamicWarp,a[0],dx,Value2:dy));break;
             case "checkplayergender": ops.Add(new(EventOpCode.Special, "CheckPlayerGender")); break;
             case "incrementgamestat" when a.Length >= 1: ops.Add(new(EventOpCode.SetVar, $"GAME_STAT_{a[0]}", 1)); break;
             case "delay" when a.Length >= 1 && int.TryParse(a[0], out var delay): ops.Add(new(EventOpCode.Delay, Value: delay)); break;
@@ -162,7 +209,7 @@ public static class NativeSourceControlFlowCompiler
             case "addobject" when a.Length >= 1: ops.Add(new(EventOpCode.AddObject, a[0])); break;
             case "removeobject" when a.Length >= 1: ops.Add(new(EventOpCode.RemoveObject, Target: a[0])); break;
             case "setobjectxy" or "setobjectxyperm" when a.Length >= 3 && ushort.TryParse(a[1], out var objectX) && ushort.TryParse(a[2], out var objectY):
-                ops.Add(new(EventOpCode.SetObjectPermanentPosition, Target: a[0], Value: objectX, Value2: objectY)); break;
+                ops.Add(new(line.Command=="setobjectxy"?EventOpCode.SetObjectPosition:EventOpCode.SetObjectPermanentPosition, Target: a[0]=="LOCALID_PLAYER"?"PLAYER":a[0], Value: objectX, Value2: objectY)); break;
             case "setobjectmovementtype" when a.Length >= 2:
                 ops.Add(new(EventOpCode.SetObjectMovementType, a[1], Target: a[0])); break;
             case "warp" or "warpsilent" when a.Length >= 3 && ushort.TryParse(a[1], out var wx) && ushort.TryParse(a[2], out var wy):
@@ -200,7 +247,9 @@ public static class NativeSourceControlFlowCompiler
             // so preserve ordering with one logical tick instead of inventing
             // an audio effect or silently dropping the source command.
             case "waitmessage" or "waitbuttonpress": ops.Add(new(EventOpCode.Delay, Value: 0)); break;
-            case "setvar" when a.Length >= 2 && ResolveLiteral(a[1], out var sv): ops.Add(new(EventOpCode.SetVar, a[0], sv)); break;
+            case "setvar" when a.Length >= 2 && Literal(a[1], out var sv): ops.Add(new(EventOpCode.SetVar, a[0], sv)); break;
+            case "setvar" when a.Length==2 && a[0].StartsWith("VAR_OBJ_GFX_ID_",StringComparison.Ordinal) && a[1].StartsWith("OBJ_EVENT_GFX_",StringComparison.Ordinal):
+                ops.Add(new(EventOpCode.SetGraphicsVariable,a[0],SourceGraphicsEnum.Resolve(root,a[1]),Argument2:a[1]));break;
             case "setvar" when a.Length >= 2 && a[1].StartsWith("LOCALID_", StringComparison.Ordinal):
                 // Preserve source object identity for later applymovement/face_player.
                 ops.Add(new(EventOpCode.SetVar, a[0], Target: a[1])); break;
@@ -209,7 +258,7 @@ public static class NativeSourceControlFlowCompiler
                 if (copyArgs.Length == 2) ops.Add(new(EventOpCode.CopyVar, copyArgs[0], Target: copyArgs[1]));
                 else unsupported.Add(line.Command);
                 break;
-            case "addvar" when a.Length >= 2 && ResolveLiteral(a[1], out var addValue):
+            case "addvar" when a.Length >= 2 && Literal(a[1], out var addValue):
                 ops.Add(new(EventOpCode.AddVar, a[0], addValue)); break;
             case "subvar" when a.Length >= 2:
                 ops.Add(new(EventOpCode.SubVar, a[0], Target: a[1])); break;
@@ -219,29 +268,32 @@ public static class NativeSourceControlFlowCompiler
             case "end": ops.Add(new(EventOpCode.End)); break;
             case "goto": fixups.Add((ops.Count, a.Last(), false, null, 0, EventOpCode.Jump)); ops.Add(new(EventOpCode.Jump, "0")); break;
             case "call": fixups.Add((ops.Count, a.Last(), true, null, 0, EventOpCode.Call)); ops.Add(new(EventOpCode.Call, "0")); break;
+            case "call_if_set" or "call_if_unset" when a.Length==2:
+                var conditionalCall=line.Command=="call_if_set"?EventOpCode.CallIfFlagSet:EventOpCode.CallIfFlagUnset;
+                fixups.Add((ops.Count,a[1],true,a[0],0,conditionalCall));ops.Add(new(conditionalCall,a[0],Target:"0"));break;
             case "goto_if_set" or "goto_if_unset" when a.Length >= 2:
                 var flagCode = line.Command == "goto_if_set" ? EventOpCode.BranchIfFlagSet : EventOpCode.BranchIfFlagUnset;
                 fixups.Add((ops.Count, a[^1], false, a[0], 0, flagCode)); ops.Add(new(flagCode, a[0], Target: "0")); break;
-            case "goto_if_eq" or "goto_if_ne" when a.Length >= 3 && ResolveLiteral(a[1], out var v):
+            case "goto_if_eq" or "goto_if_ne" when a.Length >= 3 && Literal(a[1], out var v):
                 var varCode = line.Command == "goto_if_eq" ? EventOpCode.BranchIf : EventOpCode.BranchIfNot;
                 fixups.Add((ops.Count, a[^1], false, a[0], v, varCode)); ops.Add(new(varCode, a[0], v, "0")); break;
-            case "goto_if_lt" or "goto_if_ge" when a.Length >= 3 && ResolveLiteral(a[1], out var rangeGotoValue):
+            case "goto_if_lt" or "goto_if_ge" when a.Length >= 3 && Literal(a[1], out var rangeGotoValue):
                 var gotoComparison = line.Command == "goto_if_lt" ? SourceComparisonOperator.LessThan : SourceComparisonOperator.GreaterThanOrEqual;
-                ops.Add(new(EventOpCode.Compare, a[0], Target: a[1]));
+                ops.Add(new(EventOpCode.Compare, a[0], Target: a[1].StartsWith("DIR_",StringComparison.Ordinal)?rangeGotoValue.ToString():a[1]));
                 fixups.Add((ops.Count, a[^1], false, null, 0, EventOpCode.BranchIfComparison));
                 ops.Add(new(EventOpCode.BranchIfComparison, Value: (int)gotoComparison, Target: "0"));
                 break;
             case "call_if_eq" or "call_if_ne" when a.Length >= 3:
-                if (!ResolveLiteral(a[1], out var callValue)) { unsupported.Add($"literal:{a[1]}"); break; }
+                if (!Literal(a[1], out var callValue)) { unsupported.Add($"literal:{a[1]}"); break; }
                 var callComparison = line.Command == "call_if_eq" ? SourceComparisonOperator.Equal : SourceComparisonOperator.NotEqual;
-                ops.Add(new(EventOpCode.Compare, a[0], Target: a[1]));
+                ops.Add(new(EventOpCode.Compare, a[0], Target: a[1].StartsWith("DIR_",StringComparison.Ordinal)?callValue.ToString():a[1]));
                 fixups.Add((ops.Count, a[^1], true, null, 0, EventOpCode.CallIfComparison));
                 ops.Add(new(EventOpCode.CallIfComparison, Value: (int)callComparison, Target: "0"));
                 break;
             case "call_if_lt" or "call_if_ge" when a.Length >= 3:
-                if (!ResolveLiteral(a[1], out var rangeValue)) { unsupported.Add($"literal:{a[1]}"); break; }
+                if (!Literal(a[1], out var rangeValue)) { unsupported.Add($"literal:{a[1]}"); break; }
                 var rangeComparison = line.Command == "call_if_lt" ? SourceComparisonOperator.LessThan : SourceComparisonOperator.GreaterThanOrEqual;
-                ops.Add(new(EventOpCode.Compare, a[0], Target: a[1]));
+                ops.Add(new(EventOpCode.Compare, a[0], Target: a[1].StartsWith("DIR_",StringComparison.Ordinal)?rangeValue.ToString():a[1]));
                 fixups.Add((ops.Count, a[^1], true, null, 0, EventOpCode.CallIfComparison));
                 ops.Add(new(EventOpCode.CallIfComparison, Value: (int)rangeComparison, Target: "0"));
                 break;

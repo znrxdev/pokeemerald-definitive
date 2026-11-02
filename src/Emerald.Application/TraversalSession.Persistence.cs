@@ -8,7 +8,11 @@ public sealed partial class TraversalSession
     private EventContentCatalog? _persistentContent;
     private TrainerCampaignConfiguration098? _persistentTrainers;
 
-    public string? SaveBlockedReason => GameState.IsPlayerIdentityInitializationPending
+    public string? SaveBlockedReason => Events?.Fanfare?.Snapshot?.TaskActive==true ? "A source fanfare task is still active." : _lifecycle?.Snapshot.InputLocked==true||Truck?.Snapshot.InputLocked==true
+        ? "A campaign entry callback or truck scene is unsettled."
+        : _objects.ActiveObjects.Any(a=>a.IsInvisible) ? "A source actor is hidden by an unfinished scene."
+        : !IsCampaign&&Party.Slots.Any(p=>p?.OriginalTrainerId is not null)?"Per-mon ownership requires the explicit campaign save contract."
+        : GameState.IsPlayerIdentityInitializationPending
         ? "Player identity initialization is incomplete; finish the new-game boundary before saving."
         : Events?.IsActive == true || Events?.Snapshot.InputLocked == true
         ? "An event or battle is active; finish the interaction before saving."
@@ -35,10 +39,11 @@ public sealed partial class TraversalSession
     public TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state)
         => CreateGameSaveCandidate(state, null);
 
-    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity)
+    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null)
     {
         if (SaveBlockedReason is { } reason) throw new InvalidOperationException("Load unavailable: " + reason);
         GameSaveValidation.Validate(state, Catalogue);
+        if(campaign is not null&&identity is null)throw new InvalidDataException("Campaign identity absent.");
         var party = PartyState.FromPersistentState(state.Party.Select(FromSaved).ToArray(), state.ActiveSlot);
         var bag = InventoryState.FromCheckpoint104(new(state.Inventory.DistinctItemCapacity,
             state.Inventory.Items.ToDictionary(i => (ItemId)i.Id, i => i.Count)) { SourcePocketProfile133 = state.Inventory.SourcePocketProfile });
@@ -47,12 +52,16 @@ public sealed partial class TraversalSession
         owned.RestorePlayerIdentity(identity);
         var world = state.World;
         var candidate = new TraversalSession(Catalogue, world.Map, world.X, world.Y, world.Facing,
-            eventContent: _persistentContent, warpResources: _warpResources, gameState: owned, trainers: _persistentTrainers);
+            eventContent: _persistentContent, warpResources: _warpResources, gameState: owned, trainers: campaign is not null?TrainerCampaignConfiguration098.SemanticV1():_persistentTrainers,mapScripts:_mapScripts,doors:_doors,options:_options,deferLifecycle:true);
         // Todos los pasos afectan solo al candidato; el host cambia el owner al final.
-        candidate._world.RestorePersistentState(world); candidate.EnterMap();
+        candidate._world.RestorePersistentState(world);
+        if(campaign is not null)candidate.RestoreCampaignState(campaign,state);
+        candidate.EnterMap();
         candidate._objects.RestorePersistentState(state.Actors);
         candidate._world.RestorePersistentState(world);
+        if(campaign is not null)candidate._world.RestoreSceneState(campaign.Scene);
         candidate._from = candidate._to = candidate._world.Position;
+        if(campaign is null)candidate._lifecycle=null;else candidate._lifecycle?.RestoreSettledEntry();
         return candidate;
     }
 

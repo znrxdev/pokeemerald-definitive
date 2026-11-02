@@ -16,6 +16,7 @@ public sealed class SourceWorldStateService
         return _world.GetVar(identifier);
     }
     public void SetVariable(string identifier, int value) { ValidateVariable(identifier); _world.SetVar(identifier, value); }
+    public void RestorePlayerVisibility(string map,bool hidden){if(_world.CurrentMap==map)_world.SetPlayerHidden(hidden);}
     public bool CompareVariable(string identifier, int expected)
         => ReadVariable(identifier) == expected;
     public static void ValidateFlag(string identifier)

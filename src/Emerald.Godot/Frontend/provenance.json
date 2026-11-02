@@ -1,0 +1,102 @@
+{
+  "asset_plan_sha256": "127965c40e12f9897e67c88023d89033dbc8837b0e2131479c7d1f90fd6b8f78",
+  "manifest_sha256": "718dfc06f42ab70ecef391576dcb9634fb0d814656b550ba5eaa81930aaf56e8",
+  "outputs": [
+    {
+      "name": "birch",
+      "source": [
+        "graphics/birch_speech/birch.png"
+      ],
+      "sha256": "81af3051871db52a4fc3b123af43cc94b19cfa49b57489eeec718da68b2f26b6",
+      "size": [
+        64,
+        64
+      ],
+      "color_rule": "RGB8 quantized to BGR555, replicated5bits; index0 transparent"
+    },
+    {
+      "name": "brendan",
+      "source": [
+        "graphics/trainers/front_pics/brendan.png",
+        "graphics/trainers/palettes/brendan.pal"
+      ],
+      "sha256": "6fcc461c4a0ad8d9afea8cfbb957510cfad38e5cd380285a0804287f91ec050c",
+      "size": [
+        64,
+        64
+      ],
+      "color_rule": "RGB8 quantized to BGR555, replicated5bits; index0 transparent"
+    },
+    {
+      "name": "may",
+      "source": [
+        "graphics/trainers/front_pics/may.png",
+        "graphics/trainers/palettes/may.pal"
+      ],
+      "sha256": "e8ecabf7294a960378828fb892f3f356707855f013469a74bcb73c1a9319b465",
+      "size": [
+        64,
+        64
+      ],
+      "color_rule": "RGB8 quantized to BGR555, replicated5bits; index0 transparent"
+    },
+    {
+      "name": "lotad",
+      "source": [
+        "graphics/pokemon/lotad/anim_front.png",
+        "graphics/pokemon/lotad/normal.pal"
+      ],
+      "sha256": "b34d4bd4f6f2fa884e7ba1e60b3e6c00685f8d00a0d679582269053128f5d825",
+      "size": [
+        64,
+        64
+      ],
+      "color_rule": "RGB8 quantized to BGR555, replicated5bits; index0 transparent"
+    },
+    {
+      "name": "emerald",
+      "source": [
+        "graphics/title_screen/emerald_version.png"
+      ],
+      "sha256": "2bd38b90e793bb372ebb8dd23375b74375afa34ff80c81277a7bf87d05d14e1d",
+      "size": [
+        128,
+        32
+      ],
+      "color_rule": "RGB8 quantized to BGR555, replicated5bits; index0 transparent"
+    },
+    {
+      "name": "press-start",
+      "source": [
+        "graphics/title_screen/press_start.png"
+      ],
+      "sha256": "450bb4a6edea3146684dec5de5eabffa87b8c9a985cf3a6e58df43e930b08989",
+      "size": [
+        160,
+        24
+      ],
+      "color_rule": "RGB8 quantized to BGR555, replicated5bits; index0 transparent"
+    },
+    {
+      "name": "title-static",
+      "source": [
+        "src/title_screen.c:gMain.state4 mode1 BG2 origin(-29,-32)",
+        "graphics/title_screen/pokemon_logo.bin",
+        "graphics/title_screen/rayquaza.bin",
+        "graphics/title_screen/clouds.bin"
+      ],
+      "sha256": "812467b364b81a28a756a540c303260c4b240f1f7a87c30158771f478595539b",
+      "size": [
+        240,
+        160
+      ],
+      "color_rule": "RGB8 quantized to BGR555, replicated5bits; index0 transparent"
+    }
+  ],
+  "source_configuration": "P_GBA_STYLE_SPECIES_GFX FALSE from include/config/pokemon.h; Lotad modern source frame0. Godot original Birch PNG; native-beta C branch not claimed.",
+  "limits": [
+    "Static title source-layer reconstruction; full title/intro animation and original audio not yet ported",
+    "Birch UI layout/font equivalence not yet verified",
+    "All images derived from original indexed data; no AI generated art"
+  ]
+}

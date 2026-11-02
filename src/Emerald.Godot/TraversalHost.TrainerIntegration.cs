@@ -42,6 +42,7 @@ public partial class TraversalHost
 
     private bool HandleTrainerKey(Key code)
     {
+        if(HandleCampaignSceneKey(code))return true;
         if (_trainerMenu?.Snapshot is not { } snapshot) return false;
         CampaignBattleCommand? command = code switch
         {

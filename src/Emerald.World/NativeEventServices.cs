@@ -88,7 +88,12 @@ public sealed class NativeEventServices
     public SourceWorldStateService? State { get; }
     public NativeObjectRegistry? Objects { get; }
     public INativeTrainerBattleService098? TrainerBattles { get; }
+    public SourceDoorService? Doors {get;}
+    public SourceSoundService? Sounds {get;}
+    public IEventWarpService? Warps {get;}
+    public ISourceSpecialService? Specials {get;}
+    public SourceFanfareService067? Fanfare {get;}
     public NativeEventServices(IDialogueService dialogue,IEventHostService host,IMovementScheduler? movement=null,
-        SourceWorldStateService? state=null,NativeObjectRegistry? objects=null,INativeTrainerBattleService098? trainerBattles=null)
-    { Dialogue=dialogue;Host=host;Movement=movement;State=state;Objects=objects;TrainerBattles=trainerBattles; }
+        SourceWorldStateService? state=null,NativeObjectRegistry? objects=null,INativeTrainerBattleService098? trainerBattles=null,SourceDoorService? doors=null,SourceSoundService? sounds=null,IEventWarpService? warps=null,ISourceSpecialService? specials=null,SourceFanfareService067? fanfare=null)
+    { Dialogue=dialogue;Host=host;Movement=movement;State=state;Objects=objects;TrainerBattles=trainerBattles;Doors=doors;Sounds=sounds;Warps=warps;Specials=specials;Fanfare=fanfare; }
 }

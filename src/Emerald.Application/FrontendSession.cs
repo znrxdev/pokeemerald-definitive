@@ -1,0 +1,92 @@
+using System.Text.Json;
+namespace Emerald.Application;
+
+public enum PlayerAvatar : byte { Brendan, May }
+public enum FrontendPhase { Title, MainMenu, Options, Dialogue, Gender, NameEntry, NameConfirmation, ReadyForTruck, ContinueRequested }
+public enum TextSpeed : byte { Slow, Mid, Fast, Instant }
+public sealed record GameOptions(TextSpeed TextSpeed=TextSpeed.Mid,int WindowFrame=0,bool MonoSound=true,bool ShiftBattleStyle=true,bool BattleScenes=true)
+{
+    public int CharacterDelay => TextSpeed switch { TextSpeed.Slow=>8,TextSpeed.Mid=>4,_=>1 };
+    public void Validate(){if(!Enum.IsDefined(TextSpeed)||WindowFrame is <0 or >19)throw new InvalidDataException("Invalid original options value.");}
+}
+public sealed record FrontendContent(Dictionary<string,string> Texts,Dictionary<string,string> SourceHashes);
+public sealed record PlayerProfile(string Name,PlayerAvatar Avatar);
+public sealed record FrontendSnapshot(long Tick,FrontendPhase Phase,int MenuSelection,string? MessageId,int Page,int VisibleCharacters,int PauseRemaining,
+    PlayerAvatar Avatar,string Name,bool ConfirmYes,GameOptions Options);
+
+/// <summary>Fuente main_menu.c/birch_speech.inc; presentation and IO remain outside this clock/state owner.</summary>
+public sealed class FrontendSession
+{
+    private readonly FrontendContent _content;
+    private readonly string[] _speech=["gText_Birch_Welcome","gText_ThisIsAPokemon","gText_Birch_MainSpeech","gText_Birch_AndYouAre","gText_Birch_BoyOrGirl"];
+    private readonly SourceTextPlayback _playback=new();
+    private long _tick;private int _speechIndex=-1,_page,_selection;
+    private FrontendPhase _phase=FrontendPhase.Title;private string? _message;private PlayerAvatar _avatar;private string _name="";private bool _yes=true;
+    public GameOptions Options{get;private set;}
+    public FrontendSnapshot Snapshot=>new(_tick,_phase,_selection,_message,_page,_playback.VisibleCharacters,_playback.PauseRemaining,_avatar,_name,_yes,Options);
+    public bool CanContinue {get;}
+    public string CurrentPage=>_message is null?"":_playback.Text;
+    public string VisibleText=>CurrentPage[..Math.Min(_playback.VisibleCharacters,CurrentPage.Length)];
+    public PlayerProfile Profile=>_phase==FrontendPhase.ReadyForTruck?new(_name,_avatar):throw new InvalidOperationException("New-game introduction not confirmed.");
+    public FrontendSession(FrontendContent content,GameOptions? options=null,bool canContinue=false)
+    {
+        _content=content;CanContinue=canContinue;Options=options??new();Options.Validate();
+        foreach(string id in _speech.Concat(["gText_Birch_WhatsYourName","gText_Birch_SoItsPlayer","gText_Birch_YourePlayer","gText_Birch_AreYouReady"]))
+            if(!content.Texts.ContainsKey(id))throw new InvalidDataException("Original intro text unavailable: "+id);
+    }
+    private string[] Pages(string id)=>_content.Texts[id].Replace("{PLAYER}",_name,StringComparison.Ordinal).Replace("{KUN}","",StringComparison.Ordinal)
+        .Replace("\\l","\\n",StringComparison.Ordinal).Replace("\\n","\n",StringComparison.Ordinal).TrimEnd('$').Split("\\p",StringSplitOptions.RemoveEmptyEntries);
+    private void LoadPage()=>_playback.Load(Pages(_message!)[_page]);
+    private void Message(string id){_message=id;_page=0;LoadPage();_phase=FrontendPhase.Dialogue;}
+    public void Tick()
+    {
+        _tick++;if(_phase!=FrontendPhase.Dialogue)return;
+        _playback.Tick(Options);
+    }
+    public void Navigate(int direction)
+    {
+        if(direction is not (-1 or 1))throw new ArgumentOutOfRangeException(nameof(direction));
+        if(_phase==FrontendPhase.MainMenu)_selection=(_selection+direction+(CanContinue?3:2))%(CanContinue?3:2);
+        else if(_phase==FrontendPhase.Gender)_avatar=_avatar==PlayerAvatar.Brendan?PlayerAvatar.May:PlayerAvatar.Brendan;
+        else if(_phase==FrontendPhase.NameConfirmation)_yes=!_yes;
+        else if(_phase==FrontendPhase.Options)Options=Options with{TextSpeed=(TextSpeed)(((int)Options.TextSpeed+direction+4)%4)};
+    }
+    public void Cancel()
+    {
+        if(_phase==FrontendPhase.Options)_phase=FrontendPhase.MainMenu;
+        else if(_phase==FrontendPhase.MainMenu)_phase=FrontendPhase.Title;
+        else if(_phase==FrontendPhase.NameConfirmation){_phase=FrontendPhase.NameEntry;_message=null;}
+    }
+    public bool SubmitName(string name)
+    {
+        if(_phase!=FrontendPhase.NameEntry)throw new InvalidOperationException("Name input outside source naming phase.");
+        name=name.Trim();
+        if(name.Length is <1 or >7 || name.Any(c=>!char.IsLetterOrDigit(c)))return false;
+        _name=name;_yes=true;Message("gText_Birch_SoItsPlayer");return true;
+    }
+    public void Confirm()
+    {
+        switch(_phase)
+        {
+            case FrontendPhase.Title:_phase=FrontendPhase.MainMenu;return;
+            case FrontendPhase.MainMenu:
+                if(CanContinue&&_selection==0){_phase=FrontendPhase.ContinueRequested;return;}
+                if(_selection==(CanContinue?2:1)){_phase=FrontendPhase.Options;return;}
+                _name="";_avatar=PlayerAvatar.Brendan;_speechIndex=0;Message(_speech[0]);return;
+            case FrontendPhase.Options:_phase=FrontendPhase.MainMenu;return;
+            case FrontendPhase.Gender:Message("gText_Birch_WhatsYourName");return;
+            case FrontendPhase.NameConfirmation:
+                if(!_yes){_speechIndex=4;_name="";_phase=FrontendPhase.Gender;return;}
+                Message("gText_Birch_YourePlayer");return;
+            case FrontendPhase.Dialogue:
+                if(!_playback.Complete){_playback.RevealToNextPause();return;}
+                if(_page+1<Pages(_message!).Length){_page++;LoadPage();return;}
+                if(_message=="gText_Birch_WhatsYourName"){_phase=FrontendPhase.NameEntry;_message=null;return;}
+                if(_message=="gText_Birch_SoItsPlayer"){_phase=FrontendPhase.NameConfirmation;return;}
+                if(_message=="gText_Birch_YourePlayer"){Message("gText_Birch_AreYouReady");return;}
+                if(_message=="gText_Birch_AreYouReady"){_phase=FrontendPhase.ReadyForTruck;return;}
+                if(++_speechIndex<_speech.Length)Message(_speech[_speechIndex]);else{_phase=FrontendPhase.Gender;_message=null;}
+                return;
+        }
+    }
+}

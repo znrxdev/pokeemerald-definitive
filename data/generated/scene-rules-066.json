@@ -1,0 +1,32 @@
+{
+  "Schema": 1,
+  "ExclamationTicks": 60,
+  "ExclamationInitialVelocity": -5,
+  "TelevisionBehavior": 134,
+  "TelevisionOffMetatile": 2,
+  "Strings": {
+    "Daughter": "daughter",
+    "Son": "son",
+    "BigGuy": "Big guy",
+    "BigGirl": "Big girl",
+    "May": "MAY",
+    "Brendan": "BRENDAN"
+  },
+  "Hashes": {
+    "src/trainer_see.c": "06227c0ee2f2d400f9f8d7ed60c9374a3055e79340b95914b2edd98bdd1d2918",
+    "src/tv.c": "b776e416dd5d95ec287ced576f8504ea3e8ab4ffb18bc85b5e4e84145cc0e0d4",
+    "include/constants/metatile_behaviors.h": "ccb946b19de04c6bd7f4c5a36fd25fae09623a07ea9e3cf36a63a62c2a63b5c2",
+    "src/field_specials.c": "2e339c26eff16861888faeb20d4360bd848f85878e8ccd3a3d032eda4f86e3f5",
+    "include/constants/global.h": "ae810404d35462e58877f206d2df25bb0ac257279721f8b42e1ca327e49c5139",
+    "src/string_util.c": "5548901b176d75c09be5be2068902be9e32049baaa480d637268418619652fe5",
+    "src/strings.c": "81d68e1abd6436210af309bcbfc89f01d8e857e4237d74a90d8e02e949b679de",
+    "src/battle_controllers.c": "cc98d5d80bec2d02a1f74b21619cd5bf33e7c3974db3719f8d963f72572d8bd1"
+  },
+  "Directions": {
+    "DIR_NONE": 0,
+    "DIR_SOUTH": 1,
+    "DIR_NORTH": 2,
+    "DIR_WEST": 3,
+    "DIR_EAST": 4
+  }
+}

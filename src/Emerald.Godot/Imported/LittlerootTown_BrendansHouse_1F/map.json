@@ -4721,6 +4721,71 @@
       ]
     },
     {
+      "Id": 616,
+      "Tileset": "gTileset_BrendansMaysHouse",
+      "RawAttributes": 4096,
+      "Behavior": 0,
+      "LayerType": 1,
+      "Tiles": [
+        {
+          "Raw": 25137,
+          "TileId": 561,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25138,
+          "TileId": 562,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25155,
+          "TileId": 579,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25156,
+          "TileId": 580,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33696,
+          "TileId": 928,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33697,
+          "TileId": 929,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33712,
+          "TileId": 944,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33713,
+          "TileId": 945,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        }
+      ]
+    },
+    {
       "Id": 622,
       "Tileset": "gTileset_BrendansMaysHouse",
       "RawAttributes": 0,
@@ -4780,6 +4845,136 @@
           "Raw": 0,
           "TileId": 0,
           "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        }
+      ]
+    },
+    {
+      "Id": 624,
+      "Tileset": "gTileset_BrendansMaysHouse",
+      "RawAttributes": 4096,
+      "Behavior": 0,
+      "LayerType": 1,
+      "Tiles": [
+        {
+          "Raw": 25139,
+          "TileId": 563,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25140,
+          "TileId": 564,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25155,
+          "TileId": 579,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25156,
+          "TileId": 580,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33728,
+          "TileId": 960,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33729,
+          "TileId": 961,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33744,
+          "TileId": 976,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 33745,
+          "TileId": 977,
+          "Palette": 8,
+          "FlipH": false,
+          "FlipV": false
+        }
+      ]
+    },
+    {
+      "Id": 659,
+      "Tileset": "gTileset_BrendansMaysHouse",
+      "RawAttributes": 4238,
+      "Behavior": 142,
+      "LayerType": 1,
+      "Tiles": [
+        {
+          "Raw": 25113,
+          "TileId": 537,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25113,
+          "TileId": 537,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25113,
+          "TileId": 537,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25146,
+          "TileId": 570,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25416,
+          "TileId": 840,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25417,
+          "TileId": 841,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25426,
+          "TileId": 850,
+          "Palette": 6,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 25427,
+          "TileId": 851,
+          "Palette": 6,
           "FlipH": false,
           "FlipV": false
         }
@@ -10966,7 +11161,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 34645,
-      "AtlasIndex": 119,
+      "AtlasIndex": 121,
       "FlipH": true,
       "FlipV": false
     },
@@ -10975,7 +11170,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 34644,
-      "AtlasIndex": 118,
+      "AtlasIndex": 120,
       "FlipH": true,
       "FlipV": false
     },
@@ -10984,7 +11179,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25424,
-      "AtlasIndex": 114,
+      "AtlasIndex": 116,
       "FlipH": false,
       "FlipV": false
     },
@@ -10993,7 +11188,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25425,
-      "AtlasIndex": 115,
+      "AtlasIndex": 117,
       "FlipH": false,
       "FlipV": false
     },
@@ -11002,7 +11197,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 26449,
-      "AtlasIndex": 115,
+      "AtlasIndex": 117,
       "FlipH": true,
       "FlipV": false
     },
@@ -11011,7 +11206,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 26448,
-      "AtlasIndex": 114,
+      "AtlasIndex": 116,
       "FlipH": true,
       "FlipV": false
     },
@@ -11020,7 +11215,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 33620,
-      "AtlasIndex": 118,
+      "AtlasIndex": 120,
       "FlipH": false,
       "FlipV": false
     },
@@ -11029,7 +11224,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 33621,
-      "AtlasIndex": 119,
+      "AtlasIndex": 121,
       "FlipH": false,
       "FlipV": false
     },
@@ -11362,7 +11557,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 34645,
-      "AtlasIndex": 119,
+      "AtlasIndex": 121,
       "FlipH": true,
       "FlipV": false
     },
@@ -11371,7 +11566,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 34644,
-      "AtlasIndex": 118,
+      "AtlasIndex": 120,
       "FlipH": true,
       "FlipV": false
     },
@@ -11380,7 +11575,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25426,
-      "AtlasIndex": 116,
+      "AtlasIndex": 118,
       "FlipH": false,
       "FlipV": false
     },
@@ -11389,7 +11584,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25427,
-      "AtlasIndex": 117,
+      "AtlasIndex": 119,
       "FlipH": false,
       "FlipV": false
     },
@@ -11398,7 +11593,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 26451,
-      "AtlasIndex": 117,
+      "AtlasIndex": 119,
       "FlipH": true,
       "FlipV": false
     },
@@ -11407,7 +11602,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 26450,
-      "AtlasIndex": 116,
+      "AtlasIndex": 118,
       "FlipH": true,
       "FlipV": false
     },
@@ -11416,7 +11611,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 33620,
-      "AtlasIndex": 118,
+      "AtlasIndex": 120,
       "FlipH": false,
       "FlipV": false
     },
@@ -11425,7 +11620,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 33621,
-      "AtlasIndex": 119,
+      "AtlasIndex": 121,
       "FlipH": false,
       "FlipV": false
     },
@@ -16281,45 +16476,115 @@
     },
     {
       "Index": 114,
+      "TileId": 840,
+      "Palette": 6,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 328
+    },
+    {
+      "Index": 115,
+      "TileId": 841,
+      "Palette": 6,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 329
+    },
+    {
+      "Index": 116,
       "TileId": 848,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 336
     },
     {
-      "Index": 115,
+      "Index": 117,
       "TileId": 849,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 337
     },
     {
-      "Index": 116,
+      "Index": 118,
       "TileId": 850,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 338
     },
     {
-      "Index": 117,
+      "Index": 119,
       "TileId": 851,
       "Palette": 6,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 339
     },
     {
-      "Index": 118,
+      "Index": 120,
       "TileId": 852,
       "Palette": 8,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 340
     },
     {
-      "Index": 119,
+      "Index": 121,
       "TileId": 853,
       "Palette": 8,
       "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
       "LocalTile": 341
+    },
+    {
+      "Index": 122,
+      "TileId": 928,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 416
+    },
+    {
+      "Index": 123,
+      "TileId": 929,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 417
+    },
+    {
+      "Index": 124,
+      "TileId": 944,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 432
+    },
+    {
+      "Index": 125,
+      "TileId": 945,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 433
+    },
+    {
+      "Index": 126,
+      "TileId": 960,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 448
+    },
+    {
+      "Index": 127,
+      "TileId": 961,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 449
+    },
+    {
+      "Index": 128,
+      "TileId": 976,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 464
+    },
+    {
+      "Index": 129,
+      "TileId": 977,
+      "Palette": 8,
+      "Source": "data/tilesets/secondary/brendans_mays_house/tiles.png",
+      "LocalTile": 465
     }
   ],
   "PaletteBgr555": [

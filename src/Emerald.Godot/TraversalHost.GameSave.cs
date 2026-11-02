@@ -53,16 +53,18 @@ public partial class TraversalHost
         {
             var saved = _saveStore.Save(_saveSlot, _session);
             _inspect.Text = saved.Success ? $"GameSave {(_session.GameState.PlayerIdentity is null?"V1":"V2")} guardado: " + SaveFile : "Guardado rechazado: " + saved.Reason;
+            if(_normalCampaign&&_campaignSaveStatus is not null)_campaignSaveStatus.Text=saved.Success?"Partida guardada · F5: guardar · F9: cargar":"No se pudo guardar: "+saved.Reason;
             return true;
         }
         if (key != Key.F9) return false;
         var loaded = _saveStore.Load(_saveSlot, _session);
-        if (!loaded.Success) { _inspect.Text = "Carga rechazada: " + loaded.Reason; return true; }
+        if (!loaded.Success) { _inspect.Text = "Carga rechazada: " + loaded.Reason;if(_normalCampaign&&_campaignSaveStatus is not null)_campaignSaveStatus.Text=_inspect.Text;return true; }
         _session = loaded.Candidate!;
         var owner = GetTree().Root.GetNode<OverworldSessionOwner>("OverworldSessionOwner"); owner.Session = _session;
         _trainerMenu = _session.Events is null ? null : new(_session.Events); _trainerOverlay?.Present(null);
         _held.Clear(); _lastMap = null; _shownExecution = null; _shownRevision = -1;
         _inspect.Text = $"GameSave {(_session.GameState.PlayerIdentity is null?"V1":"V2")} cargado: " + SaveFile;
+        if(_normalCampaign&&_campaignSaveStatus is not null)_campaignSaveStatus.Text="Partida cargada · F5: guardar · F9: cargar";
         return true;
     }
 

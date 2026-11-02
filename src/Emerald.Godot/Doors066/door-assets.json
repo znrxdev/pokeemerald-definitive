@@ -1,0 +1,197 @@
+{
+  "Schema": 1,
+  "Definitions": [
+    {
+      "Id": "littleroot",
+      "Tileset": "gTileset_Petalburg",
+      "MetatileId": 584,
+      "MetatileSymbol": "METATILE_Petalburg_Door_Littleroot",
+      "Size": "1x2",
+      "PaletteIds": [
+        10,
+        10,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "Texture": "littleroot.png",
+      "TextureSha256": "f794b3afdb13a59613090e38490b863210cdeb0dbacd8387f320a4748078bf08",
+      "SourceImage": "graphics/door_anims/littleroot.png",
+      "SourceImageSha256": "5c9bedca4b334698723581bee88dceeb938722dd664b9901b75c1bfed6f04757",
+      "FrameOffsets": [
+        0,
+        256,
+        512
+      ]
+    },
+    {
+      "Id": "birchs_lab",
+      "Tileset": "gTileset_Petalburg",
+      "MetatileId": 585,
+      "MetatileSymbol": "METATILE_Petalburg_Door_BirchsLab",
+      "Size": "1x2",
+      "PaletteIds": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "Texture": "birchs_lab.png",
+      "TextureSha256": "0db2744bc6d5214d78725569a0ce08c65894f87a70d0add8e8815d808eed1a28",
+      "SourceImage": "graphics/door_anims/birchs_lab.png",
+      "SourceImageSha256": "98dd6b1ebeae340109881e404a2ea08e893155890b7f203de052a646291485a7",
+      "FrameOffsets": [
+        0,
+        256,
+        512
+      ]
+    },
+    {
+      "Id": "oldale",
+      "Tileset": "gTileset_Petalburg",
+      "MetatileId": 647,
+      "MetatileSymbol": "METATILE_Petalburg_Door_Oldale",
+      "Size": "1x2",
+      "PaletteIds": [
+        10,
+        10,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "Texture": "oldale.png",
+      "TextureSha256": "dbb9b0fcafffc851e9f09f919c0131857d5849bb9a96074f66f95f5fbcc70522",
+      "SourceImage": "graphics/door_anims/oldale.png",
+      "SourceImageSha256": "a1aaed4bce0db3af83ee9f918a45468f45eb6fad98d2c171d0c16d9572087061",
+      "FrameOffsets": [
+        0,
+        256,
+        512
+      ]
+    }
+  ],
+  "Open1x2": [
+    {
+      "Time": 4,
+      "Offset": -1
+    },
+    {
+      "Time": 4,
+      "Offset": 0
+    },
+    {
+      "Time": 4,
+      "Offset": 256
+    },
+    {
+      "Time": 4,
+      "Offset": 512
+    }
+  ],
+  "Close1x2": [
+    {
+      "Time": 4,
+      "Offset": 512
+    },
+    {
+      "Time": 4,
+      "Offset": 256
+    },
+    {
+      "Time": 4,
+      "Offset": 0
+    },
+    {
+      "Time": 4,
+      "Offset": -1
+    }
+  ],
+  "EffectiveTicks": 20,
+  "DrawTicks": [
+    1,
+    6,
+    11,
+    16
+  ],
+  "SourcePlanSha256": "fd2d08790203157260280bec7db756707f551887467bad7a62ee6070864a60e3",
+  "SourceHashes": {
+    "data/maps/InsideOfTruck/map.json": "00393c399d931a475f122dcf6afceed50aa982825f5222d039a87a17ba23fad5",
+    "data/maps/InsideOfTruck/scripts.inc": "0a21644805e50bf1f0aebaf2fa3509f2550a95624c0b932a59ef322e5b06677f",
+    "data/maps/LittlerootTown/map.json": "6cd7f313d579b40ff928ffae53a00484729c628ae08034561cc159d217d85af3",
+    "data/maps/LittlerootTown/scripts.inc": "d0ca790f4a5d759de7ecc782b2d85534a5102c3ff90597daf4e7ef8b083eaa7e",
+    "data/scripts/new_game.inc": "6603c62cc630baddaec5b87c298fed16a2c3cfe907e21f8a763dbfc3df5c22f6",
+    "data/scripts/rival_graphics.inc": "a5be53f5d6b0313fd4b22d976f9a684ee7bca5144f8a0e292bb023e1207a8eff",
+    "data/scripts/std_msgbox.inc": "0b4caa814b0692355f4d69546d4534a30d457a1f273136fc937f3d3ffd4b0f7d",
+    "data/tilesets/primary/general/palettes/00.pal": "e7fec32eef41a79d6d45e7f5af9dc74717a1d40ce07aa7cef37eeb7edd47f579",
+    "data/tilesets/primary/general/palettes/01.pal": "c17687ece4bb432d345b43b4e806ebba741553b1ed83b0f46207ce537db5d25c",
+    "data/tilesets/primary/general/palettes/02.pal": "6a2609b1c79e8489ed11182eb075edf0e25d80b5b3b7912c0de20dc5da594eb9",
+    "data/tilesets/primary/general/palettes/03.pal": "1556f735bbb61b32d99e9feba63441c83cfc25ea11d5aaa7c99ac3be92cc7a19",
+    "data/tilesets/primary/general/palettes/04.pal": "36f8de115ed9a96bab2035f4d3d10988ac2365e4fc2b530feb7ea2ef09772f68",
+    "data/tilesets/primary/general/palettes/05.pal": "8356b54b4d39ed880b83f39c82b61699dd720e28eb2ebc2d80a4bd360d8720e2",
+    "data/tilesets/secondary/petalburg/palettes/06.pal": "d19ac2cc38bf373a77ca9067bb62fa3860d7efc3b2e3662287e077016becb685",
+    "data/tilesets/secondary/petalburg/palettes/07.pal": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+    "data/tilesets/secondary/petalburg/palettes/08.pal": "a2721e74b6f3dab4516825ff3fba64768d971b50319f40e2495450ef29b0c525",
+    "data/tilesets/secondary/petalburg/palettes/09.pal": "81f3aa2cce80945b1229a60058ea88d3f6335829220725935bced555d7d42ed5",
+    "data/tilesets/secondary/petalburg/palettes/10.pal": "05dff2802ae119041dfd03c7685b735c7c751ee5f93f60f8828e04a2bce53548",
+    "data/tilesets/secondary/petalburg/palettes/11.pal": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+    "data/tilesets/secondary/petalburg/palettes/12.pal": "ea391b70a00c55f0fe13590e345ee9b66fb9013864b737f40258d99f70f6eb04",
+    "graphics/door_anims/birchs_lab.png": "98dd6b1ebeae340109881e404a2ea08e893155890b7f203de052a646291485a7",
+    "graphics/door_anims/littleroot.png": "5c9bedca4b334698723581bee88dceeb938722dd664b9901b75c1bfed6f04757",
+    "graphics/door_anims/oldale.png": "a1aaed4bce0db3af83ee9f918a45468f45eb6fad98d2c171d0c16d9572087061",
+    "graphics/object_events/palettes/brendan.pal": "407449b83a93ca4b05077c9f8fd017b975cbc9fa9ecb9b059bc9ddc92f5ab7e2",
+    "graphics/object_events/palettes/may.pal": "47f5a4093f6ec2f6b7c220b2c8627b418582f2874ce46c73d7c0ea8b2c7a5d99",
+    "graphics/object_events/palettes/moving_box.pal": "9b01c9454d021701b291a910397152d3adc8fdbf0ee4167acd76563240bc4005",
+    "graphics/object_events/palettes/npc_1.pal": "0599afcc1e0957bceed1c24a84e17af5dbc61e244060b3bed78129a0f7b39bec",
+    "graphics/object_events/palettes/npc_2.pal": "b47f2d2f26fbd42f1dc7375f56714765305c854b994f8046fb35d699220e1f9f",
+    "graphics/object_events/palettes/npc_3.pal": "04419ac012eb1819202520bb910f9c04451f3e144210bd4bfb5c2f2c4f378767",
+    "graphics/object_events/palettes/npc_4.pal": "8a32a165b3cded4f5a928e7cec7684b80a91bc9d53be71fe6e4aa49674225ffa",
+    "graphics/object_events/pics/misc/moving_box.png": "39e4e175e4be4991f81037dd4e621fa4a574db56d4ad57bbcc1d0a7bb55f5442",
+    "graphics/object_events/pics/people/boy_2.png": "44a1006c159261c400057b5820be1a710b3a3c1a6f35fda8ff5947306e58ae7b",
+    "graphics/object_events/pics/people/brendan/running.png": "231bf06e0c45cd1eb14e2039bd63cbbfc735ff646c7e3b8986c22b423a7a6896",
+    "graphics/object_events/pics/people/brendan/walking.png": "f33ec07a5fd17f4422455f8bc55cd3d3522fa65c3bf740ecbdc00da705eaa0d1",
+    "graphics/object_events/pics/people/fat_man.png": "95b3b7e29575fd14c1736db07a59dec588768f05057ba6b7cbe0b7454afdc735",
+    "graphics/object_events/pics/people/girl_3.png": "1722b8457bafb58f471c094d509f7b1c6111c871b2ca6ae040ddcd7e862a6edd",
+    "graphics/object_events/pics/people/little_boy.png": "a572403aae77c26c6035d799af7a9c4b9214f32a4de0512caf9c879337969e46",
+    "graphics/object_events/pics/people/maniac.png": "5ff9795d2d640175cf4997bbea4ebaf1dcb70e004e1889dae227ed7006fdfd1e",
+    "graphics/object_events/pics/people/may/running.png": "502d64cc79413b113761cb78e56ae8d9a08a093a5fc4599f46986dd44016a987",
+    "graphics/object_events/pics/people/may/walking.png": "7f185cda9854f7812545c306795b454dc750be440e582974518ba8a63c9b7e87",
+    "graphics/object_events/pics/people/mom.png": "a404a3c79252a6a13e10622307c3bce4c76c1e1a39814b7c7a11ad7520442289",
+    "graphics/object_events/pics/people/scientist_1.png": "aabf060df44e134e785542cf4b31d4cefe32c65fb318b98faa83452f4840910a",
+    "graphics/object_events/pics/people/twin.png": "2c63a015f1b70b94914f6de87afaf51c4b952abc71e5a86fcc8901e0618dc88f",
+    "graphics/object_events/pics/people/youngster.png": "02bda8a5ca205a262621b24d3fbd7d93900e256de41dad4af93a6e2a995993fd",
+    "include/config/overworld.h": "85d30914688cbc1c24226568977333fc3656befc558f3840d8b1c2c3671cb2fd",
+    "include/constants/berry.h": "fc58e252cb5d997a94f1d88c3de520462d542e9b94b1f2123214bf6e364707f6",
+    "include/constants/event_object_movement.h": "27ecb36f8cacf3674fa9fa5962ae08a935df444f844cccddd619dfbfdc72bbbd",
+    "include/constants/event_objects.h": "8a293801cd928da069d368308fc1e092c39ab2e1edcb513f414f6f1940c509a4",
+    "include/constants/maps.h": "66c0f056578ba31ca0519e55e2f500aaf79bf9abb8aed0f66bf16d7e149fbae6",
+    "include/constants/metatile_labels.h": "ca6a9a7c86477910653817361bf852d3c5545956f3c57395b83137e57a323aab",
+    "include/sprite.h": "0f6d0be20990c060cee94e5c1ea2220115f2d374d6150f1f163e4f8350558b58",
+    "spritesheet_rules.mk": "e4c75038e7899cb0bb38b1046c2591db5508958076299333afabf49f1466f6e1",
+    "src/berry.c": "4e7dd40749ca37d07b10f902ef482c2c663ca5e323f24023d3a401135a2e52fb",
+    "src/data/object_events/movement_action_func_tables.h": "03e20c7d7d32ab5b4db75abe5c750896be77fe3055f4ccd1e59aed0c0804be0d",
+    "src/data/object_events/object_event_anims.h": "ce0c726165d9f3e36cbc04df76e93c9e54e8e08f84c555f1593440d564d7e445",
+    "src/data/object_events/object_event_graphics.h": "8c5c1865aaeb536b8f927c7f54863b8deca2234e33b8f066dc6a60a3c8879178",
+    "src/data/object_events/object_event_graphics_info.h": "7ead2d5678bc3213c1135edd01e808d4e7419621e0f9a6937ecd3a5c8eed6953",
+    "src/data/object_events/object_event_graphics_info_pointers.h": "94cecd3180a2790b9227d003cd596b3831c62859936c52da9f88a61cebd1ef72",
+    "src/data/object_events/object_event_pic_tables.h": "253a3f580af02ccaccc59bcbaf0aab60c81f7b52aa1ba03e92c884ef85a5bb07",
+    "src/event_object_movement.c": "31f141c5471d30553890e3473558a625a7bdd7abf65030e2e5948d1c8c6f5b09",
+    "src/field_camera.c": "f1de19083a5de64407928d0ccb397dfcca10de3dcad6e7212545e9c8c216a2f7",
+    "src/field_door.c": "4f5220d57c9806d8f3078452b07abd0163be18c68ac78419e0c6f3a409896eca",
+    "src/field_special_scene.c": "9fc81b950eda9f8c8d7effc33fbf484d078aaa7672f7ae42f1a62f8e0245022d",
+    "tools/gbagfx/convert_png.c": "c542d1cffe83516d8b644ec04be507d3fa376231083f03f2001be15152da2965",
+    "tools/gbagfx/gfx.c": "18942181e08a18e2a5ef329da2018dc5f2183834a659a45669141e203b172cc6"
+  },
+  "PixelRule": "Original indexed pixels modulo16 per original gbagfx ConvertBitDepth8to4, per-source-tile palettes, BGR555 replicated; index0 transparent. No repaint.",
+  "RenderContract": "Native sentinel restores original metatiles. Animated frame uses covered layer: BG3 door tiles, BG2 tile0 per palette, BG1 tile0. Do not overlay on unchanged closed-door layers.",
+  "Scope": "SOURCE_VERIFIED preparation only; no runtime door service or script capability enabled."
+}

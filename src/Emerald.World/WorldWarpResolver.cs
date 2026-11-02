@@ -13,6 +13,18 @@ public sealed record WarpResolution(ResolvedWorldWarp? Warp, string Reason)
 
 public static class WorldWarpResolver
 {
+    public static WarpResolution ResolveScripted(IWorldMapData maps,MapPosition source,string destinationMap,ushort x,ushort y)
+    {
+        if(maps.Find(source.Map)?.Cell(source.X,source.Y) is null)return new(null,"ScriptWarpSourceInvalid");
+        var destination=maps.Find(destinationMap);
+        if(destination?.Cell(x,y) is not {} cell)return new(null,"ScriptWarpDestinationInvalid");
+        using var layout=JsonDocument.Parse(destination.OriginalLayoutJson);
+        using var header=JsonDocument.Parse(destination.OriginalHeaderJson);
+        if(layout.RootElement.GetProperty("id").GetString()!=header.RootElement.GetProperty("layout").GetString()||layout.RootElement.GetProperty("width").GetInt32()!=destination.Width||layout.RootElement.GetProperty("height").GetInt32()!=destination.Height)return new(null,"DestinationLayoutMismatch");
+        if(cell.Collision!=0||!(TerrainRules.SupportedWalkBehavior(cell.Behavior)||IsSupported(cell.Behavior)))return new(null,"ScriptWarpArrivalTerrainBlocked");
+        var point=new MapPosition(destinationMap,x,y);
+        return new(new(source,Find(maps.Find(source.Map)!,source.X,source.Y,maps.Find(source.Map)!.Cell(source.X,source.Y)!.Elevation),destinationMap,-1,point,point,Facing.Down,cell.Elevation,"OriginalScriptCoordinates"),"Resolved");
+    }
     public static bool IsSupported(int behavior) => behavior is >= 0x60 and <= 0x65 or 0x69;
     public static Facing? ArrowDirection(int behavior) => behavior switch
     {
@@ -31,7 +43,7 @@ public static class WorldWarpResolver
         return -1;
     }
 
-    public static WarpResolution Resolve(IWorldMapData maps, MapPosition source, byte elevation, Facing entryFacing)
+    public static WarpResolution Resolve(IWorldMapData maps, MapPosition source, byte elevation, Facing entryFacing, MapPosition? dynamicWarp=null)
     {
         WarpResolution Reject(string reason) => new(null, reason);
         var origin = maps.Find(source.Map);
@@ -40,7 +52,9 @@ public static class WorldWarpResolver
         if (index < 0) return Reject("SourceWarpMissingOrElevationMismatch");
         if (!IsSupported(originCell.Behavior)) return Reject("SourceWarpBehaviorUnsupported");
         var sourceWarp = origin.Warps[index];
-        var destination = maps.Find(sourceWarp.DestinationMap);
+        bool dynamic=sourceWarp.DestinationMap=="MAP_DYNAMIC" && sourceWarp.DestinationWarpId==0x7F;
+        if(dynamic && dynamicWarp is null)return Reject("DynamicWarpUnset");
+        var destination = maps.Find(dynamic?dynamicWarp!.Value.Map:sourceWarp.DestinationMap);
         if (destination is null) return Reject("DestinationMapMissing:" + sourceWarp.DestinationMap);
         try
         {
@@ -53,6 +67,13 @@ public static class WorldWarpResolver
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
         { return Reject("DestinationLayoutMissing"); }
+        if(dynamic)
+        {
+            var point=dynamicWarp!.Value;
+            if(destination.Cell(point.X,point.Y) is not {} dynamicCell)return Reject("DynamicCoordinatesInvalid");
+            if(dynamicCell.Collision!=0 || !TerrainRules.SupportedWalkBehavior(dynamicCell.Behavior))return Reject("DynamicArrivalTerrainBlocked");
+            return new(new(source,index,destination.Id,-1,point,point,entryFacing,dynamicCell.Elevation,"OriginalSetDynamicWarpCoordinates"),"Resolved");
+        }
         int id = sourceWarp.DestinationWarpId;
         if (id < 0 || id >= destination.Warps.Count) return Reject("DestinationWarpIdInvalid");
         var target = destination.Warps[id];

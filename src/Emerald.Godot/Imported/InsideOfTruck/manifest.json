@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "InsideOfTruck",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "73B7E1C8F8AAAE9530F793F17822B0F4733038CBD87315D64AB1DDC4458E52F0"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "F4CD42E8CDB2DF768EBB0584F2EEDED061413CF652AF7E3F388B6B6BB979155B"
+    }
+  ]
+}

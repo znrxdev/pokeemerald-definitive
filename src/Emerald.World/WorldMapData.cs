@@ -7,9 +7,10 @@ public sealed record WorldConnection(string DestinationMap, Facing Direction, in
 public sealed record WorldObject(string LocalId, string GraphicsId, ushort X, ushort Y, byte Elevation, string MovementType, string Flag, string RawJson);
 public sealed record WorldWarp(int X,int Y,string DestinationMap,int DestinationWarpId,string RawJson);
 public sealed record WorldCoordEvent(int Index,int X,int Y,int Elevation,string Variable,int Value,string Script,string RawJson);
+public sealed record WorldMetatile(int Behavior,ushort RawAttributes);
 public sealed record WorldMap(string Id,string Name,int Width,int Height,
     IReadOnlyList<WorldCell> Cells,IReadOnlyList<WorldConnection> Connections,IReadOnlyList<WorldObject> Objects,
-    IReadOnlyList<WorldWarp> Warps,IReadOnlyList<WorldCoordEvent> CoordEvents,string OriginalHeaderJson,string OriginalLayoutJson,string ProvenanceJson)
+    IReadOnlyList<WorldWarp> Warps,IReadOnlyList<WorldCoordEvent> CoordEvents,string OriginalHeaderJson,string OriginalLayoutJson,string ProvenanceJson,IReadOnlyDictionary<int,WorldMetatile>? Metatiles=null)
 {
     public WorldCell? Cell(int x,int y) => x >= 0 && y >= 0 && x < Width && y < Height ? Cells[y*Width+x] : null;
 }

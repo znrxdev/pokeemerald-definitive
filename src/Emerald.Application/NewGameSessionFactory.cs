@@ -1,0 +1,29 @@
+using Emerald.Core;
+using Emerald.World;
+using System.Security.Cryptography;
+namespace Emerald.Application;
+
+/// <summary>Edition NewGame boundary; source world/party/economy and OTID, not hardware timer emulation.</summary>
+public sealed record NewGameRngTrace(uint EntropySeed,Sfc32State AfterIdentity,uint OriginalTrainerId,string Contract);
+
+public sealed partial class ApplicationGameState { public NewGameRngTrace? NewGameTrace {get;internal set;} }
+
+public static class NewGameSessionFactory
+{
+    public const string RngContract="edition-new-game-stream1-v1";
+    public static TraversalSession Create(WorldMapCatalogue maps,EventContentCatalog content,PlayerProfile profile,
+        DataDrivenEventProgram reset,IReadOnlyList<SourceMapScriptDefinition> scripts,SourceDoorCatalog doors,
+        Func<WorldMap,WarpResourceStatus> resources,GameOptions? options=null,uint? testEntropySeed=null)
+    {
+        if(profile.Name.Length is <1 or >7||profile.Name.Any(c=>!char.IsLetterOrDigit(c))||!Enum.IsDefined(profile.Avatar))throw new ArgumentException("Use a supported 1..7 letter/digit source player name.");
+        var map=maps.Find("MAP_INSIDE_OF_TRUCK")??throw new InvalidDataException("Original truck map unavailable.");
+        if(map.Width!=5||map.Height!=5||map.Cell(2,2) is not{Collision:0})throw new InvalidDataException("Source truck center differs.");
+        if(!content.SceneServicesEnabled||!content.MovementEnabled)throw new InvalidOperationException("Campaign scene capabilities are required.");
+        uint seed=testEntropySeed??BitConverter.ToUInt32(RandomNumberGenerator.GetBytes(4));
+        var state=new ApplicationGameState(new(),new Sfc32Random(seed).Capture(),new(3000),InventoryState.CreateSourcePockets133());
+        state.BeginNewGamePlayerIdentity(seed);state.CompleteNewGamePlayerIdentity();
+        state.NewGameTrace=new(seed,state.RandomState,state.PlayerIdentity!.OriginalTrainerId,RngContract);
+        return new(maps,map.Id,2,2,Facing.Down,eventContent:content,warpResources:resources,gameState:state,
+            trainers:TrainerCampaignConfiguration098.SemanticV1(),newGame:new(profile,reset),mapScripts:scripts,doors:doors,options:options);
+    }
+}

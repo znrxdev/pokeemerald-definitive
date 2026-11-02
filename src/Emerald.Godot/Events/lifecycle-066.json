@@ -1,0 +1,190 @@
+[
+  {
+    "Map": "MAP_LITTLEROOT_TOWN",
+    "SourcePath": "data/maps/LittlerootTown/scripts.inc",
+    "SourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+    "Callbacks": [
+      {
+        "Kind": "MAP_SCRIPT_ON_TRANSITION",
+        "Label": "LittlerootTown_OnTransition"
+      }
+    ],
+    "Conditions": [
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_LITTLEROOT_INTRO_STATE",
+        "Value": 1,
+        "Label": "LittlerootTown_EventScript_StepOffTruckMale"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_LITTLEROOT_INTRO_STATE",
+        "Value": 2,
+        "Label": "LittlerootTown_EventScript_StepOffTruckFemale"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE",
+        "Value": 1,
+        "Label": "LittlerootTown_EventScript_BeginDexUpgradeScene"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE",
+        "Variable": "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE",
+        "Value": 1,
+        "Label": "LittlerootTown_EventScript_SetRivalBirchPosForDexUpgrade"
+      }
+    ]
+  },
+  {
+    "Map": "MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F",
+    "SourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+    "SourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+    "Callbacks": [
+      {
+        "Kind": "MAP_SCRIPT_ON_LOAD",
+        "Label": "LittlerootTown_BrendansHouse_1F_OnLoad"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_TRANSITION",
+        "Label": "LittlerootTown_BrendansHouse_1F_OnTransition"
+      }
+    ],
+    "Conditions": [
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_LITTLEROOT_INTRO_STATE",
+        "Value": 3,
+        "Label": "LittlerootTown_BrendansHouse_1F_EventScript_EnterHouseMovingIn"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_LITTLEROOT_INTRO_STATE",
+        "Value": 5,
+        "Label": "LittlerootTown_BrendansHouse_1F_EventScript_GoUpstairsToSetClock"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_LITTLEROOT_INTRO_STATE",
+        "Value": 6,
+        "Label": "LittlerootTown_BrendansHouse_1F_EventScript_PetalburgGymReport"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_LITTLEROOT_HOUSES_STATE_MAY",
+        "Value": 1,
+        "Label": "LittlerootTown_BrendansHouse_1F_EventScript_YoureNewNeighbor"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_LITTLEROOT_HOUSES_STATE_MAY",
+        "Value": 3,
+        "Label": "PlayersHouse_1F_EventScript_GetSSTicketAndSeeLatiTV"
+      }
+    ]
+  },
+  {
+    "Map": "MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F",
+    "SourcePath": "data/maps/LittlerootTown_MaysHouse_1F/scripts.inc",
+    "SourceSha256": "9B1E910615F33AE5F31B9904F9544DDE47616868B8E3FA69AD03032687A4171C",
+    "Callbacks": [
+      {
+        "Kind": "MAP_SCRIPT_ON_LOAD",
+        "Label": "LittlerootTown_MaysHouse_1F_OnLoad"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_TRANSITION",
+        "Label": "LittlerootTown_MaysHouse_1F_OnTransition"
+      }
+    ],
+    "Conditions": [
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_LITTLEROOT_INTRO_STATE",
+        "Value": 3,
+        "Label": "LittlerootTown_MaysHouse_1F_EventScript_EnterHouseMovingIn"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_LITTLEROOT_INTRO_STATE",
+        "Value": 5,
+        "Label": "LittlerootTown_MaysHouse_1F_EventScript_GoUpstairsToSetClock"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_LITTLEROOT_INTRO_STATE",
+        "Value": 6,
+        "Label": "LittlerootTown_MaysHouse_1F_EventScript_PetalburgGymReport"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_LITTLEROOT_HOUSES_STATE_BRENDAN",
+        "Value": 1,
+        "Label": "LittlerootTown_MaysHouse_1F_EventScript_YoureNewNeighbor"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_LITTLEROOT_HOUSES_STATE_MAY",
+        "Value": 3,
+        "Label": "PlayersHouse_1F_EventScript_GetSSTicketAndSeeLatiTV"
+      }
+    ]
+  },
+  {
+    "Map": "MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F",
+    "SourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+    "SourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+    "Callbacks": [
+      {
+        "Kind": "MAP_SCRIPT_ON_TRANSITION",
+        "Label": "LittlerootTown_BrendansHouse_2F_OnTransition"
+      }
+    ],
+    "Conditions": [
+      {
+        "Kind": "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE",
+        "Variable": "VAR_SECRET_BASE_INITIALIZED",
+        "Value": 0,
+        "Label": "LittlerootTown_BrendansHouse_2F_EventScript_CheckInitDecor"
+      }
+    ]
+  },
+  {
+    "Map": "MAP_LITTLEROOT_TOWN_MAYS_HOUSE_2F",
+    "SourcePath": "data/maps/LittlerootTown_MaysHouse_2F/scripts.inc",
+    "SourceSha256": "CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376",
+    "Callbacks": [
+      {
+        "Kind": "MAP_SCRIPT_ON_TRANSITION",
+        "Label": "LittlerootTown_MaysHouse_2F_OnTransition"
+      }
+    ],
+    "Conditions": [
+      {
+        "Kind": "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE",
+        "Variable": "VAR_SECRET_BASE_INITIALIZED",
+        "Value": 0,
+        "Label": "LittlerootTown_MaysHouse_2F_EventScript_CheckInitDecor"
+      }
+    ]
+  },
+  {
+    "Map": "MAP_ROUTE101",
+    "SourcePath": "data/maps/Route101/scripts.inc",
+    "SourceSha256": "450A04CB31311A47E57F8B174FCEDFA258C65A8D88EDA4C5E5357398BED4DA50",
+    "Callbacks": [
+      {
+        "Kind": "MAP_SCRIPT_ON_TRANSITION",
+        "Label": "Route101_OnTransition"
+      }
+    ],
+    "Conditions": [
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_ROUTE101_STATE",
+        "Value": 0,
+        "Label": "Route101_EventScript_HideMapNamePopup"
+      }
+    ]
+  }
+]

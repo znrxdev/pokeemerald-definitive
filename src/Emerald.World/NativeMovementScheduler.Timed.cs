@@ -2,6 +2,14 @@ namespace Emerald.World;
 
 public sealed partial class NativeMovementScheduler
 {
+    public SourceDoorService? Doors {get;set;}
+    private bool AtOpenDoor(MapPosition p)=>Doors?.AllowsPassage(p)==true;
+    private bool HeldWarpCell(MapPosition p)=>Doors is not null&&_world.EffectiveCell(p.Map,p.X,p.Y) is{Collision:0,Behavior:>=0x60 and <=0x65} c&&WorldWarpResolver.Find(_world.Maps.Find(p.Map)!,p.X,p.Y,c.Elevation)>=0;
+    private bool Vacating(string objectId,MapPosition position)
+        =>Doors is not null&&_active.Values.Any(r=>r.ObjectId==objectId&&_programs.TryGetValue(r.Token,out var s)&&s.Map==position.Map&&s.Program.Instructions[s.Index].Kind==SourceMovementKind.Directional);
+    private bool DestinationVacating(MapPosition position,string except)
+        =>_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=except&&a.X==position.X&&a.Y==position.Y&&Vacating(a.Definition.LocalId,position))==true||except!="PLAYER"&&_world.Position==position&&Vacating("PLAYER",position);
+    private bool BecomingInvisible(string objectId)=>_active.Values.Any(r=>r.ObjectId==objectId&&_programs.TryGetValue(r.Token,out var s)&&s.Program.Instructions[s.Index].Command=="set_invisible");
     private sealed class ProgramState(TimedMovementProgram program,string map)
     {
         public TimedMovementProgram Program { get; }=program;
@@ -9,6 +17,7 @@ public sealed partial class NativeMovementScheduler
         public int Index,Elapsed;
         public MapPosition From,To;
     }
+    private readonly Dictionary<(string Execution,string Map,string Object),bool> _visibilityBefore=[];
     private readonly Dictionary<string,string> _invalidated=new(StringComparer.Ordinal);
     private readonly Dictionary<string,ProgramState> _programs=new(StringComparer.Ordinal);
     private readonly Dictionary<string,TimedMovementPose> _poses=new(StringComparer.Ordinal);
@@ -59,12 +68,16 @@ public sealed partial class NativeMovementScheduler
     private void ValidateStep(string objectId,MapPosition from,MapPosition to,Facing direction)
     {
         var map=_world.Maps.Find(from.Map)!;
-        if(to.Map!=from.Map || map.Cell(to.X,to.Y) is not {} target)throw new InvalidOperationException("Scripted cross-map movement unsupported.");
-        if(map.Warps.Any(w=>w.X==to.X&&w.Y==to.Y))throw new NotSupportedException("Scripted warp entry requires Application ownership.");
+        if(to.Map!=from.Map || _world.EffectiveCell(to.Map,to.X,to.Y) is not {} target)throw new InvalidOperationException("Scripted cross-map movement unsupported.");
+        bool door=AtOpenDoor(to),fromDoor=AtOpenDoor(from);
+        if(map.Warps.Any(w=>w.X==to.X&&w.Y==to.Y)&&!door&&!HeldWarpCell(to))throw new NotSupportedException("Scripted warp entry requires Application ownership.");
         var source=map.Cell(from.X,from.Y)!;
+        if(WorldWarpResolver.IsSupported(source.Behavior)&&WorldWarpResolver.Find(map,from.X,from.Y,source.Elevation)>=0)source=source with{Behavior=0};
+        if(door||HeldWarpCell(to))target=target with{Collision=0,Behavior=0};
+        if(fromDoor)source=source with{Collision=0,Behavior=0};
         var reason=TerrainRules.Check(source,target,direction,objectId=="PLAYER"?_world.Elevation:source.Elevation);
         if(reason!=WorldMovementBlockReason.None)throw new InvalidOperationException("Scripted terrain blocked: "+reason);
-        if(_registry?.IsOccupied(map.Id,to.X,to.Y,objectId)==true || objectId!="PLAYER"&&_world.Position==to)
+        if(_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=objectId&&a.X==to.X&&a.Y==to.Y&&!(door&&(a.IsInvisible||BecomingInvisible(a.Definition.LocalId)))&&!Vacating(a.Definition.LocalId,to))==true || objectId!="PLAYER"&&_world.Position==to&&!Vacating("PLAYER",to))
             throw new InvalidOperationException("Scripted destination occupied.");
     }
     private void AdvanceProgram(NativeMovementRequest request,ProgramState state)
@@ -75,12 +88,19 @@ public sealed partial class NativeMovementScheduler
         if(state.Elapsed==0)
         {
             state.From=state.To=current;
-            if(instruction.Kind==SourceMovementKind.Directional)
+            if(instruction.Kind is SourceMovementKind.Directional or SourceMovementKind.Jump)
             {
                 var direction=instruction.Direction!.Value;
                 int x=current.X+(direction==Facing.Left?-1:direction==Facing.Right?1:0),y=current.Y+(direction==Facing.Up?-1:direction==Facing.Down?1:0);
                 if(x<0||y<0||x>ushort.MaxValue||y>ushort.MaxValue)throw new InvalidOperationException("Scripted map boundary.");
                 state.To=new(current.Map,(ushort)x,(ushort)y);ValidateStep(request.ObjectId,current,state.To,direction);
+            }
+            if(instruction.Kind==SourceMovementKind.Visibility)
+            {
+                var key=(request.ExecutionId,_world.CurrentMap,request.ObjectId);
+                bool previous=request.ObjectId=="PLAYER"?_world.IsPlayerHidden:_registry!.Find(request.ObjectId)!.IsInvisible;
+                _visibilityBefore.TryAdd(key,previous);
+                SetInvisible(request.ObjectId,instruction.Command=="set_invisible");
             }
             if(instruction.Direction is {} facing && !_facingLocks.ContainsKey(request.ObjectId))Face(request.ExecutionId,request.ObjectId,facing);
             if(instruction.Kind==SourceMovementKind.OriginalDirection)
@@ -102,16 +122,16 @@ public sealed partial class NativeMovementScheduler
         state.Elapsed++;
         if(state.Elapsed==instruction.DurationTicks)
         {
-            if(instruction.Kind==SourceMovementKind.Directional)
+            if(instruction.Kind is SourceMovementKind.Directional or SourceMovementKind.Jump)
             {
                 ValidateStep(request.ObjectId,current,state.To,instruction.Direction!.Value);
-                var result=request.ObjectId=="PLAYER"?_world.Move(instruction.Direction.Value):MoveRegisteredObject(request.ObjectId,instruction.Direction.Value);
+                var result=AtOpenDoor(state.From)||AtOpenDoor(state.To)||HeldWarpCell(state.To)||DestinationVacating(state.To,request.ObjectId)?CommitDoorStep(request.ObjectId,state.To):request.ObjectId=="PLAYER"?_world.Move(instruction.Direction.Value):MoveRegisteredObject(request.ObjectId,instruction.Direction.Value);
                 if(result!=WorldMovementResult.Moved)throw new InvalidOperationException("Scripted step failed; warp not committed.");
                 if(_facingLocks.TryGetValue(request.ObjectId,out var locked))Face(request.ExecutionId,request.ObjectId,locked.Facing);
             }
             AddSignal(request,"StepCompleted",instruction.Command,PositionFor(request.ObjectId));
         }
-        _poses[request.ObjectId]=new(request.ExecutionId,request.Token,request.ObjectId,state.From,state.To,FacingFor(request.ObjectId),instruction.Command,state.Elapsed,instruction.DurationTicks);
+        _poses[request.ObjectId]=new(request.ExecutionId,request.Token,request.ObjectId,state.From,state.To,FacingFor(request.ObjectId),instruction.Command,state.Elapsed,instruction.DurationTicks,instruction.Kind==SourceMovementKind.Jump?SourceMovementRules.NormalJumpOffsetY(state.Elapsed):0);
         if(state.Elapsed<instruction.DurationTicks)return;
         state.Index++;state.Elapsed=0;
         if(state.Index==state.Program.Instructions.Length)
@@ -121,8 +141,28 @@ public sealed partial class NativeMovementScheduler
         }
         else _active[request.Token]=request with{CompletedSteps=state.Index};
     }
-    public void CancelExecution(string executionId)
+    private void SetInvisible(string objectId,bool invisible)
     {
+        if(objectId=="PLAYER")_world.SetPlayerHidden(invisible);
+        else if(_registry?.Find(objectId) is {} actor)actor.SetInvisible(invisible);
+        else throw new InvalidOperationException("Visibility actor missing: "+objectId);
+    }
+    private WorldMovementResult CommitDoorStep(string objectId,MapPosition to)
+    {
+        // ValidateStep already checked terrain/occupants twice. Never auto-warp a held source action.
+        if(objectId=="PLAYER")_world.SetPosition(to.Map,to.X,to.Y);
+        else{var actor=_registry!.Find(objectId)!;actor.SetPosition(to.X,to.Y);_world.SetDynamicObjectPosition($"{to.Map}:{objectId}",to.Map,to.X,to.Y);}
+        return WorldMovementResult.Moved;
+    }
+    public void CancelExecution(string executionId)=>EndExecution(executionId,true);
+    public void FinishExecution(string executionId)=>EndExecution(executionId,false);
+    private void EndExecution(string executionId,bool restoreVisibility)
+    {
+        foreach(var pair in _visibilityBefore.Where(p=>p.Key.Execution==executionId).ToArray())
+        {
+            if(restoreVisibility&&pair.Key.Map==_world.CurrentMap&&(pair.Key.Object=="PLAYER"||_registry?.Find(pair.Key.Object) is not null))SetInvisible(pair.Key.Object,pair.Value);
+            _visibilityBefore.Remove(pair.Key);
+        }
         foreach(var request in _active.Values.Where(r=>r.ExecutionId==executionId).ToArray())
         {
             AddSignal(request,"RequestCancelled","cleanup",_world.Position);

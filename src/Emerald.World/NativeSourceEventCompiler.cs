@@ -53,10 +53,13 @@ public static class NativeSourceEventCompiler
                 }
                 switch (command)
                 {
+                    case "setberrytree":operations.Add(NativeBerryInitializationCompiler.Lower(args,root));break;
                     case "return": operations.Add(new(EventOpCode.Return)); break;
                     case "lockall": operations.Add(new(EventOpCode.LockAll)); break;
                     case "releaseall": operations.Add(new(EventOpCode.ReleaseAll)); break;
                     case "closemessage": operations.Add(new(EventOpCode.CloseMessage)); break;
+                    case "setflag" when args.StartsWith("FLAG_",StringComparison.Ordinal):operations.Add(new(EventOpCode.SetFlag,args));break;
+                    case "clearflag" when args.StartsWith("FLAG_",StringComparison.Ordinal):operations.Add(new(EventOpCode.ClearFlag,args));break;
                     case "lock": operations.Add(new(EventOpCode.LockAll)); break;
                     case "release": operations.Add(new(EventOpCode.ReleaseAll)); break;
                     case "faceplayer": operations.Add(new(EventOpCode.FacePlayer,Target:"SELECTED")); break;
@@ -81,8 +84,10 @@ public static class NativeSourceEventCompiler
                     case "playbgm":
                         var bgm = args.Split(',', StringSplitOptions.TrimEntries)[0];
                         if (string.IsNullOrWhiteSpace(bgm)) unsupported.Add(command);
-                        else operations.Add(new(EventOpCode.PlayBgm, bgm));
+                        else operations.Add(new(EventOpCode.PlayBgm, bgm,args.Split(',',StringSplitOptions.TrimEntries).Skip(1).FirstOrDefault()=="TRUE"?1:0));
                         break;
+                    case "savebgm":operations.Add(new(EventOpCode.SaveBgm,args.Trim()));break;
+                    case "fadedefaultbgm":operations.Add(new(EventOpCode.FadeDefaultBgm));break;
                     case "playse":
                         var effect = args.Split(',', StringSplitOptions.TrimEntries)[0];
                         if (string.IsNullOrWhiteSpace(effect)) unsupported.Add(command);
@@ -137,11 +142,7 @@ public static class NativeSourceEventCompiler
                             unsupported.Add(command);
                             break;
                         }
-                        // setobjectxy is persistent for the active map in the
-                        // production object-event table. Use the existing
-                        // registry-backed opcode so NPC movement starts from
-                        // the exact source-authored coordinates.
-                        operations.Add(new(EventOpCode.SetObjectPermanentPosition, Target: NormalizeObjectId(positionArgs[0]), Value: objectX, Value2: objectY));
+                        operations.Add(new(command=="setobjectxy"?EventOpCode.SetObjectPosition:EventOpCode.SetObjectPermanentPosition, Target: NormalizeObjectId(positionArgs[0]), Value: objectX, Value2: objectY));
                         break;
                     case "setobjectmovementtype":
                         var movementTypeArgs = args.Split(',', StringSplitOptions.TrimEntries);

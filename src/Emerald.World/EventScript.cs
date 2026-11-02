@@ -1,11 +1,11 @@
 
 namespace Emerald.World;
 
-public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End }
+public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm }
 public enum SourceComparisonOperator : byte { LessThan, Equal, GreaterThan, LessThanOrEqual, GreaterThanOrEqual, NotEqual }
 public readonly record struct EventOperation(EventOpCode Code, string Argument = "", int Value = 0, string Target = "PLAYER", int Value2 = 0, string Argument2 = "");
 public readonly record struct EventTrace(int Pc, EventOpCode Code, string Argument, WorldEventPhase Phase);
-public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled }
+public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled, SuspendedForDoor, SuspendedForWarp, SuspendedForSpecial }
 
 public sealed class EventContext
 {
@@ -16,6 +16,7 @@ public sealed class EventContext
     public HashSet<string> Flags { get; } = new(StringComparer.Ordinal);
     public List<EventTrace> Trace { get; } = [];
     public WorldEventPhase Phase { get; internal set; } = WorldEventPhase.Ready;
+    public string? PendingChoiceVariable {get;internal set;}
     public string? SelectedStarter { get; internal set; }
     public string? CancellationReason { get; internal set; }
     public int? ComparisonResult { get; internal set; }
@@ -53,6 +54,7 @@ public sealed class EventScriptExecutor
     private readonly bool _externalMovementClock;
     private readonly Stack<int> _callStack = new();
     private const int MaxCallDepth = 32;
+    private (string Map,bool Hidden)? _visibilityBefore;
     public EventScriptExecutor(IReadOnlyList<EventOperation> operations, string? executionId = null, bool externalMovementClock = false)
     {
         _externalMovementClock=externalMovementClock;
@@ -101,10 +103,62 @@ public sealed class EventScriptExecutor
                         Context.Phase=WorldEventPhase.SuspendedForBattle;return;
                     }
                     Context.PendingTrainerBattleIntro=null;Context.PendingTrainerBattleDefeat=null;_pc++;break;
+                case EventOpCode.PlayFanfare:
+                    (services?.Fanfare??throw new NotSupportedException("Source fanfare service missing.")).Play(ExecutionId,op.Argument);_pc++;break;
+                case EventOpCode.WaitFanfare:
+                    if(services?.Fanfare is null)throw new NotSupportedException("Source fanfare wait missing.");
+                    if(!services.Fanfare.Complete(ExecutionId)){Context.Phase=WorldEventPhase.SuspendedForFanfare;return;}_pc++;break;
+                case EventOpCode.PlaySe:
+                    (services?.Sounds??throw new NotSupportedException("Sound request service unavailable.")).Play(ExecutionId,op.Argument);_pc++;break;
+                case EventOpCode.PlayBgm:
+                    if(op.Value!=0)(world??throw new InvalidOperationException("Music requires world.")).SaveMusic(op.Argument);
+                    (services?.Sounds??throw new NotSupportedException("Music request service unavailable.")).Music(ExecutionId,op.Argument,"BGM_START");_pc++;break;
+                case EventOpCode.SaveBgm:
+                    (world??throw new InvalidOperationException("Saved music requires world.")).SaveMusic(op.Argument);_pc++;break;
+                case EventOpCode.FadeDefaultBgm:
+                    (services?.Sounds??throw new NotSupportedException("Music request service unavailable.")).Music(ExecutionId,(world??throw new InvalidOperationException("Default music requires world.")).DefaultMusic,"BGM_FADE_TO_DEFAULT");_pc++;break;
+                case EventOpCode.HidePlayer:
+                case EventOpCode.ShowPlayer:
+                    if(world is null)throw new InvalidOperationException("Player visibility requires world.");
+                    _visibilityBefore??=(world.CurrentMap,world.IsPlayerHidden);
+                    world.SetPlayerHidden(op.Code==EventOpCode.HidePlayer);_pc++;break;
+                case EventOpCode.OpenDoor:
+                case EventOpCode.CloseDoor:
+                    var coordinates=op.Argument.Split(',',StringSplitOptions.TrimEntries);
+                    if(coordinates.Length!=2)throw new InvalidDataException("Invalid source door coordinate operands.");
+                    (services?.Doors??throw new NotSupportedException("Door service unavailable.")).Start(ExecutionId,ReadSourceValue(coordinates[0],services,world),ReadSourceValue(coordinates[1],services,world),op.Code==EventOpCode.OpenDoor);_pc++;break;
+                case EventOpCode.WaitDoorAnimation:
+                    if(services?.Doors is null)throw new NotSupportedException("Door service unavailable.");
+                    if(services.Doors.IsActive){Context.Phase=WorldEventPhase.SuspendedForDoor;return;}_pc++;break;
+                case EventOpCode.WarpSilent:
+                case EventOpCode.WarpToPosition:
+                    var warp=op.Argument.Split(':');
+                    if(warp.Length!=3||!ushort.TryParse(warp[1],out var wx)||!ushort.TryParse(warp[2],out var wy))throw new InvalidDataException("Invalid source warp operands.");
+                    (services?.Warps??throw new NotSupportedException("Script warp service unavailable.")).Request(ExecutionId,warp[0],wx,wy,op.Code==EventOpCode.WarpSilent);_pc++;break;
+                case EventOpCode.Special when op.Argument=="CheckPlayerGender":
+                    if(world is null)throw new InvalidOperationException("Source gender query requires world identity.");
+                    Context.Vars["VAR_RESULT"]=world.PlayerGender;world.SetVar("VAR_RESULT",world.PlayerGender);_pc++;break;
+                case EventOpCode.Special when services?.Specials is not null:
+                    if(!services.Specials.Execute(ExecutionId,op.Argument)){Context.Phase=WorldEventPhase.SuspendedForSpecial;return;}_pc++;break;
+                case EventOpCode.FadeScreen when services?.Specials is not null:
+                    if(!services.Specials.Execute(ExecutionId,"Fade:"+op.Argument)){Context.Phase=WorldEventPhase.SuspendedForSpecial;return;}_pc++;break;
+                case EventOpCode.InitializeBerryTree:
+                    if(world is null)throw new InvalidOperationException("Berry initialization requires world state.");
+                    world.InitializeBerryTree(op.Argument,op.Target,op.Value,op.Value2);_pc++;break;
+                case EventOpCode.SetRespawn:
+                    if(world is null)throw new InvalidOperationException("Respawn requires world.");
+                    world.SetRespawn(op.Argument);_pc++;break;
+                case EventOpCode.SetDynamicWarp:
+                    if(world is null)throw new InvalidOperationException("Dynamic warp requires world.");
+                    world.SetDynamicWarp(op.Argument,checked((ushort)op.Value),checked((ushort)op.Value2));_pc++;break;
+                case EventOpCode.SetGraphicsVariable:
+                    if(world is null)throw new InvalidOperationException("Graphics variable requires world.");
+                    Context.Vars[op.Argument]=op.Value;world.SetSourceGraphics(op.Argument,op.Value,op.Argument2);_pc++;break;
                 case EventOpCode.SetVar:
                     Context.Vars[op.Argument] = op.Value;
                     if (!string.IsNullOrWhiteSpace(op.Target) && !string.Equals(op.Target, "PLAYER", StringComparison.Ordinal))
                         Context.ObjectVars[op.Argument] = op.Target;
+                    else Context.ObjectVars.Remove(op.Argument);
                     if (services?.State is { } stateForVar) stateForVar.SetVariable(op.Argument, op.Value);
                     else world?.SetVar(op.Argument, op.Value);
                     _pc++;
@@ -129,8 +183,12 @@ public sealed class EventScriptExecutor
                     Context.Flags.Add(op.Argument);
                     if (services?.State is { } stateForFlag) stateForFlag.SetFlag(op.Argument);
                     else world?.SetFlag(op.Argument);
+                    if(services?.Doors is not null&&world is not null)services.Objects?.RefreshVisibility(world);
                     _pc++;
                     break;
+                case EventOpCode.SetMetatile:
+                    if(world is null||!TryParseMetatile(op.Argument,out var mx,out var my,out _,out var collision))throw new InvalidDataException("Invalid source metatile operands.");
+                    world.ApplySourceMetatile(mx,my,op.Value,collision);_pc++;break;
                 case EventOpCode.ClearFlag:
                     Context.Flags.Remove(op.Argument);
                     if (services?.State is { } stateForClear) stateForClear.ClearFlag(op.Argument);
@@ -138,6 +196,9 @@ public sealed class EventScriptExecutor
                     if (world is not null) services?.Objects?.RefreshVisibility(world);
                     _pc++;
                     break;
+                case EventOpCode.SetObjectPosition:
+                    if(world is null||services?.Objects is null||op.Value is <0 or >ushort.MaxValue||op.Value2 is <0 or >ushort.MaxValue||services.Movement is NativeMovementScheduler positionScheduler&&positionScheduler.HasActive(ExecutionId)||!services.Objects.SetObjectPosition(world,ResolveObjectTarget(op.Target),(ushort)op.Value,(ushort)op.Value2))throw new InvalidOperationException("Unable to set current source object position.");
+                    _pc++;break;
                 case EventOpCode.SetObjectPermanentPosition:
                     if (world is null || services?.Objects is null || string.IsNullOrWhiteSpace(op.Target) || op.Value < 0 || op.Value > ushort.MaxValue || op.Value2 < 0 || op.Value2 > ushort.MaxValue ||
                         !services.Objects.SetObjectPermanentPosition(world, op.Target, (ushort)op.Value, (ushort)op.Value2))
@@ -196,8 +257,10 @@ public sealed class EventScriptExecutor
                     _pc++;
                     break;
                 case EventOpCode.Choice:
+                    Context.PendingChoiceVariable=op.Argument;
                     var choice = choiceProvider?.Invoke(op.Argument);
                     if (choice is null) { Context.Phase = WorldEventPhase.SuspendedForChoice; return; }
+                    Context.PendingChoiceVariable=null;
                     Context.Vars[op.Argument] = choice.Value;
                     if (services?.State is { } choiceState) choiceState.SetVariable(op.Argument, choice.Value);
                     _pc++;
@@ -349,6 +412,11 @@ public sealed class EventScriptExecutor
                     _pc = _callStack.Pop();
                     break;
                 case EventOpCode.WaitState:
+                    if(services?.Warps is {} warps)
+                    {
+                        if(!warps.Complete(ExecutionId)){Context.Phase=WorldEventPhase.SuspendedForWarp;return;}
+                        _pc++;break;
+                    }
                     if (waitState is not null && waitState(op.Argument)) { _pc++; break; }
                     Context.Phase = WorldEventPhase.SuspendedForChoice; return;
                 case EventOpCode.WaitMovement:
@@ -483,6 +551,9 @@ public sealed class EventScriptExecutor
                     _pc = jumpPc;
                     break;
                 case EventOpCode.End:
+                    // Source may wait for the last actor while an earlier player step finishes later.
+                    // Keep Application ownership until that already-started action lands.
+                    if(_externalMovementClock&&services?.Doors is not null&&services.Movement?.HasActive(ExecutionId)==true){Context.Phase=WorldEventPhase.SuspendedForMovement;return;}
                     if(_externalMovementClock && services?.Movement?.HasActive(ExecutionId)==true)throw new InvalidOperationException("Event ended with required movement still active.");
                     Context.Phase = WorldEventPhase.Completed; _pc++; return;
                 case EventOpCode.Message:
@@ -517,6 +588,7 @@ public sealed class EventScriptExecutor
         int failedPc=_pc;
         if(Context.Phase is not(WorldEventPhase.Completed or WorldEventPhase.Failed or WorldEventPhase.Cancelled))Cancel(reason,services);
         services?.Movement?.CancelExecution(ExecutionId);
+        CleanupScene(services);
         if(services?.Dialogue.IsOpen==true)services.Dialogue.Close();
         if(services?.Host.InputLocked==true)services.Host.ReleaseAll();
         Context.MovementTokens.Clear();Context.MovementToken=null;Context.LastMovementObjectId=null;Context.DelayRemaining=0;
@@ -528,7 +600,6 @@ public sealed class EventScriptExecutor
         if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("A cancellation reason is required.", nameof(reason));
         if (Context.Phase is WorldEventPhase.Completed or WorldEventPhase.Failed or WorldEventPhase.Cancelled)
             throw new InvalidOperationException("Event is no longer cancellable.");
-        services?.TrainerBattles?.Cancel(ExecutionId);
         if (services?.Dialogue.IsOpen == true) services.Dialogue.Close();
         if (services?.Host.InputLocked == true) services.Host.ReleaseAll();
         if(services?.Movement is not null)
@@ -537,6 +608,7 @@ public sealed class EventScriptExecutor
             Context.MovementTokens.Clear();Context.MovementToken=null;Context.LastMovementObjectId=null;
         }
         Context.DelayRemaining = 0;
+        CleanupScene(services);
         Context.DelayKind = null;
         Context.CancellationReason = reason;
         _callStack.Clear();
@@ -552,6 +624,14 @@ public sealed class EventScriptExecutor
         "RIGHT" or "EAST" => Facing.Right,
         _ => throw new ArgumentException($"Unknown movement direction '{value}'.", nameof(value))
     };
+
+    private void CleanupScene(NativeEventServices? services)
+    {
+        services?.TrainerBattles?.Cancel(ExecutionId);services?.Fanfare?.Cancel(ExecutionId);
+        services?.Doors?.ClearExecution(ExecutionId);services?.Warps?.Cancel(ExecutionId);services?.Specials?.Cancel(ExecutionId);
+        if(_visibilityBefore is {} before&&services?.State is {} state)state.RestorePlayerVisibility(before.Map,before.Hidden);
+        _visibilityBefore=null;
+    }
 
     private static bool TryParseMetatile(string value, out ushort x, out ushort y, out string name, out bool collision)
     {
@@ -582,8 +662,8 @@ public sealed class EventScriptExecutor
         if (normalized is "FALSE" or "NO" or "MALE") return 0;
         if (!normalized.StartsWith("VAR_", StringComparison.Ordinal))
             throw new InvalidOperationException($"Unsupported source comparison value '{token}'.");
-        if (services?.State is { } state) return state.ReadVariable(normalized);
-        if (world is not null) return world.GetVar(normalized);
+        if (services?.State is { } state) return state.ReadVariable(token.Trim());
+        if (world is not null) return world.GetVar(token.Trim());
         throw new InvalidOperationException($"Comparison variable '{token}' has no world state.");
     }
 
