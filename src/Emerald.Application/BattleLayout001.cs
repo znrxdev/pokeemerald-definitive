@@ -43,7 +43,8 @@ public static class BattleLayout001
         var area = player ? PlayerArea : OpponentArea;
         // A back sprite is partial artwork: its bottom is behind the foreground,
         // rather than exposed as a supposedly complete pair of feet.
-        int supportX = player ? 72 : 182, supportY = player ? Commands.Y + 2 : 66;
+        int supportX = player ? 72 : OpponentPlatform.X + OpponentPlatform.Width / 2;
+        int supportY = player ? Commands.Y + 2 : OpponentPlatform.Y + OpponentPlatform.Height / 2;
         int x = supportX - ink.Width / 2, y = supportY - ink.Height;
         var fullInk = new BattleRect(x, y, ink.Width, ink.Height);
         var visible = fullInk with { Height = Math.Min(fullInk.Bottom, Commands.Y) - y };

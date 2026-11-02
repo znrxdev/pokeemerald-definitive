@@ -33,7 +33,8 @@ public partial class TraversalHost
                 ("four-real-choice-labels",first with { Phase="Party",Choices=new[]{"Marshtomp 140/210","Carvanha 9/333","Shroomish 60/60","Wingull 91/133"},ChoiceSelection=3 }),
                 ("dynamic-message",first with { Phase="Message",Message="The turn has resolved. Choose your next action." }),
                 ("saved-name-glyph-fallback",first with { PlayerName="ÁrbolΩ",PlayerStatus=PrimaryStatusCondition.Burn }),
-                ("original-reference-card-12-of-36",first with { PlayerLevel=13,PlayerHp=12,PlayerMaxHp=36,PlayerExperience=new(1524,1261,1612,false) })
+                ("original-reference-card-12-of-36",first with { PlayerLevel=13,PlayerHp=12,PlayerMaxHp=36,PlayerExperience=new(1524,1261,1612,false) }),
+                ("rival-treecko-centered",Sample(SpeciesId.Mudkip,SpeciesId.Treecko,28,28,0) with { Phase="Actions",PlayerLevel=9,OpponentLevel=5,OpponentHp=19,OpponentMaxHp=19 })
             };
             // Warm up and sample actual rendered frames, rather than labelling a cap as measured FPS.
             for(int i=0;i<32;i++)await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);

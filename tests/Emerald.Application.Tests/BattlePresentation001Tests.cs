@@ -25,10 +25,11 @@ public sealed class BattlePresentation001Tests
     }
     [Theory]
     [InlineData(9,11,48,45,true,48,75)] // original Treecko back, lower edge hidden by foreground
-    [InlineData(13,12,36,40,false,164,26)] // original Wurmple front
+    [InlineData(13,12,36,40,false,166,26)] // original Wurmple front, platform center184
     [InlineData(2,3,58,58,true,43,62)] // tallest original back: Marshtomp
     [InlineData(1,9,62,45,true,41,75)] // widest original back: Carvanha
-    [InlineData(2,12,58,41,false,153,25)] // wider opponent: Wingull
+    [InlineData(2,12,58,41,false,155,25)] // wider opponent: Wingull
+    [InlineData(11,11,41,45,false,164,21)] // original Treecko front
     [InlineData(6,17,53,38,true,46,82)] // unusually large transparent upper margin
     public void IndependentlyMeasuredInkHasExpectedPlacementAndNativeDimensions(int x,int y,int width,int height,bool player,int expectedX,int expectedY)
     {
@@ -37,6 +38,7 @@ public sealed class BattlePresentation001Tests
         Assert.Equal(new BattleRect(expectedX,expectedY,width,height),p.FullInk);
         Assert.Equal(expectedX-x,p.DrawX);Assert.Equal(expectedY-y,p.DrawY);
         Assert.Equal(player?120:66,p.SupportY);
+        if(!player)Assert.Equal(BattleLayout001.OpponentPlatform.X+BattleLayout001.OpponentPlatform.Width/2,p.SupportX);
         Assert.Equal(player?2:0,p.HiddenBottomPixels);
         if(player)Assert.Equal(118,p.Visible.Bottom);
         Assert.False(p.Visible.Intersects(BattleLayout001.Commands));
