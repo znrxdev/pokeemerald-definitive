@@ -1,0 +1,294 @@
+{
+  "Source": "f3951dc8612fdef09f0c69c977b49be51decdf35",
+  "CanonicalCode": "ebd456abe70cecc102183df6b2ecdeff9307ca96",
+  "Files": [
+    {
+      "Path": "docs/world-presentation-fixes-001/CONTRACT.md",
+      "CanonicalSha256": "10568db9b56125b0e1a8bb83f675f73fa6eb8f4f9a050f712cc3232b7a69ac25",
+      "StageSha256": "10568db9b56125b0e1a8bb83f675f73fa6eb8f4f9a050f712cc3232b7a69ac25",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Application/SourceActorAnimationClock.cs",
+      "CanonicalSha256": "4c30c2ee666bf6dece41b2682c6c95991088872cd2249e39769f9f0f118758c7",
+      "StageSha256": "4c30c2ee666bf6dece41b2682c6c95991088872cd2249e39769f9f0f118758c7",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Application/TraversalSession.cs",
+      "CanonicalSha256": "ba52438ffde5e1c86a1435a374d1cee86a8fc9553689c7fd5d6e3e42cff141c8",
+      "StageSha256": "ba52438ffde5e1c86a1435a374d1cee86a8fc9553689c7fd5d6e3e42cff141c8",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Application/WorldEventSession.cs",
+      "CanonicalSha256": "fca66affeb6c5f0be0006b405617fa3f536831744cdadc676a95d36eb1f0380c",
+      "StageSha256": "fca66affeb6c5f0be0006b405617fa3f536831744cdadc676a95d36eb1f0380c",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BootHost.WorldFixValidation001.cs",
+      "CanonicalSha256": "fbf0a0a0c16488d17987c8e145ddcad1970841175a179c39e3929f4fa4ad9f18",
+      "StageSha256": "c383cd71ad930aeedd8eadd5c40dc4c977b063b8bb58db5bc352810b2ee48bde",
+      "PreparedAdaptation": true
+    },
+    {
+      "Path": "src/Emerald.Godot/BootHost.WorldFixValidation001.cs.uid",
+      "CanonicalSha256": "dc77302e9a056bfb44957b830e446bb9f85da47e1b9d4ceb46dca15f23d18f14",
+      "StageSha256": "dc77302e9a056bfb44957b830e446bb9f85da47e1b9d4ceb46dca15f23d18f14",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BootHost.cs",
+      "CanonicalSha256": "ea9c912f19ce443c76c8985a35ecb90b74d20e0b9cdf160e2b3f0b47392440b2",
+      "StageSha256": "b2347e874bcc309606b04ff5a85de8ae1433700869afcff19fb7a2f8b3dd8580",
+      "PreparedAdaptation": true
+    },
+    {
+      "Path": "src/Emerald.Godot/ClockOverlay066.cs",
+      "CanonicalSha256": "6930246b68573c2bce3f38933c44e44d29911a26a404300a1ab811c919136543",
+      "StageSha256": "6930246b68573c2bce3f38933c44e44d29911a26a404300a1ab811c919136543",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/TraversalHost.ActorDepthProof001.cs",
+      "CanonicalSha256": "713c2db6c12e47de2491096f54d4c27e1b4ef853f1070ec23428d7a939f401ee",
+      "StageSha256": "713c2db6c12e47de2491096f54d4c27e1b4ef853f1070ec23428d7a939f401ee",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/TraversalHost.ActorDepthProof001.cs.uid",
+      "CanonicalSha256": "430f9d84648ab41ac030bc7d54fde5e298c12131c7c5ced038ca75ebf57fd49d",
+      "StageSha256": "430f9d84648ab41ac030bc7d54fde5e298c12131c7c5ced038ca75ebf57fd49d",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/TraversalHost.CampaignStart.cs",
+      "CanonicalSha256": "99db68918c949def3657a0585ef8c3a31a21a046a585a8d60c3a5d2c4f2c8279",
+      "StageSha256": "99db68918c949def3657a0585ef8c3a31a21a046a585a8d60c3a5d2c4f2c8279",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/TraversalHost.NewGameValidation.cs",
+      "CanonicalSha256": "92df2a00bbe9f22cb5ece2e6fcb50233a8a423e9e2ca5c65e3fbb12f329677c8",
+      "StageSha256": "92df2a00bbe9f22cb5ece2e6fcb50233a8a423e9e2ca5c65e3fbb12f329677c8",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/TraversalHost.WorldBorders.cs",
+      "CanonicalSha256": "cdcac4da40fe8297669cb01d5f946da45ea6cb27181707bd68d21ac4c4b3fdfa",
+      "StageSha256": "cdcac4da40fe8297669cb01d5f946da45ea6cb27181707bd68d21ac4c4b3fdfa",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/TraversalHost.WorldBorders.cs.uid",
+      "CanonicalSha256": "c3e234c93e24b67be94e900166e6f75537278d2eec90af4610da3078e453b27c",
+      "StageSha256": "c3e234c93e24b67be94e900166e6f75537278d2eec90af4610da3078e453b27c",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/TraversalHost.WorldFixValidation001.cs",
+      "CanonicalSha256": "a2bed6abd44f480fbd762d7251b6c0a7aa9ae94c6cddbde6f7ca50094c6a024e",
+      "StageSha256": "a2bed6abd44f480fbd762d7251b6c0a7aa9ae94c6cddbde6f7ca50094c6a024e",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/TraversalHost.WorldFixValidation001.cs.uid",
+      "CanonicalSha256": "c9f774d34a969786173d1b9d5bc54640f9842a86ab0730f4f9ef3a57ac19b7b5",
+      "StageSha256": "c9f774d34a969786173d1b9d5bc54640f9842a86ab0730f4f9ef3a57ac19b7b5",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/TraversalHost.cs",
+      "CanonicalSha256": "72fb9510dc29308d5600472575c5831657238ce3056f6a295fe63538e9b0e705",
+      "StageSha256": "7d80554978f66dd4124ccf879adfe0b5f1e13478e546c76c68539fde3dd6787c",
+      "PreparedAdaptation": true
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-female-am.png",
+      "CanonicalSha256": "c1bc5a711f375dce5f2c4ca5a988729e6da0f4fe96087f65dbaef71c27730dbe",
+      "StageSha256": "c1bc5a711f375dce5f2c4ca5a988729e6da0f4fe96087f65dbaef71c27730dbe",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-female-am.png.import",
+      "CanonicalSha256": "c9a40ada1b454b26fb393f73ecf9edd8647739ff7bd13520803b0c950267be22",
+      "StageSha256": "c9a40ada1b454b26fb393f73ecf9edd8647739ff7bd13520803b0c950267be22",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-female-hour.png",
+      "CanonicalSha256": "b072e5cbfb50e5c669b2978195ab54eb01d2d9191c49d5b4a6b8127bb46f6248",
+      "StageSha256": "b072e5cbfb50e5c669b2978195ab54eb01d2d9191c49d5b4a6b8127bb46f6248",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-female-hour.png.import",
+      "CanonicalSha256": "7d3aff66b1a97691a6245bc9d25a3690bf340881e9b77ab806c72ec0bd269126",
+      "StageSha256": "7d3aff66b1a97691a6245bc9d25a3690bf340881e9b77ab806c72ec0bd269126",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-female-minute.png",
+      "CanonicalSha256": "c9968cd99f9f753530b10f10f303c4a3a29144590c08e962695d46f0a2c38987",
+      "StageSha256": "c9968cd99f9f753530b10f10f303c4a3a29144590c08e962695d46f0a2c38987",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-female-minute.png.import",
+      "CanonicalSha256": "468a309eb25f076209649e7c2095f7993fda285bb04c8e454e966aabbe55cf04",
+      "StageSha256": "468a309eb25f076209649e7c2095f7993fda285bb04c8e454e966aabbe55cf04",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-female-pm.png",
+      "CanonicalSha256": "cf4317693d9b2e0a2d055c598fbcf3aa3a13988f016c5abf2d79622581a0264f",
+      "StageSha256": "cf4317693d9b2e0a2d055c598fbcf3aa3a13988f016c5abf2d79622581a0264f",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-female-pm.png.import",
+      "CanonicalSha256": "211984632a393d0ae825bffff2f677ed26c4be310c3a5165bea48f4f7e7eec38",
+      "StageSha256": "211984632a393d0ae825bffff2f677ed26c4be310c3a5165bea48f4f7e7eec38",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-female-start.png",
+      "CanonicalSha256": "b0b3ceedd07d4d0e3f77b503a5b217d04c4828a0ce331d5882d17244c82e97c1",
+      "StageSha256": "b0b3ceedd07d4d0e3f77b503a5b217d04c4828a0ce331d5882d17244c82e97c1",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-female-start.png.import",
+      "CanonicalSha256": "4aa1fd93c1b18f3bb6b5b093cbbde0b5163d0c2c1b08feda51fef3ce1e405d3e",
+      "StageSha256": "4aa1fd93c1b18f3bb6b5b093cbbde0b5163d0c2c1b08feda51fef3ce1e405d3e",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-female-view.png",
+      "CanonicalSha256": "95c7ffabf3c93e28957c5f71cdf096dd46f3556df07bc2f0eebc006688f88c10",
+      "StageSha256": "95c7ffabf3c93e28957c5f71cdf096dd46f3556df07bc2f0eebc006688f88c10",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-female-view.png.import",
+      "CanonicalSha256": "7bbc13e44b1e3878572d607ee6ce89c5bbb5665919834282d4b96e547ec0cbf8",
+      "StageSha256": "7bbc13e44b1e3878572d607ee6ce89c5bbb5665919834282d4b96e547ec0cbf8",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-male-am.png",
+      "CanonicalSha256": "c1bc5a711f375dce5f2c4ca5a988729e6da0f4fe96087f65dbaef71c27730dbe",
+      "StageSha256": "c1bc5a711f375dce5f2c4ca5a988729e6da0f4fe96087f65dbaef71c27730dbe",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-male-am.png.import",
+      "CanonicalSha256": "265faf59b80620205cff6021fb783f936a31e8ed10faf2947c8bc79081183886",
+      "StageSha256": "265faf59b80620205cff6021fb783f936a31e8ed10faf2947c8bc79081183886",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-male-hour.png",
+      "CanonicalSha256": "b072e5cbfb50e5c669b2978195ab54eb01d2d9191c49d5b4a6b8127bb46f6248",
+      "StageSha256": "b072e5cbfb50e5c669b2978195ab54eb01d2d9191c49d5b4a6b8127bb46f6248",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-male-hour.png.import",
+      "CanonicalSha256": "dbaf830e965c44b7f0f95f030ca0ed3bc8f741ecf6c288888c13d597645beae6",
+      "StageSha256": "dbaf830e965c44b7f0f95f030ca0ed3bc8f741ecf6c288888c13d597645beae6",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-male-minute.png",
+      "CanonicalSha256": "c9968cd99f9f753530b10f10f303c4a3a29144590c08e962695d46f0a2c38987",
+      "StageSha256": "c9968cd99f9f753530b10f10f303c4a3a29144590c08e962695d46f0a2c38987",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-male-minute.png.import",
+      "CanonicalSha256": "abdd6a624af664482773580e757c5e70759e136b9365cb801274527c07b3c4f3",
+      "StageSha256": "abdd6a624af664482773580e757c5e70759e136b9365cb801274527c07b3c4f3",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-male-pm.png",
+      "CanonicalSha256": "cf4317693d9b2e0a2d055c598fbcf3aa3a13988f016c5abf2d79622581a0264f",
+      "StageSha256": "cf4317693d9b2e0a2d055c598fbcf3aa3a13988f016c5abf2d79622581a0264f",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-male-pm.png.import",
+      "CanonicalSha256": "0b4d9b5d82ad57a7949077b86255f759978f3acd8f2d39d76805d1c13a7a2990",
+      "StageSha256": "0b4d9b5d82ad57a7949077b86255f759978f3acd8f2d39d76805d1c13a7a2990",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-male-start.png",
+      "CanonicalSha256": "bd443074cade20ba141e446db8c74c735dd57f1f26ef248490f0f8dd2a11b86f",
+      "StageSha256": "bd443074cade20ba141e446db8c74c735dd57f1f26ef248490f0f8dd2a11b86f",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-male-start.png.import",
+      "CanonicalSha256": "dbd1fba50440f5b40974fac456428aab9ea632e40507358d0bd86d8ea6b754b0",
+      "StageSha256": "dbd1fba50440f5b40974fac456428aab9ea632e40507358d0bd86d8ea6b754b0",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-male-view.png",
+      "CanonicalSha256": "70e417d211c4dce4e2ca314fd1cdcd0c3d0db7069c3776409b3d64d9a196be09",
+      "StageSha256": "70e417d211c4dce4e2ca314fd1cdcd0c3d0db7069c3776409b3d64d9a196be09",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/clock-male-view.png.import",
+      "CanonicalSha256": "f14cb05b6681f104500c9d06c323f28158e7591dd13b01a07b413e1b0ae0802e",
+      "StageSha256": "f14cb05b6681f104500c9d06c323f28158e7591dd13b01a07b413e1b0ae0802e",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/hand-coordinates.json",
+      "CanonicalSha256": "f7ca23040ac5ef53331a077449927ee7b7c3ecee89434afcc1e772d0ca8c5d47",
+      "StageSha256": "f7ca23040ac5ef53331a077449927ee7b7c3ecee89434afcc1e772d0ca8c5d47",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentation001/manifest.json",
+      "CanonicalSha256": "c253c42afe7cd6fe88b4c34f211e7cf9ebcd66b2d1927b1f61ae52b37ff941f3",
+      "StageSha256": "c253c42afe7cd6fe88b4c34f211e7cf9ebcd66b2d1927b1f61ae52b37ff941f3",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentationAssets001.cs",
+      "CanonicalSha256": "208eba1337bc43fd3b173e4de8a3cd09909c8a7cec868f52ddc4b5605b13b67f",
+      "StageSha256": "208eba1337bc43fd3b173e4de8a3cd09909c8a7cec868f52ddc4b5605b13b67f",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/WorldPresentationAssets001.cs.uid",
+      "CanonicalSha256": "d5795a186b089ab5ea4cebb2db8e7dd17480ee31915749d7dd7e5630708b53f4",
+      "StageSha256": "d5795a186b089ab5ea4cebb2db8e7dd17480ee31915749d7dd7e5630708b53f4",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "src/Emerald.Godot/project.godot",
+      "CanonicalSha256": "a42fbd8ad6063d1059f45c3266a15969e459675391630a2244a5fd792ba6c466",
+      "StageSha256": "9fa67306443f562e62df87fc88413a6fca5fddcc072845ec967394e3a88b2f5b",
+      "PreparedAdaptation": true
+    },
+    {
+      "Path": "src/Emerald.MapImport/PngCodec.cs",
+      "CanonicalSha256": "8389119c2b08b427d0815a6d1b4af9a66372d06b7dbf1aee04150fd7f6994cdf",
+      "StageSha256": "8389119c2b08b427d0815a6d1b4af9a66372d06b7dbf1aee04150fd7f6994cdf",
+      "PreparedAdaptation": false
+    },
+    {
+      "Path": "tests/Emerald.Application.Tests/WorldPresentationFixes001Tests.cs",
+      "CanonicalSha256": "1e719fb95d38c8c2d603f0495e88d4efd91c7689dfbb260834a0ad20f09ec241",
+      "StageSha256": "1e719fb95d38c8c2d603f0495e88d4efd91c7689dfbb260834a0ad20f09ec241",
+      "PreparedAdaptation": false
+    }
+  ]
+}
