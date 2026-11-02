@@ -43,7 +43,9 @@ public readonly record struct ActionResult(
     Protection067? Protection = null,
     bool BlockedByProtection = false,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<TargetAbilityBlock067>? TargetAbilities = null,
-    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<HpItemEvent097>? HpItems = null);
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<HpItemEvent097>? HpItems = null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool PreventedByConfusion=false,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] ushort ConfusionDamage=0);
 public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState);
 
 public sealed partial class BattleState
@@ -469,6 +471,7 @@ public sealed partial class BattleState
             LastMessage="The selected status move was prevented by Taunt";
             return new(false,false,move,null,null,PreventedByTaunt:true);
         }
+        if(ResolveConfusionAction(player,move,ref random) is{} confused)return confused;
         if(primaryStatus.Condition==PrimaryStatusCondition.Paralysis&&!primaryStatus.ResolveTurnStart(ref random).CanAct)
         {
             LastMessage=player?$"{Player.Species} could not move":$"{Opponent.Species} could not move";
@@ -498,6 +501,8 @@ public sealed partial class BattleState
             LastMessage=$"{data.Name} was blocked by target ability";
             return new(true,false,move,null,null,TargetAbilities:[targetAbility]);
         }
+        if(IsPrimaryConfusion(move)&&ConfusionFailure(player?_defenderIndex:_attackerIndex,move) is{} blockedConfusion)
+            return new(true,true,move,null,null,SecondaryEffects:[new(SecondaryEffectKind.Confusion,false,0,0,blockedConfusion,null,0,0)]);
         bool primaryNonvolatile=SourcePrimaryStatusRules067.Contains(move);
         if(primaryNonvolatile&&SourcePrimaryStatusRules067.TargetFailure(move,player?Opponent:Player,player?OpponentHeldItem:PlayerHeldItem) is var failure&&failure!=StatusApplicationFailure.None)
         {
@@ -674,6 +679,13 @@ public sealed partial class BattleState
                 results.Add(result);continue;
             }
 
+            if(effect.Kind==SecondaryEffectKind.Confusion)
+            {
+                int id=effect.Self?(player?_attackerIndex:_defenderIndex):(player?_defenderIndex:_attackerIndex);
+                var confusionFailure=ConfusionFailure(id,data.Id);byte turns=0;
+                if(confusionFailure is null){turns=(byte)(2+((4u*random.Next16())>>16));_participants[id].Volatile.TryApplyConfusion(turns);}
+                results.Add(new(effect.Kind,confusionFailure is null,effect.Chance,roll,confusionFailure??SecondaryEffectFailure.None,null,0,turns));continue;
+            }
             if (effect.Kind == SecondaryEffectKind.Flinch)
             {
                 var targetVolatile = effect.Self

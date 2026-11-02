@@ -55,7 +55,7 @@ public sealed partial class BattleState
         string target=BattleSourceRules.Target(move);
         if(!IsEntryHazardMove067(move)&&target is not("TARGET_SELECTED" or "TARGET_USER")&&!IsGroupStatMove(move)&&!IsSpreadDamageMove(move))throw new NotSupportedException("Four-active profile does not yet execute target group: "+target);
         if(move!=MoveId.Struggle&&!SourceDirectMoveCatalog067.Rows.Any(r=>r.Id==(ushort)move)
-            &&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment)&&!IsEntryHazardMove067(move)&&!SourcePrimaryStatusRules067.Contains(move))
+            &&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment)&&!IsEntryHazardMove067(move)&&!SourcePrimaryStatusRules067.Contains(move)&&!IsPrimaryConfusion(move)&&move!=MoveId.Confusion)
             throw new NotSupportedException("Move requires a separate four-active source review: "+move);
     }
     private BattleStatus DoublesHpOutcome()

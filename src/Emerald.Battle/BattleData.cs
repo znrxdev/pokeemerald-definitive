@@ -96,7 +96,7 @@ public enum MoveId : ushort
     FoulPlay = 492, BodyPress = 704
 }
 public enum MoveCategory : byte { Physical, Special, Status }
-public enum SecondaryEffectKind : byte { Burn, Poison, Paralysis, StatStage, AccuracyStage, Flinch, Freeze, Toxic, StatGroup }
+public enum SecondaryEffectKind : byte { Burn, Poison, Paralysis, StatStage, AccuracyStage, Flinch, Freeze, Toxic, StatGroup, Confusion }
 public sealed record SecondaryStatModifier(Stat? Stat,sbyte Delta,AccuracyStat? Accuracy=null);
 public sealed record SecondaryEffectData(
     SecondaryEffectKind Kind,
@@ -158,7 +158,7 @@ public static class MoveCatalog
         [MoveId.Bite] = new(MoveId.Bite, "Bite", 60, 100, 25, PokemonType.Dark, MoveCategory.Physical,
             SecondaryEffects: [new(SecondaryEffectKind.Flinch, 30)]),
         [MoveId.FocusEnergy] = new(MoveId.FocusEnergy, "Focus Energy", 0, 100, 30, PokemonType.Normal, MoveCategory.Status),
-        [MoveId.Supersonic] = new(MoveId.Supersonic, "Supersonic", 0, 55, 20, PokemonType.Normal, MoveCategory.Status),
+        [MoveId.Supersonic] = new(MoveId.Supersonic, "Supersonic", 0, 55, 20, PokemonType.Normal, MoveCategory.Status, SecondaryEffects:[new(SecondaryEffectKind.Confusion,0)]),
         [MoveId.Rollout] = new(MoveId.Rollout, "Rollout", 30, 90, 20, PokemonType.Rock, MoveCategory.Physical),
         [MoveId.SelfDestruct] = new(MoveId.SelfDestruct, "Self-Destruct", 200, 100, 5, PokemonType.Normal, MoveCategory.Physical),
         [MoveId.SonicBoom] = new(MoveId.SonicBoom, "Sonic Boom", 1, 90, 20, PokemonType.Normal, MoveCategory.Special, FixedHpDamage:20),
@@ -171,10 +171,10 @@ public static class MoveCatalog
         [MoveId.Thunderbolt] = new(MoveId.Thunderbolt, "Thunderbolt", 95, 100, 15, PokemonType.Electric, MoveCategory.Special,
             SecondaryEffects: [new(SecondaryEffectKind.Paralysis, 10)]),
         [MoveId.Toxic] = SourcePrimaryStatusRules067.Definition(MoveId.Toxic),
-        [MoveId.Confusion] = new(MoveId.Confusion, "Confusion", 50, 100, 25, PokemonType.Psychic, MoveCategory.Special),
+        [MoveId.Confusion] = new(MoveId.Confusion, "Confusion", 50, 100, 25, PokemonType.Psychic, MoveCategory.Special, SecondaryEffects:[new(SecondaryEffectKind.Confusion,10)]),
         [MoveId.Meditate] = new(MoveId.Meditate, "Meditate", 0, 100, 40, PokemonType.Psychic, MoveCategory.Status,
             SecondaryEffects: [new(SecondaryEffectKind.StatStage, 100, Stat.Attack, 1)]),
-        [MoveId.ConfuseRay] = new(MoveId.ConfuseRay, "Confuse Ray", 0, 100, 10, PokemonType.Ghost, MoveCategory.Status),
+        [MoveId.ConfuseRay] = new(MoveId.ConfuseRay, "Confuse Ray", 0, 100, 10, PokemonType.Ghost, MoveCategory.Status, SecondaryEffects:[new(SecondaryEffectKind.Confusion,0)]),
         [MoveId.Bide] = new(MoveId.Bide, "Bide", 0, 100, 10, PokemonType.Normal, MoveCategory.Status),
         [MoveId.Sludge] = new(MoveId.Sludge, "Sludge", 65, 100, 20, PokemonType.Poison, MoveCategory.Special,
             SecondaryEffects: [new(SecondaryEffectKind.Poison, 30)]),

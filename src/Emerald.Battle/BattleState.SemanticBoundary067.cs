@@ -15,6 +15,9 @@ public sealed partial class BattleState
             &&members[actor].Pokemon.AbilityId is 37 or 74 or 62
             &&members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceRecoilRules067.Gas))
             throw new NotSupportedException("Offensive ability suppression requires source review; no command committed.");
+        if(MoveCatalog.Get(move).SecondaryEffects?.Any(e=>e.Kind==SecondaryEffectKind.Confusion)==true
+            &&members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId is 104 or 163 or 164 or 256))
+            throw new NotSupportedException("Confusion with ability bypass/suppression requires source review; no command committed.");
         string targeting=BattleSourceRules.Target(move);
         if(targeting is "TARGET_USER" or "TARGET_USER_AND_ALLY" or "TARGET_OPPONENTS_FIELD")return;
         IEnumerable<int> targets;
