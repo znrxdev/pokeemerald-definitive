@@ -1,0 +1,147 @@
+using Godot;
+using Emerald.Application;
+using Emerald.Battle;
+
+public partial class BattleOverlay066
+{
+    private readonly Dictionary<string,Texture2D> _effects003=[];
+    private Texture2D Effect003(string name)
+    {
+        if(!_effects003.TryGetValue(name,out var texture))_effects003[name]=texture=GD.Load<Texture2D>("res://BattleAnimations003/"+name+".png")??throw new InvalidDataException("Original battle effect missing: "+name);
+        return texture;
+    }
+    private static Vector2 Anchor003(int actor)=>actor==0?new(53,85):new(184,48);
+    private void Particle003(string name,Vector2 position,int width,int height,int frame=0,float alpha=1,float scale=1)
+    {
+        var texture=Effect003(name);int columns=Math.Max(1,texture.GetWidth()/width),rows=Math.Max(1,texture.GetHeight()/height);frame=Math.Clamp(frame,0,columns*rows-1);
+        var source=new Rect2(frame%columns*width,frame/columns*height,width,height);
+        DrawTextureRectRegion(texture,new(position-new Vector2(width,height)*scale/2,new Vector2(width,height)*scale),source,new Color(1,1,1,alpha));
+    }
+    private (Vector2 Offset,float Scale,float Alpha,float Crop) BattlerTransform003(int actor)
+    {
+        if(Visual003?.Event is not{} e)return(Vector2.Zero,1,1,1);
+        float p=(float)Visual003.Tick/e.Duration;int t=Visual003.Tick;var offset=Vector2.Zero;float scale=1,alpha=1,crop=1;
+        if(e.Actor==actor)
+        {
+            if(e.Kind==BattleVisualKind003.SendOut){scale=t<25?0:Math.Clamp((t-25)/12f,0,1);alpha=t<25?0:1;}
+            if(e.Kind==BattleVisualKind003.Recall){scale=Math.Max(0,1-p);alpha=1-p;}
+            if(e.Kind==BattleVisualKind003.Faint){offset.Y=(int)(p*40);crop=1-p;}
+            if(e.Kind==BattleVisualKind003.Impact)offset.X=(t%4<2?-3:3);
+            if(e.Kind==BattleVisualKind003.Move&&e.Move is{} move&&MoveVisualRules003.Family(move)=="Contact")
+            {int reach=move==MoveId.QuickAttack?24:move==MoveId.Tackle?8:3;offset.X=(int)(MathF.Sin(p*MathF.PI)*reach)*(actor==0?1:-1);}
+            if(e.Kind==BattleVisualKind003.Move&&e.Move==MoveId.FocusEnergy)offset.X=t%4<2?-1:1;
+        }
+        if(e.Kind==BattleVisualKind003.Move&&e.Move==MoveId.Confusion&&e.Actor!=actor)offset=new((int)(Math.Sin(t*.7)*3),(int)(Math.Cos(t*.5)*2));
+        return(offset,scale,alpha,crop);
+    }
+    private void DrawTransition003(BattleVisualSample003 sample)
+    {
+        var e=sample.Event!;int t=sample.Tick;
+        if(WorldBefore003 is not null)DrawTextureRect(WorldBefore003,new(0,0,240,160),false);else DrawTexture(_background,Vector2.Zero);
+        if(t<48)
+        {
+            int pulse=t%16;float grey=(pulse<8?pulse:16-pulse)/8f*.55f;
+            DrawRect(new(0,0,240,160),new Color(.35f,.35f,.35f,grey));return;
+        }
+        int main=t-48;
+        if(sample.Transition==BattleTransition003.Slice)
+        {
+            int fixedX=0,speed=256,accel=1;
+            for(int i=0;i<=main;i++){fixedX+=speed;if(speed<=4095)speed+=accel;accel=Math.Min(128,accel*2);}
+            int x=Math.Min(240,fixedX>>8);
+            for(int row=0;row<20;row++){int left=row%2==0?0:240-x;DrawRect(new(left,row*8,x,8),Colors.Black);}
+        }
+        else if(sample.Transition==BattleTransition003.WhiteBars)
+        {
+            int[] delays=[0,20,15,40,10,25,35,5];
+            for(int row=0;row<8;row++){int width=Math.Clamp((main-delays[row])*16,0,240);DrawRect(new(240-width,row*20,width,20),Colors.White);}
+            if(main>34)DrawRect(new(0,0,240,160),new Color(0,0,0,Math.Clamp((main-34)/20f,0,1)));
+        }
+        else if(sample.Transition==BattleTransition003.PokeballsTrail)
+        {
+            int[] delays=[0,32,64,18,48];
+            for(int row=0;row<5;row++)
+            {
+                int x=Math.Clamp((main-delays[row])*8,0,272);if(x==0)continue;
+                bool right=row%2==1;int left=right?240-x:0;DrawRect(new(left,row*32,x,32),Colors.Black);
+                Particle003("poke-ball",new(right?240-x:x,row*32+16),16,16,0,1,2);
+            }
+        }
+        else
+        {
+            for(int row=0;row<20;row++){int width=Math.Clamp(main*12-row*5,0,280);DrawRect(new(0,row*8,width,8),Colors.Black);DrawRect(new(240-width,152-row*8,width,8),Colors.Black);}
+        }
+        // Intentional reveal from the transition's final cover. No menu flash.
+        if(t>=e.Duration-12){DrawTexture(_background,Vector2.Zero);DrawRect(new(0,0,240,160),new Color(0,0,0,Math.Clamp((e.Duration-t)/12f,0,1)));}
+    }
+    private void DrawBattleEffects003()
+    {
+        if(Visual003?.Event is not{} e)return;
+        int t=Visual003.Tick;float p=(float)t/e.Duration;int actor=e.Actor;
+        Vector2 user=Anchor003(Math.Max(0,actor)),target=Anchor003(Math.Max(0,actor)^1);
+        if(e.Kind==BattleVisualKind003.TrainerEntrance)
+        {
+            string? name=Visual003.TrainerSymbol switch{"TRAINER_RICK"=>"trainer-rick","TRAINER_ALLEN"=>"trainer-allen","TRAINER_TIANA"=>"trainer-tiana",{} symbol when symbol.Contains("BRENDAN")=>"player-brendan-front",{} symbol when symbol.Contains("MAY")=>"player-may-front",_=>null};
+            if(name is not null)DrawTexture(Effect003(name),new(151+(int)((1-p)*64),8));
+            return;
+        }
+        if(e.Kind==BattleVisualKind003.SendOut)
+        {
+            Vector2 start=actor==0?new(24,68):new(208,24);Vector2 end=Anchor003(actor)+new Vector2(0,16);
+            float arc=Math.Clamp(t/25f,0,1);Vector2 ball=start.Lerp(end,arc)+new Vector2(0,-30*MathF.Sin(arc*MathF.PI));
+            if(t<35)Particle003(t>=30?"ball-open":"poke-ball",ball,16,16,t<25||t>=30?0:1);
+            if(actor==0&&t<18){var back=Effect003(Visual003.PlayerGender==0?"player-brendan-back":"player-may-back");DrawTextureRectRegion(back,new(8,52,64,64),new(0,Math.Min(3,t/5)*64,64,64));}
+            if(t>=25&&t<43)for(int i=0;i<8;i++){float a=i*MathF.Tau/8;Vector2 point=end+new Vector2(MathF.Cos(a),MathF.Sin(a))*(t-25);DrawRect(new(point,new(2,2)),new Color(1,.75f,.85f,1-(t-25)/18f));}
+            return;
+        }
+        if(e.Kind==BattleVisualKind003.Recall){DrawCircle(Anchor003(actor),6+(1-p)*12,new Color(1,.4f,.6f,.25f));return;}
+        if(e.Kind==BattleVisualKind003.Impact)
+        {
+            if(e.Move is MoveId.FocusEnergy or MoveId.Growl or MoveId.StringShot or MoveId.SandAttack)return;
+            Particle003("impact",Anchor003(actor),32,32);return;
+        }
+        if(e.Kind==BattleVisualKind003.Recovery)
+        {for(int i=0;i<4;i++)Particle003("heal-star",Anchor003(actor)+new Vector2((i-2)*9,-t/2),32,32,Math.Clamp(t/3,0,6));return;}
+        if(e.Kind==BattleVisualKind003.Status)
+        {for(int i=0;i<3;i++){float a=p*MathF.Tau+i*MathF.Tau/3;DrawCircle(Anchor003(actor)+new Vector2(MathF.Cos(a)*14,MathF.Sin(a)*5-15),2,new Color(.95f,.72f,.25f,.8f));}return;}
+        if(e.Kind!=BattleVisualKind003.Move||e.Move is not{} move)return;
+        string family=MoveVisualRules003.Family(move);
+        if(family=="Drain")
+        {
+            for(int i=0;i<8;i++)
+            {float q=Math.Clamp((t-i*4)/36f,0,1);if(t<i*4||q>=1)continue;Vector2 orb=target.Lerp(user,q)+new Vector2(0,MathF.Sin(q*MathF.Tau+i)*8);Particle003("orb",orb,16,16,2);}
+        }
+        else if(family=="Contact")
+        {
+            if(move==MoveId.Scratch&&t>4)Particle003("scratch",target,32,32,Math.Min(4,(t-4)/4));
+            else if(move==MoveId.QuickAttack){for(int i=1;i<4;i++)DrawLine(user-new Vector2(i*7,0),user-new Vector2(i*7+9,0),new Color(1,1,1,.65f),1);}
+        }
+        else if(family is "WaterProjectile" or "FireProjectile")
+        {
+            for(int i=0;i<4;i++){float q=Math.Clamp((t-i*5)/(float)(e.Duration-18),0,1);if(t<i*5||q>=1)continue;Particle003(family=="WaterProjectile"?"water-bubble":"ember",user.Lerp(target,q)+new Vector2(0,MathF.Sin(q*MathF.PI)*-8),family=="WaterProjectile"?16:32,family=="WaterProjectile"?16:32,family=="WaterProjectile"?0:t/4%5);}
+            if(e.Hit&&family=="WaterProjectile"&&p>.7f)Particle003("water-impact",target,32,32);
+        }
+        else if(family=="SoundRings")
+        {for(int i=0;i<6;i++){float q=(t-i*2)/30f;if(q<0||q>1)continue;Particle003("ring",user.Lerp(target,q),16,32,0,1,1+q*.5f);}}
+        else if(family=="ConfuseRay")
+        {Vector2 point=p<.3f?user.Lerp(target,p/.3f):target+new Vector2(MathF.Sin(p*16)*18,MathF.Cos(p*16)*6-8);Particle003("confuse-ray",point,16,16);}
+        else if(family=="Focus")
+        {for(int i=0;i<5;i++){int age=(t-i*4+56)%24;Particle003("focus-energy",user+new Vector2((i-2)*7,16-age),16,32,Math.Min(3,age/6));}}
+        else if(family=="Recovery")
+        {for(int i=0;i<4;i++){int age=t-i*7;if(age is <0 or >21)continue;Particle003("heal-star",user+new Vector2((i-2)*10,-age),32,32,Math.Clamp(age/3,0,6));}}
+        else if(family=="Sound")
+        {for(int i=0;i<3;i++)Particle003("noise-line",user+new Vector2((i+1)*14*(actor==0?1:-1),-i*4),32,32,t/4%4,.9f);}
+        else if(family=="Sand")
+        {for(int i=0;i<12;i++){float q=(t+i*3)%36/36f;Particle003("sand",user.Lerp(target,q)+new Vector2(0,((i*17)%19)-9),8,8);}}
+        else if(family=="String")
+        {for(int i=0;i<10;i++){float q=i/10f;if(q>p*1.5f)continue;Particle003("string-thread",user.Lerp(target,q)+new Vector2(0,MathF.Sin(q*20)*4),8,8);}}
+        else if(family=="Psychic")
+        {for(int i=0;i<4;i++)DrawArc(target,5+i*5,0,MathF.Tau,24,new Color(.8f,.4f,.8f,(1-p)*.5f),1);}
+        else
+        {
+            // Deliberate visible fallback; never counted as source animation.
+            Vector2 point=BattleSourceRules.Target(move) is "TARGET_USER" or "TARGET_USER_AND_ALLY"?user:target;
+            for(int i=0;i<3;i++)DrawRect(new(point+new Vector2((i-1)*7,-t%18),new(2,2)),new Color(.9f,.85f,.45f,1-p));
+        }
+    }
+}

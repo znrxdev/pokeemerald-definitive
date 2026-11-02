@@ -24,6 +24,7 @@ public partial class BootHost : Control
         try
         {
             var args=OS.GetCmdlineUserArgs();
+            if(args.Contains("--battle-animation-gallery003")){AddChild(new BattleAnimationGallery003{Output=args.First(a=>a.StartsWith("--evidence-dir="))[15..],Size=Size});return;}
             if(args.Any(Legacy)){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://TraversalHost.tscn");return;}
             _replay=args.Any(a=>a.StartsWith("--new-game-validation=")||a.StartsWith("--wild-campaign-validation=")||a.StartsWith("--startup-world-validation="));_female=args.Contains("--new-game-may");
             _evidence=args.FirstOrDefault(a=>a.StartsWith("--evidence-dir="))?[15..];

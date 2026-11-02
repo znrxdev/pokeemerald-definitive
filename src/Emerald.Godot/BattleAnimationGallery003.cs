@@ -1,0 +1,92 @@
+using Godot;
+using Emerald.Application;
+using Emerald.Battle;
+using Emerald.Core;
+using System.Text.Json;
+
+/// <summary>Directed real Battle results rendered by the production coordinator.
+/// Private combat inputs, not campaign acquisition or autonomous gameplay.</summary>
+public partial class BattleAnimationGallery003 : Control
+{
+    public string Output {get;set;}="";
+    private BattleOverlay066 _overlay=null!;
+    private readonly BattleVisualPlayback003 _playback=new();
+    private readonly List<object> _results=[];
+    private int _case,_tick;private bool _finishing;
+    private readonly HashSet<long> _captured=[];
+    private Sfc32Random _rng;
+    private Sfc32State _confirmed;
+    private CampaignBattleSnapshot _after=null!;
+    private static readonly MoveId[] Cases=[MoveId.Tackle,MoveId.QuickAttack,MoveId.Pound,MoveId.Scratch,MoveId.WaterGun,MoveId.Ember,MoveId.Absorb,MoveId.Confusion,MoveId.ConfuseRay,MoveId.Supersonic,MoveId.FocusEnergy,MoveId.Growl,MoveId.StringShot,MoveId.SandAttack,MoveId.Recover,MoveId.DoubleSlap,MoveId.PoisonSting];
+    private string CaseName003=>_case<Cases.Length?Cases[_case].ToString():"SourceAiTorchic";
+    public override void _Ready()
+    {
+        try
+        {
+            if(Directory.Exists(Output))throw new IOException("Preserve previous gallery.");Directory.CreateDirectory(Output);
+            float scale=Math.Max(1,MathF.Floor(Math.Min(Size.X/240,Size.Y/160)));
+            _overlay=new(){Scale=new(scale,scale),Position=(Size-new Vector2(240,160)*scale)/2};AddChild(_overlay);NextCase();
+        }
+        catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
+    }
+    private void NextCase()
+    {
+        if(_case==Cases.Length){BeginSourceAi003();return;}
+        var move=Cases[_case];_tick=0;_playback.Cancel();
+        var mon=new PersistentPokemon(SpeciesId.Mudkip,30,ExperienceTables.For(GrowthRate.MediumSlow,30),NatureId.Hardy,IndividualValues.Max,new(),0);
+        var foe=mon with{Species=SpeciesId.Treecko,Experience=ExperienceTables.For(GrowthRate.MediumSlow,30)};
+        var battle=new BattleState(mon,foe,[move],[MoveId.Withdraw],deferVictoryRewards:true);
+        var member=PartyPokemon.Create(100,mon,[new((int)move,MoveCatalog.Get(move).Pp,MoveCatalog.Get(move).Pp)],currentHp:move is MoveId.Absorb or MoveId.Recover?(ushort)20:null);
+        battle.SwitchPlayer(member);
+        CampaignBattleSnapshot Snapshot()=>new("gallery:"+move,1,"Actions",0,true,0,0,"Choose an action.",mon.Species,foe.Species,30,30,battle.PlayerHp,mon.CalculateStats().Hp,battle.OpponentHp,foe.CalculateStats().Hp,[new(move,MoveCatalog.Get(move).Name,battle.PlayerPp[move],MoveCatalog.Get(move).Pp)],null,_rng.Capture())
+            {PlayerIdentity003=100,OpponentIdentity003=200,PlayerName="MUDKIP",OpponentName="TREECKO"};
+        _rng=new(3);var before=Snapshot();_playback.Observe(before,false);_playback.CompleteForTest();
+        var turn=battle.ResolveTurn(move,ref _rng,MoveId.Withdraw);_after=Snapshot()with{Revision=2};_confirmed=_rng.Capture();
+        _playback.Commit(before,_after,turn);
+        _results.Add(new{Move=move,Kind="REAL_BATTLE_RESULT_DIRECTED_PRIVATE_INPUTS",Family=MoveVisualRules003.Family(move),SourceVisualParity="FAMILY_ADAPTATION_OR_VISIBLE_FALLBACK",Before=before,After=_after,Turn=turn,ConfirmedRandom=_confirmed,Events=_playback.Pending.ToArray()});
+        Render();
+    }
+    private void BeginSourceAi003()
+    {
+        _playback.Cancel();_tick=0;_rng=new(3);
+        var mon=new PersistentPokemon(SpeciesId.Treecko,5,ExperienceTables.For(GrowthRate.MediumSlow,5),NatureId.Hardy,new(),new(),65);
+        var member=PartyPokemon.Create(123,mon,[new((int)MoveId.Leer,30,30)],currentHp:13);
+        var party=new PartyState([member]);party.SelectActive(0);
+        const string trainer="TRAINER_BRENDAN_ROUTE_103_TREECKO";
+        var (projection,trace)=TrainerSeedContractV1.Generate(trainer,0x12345678,ref _rng);
+        var session=new TrainerBattleSession(party,trainer,projection,new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove|TrainerAiFlags.TryToFaint|TrainerAiFlags.ForceSetupFirstTurn,sourceTryToFaintV3:true));
+        session.PrepareEntryEvents109(ref _rng);var b=session.Battle;
+        CampaignBattleSnapshot Snapshot()=>new("source-ai003",1,"Actions",0,true,0,0,"Source Torchic team.",b.Player.Species,b.Opponent.Species,b.Player.Level,b.Opponent.Level,b.PlayerHp,b.Player.CalculateStats().Hp,b.OpponentHp,b.Opponent.CalculateStats().Hp,[new(MoveId.Leer,"Leer",b.PlayerPp[MoveId.Leer],30)],null,_rng.Capture()){PlayerIdentity003=123,OpponentIdentity003=session.TrainerParty.Active!.Personality,PlayerName="TREECKO",OpponentName="TORCHIC"};
+        var before=Snapshot();_playback.Observe(before,true,trainer);_playback.CompleteForTest();
+        var turn=session.ResolveTurn(MoveId.Leer,ref _rng);_after=Snapshot()with{Revision=2};_confirmed=_rng.Capture();
+        if(session.LastTrainerDecision is not{Move:MoveId.Ember,Score:104} decision)throw new InvalidOperationException("Independent source Torchic slow-KO vector failed.");
+        _playback.Commit(before,_after,turn);
+        _results.Add(new{TrainerSymbol=trainer,Generation=trace,Decision=decision,Before=before,After=_after,Turn=turn,ConfirmedRandom=_confirmed,Kind="AUTHENTIC_SOURCE_TEAM_DIRECTED_PRIVATE_PLAYER_STATE",Events=_playback.Pending.ToArray()});Render();
+    }
+    private void Render(){_overlay.Visual003=_playback.Busy?_playback.Sample:null;_overlay.Present(_playback.Sample.Snapshot);}
+    public override async void _PhysicsProcess(double delta)
+    {
+        if(_finishing||_overlay is null)return;
+        try
+        {
+            _tick++;if(_rng.Capture()!=_confirmed)throw new InvalidOperationException("Visual gallery changed battle RNG.");
+            if (_overlay.GetChildCount() != 0)
+                throw new InvalidOperationException("Transient visual nodes accumulated in the overlay.");
+            var sample=_playback.Sample;
+            if(sample.Event is{} clip&&sample.Tick>=clip.Duration/2&&_captured.Add(clip.Id))
+            {
+                _finishing=true;await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                using var image=GetViewport().GetTexture().GetImage();image.SavePng(Path.Combine(Output,$"{CaseName003}-{clip.Kind}-{clip.Id}.png"));_finishing=false;
+            }
+            _playback.Advance();Render();
+            if(_playback.Busy)return;
+            if(_playback.Sample.Snapshot!=_after)throw new InvalidOperationException("Final visual snapshot differs from confirmed result.");
+            _case++;
+            if(_case<=Cases.Length){NextCase();return;}
+            _finishing=true;
+            System.IO.File.WriteAllText(Path.Combine(Output,"animation-gallery.json"),JsonSerializer.Serialize(new{Status="PASS",Kind="REAL_BATTLE_RESULTS_VISUAL_GALLERY_NOT_CAMPAIGN",Moves=Cases.Length,SourceTrainerCases=1,CombatRngUnchangedDuringVisualTime=true,TemporarySceneNodesCreated=0,OverlayChildNodesCheckedEveryTick=true,Results=_results},new JsonSerializerOptions{WriteIndented=true}));
+            GetTree().Quit();
+        }
+        catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
+    }
+}

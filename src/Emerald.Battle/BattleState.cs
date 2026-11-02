@@ -46,7 +46,11 @@ public readonly record struct ActionResult(
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<HpItemEvent097>? HpItems = null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool PreventedByConfusion=false,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] ushort ConfusionDamage=0);
-public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState);
+public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<bool>? PlayerActionOrder003 {get;init;}
+}
 
 public sealed partial class BattleState
 {
@@ -233,7 +237,7 @@ public sealed partial class BattleState
             Status = CurrentHpOutcome();
         }
         if (Status == BattleStatus.Won && !DeferVictoryRewards) FinalizeVictory();
-        return new(playerResult, opponentResult, Status, PlayerHp, OpponentHp, random.State);
+        return new(playerResult, opponentResult, Status, PlayerHp, OpponentHp, random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{playerFirst,!playerFirst})};
     }
 
     /// <summary>Resolves the opponent's action after a voluntary switch. The switch itself consumes the player's action.</summary>
@@ -298,7 +302,7 @@ public sealed partial class BattleState
         }
         if (Status == BattleStatus.Won && !DeferVictoryRewards) FinalizeVictory();
         var skipped=new ActionResult(false,false,null,null,null);
-        return new(player?response:skipped,player?skipped:response,Status,PlayerHp,OpponentHp,random.State);
+        return new(player?response:skipped,player?skipped:response,Status,PlayerHp,OpponentHp,random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{player})};
     }
 
     /// <summary>Executes the ordinary wild-battle Run action. It is a battle

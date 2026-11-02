@@ -20,7 +20,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
             if(_owner is null)return null;var b=_battle?.Battle;
             var moves=b?.PlayerMoves.Select(m=>new CampaignMoveView(m,MoveCatalog.Get(m).Name,b.PlayerPp[m],MoveCatalog.Get(m).Pp)).ToArray()??[];
             return new(_owner,_revision,_phase,_starter,_yes,_action,_move,_message,b?.Player.Species,b?.Opponent.Species,b?.Player.Level??0,b?.Opponent.Level??0,b?.PlayerHp??0,b?.Player.CalculateStats().Hp??0,b?.OpponentHp??0,b?.Opponent.CalculateStats().Hp??0,moves,LastOutcome,state.RandomState)
-            { PlayerGender=Party.Active is {} mon?BattleCardData001.Gender(mon.Personality,SpeciesCatalog.Get(mon.Pokemon.Species).GenderRatio):null,PlayerExperience=Party.Active is {} active?BattleExperienceView001.From(active.Pokemon):null };
+            { PlayerIdentity003=Party.Active?.Personality??0,PlayerGender=Party.Active is {} mon?BattleCardData001.Gender(mon.Personality,SpeciesCatalog.Get(mon.Pokemon.Species).GenderRatio):null,PlayerExperience=Party.Active is {} active?BattleExperienceView001.From(active.Pokemon):null };
         }
     }
     public bool ExecuteChooseStarter(string execution)

@@ -51,6 +51,7 @@ public partial class TraversalHost : Control
         try
         {
             var args=OS.GetCmdlineUserArgs();
+            if(args.FirstOrDefault(a=>a.StartsWith("--build-battle-visual-assets003=")) is{} visualAssets){BattleVisualAssets003.Build(visualAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.Contains("--startup-art-proof")){var gallery=new HeroArtGallery001();AddChild(gallery);gallery.Run(args.First(a=>a.StartsWith("--evidence-dir="))[15..]);return;}
             if(args.FirstOrDefault(a=>a.StartsWith("--build-startup-assets=")) is {} startupAssets){StartupAssets001.Build(startupAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.Contains("--build-battle-cards001")){BattleArtAssets001.BuildOriginalCards(args.FirstOrDefault(a=>a.StartsWith("--card-output="))?[14..]);GetTree().Quit();return;}
@@ -195,6 +196,7 @@ public partial class TraversalHost : Control
         if(!_ready || input is not InputEventKey key || key.Echo)return;
         Key physical=key.PhysicalKeycode!=Key.None?key.PhysicalKeycode:key.Keycode;
         Key code=ProductControls001.Normalize(_productBindings,physical,_productOptions);
+        if(_battleVisual003.Busy){_held.Clear();return;}
         if(HandleProductPause(code,key.Pressed))return;
         if(key.Pressed)_held.Add(code);else _held.Remove(code);
         _inputEvents.Add(new{tick=_session.Snapshot.Tick+1,key=code.ToString(),physical=physical.ToString(),pressed=key.Pressed,origin=_replay is null&&_eventReplay is null&&_interiorReplay is null&&_movementReplay is null?"product keyboard":"Godot Input.ParseInputEvent → _Input"});
@@ -228,6 +230,7 @@ public partial class TraversalHost : Control
         if(_productPause)return;
         try
         {
+            if(AdvanceBattleVisual003())return;
             long next=_session.Snapshot.Tick+1;
             DriveWildCampaignValidation(next);
             DriveNewGameValidation(next);
@@ -323,7 +326,7 @@ public partial class TraversalHost : Control
         }
         _status.Text=$"{_maps[s.Map].Name}\nCelda ({s.X}, {s.Y}) · {s.Facing}\nElevación {s.Elevation} · {s.Phase}";
         _details.Text=$"Tick {s.Tick} · paso {s.StepId}\nPasos completos {s.CompletedSteps}\nTransiciones {s.Transitions}\nResultado: {s.LastOutcome}\n\nPosición: Emerald.World\nCámara: presentación\nTriggers detectados: {_session.Signals.Count(e=>e.Kind=="CoordTriggerRecognized")}";
-        _trainerOverlay?.Present(_session.WildMenu?.Snapshot??_session.Events?.StarterBattle?.Snapshot??_trainerMenu?.Snapshot);
+        PresentBattle003();
         if(_session.Events is {} events)
         {
             var e=events.Snapshot;_details.Text+=$"\n\nEvento: {e.Phase}\nControl: {(e.InputLocked?"bloqueado":"libre")}\n{e.LastResult}";

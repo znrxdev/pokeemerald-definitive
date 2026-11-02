@@ -10,6 +10,10 @@ public sealed record CampaignMoveView(MoveId Id,string Name,byte Pp,byte MaxPp)
 }
 public sealed record CampaignBattleSnapshot(string ExecutionId,long Revision,string Phase,int StarterSelection,bool Yes,int ActionSelection,int MoveSelection,string Message,SpeciesId? Player,SpeciesId? Opponent,byte PlayerLevel,byte OpponentLevel,ushort PlayerHp,ushort PlayerMaxHp,ushort OpponentHp,ushort OpponentMaxHp,IReadOnlyList<CampaignMoveView> Moves,string? Outcome,Sfc32State RandomState,IReadOnlyList<string>? Choices=null,int ChoiceSelection=0)
 {
+    public uint PlayerIdentity003 {get;init;}
+    public uint OpponentIdentity003 {get;init;}
+    public ushort? PlayerEntryHp003 {get;init;}
+    public ushort? OpponentEntryHp003 {get;init;}
     public string? PlayerName {get;init;}
     public string? OpponentName {get;init;}
     public PrimaryStatusCondition PlayerStatus {get;init;}

@@ -36,11 +36,13 @@ public sealed partial class SourceBackedTrainerActionPolicy : ITrainerActionPoli
     public TrainerAiFlags Flags { get; }
     public bool EditionUniformBestV1 {get;}
     public bool SourceCheckBadMoveV2 {get;}
+    public bool SourceTryToFaintV3 {get;}
 
-    public SourceBackedTrainerActionPolicy(TrainerAiFlags flags = TrainerAiFlags.BasicTrainer,bool editionUniformBestV1=false,bool sourceCheckBadMoveV2=false)
+    public SourceBackedTrainerActionPolicy(TrainerAiFlags flags = TrainerAiFlags.BasicTrainer,bool editionUniformBestV1=false,bool sourceCheckBadMoveV2=false,bool sourceTryToFaintV3=false)
     {
-        if(editionUniformBestV1&&sourceCheckBadMoveV2)throw new ArgumentException("Choose one explicit trainer evaluation contract.");
+        if(new[]{editionUniformBestV1,sourceCheckBadMoveV2,sourceTryToFaintV3}.Count(v=>v)>1)throw new ArgumentException("Choose one explicit trainer evaluation contract.");
         Flags = flags;EditionUniformBestV1=editionUniformBestV1;SourceCheckBadMoveV2=sourceCheckBadMoveV2;
+        SourceTryToFaintV3=sourceTryToFaintV3;
     }
 
     public MoveId SelectMove(BattleState battle) => Decide(battle).Move
@@ -49,6 +51,7 @@ public sealed partial class SourceBackedTrainerActionPolicy : ITrainerActionPoli
     public TrainerAiDecision Decide(BattleState battle)
     {
         if(SourceCheckBadMoveV2)return DecideSourceBadMove002(battle);
+        if(SourceTryToFaintV3)return DecideSourceTryToFaint003(battle);
         if((Flags&TrainerAiFlags.ForceSetupFirstTurn)!=0&&battle.OpponentPp.Keys.Any(m=>m is not(MoveId.Scratch or MoveId.Growl or MoveId.Ember)))throw new NotSupportedException("ForceSetupFirstTurn only verified inert for this source early-Torchic move family.");
         var candidates = new Dictionary<MoveId, int>();
         if(battle.RequiresStruggle(false))return new(MoveId.Struggle,Flags,0,false,"all-pp-exhausted-struggle",candidates);

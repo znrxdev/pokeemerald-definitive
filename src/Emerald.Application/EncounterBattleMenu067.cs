@@ -39,6 +39,7 @@ public sealed class EncounterBattleMenu067(EncounterBattleSession067 battle)
             return new(battle.Id,_revision,_phase,0,true,_action,_move,message,state.Player.Species,state.Opponent.Species,state.Player.Level,state.Opponent.Level,state.PlayerHp,state.Player.CalculateStats().Hp,state.OpponentHp,state.Opponent.CalculateStats().Hp,moves,battle.Outcome.ToString(),battle.RandomState,
                 labels.Length==0?null:labels.Skip(_selection/4*4).Take(4).ToArray(),_selection%4)
             {
+                PlayerIdentity003=battle.Party.Active!.Personality,OpponentIdentity003=battle.OpponentPersonality,
                 PlayerName=battle.Party.Active!.Nickname??SpeciesCatalog.Get(state.Player.Species).Name,
                 OpponentName=SpeciesCatalog.Get(state.Opponent.Species).Name,
                 PlayerExperience=BattleExperienceView001.From(battle.Party.Active.Pokemon),

@@ -36,11 +36,12 @@ public partial class TraversalHost
         var battleLayer = new CanvasLayer { Name = "BattlePresentationLayer", Layer = 100 };
         _viewport.AddChild(battleLayer);battleLayer.AddChild(_trainerOverlay);
         _trainerOverlay.Present(null);
+        InitializeBattleVisual003();
         _trainerProofPartyBefore = JsonSerializer.Serialize(_session.Party.Snapshot());
         _trainerProofRandomBefore = _session.GameState.RandomState;
     }
 
-    private bool HandleTrainerKey(Key code)
+    private bool HandleTrainerKeyCore003(Key code)
     {
         if(_session.WildMenu is {} wild)
         {

@@ -12,6 +12,8 @@ public partial class BattleOverlay066 : Control
     private Texture2D _background = null!, _playerGround = null!, _opponentGround = null!, _hud = null!, _opponentHud = null!, _commands = null!;
     private readonly Dictionary<(SpeciesId Species, bool Player), SpriteSource> _sprites = [];
     public bool ShowSafeAreas { get; set; }
+    public BattleVisualSample003? Visual003 {get;set;}
+    public Texture2D? WorldBefore003 {get;set;}
     private readonly List<object> _geometry = [];
     public IReadOnlyList<object> Geometry => _geometry;
     private static Rect2 Rect(BattleRect r) => new(r.X, r.Y, r.Width, r.Height);
@@ -50,14 +52,22 @@ public partial class BattleOverlay066 : Control
     public override void _Draw()
     {
         if (_snapshot is not { } s || _font is null) return;
-        _geometry.Clear(); DrawTexture(_background, Vector2.Zero);
+        _geometry.Clear();
+        if(Visual003?.Event?.Kind==BattleVisualKind003.Transition){DrawTransition003(Visual003);return;}
+        DrawTexture(_background, Vector2.Zero);
         DrawTexture(_opponentGround,new(BattleLayout001.OpponentPlatform.X,BattleLayout001.OpponentPlatform.Y));
         DrawTexture(_playerGround,new(BattleLayout001.PlayerPlatform.X,BattleLayout001.PlayerPlatform.Y));
-        if(s.Opponent is {} opponent)Battler(opponent,false);
-        if(s.Player is {} player)Battler(player,true);
-        Hud(BattleLayout001.OpponentHud,s.OpponentName??DisplayName(s.Opponent),s.OpponentLevel,s.OpponentHp,s.OpponentMaxHp,s.OpponentStatus,false,s.OpponentGender,null);
-        Hud(BattleLayout001.PlayerHud,s.PlayerName??DisplayName(s.Player),s.PlayerLevel,s.PlayerHp,s.PlayerMaxHp,s.PlayerStatus,true,s.PlayerGender,s.PlayerExperience);
+        bool revealPlayer=Visual003 is null||Visual003.PlayerVisible||Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut or BattleVisualKind003.Faint};
+        bool revealOpponent=Visual003 is null||Visual003.OpponentVisible||Visual003.Event is{Actor:1,Kind:BattleVisualKind003.SendOut or BattleVisualKind003.Faint};
+        if(s.Opponent is {} opponent&&revealOpponent)Battler(opponent,false);
+        if(s.Player is {} player&&revealPlayer)Battler(player,true);
+        DrawBattleEffects003();
+        bool showOpponentHud=Visual003 is null||Visual003.OpponentVisible||Visual003.Event is{Actor:1,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=35;
+        bool showPlayerHud=Visual003 is null||Visual003.PlayerVisible||Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=35;
+        if(showOpponentHud)Hud(BattleLayout001.OpponentHud,s.OpponentName??DisplayName(s.Opponent),s.OpponentLevel,s.OpponentHp,s.OpponentMaxHp,s.OpponentStatus,false,s.OpponentGender,null);
+        if(showPlayerHud)Hud(BattleLayout001.PlayerHud,s.PlayerName??DisplayName(s.Player),s.PlayerLevel,s.PlayerHp,s.PlayerMaxHp,s.PlayerStatus,true,s.PlayerGender,s.PlayerExperience);
         DrawTexture(_commands,new(BattleLayout001.Commands.X,BattleLayout001.Commands.Y));Menu(s);
+        if(Visual003?.Event?.Kind==BattleVisualKind003.Return)DrawRect(new(0,0,240,160),new Color(0,0,0,(float)Visual003.Tick/Visual003.Event.Duration));
         if(ShowSafeAreas)foreach(var area in new[]{BattleLayout001.PlayerArea,BattleLayout001.OpponentArea,BattleLayout001.PlayerHud,BattleLayout001.OpponentHud,BattleLayout001.Commands})
             DrawRect(Rect(area),new Color(1,0,1,0.8f),false,1);
     }
@@ -67,7 +77,11 @@ public partial class BattleOverlay066 : Control
         if(!_sprites.TryGetValue((species,player),out var source))throw new NotSupportedException("Original sprite unavailable for "+species);
         var placed=BattleLayout001.Place(source.Ink,player);
         int drawnHeight=player?Math.Clamp(BattleLayout001.Commands.Y-placed.DrawY,0,source.Texture.GetHeight()):source.Texture.GetHeight();
-        DrawTextureRectRegion(source.Texture,new(placed.DrawX,placed.DrawY,source.Texture.GetWidth(),drawnHeight),new(0,0,source.Texture.GetWidth(),drawnHeight));
+        var visual=BattlerTransform003(player?0:1);int crop=(int)Math.Clamp(drawnHeight*visual.Crop,0,drawnHeight);
+        var position=new Vector2(placed.DrawX,placed.DrawY)+visual.Offset;
+        var size=new Vector2(source.Texture.GetWidth(),crop)*visual.Scale;
+        position+=new Vector2(source.Texture.GetWidth()*(1-visual.Scale)/2,drawnHeight*(1-visual.Scale));
+        if(crop>0&&visual.Scale>0)DrawTextureRectRegion(source.Texture,new(position,size),new(0,0,source.Texture.GetWidth(),crop),new Color(1,1,1,visual.Alpha));
         _geometry.Add(new{kind="battler",species,player,originalInk=source.Ink,placement=placed,
             withinSafeArea=(player?BattleLayout001.PlayerArea:BattleLayout001.OpponentArea).Contains(placed.Visible),
             intersectsCommands=placed.Visible.Intersects(BattleLayout001.Commands),nativeScale=1,

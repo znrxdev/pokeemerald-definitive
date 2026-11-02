@@ -48,6 +48,6 @@ public sealed partial class SourceBackedTrainerActionPolicy
         if(preview.Move is null||preview.Move==MoveId.Struggle)return preview;
         var best=preview.CandidateScores.Where(p=>p.Value==preview.Score).ToArray();
         int index=(int)(((uint)best.Length*random.Next16())>>16);
-        return preview with{Move=best[index].Key,Reason=(SourceCheckBadMoveV2?"source-bad-move-known-state-v2:":"edition-uniform-best-v1:")+preview.Reason};
+        return preview with{Move=best[index].Key,Reason=(SourceCheckBadMoveV2?"source-bad-move-known-state-v2:":SourceTryToFaintV3?"source-try-to-faint-known-state-v3:":"edition-uniform-best-v1:")+preview.Reason};
     }
 }

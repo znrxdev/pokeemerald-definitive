@@ -1,0 +1,589 @@
+{
+  "schema": 1,
+  "kind": "ORIGINAL_STATIC_BATTLE_ASSETS_NOT_FULL_ANIMATION_PARITY",
+  "sourceRoot": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+  "sources": [
+    {
+      "Path": "graphics/balls/open.png",
+      "Sha256": "B987127A398492A7A19BCDA5B11DCD26C7CB89086CFCE4FDADEFD1F7CD511CD0",
+      "Bytes": 215
+    },
+    {
+      "Path": "graphics/balls/poke.png",
+      "Sha256": "7E8E78BABD958F24D282A647F0EA9DFE41B20B6CD49800C7A7B2CFFA8BD01450",
+      "Bytes": 249
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/blue_star.png",
+      "Sha256": "D1675D7EF89CE38C40197A8795255EE2C9E296EBCA54E84ADFD0B85DE3F404E9",
+      "Bytes": 736
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/focus_energy.png",
+      "Sha256": "67A697C3C363DF790FF7BB060E9DCD7F47A0A9940C1999B360CDA598D96F9C8D",
+      "Bytes": 332
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/gold_ring.png",
+      "Sha256": "3CFE9860C48BF65FDFAE03D04710704D2363EF41FFDA01BC2FDC9CA632A9AC84",
+      "Bytes": 188
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/hit_duplicate.png",
+      "Sha256": "010C3D513AF6949065956A285815DE26B7DF126AD1B4A0990F2C6939CF61E43D",
+      "Bytes": 671
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/impact.png",
+      "Sha256": "8F2A0EB54120D2CC50D24CCD92E2934D9B5C94C13F008198B6306C193FD8721D",
+      "Bytes": 243
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/mud_sand.pal",
+      "Sha256": "B0D8265B3A364158880B483AD893234F058C5F75D6414F1E52D85CE6B97AF24B",
+      "Bytes": 191
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/mud_sand_0.png",
+      "Sha256": "B351C0EC5219E9BD12AB37A4CA9CCB61B5FD096F8FE0A0067F1E6877B4E2C739",
+      "Bytes": 153
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/noise_line.png",
+      "Sha256": "3C603EDAC0B8201E2C12497A5B0C3258EA2F0FE7B28750941E592AD82B7F119B",
+      "Bytes": 456
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/orbs.png",
+      "Sha256": "91C48D207D5E6E0C2E5CA6804E431DF390A8DDDC9DB6B20E30C0BA9D52E6B2D5",
+      "Bytes": 311
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/scratch.png",
+      "Sha256": "7E23319BB67EB8ACC6F44A9AC0DA7E6C68AEA76EBAB1F965DBCA0AA61104D37D",
+      "Bytes": 377
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/small_bubbles.png",
+      "Sha256": "26D441082A5BC09AC38B6D37813DF5A012464F402DC604D5276D38E8D5F2DFE2",
+      "Bytes": 255
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/small_ember.png",
+      "Sha256": "86D8864EE76B1C0E844F6C8DE6D1ED689061D2925090D512D5F03A989EB9ED8B",
+      "Bytes": 537
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/string.png",
+      "Sha256": "B5B00AF5DEB1A01C2863BA124CA78BDC0BC5E68178D9D3C861AC6164E47605DB",
+      "Bytes": 226
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/water_impact.png",
+      "Sha256": "6B3C7506300D794A87BBB618C97BCD9DE74B00C6C85168EF689AFCE2EAE820AF",
+      "Bytes": 259
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/web_thread.png",
+      "Sha256": "968AAC42FA3288B3AB6867CB18BFC7A0111D80AED1FC21D26DDC37C22C052221",
+      "Bytes": 139
+    },
+    {
+      "Path": "graphics/battle_anims/sprites/yellow_ball.png",
+      "Sha256": "8AC9F2618ED4E9191AC324029648FE80232B9226C18F383DBAB102809BD4AB0C",
+      "Bytes": 161
+    },
+    {
+      "Path": "graphics/trainers/back_pics/brendan.png",
+      "Sha256": "9742002793DAC999BF6C136997764F38AF967F6C1E1C3C6DB2275B2FE0862423",
+      "Bytes": 2394
+    },
+    {
+      "Path": "graphics/trainers/back_pics/may.png",
+      "Sha256": "6979EAB3E7ACEFA0FD9A3A81ACB977CFD339F24F7ED59E11AB9A647E161F54F9",
+      "Bytes": 2322
+    },
+    {
+      "Path": "graphics/trainers/front_pics/brendan.png",
+      "Sha256": "3BA282D389BDBB280867B2BBF990F30B14C9F9314B24ED1F4ED019D2920BD7C9",
+      "Bytes": 698
+    },
+    {
+      "Path": "graphics/trainers/front_pics/bug_catcher.png",
+      "Sha256": "9EA5366083F1F04334FE97354FF946DA2F03019394847ABA066E9969F470D4C3",
+      "Bytes": 682
+    },
+    {
+      "Path": "graphics/trainers/front_pics/lass.png",
+      "Sha256": "06203A877F9A19D94F31B85C5C287A10DBB3C327888C10686BEE03EBF95E9081",
+      "Bytes": 617
+    },
+    {
+      "Path": "graphics/trainers/front_pics/may.png",
+      "Sha256": "90F6EAC48B6A0B287E615D2D754804C3FF1484A1114A9656C59EF40661A5675C",
+      "Bytes": 689
+    },
+    {
+      "Path": "graphics/trainers/front_pics/youngster.png",
+      "Sha256": "97D89133554B538953D65F806DA5D0DC9EF3D07D6BB150B743C321171F756F88",
+      "Bytes": 564
+    },
+    {
+      "Path": "graphics/trainers/palettes/brendan.pal",
+      "Sha256": "C280889A9F109C7D486210DA4DD0616608AF288F136BBB901F01BA5817368954",
+      "Bytes": 206
+    },
+    {
+      "Path": "graphics/trainers/palettes/may.pal",
+      "Sha256": "84B95BA167630B11E61B06EF6F5A8DC8E525EFD3D23A482FBA134635358F6A09",
+      "Bytes": 205
+    },
+    {
+      "Path": "include/config/battle.h",
+      "Sha256": "7600C4622F7D154AEF50F74BB8FD20FBD5AA84A928557FA1FEADD14BDA34861A",
+      "Bytes": 55893
+    },
+    {
+      "Path": "src/data/battle_anim.h",
+      "Sha256": "1B8656BABF7638257442AB1D9F7B832A88760C9BC07C2DC20409802DB8B72871",
+      "Bytes": 85711
+    },
+    {
+      "Path": "src/data/graphics/pokeballs.h",
+      "Sha256": "1A1FEC0BFB790C5AAACDF8C1EAEC3A79B8C54E25D8C2446F70599BA138CFF40E",
+      "Bytes": 4672
+    },
+    {
+      "Path": "src/data/graphics/trainers.h",
+      "Sha256": "06E756D6108C64667D7BA9FA56C0E9093F531E7663D88A8E8AFABC81BBF12AE1",
+      "Bytes": 67816
+    },
+    {
+      "Path": "src/graphics.c",
+      "Sha256": "2B291BCDAD0CDC49CEF6393A93F292FEDF2B8A8BDE8075DF5B5387D7307AC5EC",
+      "Bytes": 168215
+    }
+  ],
+  "assets": [
+    {
+      "name": "impact",
+      "texture": "res://BattleAnimations003/impact.png",
+      "width": 32,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frameCount": 1,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/battle_anims/sprites/impact.png",
+      "paletteSource": "graphics/battle_anims/sprites/impact.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "ABBA05F90AE559C869EA32460221337B1C81A4B357864881AD0115A4E1C3694A",
+      "rgbaSha256": "761AF51C827CFDBBD4D6897F10673ADB53CCC49DDB01210BBF618C3F84370D62",
+      "use": "Basic32px hit splat; affine animation owns scale, source duration8ticks",
+      "sourceReference": "src/battle_anim_normal.c:171-215; B_NEW_IMPACT_PALETTE FALSE"
+    },
+    {
+      "name": "scratch",
+      "texture": "res://BattleAnimations003/scratch.png",
+      "width": 32,
+      "height": 160,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frameCount": 5,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/battle_anims/sprites/scratch.png",
+      "paletteSource": "graphics/battle_anims/sprites/impact.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "91950DEDF3ACE0A4A8DA072D1766AECCD0DD64169E854E37ADA37A234137ECC8",
+      "rgbaSha256": "52859EC9D21805F3CA69BC3001EA66B3C3763A503975EA3F2D0257CBBE2A148F",
+      "use": "Scratch native5frames; each frame4ticks",
+      "sourceReference": "src/battle_anim_effects_3.c:120-141; scratch shares Impact palette"
+    },
+    {
+      "name": "orb",
+      "texture": "res://BattleAnimations003/orb.png",
+      "width": 16,
+      "height": 48,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frameCount": 3,
+      "defaultFrame": 2,
+      "extraSourceRows": 0,
+      "source": "graphics/battle_anims/sprites/orbs.png",
+      "paletteSource": "graphics/battle_anims/sprites/orbs.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "25143408671C95A23B7CE0E36443F694C00FE8246715F0A035345F0E042E0CB8",
+      "rgbaSha256": "E00D46A4F42E9B4800FC5184710528BC595940790CEEDFB09185D77FB847D6C0",
+      "use": "Absorption orb starts at tile8, i.e. third16x16 frame; target-to-user arc",
+      "sourceReference": "src/battle_anim_effects_1.c:483-508,575-583,3171-3189"
+    },
+    {
+      "name": "heal-star",
+      "texture": "res://BattleAnimations003/heal-star.png",
+      "width": 32,
+      "height": 224,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frameCount": 7,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/battle_anims/sprites/blue_star.png",
+      "paletteSource": "graphics/battle_anims/sprites/blue_star.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "90575A6BE237813F9C0F1460002A929F170DD3EA9E6B4ADB43F9235A4AD74BDE",
+      "rgbaSha256": "149D0D28714B0ECC05973EC1BE0E56B9D4DC621F71274739CD3F22051EC6C8BD",
+      "use": "Healing star source frame sequence0,1,2,3,4,5,6,0 durations2,2,2,3,5,3,2,2",
+      "sourceReference": "src/battle_anim_effects_1.c:1984-2012"
+    },
+    {
+      "name": "ring",
+      "texture": "res://BattleAnimations003/ring.png",
+      "width": 16,
+      "height": 32,
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "frameCount": 1,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/battle_anims/sprites/gold_ring.png",
+      "paletteSource": "graphics/battle_anims/sprites/gold_ring.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "0087F445A9E391918831D26E182AFA083556F65A805D09D4D49A73CB09BC39B2",
+      "rgbaSha256": "E9C26AC9015DCB859058A095EFE26C9603ED37824A31E39FE83EAACD90D09D33",
+      "use": "Supersonic growing ring; six emissions separated2ticks; travel30ticks",
+      "sourceReference": "src/battle_anim_effects_2.c:255-294; data/battle_anim_scripts.s:19276-19297"
+    },
+    {
+      "name": "confuse-ray",
+      "texture": "res://BattleAnimations003/confuse-ray.png",
+      "width": 16,
+      "height": 16,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frameCount": 1,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/battle_anims/sprites/yellow_ball.png",
+      "paletteSource": "graphics/battle_anims/sprites/yellow_ball.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "7700DEE98FBD995C080001A85A57FF31723A40A1726336CAB2388B698551FFF5",
+      "rgbaSha256": "05C0144617E272D294B8E886AA8C5706A2201CBAA1DFD0830F80A99BF0A8197A",
+      "use": "ConfuseRay bouncing projectile and61tick target spiral",
+      "sourceReference": "src/battle_anim_ghost.c:61-78,252-368"
+    },
+    {
+      "name": "focus-energy",
+      "texture": "res://BattleAnimations003/focus-energy.png",
+      "width": 16,
+      "height": 128,
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "frameCount": 4,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/battle_anims/sprites/focus_energy.png",
+      "paletteSource": "graphics/battle_anims/sprites/focus_energy.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "03C877BFAA6FDFADBE62EB73ACA2375755443B0597B2C04909B8736A9A82B4A3",
+      "rgbaSha256": "E9768D92CE67812A12F1495E4CADF4AF1E23EBBA9909D8E90557BEF420DE7B7D",
+      "use": "Endure particles at the user; source frame durations4,12,4,4",
+      "sourceReference": "src/battle_anim_effects_1.c:1780-1804,6126; data/battle_anim_scripts.s:25644"
+    },
+    {
+      "name": "water-bubble",
+      "texture": "res://BattleAnimations003/water-bubble.png",
+      "width": 16,
+      "height": 40,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frameCount": 2,
+      "defaultFrame": 0,
+      "extraSourceRows": 8,
+      "source": "graphics/battle_anims/sprites/small_bubbles.png",
+      "paletteSource": "graphics/battle_anims/sprites/small_bubbles.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "83E26F254E2BA817ABE4B6E9271393A6650AA73E1A71B865EBFF36749D24F920",
+      "rgbaSha256": "244B8A8A69B38FBB0603CD70E14026FEF7B8F040E4867E512849FB4DA7D06A30",
+      "use": "WaterGun projectile uses frame0, droplets frame1; native sheet has extra8rows",
+      "sourceReference": "src/battle_anim_water.c:305-344; not the unrelated water_gun.png resource"
+    },
+    {
+      "name": "water-impact",
+      "texture": "res://BattleAnimations003/water-impact.png",
+      "width": 32,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frameCount": 1,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/battle_anims/sprites/water_impact.png",
+      "paletteSource": "graphics/battle_anims/sprites/water_impact.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "396CA9E8BBEC583EFDEC24A18FE5D7ECA511CD4BBA38CCE68E5CA110276671BD",
+      "rgbaSha256": "41A28B1D6BD1A6DCC9DD3F4D50D5401DC47363C89325F1873690CD385A744AF1",
+      "use": "Water hit splat; same source affine timing as ordinary hitsplat",
+      "sourceReference": "src/battle_anim_normal.c:224-233"
+    },
+    {
+      "name": "ember",
+      "texture": "res://BattleAnimations003/ember.png",
+      "width": 32,
+      "height": 160,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frameCount": 5,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/battle_anims/sprites/small_ember.png",
+      "paletteSource": "graphics/battle_anims/sprites/small_ember.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "14392607C86AAE59442B0870B53F41020219F411C768DD41166F7B18B545C792",
+      "rgbaSha256": "652A76E77913E1FB433083543FC9EDA924CFA58E1B477556C9B0BDB530E36EFC",
+      "use": "Ember projectile/flare native5frames4ticks; effective B_NEW_EMBER_PARTICLES FALSE",
+      "sourceReference": "src/battle_anim_fire.c:205-238; include/config/battle.h:412"
+    },
+    {
+      "name": "noise-line",
+      "texture": "res://BattleAnimations003/noise-line.png",
+      "width": 32,
+      "height": 128,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frameCount": 4,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/battle_anims/sprites/noise_line.png",
+      "paletteSource": "graphics/battle_anims/sprites/hit_duplicate.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "CDA2D08C0B45D771DAFE56525E76558B4269723E9FADA81EC536B6DD57F96F60",
+      "rgbaSha256": "978758A9AACC39D638B9FFD0310296D99DA78BD752852055405F5B6753D8D813",
+      "use": "Growl/Roar noise lines; source anim pairs0/1 and2/3 at3ticks, lifetime14",
+      "sourceReference": "src/battle_anim_effects_3.c:854-885,4083-4126"
+    },
+    {
+      "name": "string-thread",
+      "texture": "res://BattleAnimations003/string-thread.png",
+      "width": 8,
+      "height": 8,
+      "frameWidth": 8,
+      "frameHeight": 8,
+      "frameCount": 1,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/battle_anims/sprites/web_thread.png",
+      "paletteSource": "graphics/battle_anims/sprites/string.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "BFED8D67E1EB3C87379A2606F85EB432EC1FA0007100A241E974D4EEACFFDB02",
+      "rgbaSha256": "679FD734C7DB20B90C84CE6DD39701AB022AFDA45CF446F3E2C91FB157DB3383",
+      "use": "StringShot travelling thread; source speed512, wave amplitude20",
+      "sourceReference": "src/battle_anim_bug.c:85-91,231-268; data/battle_anim_scripts.s:25733"
+    },
+    {
+      "name": "string-wrap",
+      "texture": "res://BattleAnimations003/string-wrap.png",
+      "width": 64,
+      "height": 32,
+      "frameWidth": 64,
+      "frameHeight": 32,
+      "frameCount": 1,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/battle_anims/sprites/string.png",
+      "paletteSource": "graphics/battle_anims/sprites/string.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "30E0864EC26134AF8384A119CF9DDDCF359CF7AD607D6E27ACF8ACA99370F230",
+      "rgbaSha256": "2A7FF9AF2A90D77ECB478EBC5A587CE83D716D41680932149CF218C298E43387",
+      "use": "StringShot target wraps, lifetime51ticks, blink every3ticks",
+      "sourceReference": "src/battle_anim_bug.c:93-100,270-301"
+    },
+    {
+      "name": "sand",
+      "texture": "res://BattleAnimations003/sand.png",
+      "width": 8,
+      "height": 8,
+      "frameWidth": 8,
+      "frameHeight": 8,
+      "frameCount": 1,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/battle_anims/sprites/mud_sand_0.png",
+      "paletteSource": "graphics/battle_anims/sprites/mud_sand.pal",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "048D9948BB152BE65E28C039060A6F87F94FF0DC788F498C9736398BC46F681F",
+      "rgbaSha256": "4F97B6F10D08C8007C244C0993FAF6C6B7C3432A0E7F99F98935801CBE584B8E",
+      "use": "SandAttack dirt first tile; source visual Random2 jitter must be a separate visual adaptation",
+      "sourceReference": "graphics_file_rules.mk:86-88; src/battle_anim_ground.c:65-72,197-220"
+    },
+    {
+      "name": "poke-ball",
+      "texture": "res://BattleAnimations003/poke-ball.png",
+      "width": 16,
+      "height": 48,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frameCount": 3,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/balls/poke.png",
+      "paletteSource": "graphics/balls/poke.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "6E687B9600D382CC8BD44977AC9543081AE3CD8A317393B8B2CF7E3A5848D4BD",
+      "rgbaSha256": "E4B91822E8BDF6C7B75624C7E4060C83A9A68085E30228A96BCC0698A0C9829A",
+      "use": "Original Pokeball closed/rotation frames, never redesigned",
+      "sourceReference": "src/data/graphics/pokeballs.h:4-5; src/pokeball.c"
+    },
+    {
+      "name": "ball-open",
+      "texture": "res://BattleAnimations003/ball-open.png",
+      "width": 16,
+      "height": 16,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frameCount": 1,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/balls/open.png",
+      "paletteSource": "graphics/balls/poke.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "DFCF3A31E16DEFB083BF3FE0ACBD0736B3C3C19DAFDB6B7275780729A49E88EB",
+      "rgbaSha256": "12921711F68246D6891D2B4FEA6CACD2D2170CA1CB31AA94F6554472D7EBFE0A",
+      "use": "Original open Pokeball graphics reuse the active Poke palette",
+      "sourceReference": "src/data/graphics/pokeballs.h:85; src/pokeball.c:1418"
+    },
+    {
+      "name": "trainer-rick",
+      "texture": "res://BattleAnimations003/trainer-rick.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frameCount": 1,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/trainers/front_pics/bug_catcher.png",
+      "paletteSource": "graphics/trainers/front_pics/bug_catcher.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "66440FE5CBCDEC591947242FF0FEEBBB3397D00538AEB7D65B4733081781EE1E",
+      "rgbaSha256": "3BFEB81B2DDC64A840E05F046F81D28A66502B0ADE4D1D8B01D9AF3D3696ADC4",
+      "use": "Rick\u0027s original TRAINER_PIC_BUG_CATCHER",
+      "sourceReference": "src/data/trainers.h TRAINER_RICK; src/data/graphics/trainers.h:237-239"
+    },
+    {
+      "name": "trainer-allen",
+      "texture": "res://BattleAnimations003/trainer-allen.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frameCount": 1,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/trainers/front_pics/youngster.png",
+      "paletteSource": "graphics/trainers/front_pics/youngster.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "773FA292DAEDADDDEB5139DFEAF7FE43F56620E9EBF29806DC784BCD9F589771",
+      "rgbaSha256": "6064C8D3C3091B92CAD3332C9654293A0F970B3ABA32A1318BE7D4110E7DED22",
+      "use": "Allen\u0027s original TRAINER_PIC_YOUNGSTER",
+      "sourceReference": "src/data/trainers.h TRAINER_ALLEN; src/data/graphics/trainers.h:170-171"
+    },
+    {
+      "name": "trainer-tiana",
+      "texture": "res://BattleAnimations003/trainer-tiana.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frameCount": 1,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/trainers/front_pics/lass.png",
+      "paletteSource": "graphics/trainers/front_pics/lass.png",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "92A2DF8BEE480FCCC73C3DD0060DFF026CB88FDA6B3837C1D6EDE9BC7B034EC5",
+      "rgbaSha256": "4141385203EB9FE6E08BF38C2187850BCA5E3EF313D8CFA29487D2D0D62E59A6",
+      "use": "Tiana\u0027s original TRAINER_PIC_LASS",
+      "sourceReference": "src/data/trainers.h TRAINER_TIANA; src/data/graphics/trainers.h:250-251"
+    },
+    {
+      "name": "player-brendan-back",
+      "texture": "res://BattleAnimations003/player-brendan-back.png",
+      "width": 64,
+      "height": 256,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frameCount": 4,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/trainers/back_pics/brendan.png",
+      "paletteSource": "graphics/trainers/palettes/brendan.pal",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "632CA21227CE2B274D74C7BD3467D12D2531F0FE421CCA9A1B9B5A5BAC1D04BC",
+      "rgbaSha256": "891F1E1B2030805C113EE2DF701E2F7E9BBB1BEC195A67BF132935B69FB71287",
+      "use": "Original four trainer back frames; no003 redesign or earlier clothing recolor",
+      "sourceReference": "src/data/graphics/trainers.h; existing original-hero restoration contract"
+    },
+    {
+      "name": "player-may-back",
+      "texture": "res://BattleAnimations003/player-may-back.png",
+      "width": 64,
+      "height": 256,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frameCount": 4,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/trainers/back_pics/may.png",
+      "paletteSource": "graphics/trainers/palettes/may.pal",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "15A2D2DA06DBC4D24F0A40919D65BC2F301AF2DB9A0129C777B992B01E939909",
+      "rgbaSha256": "F82154B37958C079A57CDF9CD0AAE038E18F8D0914382CC0DC3F3CED133DD97A",
+      "use": "Original four trainer back frames; no003 redesign or earlier clothing recolor",
+      "sourceReference": "src/data/graphics/trainers.h; existing original-hero restoration contract"
+    },
+    {
+      "name": "player-brendan-front",
+      "texture": "res://BattleAnimations003/player-brendan-front.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frameCount": 1,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/trainers/front_pics/brendan.png",
+      "paletteSource": "graphics/trainers/palettes/brendan.pal",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "9E69F704E6066E27C4BD8BBBB1DBEA47E59F58A019B4DE5F8E1BE7D2846E9D36",
+      "rgbaSha256": "6DCD7409A8771911A04862E4E4D99F1BE2FF7538B9741A7DC7A8D5719B447065",
+      "use": "Original Brendan front for authentic rival/intro contexts",
+      "sourceReference": "src/data/graphics/trainers.h; existing original-hero restoration contract"
+    },
+    {
+      "name": "player-may-front",
+      "texture": "res://BattleAnimations003/player-may-front.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frameCount": 1,
+      "defaultFrame": 0,
+      "extraSourceRows": 0,
+      "source": "graphics/trainers/front_pics/may.png",
+      "paletteSource": "graphics/trainers/palettes/may.pal",
+      "paletteRule": "Native RGB8 -\u003E BGR555 -\u003E replicated RGB5; original index0 transparent; no resize or color refinement",
+      "sha256": "E204B34BA98FF002CFC34903A60F4ECC3F322D5650085F541D9BF9C99FD4C399",
+      "rgbaSha256": "15257542D4922310EC22BFEA317CC9E2EB2ADA3F816A5BF5E73EC71F3F3261D4",
+      "use": "Original May front for authentic rival/intro contexts",
+      "sourceReference": "src/data/graphics/trainers.h; existing original-hero restoration contract"
+    }
+  ],
+  "effectiveConfiguration": {
+    "newEmberParticles": false,
+    "newImpactPalette": false
+  },
+  "runtimePolicy": "nearest; original scale; separate deterministic visual time; no battle RNG",
+  "limits": "Assets alone do not certify source choreography, GBA blend/scanline emulation, audio, all moves or gameplay"
+}

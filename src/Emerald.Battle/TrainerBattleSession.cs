@@ -130,7 +130,7 @@ public sealed partial class TrainerBattleSession
         if(Battle.HasPendingEntryEffects109)throw new NotSupportedException("Resolve the pending trainer entry boundary before selecting an opponent action; no command committed.");
         if(_actionPolicy is SourceBackedTrainerActionPolicy source)
         {
-            var decision=source.EditionUniformBestV1||source.SourceCheckBadMoveV2?source.SelectWithOwnedRandom(Battle,ref random):source.Decide(Battle);
+            var decision=source.EditionUniformBestV1||source.SourceCheckBadMoveV2||source.SourceTryToFaintV3?source.SelectWithOwnedRandom(Battle,ref random):source.Decide(Battle);
             return (decision.Move??throw new InvalidOperationException("Trainer has no usable move."),decision);
         }
         return (_actionPolicy.SelectMove(Battle),null);

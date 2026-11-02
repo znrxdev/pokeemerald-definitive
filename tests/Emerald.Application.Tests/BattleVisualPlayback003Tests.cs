@@ -1,0 +1,267 @@
+using System.Text.Json;
+using Emerald.Battle;
+using Emerald.Core;
+using Xunit;
+
+namespace Emerald.Application.Tests;
+
+/// <summary>
+/// Presentation-only contracts with literal confirmed results. These tests do
+/// not call BattleState to manufacture their own expected HP or event order.
+/// </summary>
+public sealed class BattleVisualPlayback003Tests
+{
+    private static readonly Sfc32State Rng = new(11,22,33,44,1);
+    private static readonly ActionResult NoAction = new(false,false,null,null,null);
+
+    private static CampaignBattleSnapshot Snapshot(string owner="battle-a",ushort hp=60,ushort foeHp=60)
+        =>new(owner,1,"Actions",0,true,0,0,"Choose an action.",SpeciesId.Mudkip,SpeciesId.Treecko,
+            20,20,hp,60,foeHp,60,
+            [new(MoveId.Tackle,"Tackle",35,35)],null,Rng)
+        {
+            PlayerIdentity003=100,OpponentIdentity003=200,
+            PlayerName="Mudkip",OpponentName="Treecko"
+        };
+
+    private static BattleVisualPlayback003 Ready(CampaignBattleSnapshot before)
+    {
+        var visual=new BattleVisualPlayback003();
+        visual.Observe(before,false);visual.CompleteForTest();
+        Assert.False(visual.Busy);Assert.Equal(before,visual.Sample.Snapshot);
+        return visual;
+    }
+
+    private static ActionResult Damage(MoveId move,uint hp,bool hit=true)
+        =>new(true,hit,move,new(hp,100,false,1,(11,22,33,44)),null);
+
+    private static TurnResult Turn(ActionResult player,ActionResult foe,ushort hp,ushort foeHp,
+        BattleStatus status=BattleStatus.AwaitingAction,IReadOnlyList<bool>? order=null)
+        =>new(player,foe,status,hp,foeHp,(11,22,33,44))
+        {PlayerActionOrder003=order??new[]{true,false}};
+
+    private static void FinishCurrent(BattleVisualPlayback003 visual)
+    {
+        var sample=visual.Sample;
+        Assert.NotNull(sample.Event);
+        visual.Advance(sample.Event!.Duration-sample.Tick);
+    }
+
+    [Fact]
+    public void SoundCuesShareEventIdentityButExplicitlyDoNotClaimAvailableAudio()
+    {
+        var before=Snapshot();var visual=Ready(before);
+        visual.Commit(before,before,Turn(new(true,false,MoveId.Tackle,null,null),NoAction,60,60));
+        var move=Assert.Single(visual.Pending);
+        Assert.Equal("move:Tackle:Move",move.Sound.Cue);
+        Assert.Equal(BattleSoundAvailability003.NotAvailable,move.Sound.Availability);
+    }
+
+    [Fact]
+    public void SnapshotRefreshDoesNotEnqueueAnotherEntranceOrReplayAConfirmedMove()
+    {
+        var before=Snapshot();var visual=new BattleVisualPlayback003();
+        visual.Observe(before,true,"TRAINER_RICK",1);
+        var initial=visual.Pending.ToArray();
+        Assert.Equal(new[]{BattleVisualKind003.Transition,BattleVisualKind003.TrainerEntrance,
+            BattleVisualKind003.SendOut,BattleVisualKind003.SendOut},initial.Select(e=>e.Kind));
+        Assert.Equal(new[]{1,0},initial.Where(e=>e.Kind==BattleVisualKind003.SendOut).Select(e=>e.Actor));
+        for(int i=0;i<10;i++)visual.Observe(before with{Revision=i+2},true,"TRAINER_RICK",1);
+        Assert.Equal(initial.Select(e=>e.Id),visual.Pending.Select(e=>e.Id));
+        visual.CompleteForTest();long completed=visual.CompletedEvents;
+        var after=before with{Revision=12,OpponentHp=40};
+        visual.Commit(before,after,Turn(Damage(MoveId.Tackle,20),NoAction,60,40));
+        var ids=visual.Pending.Select(e=>e.Id).ToArray();
+        for(int i=0;i<10;i++)visual.Observe(after,true,"TRAINER_RICK",1);
+        Assert.Equal(ids,visual.Pending.Select(e=>e.Id));
+        visual.CompleteForTest();
+        Assert.Equal(completed+3,visual.CompletedEvents);
+        visual.Observe(after,true,"TRAINER_RICK",1);
+        Assert.False(visual.Busy);Assert.Empty(visual.Pending);
+        Assert.Equal(after,visual.Sample.Snapshot);
+    }
+
+    [Fact]
+    public void DamageWaitsForTheMoveAndImpactThenInterpolatesTheConfirmedHp()
+    {
+        var before=Snapshot();var after=before with{Revision=2,OpponentHp=40};
+        var visual=Ready(before);
+        visual.Commit(before,after,Turn(Damage(MoveId.Tackle,20),NoAction,60,40));
+        Assert.Equal(new[]{BattleVisualKind003.Move,BattleVisualKind003.Impact,BattleVisualKind003.Hp},visual.Pending.Select(e=>e.Kind));
+        Assert.Equal(60,visual.Sample.Snapshot!.OpponentHp);
+        visual.Advance(12);Assert.Equal(60,visual.Sample.Snapshot!.OpponentHp);
+        FinishCurrent(visual);Assert.Equal(BattleVisualKind003.Impact,visual.Sample.Event!.Kind);
+        Assert.Equal(60,visual.Sample.Snapshot!.OpponentHp);
+        FinishCurrent(visual);Assert.Equal(BattleVisualKind003.Hp,visual.Sample.Event!.Kind);
+        Assert.Equal(60,visual.Sample.Snapshot!.OpponentHp);
+        visual.Advance(10);Assert.Equal(50,visual.Sample.Snapshot!.OpponentHp);
+        visual.Advance(10);Assert.False(visual.Busy);Assert.Equal(after,visual.Sample.Snapshot);
+    }
+
+    [Fact]
+    public void ARejectedUnchangedCommandCannotAnimateAMoveOrAWithdrawal()
+    {
+        var before=Snapshot();var visual=Ready(before);long completed=visual.CompletedEvents;
+        visual.Commit(before,before,null);
+        Assert.False(visual.Busy);Assert.Empty(visual.Pending);
+        Assert.Equal(completed,visual.CompletedEvents);Assert.Equal(before,visual.Sample.Snapshot);
+    }
+
+    [Fact]
+    public void SameSpeciesIdentitySwitchStillRecallsBeforeSendingTheNewMember()
+    {
+        var before=Snapshot();var after=before with{Revision=2,PlayerIdentity003=101};
+        var visual=Ready(before);visual.Commit(before,after,null);
+        Assert.Equal(before.Player,after.Player);
+        var events=visual.Pending.ToArray();
+        Assert.Equal(new[]{BattleVisualKind003.Recall,BattleVisualKind003.SendOut},events.Select(e=>e.Kind));
+        Assert.All(events,e=>Assert.Equal(0,e.Actor));
+        Assert.Equal((uint)100,events[0].Before.PlayerIdentity003);
+        Assert.Equal((uint)101,events[1].After.PlayerIdentity003);
+        Assert.DoesNotContain(events,e=>e.Kind is BattleVisualKind003.Move or BattleVisualKind003.Impact);
+        visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
+    }
+
+    [Fact]
+    public void ADefeatedOpponentFaintsBeforeTheReplacementAppears()
+    {
+        var before=Snapshot(foeHp:20);
+        var after=before with{Revision=2,OpponentIdentity003=201,OpponentHp=60};
+        var visual=Ready(before);
+        visual.Commit(before,after,Turn(Damage(MoveId.Tackle,20),NoAction,60,0,BattleStatus.Won));
+        var events=visual.Pending.ToArray();
+        Assert.Equal(new[]{BattleVisualKind003.Move,BattleVisualKind003.Impact,
+            BattleVisualKind003.Hp,BattleVisualKind003.Faint,BattleVisualKind003.SendOut},events.Select(e=>e.Kind));
+        Assert.DoesNotContain(events,e=>e.Kind==BattleVisualKind003.Recall);
+        Assert.Equal((uint)200,events.Single(e=>e.Kind==BattleVisualKind003.Faint).Before.OpponentIdentity003);
+        Assert.Equal((uint)201,events.Last().After.OpponentIdentity003);
+        visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
+    }
+
+    [Fact]
+    public void ResolvedActionOrderIsPreservedInsteadOfAssumingPlayerFirst()
+    {
+        var before=Snapshot();var after=before with{PlayerHp=53,OpponentHp=49,Revision=2};
+        var visual=Ready(before);
+        visual.Commit(before,after,Turn(Damage(MoveId.Tackle,11),Damage(MoveId.Pound,7),53,49,
+            order:new[]{false,true}));
+        Assert.Equal(new[]{1,0},visual.Pending.Where(e=>e.Kind==BattleVisualKind003.Move).Select(e=>e.Actor));
+        Assert.Equal(new[]{MoveId.Pound,MoveId.Tackle},visual.Pending.Where(e=>e.Kind==BattleVisualKind003.Move).Select(e=>e.Move!.Value));
+        visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
+    }
+
+    [Fact]
+    public void AMissHasAMoveButNoSuccessfulImpactOrHpEvent()
+    {
+        var before=Snapshot();var after=before with{Revision=2};var visual=Ready(before);
+        visual.Commit(before,after,Turn(new(true,false,MoveId.Tackle,null,null),NoAction,60,60));
+        var move=Assert.Single(visual.Pending);Assert.Equal(BattleVisualKind003.Move,move.Kind);
+        Assert.False(move.Hit);Assert.Equal(MoveId.Tackle,move.Move);
+        visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
+    }
+
+    [Fact]
+    public void SeparateResidualHpEventsCannotRevealTheOtherSidesHpPrematurely()
+    {
+        var before=Snapshot();var after=before with{Revision=2,PlayerHp=50,OpponentHp=40};
+        var visual=Ready(before);
+        // A confirmed residual-only boundary: both deltas must display, but
+        // neither is recalculated by this presentation test or by the renderer.
+        visual.Commit(before,after,Turn(NoAction,NoAction,50,40));
+        var hp=visual.Pending.Where(e=>e.Kind==BattleVisualKind003.Hp).ToArray();
+        Assert.Equal(2,hp.Length);
+        Assert.Equal(0,hp[0].Actor);Assert.Equal(1,hp[1].Actor);
+        Assert.Equal(60,hp[0].Before.PlayerHp);Assert.Equal(50,hp[0].After.PlayerHp);
+        Assert.Equal(60,hp[0].After.OpponentHp);
+        Assert.Equal(60,hp[1].Before.OpponentHp);Assert.Equal(40,hp[1].After.OpponentHp);
+        visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
+    }
+
+    [Fact]
+    public void MultihitShowsExactlyTheConfirmedAppliedHits()
+    {
+        var before=Snapshot();var after=before with{Revision=2,OpponentHp=30};
+        var action=Damage(MoveId.DoubleSlap,10);
+        Strike067[] hits=
+        [
+            new(1,60,60,60,50,Rng,Rng,action),
+            new(2,60,60,50,40,Rng,Rng,action),
+            new(3,60,60,40,30,Rng,Rng,action)
+        ];
+        var confirmed=new ActionResult(true,true,MoveId.DoubleSlap,null,null,
+            FixedStrikes:new(0,1,3,3,30,"Completed",hits));
+        var visual=Ready(before);visual.Commit(before,after,Turn(confirmed,NoAction,60,30));
+        Assert.Single(visual.Pending,e=>e.Kind==BattleVisualKind003.Move);
+        Assert.Equal(new[]{0,1,2},visual.Pending.Where(e=>e.Kind==BattleVisualKind003.Impact).Select(e=>e.ImpactIndex));
+        var hp=Assert.Single(visual.Pending,e=>e.Kind==BattleVisualKind003.Hp);
+        Assert.Equal(60,hp.Before.OpponentHp);Assert.Equal(30,hp.After.OpponentHp);
+        visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RecoveryAndDrainDisplayConfirmedAmountsWithoutChangingTheDomain(bool recovery)
+    {
+        var before=Snapshot(hp:30);var after=before with{Revision=2,PlayerHp=40,OpponentHp=recovery?(ushort)60:(ushort)40};
+        ActionResult action=recovery
+            ?new(true,true,MoveId.Recover,null,null,Recovery:new(0,30,40,10,10,"Restored"))
+            :new(true,true,MoveId.Absorb,new(20,100,false,1,(11,22,33,44)),null,DrainHealHp:10);
+        var visual=Ready(before);visual.Commit(before,after,Turn(action,NoAction,40,after.OpponentHp));
+        var heal=Assert.Single(visual.Pending,e=>e.Kind==BattleVisualKind003.Recovery);
+        Assert.Equal(0,heal.Actor);Assert.Equal(30,heal.Before.PlayerHp);Assert.Equal(40,heal.After.PlayerHp);
+        visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
+        Assert.Equal((ushort)30,before.PlayerHp);Assert.Equal(Rng,before.RandomState);Assert.Equal(Rng,after.RandomState);
+    }
+
+    [Fact]
+    public void FastPlaybackAndSingleTicksHaveTheSameFinalSnapshotAndEventCount()
+    {
+        var before=Snapshot(hp:30);var after=before with{Revision=2,PlayerHp=40,OpponentHp=40};
+        string beforeBytes=JsonSerializer.Serialize(before),afterBytes=JsonSerializer.Serialize(after);
+        var turn=Turn(new(true,true,MoveId.Absorb,new(20,100,false,1,(11,22,33,44)),null,DrainHealHp:10),NoAction,40,40);
+        var slow=Ready(before);var fast=Ready(before);
+        slow.Commit(before,after,turn);fast.Commit(before,after,turn);
+        int guard=0;while(slow.Busy&&guard++<1000)slow.Advance();
+        Assert.False(slow.Busy);fast.CompleteForTest();
+        Assert.Equal(after,slow.Sample.Snapshot);Assert.Equal(slow.Sample.Snapshot,fast.Sample.Snapshot);
+        Assert.Equal(slow.CompletedEvents,fast.CompletedEvents);
+        Assert.Equal(beforeBytes,JsonSerializer.Serialize(before));Assert.Equal(afterBytes,JsonSerializer.Serialize(after));
+        Assert.Equal(Rng,slow.Sample.Snapshot!.RandomState);
+    }
+
+    [Fact]
+    public void EventIdsAreUniqueAndCancellationClearsPresentationBeforeAnotherEncounter()
+    {
+        var before=Snapshot();var visual=new BattleVisualPlayback003();visual.Observe(before,true,"TRAINER_RICK");
+        var ids=visual.Pending.Select(e=>e.Id).ToArray();Assert.Equal(ids.Length,ids.Distinct().Count());
+        visual.Advance(7);visual.Cancel();
+        Assert.False(visual.Busy);Assert.Empty(visual.Pending);Assert.Null(visual.Sample.Snapshot);Assert.Null(visual.Sample.Event);
+        visual.Observe(before with{ExecutionId="battle-b"},false);
+        Assert.All(visual.Pending,e=>Assert.True(e.Id>ids.Max()));
+        visual.CompleteForTest();Assert.False(visual.Busy);
+    }
+
+    [Fact]
+    public void ReturningToWorldStaysVisibleUntilReturnCompletesThenClearsEverything()
+    {
+        var before=Snapshot();var visual=Ready(before);
+        visual.Observe(null,false);
+        Assert.Equal(new[]{BattleVisualKind003.Outcome,BattleVisualKind003.Return},visual.Pending.Select(e=>e.Kind));
+        Assert.NotNull(visual.Sample.Snapshot);
+        FinishCurrent(visual);Assert.Equal(BattleVisualKind003.Return,visual.Sample.Event!.Kind);
+        Assert.NotNull(visual.Sample.Snapshot);
+        FinishCurrent(visual);
+        Assert.False(visual.Busy);Assert.Empty(visual.Pending);Assert.Null(visual.Sample.Snapshot);
+        visual.Observe(null,false);Assert.False(visual.Busy);Assert.Empty(visual.Pending);
+    }
+
+    [Fact]
+    public void CommandsCannotCommitWhileAnEntranceOrAnotherPresentationIsPending()
+    {
+        var before=Snapshot();var visual=new BattleVisualPlayback003();visual.Observe(before,false);
+        var ids=visual.Pending.Select(e=>e.Id).ToArray();
+        Assert.Throws<InvalidOperationException>(()=>visual.Commit(before,before,null));
+        Assert.Equal(ids,visual.Pending.Select(e=>e.Id));
+        Assert.Throws<ArgumentOutOfRangeException>(()=>visual.Advance(-1));
+    }
+}

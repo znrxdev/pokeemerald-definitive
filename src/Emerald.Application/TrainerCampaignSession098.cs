@@ -67,8 +67,9 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
             (_configuration.LocalPartyState??throw new NotSupportedException("No directed local state or semantic contract."))(request.TrainerSymbol));
         var aiFlags=_configuration.EditionSemanticV1?SourceTrainerParties099.CampaignAiFlags(request.TrainerSymbol):TrainerAiFlags.CheckBadMove;
         bool sourceBadMove=_configuration.EditionSemanticV1&&aiFlags==TrainerAiFlags.CheckBadMove;
+        bool sourceFaint=_configuration.EditionSemanticV1&&aiFlags==(TrainerAiFlags.CheckBadMove|TrainerAiFlags.TryToFaint|TrainerAiFlags.ForceSetupFirstTurn);
         var session = new TrainerBattleSession(Party, request.TrainerSymbol, projection,
-            _configuration.ActionPolicy ?? new SourceBackedTrainerActionPolicy(aiFlags,editionUniformBestV1:_configuration.EditionSemanticV1&&!sourceBadMove,sourceCheckBadMoveV2:sourceBadMove));
+            _configuration.ActionPolicy ?? new SourceBackedTrainerActionPolicy(aiFlags,editionUniformBestV1:_configuration.EditionSemanticV1&&!sourceBadMove&&!sourceFaint,sourceCheckBadMoveV2:sourceBadMove,sourceTryToFaintV3:sourceFaint));
         if(request.NoIntroContinue131)session.Battle.ValidatePendingEntry131();
         // Construction/preflight precedes ownership and does not consume the world stream.
         _rollback = rollback;_state.Random=candidateRandom;GenerationTrace=generation;
