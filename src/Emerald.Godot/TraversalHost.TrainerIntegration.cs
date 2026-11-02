@@ -60,8 +60,9 @@ public partial class TraversalHost
         return true; // Battle owns keyboard focus, including diagnostic scene shortcuts.
     }
 
-    private static void TrainerProofKey(Key code)
+    private void TrainerProofKey(Key code)
     {
+        code=ProductControls001.Physical(_productBindings,code);
         Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = true });
         Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = false });
         Input.FlushBufferedEvents();

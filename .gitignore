@@ -9,3 +9,12 @@ config/toolchain.local.json
 **/.vs/
 **/*.csproj.user
 **/*.suo
+
+# Non-selected startup import experiments remain local; never deleted.
+src/Emerald.Godot/Startup001/frame-*.png*
+src/Emerald.Godot/Startup001/legends*.png*
+src/Emerald.Godot/Startup001/rayquaza-intro.png*
+src/Emerald.Godot/Startup001/pokemon-logo.png*
+src/Emerald.Godot/Startup001/manifest.json
+src/Emerald.Godot/Startup001/manifest-002.json
+src/Emerald.Godot/Startup001/manifest-003.json

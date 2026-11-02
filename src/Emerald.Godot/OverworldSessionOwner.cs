@@ -7,5 +7,6 @@ public partial class OverworldSessionOwner : Node
     public TraversalSession? Session { get; set; }
     public PlayerProfile? NewGameProfile {get;set;}
     public GameOptions? Options {get;set;}
+    public GameKeyBindings001? Bindings {get;set;}
     public bool RequestedContinue {get;set;}
 }

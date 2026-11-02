@@ -35,10 +35,11 @@ public partial class TraversalHost
         void CenterWorld()=>_picture.Position=(Size-new Vector2(720,480))/2;
         CenterWorld();Resized+=CenterWorld;
         _dialogueSpeaker.Visible=false;
-        _campaignSaveStatus=Text("F5: guardar · F9: cargar · Flechas: moverse · Z / Enter: interactuar",15);
+        _campaignSaveStatus=Text($"F5: guardar · F9: cargar · {_productBindings.Start}: menú · {_productBindings.A}: interactuar",15);
         _campaignSaveStatus.Position=new(24,Size.Y-42);AddChild(_campaignSaveStatus);
         _campaignActors=new(Godot.FileAccess.GetFileAsString("res://Actors066/catalog.json"));
         BindCampaignActor(_avatar,_campaignActors.Find(_session.PlayerGender==0?"OBJ_EVENT_GFX_BRENDAN_NORMAL":"OBJ_EVENT_GFX_MAY_NORMAL")!);
+        SetupProductUi();
         _campaignNicknameInput=new(){Position=new(180,270),Size=new(340,40),MaxLength=12,PlaceholderText="Apodo (Enter confirma, Escape conserva)"};
         _campaignNicknameInput.TextSubmitted+=name=>{if(_session.Events?.Nickname is {} request&&_session.Events.SubmitNickname(request.ExecutionId,string.IsNullOrWhiteSpace(name)?null:name)){_campaignNicknameInput.ReleaseFocus();_campaignNicknameInput.Visible=false;}};
         _picture.AddChild(_campaignNicknameInput);_campaignNicknameInput.Visible=false;
@@ -53,7 +54,7 @@ public partial class TraversalHost
             else if(code is Key.X or Key.Escape)_session.Events.SelectChoice(choice.ExecutionId,choice.Revision,false);return true;
         }
         if(_session.Events?.Nickname is {} request)
-        {if(code is Key.Escape){_session.Events.SubmitNickname(request.ExecutionId,null);_campaignNicknameInput?.ReleaseFocus();}return true;}
+        {if(code is Key.X or Key.Escape){_session.Events.SubmitNickname(request.ExecutionId,null);_campaignNicknameInput?.ReleaseFocus();}return true;}
         if(_session.Events?.Clock.Snapshot is {} clock)
         {
             if(code is Key.Z or Key.Enter or Key.Space)_session.Events.Clock.Confirm();
@@ -122,11 +123,13 @@ public partial class TraversalHost
             var effect=pair.Value;var actor=effect.ObjectId=="PLAYER"?_avatar:_npcs[effect.Map+":"+effect.ObjectId];
             int height=_campaignActorDefinitions.TryGetValue(actor,out var d)?d.Height:32;icon.Position=actor.Position+new Vector2(0,-height/2f-16+effect.OffsetY);
         }
+        UpdateNativeCampaignDialogue();
     }
     private void BindCampaignActor(Sprite2D sprite,SourceActorDefinition definition)
     {
         foreach(var marker in sprite.GetChildren())marker.QueueFree();
-        sprite.Texture=GD.Load<Texture2D>(definition.Texture)??throw new InvalidDataException("Original source actor texture missing.");sprite.Offset=new(0,-definition.Height/2f);sprite.RegionEnabled=true;sprite.RegionRect=new(0,0,definition.Width,definition.Height);_campaignActorDefinitions[sprite]=definition;
+        string texture=definition.GraphicsId switch{"OBJ_EVENT_GFX_BRENDAN_NORMAL"=>"res://Startup001/brendan-walk.png","OBJ_EVENT_GFX_MAY_NORMAL"=>"res://Startup001/may-walk.png",_=>definition.Texture};
+        sprite.Texture=GD.Load<Texture2D>(texture)??throw new InvalidDataException("Source-compatible actor texture missing.");sprite.Offset=new(0,-definition.Height/2f);sprite.RegionEnabled=true;sprite.RegionRect=new(0,0,definition.Width,definition.Height);_campaignActorDefinitions[sprite]=definition;
     }
     private static void PoseCampaignActor(Sprite2D sprite,SourceActorDefinition definition,Facing facing,bool walk,int elapsed)
     {var frame=SourceActorCatalog.Pose(definition,facing,walk,elapsed);sprite.RegionRect=new(frame.Frame*definition.Width,0,definition.Width,definition.Height);sprite.FlipH=frame.FlipH;}

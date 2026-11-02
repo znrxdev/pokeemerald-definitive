@@ -1,0 +1,523 @@
+{
+  "schema": 1,
+  "sourceHashes": [
+    {
+      "Path": "graphics/intro/scene_2/bicycle.png",
+      "Sha256": "8A080EB1729B0D955468F2D741195EA000C02E9AAE59042DD7DB1C8E45E084BD",
+      "Bytes": 735
+    },
+    {
+      "Path": "graphics/intro/scene_2/brendan.png",
+      "Sha256": "DDF383F6C2861CEA48C3A203FD178A4FBAEB54441FFBEE9D2A63F410CD6EC73F",
+      "Bytes": 1165
+    },
+    {
+      "Path": "graphics/intro/scene_2/clouds_bg.pal",
+      "Sha256": "1F9571E78AA82F58D70F5A4BE140DC4B8916FEFA9FC3DE4048C17A962718583E",
+      "Bytes": 553
+    },
+    {
+      "Path": "graphics/intro/scene_2/clouds_bg.png",
+      "Sha256": "479F433BC32AB7AEDD36E62297822640DCD6171EF814599DAD33285D0825A522",
+      "Bytes": 718
+    },
+    {
+      "Path": "graphics/intro/scene_2/clouds_bg_map.bin",
+      "Sha256": "BFC9DCB7735A6E7AB01D743D6722C9167E9224ED6A8672D72497F770D20B6A90",
+      "Bytes": 4096
+    },
+    {
+      "Path": "graphics/intro/scene_2/flygon.png",
+      "Sha256": "0FD4533E265E067FE1D07B93CD229C8661390D7FF6809594842579A827E353B8",
+      "Bytes": 942
+    },
+    {
+      "Path": "graphics/intro/scene_2/may.png",
+      "Sha256": "95460F73E335E6B8D91AECEE2F4408B60F46C21D37D0203A058798C471C21C21",
+      "Bytes": 1275
+    },
+    {
+      "Path": "graphics/intro/scene_2/player.pal",
+      "Sha256": "C2F85AE3F99F3A0555B03EEDE3CECACC0132CF144B5DE5C5B47984A76752246A",
+      "Bytes": 210
+    },
+    {
+      "Path": "graphics/object_events/palettes/brendan.pal",
+      "Sha256": "407449B83A93CA4B05077C9F8FD017B975CBC9FA9ECB9B059BC9DDC92F5AB7E2",
+      "Bytes": 203
+    },
+    {
+      "Path": "graphics/object_events/palettes/may.pal",
+      "Sha256": "47F5A4093F6EC2F6B7C220B2C8627B418582F2874CE46C73D7C0EA8B2C7A5D99",
+      "Bytes": 204
+    },
+    {
+      "Path": "graphics/object_events/pics/people/brendan/walking.png",
+      "Sha256": "F33EC07A5FD17F4422455F8BC55CD3D3522FA65C3BF740ECBDC00DA705EAA0D1",
+      "Bytes": 796
+    },
+    {
+      "Path": "graphics/object_events/pics/people/may/walking.png",
+      "Sha256": "7F185CDA9854F7812545C306795B454DC750BE440E582974518BA8A63C9B7E87",
+      "Bytes": 771
+    },
+    {
+      "Path": "graphics/pokemon/groudon/anim_front.png",
+      "Sha256": "0BC020BABE705F1415C4A34FAA1E165A5992F697292E463F76258276E9BACE30",
+      "Bytes": 1954
+    },
+    {
+      "Path": "graphics/pokemon/groudon/normal.pal",
+      "Sha256": "DB9B8299CB750B33A3252E1ADB50E7375F07778F6B3189C44177EF1B4CB091AA",
+      "Bytes": 207
+    },
+    {
+      "Path": "graphics/pokemon/kyogre/anim_front.png",
+      "Sha256": "F3ECC3C5784BA4114B3EB1BAF4BE21166D6DCD209FA92D9E57F33135973852C2",
+      "Bytes": 1656
+    },
+    {
+      "Path": "graphics/pokemon/kyogre/normal.pal",
+      "Sha256": "ECF872A1B8DAB4C0EE74BB510967831A35D560A57BFCDCAACEE2087BB95A4136",
+      "Bytes": 208
+    },
+    {
+      "Path": "graphics/pokemon/rayquaza/anim_front.png",
+      "Sha256": "E3475AD73AF740DBC0884D9D22B3AABCCA9412757ABCECF93294BB392E9A4362",
+      "Bytes": 1742
+    },
+    {
+      "Path": "graphics/pokemon/rayquaza/normal.pal",
+      "Sha256": "341FE0CE9EFE3A97DB44E4D7156F55EB4866EA43578C9E0404A82E3D234CDF8F",
+      "Bytes": 193
+    },
+    {
+      "Path": "graphics/text_window/1.png",
+      "Sha256": "54DD874E861667C55797EA31BC1E173D0804CCC23C7C26D6373F4F6D2139FAC4",
+      "Bytes": 199
+    },
+    {
+      "Path": "graphics/text_window/10.png",
+      "Sha256": "40AF7938E86D771598871AC159F781568BE9310806B63AF90C5B8375F58EF501",
+      "Bytes": 316
+    },
+    {
+      "Path": "graphics/text_window/11.png",
+      "Sha256": "F4BAE40045A5D3D2A6716E1C07DE0BFB2657E8D79B319FD8DDD8A4BA65EEE852",
+      "Bytes": 285
+    },
+    {
+      "Path": "graphics/text_window/12.png",
+      "Sha256": "CD93BEB16BA8297544E0564545EFB11B66B87B531D28120109925F7C88A73AC3",
+      "Bytes": 354
+    },
+    {
+      "Path": "graphics/text_window/13.png",
+      "Sha256": "5EFC0CEA4EA72CEEA4298AC448C0B3E4BB2E229EC9462E7B32BC1346B994AAAD",
+      "Bytes": 276
+    },
+    {
+      "Path": "graphics/text_window/14.png",
+      "Sha256": "960395F2731EAE4DCBA4CBD0F624BED7398692CD466E97BBDE86BF6D555BBCCF",
+      "Bytes": 320
+    },
+    {
+      "Path": "graphics/text_window/15.png",
+      "Sha256": "D79D9A4211C22AABB1E307D1D183851362940139F45C22CD90EAEC2742A5DAFC",
+      "Bytes": 327
+    },
+    {
+      "Path": "graphics/text_window/16.png",
+      "Sha256": "34D5B5DC7DA729CB72E6590BD4A2B4A49A96041734A625FA7ECBE2D847249724",
+      "Bytes": 292
+    },
+    {
+      "Path": "graphics/text_window/17.png",
+      "Sha256": "D2D91067447D23AF299A14AA1488717F886FECE13A2671F36D53DF87D64B1FB5",
+      "Bytes": 385
+    },
+    {
+      "Path": "graphics/text_window/18.png",
+      "Sha256": "F3620647312B4569B768FE1A5BB87BABB9831C5509FCE334B078209DD6D74B85",
+      "Bytes": 284
+    },
+    {
+      "Path": "graphics/text_window/19.png",
+      "Sha256": "169E6F11E30D2B30C11EEBA0ACB65A49DD8B2608CC6589019EBFEDB3D73079E8",
+      "Bytes": 346
+    },
+    {
+      "Path": "graphics/text_window/2.png",
+      "Sha256": "818509539612315FA646BDC98B532FB48110EB5DFA03569E4DF9A726F650C95E",
+      "Bytes": 183
+    },
+    {
+      "Path": "graphics/text_window/20.png",
+      "Sha256": "03923EF66F18AFD9048414C92A2E4AB0377EB00D5F7BC6B56295ADD75EA12ADD",
+      "Bytes": 314
+    },
+    {
+      "Path": "graphics/text_window/3.png",
+      "Sha256": "9F06E9847A98C9872305781BA743981A4516041A83303925E5676E29365D4A05",
+      "Bytes": 272
+    },
+    {
+      "Path": "graphics/text_window/4.png",
+      "Sha256": "454ECEE24B17DDA166C5397087CF834D86291EE2D1E8F074452E8DE956D94B51",
+      "Bytes": 242
+    },
+    {
+      "Path": "graphics/text_window/5.png",
+      "Sha256": "1479A99C0DC24B49EE9F50D4F6928632F165FB6FF34F1270DC354C3E09BFD343",
+      "Bytes": 323
+    },
+    {
+      "Path": "graphics/text_window/6.png",
+      "Sha256": "E31714A5D2E1044F01ECCD0B17596656F67E731B574D141441AF1710A630AEE1",
+      "Bytes": 268
+    },
+    {
+      "Path": "graphics/text_window/7.png",
+      "Sha256": "E55884329EA6ADBC72D8DAA992802A54BC52B1E7648CBA59BB853479F79315B4",
+      "Bytes": 394
+    },
+    {
+      "Path": "graphics/text_window/8.png",
+      "Sha256": "CF502069782FA8BC4E7878005FDAE3447EF6C159BBF7295169EEAB2346942AAE",
+      "Bytes": 241
+    },
+    {
+      "Path": "graphics/text_window/9.png",
+      "Sha256": "CDB4B54EEBB3A52B9B07BA31012F77E710984406122EDEFD9F908D7362E0EF5E",
+      "Bytes": 325
+    },
+    {
+      "Path": "graphics/title_screen/clouds.bin",
+      "Sha256": "D27E1691A496D2F7A8B2B1F6424D1589C502577797C314A47F29E5613172CA12",
+      "Bytes": 2048
+    },
+    {
+      "Path": "graphics/title_screen/clouds.png",
+      "Sha256": "34EC045212EAEBAE87E57BE7F823B2554E1E89F28E029AC9D0A0DCB0826D2139",
+      "Bytes": 629
+    },
+    {
+      "Path": "graphics/title_screen/pokemon_logo.pal",
+      "Sha256": "021DA4011C813E2291E83FCF615568340B9F2C154C9EF77F78498D2CB11373C5",
+      "Bytes": 2720
+    },
+    {
+      "Path": "graphics/title_screen/pokemon_logo.png",
+      "Sha256": "AE4ADF8FE605AD50A6360DA1B2F4666713E953BE3C2B6887F47329A3684C9FB0",
+      "Bytes": 4666
+    },
+    {
+      "Path": "graphics/title_screen/rayquaza.bin",
+      "Sha256": "1C03E26121DC3C1B76F9D7B321013DAE2BA6EE11FC9CA276BA61BA68FCB5B2DC",
+      "Bytes": 2048
+    },
+    {
+      "Path": "graphics/title_screen/rayquaza.png",
+      "Sha256": "9DA2012474F58B7D18866F10D8B0DEFA6AF3E47AA317628CC60A781539FDC45B",
+      "Bytes": 1730
+    },
+    {
+      "Path": "graphics/title_screen/rayquaza_and_clouds.pal",
+      "Sha256": "46DC21A44D939BD8A733D0F735583D6F7000C059359DCB64F844B133FB7FAEA3",
+      "Bytes": 192
+    },
+    {
+      "Path": "graphics/trainers/back_pics/brendan.png",
+      "Sha256": "9742002793DAC999BF6C136997764F38AF967F6C1E1C3C6DB2275B2FE0862423",
+      "Bytes": 2394
+    },
+    {
+      "Path": "graphics/trainers/back_pics/may.png",
+      "Sha256": "6979EAB3E7ACEFA0FD9A3A81ACB977CFD339F24F7ED59E11AB9A647E161F54F9",
+      "Bytes": 2322
+    },
+    {
+      "Path": "graphics/trainers/front_pics/brendan.png",
+      "Sha256": "3BA282D389BDBB280867B2BBF990F30B14C9F9314B24ED1F4ED019D2920BD7C9",
+      "Bytes": 698
+    },
+    {
+      "Path": "graphics/trainers/front_pics/may.png",
+      "Sha256": "90F6EAC48B6A0B287E615D2D754804C3FF1484A1114A9656C59EF40661A5675C",
+      "Bytes": 689
+    },
+    {
+      "Path": "graphics/trainers/palettes/brendan.pal",
+      "Sha256": "C280889A9F109C7D486210DA4DD0616608AF288F136BBB901F01BA5817368954",
+      "Bytes": 206
+    },
+    {
+      "Path": "graphics/trainers/palettes/may.pal",
+      "Sha256": "84B95BA167630B11E61B06EF6F5A8DC8E525EFD3D23A482FBA134635358F6A09",
+      "Bytes": 205
+    }
+  ],
+  "outputs": [
+    {
+      "name": "title-rayquaza",
+      "width": 256,
+      "height": 256,
+      "sha256": "BFDEC32AB2F7759E0EABB78500068DF26DF484426203DE5AB5FBCF5A2C774D1A",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "title-clouds",
+      "width": 256,
+      "height": 256,
+      "sha256": "263562BAF5D0C56FC677FF4197B48A66D685CAECA0DFFC7454D332B04648BA0C",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "logo-native",
+      "width": 256,
+      "height": 64,
+      "sha256": "0DB3B96C5019A21ECCA5246C5CC2A97CE1F0D61B1CAD051D11E17E908DB4BFC0",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "riders-clouds",
+      "width": 512,
+      "height": 256,
+      "sha256": "28771B0B2EFCDDC83DAC7726A7B00902EE5B452A424D2C97F2414730F4E61BC8",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "rider-brendan",
+      "width": 64,
+      "height": 256,
+      "sha256": "D7886BF3F5F451B745FA4DF25DD6B4308E34B7308F17E0D6C8F76E115A78D9B9",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "rider-may",
+      "width": 64,
+      "height": 256,
+      "sha256": "6D9F23DA51B8ADFCF8AA912B198C693B63768ACABBD5486378E59C3504EA9883",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "bicycle",
+      "width": 64,
+      "height": 128,
+      "sha256": "A8AB631D7674C1A8CAEFAB484E798E6324F42E1A509D6A6CAA7BCCD5BCAFAF8D",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "flygon",
+      "width": 64,
+      "height": 128,
+      "sha256": "C67F10567E0FC597C24BFB2ABE4BABE95D1A12496549BDE1ECB51AAA957A7543",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "intro-groudon",
+      "width": 64,
+      "height": 128,
+      "sha256": "B271A1740E8127962B4819EBDEB9CEBA746D9D7F4EAAA4FB4D72850025541EE9",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "intro-kyogre",
+      "width": 64,
+      "height": 128,
+      "sha256": "6CF8C30471523BE5A8F3572B354F02FBF32CE4EDEF1CE8496748297046EDF7FD",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "intro-rayquaza",
+      "width": 64,
+      "height": 128,
+      "sha256": "91E9E99E83C64314AE473D2B4CB397390452E17BD6A978959835D8ED0FFF9FF6",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "native-frame-1",
+      "width": 24,
+      "height": 24,
+      "sha256": "1EDB7341DBD87CDB0A65DA6D59F4484389A40437CC18F960A981717278F73680",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-2",
+      "width": 24,
+      "height": 24,
+      "sha256": "F9484560771F5F6B8A8CB68439B6A829335DF927BE654CB38341410B41DF82AC",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-3",
+      "width": 24,
+      "height": 24,
+      "sha256": "066D9C3857F995161B2A5F68D3419B8FA3BE79929A72EC3A422AAB5C33E6D7B3",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-4",
+      "width": 24,
+      "height": 24,
+      "sha256": "5EFB857629B813026A5ED393568F0C8903DDAD9A8505BAE89CCCB1422F051090",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-5",
+      "width": 24,
+      "height": 24,
+      "sha256": "5D21894EE8D867E4BF83DF9A571E422F74B90C4B3588A4D89F30FA0A5781932D",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-6",
+      "width": 24,
+      "height": 24,
+      "sha256": "D4E3F2015A6BB6A47815E25E81C54CCB2883CD34571E9ED9D8E53341F7621DA6",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-7",
+      "width": 24,
+      "height": 24,
+      "sha256": "E66F908105380032F01E8B7134F024C0995295A7804CB32C435C446DCBA7DCA9",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-8",
+      "width": 24,
+      "height": 24,
+      "sha256": "0BFD3805D3CC3396D1D747BE1EB47688C337676D74E0DFC6877178C0775194EB",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-9",
+      "width": 24,
+      "height": 24,
+      "sha256": "0B91B10CD05AC679EE84AA663070F0AAADE6435EACD27CA143196B3B1D6C4972",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-10",
+      "width": 24,
+      "height": 24,
+      "sha256": "B66FB5AD8C11B21B82BD789BA6EE3AA4A81C614FA973D5152E2F0AA45CC1009A",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-11",
+      "width": 24,
+      "height": 24,
+      "sha256": "9BF9872CF3E21AD011721EF5E90358C8E7F25BC2D383F87DDCBF12CC787D6C6E",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-12",
+      "width": 24,
+      "height": 24,
+      "sha256": "7912AC1706C78134AA017A236B6C7DF426C49530179DEDF029E497B5625AB470",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-13",
+      "width": 24,
+      "height": 24,
+      "sha256": "7A16AFEDA59313FBFFD73D15112769A5C9B0507673D738C1E44D7828B3A97210",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-14",
+      "width": 24,
+      "height": 24,
+      "sha256": "4E609365271081E67071D68851143085B41B714295126AA12221A5833EC3D3B1",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-15",
+      "width": 24,
+      "height": 24,
+      "sha256": "E1AFF6B077F76AB644492F3335112636F1858685C75375E3B4D2DB476BDAFE9F",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-16",
+      "width": 24,
+      "height": 24,
+      "sha256": "7B52C3C7D34974CD4B9EC0F8A669DC5349E002A01170AD8DAA881F7BA54EC3CC",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-17",
+      "width": 24,
+      "height": 24,
+      "sha256": "77EC2B47B8A177B4E379CAA76BF8FA7B0F96DC35512E158FF17E5D30D3B602D8",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-18",
+      "width": 24,
+      "height": 24,
+      "sha256": "920027C1374A36C8FFD8E9F2AA8A2967C71EEFDFB011F4511CB594EF94BFDCA5",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-19",
+      "width": 24,
+      "height": 24,
+      "sha256": "EF7C1F056F8F62688E4508D1A12062F191542213713289CF976251F7C1EE30B7",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "native-frame-20",
+      "width": 24,
+      "height": 24,
+      "sha256": "FDBF4A7E3BAB06F9EC5C765772779E76FE4F5A9B77B2B741B090C5D4236E8742",
+      "policy": "Original frame PNG\u0027s own palette; source text_window.c frame contract"
+    },
+    {
+      "name": "brendan-walk",
+      "width": 144,
+      "height": 32,
+      "sha256": "1F20AC7CB7EDD174957CD4EC3004F602C44E532BD6E79C34F3F04C06225034C3",
+      "policy": "Native palette refinement;368 clothing pixels; original alpha/frame count; top22 rows/frame unchanged; no AI asset"
+    },
+    {
+      "name": "brendan-front",
+      "width": 64,
+      "height": 64,
+      "sha256": "164946ABC24516DA9447F8CF6FBDE59F607E36C10EBAF5C7F046B74712520771",
+      "policy": "Native palette refinement;267 clothing pixels; original alpha/frame count; top35 rows/frame unchanged; no AI asset"
+    },
+    {
+      "name": "brendan-back",
+      "width": 64,
+      "height": 256,
+      "sha256": "6E7F7428C9B737B58B0C5606550055A0B4C67289D1A1D8AF1083DB8B1B5C88F8",
+      "policy": "Native palette refinement;2043 clothing pixels; original alpha/frame count; top35 rows/frame unchanged; no AI asset"
+    },
+    {
+      "name": "may-walk",
+      "width": 144,
+      "height": 32,
+      "sha256": "C8D806A99777284A4286E1E0687B19C4B28BA46B5729FAE048295446711A3993",
+      "policy": "Native palette refinement;200 clothing pixels; original alpha/frame count; top22 rows/frame unchanged; no AI asset"
+    },
+    {
+      "name": "may-front",
+      "width": 64,
+      "height": 64,
+      "sha256": "C11B0AF157FD7E87AE32AB8AD875F93C254075A4A7DD42FDC63EF50930D3028F",
+      "policy": "Native palette refinement;83 clothing pixels; original alpha/frame count; top35 rows/frame unchanged; no AI asset"
+    },
+    {
+      "name": "may-back",
+      "width": 64,
+      "height": 256,
+      "sha256": "E33DD62075D0F1478C57D96497925EA6EA1E71F9AFC02A825BD92428999F0066",
+      "policy": "Native palette refinement;806 clothing pixels; original alpha/frame count; top35 rows/frame unchanged; no AI asset"
+    }
+  ],
+  "aiAssets": "NONE: editable native indexed assets and palettes were sufficient",
+  "limits": "Edition animated composition; exact native intro timings/OAM/scanline effects not certified"
+}

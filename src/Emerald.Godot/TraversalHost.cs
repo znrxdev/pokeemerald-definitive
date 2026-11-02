@@ -18,6 +18,8 @@ public partial class TraversalHost : Control
     private readonly Dictionary<string,ImportedMap> _maps=[];
     private readonly Dictionary<string,Sprite2D> _npcs=[];
     private readonly HashSet<Key> _held=[];
+    private GameKeyBindings001 _productBindings=new();
+    private GameOptions? _productOptions;
     private readonly List<TraversalSnapshot> _frames=[];
     private readonly List<object> _inputEvents=[];
     private readonly List<object> _visualChecks=[];
@@ -49,6 +51,8 @@ public partial class TraversalHost : Control
         try
         {
             var args=OS.GetCmdlineUserArgs();
+            if(args.Contains("--startup-art-proof")){var gallery=new HeroArtGallery001();AddChild(gallery);gallery.Run(args.First(a=>a.StartsWith("--evidence-dir="))[15..]);return;}
+            if(args.FirstOrDefault(a=>a.StartsWith("--build-startup-assets=")) is {} startupAssets){StartupAssets001.Build(startupAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.Contains("--build-battle-cards001")){BattleArtAssets001.BuildOriginalCards(args.FirstOrDefault(a=>a.StartsWith("--card-output="))?[14..]);GetTree().Quit();return;}
             if(args.Contains("--build-battle-art001")){BattleArtAssets001.Build(args.First(a=>a.StartsWith("--art-source="))[13..]);GetTree().Quit();return;}
             ReadGameSaveArguments(args);
@@ -66,6 +70,7 @@ public partial class TraversalHost : Control
             if(args.Contains("--interiors-replay"))_interiorReplay=JsonSerializer.Deserialize<EventReplayDefinition>(Godot.FileAccess.GetFileAsString("res://Fixtures/interiors-054-replay.json"))!;
             if(args.Contains("--movement-replay"))_movementReplay=JsonSerializer.Deserialize<MovementReplayDefinition>(Godot.FileAccess.GetFileAsString("res://Fixtures/movement-057-replay.json"))!;
             var menuOwner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
+            _productBindings=menuOwner?.Bindings??ProductControls001.Load(args);_productOptions=menuOwner?.Options;
             _normalCampaign=menuOwner?.NewGameProfile is not null||menuOwner?.RequestedContinue==true||menuOwner?.Session?.IsCampaign==true;
             foreach(string name in (_replay is not null || _eventReplay is not null ? new[]{"LittlerootTown","Route101","OldaleTown"}:RegisteredMaps()))
             {
@@ -109,7 +114,7 @@ public partial class TraversalHost : Control
             {
                 // Only an unpublished load template. It never becomes a new party or invents an OTID.
                 _session=existingOwner?.Session??new(catalogue,"MAP_INSIDE_OF_TRUCK",2,2,eventContent:content,warpResources:ValidateWarpResources,
-                    gameState:ApplicationGameState.Empty(0),mapScripts:ReadCampaignScripts(),doors:ReadCampaignDoors(),deferLifecycle:true);
+                    gameState:ApplicationGameState.Empty(0),mapScripts:ReadCampaignScripts(),doors:ReadCampaignDoors(),options:existingOwner?.Options,deferLifecycle:true);
                 if(existingOwner?.RequestedContinue==true){_requestedLoad=_saveSlot;existingOwner.RequestedContinue=false;}
             }
             else
@@ -188,9 +193,11 @@ public partial class TraversalHost : Control
     public override void _Input(InputEvent input)
     {
         if(!_ready || input is not InputEventKey key || key.Echo)return;
-        Key code=key.PhysicalKeycode!=Key.None?key.PhysicalKeycode:key.Keycode;
+        Key physical=key.PhysicalKeycode!=Key.None?key.PhysicalKeycode:key.Keycode;
+        Key code=ProductControls001.Normalize(_productBindings,physical,_productOptions);
+        if(HandleProductPause(code,key.Pressed))return;
         if(key.Pressed)_held.Add(code);else _held.Remove(code);
-        _inputEvents.Add(new{tick=_session.Snapshot.Tick+1,key=code.ToString(),pressed=key.Pressed,origin=_replay is null&&_eventReplay is null&&_interiorReplay is null&&_movementReplay is null?"product keyboard":"Godot Input.ParseInputEvent → _Input"});
+        _inputEvents.Add(new{tick=_session.Snapshot.Tick+1,key=code.ToString(),physical=physical.ToString(),pressed=key.Pressed,origin=_replay is null&&_eventReplay is null&&_interiorReplay is null&&_movementReplay is null?"product keyboard":"Godot Input.ParseInputEvent → _Input"});
         if(key.Pressed && HandleGameSaveKey(code))return;
         if(key.Pressed && HandleTrainerKey(code))return;
         if(key.Pressed && code is Key.Z or Key.Enter or Key.Space)EventProductCommands.Activate(_session);
@@ -209,13 +216,16 @@ public partial class TraversalHost : Control
     private static Key KeyFor(string d)=>d switch{"Up"=>Key.Up,"Down"=>Key.Down,"Left"=>Key.Left,_=>Key.Right};
     private void Inject(string? d)
     {
-        if(_replayDirection is not null)Input.ParseInputEvent(new InputEventKey{PhysicalKeycode=KeyFor(_replayDirection),Keycode=KeyFor(_replayDirection),Pressed=false});
-        if(d is not null)Input.ParseInputEvent(new InputEventKey{PhysicalKeycode=KeyFor(d),Keycode=KeyFor(d),Pressed=true});
+        if(_replayDirection is not null){var code=ProductControls001.Physical(_productBindings,KeyFor(_replayDirection));Input.ParseInputEvent(new InputEventKey{PhysicalKeycode=code,Keycode=code,Pressed=false});}
+        if(d is not null){var code=ProductControls001.Physical(_productBindings,KeyFor(d));Input.ParseInputEvent(new InputEventKey{PhysicalKeycode=code,Keycode=code,Pressed=true});}
         Input.FlushBufferedEvents();_replayDirection=d;
     }
     public override void _PhysicsProcess(double delta)
     {
         if(!_ready||_finishing)return;
+        DriveStartupWorldValidation();
+        if(_finishing)return;
+        if(_productPause)return;
         try
         {
             long next=_session.Snapshot.Tick+1;

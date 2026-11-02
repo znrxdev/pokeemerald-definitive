@@ -18,7 +18,7 @@ public sealed record IndexedImage(int Width, int Height, byte[] Indices)
 public static class PngCodec
 {
     private static readonly byte[] Signature = [137, 80, 78, 71, 13, 10, 26, 10];
-    public static IndexedImage ReadIndexed(byte[] bytes)
+    public static IndexedImage ReadIndexed(byte[] bytes,int maximumIndex=15)
     {
         if (bytes.Length < 33 || !bytes.AsSpan(0, 8).SequenceEqual(Signature))throw new InvalidDataException("Not a PNG.");
         int offset = 8, width = 0, height = 0, depth = 0;bool ended = false;using var compressed = new MemoryStream();
@@ -32,7 +32,7 @@ public static class PngCodec
             {
                 if (length != 13)throw new InvalidDataException("Invalid IHDR.");
                 width = checked((int)BinaryPrimitives.ReadUInt32BigEndian(data[..4]));height = checked((int)BinaryPrimitives.ReadUInt32BigEndian(data.Slice(4, 4)));depth = data[8];
-                if (width is < 1 or > 8192 || height is < 1 or > 8192 || data[9] != 3 || data[10] != 0 || data[11] != 0 || data[12] != 0 || depth is not (1 or 2 or 4 or 8))throw new InvalidDataException("Only non-interlaced indexed PNG is supported.");
+                if (maximumIndex is not(15 or 255)||width is < 1 or > 8192 || height is < 1 or > 8192 || data[9] != 3 || data[10] != 0 || data[11] != 0 || data[12] != 0 || depth is not (1 or 2 or 4 or 8))throw new InvalidDataException("Only reviewed non-interlaced indexed PNG is supported.");
             }
             else if (type == "IDAT")compressed.Write(data);
             else if (type == "IEND") { ended = true;break; }
@@ -55,7 +55,7 @@ public static class PngCodec
             }
             for (int x = 0; x < width; x++)indices[y * width + x] = (byte)((packed[y * stride + x * depth / 8] >> (8 - depth - (x * depth % 8))) & ((1 << depth) - 1));
         }
-        if (indices.Any(x => x > 15))throw new InvalidDataException("PNG contains indices outside GBA 4bpp.");
+        if (indices.Any(x => x > maximumIndex))throw new InvalidDataException("PNG contains indices outside the requested bitplane.");
         return new(width, height, indices);
     }
     private static int Paeth(int a, int b, int c)

@@ -2,12 +2,12 @@ using System.Text.Json;
 namespace Emerald.Application;
 
 public enum PlayerAvatar : byte { Brendan, May }
-public enum FrontendPhase { Title, MainMenu, Options, Dialogue, Gender, NameEntry, NameConfirmation, ReadyForTruck, ContinueRequested }
+public enum FrontendPhase { Title, MainMenu, Options, Dialogue, Gender, NameEntry, NameConfirmation, ReadyForTruck, ContinueRequested, Opening }
 public enum TextSpeed : byte { Slow, Mid, Fast, Instant }
-public sealed record GameOptions(TextSpeed TextSpeed=TextSpeed.Mid,int WindowFrame=0,bool MonoSound=true,bool ShiftBattleStyle=true,bool BattleScenes=true)
+public sealed record GameOptions(TextSpeed TextSpeed=TextSpeed.Mid,int WindowFrame=0,bool MonoSound=true,bool ShiftBattleStyle=true,bool BattleScenes=true,ButtonMode001 ButtonMode=ButtonMode001.Normal)
 {
     public int CharacterDelay => TextSpeed switch { TextSpeed.Slow=>8,TextSpeed.Mid=>4,_=>1 };
-    public void Validate(){if(!Enum.IsDefined(TextSpeed)||WindowFrame is <0 or >19)throw new InvalidDataException("Invalid original options value.");}
+    public void Validate(){if(!Enum.IsDefined(TextSpeed)||!Enum.IsDefined(ButtonMode)||WindowFrame is <0 or >19)throw new InvalidDataException("Invalid original options value.");}
 }
 public sealed record FrontendContent(Dictionary<string,string> Texts,Dictionary<string,string> SourceHashes);
 public sealed record PlayerProfile(string Name,PlayerAvatar Avatar);
@@ -25,12 +25,27 @@ public sealed class FrontendSession
     public GameOptions Options{get;private set;}
     public FrontendSnapshot Snapshot=>new(_tick,_phase,_selection,_message,_page,_playback.VisibleCharacters,_playback.PauseRemaining,_avatar,_name,_yes,Options);
     public bool CanContinue {get;}
+    public StartupSequence001 Opening {get;}=new();
+    public int OptionSelection {get;private set;}
+    public void MoveOption(int direction)=>OptionSelection=(OptionSelection+direction+8)%8;
+    public void ChangeOption(int direction)
+    {
+        if(direction is not(-1 or 1))throw new ArgumentOutOfRangeException(nameof(direction));
+        Options=OptionSelection switch
+        {
+            0=>Options with{TextSpeed=(TextSpeed)(((int)Options.TextSpeed+direction+3)%3)},
+            1=>Options with{BattleScenes=!Options.BattleScenes},2=>Options with{ShiftBattleStyle=!Options.ShiftBattleStyle},
+            3=>Options with{MonoSound=!Options.MonoSound},4=>Options with{ButtonMode=(ButtonMode001)(((int)Options.ButtonMode+direction+3)%3)},
+            5=>Options with{WindowFrame=(Options.WindowFrame+direction+20)%20},_=>Options
+        };Options.Validate();
+    }
     public string CurrentPage=>_message is null?"":_playback.Text;
     public string VisibleText=>CurrentPage[..Math.Min(_playback.VisibleCharacters,CurrentPage.Length)];
     public PlayerProfile Profile=>_phase==FrontendPhase.ReadyForTruck?new(_name,_avatar):throw new InvalidOperationException("New-game introduction not confirmed.");
-    public FrontendSession(FrontendContent content,GameOptions? options=null,bool canContinue=false)
+    public FrontendSession(FrontendContent content,GameOptions? options=null,bool canContinue=false,bool playOpening=false)
     {
         _content=content;CanContinue=canContinue;Options=options??new();Options.Validate();
+        if(playOpening)_phase=FrontendPhase.Opening;
         foreach(string id in _speech.Concat(["gText_Birch_WhatsYourName","gText_Birch_SoItsPlayer","gText_Birch_YourePlayer","gText_Birch_AreYouReady"]))
             if(!content.Texts.ContainsKey(id))throw new InvalidDataException("Original intro text unavailable: "+id);
     }
@@ -40,7 +55,7 @@ public sealed class FrontendSession
     private void Message(string id){_message=id;_page=0;LoadPage();_phase=FrontendPhase.Dialogue;}
     public void Tick()
     {
-        _tick++;if(_phase!=FrontendPhase.Dialogue)return;
+        _tick++;if(_phase==FrontendPhase.Opening){Opening.Tick();if(Opening.Scene==StartupScene001.Complete)_phase=FrontendPhase.Title;return;}if(_phase!=FrontendPhase.Dialogue)return;
         _playback.Tick(Options);
     }
     public void Navigate(int direction)
@@ -68,6 +83,7 @@ public sealed class FrontendSession
     {
         switch(_phase)
         {
+            case FrontendPhase.Opening:Opening.Skip();_phase=FrontendPhase.Title;return;
             case FrontendPhase.Title:_phase=FrontendPhase.MainMenu;return;
             case FrontendPhase.MainMenu:
                 if(CanContinue&&_selection==0){_phase=FrontendPhase.ContinueRequested;return;}
