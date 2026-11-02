@@ -1,0 +1,552 @@
+{
+  "CanonicalCodeCommit": "21d7634c52a096ab5cccf68555f3fc958b509def",
+  "WindowsSourceCommit": "98d69e8964d88a5d0468453086f5dbc2c821b757",
+  "Files": [
+    {
+      "Path": "docs/battle-animations-003/AI-SOURCE003.md",
+      "Bytes": 5601,
+      "CanonicalSha256": "3df8742b5fa4a51521e3a61e17978ea3c7ecc9412926e616ce8c748a496c4381",
+      "StageSha256": "3df8742b5fa4a51521e3a61e17978ea3c7ecc9412926e616ce8c748a496c4381",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "docs/battle-animations-003/MOVE-COVERAGE.json",
+      "Bytes": 413228,
+      "CanonicalSha256": "0d86df1cc641a0751958d6f2792f7bebdacca3941293366ac148cfa59dd05231",
+      "StageSha256": "0d86df1cc641a0751958d6f2792f7bebdacca3941293366ac148cfa59dd05231",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "docs/battle-animations-003/MOVE-SOURCE-MAP.json",
+      "Bytes": 298456,
+      "CanonicalSha256": "8b7bee73dc85c764652567ffcde2dbf46617c1706b8293dd5144d182dad6c2ce",
+      "StageSha256": "8b7bee73dc85c764652567ffcde2dbf46617c1706b8293dd5144d182dad6c2ce",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "docs/battle-animations-003/TRANSITION-SOURCE.md",
+      "Bytes": 10291,
+      "CanonicalSha256": "a5f88dee06d787f40df992ec67dc210c8b79934e505a88db98d68565f2bb5785",
+      "StageSha256": "a5f88dee06d787f40df992ec67dc210c8b79934e505a88db98d68565f2bb5785",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "docs/battle-animations-003/VISUAL-CONTRACT.md",
+      "Bytes": 2803,
+      "CanonicalSha256": "1cfd99bb3a880ae4f7e72024133f559ab6e3a17bf3153f2c06e4fd36bb9202b7",
+      "StageSha256": "1cfd99bb3a880ae4f7e72024133f559ab6e3a17bf3153f2c06e4fd36bb9202b7",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Application/BattlePresentation.cs",
+      "Bytes": 1521,
+      "CanonicalSha256": "3265440340ee274ed0344199fb547349c03a3d4af63d0fbf631e5fd43c2079db",
+      "StageSha256": "3265440340ee274ed0344199fb547349c03a3d4af63d0fbf631e5fd43c2079db",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Application/BattleVisual003.cs",
+      "Bytes": 13256,
+      "CanonicalSha256": "6a0dec96ea290075b35f307333f336522b93e21f29bde0a9b1023c4f22b0055f",
+      "StageSha256": "6a0dec96ea290075b35f307333f336522b93e21f29bde0a9b1023c4f22b0055f",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Application/EncounterBattleMenu067.cs",
+      "Bytes": 10464,
+      "CanonicalSha256": "d9eb52ce83bf0652740e3a179b8bcd2e29c02c23771b01c6f3cb29e46ad93ced",
+      "StageSha256": "d9eb52ce83bf0652740e3a179b8bcd2e29c02c23771b01c6f3cb29e46ad93ced",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Application/StarterRescueSession.cs",
+      "Bytes": 8309,
+      "CanonicalSha256": "994e82bd1208036445addd78901f3096d2a458aeef78d54fdae3dcc37d565911",
+      "StageSha256": "994e82bd1208036445addd78901f3096d2a458aeef78d54fdae3dcc37d565911",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Application/TrainerBattleMenu098.cs",
+      "Bytes": 10359,
+      "CanonicalSha256": "fd3d65df52b689d1b64828b50ea74d04401dafec7875b2e64e803650310751a4",
+      "StageSha256": "fd3d65df52b689d1b64828b50ea74d04401dafec7875b2e64e803650310751a4",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Application/TrainerCampaignSession098.cs",
+      "Bytes": 10209,
+      "CanonicalSha256": "4e36564a920ca61755d7b26270953cf0642d931c6a9ed664335762e1ec304fdc",
+      "StageSha256": "4e36564a920ca61755d7b26270953cf0642d931c6a9ed664335762e1ec304fdc",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Battle/BattleState.cs",
+      "Bytes": 55642,
+      "CanonicalSha256": "ae294cf7df43b819b2310da82cc818783c703196dfe432ae0076654c26da1b99",
+      "StageSha256": "ae294cf7df43b819b2310da82cc818783c703196dfe432ae0076654c26da1b99",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Battle/TrainerAiPolicy.Advanced003.cs",
+      "Bytes": 4531,
+      "CanonicalSha256": "46a298266a89b422c60ccb9362af937226c476a09efd50f014bf092dc1ed98ed",
+      "StageSha256": "46a298266a89b422c60ccb9362af937226c476a09efd50f014bf092dc1ed98ed",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Battle/TrainerAiPolicy.BadMoves.cs",
+      "Bytes": 3263,
+      "CanonicalSha256": "a23054deb6e6772440a9ddbf9f1d7c44fedf8dbdcde6fe945f0e1b802b891695",
+      "StageSha256": "a23054deb6e6772440a9ddbf9f1d7c44fedf8dbdcde6fe945f0e1b802b891695",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Battle/TrainerAiPolicy.cs",
+      "Bytes": 5796,
+      "CanonicalSha256": "bbf5eb20161b6bc126762afb093e3e7c53b88de1da9bfb0852e8f2131d6fb299",
+      "StageSha256": "bbf5eb20161b6bc126762afb093e3e7c53b88de1da9bfb0852e8f2131d6fb299",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Battle/TrainerBattleSession.cs",
+      "Bytes": 21908,
+      "CanonicalSha256": "a8ef860ee543f276db9e98369cfa87091a1046001c502ff87951874a3dc498ef",
+      "StageSha256": "a8ef860ee543f276db9e98369cfa87091a1046001c502ff87951874a3dc498ef",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimationGallery003.cs",
+      "Bytes": 7223,
+      "CanonicalSha256": "ed8a30dad69a7edeac7145cb8b2841c0e4fb6dcfc1dff602e92414ad09021da4",
+      "StageSha256": "ed8a30dad69a7edeac7145cb8b2841c0e4fb6dcfc1dff602e92414ad09021da4",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimationGallery003.cs.uid",
+      "Bytes": 20,
+      "CanonicalSha256": "4ee4a310d015d41d96ce2c22a6dea34b9bd865f2888d0f40e3e13a57c62f16c3",
+      "StageSha256": "4ee4a310d015d41d96ce2c22a6dea34b9bd865f2888d0f40e3e13a57c62f16c3",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/ball-open.png",
+      "Bytes": 202,
+      "CanonicalSha256": "dfcf3a31e16defb083bf3fe0acbd0736b3c3c19dafdb6b7275780729a49e88eb",
+      "StageSha256": "dfcf3a31e16defb083bf3fe0acbd0736b3c3c19dafdb6b7275780729a49e88eb",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/ball-open.png.import",
+      "Bytes": 952,
+      "CanonicalSha256": "024273c576abedf5b0a72b25243ad8e02e4563baca3a95be8882b12285a3e017",
+      "StageSha256": "024273c576abedf5b0a72b25243ad8e02e4563baca3a95be8882b12285a3e017",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/confuse-ray.png",
+      "Bytes": 118,
+      "CanonicalSha256": "7700dee98fbd995c080001a85a57ff31723a40a1726336cab2388b698551fff5",
+      "StageSha256": "7700dee98fbd995c080001a85a57ff31723a40a1726336cab2388b698551fff5",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/confuse-ray.png.import",
+      "Bytes": 957,
+      "CanonicalSha256": "3b8c598078a76a1284b40eb22a2354a70e393e2a926351e94911ed1c331b92ce",
+      "StageSha256": "3b8c598078a76a1284b40eb22a2354a70e393e2a926351e94911ed1c331b92ce",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/ember.png",
+      "Bytes": 670,
+      "CanonicalSha256": "14392607c86aae59442b0870b53f41020219f411c768dd41166f7b18b545c792",
+      "StageSha256": "14392607c86aae59442b0870b53f41020219f411c768dd41166f7b18b545c792",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/ember.png.import",
+      "Bytes": 939,
+      "CanonicalSha256": "70232f72fe299a7a56bb59a64ed0cf6a29f3b64c1561495d0721df3c6a99cf05",
+      "StageSha256": "70232f72fe299a7a56bb59a64ed0cf6a29f3b64c1561495d0721df3c6a99cf05",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/focus-energy.png",
+      "Bytes": 386,
+      "CanonicalSha256": "03c877bfaa6fdfadbe62eb73aca2375755443b0597b2c04909b8736a9a82b4a3",
+      "StageSha256": "03c877bfaa6fdfadbe62eb73aca2375755443b0597b2c04909b8736a9a82b4a3",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/focus-energy.png.import",
+      "Bytes": 961,
+      "CanonicalSha256": "c5ea2451ad9ad948f6083dfb1029f72754b6025ba1f515d2254eefe2ef6fb085",
+      "StageSha256": "c5ea2451ad9ad948f6083dfb1029f72754b6025ba1f515d2254eefe2ef6fb085",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/heal-star.png",
+      "Bytes": 940,
+      "CanonicalSha256": "90575a6be237813f9c0f1460002a929f170dd3ea9e6b4adb43f9235a4ad74bde",
+      "StageSha256": "90575a6be237813f9c0f1460002a929f170dd3ea9e6b4adb43f9235a4ad74bde",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/heal-star.png.import",
+      "Bytes": 952,
+      "CanonicalSha256": "0b46502cdc8a5e787aa7a5a0f7e9dd6fd0f0f280dc2fc8f2d7694bdfe0a5ed9e",
+      "StageSha256": "0b46502cdc8a5e787aa7a5a0f7e9dd6fd0f0f280dc2fc8f2d7694bdfe0a5ed9e",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/impact.png",
+      "Bytes": 249,
+      "CanonicalSha256": "abba05f90ae559c869ea32460221337b1c81a4b357864881ad0115a4e1c3694a",
+      "StageSha256": "abba05f90ae559c869ea32460221337b1c81a4b357864881ad0115a4e1c3694a",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/impact.png.import",
+      "Bytes": 943,
+      "CanonicalSha256": "09055dcaa6108b479a60edd468687f55d5ae25a6e9982e230870a3ddb3071932",
+      "StageSha256": "09055dcaa6108b479a60edd468687f55d5ae25a6e9982e230870a3ddb3071932",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/manifest.json",
+      "Bytes": 26680,
+      "CanonicalSha256": "9ddffd1f22dfe694801dc5138027d82605bc73d97826b40e2ee5e4a76e4ab434",
+      "StageSha256": "9ddffd1f22dfe694801dc5138027d82605bc73d97826b40e2ee5e4a76e4ab434",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/noise-line.png",
+      "Bytes": 527,
+      "CanonicalSha256": "cda2d08c0b45d771dafe56525e76558b4269723e9fada81ec536b6dd57f96f60",
+      "StageSha256": "cda2d08c0b45d771dafe56525e76558b4269723e9fada81ec536b6dd57f96f60",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/noise-line.png.import",
+      "Bytes": 955,
+      "CanonicalSha256": "71522a6acc816750af523faf612ae50c04245a03d50adab78b8ed5f5b112c5ad",
+      "StageSha256": "71522a6acc816750af523faf612ae50c04245a03d50adab78b8ed5f5b112c5ad",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/orb.png",
+      "Bytes": 344,
+      "CanonicalSha256": "25143408671c95a23b7ce0e36443f694c00fe8246715f0a035345f0e042e0cb8",
+      "StageSha256": "25143408671c95a23b7ce0e36443f694c00fe8246715f0a035345f0e042e0cb8",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/orb.png.import",
+      "Bytes": 933,
+      "CanonicalSha256": "a56647f07be223fc0956ab47dc4d86b8880de722e592c1b77ca59f816f808788",
+      "StageSha256": "a56647f07be223fc0956ab47dc4d86b8880de722e592c1b77ca59f816f808788",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/player-brendan-back.png",
+      "Bytes": 3248,
+      "CanonicalSha256": "632ca21227ce2b274d74c7bd3467d12d2531f0fe421cca9a1b9b5a5bac1d04bc",
+      "StageSha256": "632ca21227ce2b274d74c7bd3467d12d2531f0fe421cca9a1b9b5a5bac1d04bc",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/player-brendan-back.png.import",
+      "Bytes": 982,
+      "CanonicalSha256": "9132b73c24de8ea1c04dafde2e7b59e34c233bbb2a447fc4218f74475b9114df",
+      "StageSha256": "9132b73c24de8ea1c04dafde2e7b59e34c233bbb2a447fc4218f74475b9114df",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/player-brendan-front.png",
+      "Bytes": 965,
+      "CanonicalSha256": "9e69f704e6066e27c4bd8bbbb1dbea47e59f58a019b4de5f8e1be7d2846e9d36",
+      "StageSha256": "9e69f704e6066e27c4bd8bbbb1dbea47e59f58a019b4de5f8e1be7d2846e9d36",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/player-brendan-front.png.import",
+      "Bytes": 985,
+      "CanonicalSha256": "a0eb238776b73090ad372e934b3ea2092087e1c20e178be159a1479ec567744b",
+      "StageSha256": "a0eb238776b73090ad372e934b3ea2092087e1c20e178be159a1479ec567744b",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/player-may-back.png",
+      "Bytes": 3135,
+      "CanonicalSha256": "15a2d2da06dbc4d24f0a40919d65bc2f301af2db9a0129c777b992b01e939909",
+      "StageSha256": "15a2d2da06dbc4d24f0a40919d65bc2f301af2db9a0129c777b992b01e939909",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/player-may-back.png.import",
+      "Bytes": 968,
+      "CanonicalSha256": "1c964aa80ee6c19b4f571d6eec9599b3cee44b0485af5a6149f7ccf7c5e0f049",
+      "StageSha256": "1c964aa80ee6c19b4f571d6eec9599b3cee44b0485af5a6149f7ccf7c5e0f049",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/player-may-front.png",
+      "Bytes": 937,
+      "CanonicalSha256": "e204b34ba98ff002cfc34903a60f4ecc3f322d5650085f541d9bf9c99fd4c399",
+      "StageSha256": "e204b34ba98ff002cfc34903a60f4ecc3f322d5650085f541d9bf9c99fd4c399",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/player-may-front.png.import",
+      "Bytes": 973,
+      "CanonicalSha256": "30e2dd3a0dcbb42b9b52ea862291ae5ae06f9751208b49c046a1c0513f5e6009",
+      "StageSha256": "30e2dd3a0dcbb42b9b52ea862291ae5ae06f9751208b49c046a1c0513f5e6009",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/poke-ball.png",
+      "Bytes": 271,
+      "CanonicalSha256": "6e687b9600d382cc8bd44977ac9543081ae3cd8a317393b8b2cf7e3a5848d4bd",
+      "StageSha256": "6e687b9600d382cc8bd44977ac9543081ae3cd8a317393b8b2cf7e3a5848d4bd",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/poke-ball.png.import",
+      "Bytes": 952,
+      "CanonicalSha256": "1c5426b23a0508777fcb3cc8c383fcef49c810815bb381cf4150a90b78af275c",
+      "StageSha256": "1c5426b23a0508777fcb3cc8c383fcef49c810815bb381cf4150a90b78af275c",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/ring.png",
+      "Bytes": 161,
+      "CanonicalSha256": "0087f445a9e391918831d26e182afa083556f65a805d09d4d49a73cb09bc39b2",
+      "StageSha256": "0087f445a9e391918831d26e182afa083556f65a805d09d4d49a73cb09bc39b2",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/ring.png.import",
+      "Bytes": 937,
+      "CanonicalSha256": "7147ca9b12b3d4b6471c80a80de84df7f2bbc2a05891cb27e728cd02fd936a4e",
+      "StageSha256": "7147ca9b12b3d4b6471c80a80de84df7f2bbc2a05891cb27e728cd02fd936a4e",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/sand.png",
+      "Bytes": 125,
+      "CanonicalSha256": "048d9948bb152be65e28c039060a6f87f94ff0dc788f498c9736398bc46f681f",
+      "StageSha256": "048d9948bb152be65e28c039060a6f87f94ff0dc788f498c9736398bc46f681f",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/sand.png.import",
+      "Bytes": 936,
+      "CanonicalSha256": "5ca1455e44ba1e4237009e8bb9f99fc8fdd8812426e87c6acaec4d2fd3dd72b9",
+      "StageSha256": "5ca1455e44ba1e4237009e8bb9f99fc8fdd8812426e87c6acaec4d2fd3dd72b9",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/scratch.png",
+      "Bytes": 499,
+      "CanonicalSha256": "91950dedf3ace0a4a8da072d1766aeccd0dd64169e854e37ada37a234137ecc8",
+      "StageSha256": "91950dedf3ace0a4a8da072d1766aeccd0dd64169e854e37ada37a234137ecc8",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/scratch.png.import",
+      "Bytes": 946,
+      "CanonicalSha256": "0711bd00965d28a3d59683591b7d227835bf767a20c8442f0aab82a0616156d2",
+      "StageSha256": "0711bd00965d28a3d59683591b7d227835bf767a20c8442f0aab82a0616156d2",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/string-thread.png",
+      "Bytes": 96,
+      "CanonicalSha256": "bfed8d67e1eb3c87379a2606f85eb432ec1fa0007100a241e974d4eeacffdb02",
+      "StageSha256": "bfed8d67e1eb3c87379a2606f85eb432ec1fa0007100a241e974d4eeacffdb02",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/string-thread.png.import",
+      "Bytes": 964,
+      "CanonicalSha256": "64450e4eb65fd38245c86d3e4a75c108738b72189e2187793139a66156f1b06f",
+      "StageSha256": "64450e4eb65fd38245c86d3e4a75c108738b72189e2187793139a66156f1b06f",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/string-wrap.png",
+      "Bytes": 254,
+      "CanonicalSha256": "30e0864ec26134af8384a119cf9dddcf359cf7ad607d6e27acf8aca99370f230",
+      "StageSha256": "30e0864ec26134af8384a119cf9dddcf359cf7ad607d6e27acf8aca99370f230",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/string-wrap.png.import",
+      "Bytes": 958,
+      "CanonicalSha256": "0f958ac72c941576184b341876a3df03bbfa1975504ead53a2f881891861d45d",
+      "StageSha256": "0f958ac72c941576184b341876a3df03bbfa1975504ead53a2f881891861d45d",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/trainer-allen.png",
+      "Bytes": 769,
+      "CanonicalSha256": "773fa292daedadddeb5139dfeaf7fe43f56620e9ebf29806dc784bcd9f589771",
+      "StageSha256": "773fa292daedadddeb5139dfeaf7fe43f56620e9ebf29806dc784bcd9f589771",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/trainer-allen.png.import",
+      "Bytes": 964,
+      "CanonicalSha256": "a3a461a63c827afa1790f87a111e1c8daf34c112af24fc62809be152e45b4b40",
+      "StageSha256": "a3a461a63c827afa1790f87a111e1c8daf34c112af24fc62809be152e45b4b40",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/trainer-rick.png",
+      "Bytes": 911,
+      "CanonicalSha256": "66440fe5cbcdec591947242ff0feebbb3397d00538aeb7d65b4733081781ee1e",
+      "StageSha256": "66440fe5cbcdec591947242ff0feebbb3397d00538aeb7d65b4733081781ee1e",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/trainer-rick.png.import",
+      "Bytes": 961,
+      "CanonicalSha256": "ebff871909d24aae1c6cd67f26909b1c996a174d3810de9d34ad78dcbef651c7",
+      "StageSha256": "ebff871909d24aae1c6cd67f26909b1c996a174d3810de9d34ad78dcbef651c7",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/trainer-tiana.png",
+      "Bytes": 816,
+      "CanonicalSha256": "92a2df8bee480fccc73c3dd0060dff026cb88fda6b3837c1d6ede9bc7b034ec5",
+      "StageSha256": "92a2df8bee480fccc73c3dd0060dff026cb88fda6b3837c1d6ede9bc7b034ec5",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/trainer-tiana.png.import",
+      "Bytes": 964,
+      "CanonicalSha256": "4f5317af4c70b919bc4ced42232bc58e9166207939b001c96607a47f8c7602fa",
+      "StageSha256": "4f5317af4c70b919bc4ced42232bc58e9166207939b001c96607a47f8c7602fa",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/water-bubble.png",
+      "Bytes": 258,
+      "CanonicalSha256": "83e26f254e2ba817abe4b6e9271393a6650aa73e1a71b865ebff36749d24f920",
+      "StageSha256": "83e26f254e2ba817abe4b6e9271393a6650aa73e1a71b865ebff36749d24f920",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/water-bubble.png.import",
+      "Bytes": 961,
+      "CanonicalSha256": "59053f4e9709cb5ae95dafcca7fe522d580c3e81c7de828a0ddaad1786a5e64a",
+      "StageSha256": "59053f4e9709cb5ae95dafcca7fe522d580c3e81c7de828a0ddaad1786a5e64a",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/water-impact.png",
+      "Bytes": 258,
+      "CanonicalSha256": "396ca9e8bbec583efdec24a18fe5d7eca511cd4bba38cce68e5ca110276671bd",
+      "StageSha256": "396ca9e8bbec583efdec24a18fe5d7eca511cd4bba38cce68e5ca110276671bd",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleAnimations003/water-impact.png.import",
+      "Bytes": 961,
+      "CanonicalSha256": "8693210afbed9a37b5dbf54f60948e552ab9f2961f835ab368f6fdd492b7d3a9",
+      "StageSha256": "8693210afbed9a37b5dbf54f60948e552ab9f2961f835ab368f6fdd492b7d3a9",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleOverlay.Visual003.cs",
+      "Bytes": 9706,
+      "CanonicalSha256": "fff6b5d36ec95beab9642337f618e4307de11b73db658d83cf69dcb7522313e4",
+      "StageSha256": "fff6b5d36ec95beab9642337f618e4307de11b73db658d83cf69dcb7522313e4",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleOverlay.Visual003.cs.uid",
+      "Bytes": 20,
+      "CanonicalSha256": "e3845c9d6e46294949ee2c62bdd5518ff9a1854619c4a11464c2662a2018205d",
+      "StageSha256": "e3845c9d6e46294949ee2c62bdd5518ff9a1854619c4a11464c2662a2018205d",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleOverlay066.cs",
+      "Bytes": 13730,
+      "CanonicalSha256": "8dfd7836015112eb909f08aef789b1670960293ffd3b1b3af19c1e7bd97e6d89",
+      "StageSha256": "8dfd7836015112eb909f08aef789b1670960293ffd3b1b3af19c1e7bd97e6d89",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleVisualAssets003.cs",
+      "Bytes": 13256,
+      "CanonicalSha256": "72e85026af41adbf301d2bc130fb952b24976bcb4f71ed8fcb1cd1ab405fd8b8",
+      "StageSha256": "72e85026af41adbf301d2bc130fb952b24976bcb4f71ed8fcb1cd1ab405fd8b8",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BattleVisualAssets003.cs.uid",
+      "Bytes": 20,
+      "CanonicalSha256": "a64bd58e36ff9d5c90fe2f91b34d3dafa5ec6001bac9cccbd01c887aee48c335",
+      "StageSha256": "a64bd58e36ff9d5c90fe2f91b34d3dafa5ec6001bac9cccbd01c887aee48c335",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/BootHost.cs",
+      "Bytes": 11849,
+      "CanonicalSha256": "b14f5aa3d27be7de04cabdf5703c2578858c1e15116bc2b36a5e64b6eebece28",
+      "StageSha256": "34ea1283862d7007b725a729af5c380a5273b14b524bdeee9385e1967c5c45c2",
+      "SelectiveHooks": true
+    },
+    {
+      "Path": "src/Emerald.Godot/TraversalHost.BattleVisual003.cs",
+      "Bytes": 6066,
+      "CanonicalSha256": "e3e796e8f9cd2b2f552f6c7d751047b5ab7d262e44c85102e2c79fc88e545ffb",
+      "StageSha256": "e3e796e8f9cd2b2f552f6c7d751047b5ab7d262e44c85102e2c79fc88e545ffb",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/TraversalHost.BattleVisual003.cs.uid",
+      "Bytes": 19,
+      "CanonicalSha256": "7ecb2a8d66cdb9b23663449d300a6d5573f31f52b61cdfd73b1b8adb4fc0c081",
+      "StageSha256": "7ecb2a8d66cdb9b23663449d300a6d5573f31f52b61cdfd73b1b8adb4fc0c081",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/TraversalHost.TrainerIntegration.cs",
+      "Bytes": 9379,
+      "CanonicalSha256": "1465ccec30d2bc13d620f2f9061921c8b6fd7f9b68f0c9ce687f88d242048090",
+      "StageSha256": "1465ccec30d2bc13d620f2f9061921c8b6fd7f9b68f0c9ce687f88d242048090",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "src/Emerald.Godot/TraversalHost.cs",
+      "Bytes": 36668,
+      "CanonicalSha256": "7fcd96ff12762b802f3eb90084810df26cd807a34432a179749ea9000b5e634e",
+      "StageSha256": "bece8e6aca57783a4023b08475bf277df4e0f6fb943e6dc7bd12a90d0bd5f657",
+      "SelectiveHooks": true
+    },
+    {
+      "Path": "tests/Emerald.Application.Tests/BattleTransition003Tests.cs",
+      "Bytes": 2357,
+      "CanonicalSha256": "578506eabf6a5850e62bafed0b616b3846af4eddcc0640186f7bec941dce25a0",
+      "StageSha256": "578506eabf6a5850e62bafed0b616b3846af4eddcc0640186f7bec941dce25a0",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "tests/Emerald.Application.Tests/BattleVisualPlayback003Tests.cs",
+      "Bytes": 14210,
+      "CanonicalSha256": "73c1e108858b2fb9f63a1ab472b126fd98ad45370024caf687f74d0739f71c7c",
+      "StageSha256": "73c1e108858b2fb9f63a1ab472b126fd98ad45370024caf687f74d0739f71c7c",
+      "SelectiveHooks": false
+    },
+    {
+      "Path": "tests/Emerald.Battle.Tests/TrainerAiAdvanced003Tests.cs",
+      "Bytes": 7800,
+      "CanonicalSha256": "08d83476463ac2c390739a2e6e079248b224fee81ebd5ed85a3afa17b7f52f61",
+      "StageSha256": "08d83476463ac2c390739a2e6e079248b224fee81ebd5ed85a3afa17b7f52f61",
+      "SelectiveHooks": false
+    }
+  ]
+}

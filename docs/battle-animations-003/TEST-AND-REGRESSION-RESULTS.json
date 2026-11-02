@@ -1,0 +1,92 @@
+{
+  "Status": "PASS",
+  "Before": "C:\\Users\\PC\\Documents\\Codex\\battle-ai-switching-002",
+  "Trainers": 3,
+  "MoveTurns": 12,
+  "ForcedAndVoluntarySwitch": true,
+  "DefeatedMembers": 6,
+  "EquivalentToBattle002": true,
+  "NormalVersusAcceleratedEquivalent": true,
+  "GodotVersusWindowsEquivalent": true,
+  "GalleryLogicalOutputsByteEquivalent": true,
+  "WildVictoryEscapeAndSaveEquivalent": true,
+  "SaveContractsUnchanged": true,
+  "Rows": [
+    {
+      "Label": "godot-animated30",
+      "Process": 27136,
+      "SaveSha256": "525F1A26310FE6C4664E09B8F1F2E0D2CCA43D48BCE30A75EB4353596C3C271F",
+      "Random": {
+        "A": 2411501714,
+        "B": 201842940,
+        "C": 2297424796,
+        "Counter": 117,
+        "Stream": 1
+      },
+      "Playback": {
+        "Events": 80,
+        "Ticks": 2766,
+        "Speed": 1,
+        "Children": null
+      }
+    },
+    {
+      "Label": "godot-accelerated60",
+      "Process": 3752,
+      "SaveSha256": "525F1A26310FE6C4664E09B8F1F2E0D2CCA43D48BCE30A75EB4353596C3C271F",
+      "Random": {
+        "A": 2411501714,
+        "B": 201842940,
+        "C": 2297424796,
+        "Counter": 117,
+        "Stream": 1
+      },
+      "Playback": {
+        "Events": 80,
+        "Ticks": 10200,
+        "Speed": 600,
+        "Children": null
+      }
+    },
+    {
+      "Label": "windows-animated60",
+      "Process": 3412,
+      "SaveSha256": "525F1A26310FE6C4664E09B8F1F2E0D2CCA43D48BCE30A75EB4353596C3C271F",
+      "Random": {
+        "A": 2411501714,
+        "B": 201842940,
+        "C": 2297424796,
+        "Counter": 117,
+        "Stream": 1
+      },
+      "Playback": {
+        "Events": 80,
+        "Ticks": 2766,
+        "Speed": 1,
+        "Children": 0
+      }
+    },
+    {
+      "Label": "godot-read-windows30",
+      "Process": 22496,
+      "SaveSha256": "525F1A26310FE6C4664E09B8F1F2E0D2CCA43D48BCE30A75EB4353596C3C271F",
+      "Random": {
+        "A": 2411501714,
+        "B": 201842940,
+        "C": 2297424796,
+        "Counter": 117,
+        "Stream": 1
+      },
+      "Playback": null
+    }
+  ],
+  "WildRandom": {
+    "A": 2517185820,
+    "B": 3520282534,
+    "C": 1983288590,
+    "Counter": 64,
+    "Stream": 1
+  },
+  "WildSaveSha256": "8AABB535F863D2B33FAF01877425D7B6B3B3595E77FB9A7F0B7894AF69041395",
+  "Kind": "DIRECTED_RUNTIME_NOT_AUTONOMOUS"
+}
