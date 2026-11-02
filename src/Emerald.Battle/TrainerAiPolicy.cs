@@ -30,13 +30,14 @@ public readonly record struct TrainerAiDecision(
 /// stages for the migrated move/species subset. It is deliberately not claimed
 /// to implement the full native AI (items, switching, prediction or RNG policy).
 /// </summary>
-public sealed class SourceBackedTrainerActionPolicy : ITrainerActionPolicy
+public sealed partial class SourceBackedTrainerActionPolicy : ITrainerActionPolicy
 {
     public TrainerAiFlags Flags { get; }
+    public bool EditionUniformBestV1 {get;}
 
-    public SourceBackedTrainerActionPolicy(TrainerAiFlags flags = TrainerAiFlags.BasicTrainer)
+    public SourceBackedTrainerActionPolicy(TrainerAiFlags flags = TrainerAiFlags.BasicTrainer,bool editionUniformBestV1=false)
     {
-        Flags = flags;
+        Flags = flags;EditionUniformBestV1=editionUniformBestV1;
     }
 
     public MoveId SelectMove(BattleState battle) => Decide(battle).Move
@@ -52,7 +53,7 @@ public sealed class SourceBackedTrainerActionPolicy : ITrainerActionPolicy
             var move = MoveCatalog.Get(pair.Key);
             if (move.Category == MoveCategory.Status)
             {
-                candidates[pair.Key] = 0;
+                candidates[pair.Key] = (Flags&TrainerAiFlags.CheckBadMove)!=0?StatusBadMovePenalty(battle,move):0;
                 continue;
             }
 

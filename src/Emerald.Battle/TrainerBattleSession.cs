@@ -99,8 +99,8 @@ public sealed class TrainerBattleSession
     public TurnResult ResolveTurn(MoveId playerMove,ref Sfc32Random random)
     {
         EnsureActive();
-        var intent=SelectOpponentIntent107();
-        var result = Battle.ResolveTurn(playerMove, ref random, intent.Move);
+        var actionRandom=random;var intent=SelectOpponentIntent107(ref actionRandom);
+        var result = Battle.ResolveTurn(playerMove, ref actionRandom, intent.Move);random=actionRandom;
         LastTrainerDecision=intent.Decision;
         CompleteTurn(result);
         return result;
@@ -108,24 +108,24 @@ public sealed class TrainerBattleSession
 
     public TrainerItemTurn103 UsePlayerItem(InventoryState inventory,ItemId item,int slot,int moveSlot,ref Sfc32Random random)
     {
-        EnsureActive();TrainerAiDecision? decision=null;
+        EnsureActive();TrainerAiDecision? decision=null;var actionRandom=random;
         var committed=BattleItemEffects.CommitPlayerItem(item,slot,moveSlot,PlayerParty,inventory,Battle,()=>
         {
-            var intent=SelectOpponentIntent107();decision=intent.Decision;
+            var intent=SelectOpponentIntent107(ref actionRandom);decision=intent.Decision;
             return Battle.PrepareOpponentMove(intent.Move);
         });
         if(!committed.Applied)return new(false,committed.Reason);
         LastTrainerDecision=decision;
-        var turn=Battle.ResolveOpponentResponse(committed.OpponentMove!.Value,ref random);CompleteTurn(turn);
+        var turn=Battle.ResolveOpponentResponse(committed.OpponentMove!.Value,ref actionRandom);random=actionRandom;CompleteTurn(turn);
         return new(true,committed.Reason,turn);
     }
 
-    private (MoveId Move,TrainerAiDecision? Decision) SelectOpponentIntent107()
+    private (MoveId Move,TrainerAiDecision? Decision) SelectOpponentIntent107(ref Sfc32Random random)
     {
         if(Battle.HasPendingEntryEffects109)throw new NotSupportedException("Resolve the pending trainer entry boundary before selecting an opponent action; no command committed.");
         if(_actionPolicy is SourceBackedTrainerActionPolicy source)
         {
-            var decision=source.Decide(Battle);
+            var decision=source.EditionUniformBestV1?source.SelectWithOwnedRandom(Battle,ref random):source.Decide(Battle);
             return (decision.Move??throw new InvalidOperationException("Trainer has no usable move."),decision);
         }
         return (_actionPolicy.SelectMove(Battle),null);
@@ -191,13 +191,13 @@ public sealed class TrainerBattleSession
             throw new InvalidOperationException("The selected player switch target is not legal.");
         // Select against the still-active player; validate the incoming context
         // before changing identity, HP/PP, party slot or the response RNG.
-        var intent=SelectOpponentIntent107();
+        var actionRandom=random;var intent=SelectOpponentIntent107(ref actionRandom);
         var opponentMove=Battle.PrepareOpponentMove(intent.Move,incomingPlayer:PlayerParty.Slots[slot]!);
         SynchronizePlayer();
         Battle.SwitchPlayer(PlayerParty.Slots[slot]!);
         PlayerParty.SelectActive(slot);
         _participatingPlayerSlots.Add(slot);
-        var result = Battle.ResolveOpponentResponse(opponentMove,ref random);
+        var result = Battle.ResolveOpponentResponse(opponentMove,ref actionRandom);random=actionRandom;
         LastTrainerDecision=intent.Decision;
         CompleteTurn(result);
         return result;
