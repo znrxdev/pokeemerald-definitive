@@ -1,5 +1,5 @@
 # NEXT_EXACT_TASK
 
-After accepted NewGame opening, integrate existing generic wild-encounter/capture services with normal World stepping for the new legal campaign and prepare Route103/rival continuity using source events. Reuse the historical067 rules and importer; do not copy a second engine or manufacture a trainer/party/seed. Preserve the explicit edition RNG boundary, per-mon ownership and campaign V2. Expand the bounded lab profile only when the next real story state requires it. General whiteout/healing,PC UI and broader Hoenn remain separate pending capabilities. No new task started automatically at this handoff.
+Conectar el servicio compartido de encuentros salvajes al stepping normal de World con la party legal, y después importar Ruta103 con el pipeline existente para continuar hacia el rival. Verificar captura/ownership/whiteout y save V2 desde esa campaña, sin semillas, posiciones o equipos privados. No iniciado en este cierre.
 
-Consult INITIALIZATION-CONTRACT.md,SAVE-COMPATIBILITY-DECISION.md,LAB-SOURCE-SCOPE.md and final external report/evidence at C:/Users/PC/Documents/Codex/new-game-legal-start-001. The final handoff will record canonical checkpoint and Windows gates.
+Fuente de partida: build source e485d3f08cd6e9e9961616d39a1ef3115b009e05. Usar el HEAD documental final indicado en el informe externo; código de producción idéntico. Conservar contrato RNG,party vacía legal,OTID por mon y variante V2. Resolver la siguiente dependencia de campaña con fuente y contratos independientes antes de ampliar soporte.

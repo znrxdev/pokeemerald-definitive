@@ -1,0 +1,17 @@
+# Nueva Partida legal y persistente — cierre acotado
+
+TASK_ID: `EMERALD-CANONICAL-NEW-GAME-LEGAL-START-001`. Estado global `PARTIAL`. Código canónico aceptado `e485d3f08cd6e9e9961616d39a1ef3115b009e05`; baseline `809707ecdba52f2327046d04801840c424c71b9d`. La revisión documental final se identifica en el informe externo después del commit para evitar una referencia circular al propio hash.
+
+El juego arranca por su menú real: Nueva Partida, discurso de Abedul, protagonista/nombre y camión original. Application crea una party vacía, bolsa vacía,3000,identidad única y RNG persistente. El jugador recorre los scripts originales de madre/reloj/TV/rival, llega a la bolsa de Abedul, elige el inicial nivel5, combate con el motor existente y completa el diálogo original del laboratorio. No se entrega Treecko30, no se inyecta posición/flags/equipo/resultado en el flujo normal.
+
+Godot: Brendan/Mudkip,victoria2turnos. Windows: May/Treecko,apodo HOJA,victoria3turnos. Cada secuencia usa tres procesos separados: partida sin save,continuar la historia,carga posterior. Las ocho ejecuciones nuevas incluyendo carga cruzada son dirigidas por inputs; `AUTONOMOUS_GAMEPLAY_STATUS=NOT_TESTED`. Torchic y los seis pares avatar/inicial pasan tests Application, no se atribuye runtime de Torchic.
+
+La extensión se versionó explícitamente como `canonical-domain-v2-campaign-start-v1`(schema2); conserva identidad,escena estable,reloj,PC inicial y OTID por slot. `canonical-domain-v1` y `canonical-domain-v2-player-identity-v1` conservan sus formas previas. V1 sigue sin identidad inventada. Guardar con evento/movimiento/warp/identidad/fanfare pendientes permanece bloqueado; cargar valida un candidato antes de publicarlo. Los saves nuevos de pruebas son privados.
+
+Validación nueva:1451 C#PASS,0FAIL,1SKIP heredado;338 harnessPASS;V1 entre procesos en ambos hosts con SHA histórico exacto;36 vistas del HUD y4 capturas de ventana byte-idénticas a la referencia aprobada,con comprobación independiente de píxeles originales. Godot y Windows intercambian sus saves sin alterar OTID,RNG,party,flags,posición,huella o archivo. Ver TEST-EVIDENCE.md para límites de cada evidencia.
+
+No está terminada la campaña. Faltan los encuentros ordinarios desde stepping y Ruta103 para continuar hacia el rival. La inicialización RNG auxiliar de C y su entropía/frame timing no se emulan íntegramente: se declara `edition-new-game-stream1-v1` con semilla OS y oráculo independiente de las operaciones implementadas. Audio nativo,RTC offline/crecimiento de bayas,PC/opciones persistentes y metadatos completos siguen parciales. Las guardas del laboratorio excluyen postgame con rechazo previo a efectos.
+
+Promoción selectiva175 archivos y equivalencia staging/canónico verificadas. M136:1939/1939 hashes y tamaños;HEAD protegido sin cambio. C congelado:HEAD4730 y EXE a5a7…152e verificados por lectura/hash, nunca ejecutado. No cambios D:/junctions/066/068/Forge/saves del propietario. VS ajeno conserva su estado previo. Salida Windows única nueva:199 archivos,207,499,677bytes, sin duplicado portable. C:≈42.16GiB libres observados.
+
+Siguiente tarea: Conectar el servicio compartido de encuentros salvajes al stepping normal de World con la party legal, y después importar Ruta103 con el pipeline existente para continuar hacia el rival. Verificar captura/ownership/whiteout y save V2 desde esa campaña, sin semillas, posiciones o equipos privados. No iniciado en este cierre.

@@ -1,0 +1,12 @@
+{
+  "Task": "EMERALD-CANONICAL-NEW-GAME-LEGAL-START-001",
+  "SourceCommit": "e485d3f08cd6e9e9961616d39a1ef3115b009e05",
+  "Exe": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\csharp\\releases\\051\\ng001-active\\EmeraldDefinitive051.exe",
+  "ExeSha256": "16e0ec3cfd398b938f514de95ff2474b532b5061ada78f92226dba3f7584d55d",
+  "Runtime": "DIRECTED_NORMAL_NEW_GAME_LEGAL_OPENING_V2_CROSS_PROCESS_AND_CROSS_HOST_30_60",
+  "Manifest": "C:\\Users\\PC\\Documents\\Codex\\new-game-legal-start-001\\evidence\\WINDOWS-ACTIVE-MANIFEST.json",
+  "PreviousActiveReceipt": "C:\\Users\\PC\\Documents\\Codex\\battle-breakthrough-001\\evidence\\ACTIVE-WINDOWS-FINAL.json",
+  "PreviousBuildRetained": true,
+  "NoPortableDuplicate": true,
+  "AutonomousGameplay": "NOT_TESTED"
+}
