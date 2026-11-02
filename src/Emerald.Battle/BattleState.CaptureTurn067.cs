@@ -46,6 +46,6 @@ public sealed partial class BattleState
         CurrentTurnTieIndex=prepared.TieIndex;_nextTieIndex=null;
         LastOrderPreparation=Array.AsReadOnly(new[]{prepared.Order});
         if(prepared.Capture.Success){ConcludeCapture();return null;}
-        return ExecuteOpponentResponse(prepared.OpponentMove,ref random);
+        return ExecuteSingleActionResponse002(prepared.OpponentMove,false,ref random);
     }
 }

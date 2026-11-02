@@ -38,6 +38,10 @@ public sealed class FaintStatus067Tests
     }
     [Fact] public void LivingPoisonedMemberRetainsStatusAndToxicCounter()
     {
-        var s=Single(Mon(1,status:new(PrimaryStatusCondition.ToxicPoison,1)),Mon(2));var rng=new Sfc32Random(40);s.ResolveTurn(MoveId.Withdraw,ref rng,MoveId.Withdraw);Assert.True(s.PlayerHp>0);Assert.Equal(PrimaryStatusCondition.ToxicPoison,s.PlayerStatus.Condition);Assert.Equal(2,s.PlayerStatus.ToxicCounter);
+        var s=Single(Mon(1,status:new(PrimaryStatusCondition.ToxicPoison,1)),Mon(2));
+        // Simulate escalation already accumulated in this field stay. Entry
+        // now correctly resets the previous party's battle-local toxic count.
+        s.PlayerStatus.Restore(new(PrimaryStatusCondition.ToxicPoison,1));
+        var rng=new Sfc32Random(40);s.ResolveTurn(MoveId.Withdraw,ref rng,MoveId.Withdraw);Assert.True(s.PlayerHp>0);Assert.Equal(PrimaryStatusCondition.ToxicPoison,s.PlayerStatus.Condition);Assert.Equal(2,s.PlayerStatus.ToxicCounter);
     }
 }

@@ -35,10 +35,12 @@ public sealed partial class SourceBackedTrainerActionPolicy : ITrainerActionPoli
 {
     public TrainerAiFlags Flags { get; }
     public bool EditionUniformBestV1 {get;}
+    public bool SourceCheckBadMoveV2 {get;}
 
-    public SourceBackedTrainerActionPolicy(TrainerAiFlags flags = TrainerAiFlags.BasicTrainer,bool editionUniformBestV1=false)
+    public SourceBackedTrainerActionPolicy(TrainerAiFlags flags = TrainerAiFlags.BasicTrainer,bool editionUniformBestV1=false,bool sourceCheckBadMoveV2=false)
     {
-        Flags = flags;EditionUniformBestV1=editionUniformBestV1;
+        if(editionUniformBestV1&&sourceCheckBadMoveV2)throw new ArgumentException("Choose one explicit trainer evaluation contract.");
+        Flags = flags;EditionUniformBestV1=editionUniformBestV1;SourceCheckBadMoveV2=sourceCheckBadMoveV2;
     }
 
     public MoveId SelectMove(BattleState battle) => Decide(battle).Move
@@ -46,6 +48,7 @@ public sealed partial class SourceBackedTrainerActionPolicy : ITrainerActionPoli
 
     public TrainerAiDecision Decide(BattleState battle)
     {
+        if(SourceCheckBadMoveV2)return DecideSourceBadMove002(battle);
         if((Flags&TrainerAiFlags.ForceSetupFirstTurn)!=0&&battle.OpponentPp.Keys.Any(m=>m is not(MoveId.Scratch or MoveId.Growl or MoveId.Ember)))throw new NotSupportedException("ForceSetupFirstTurn only verified inert for this source early-Torchic move family.");
         var candidates = new Dictionary<MoveId, int>();
         if(battle.RequiresStruggle(false))return new(MoveId.Struggle,Flags,0,false,"all-pp-exhausted-struggle",candidates);
@@ -59,8 +62,8 @@ public sealed partial class SourceBackedTrainerActionPolicy : ITrainerActionPoli
                 continue;
             }
 
-            // The native AI compares simulated damage using the current stages.
-            // This median, non-mutating estimate is deterministic for the fixture.
+            // Legacy edition heuristic, retained for its explicit compatibility
+            // contract. Unrandomized100% damage is not the native AI median93%.
             var estimate = DamageCalculator.Calculate(
                 new DamageInput(battle.Opponent, battle.Player, pair.Key, Randomize: false,CurrentHp:battle.OpponentHp,Burned:battle.OpponentStatus.Condition==PrimaryStatusCondition.Burn,HeldItem:battle.OpponentHeldItem,AttackerStatus:battle.OpponentStatus.Condition,DefenderStatus:battle.PlayerStatus.Condition,DefenderHp:battle.PlayerHp,AttackerPositiveStages:BattleStages.CountPositive(battle.OpponentStages.Values,battle.OpponentAccuracyStages.Values),DefenderPositiveCombatStages:BattleStages.CountPositive(battle.PlayerStages.Values),AttackerSpeed:ActionOrderResolver.EffectiveSpeed(battle.Opponent.CalculateStats().Speed,battle.OpponentStages[Stat.Speed],battle.OpponentStatus.Condition==PrimaryStatusCondition.Paralysis),DefenderSpeed:ActionOrderResolver.EffectiveSpeed(battle.Player.CalculateStats().Speed,battle.PlayerStages[Stat.Speed],battle.PlayerStatus.Condition==PrimaryStatusCondition.Paralysis)),
                 (SourceDirectMoveCatalog067.UsesTargetAttack(move.Id)?battle.PlayerStages:battle.OpponentStages)[SourceDirectMoveCatalog067.AttackingStat(move)],

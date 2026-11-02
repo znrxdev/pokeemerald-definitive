@@ -20,7 +20,7 @@ internal sealed class BattleParticipant067
         member.Validate();_original=member;Pokemon=member.Pokemon;Hp=member.CurrentHp;HeldItem=member.HeldItem;
         Moves=member.Moves.Select(m=>(MoveId)m.MoveId).ToList();Pp=member.Moves.ToDictionary(m=>(MoveId)m.MoveId,m=>m.CurrentPp);
         if(Moves.Contains(MoveId.Struggle))throw new ArgumentException("Struggle is not a learned move.");
-        Status.Restore(member.Status);
+        Status.RestoreOnEntry002(member.Status);
     }
     internal void UpdateOriginal(PartyPokemon member)=>_original=member;
     // Native cleareffectsonfaint writes status1=0 to the owned party after

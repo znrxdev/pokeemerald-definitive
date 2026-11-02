@@ -95,6 +95,9 @@ public sealed partial class BattleState
     public bool LevelUpOccurred { get; private set; }
     public string LastMessage { get; private set; } = "Awaiting action";
     public bool DeferVictoryRewards { get; }
+    // Read-only team availability from the existing party owner. Standalone
+    // BattleState has no reserves; a faint can end the battle immediately.
+    internal Func<bool,bool>? ReserveAvailable002 {get;set;}
     public bool CurrentOpponentRewarded { get; private set; }
     public StatusApplicationResult? LastStatusEffect { get; private set; }
     public IReadOnlyList<SecondaryEffectResult> LastSecondaryEffects { get; private set; } = [];
@@ -131,6 +134,14 @@ public sealed partial class BattleState
     }
     private void ValidateSelectedMove(MoveId move,bool player,PartyPokemon? incomingPlayer=null)
     {
+        if(incomingPlayer is not null)
+        {
+            // Every shared preflight must inspect the proposed target, not only
+            // the final semantic guard. No domain state, logs or RNG commit.
+            var outgoing=_participants[0];_participants[0]=new(incomingPlayer);
+            try{ValidateSelectedMove(move,player);}finally{_participants[0]=outgoing;}
+            return;
+        }
         if(move==MoveId.Struggle)
         {
             if(!RequiresStruggle(player))throw new InvalidOperationException("Struggle is only available when all move PP are exhausted.");
@@ -178,7 +189,7 @@ public sealed partial class BattleState
     {
         if(!MoveCatalog.TryGet(move,out var data))return false;
         if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
-        return move is not(MoveId.SelfDestruct or MoveId.Rollout or MoveId.Rage);
+        return move is not(MoveId.SelfDestruct or MoveId.Rollout or MoveId.Rage or MoveId.Bind);
     }
     /// <summary>Resolves one legal single battle turn. Wild policy chooses its first damaging move; this is not full trainer AI.</summary>
     public TurnResult ResolveTurn(MoveId playerMove, Sfc32Random random, MoveId? selectedOpponentMove = null)
@@ -245,23 +256,40 @@ public sealed partial class BattleState
 
     /// <summary>One response to a player's non-move action; items, switching and failed escape share this turn boundary.</summary>
     public TurnResult ResolveOpponentResponse(MoveId opponentMove,ref Sfc32Random random)
+        =>ResolveSingleActionResponse002(opponentMove,false,ref random);
+
+    public MoveId PreparePlayerResponse002(MoveId move,PartyPokemon incomingOpponent)
+    {
+        RequireSingles();
+        if(Status!=BattleStatus.AwaitingAction)throw new InvalidOperationException("Battle is not awaiting an action.");
+        PreflightIncoming067((1,new(incomingOpponent)));
+        var outgoing=_participants[1];_participants[1]=new(incomingOpponent);
+        try{ValidateSelectedMove(move,true);}finally{_participants[1]=outgoing;}
+        return move;
+    }
+
+    public TurnResult ResolvePlayerResponse002(MoveId playerMove,ref Sfc32Random random)
+        =>ResolveSingleActionResponse002(playerMove,true,ref random);
+
+    private TurnResult ResolveSingleActionResponse002(MoveId move,bool player,ref Sfc32Random random)
     {
         RequireSingles();
         if (Status != BattleStatus.AwaitingAction) throw new InvalidOperationException("Battle is not awaiting an action.");
-        ValidateSelectedMove(opponentMove,false);
+        ValidateSelectedMove(move,player);
         foreach(var participant in _participants)_=SourceTurnOrderRules067.Parameter(participant.HeldItem);
         ResolveEntryEvents067(ref random);
         if(Status!=BattleStatus.AwaitingAction)return new(new(false,false,null,null,null),new(false,false,null,null,null),Status,PlayerHp,OpponentHp,random.State);
         _actionEpoch++;
         CurrentTurnTieIndex=_nextTieIndex??ActionOrderResolver.DrawTieIndex(ref random);_nextTieIndex=null;
-        LastOrderPreparation=Array.AsReadOnly(new[]{SourceTurnOrderRules067.Prepare(1,Opponent.AbilityId,OpponentHeldItem,opponentMove,ref random)});
-        return ExecuteOpponentResponse(opponentMove,ref random);
+        int actor=player?0:1;
+        LastOrderPreparation=Array.AsReadOnly(new[]{SourceTurnOrderRules067.Prepare(actor,_participants[actor].Pokemon.AbilityId,_participants[actor].HeldItem,move,ref random)});
+        return ExecuteSingleActionResponse002(move,player,ref random);
     }
 
-    private TurnResult ExecuteOpponentResponse(MoveId opponentMove,ref Sfc32Random random)
+    private TurnResult ExecuteSingleActionResponse002(MoveId move,bool player,ref Sfc32Random random)
     {
         Status = BattleStatus.ResolvingTurn;
-        var opponentResult = Execute(opponentMove, false, ref random, true);
+        var response = Execute(move,player,ref random,true);
         if (Status == BattleStatus.ResolvingTurn)
         {
             _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
@@ -269,7 +297,8 @@ public sealed partial class BattleState
             Status = CurrentHpOutcome();
         }
         if (Status == BattleStatus.Won && !DeferVictoryRewards) FinalizeVictory();
-        return new(new ActionResult(false, false, null, null, null), opponentResult, Status, PlayerHp, OpponentHp, random.State);
+        var skipped=new ActionResult(false,false,null,null,null);
+        return new(player?response:skipped,player?skipped:response,Status,PlayerHp,OpponentHp,random.State);
     }
 
     /// <summary>Executes the ordinary wild-battle Run action. It is a battle
@@ -313,7 +342,7 @@ public sealed partial class BattleState
             PlayerPp[moveId] = move.CurrentPp;
             _playerMoves.Add(moveId);
         }
-        PlayerStatus.Restore(member.Status);
+        PlayerStatus.RestoreOnEntry002(member.Status);
         ResetPlayerBattleLocalState();
     }
 
@@ -340,7 +369,7 @@ public sealed partial class BattleState
         OpponentHp = member.CurrentHp;
         OpponentPp.Clear();
         foreach (var move in member.Moves) OpponentPp[(MoveId)move.MoveId] = move.CurrentPp;
-        OpponentStatus.Restore(member.Status);
+        OpponentStatus.RestoreOnEntry002(member.Status);
         ResetOpponentBattleLocalState();
         CurrentOpponentRewarded = false;
         _effortAwarded=false;
@@ -727,10 +756,23 @@ public sealed partial class BattleState
 
     private void ApplyEndTurnResiduals()
     {
-        if (OpponentHp > 0)
-            ApplyStatusResidual067(Target);
-        if (PlayerHp > 0)
-            ApplyStatusResidual067(Acting);
+        ushort Speed(int id)=>ActionOrderResolver.EffectiveSpeed(_participants[id].Pokemon.CalculateStats().Speed,_participants[id].Stages[Stat.Speed],_participants[id].Status.Condition==PrimaryStatusCondition.Paralysis);
+        bool playerFirst=ActionOrderResolver.PlayerFirst(0,0,Speed(0),Speed(1),_nextTieIndex??CurrentTurnTieIndex??0);
+        int[] order=playerFirst?[0,1]:[1,0];
+        // Native residual dispatch is phase-first (poison then burn), and
+        // speed-ordered inside each phase. A terminal team KO stops dispatch.
+        bool terminal=false;
+        foreach(bool poison in new[]{true,false})
+        {
+            foreach(int id in order)
+            {
+                var p=_participants[id];bool isPoison=p.Status.Condition is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison;
+                if(p.Hp==0||isPoison!=poison||!poison&&p.Status.Condition!=PrimaryStatusCondition.Burn)continue;
+                ApplyStatusResidual067(p);
+                if(p.Hp==0&&!(ReserveAvailable002?.Invoke(id==0)??false)){terminal=true;break;}
+            }
+            if(terminal)break;
+        }
         PlayerVolatile.ClearTurnEnd(PlayerMoves,PlayerPp);
         OpponentVolatile.ClearTurnEnd(OpponentPp.Keys,OpponentPp);
         ClearProtectionTurn067();

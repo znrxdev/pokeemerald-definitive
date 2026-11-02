@@ -40,6 +40,9 @@ public sealed class BattleStatusState
 
     public PersistentStatus Persistent => new(Condition, ToxicCounter, SleepTurns);
 
+    /// <summary>Native switch data restores poison but not the escalating battle counter.</summary>
+    public void RestoreOnEntry002(PersistentStatus persistent)=>Restore(persistent with{ToxicCounter=0});
+
     public void Restore(PersistentStatus persistent)
     {
         Condition = persistent.Condition;

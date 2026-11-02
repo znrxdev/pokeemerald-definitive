@@ -23,7 +23,7 @@ public sealed class FirstAvailableDamagingMovePolicy : ITrainerActionPolicy
 }
 
 /// <summary>Owns distinct player/trainer parties while reusing the existing BattleState VM.</summary>
-public sealed class TrainerBattleSession
+public sealed partial class TrainerBattleSession
 {
     private readonly ITrainerActionPolicy _actionPolicy;
     private readonly HashSet<int> _rewardedTrainerSlots = [];
@@ -65,6 +65,7 @@ public sealed class TrainerBattleSession
         var trainer = TrainerParty.Active!;
         PlayerLevelUpLearnset = playerLevelUpLearnset?.ToArray();
         Battle = new BattleState(player.Pokemon, trainer.Pokemon, ToMoveIds(player.Moves), ToMoveIds(trainer.Moves), PlayerLevelUpLearnset, deferVictoryRewards: true);
+        Battle.ReserveAvailable002=playerSide=>(playerSide?PlayerParty:TrainerParty).UsableSlots(includeActive:false).Count>0;
         Battle.SwitchPlayer(player);
         Battle.SwitchOpponent(trainer);
         _sentOutTrainerSlots112.Add(TrainerParty.ActiveSlot);
@@ -79,6 +80,7 @@ public sealed class TrainerBattleSession
     public TrainerBattlePhase Phase { get; private set; } = TrainerBattlePhase.Active;
     public TurnResult? LastResolvedTurn {get;private set;}
     public TrainerAiDecision? LastTrainerDecision { get; private set; }
+    public TrainerSwitchDecision002? LastTrainerSwitch002 {get;private set;}
     public IReadOnlyList<string> ItemTrace => _itemTrace.AsReadOnly();
     public IReadOnlyList<LevelUpMove>? PlayerLevelUpLearnset { get; }
     public int PlayerActiveSlot => PlayerParty.ActiveSlot;
@@ -100,9 +102,10 @@ public sealed class TrainerBattleSession
     public TurnResult ResolveTurn(MoveId playerMove,ref Sfc32Random random)
     {
         EnsureActive();
+        if(SelectTrainerSwitch002() is{} slot)return ResolveTrainerSwitch002(slot,playerMove,ref random);
         var actionRandom=random;var intent=SelectOpponentIntent107(ref actionRandom);
         var result = Battle.ResolveTurn(playerMove, ref actionRandom, intent.Move);random=actionRandom;
-        LastTrainerDecision=intent.Decision;LastResolvedTurn=result;
+        LastTrainerDecision=intent.Decision;LastTrainerSwitch002=null;LastResolvedTurn=result;
         CompleteTurn(result);
         return result;
     }
@@ -110,6 +113,7 @@ public sealed class TrainerBattleSession
     public TrainerItemTurn103 UsePlayerItem(InventoryState inventory,ItemId item,int slot,int moveSlot,ref Sfc32Random random)
     {
         EnsureActive();TrainerAiDecision? decision=null;var actionRandom=random;
+        if(SelectTrainerSwitch002() is not null)throw new NotSupportedException("Trainer switch combined with player item requires a reviewed action pair; no command committed.");
         var committed=BattleItemEffects.CommitPlayerItem(item,slot,moveSlot,PlayerParty,inventory,Battle,()=>
         {
             var intent=SelectOpponentIntent107(ref actionRandom);decision=intent.Decision;
@@ -126,7 +130,7 @@ public sealed class TrainerBattleSession
         if(Battle.HasPendingEntryEffects109)throw new NotSupportedException("Resolve the pending trainer entry boundary before selecting an opponent action; no command committed.");
         if(_actionPolicy is SourceBackedTrainerActionPolicy source)
         {
-            var decision=source.EditionUniformBestV1?source.SelectWithOwnedRandom(Battle,ref random):source.Decide(Battle);
+            var decision=source.EditionUniformBestV1||source.SourceCheckBadMoveV2?source.SelectWithOwnedRandom(Battle,ref random):source.Decide(Battle);
             return (decision.Move??throw new InvalidOperationException("Trainer has no usable move."),decision);
         }
         return (_actionPolicy.SelectMove(Battle),null);
@@ -190,10 +194,13 @@ public sealed class TrainerBattleSession
         EnsureActive();
         if (slot == PlayerParty.ActiveSlot || !PlayerParty.IsSelectable(slot))
             throw new InvalidOperationException("The selected player switch target is not legal.");
+        Battle.ValidateVoluntarySwitch002();
+        if(SelectTrainerSwitch002() is not null)throw new NotSupportedException("Two voluntary switches require a reviewed simultaneous boundary; no command committed.");
         // Select against the still-active player; validate the incoming context
         // before changing identity, HP/PP, party slot or the response RNG.
         var actionRandom=random;var intent=SelectOpponentIntent107(ref actionRandom);
         var opponentMove=Battle.PrepareOpponentMove(intent.Move,incomingPlayer:PlayerParty.Slots[slot]!);
+        Battle.ApplySwitchOut002();
         SynchronizePlayer();
         Battle.SwitchPlayer(PlayerParty.Slots[slot]!);
         PlayerParty.SelectActive(slot);
@@ -214,7 +221,7 @@ public sealed class TrainerBattleSession
             Battle.ReplaceBothFainted(PlayerParty.Slots[slot]!,TrainerParty.Slots[trainerSlot]!);
             PlayerParty.SelectActive(slot);TrainerParty.SelectActive(trainerSlot);
             _sentOutTrainerSlots112.Add(trainerSlot);
-            _participatingPlayerSlots.Add(slot);Phase=TrainerBattlePhase.Active;return;
+            _participatingPlayerSlots.Clear();_participatingPlayerSlots.Add(slot);Phase=TrainerBattlePhase.Active;return;
         }
         Battle.SwitchPlayer(PlayerParty.Slots[slot]!, forced: true);
         PlayerParty.SelectActive(slot);
@@ -364,6 +371,7 @@ public sealed class TrainerBattleSession
             Battle.SwitchOpponent(TrainerParty.Slots[reserve]!, forced: true);
             TrainerParty.SelectActive(reserve);
             _sentOutTrainerSlots112.Add(reserve);
+            _participatingPlayerSlots.Clear();_participatingPlayerSlots.Add(PlayerParty.ActiveSlot);
             Phase = TrainerBattlePhase.Active;
             return;
         }

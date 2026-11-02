@@ -18,6 +18,16 @@ public sealed class SourceDrain067Tests
     [Theory][InlineData(256)][InlineData(292)]
     public void UnreviewedAbilitiesRejectWithoutPpOrRandomCommit(ushort ability)
     {var battle=Duel(ability,null);var rng=new Sfc32Random(1);var before=rng.Capture();var pp=battle.PlayerPp[MoveId.MegaDrain];Assert.Throws<NotSupportedException>(()=>battle.ResolveTurn(MoveId.MegaDrain,ref rng,MoveId.Withdraw));Assert.Equal(before,rng.Capture());Assert.Equal(pp,battle.PlayerPp[MoveId.MegaDrain]);Assert.Equal(10,battle.PlayerHp);}
+    [Theory][InlineData(MoveId.Absorb)][InlineData(MoveId.MegaDrain)]
+    public void TargetIlluminateDoesNotChangeThePrimaryDrainCallback(MoveId move)
+    {
+        var battle=Duel(0,null,35,move);var rng=new Sfc32Random(1);
+        var result=battle.ResolveTurn(move,ref rng,MoveId.Withdraw);
+        // Even the minimum roll exceeds the target's9HP. Source drain uses
+        // actual lostHP: floor(9*50/100)=4, not overkill or target ability.
+        Assert.Equal(0,battle.OpponentHp);Assert.Equal(4,result.Player.DrainHealHp);
+        Assert.Equal(14,battle.PlayerHp);Assert.Equal(0,result.Player.DrainDamageHp);
+    }
     [Fact] public void PrimaryAbsorbHasNoSecondaryShieldDustOrCloakGate()
     {var battle=Duel(0,null,19);var foe=Mon(SpeciesId.Mudkip,19);battle.SwitchOpponent(PartyPokemon.Create(2,foe,[new((int)MoveId.Withdraw,40,40)],currentHp:9,heldItem:ItemId.CovertCloak));var rng=new Sfc32Random(1);var result=battle.ResolveTurn(MoveId.MegaDrain,ref rng,MoveId.Withdraw);Assert.Equal(4,result.Player.DrainHealHp);}
 }

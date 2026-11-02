@@ -23,6 +23,7 @@ public sealed class PartyBattleSession
         var active = Party.Active ?? throw new ArgumentException("Select a healthy active party Pokémon before starting a battle.", nameof(party));
         var moves = ToMoveIds(active.Moves);
         Battle = new BattleState(active.Pokemon, opponent, moves, opponentMoves, levelUpLearnset,deferVictoryRewards,criticalOptions);
+        Battle.ReserveAvailable002=playerSide=>playerSide&&Party.UsableSlots(includeActive:false).Count>0;
         // BattleState's ordinary constructor starts a standalone battle at full HP/PP.
         // A party session must instead enter through the production-equivalent switch
         // boundary so loaded HP, PP and persistent status are honored from frame zero.
@@ -54,7 +55,9 @@ public sealed class PartyBattleSession
         EnsureActive();
         if (slot == Party.ActiveSlot || !Party.IsSelectable(slot))
             throw new InvalidOperationException("The selected party slot is not a legal voluntary switch target.");
+        Battle.ValidateVoluntarySwitch002();
         var opponentMove=Battle.PrepareOpponentMove(incomingPlayer:Party.Slots[slot]!);
+        Battle.ApplySwitchOut002();
         SynchronizeActive();
         Battle.SwitchPlayer(Party.Slots[slot]!, forced: false);
         Party.SelectActive(slot);

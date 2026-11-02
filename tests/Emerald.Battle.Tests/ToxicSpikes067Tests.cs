@@ -61,10 +61,12 @@ public sealed class ToxicSpikes067Tests
     [Theory] [InlineData(98,PrimaryStatusCondition.ToxicPoison)] [InlineData(98,PrimaryStatusCondition.Burn)] [InlineData(90,PrimaryStatusCondition.ToxicPoison)] [InlineData(85,PrimaryStatusCondition.Burn)]
     public void SinglesAndDoublesShareSourceResidualAbilities(ushort ability,PrimaryStatusCondition condition)
     {
-        var member=Mon(1,ability,hp:30) with{Status=new(condition,14)};var s=Field(0);s.SwitchPlayer(member);var rng=new Sfc32Random(40);s.ResolveTurn(MoveId.Withdraw,ref rng,MoveId.Withdraw);
+        var member=Mon(1,ability,hp:30) with{Status=new(condition,14)};var s=Field(0);s.SwitchPlayer(member);Assert.Equal(0,s.PlayerStatus.ToxicCounter);var rng=new Sfc32Random(40);s.ResolveTurn(MoveId.Withdraw,ref rng,MoveId.Withdraw);
         int max=member.MaxHp;int expected=ability==98?30:ability==90?Math.Min(max,30+Math.Max(1,max/8)):30-Math.Max(1,max/16/2);Assert.Equal(expected,s.PlayerHp);
         var d=new BattleState(new[]{member,Mon(2),Mon(3),Mon(4)});d.ResolveDoublesTurn(Enumerable.Range(0,4).Select(id=>new DoublesMoveChoice067(id,MoveId.Withdraw,id)).ToArray(),ref rng);Assert.Equal(expected,d.ParticipantSnapshots()[0].Member.CurrentHp);
-        if(condition==PrimaryStatusCondition.ToxicPoison){Assert.Equal(15,s.PlayerStatus.ToxicCounter);Assert.Equal(15,d.ParticipantSnapshots()[0].Member.Status.ToxicCounter);}
+        // Entry discards escalation from the previous field stay; MagicGuard
+        // and PoisonHeal still advance the new toxic counter at the residual.
+        if(condition==PrimaryStatusCondition.ToxicPoison){Assert.Equal(1,s.PlayerStatus.ToxicCounter);Assert.Equal(1,d.ParticipantSnapshots()[0].Member.Status.ToxicCounter);}
     }
     [Fact] public void MagicGuardCanBePoisonedAndCounterAdvancesWithoutDamage()
     {

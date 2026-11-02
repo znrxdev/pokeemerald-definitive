@@ -12,6 +12,7 @@ public partial class TraversalHost
     private string? _breakthroughProof;
     private int _breakthroughIndex;
     private bool _breakthroughStarted,_breakthroughFinishing;
+    private bool _switchingProof002,_forcedSwitchProof002,_voluntarySwitchProof002;
     private readonly HashSet<string> _breakthroughConfused=[];
     private readonly HashSet<string> _breakthroughCaptured=[];
     private readonly List<object> _breakthroughEvidence=[];
@@ -21,6 +22,8 @@ public partial class TraversalHost
     private void ReadBreakthroughArguments(string[] args)
     {
         _breakthroughProof=args.FirstOrDefault(a=>a.StartsWith("--breakthrough-proof="))?.Split('=',2)[1];
+        _switchingProof002=args.Contains("--switching-proof002");
+        if(_switchingProof002&&_breakthroughProof is null)throw new ArgumentException("Switching proof requires the existing directed trainer proof.");
         if(_breakthroughProof is not(null or "write" or "read"))throw new ArgumentException("Unknown breakthrough proof phase.");
         if(_breakthroughProof is not null&&(!args.Any(a=>a.StartsWith("--save-dir="))||_gameSaveProof is not null))
             throw new ArgumentException("Use a private save directory and one proof controller.");
@@ -31,7 +34,16 @@ public partial class TraversalHost
         if(seed is null)return state;
         if(_requestedLoad is not null||_breakthroughProof=="read"||state is null||!uint.TryParse(seed,out uint value))
             throw new InvalidOperationException("Identity initialization requires an explicit seed and a new owned session; never load.");
-        state.BeginNewGamePlayerIdentity(value);state.CompleteNewGamePlayerIdentity();return state;
+        state.BeginNewGamePlayerIdentity(value);state.CompleteNewGamePlayerIdentity();
+        if(_switchingProof002)
+        {
+            // Explicit private diagnostic preparation, never legal new-game
+            // acquisition. Battle/party changes below still use normal UI.
+            var original=state.Party.Active!;
+            state.Party.SetSlot(0,original with{CurrentHp=1,Status=new(PrimaryStatusCondition.Poison)});
+            for(int slot=1;slot<=2;slot++)state.Party.SetSlot(slot,original with{Personality=original.Personality+(uint)slot});
+        }
+        return state;
     }
     private TrainerCampaignConfiguration098? BreakthroughTrainerConfiguration(string[] args,TrainerDevelopmentStart? development)
     {
@@ -64,8 +76,31 @@ public partial class TraversalHost
         {
             if(tick%10!=0)return;
             var campaign=events.TrainerBattles!;var active=campaign.ActiveSession!;
+            if(_switchingProof002)
+            {
+                if(view.Phase=="Forced")
+                {
+                    var before=_session.GameState.RandomState;Capture("switching-forced");TrainerProofKey(Key.Z);
+                    if(active.PlayerActiveSlot!=1||before!=_session.GameState.RandomState)throw new InvalidOperationException("Forced replacement changed RNG or selected the wrong owned reserve.");
+                    _forcedSwitchProof002=true;_breakthroughEvidence.Add(new{kind="ForcedSwitch002",before,after=_session.GameState.RandomState,party=_session.Party.Snapshot()});return;
+                }
+                if(_forcedSwitchProof002&&!_voluntarySwitchProof002)
+                {
+                    if(view.Phase=="Message"){TrainerProofKey(Key.Z);return;}
+                    if(view.Phase=="Actions"){if(view.ActionSelection!=2){TrainerProofKey(Key.Down);return;}TrainerProofKey(Key.Z);return;}
+                    if(view.Phase=="Party")
+                    {
+                        Capture("switching-party");var before=_session.GameState.RandomState;TrainerProofKey(Key.Z);
+                        if(active.PlayerActiveSlot!=2)throw new InvalidOperationException("Voluntary replacement did not use the owned reserve.");
+                        _voluntarySwitchProof002=true;Capture("switching-return");_breakthroughEvidence.Add(new{kind="VoluntarySwitch002",before,after=_session.GameState.RandomState,party=_session.Party.Snapshot(),turn=active.LastResolvedTurn});return;
+                    }
+                }
+            }
             if(_breakthroughCaptured.Add(campaign.Request!.TrainerSymbol))Capture("breakthrough-"+campaign.Request.TrainerSymbol);
             string member=campaign.Request!.TrainerSymbol+":"+active.TrainerParty.ActiveSlot;
+            // The real menu remembers POKéMON after a switch. The directed
+            // controller must explicitly return to FIGHT, not keep switching.
+            if(view.Phase=="Actions"&&view.ActionSelection!=0){TrainerProofKey(Key.Up);return;}
             if(view.Phase=="Moves")
             {
                 bool confuse=view.Moves[0].Id==MoveId.FocusEnergy?!active.Battle.PlayerVolatile.FocusEnergy:!_breakthroughConfused.Contains(member);int desired=confuse?0:1;
@@ -76,7 +111,7 @@ public partial class TraversalHost
                 var generation=campaign.GenerationTrace;
                 TrainerProofKey(Key.Z);
                 if(confuse)_breakthroughConfused.Add(member);
-                _breakthroughEvidence.Add(new{kind="Turn",trainer=campaign.Request.TrainerSymbol,slot=active.TrainerParty.ActiveSlot,
+                _breakthroughEvidence.Add(new{kind="Turn",tick,trainer=campaign.Request.TrainerSymbol,slot=active.TrainerParty.ActiveSlot,slotBefore=enemyBefore.ActiveSlot,
                     before,after=_session.GameState.RandomState,actorBefore,enemyBefore,generation,turn=active.LastResolvedTurn,
                     decision=active.LastTrainerDecision,enemyConfusion=active.Battle.OpponentVolatile.ConfusionTurns});
                 return;
@@ -127,6 +162,7 @@ public partial class TraversalHost
             var domain=_session.CaptureGameSave();
             if(domain.Money!=176||domain.World.RewardLedger.Count(k=>k.StartsWith("trainer:"))!=3||domain.World.Map!="MAP_ROUTE102")
                 throw new InvalidOperationException("Unexpected three-trainer outcome.");
+            if(_switchingProof002&&_breakthroughProof=="write"&&(!_forcedSwitchProof002||!_voluntarySwitchProof002))throw new InvalidOperationException("Switching UI proof did not exercise both command boundaries.");
             if(_breakthroughProof=="write")
             {var saved=_saveStore.Save(_saveSlot,_session);if(!saved.Success)throw new InvalidOperationException(saved.Reason);}
             else
@@ -142,7 +178,8 @@ public partial class TraversalHost
                 contract=TrainerSeedContractV1.Contract,nativeAbiCertified=false,identity=_session.GameState.PlayerIdentity,origin=_session.GameState.IdentityOrigin,
                 state=_session.CaptureGameSave(),random=_session.GameState.RandomState,fingerprint=BreakthroughFingerprint(_session),saveFile=SaveFile,
                 saveSha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))),observations=_breakthroughEvidence,
-                maxFps=Engine.MaxFps,physicsTicks=Engine.PhysicsTicksPerSecond,partyResetBetweenTrainers=false,walkedBetweenOriginalNpcs=true
+                maxFps=Engine.MaxFps,physicsTicks=Engine.PhysicsTicksPerSecond,partyResetBetweenTrainers=false,walkedBetweenOriginalNpcs=true,
+                switchingProof002=_switchingProof002,forcedSwitchProof002=_forcedSwitchProof002,voluntarySwitchProof002=_voluntarySwitchProof002,privatePartyPreparation=_switchingProof002
             },new JsonSerializerOptions{WriteIndented=true}));
             GD.Print("BREAKTHROUGH001 PASS "+_breakthroughProof);GetTree().Quit();
         }

@@ -113,7 +113,7 @@ public sealed class TrainerBattleMenu098(WorldEventSession events)
                 if(_phase=="Learn")ApplyLearning(owner,decline:true);
                 else{_phase=_phase=="Replace"?"Learn":"Actions";_selection=0;}
             }
-            else
+            else if(count>0)
             {
                 int delta=command switch{CampaignBattleCommand.Left=>-1,CampaignBattleCommand.Right=>1,CampaignBattleCommand.Up=>-2,CampaignBattleCommand.Down=>2,_=>0};
                 _selection=(_selection+delta+count)%count;
@@ -121,7 +121,7 @@ public sealed class TrainerBattleMenu098(WorldEventSession events)
                 {
                     if(_phase is "Party" or "Forced")
                     {
-                        events.SwitchTrainerPlayer098(owner,slots[_selection],forced:_phase=="Forced");_phase="Message";_message="The party change has resolved.";
+                        bool switched=events.SwitchTrainerPlayer098(owner,slots[_selection],forced:_phase=="Forced");_phase="Message";_message=switched?"The party change has resolved.":"The party change was rejected.";
                     }
                     else if(_phase=="Replace")ApplyLearning(owner,replacement:_selection);
                     else if(_selection==1)ApplyLearning(owner,decline:true);

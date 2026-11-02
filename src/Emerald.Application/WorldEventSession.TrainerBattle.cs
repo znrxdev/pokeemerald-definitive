@@ -33,6 +33,9 @@ public sealed partial class WorldEventSession
     {
         if (!OwnsTrainerCommand(executionId)) return false;
         try { TrainerBattles!.SwitchPlayer(executionId, slot, forced); RefreshTrainer098(executionId); return true; }
+        // Rejected choices/preflight profiles are atomic and leave the live
+        // session available. They are not an instruction to cancel the event.
+        catch (Exception ex) when(ex is InvalidOperationException or NotSupportedException) { return false; }
         catch (Exception ex) { Recover(ex); return false; }
     }
 
