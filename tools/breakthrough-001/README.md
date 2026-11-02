@@ -1,0 +1,1 @@
+Recovery snapshots for WORKSPACE/tools. Read docs/breakthrough-001/REPRODUCTION.md. Restore workspace layout with context.json before execution. Do not execute blindly from this nested directory. No C execution or foreground graphics. All outputs must be new; immutable historical baselines remain external.

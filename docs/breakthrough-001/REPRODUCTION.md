@@ -1,0 +1,11 @@
+# Reproducción y evidencia
+
+Workspace `C:\Users\PC\Documents\Codex\battle-breakthrough-001`. Canónico `C:\Users\PC\Documents\Codex\2026-10-17\fase-experimental-integraci-n-de-pokeemerald\csharp\game`. SDK10.0.402,target.NET8,Godot4.7.2Mono,pwsh existente. No nuevas dependencias/NuGet. Se reutiliza el feed CSharp/toolchains/nuget/godot-4.7.2 y el caché de paquetes del candidato anterior; no se editan sus fuentes. tools/run.py usa entorno privado paraHOME temporal/AppData/saves; una llamada gráfica siempre pasa por isolated_desktop067 sin activar el escritorio del usuario.
+
+Semántica: contrato detallado en SEMANTIC-TRAINER-CONTRACT-V1.md; vectores en tests/Emerald.Battle.Tests/Corpus/semantic-trainers-v1.json. Las expectativas se construyeron con Python struct little-endian,UTF8,zlib.crc32 y SFC independiente, no con el método probado. Tests negativos mantienen RNG/party antes de validación.
+
+Evidencias principales WORKSPACE/evidence: wave4-canonical-tests/*.trx; wave5-harness; WAVE5-GODOT-CONFUSION-VERIFICATION.json; WAVE5-WINDOWS-CONFUSION-VERIFICATION.json; WAVE5-WINDOWS-FOCUS-VERIFICATION.json; wave5-v1-*-cross-process.json; PRESENTATION-REGRESSION-FINAL.json; PIXELS-*-FINAL.json; APPROVED-ART-INTEGRITY.json; ORIGINAL-VOLBEAT-PROVENANCE.json; ORIGINAL-VOLBEAT-PIXEL-VERIFICATION.json; WINDOWS-ACTIVE-MANIFEST.json. Los replays/capturas permanecen en sus rutas, no se duplican en Git.
+
+Runtimeconfusión final: OTID3863703230; estadoSFC A4116645356,B2415617312,C2885738524,Counter116,Stream1; siguiente2237295488. V1SHA83DD08549F93FBD8F9FFE249680544EA0446A78F07E08A4E37D3D787A384849A. V2confusiónSHA4E43C0F100C4E3205DC1834D8CC24643C38352D2A5D8F33195046378C88C56CF; varianteFocusSHA33619E26D25522E9351117544E9AAC79E6B9A95BB19808DF51D0528CA021DEFC. El poison3 final de Volbeat es EffectSpore original de Shroomish; no se limpió para fabricar una victoria limpia.
+
+Reversión: no ejecutar reset/clean ni pisar las nuevas fuentes. Para revisar el estado anterior usar los checkpoints en una copia independiente o solicitar una reversión selectiva normal. La build anterior continúa conservada y su puntero anterior está copiado en ACTIVE-WINDOWS-BEFORE-BREAKTHROUGH.json; reactivar ese puntero es una decisión explícita. V1/V2 no son intercambiables: lectorV1 estricto no abreV2. No sobrescribir un save real.

@@ -1,0 +1,16 @@
+# WAVE5: certificación acotada y regresiones
+Código canónico b42f3bc1d57d67b09fbc4da6a9862b1d66e6dbae. Build .NET y suite canónica1432 PASS/0FAIL/1SKIP heredado. Harness337 PASS: POC107,eventos37,traversal52,warps60,movement47,mapimport34. Las repeticiones no se suman para aparentar más cobertura.
+
+Godot canónico y Windows x64: recorrido Rick→Allen→Tiana con Volbeat/ConfuseRay y variante con Carvanha/FocusEnergy.6 KO,12/9 turnos,176 acumulado,sin reiniciar recursos/RNG/caminar entreNPC originales. V2 guardado/salida/nuevo proceso/reinteracción sin repetir recompensas/F9. Mismo SHA para Godot y Windows en la variante de confusión:4E43C0F100C4E3205DC1834D8CC24643C38352D2A5D8F33195046378C88C56CF. Verificación independiente de bytes semánticos/PID y draws SFC, muestras críticas, varianza y continuidad. No se usa el motor C# como único oráculo. La rama de autogolpe está UNIT_TESTED; no se afirma que se observó en esta semilla dirigida concreta.
+
+Regresión V1 conserva SHA83DD08549F93FBD8F9FFE249680544EA0446A78F07E08A4E37D3D787A384849A entre procesos, sin ID inventado. Derrota histórica PASS en Godot/Windows; curación/whiteout general continúa PARTIAL. Suites de Battle/Application conservan captura,PC y contratos existentes; no son una certificación nueva de gameplay de todos esos frentes.
+
+Galerías Godot/Windows a límites30/60:36 PNG idénticos a la referencia aprobada,60916 comparaciones de píxeles visibles sin diferencias. Código HUD/layout/font y28 PNG antiguos idénticos a868fcad.2 sprites originales adicionales de Volbeat:8192 píxeles verificados contra índices/paleta fuente mediante lectorPNG estándar independiente. No hubo rediseño de arte. Se importaron cachés privadas; ninguna prueba gráfica aceptada con ERROR en stderr.
+
+Un export activo199 archivos/206555373 bytes,sin copia portátil duplicada; rollback anterior conservado. No se generó ZIP ni nuevos exports históricos por checkpoint. Toda prueba gráfica en escritorios privados inactivos, sin fallback. Límites30/60 no certifican FPS sostenido.
+
+No se repitieron indiscriminadamente los miles de contratos históricos: no cambió ninguna declaración MoveId ni las tablas generales de daño/objetos. Se ejecutó toda la suite canónica y los harness que consumen los componentes tocados, más oráculos y runtime nuevos. Persisten1SKIP de vectoresC independientes y límites documentados, sin convertirlos aPASS.
+
+Incidencias resueltas: restauración usó primero un feed inexistente; se reutilizó el feed real y paquetes ya presentes sin instalar bibliotecas. Fixtures Tiana requerían confirmar varias páginas, corregido el controlador de tests sin modificar el texto. Render inicial carecía de cachés y de Volbeat, resuelto con importación y recursos originales. Los nombres de recibos del runner se separaron de reportes de verificación para conservar ambos; los inputs/logs estaban retenidos y los reportes finales se regeneraron sin sobrescribir históricos. Pillow no estaba disponible; se usó un lectorPNG de biblioteca estándar, sin instalar dependencias. Fallos preliminares conservados.
+
+Fuente C solo lectura estática, no compilada/ejecutada. SHA del ejecutable histórico y HEAD4730 conservados. M136/Forge/066/068/saves reales/D:/junctions no intervenidos. Cachés .vs ajenas preservadas; no se certifica working tree canónico completamente limpio.

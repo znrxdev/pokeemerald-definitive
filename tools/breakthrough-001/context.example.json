@@ -1,0 +1,17 @@
+{
+  "Task": "EMERALD-CANONICAL-BATTLE-BREAKTHROUGH-001",
+  "Workspace": "C:\\Users\\PC\\Documents\\Codex\\battle-breakthrough-001",
+  "Stage": "C:\\Users\\PC\\Documents\\Codex\\battle-breakthrough-001\\game",
+  "Canonical": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\csharp\\game",
+  "Root": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald",
+  "Lab": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\csharp\\development\\EMERALD-BATTLE-COMPLETE-SYSTEM-AUTONOMOUS-067",
+  "Source": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+  "M136Commit": "1e0aad392e242f849409195dc09504ab78d0f776",
+  "Godot": "C:\\Users\\PC\\Documents\\Codex\\pokemon-emerald-godot-043\\toolchain\\godot\\Godot_v4.7.2-stable_mono_win64\\Godot_v4.7.2-stable_mono_win64.exe",
+  "CreatedUtc": "2026-11-02T00:07:58.425895+00:00",
+  "CanonGit": "CLEAN_HEAD_8ddd0eb37672735b1064ea5639b5a040fb4b46a1",
+  "CanonicalBaseline": "868fcad18a3ea791dd30fc9104ada778a3223938",
+  "ApprovedReference": "C:\\Users\\PC\\Documents\\Codex\\battle-visual-design-concept-001\\battle-concept-v1.png",
+  "HudIterationBaseline": "e542308db8965cd47093c5cd26d7746372ea6c70",
+  "PriorWorkspace": "C:\\Users\\PC\\Documents\\Codex\\native-trainer-identity-rng-001"
+}
