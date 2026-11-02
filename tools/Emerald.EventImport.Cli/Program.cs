@@ -23,13 +23,16 @@ foreach(string id in ids)
         var compiled=NativeSourceScriptCompiler.Compile(id,root,timedMovements:timed);
         foreach(var op in compiled.Operations.Where(o=>o.Code==EventOpCode.Message))
             if(!dialogues.ContainsKey(op.Argument))dialogues.Add(op.Argument,SourceDialogueImporter.Import(op.Argument,root));
+        foreach(var op in compiled.Operations.Where(o=>o.Code==EventOpCode.StartTrainerBattle))
+            foreach(string text in new[]{op.Target,op.Argument2})
+                if(!dialogues.ContainsKey(text))dialogues.Add(text,SourceDialogueImporter.Import(text,root));
         entries.Add(new(id,DataDrivenEventProgramCodec.FromCompiled(compiled),compiled.IsSupported?null:string.Join(",",compiled.UnsupportedCommands)));
     }
     catch(Exception e)when(e is InvalidDataException or NotSupportedException or IOException or KeyNotFoundException)
     {entries.Add(new(id,null,e.GetType().Name+": "+e.Message));}
 }
 string macro=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(root,"data/scripts/std_msgbox.inc"))));
-var bundle=new SourceEventBundle(1,entries.ToArray(),dialogues.Values.ToArray(),macro);var catalogue=new EventContentCatalog(bundle,movementEnabled:timed);
+var bundle=new SourceEventBundle(1,entries.ToArray(),dialogues.Values.ToArray(),macro);var catalogue=new EventContentCatalog(bundle,movementEnabled:timed,trainerBattlesEnabled:args.Contains("--trainer-battles"));
 int supported=0;
 foreach(var entry in entries){try{catalogue.GetExecutable(entry.Id);supported++;}catch(NotSupportedException){}}
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);File.WriteAllText(output,JsonSerializer.Serialize(bundle,EventContentCatalog.JsonOptions));

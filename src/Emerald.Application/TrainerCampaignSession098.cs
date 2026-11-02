@@ -7,8 +7,11 @@ namespace Emerald.Application;
 public enum TrainerCampaignPhase098 { Idle, Intro, Active, DefeatText, Completed, Lost, Cancelled }
 
 /// <summary>Explicit source-team inputs. This does not claim native CRC/OTID seed generation.</summary>
-public sealed record TrainerCampaignConfiguration098(Func<string, Sfc32State> LocalPartyState,
-    ITrainerActionPolicy? ActionPolicy = null);
+public sealed record TrainerCampaignConfiguration098(Func<string, Sfc32State>? LocalPartyState,
+    ITrainerActionPolicy? ActionPolicy = null,bool EditionSemanticV1=false)
+{
+    public static TrainerCampaignConfiguration098 SemanticV1()=>new(null,new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove,true),true);
+}
 
 /// <summary>Selective integration of the M98–M135 trainer lifecycle, retaining its
 /// Battle engine, party projection, action policy, item effects and progression.
@@ -31,6 +34,7 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
     public WalletState Wallet => _state.Wallet;
     public InventoryState Inventory => _state.Inventory;
     public Sfc32State RandomState => _state.RandomState;
+    public SemanticTrainerTraceV1? GenerationTrace {get;private set;}
     public TrainerBattleSession? ActiveSession { get; private set; }
     public NativeTrainerBattleRequest098? Request => _request;
     public TrainerCampaignPhase098 Phase { get; private set; }
@@ -50,12 +54,20 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
         if (_world.HasFlag(DefeatFlagKey(reward.DefeatFlagIndex))) return true;
         if (Party.Active is null || Party.Active.IsFainted) throw new NotSupportedException("A usable owned party is required; no starter or team is invented.");
         if (_dialogue.IsOpen) throw new InvalidOperationException("A trainer cannot replace an open dialogue.");
-        var projection = SourceTrainerParties099.GenerateFromVerifiedLocalState(request.TrainerSymbol,
-            _configuration.LocalPartyState(request.TrainerSymbol));
+        var rollback=_state.CaptureBattleRollback();var candidateRandom=_state.Random;
+        TrainerPartyProjection projection;SemanticTrainerTraceV1? generation=null;
+        if(_configuration.EditionSemanticV1)
+        {
+            if(_configuration.LocalPartyState is not null)throw new InvalidDataException("Do not mix semantic-v1 and directed local state.");
+            uint otid=_state.PlayerIdentity?.OriginalTrainerId??throw new NotSupportedException("Semantic-v1 requires an owned player OTID; legacy V1 does not invent identity.");
+            (projection,generation)=TrainerSeedContractV1.Generate(request.TrainerSymbol,otid,ref candidateRandom);
+        }
+        else projection=SourceTrainerParties099.GenerateFromVerifiedLocalState(request.TrainerSymbol,
+            (_configuration.LocalPartyState??throw new NotSupportedException("No directed local state or semantic contract."))(request.TrainerSymbol));
         var session = new TrainerBattleSession(Party, request.TrainerSymbol, projection,
             _configuration.ActionPolicy ?? new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove));
         // Construction/preflight precedes ownership and does not consume the world stream.
-        _rollback = _state.CaptureBattleRollback();
+        _rollback = rollback;_state.Random=candidateRandom;GenerationTrace=generation;
         _reward = reward; _request = request; ActiveSession = session;
         _dialogue.Show(request.IntroText); Phase = TrainerCampaignPhase098.Intro;
         return false;

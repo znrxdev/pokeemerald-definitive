@@ -6,12 +6,14 @@ namespace Emerald.Battle;
 /// Caller supplies the local state; native struct CRC/OTID/global RNG remain separate boundaries.</summary>
 public static class SourceTrainerParties099
 {
-    private sealed record Mon(ushort Species,byte Level,int[] Ivs,byte Nature,byte AbilitySlot);
-    private sealed record Trainer(string Symbol,ushort TrainerId,Mon[] Members);
+    internal sealed record Mon(ushort Species,byte Level,int[] Ivs,byte Nature,byte AbilitySlot);
+    internal sealed record Trainer(string Symbol,ushort TrainerId,Mon[] Members);
     private sealed record Document(int Schema,uint LocalRngStream,int[] NatureAdjustLut,Trainer[] Trainers,Dictionary<string,string> SourceHashes);
     private static readonly Document Data=Load();
     private static readonly IReadOnlyDictionary<string,Trainer> Trainers=Data.Trainers.ToDictionary(t=>t.Symbol,StringComparer.Ordinal);
     public static IReadOnlyCollection<string> Symbols=>Array.AsReadOnly(Trainers.Keys.Order(StringComparer.Ordinal).ToArray());
+    internal static Trainer SemanticProfile(string symbol)=>Trainers.TryGetValue(symbol,out var profile)?profile:throw new NotSupportedException("Source semantic trainer profile unavailable: "+symbol);
+    internal static IReadOnlyDictionary<string,string> SemanticSourceHashes=>Data.SourceHashes;
     private static Document Load()
     {
         using var stream=typeof(SourceTrainerParties099).Assembly.GetManifestResourceStream("Emerald.Battle.Data.trainer-parties-099.json")??throw new InvalidDataException("Missing trainer party source profiles.");

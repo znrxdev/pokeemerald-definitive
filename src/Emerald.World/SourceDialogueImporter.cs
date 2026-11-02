@@ -29,7 +29,10 @@ public static class SourceDialogueImporter
     public static SourceDialogueEntry Import(string id, string? repositoryRoot = null)
     {
         var root = SourceTextResolver.FindRepositoryRoot(repositoryRoot ?? Directory.GetCurrentDirectory());
-        foreach (var sourcePath in Directory.EnumerateFiles(Path.Combine(root, "data", "maps"), "scripts.inc", SearchOption.AllDirectories))
+        var sharedTrainerText=Path.Combine(root,"data","text","trainers.inc");
+        var paths=Directory.EnumerateFiles(Path.Combine(root,"data","maps"),"scripts.inc",SearchOption.AllDirectories)
+            .Concat(File.Exists(sharedTrainerText)?[sharedTrainerText]:Array.Empty<string>());
+        foreach (var sourcePath in paths)
         {
             var lines = File.ReadAllLines(sourcePath);
             for (var index = 0; index < lines.Length; index++)
@@ -53,7 +56,7 @@ public static class SourceDialogueImporter
                 return new(1, id, relative, index + 1, hash, raw.ToString(), ToDisplayText(raw.ToString()), controls.Distinct().ToArray());
             }
         }
-        throw new KeyNotFoundException($"Dialogue source label '{id}' was not found under data/maps/*/scripts.inc.");
+        throw new KeyNotFoundException($"Dialogue source label '{id}' was not found in map scripts or the shared trainer text corpus.");
     }
 
     public static SourceDialogueCatalog ImportAll(string? repositoryRoot = null)

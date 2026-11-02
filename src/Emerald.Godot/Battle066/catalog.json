@@ -282,6 +282,26 @@
       "source_sha256": "3fe7680f255fc782fd6f6db9fe0afe4b3566cc06940697a8d6e0cc1e97d4102e",
       "palette_sha256": "5187dbbb71e8005718b8250b882817198dcff3b15be90fdcb196e47edd291ced",
       "texture_sha256": "4ba27570c002b73f7678dc5f9ccc8b3b8499540540956979787a3894d51fa6c6"
+    },
+    {
+      "species": "volbeat",
+      "face": "front",
+      "source": "graphics/pokemon/volbeat/anim_front.png",
+      "palette": "graphics/pokemon/volbeat/normal.pal",
+      "frame": 0,
+      "source_sha256": "717999c2df8f7c638ec4d7edefbd06404368014ccfceff26b4aa9b5bceb108a1",
+      "palette_sha256": "6a30192615506eafb40861be1c4748327f31429050b4ce5e589cdf9f2b99f0af",
+      "texture_sha256": "4b3e5e12aa6701d8024bbf29d2525bc09c5052a80c519733f8207d5926d84db9"
+    },
+    {
+      "species": "volbeat",
+      "face": "back",
+      "source": "graphics/pokemon/volbeat/back.png",
+      "palette": "graphics/pokemon/volbeat/normal.pal",
+      "frame": 0,
+      "source_sha256": "e7bf2b9cfa61929cf663a171587de19c8a242d9e169ac45a369df990a3999e5d",
+      "palette_sha256": "6a30192615506eafb40861be1c4748327f31429050b4ce5e589cdf9f2b99f0af",
+      "texture_sha256": "a001e56ac45f74eeefb219bcca033d57039dcbbc89357482d792d26c6c40978d"
     }
   ]
 }

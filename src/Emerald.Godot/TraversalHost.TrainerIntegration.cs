@@ -18,11 +18,13 @@ public partial class TraversalHost
 
     private TrainerDevelopmentStart? ReadTrainerDevelopmentStart(string[] args)
     {
+        ReadBreakthroughArguments(args);
         _trainerProofMode = _gameSaveProof == "write" ? "win" : args.FirstOrDefault(a => a.StartsWith("--trainer-integration-proof="))?.Split('=', 2)[1];
         string? path = args.FirstOrDefault(a => a.StartsWith("--trainer-start="))?.Split('=', 2)[1];
         if (_trainerProofMode is not null && _trainerProofMode is not ("win" or "loss" or "error"))
             throw new ArgumentException("Unknown directed trainer proof.");
         if (path is null && _trainerProofMode is not null) path = $"res://Fixtures/canonical-trainer-{_trainerProofMode}.json";
+        if(_breakthroughProof is not null&&path is null)path="res://Fixtures/breakthrough-001.json";
         return path is null ? null : TrainerDevelopmentStart.Read(Godot.FileAccess.GetFileAsString(path));
     }
 

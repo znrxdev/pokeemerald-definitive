@@ -77,6 +77,7 @@ public sealed class TrainerBattleSession
     public PartyState TrainerParty { get; }
     public BattleState Battle { get; }
     public TrainerBattlePhase Phase { get; private set; } = TrainerBattlePhase.Active;
+    public TurnResult? LastResolvedTurn {get;private set;}
     public TrainerAiDecision? LastTrainerDecision { get; private set; }
     public IReadOnlyList<string> ItemTrace => _itemTrace.AsReadOnly();
     public IReadOnlyList<LevelUpMove>? PlayerLevelUpLearnset { get; }
@@ -101,7 +102,7 @@ public sealed class TrainerBattleSession
         EnsureActive();
         var actionRandom=random;var intent=SelectOpponentIntent107(ref actionRandom);
         var result = Battle.ResolveTurn(playerMove, ref actionRandom, intent.Move);random=actionRandom;
-        LastTrainerDecision=intent.Decision;
+        LastTrainerDecision=intent.Decision;LastResolvedTurn=result;
         CompleteTurn(result);
         return result;
     }
@@ -198,7 +199,7 @@ public sealed class TrainerBattleSession
         PlayerParty.SelectActive(slot);
         _participatingPlayerSlots.Add(slot);
         var result = Battle.ResolveOpponentResponse(opponentMove,ref actionRandom);random=actionRandom;
-        LastTrainerDecision=intent.Decision;
+        LastTrainerDecision=intent.Decision;LastResolvedTurn=result;
         CompleteTurn(result);
         return result;
     }

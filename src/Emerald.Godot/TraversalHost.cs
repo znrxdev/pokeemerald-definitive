@@ -94,7 +94,7 @@ public partial class TraversalHost : Control
             var existingOwner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
             _session=new(catalogue,start?.Map??development?.Map??"MAP_LITTLEROOT_TOWN",start?.X??development?.X??10,start?.Y??development?.Y??10,start?.Facing??development?.Facing??Facing.Down,eventContent:content,
                 warpResources:_replay is null && _eventReplay is null ? ValidateWarpResources:null,startup:startup,
-                gameState:existingOwner?.Session?.GameState??development?.CreateState(),trainers:development?.Configuration());
+                gameState:PrepareBreakthroughIdentity(existingOwner?.Session?.GameState??development?.CreateState(),args),trainers:BreakthroughTrainerConfiguration(args,development));
             ApplyGameSaveStartup();
             if(_replay is null)
             {
@@ -198,6 +198,7 @@ public partial class TraversalHost : Control
         try
         {
             long next=_session.Snapshot.Tick+1;
+            DriveBreakthroughProof(next);
             DriveGameSaveReadProof(next);
             DriveTrainerIntegrationProof(next);
             if(_replay is not null)foreach(var i in _replay.Inputs.Where(i=>i.Tick==next))Inject(i.Direction);

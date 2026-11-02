@@ -1929,6 +1929,62 @@
       "blockReason": null
     },
     {
+      "id": "Route102_EventScript_Allen",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route102_EventScript_Allen",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route102/scripts.inc",
+        "sourceLine": 71,
+        "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_ALLEN",
+            "value": 0,
+            "target": "Route102_Text_AllenIntro",
+            "value2": 0,
+            "argument2": "Route102_Text_AllenDefeated"
+          },
+          {
+            "code": "message",
+            "argument": "Route102_Text_AllenPostBattle",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
       "id": "Route102_EventScript_Rick",
       "program": {
         "schemaVersion": 1,
@@ -1950,6 +2006,62 @@
           {
             "code": "message",
             "argument": "Route102_Text_RickPostBattle",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route102_EventScript_Tiana",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route102_EventScript_Tiana",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route102/scripts.inc",
+        "sourceLine": 66,
+        "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_TIANA",
+            "value": 0,
+            "target": "Route102_Text_TianaIntro",
+            "value2": 0,
+            "argument2": "Route102_Text_TianaDefeated"
+          },
+          {
+            "code": "message",
+            "argument": "Route102_Text_TianaPostBattle",
             "value": 0,
             "target": "PLAYER",
             "value2": 0,
@@ -2226,6 +2338,77 @@
       "controls": [
         "\\n"
       ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_AllenPostBattle",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 45,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "I haven't won once yet…\\nI wish I would win soon…",
+      "displayText": "I haven't won once yet…\nI wish I would win soon…",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_AllenIntro",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 37,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "Did you just become a TRAINER?\\nWe're both beginners!",
+      "displayText": "Did you just become a TRAINER?\nWe're both beginners!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_AllenDefeated",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 41,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "I called you because I thought\\nI could beat you…",
+      "displayText": "I called you because I thought\nI could beat you…",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_TianaPostBattle",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 68,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "To keep winning my way up, I see that\\nI have to catch more POKéMON.",
+      "displayText": "To keep winning my way up, I see that\nI have to catch more POKéMON.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_TianaIntro",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 60,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "I'm going to keep winning and aim\\nto be the best TRAINER.\\pHelp me further my career!",
+      "displayText": "I'm going to keep winning and aim\nto be the best TRAINER.\fHelp me further my career!",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_TianaDefeated",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 65,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "I ended up furthering your career…",
+      "displayText": "I ended up furthering your career…",
+      "controls": []
     }
   ],
   "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"

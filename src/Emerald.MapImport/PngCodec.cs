@@ -63,6 +63,19 @@ public static class PngCodec
         int p = a + b - c, pa = Math.Abs(p - a), pb = Math.Abs(p - b), pc = Math.Abs(p - c);
         return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
     }
+    public static byte[] FrameRgba(IndexedImage image,ushort[] palette,int x,int y,int width,int height)
+    {
+        if(x<0||y<0||width<1||height<1||(long)x+width>image.Width||(long)y+height>image.Height)throw new InvalidDataException("Frame lies outside source indexed sheet.");
+        var rgba=new byte[checked(width*height*4)];
+        for(int row=0;row<height;row++)for(int column=0;column<width;column++)
+        {
+            int index=image.Indices[(y+row)*image.Width+x+column];
+            if(index>=palette.Length)throw new InvalidDataException("Source palette index out of range.");
+            ushort color=palette[index];int pixel=(row*width+column)*4;
+            rgba[pixel]=MapImporter.Expand5(color&31);rgba[pixel+1]=MapImporter.Expand5(color>>5&31);rgba[pixel+2]=MapImporter.Expand5(color>>10&31);rgba[pixel+3]=index==0?(byte)0:(byte)255;
+        }
+        return rgba;
+    }
     public static byte[] WriteRgba(int width, int height, byte[] rgba)
     {
         if (rgba.Length != checked(width * height * 4))throw new ArgumentException("RGBA size mismatch.", nameof(rgba));
