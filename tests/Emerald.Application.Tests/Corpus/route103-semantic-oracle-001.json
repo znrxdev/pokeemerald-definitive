@@ -1,0 +1,210 @@
+{
+  "Scope": "Independent source-party/opponents literals + Python CRC32/SFC; edition semantic-v1, not loaded native ABI",
+  "SourceHashes": {
+    "src/data/trainers.h": "8d25aea99562eccee044c1430ac46e27a1f0689a48878ce4efc659f28f658b65",
+    "include/constants/opponents.h": "89bf014c301c92a564cf810f8404bf6bf5e53c854d530395630e4d1e4d873e8d",
+    "include/constants/species.h": "cd07f8773c77b41b9821ac030cbc3e0ef82cc6f0740efc7608afbf5ffe78ceaf",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "src/trainer_util.c": "0b7dba3674eddf4d3d7caa96c6ec04ae65e8ff98f0ed8e9344c2f60e679720fe"
+  },
+  "Vectors": [
+    {
+      "Symbol": "TRAINER_BRENDAN_ROUTE_103_TREECKO",
+      "PlayerOtid": 305419896,
+      "WorldSeed": 123,
+      "ProfileCrc32": 1017169324,
+      "ProfileSha256": "3123291FDCFBB0C60EAA3D13D7A893165878F4D62F9B8CC5F5F1CABA23BA0F26",
+      "LocalSeed": 781489108,
+      "Personality": 983444550,
+      "EnemyOtid": 3053964329,
+      "WorldAfter": [
+        3436658780,
+        2131061078,
+        3134703790,
+        18,
+        1
+      ],
+      "NextWorld": 1272752580,
+      "Species": 255,
+      "Ability": 66,
+      "Moves": [
+        10,
+        45,
+        52
+      ],
+      "Stats": [
+        19,
+        11,
+        9,
+        9,
+        12,
+        10
+      ]
+    },
+    {
+      "Symbol": "TRAINER_BRENDAN_ROUTE_103_TORCHIC",
+      "PlayerOtid": 305419896,
+      "WorldSeed": 123,
+      "ProfileCrc32": 4232985062,
+      "ProfileSha256": "AF002A9C55E14CD12061DA9885F5DACA7F90675172D3EED83439E58F2251EB48",
+      "LocalSeed": 4001001374,
+      "Personality": 2576486850,
+      "EnemyOtid": 3053964329,
+      "WorldAfter": [
+        3436658780,
+        2131061078,
+        3134703790,
+        18,
+        1
+      ],
+      "NextWorld": 1272752580,
+      "Species": 258,
+      "Ability": 67,
+      "Moves": [
+        33,
+        45,
+        55
+      ],
+      "Stats": [
+        20,
+        12,
+        10,
+        9,
+        10,
+        10
+      ]
+    },
+    {
+      "Symbol": "TRAINER_BRENDAN_ROUTE_103_MUDKIP",
+      "PlayerOtid": 305419896,
+      "WorldSeed": 123,
+      "ProfileCrc32": 3383226403,
+      "ProfileSha256": "35BB49BBD842C0D421EC79D6D3ABEC4E3E7F38CA5ADC99B5AC1E5DC3B83F5ABD",
+      "LocalSeed": 3683886683,
+      "Personality": 1518837425,
+      "EnemyOtid": 3053964329,
+      "WorldAfter": [
+        3436658780,
+        2131061078,
+        3134703790,
+        18,
+        1
+      ],
+      "NextWorld": 1272752580,
+      "Species": 252,
+      "Ability": 65,
+      "Moves": [
+        1,
+        43,
+        633
+      ],
+      "Stats": [
+        19,
+        9,
+        8,
+        12,
+        11,
+        10
+      ]
+    },
+    {
+      "Symbol": "TRAINER_MAY_ROUTE_103_TREECKO",
+      "PlayerOtid": 305419896,
+      "WorldSeed": 123,
+      "ProfileCrc32": 3075364298,
+      "ProfileSha256": "B047AA4A98B741B96DFB40AC414A720554004087139529FD09E430D9232EEDB0",
+      "LocalSeed": 2776236978,
+      "Personality": 2317718275,
+      "EnemyOtid": 3053964329,
+      "WorldAfter": [
+        3436658780,
+        2131061078,
+        3134703790,
+        18,
+        1
+      ],
+      "NextWorld": 1272752580,
+      "Species": 255,
+      "Ability": 66,
+      "Moves": [
+        10,
+        45,
+        52
+      ],
+      "Stats": [
+        19,
+        11,
+        9,
+        9,
+        12,
+        10
+      ]
+    },
+    {
+      "Symbol": "TRAINER_MAY_ROUTE_103_TORCHIC",
+      "PlayerOtid": 305419896,
+      "WorldSeed": 123,
+      "ProfileCrc32": 3077094887,
+      "ProfileSha256": "DCBDDE65D3A7F1FA46A91CC1096F7BCCC26F004F63ED117A5EAFD4941EF6EFDC",
+      "LocalSeed": 2774330271,
+      "Personality": 3746744825,
+      "EnemyOtid": 3053964329,
+      "WorldAfter": [
+        3436658780,
+        2131061078,
+        3134703790,
+        18,
+        1
+      ],
+      "NextWorld": 1272752580,
+      "Species": 258,
+      "Ability": 67,
+      "Moves": [
+        33,
+        45,
+        55
+      ],
+      "Stats": [
+        20,
+        12,
+        10,
+        9,
+        10,
+        10
+      ]
+    },
+    {
+      "Symbol": "TRAINER_MAY_ROUTE_103_MUDKIP",
+      "PlayerOtid": 305419896,
+      "WorldSeed": 123,
+      "ProfileCrc32": 2239025908,
+      "ProfileSha256": "FF1BE04E8892DE6DA080FF9060DFFDCA6AE82567D6C117A75868966ABEA7EF6E",
+      "LocalSeed": 2537587852,
+      "Personality": 3827313225,
+      "EnemyOtid": 3053964329,
+      "WorldAfter": [
+        3436658780,
+        2131061078,
+        3134703790,
+        18,
+        1
+      ],
+      "NextWorld": 1272752580,
+      "Species": 252,
+      "Ability": 65,
+      "Moves": [
+        1,
+        43,
+        633
+      ],
+      "Stats": [
+        19,
+        9,
+        8,
+        12,
+        11,
+        10
+      ]
+    }
+  ]
+}

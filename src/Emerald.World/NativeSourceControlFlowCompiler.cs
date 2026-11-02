@@ -44,7 +44,7 @@ public static class NativeSourceControlFlowCompiler
         if (entryPath is null) throw new FileNotFoundException($"Source control-flow label '{label}' was not found.");
         if(entryConditions is{Count:>0})
         {
-            if(entryConditions.Any(p=>!Regex.IsMatch(p.Key,@"^VAR_[A-Za-z0-9_]+$")||p.Value is <0 or >65535))throw new InvalidDataException("Invalid source entry constraints.");
+            if(entryConditions.Any(p=>!Regex.IsMatch(p.Key,@"^(VAR|FLAG)_[A-Za-z0-9_]+$")||p.Value is <0 or >65535||p.Key.StartsWith("FLAG_",StringComparison.Ordinal)&&p.Value>1))throw new InvalidDataException("Invalid source entry constraints.");
             allBlocks=allBlocks.ToDictionary(p=>p.Key,p=>Constrain(p.Value,entryConditions),StringComparer.Ordinal);
         }
         {
@@ -60,8 +60,10 @@ public static class NativeSourceControlFlowCompiler
                 if (!allBlocks.TryGetValue(current, out var body)) { unsupported.Add($"missing-label:{current}"); continue; }
                 foreach (var line in body)
                 {
-                    if(entryConditions is{Count:>0}&&(line.Command is "special" or "specialvar" or "trainerbattle_single"))throw new NotSupportedException("Cannot prove constrained vars unchanged across an implicit source service.");
+                    if(entryConditions is{Count:>0}&&(line.Command is "special" or "specialvar" or "trainerbattle_single" or "trainerbattle_no_intro")&&!(line.Command=="special"&&line.Args=="HealPlayerParty"))throw new NotSupportedException("Cannot prove constrained vars unchanged across an implicit source service.");
+                    if(entryConditions?.ContainsKey("VAR_0x8000")==true&&line.Command=="switch")throw new NotSupportedException("Source switch modifies constrained scratch variable.");
                     if(entryConditions?.ContainsKey("VAR_RESULT")==true&&(line.Command=="checkplayergender"||line.Command=="msgbox"&&line.Args.Contains("MSGBOX_YESNO",StringComparison.Ordinal)))throw new NotSupportedException("Constrained result is modified implicitly.");
+                    if(entryConditions is{Count:>0}&&(line.Command is "setflag" or "clearflag")&&entryConditions.ContainsKey(line.Args))throw new NotSupportedException("A constrained source flag is written by a reachable block.");
                     var assigned=line.Args.Split(',',StringSplitOptions.TrimEntries);
                     if(entryConditions is{Count:>0}&&(line.Command is "setvar" or "copyvar" or "addvar" or "subvar")&&entryConditions.ContainsKey(assigned[0]))throw new NotSupportedException("A constrained source variable is written by a reachable block.");
                     var (target, kind) = TargetOf(line);
@@ -103,6 +105,12 @@ public static class NativeSourceControlFlowCompiler
         {
             var a=line.Args.Split(',',StringSplitOptions.TrimEntries);
             var lowered=line;
+            if(a.Length==2&&conditions.TryGetValue(a[0],out int flagValue)&&a[0].StartsWith("FLAG_",StringComparison.Ordinal)&&line.Command is "goto_if_set" or "goto_if_unset" or "call_if_set" or "call_if_unset")
+            {
+                bool matches=line.Command.EndsWith("_unset",StringComparison.Ordinal)?flagValue==0:flagValue==1;
+                if(!matches)continue;
+                lowered=new(line.Command.StartsWith("call",StringComparison.Ordinal)?"call":"goto",a[1],line.Line);
+            }
             if(a.Length==3&&conditions.TryGetValue(a[0],out int actual)&&ResolveLiteral(a[1],out int expected))
             {
                 bool? matches=line.Command switch{"goto_if_eq" or "call_if_eq"=>actual==expected,"goto_if_ne" or "call_if_ne"=>actual!=expected,"goto_if_lt" or "call_if_lt"=>actual<expected,"goto_if_ge" or "call_if_ge"=>actual>=expected,_=>null};
@@ -135,6 +143,7 @@ public static class NativeSourceControlFlowCompiler
         var p = line.Args.Split(',', StringSplitOptions.TrimEntries);
         return line.Command switch
         {
+            "case" => (p.LastOrDefault(),"branch"),
             "goto" or "call" => (p.LastOrDefault(), line.Command),
             "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" => (p.LastOrDefault(), "branch"),
             _ => (null, "")
@@ -145,7 +154,7 @@ public static class NativeSourceControlFlowCompiler
     {
         "faceplayer" or "lock" or "lockall" or "release" or "releaseall" or "msgbox" or "message" or "closemessage" or
         "bufferleadmonspeciesname" or "turnobject" or "savebgm" or "fadedefaultbgm" or "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "fadescreen" or "checkplayergender" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
-        "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" or "waitmessage" or "waitbuttonpress" or "applymovement" or "waitmovement" or "delay" or "trainerbattle_single" or
+        "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" or "waitmessage" or "waitbuttonpress" or "applymovement" or "waitmovement" or "delay" or "trainerbattle_single" or "trainerbattle_no_intro" or "fadescreenswapbuffers" or "callnative" or "textcolor" or "switch" or "case" or
         "setmetatile" or "setberrytree" or "setrespawn" or "setdynamicwarp" or "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "setobjectmovementtype" => true,
         _ => false
     };
@@ -177,11 +186,23 @@ public static class NativeSourceControlFlowCompiler
             case "special": ops.Add(new(EventOpCode.Special, a.FirstOrDefault() ?? "")); break;
             case "specialvar" when a.Length == 2 && !string.IsNullOrWhiteSpace(a[0]) && a[0].StartsWith("VAR_", StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(a[1]):
                 ops.Add(new(EventOpCode.SpecialVar, a[1], Target: a[0])); break;
+            case "trainerbattle_no_intro" when a.Length==2&&a.All(value=>!string.IsNullOrWhiteSpace(value)):
+                SourceTrainerNoIntro131.VerifySource(root);ops.Add(new(EventOpCode.StartTrainerBattle,a[0],1,Target:"",Argument2:a[1]));break;
+            case "switch" when a.Length==1&&a[0].StartsWith("VAR_",StringComparison.Ordinal):
+                SourceSwitch001.Verify(root);ops.Add(new(EventOpCode.CopyVar,"VAR_0x8000",Target:a[0]));break;
+            case "case" when a.Length==2&&Literal(a[0],out int caseValue):
+                SourceSwitch001.Verify(root);ops.Add(new(EventOpCode.Compare,"VAR_0x8000",Target:caseValue.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                fixups.Add((ops.Count,a[1],false,null,0,EventOpCode.BranchIfComparison));ops.Add(new(EventOpCode.BranchIfComparison,Value:(int)SourceComparisonOperator.Equal,Target:"0"));break;
             case "trainerbattle_single" when a.Length == 3 && a.All(value => !string.IsNullOrWhiteSpace(value)):
                 ops.Add(new(EventOpCode.StartTrainerBattle, a[0], Target: a[1], Argument2: a[2])); break;
             case "bufferleadmonspeciesname" when a.Length==1&&a[0]=="STR_VAR_1":ops.Add(new(EventOpCode.Special,"BufferLeadSpeciesName"));break;
             case "turnobject" when a.Length==2:
                 _=SourceSceneRules066.ResolveDirection(root,a[1]);ops.Add(new(EventOpCode.Face,a[1].Replace("DIR_","",StringComparison.Ordinal),Target:a[0]=="LOCALID_PLAYER"?"PLAYER":a[0]));break;
+            case "fadescreenswapbuffers" when a.Length==1&&a[0] is "FADE_TO_BLACK" or "FADE_FROM_BLACK":ops.Add(new(EventOpCode.Special,"HardwareFade:"+a[0]));break;
+            case "textcolor" when a.Length==1&&a[0] is "NPC_TEXT_COLOR_FEMALE" or "NPC_TEXT_COLOR_MALE":ops.Add(new(EventOpCode.SourceNoOp,"TextColorUnused"));break;
+            case "callnative" when a.Length==1&&a[0]=="UpdateFollowingPokemon":
+                if(!Regex.IsMatch(File.ReadAllText(Path.Combine(root,"include/config/overworld.h")),@"(?m)^#define\s+OW_FOLLOWERS_ENABLED\s+FALSE\b"))throw new NotSupportedException("Active Pokemon followers unavailable.");
+                ops.Add(new(EventOpCode.SourceNoOp,"FollowingPokemonDisabled"));break;
             case "fadescreen": ops.Add(new(EventOpCode.FadeScreen, a.FirstOrDefault() ?? "")); break;
             case "setberrytree":ops.Add(NativeBerryInitializationCompiler.Lower(line.Args,root));break;
             case "setmetatile" when a.Length==4&&ushort.TryParse(a[0],out var mx)&&ushort.TryParse(a[1],out var my)&&a[3] is "TRUE" or "FALSE":
@@ -192,7 +213,7 @@ public static class NativeSourceControlFlowCompiler
             case "setdynamicwarp" when a.Length==3 && int.TryParse(a[1],out var dx) && int.TryParse(a[2],out var dy) && dx>=0 && dy>=0:
                 ops.Add(new(EventOpCode.SetDynamicWarp,a[0],dx,Value2:dy));break;
             case "checkplayergender": ops.Add(new(EventOpCode.Special, "CheckPlayerGender")); break;
-            case "incrementgamestat" when a.Length >= 1: ops.Add(new(EventOpCode.SetVar, $"GAME_STAT_{a[0]}", 1)); break;
+            case "incrementgamestat" when a.Length >= 1: ops.Add(new(EventOpCode.AddVar, $"GAME_STAT_{a[0]}", 1)); break;
             case "delay" when a.Length >= 1 && int.TryParse(a[0], out var delay): ops.Add(new(EventOpCode.Delay, Value: delay)); break;
             case "waitmovement" when timedMovements:
                 if(a.Length>1)throw new NotSupportedException("Cross-map waitmovement is unavailable.");

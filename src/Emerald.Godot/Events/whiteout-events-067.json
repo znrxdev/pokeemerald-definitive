@@ -1,0 +1,601 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "EventScript_AfterWhiteOutHeal",
+      "program": null,
+      "blockReason": "NotSupportedException: Unsupported movement: nurse_joy_bow"
+    },
+    {
+      "id": "EventScript_AfterWhiteOutMomHeal",
+      "program": {
+        "schemaVersion": 1,
+        "label": "EventScript_AfterWhiteOutMomHeal",
+        "backend": "control-flow",
+        "sourcePath": "data/event_scripts.s",
+        "sourceLine": 1087,
+        "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "sourceNoOp",
+            "argument": "TextColorUnused",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterDown",
+            "value": 0,
+            "target": "LOCALID_PLAYERS_HOUSE_1F_MOM",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_WalkInPlaceFasterDown\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"walk_in_place_faster_down\",\"Direction\":0,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_HadQuiteAnExperienceTakeRest",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "10",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_MomExplainHPGetPotions",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeDefaultBgm",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "HardwareFade:FADE_TO_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playFanfare",
+            "argument": "MUS_HEAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitFanfare",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "HealPlayerParty",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "sourceNoOp",
+            "argument": "FollowingPokemonDisabled",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "HardwareFade:FADE_FROM_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "EventScript_WhiteOut",
+      "program": {
+        "schemaVersion": 1,
+        "label": "EventScript_WhiteOut",
+        "backend": "control-flow",
+        "sourcePath": "data/event_scripts.s",
+        "sourceLine": 1062,
+        "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "call",
+            "argument": "3",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "9",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_DEFEATED_ELITE_4_SIDNEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_DEFEATED_ELITE_4_PHOEBE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_DEFEATED_ELITE_4_GLACIA",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_DEFEATED_ELITE_4_DRAKE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_ELITE_4_STATE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_BRINEY_LOCATION",
+            "value": 1,
+            "target": "13",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_BRINEY_LOCATION",
+            "value": 2,
+            "target": "21",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_BRINEY_LOCATION",
+            "value": 3,
+            "target": "30",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MR_BRINEY_DEWFORD_TOWN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MR_BRINEY_BOAT_DEWFORD_TOWN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_109_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_109_MR_BRINEY_BOAT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_ROUTE_104_MR_BRINEY_BOAT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_BRINEYS_HOUSE_PEEKO",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_109_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_109_MR_BRINEY_BOAT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_104_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_104_MR_BRINEY_BOAT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_BRINEYS_HOUSE_PEEKO",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_MR_BRINEY_DEWFORD_TOWN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_MR_BRINEY_BOAT_DEWFORD_TOWN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_104_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_ROUTE_104_MR_BRINEY_BOAT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_BRINEYS_HOUSE_PEEKO",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MR_BRINEY_DEWFORD_TOWN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_MR_BRINEY_BOAT_DEWFORD_TOWN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_ROUTE_109_MR_BRINEY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_ROUTE_109_MR_BRINEY_BOAT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "FieldCB_WhiteoutHomeArrival067",
+      "blockReason": null,
+      "program": {
+        "schemaVersion": 1,
+        "label": "FieldCB_WhiteoutHomeArrival067",
+        "backend": "source-native-field-callback-adapter",
+        "sourcePath": "src/field_screen_effect.c",
+        "sourceLine": 1426,
+        "sourceSha256": "e269275ff957afd64d2fc561ffca20056e8858ac807049fd450ded7665e0f036",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "target": "PLAYER",
+            "value": 0,
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "HardwareFade:FADE_TO_BLACK",
+            "target": "PLAYER",
+            "value": 0,
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "sText_PlayerScurriedBackHome",
+            "target": "PLAYER",
+            "value": 0,
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "face",
+            "argument": "UP",
+            "target": "PLAYER",
+            "value": 0,
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "HardwareFade:FADE_FROM_BLACK",
+            "target": "PLAYER",
+            "value": 0,
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "target": "PLAYER",
+            "value": 0,
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "target": "PLAYER",
+            "value": 0,
+            "value2": 0,
+            "argument2": ""
+          }
+        ]
+      }
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "gText_HadQuiteAnExperienceTakeRest",
+      "sourcePath": "data/event_scripts.s",
+      "sourceLine": 1428,
+      "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+      "rawText": "MOM: {PLAYER}!\\nWelcome home.\\pIt sounds like you had quite\\nan experience.\\pMaybe you should take a quick\\nrest.",
+      "displayText": "MOM: {PLAYER}!\nWelcome home.\fIt sounds like you had quite\nan experience.\fMaybe you should take a quick\nrest.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_MomExplainHPGetPotions",
+      "sourcePath": "data/event_scripts.s",
+      "sourceLine": 1436,
+      "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+      "rawText": "MOM: Oh, good! You and your\\nPOKéMON are looking great.\\pI just heard from {STR_VAR_1}.\\pHe said that POKéMON's energy is\\nmeasured in HP.\\pIf your POKéMON lose their HP,\\nyou can restore them at any\\lPOKéMON CENTER.\\pIf you're going to travel far away,\\nthe smart TRAINER stocks up on\\lPOTIONS at the POKéMON MART.\\pMake me proud, honey!\\pTake care!",
+      "displayText": "MOM: Oh, good! You and your\nPOKéMON are looking great.\fI just heard from {STR_VAR_1}.\fHe said that POKéMON's energy is\nmeasured in HP.\fIf your POKéMON lose their HP,\nyou can restore them at any\u001bPOKéMON CENTER.\fIf you're going to travel far away,\nthe smart TRAINER stocks up on\u001bPOTIONS at the POKéMON MART.\fMake me proud, honey!\fTake care!",
+      "controls": [
+        "\\n",
+        "\\p",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "sText_PlayerScurriedBackHome",
+      "rawText": "{PLAYER} scurried back home, protecting\\nthe exhausted and fainted POKéMON from\\nfurther harm…\\p",
+      "displayText": "{PLAYER} scurried back home, protecting\nthe exhausted and fainted POKéMON from\nfurther harm…\f",
+      "controls": [],
+      "sourcePath": "src/field_screen_effect.c",
+      "sourceSha256": "e269275ff957afd64d2fc561ffca20056e8858ac807049fd450ded7665e0f036",
+      "sourceLine": 65
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

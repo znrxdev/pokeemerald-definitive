@@ -26,7 +26,7 @@ public partial class BootHost : Control
         {
             var args=OS.GetCmdlineUserArgs();
             if(args.Any(Legacy)){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://TraversalHost.tscn");return;}
-            _replay=args.Any(a=>a.StartsWith("--new-game-validation=",StringComparison.Ordinal));_female=args.Contains("--new-game-may");
+            _replay=args.Any(a=>a.StartsWith("--new-game-validation=",StringComparison.Ordinal)||a.StartsWith("--wild-campaign-validation=",StringComparison.Ordinal));_female=args.Contains("--new-game-may");
             _saveDirectory=Path.GetFullPath(args.FirstOrDefault(a=>a.StartsWith("--save-dir="))?.Split('=',2)[1]??ProjectSettings.GlobalizePath("user://saves"));
             _continue=File.Exists(Path.Combine(_saveDirectory,"gamesave-v1.json"));
             _evidence=args.FirstOrDefault(a=>a.StartsWith("--evidence-dir=",StringComparison.Ordinal))?[15..];

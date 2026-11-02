@@ -17,6 +17,7 @@ internal sealed class SourceSceneSpecials(WorldState world,WallClockSession cloc
     public void Tick(){if(_fadeOwner is not null){_fadeTick++;Darkness=_fade=="FADE_TO_BLACK"?_fadeStart+(1-_fadeStart)*Math.Min(1,_fadeTick/16f):_fadeStart*(1-Math.Min(1,_fadeTick/16f));}}
     public bool Execute(string execution,string special)
     {
+        if(special.StartsWith("HardwareFade:",StringComparison.Ordinal))special="Fade:"+special[13..];
         if(special=="BufferLeadSpeciesName")
         {
             var mon=state.Party.Slots.OfType<PartyPokemon>().FirstOrDefault()??throw new InvalidOperationException("No source party member to buffer.");

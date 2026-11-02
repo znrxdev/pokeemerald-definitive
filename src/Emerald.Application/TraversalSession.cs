@@ -89,6 +89,7 @@ public sealed partial class TraversalSession : IEventWarpService
     }
     private void EnterMap()
     {
+        ResetWildOnMapEntry();
         _world.ResetMapMetatiles(_world.CurrentMap);
         var map=Catalogue.Find(_world.CurrentMap)!;
         var definitions=map.Objects.Select(o=>new SourceObjectEvent(map.Id,o.LocalId,o.GraphicsId,o.X,o.Y,
@@ -98,7 +99,7 @@ public sealed partial class TraversalSession : IEventWarpService
     }
     public bool TryCommand(Facing direction)
     {
-        if (_lifecycle?.Snapshot.InputLocked==true || Truck?.Snapshot.InputLocked==true || !Enum.IsDefined(direction) || _remaining>0 || _warpTicks>0 || _warpNeutral || Events is{IsActive:true} || Events is{RequiresNeutralInput:true})return false;
+        if (RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _lifecycle?.Snapshot.InputLocked==true || Truck?.Snapshot.InputLocked==true || !Enum.IsDefined(direction) || _remaining>0 || _warpTicks>0 || _warpNeutral || Events is{IsActive:true} || Events is{RequiresNeutralInput:true})return false;
         _from=_world.Position;_to=_from;_fromBeforeStep=_from;
         if (direction!=_world.Facing)
         {
@@ -130,12 +131,20 @@ public sealed partial class TraversalSession : IEventWarpService
     public TraversalSnapshot Tick(Facing? held)
     {
         _tick++;
+        if(_wildNeutral&&held is null)_wildNeutral=false;
+        if(WildOwnsInput)return Snapshot;
         bool scriptedOwner=Events?.IsActive==true;
         if(Truck?.Snapshot.InputLocked==true){Truck.Tick();return Snapshot;}
         Events?.Tick(_tick,held);_lifecycle?.Tick();
+        if(IsCampaign&&!RecoveryOwnsInput&&Events is{IsActive:true,TrainerBattles.Phase:TrainerCampaignPhase098.Lost})
+        {
+            try{ReturnFromTrainerLoss098(Events.Snapshot.ExecutionId!);}catch(NotSupportedException ex){WildFailure=ex.Message;}
+        }
+        AdvanceWhiteout();
         if (_warpNeutral && held is null) _warpNeutral=false;
         if (_warpTicks>0) { AdvanceWarp(); return Snapshot; }
         if(scriptedOwner && _remaining==0){_from=_to=_world.Position;return Snapshot;}
+        if(RecoveryOwnsInput)return Snapshot;
         if (_remaining==0 && held.HasValue)TryCommand(held.Value);
         if (_remaining>0 && --_remaining==0)
         {
@@ -159,11 +168,12 @@ public sealed partial class TraversalSession : IEventWarpService
                 if(_warpResources is not null && !coordinateCandidate && cell.Behavior is 0x60 or 0x61 or 0x69
                     && WorldWarpResolver.Find(Catalogue.Find(_world.CurrentMap)!,_world.Position.X,_world.Position.Y,_world.Elevation)>=0)
                 { _warpRollback=_fromBeforeStep;BeginWarp(); }
+                TryWildOnCompletedStep(coordinateCandidate);
             }
         }
         return Snapshot;
     }
-    public EventCommandResult Interact()=>Events?.Interact(_remaining>0 || _warpTicks>0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked==true || Truck?.Snapshot.InputLocked==true)??new(false,"NarrativeDisabledRegressionProfile");
+    public EventCommandResult Interact()=>Events?.Interact(RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining>0 || _warpTicks>0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked==true || Truck?.Snapshot.InputLocked==true)??new(false,"NarrativeDisabledRegressionProfile");
     private bool HasCoordinateCandidate()=>Catalogue.Find(_world.CurrentMap)!.CoordEvents.Any(e=>e.X==_world.Position.X && e.Y==_world.Position.Y
         && (e.Elevation==0 || e.Elevation==_world.Elevation) && _world.GetVar(e.Variable)==e.Value);
     private void WarpSignal(string kind,string detail) => _signals.Add(new(_tick,_step,kind,_world.CurrentMap,_world.Position.X,_world.Position.Y,detail));

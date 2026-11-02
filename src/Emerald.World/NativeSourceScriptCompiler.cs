@@ -13,7 +13,7 @@ public sealed record UnifiedSourceProgram(string Label, string Backend, string S
 /// return the same executor-facing operation representation and provenance.</summary>
 public static class NativeSourceScriptCompiler
 {
-    private static readonly string[] FlowCommands = ["goto", "call", "return", "goto_if_"];
+    private static readonly string[] FlowCommands = ["goto", "call", "return", "goto_if_", "switch ", "case ", "trainerbattle_no_intro "];
 
     public static UnifiedSourceProgram Compile(string label, string? repositoryRoot = null, bool timedMovements = false,IReadOnlyDictionary<string,int>? entryConditions=null)
     {
@@ -22,7 +22,7 @@ public static class NativeSourceScriptCompiler
         if (flow)
         {
             var program = NativeSourceControlFlowCompiler.Compile(label, root, timedMovements,entryConditions);
-            return new(program.Label, entryConditions is{Count:>0}?"control-flow-constraints-v1":"control-flow", program.SourcePath, program.SourceLine,
+            return new(program.Label, entryConditions is{Count:>0}?entryConditions.Keys.Any(k=>k.StartsWith("FLAG_",StringComparison.Ordinal))?"control-flow-constraints-v2":"control-flow-constraints-v1":"control-flow", program.SourcePath, program.SourceLine,
                 program.SourceSha256, program.Operations, program.UnsupportedCommands){EntryConditions=entryConditions};
         }
         var linear = NativeSourceEventCompiler.Compile(label, root, timedMovements);

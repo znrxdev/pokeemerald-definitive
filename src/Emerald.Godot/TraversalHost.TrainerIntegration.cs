@@ -42,6 +42,11 @@ public partial class TraversalHost
 
     private bool HandleTrainerKey(Key code)
     {
+        if(_session.WildMenu is {} wild)
+        {
+            CampaignBattleCommand? c=code switch{Key.Up or Key.W=>CampaignBattleCommand.Up,Key.Down or Key.S=>CampaignBattleCommand.Down,Key.Left or Key.A=>CampaignBattleCommand.Left,Key.Right or Key.D=>CampaignBattleCommand.Right,Key.Z or Key.Enter or Key.Space=>CampaignBattleCommand.Confirm,Key.X or Key.Escape=>CampaignBattleCommand.Cancel,_=>null};
+            if(c is {} wildCommand)_session.SubmitWildCommand(wild.Snapshot.ExecutionId,wild.Snapshot.Revision,wildCommand);return true;
+        }
         if(HandleCampaignSceneKey(code))return true;
         if (_trainerMenu?.Snapshot is not { } snapshot) return false;
         CampaignBattleCommand? command = code switch

@@ -31,6 +31,8 @@ public sealed partial class BattleState
         foreach(int id in targets)
         {
             if(id==actor||members[id].Hp==0)continue;
+            if(members[id].HeldItem==ItemId.PechaBerry&&(data.Effect is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison||data.SecondaryEffects?.Any(e=>e.Kind is SecondaryEffectKind.Poison or SecondaryEffectKind.Toxic)==true))
+                throw new NotSupportedException("Pecha status-cure timing requires its source callback; no command committed.");
             ushort ability=members[id].Pokemon.AbilityId;
             var user=members[actor];
             if(ability==SourceContactRules067.EffectSpore&&data.Category!=MoveCategory.Status&&SourceContactRules067.MoveFlags(move).MakesContact

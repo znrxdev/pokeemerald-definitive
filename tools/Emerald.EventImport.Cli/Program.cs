@@ -29,12 +29,13 @@ foreach(string id in ids)
     try
     {
         var guards=args.Where(a=>a.StartsWith("--entry-var=",StringComparison.Ordinal)).Select(a=>a[12..].Split('=',2)).ToDictionary(a=>a[0],a=>int.Parse(a[1]));
+        foreach(var flag in args.Where(a=>a.StartsWith("--entry-flag=",StringComparison.Ordinal)).Select(a=>a[13..].Split('=',2)))guards.Add(flag[0],int.Parse(flag[1]));
         var compiled=NativeSourceScriptCompiler.Compile(id,root,timedMovements:timed,entryConditions:guards.Count>0?guards:null);
         foreach(var op in compiled.Operations.Where(o=>o.Code==EventOpCode.Message))
             if(!dialogues.ContainsKey(op.Argument))dialogues.Add(op.Argument,SourceDialogueImporter.Import(op.Argument,root));
         foreach(var op in compiled.Operations.Where(o=>o.Code==EventOpCode.StartTrainerBattle))
             foreach(string text in new[]{op.Target,op.Argument2})
-                if(!dialogues.ContainsKey(text))dialogues.Add(text,SourceDialogueImporter.Import(text,root));
+                if(!string.IsNullOrEmpty(text)&&!dialogues.ContainsKey(text))dialogues.Add(text,SourceDialogueImporter.Import(text,root));
         entries.Add(new(id,DataDrivenEventProgramCodec.FromCompiled(compiled),compiled.IsSupported?null:string.Join(",",compiled.UnsupportedCommands)));
     }
     catch(Exception e)when(e is InvalidDataException or NotSupportedException or IOException or KeyNotFoundException)

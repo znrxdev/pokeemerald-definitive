@@ -1,0 +1,2656 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "OldaleTown_EventScript_Rival",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_EventScript_Rival",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown/scripts.inc",
+        "sourceLine": 219,
+        "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_FacePlayer",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_FacePlayer\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"face_player\",\"Direction\":null,\"Supported\":true,\"Kind\":5,\"DurationTicks\":1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8009",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "6",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "10",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "13",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_MayLetsGoBack",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "16",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_BrendanLetsGoBack",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "16",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8009",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "28",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8009",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "32",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalExit",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "removeObject",
+            "argument": "",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_OLDALE_RIVAL_STATE",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_OLDALE_TOWN_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfNot",
+            "argument": "VAR_FACING",
+            "value": 1,
+            "target": "32",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalExit",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_WatchRivalExit",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_WatchRivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"delay_8\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":8},{\"Command\":\"delay_4\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":4},{\"Command\":\"walk_in_place_faster_down\",\"Direction\":0,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalExit",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_EventScript_RivalTrigger1",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_EventScript_RivalTrigger1",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown/scripts.inc",
+        "sourceLine": 227,
+        "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalApproachPlayer1",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalApproachPlayer1\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_left\",\"Direction\":2,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_left\",\"Direction\":2,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_WalkInPlaceFasterRight\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"walk_in_place_faster_right\",\"Direction\":3,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8009",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "8",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "12",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "15",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_MayLetsGoBack",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "18",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_BrendanLetsGoBack",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "18",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8009",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "30",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8009",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "34",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalExit",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "removeObject",
+            "argument": "",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_OLDALE_RIVAL_STATE",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_OLDALE_TOWN_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfNot",
+            "argument": "VAR_FACING",
+            "value": 1,
+            "target": "34",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalExit",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_WatchRivalExit",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_WatchRivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"delay_8\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":8},{\"Command\":\"delay_4\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":4},{\"Command\":\"walk_in_place_faster_down\",\"Direction\":0,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalExit",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_EventScript_RivalTrigger2",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_EventScript_RivalTrigger2",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown/scripts.inc",
+        "sourceLine": 237,
+        "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalApproachPlayer2",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalApproachPlayer2\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_left\",\"Direction\":2,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_WalkInPlaceFasterRight\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"walk_in_place_faster_right\",\"Direction\":3,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8009",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "8",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "12",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "15",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_MayLetsGoBack",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "18",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_BrendanLetsGoBack",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "18",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8009",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "30",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8009",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "34",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalExit",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "removeObject",
+            "argument": "",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_OLDALE_RIVAL_STATE",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_OLDALE_TOWN_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfNot",
+            "argument": "VAR_FACING",
+            "value": 1,
+            "target": "34",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalExit",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_WatchRivalExit",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_WatchRivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"delay_8\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":8},{\"Command\":\"delay_4\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":4},{\"Command\":\"walk_in_place_faster_down\",\"Direction\":0,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalExit",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_EventScript_RivalTrigger3",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_EventScript_RivalTrigger3",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown/scripts.inc",
+        "sourceLine": 247,
+        "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalApproachPlayer3",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalApproachPlayer3\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"face_left\",\"Direction\":2,\"Supported\":true,\"Kind\":6,\"DurationTicks\":1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_WalkInPlaceFasterRight\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"walk_in_place_faster_right\",\"Direction\":3,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8009",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "8",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "12",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "15",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_MayLetsGoBack",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "18",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_BrendanLetsGoBack",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "18",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8009",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "30",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8009",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "34",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalExit",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "removeObject",
+            "argument": "",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_OLDALE_RIVAL_STATE",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_OLDALE_TOWN_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfNot",
+            "argument": "VAR_FACING",
+            "value": 1,
+            "target": "34",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalExit",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_WatchRivalExit",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_WatchRivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"delay_8\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":8},{\"Command\":\"delay_4\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":4},{\"Command\":\"walk_in_place_faster_down\",\"Direction\":0,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_RivalExit",
+            "value": 0,
+            "target": "LOCALID_OLDALE_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_RivalExit\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_OnTransition",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_OnTransition",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown/scripts.inc",
+        "sourceLine": 6,
+        "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "call",
+            "argument": "6",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_VISITED_OLDALE_TOWN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfFlagUnset",
+            "argument": "FLAG_ADVENTURE_STARTED",
+            "value": 0,
+            "target": "10",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfFlagUnset",
+            "argument": "FLAG_RECEIVED_POTION_OLDALE",
+            "value": 0,
+            "target": "13",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfFlagSet",
+            "argument": "FLAG_ADVENTURE_STARTED",
+            "value": 0,
+            "target": "16",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "18",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "20",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPermanentPosition",
+            "argument": "",
+            "value": 1,
+            "target": "LOCALID_FOOTPRINTS_MAN",
+            "value2": 11,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectMovementType",
+            "argument": "MOVEMENT_TYPE_FACE_LEFT",
+            "value": 0,
+            "target": "LOCALID_FOOTPRINTS_MAN",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPermanentPosition",
+            "argument": "",
+            "value": 13,
+            "target": "LOCALID_OLDALE_MART_EMPLOYEE",
+            "value2": 14,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectMovementType",
+            "argument": "MOVEMENT_TYPE_FACE_DOWN",
+            "value": 0,
+            "target": "LOCALID_OLDALE_MART_EMPLOYEE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_OLDALE_TOWN_STATE",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setGraphicsVariable",
+            "argument": "VAR_OBJ_GFX_ID_0",
+            "value": 105,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL"
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setGraphicsVariable",
+            "argument": "VAR_OBJ_GFX_ID_0",
+            "value": 100,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL"
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route103_OnLoad",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route103_OnLoad",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/Route103/scripts.inc",
+        "sourceLine": 12,
+        "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "callIfFlagSet",
+            "argument": "FLAG_SYS_GAME_CLEAR",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setMetatile",
+            "argument": "45:5:METATILE_General_CaveEntrance_Top:True",
+            "value": 159,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setMetatile",
+            "argument": "45:6:METATILE_General_CaveEntrance_Bottom:False",
+            "value": 167,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route103_OnTransition",
+      "program": {
+        "schemaVersion": 2,
+        "label": "Route103_OnTransition",
+        "backend": "control-flow-constraints-v1",
+        "sourcePath": "data/maps/Route103/scripts.inc",
+        "sourceLine": 7,
+        "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "call",
+            "argument": "3",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "7",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "8",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "10",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "12",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setGraphicsVariable",
+            "argument": "VAR_OBJ_GFX_ID_0",
+            "value": 105,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL"
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setGraphicsVariable",
+            "argument": "VAR_OBJ_GFX_ID_0",
+            "value": 100,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL"
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "entryConditions": {
+          "VAR_PETALBURG_GYM_STATE": 0
+        },
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route103_EventScript_Rival",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route103_EventScript_Rival",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/Route103/scripts.inc",
+        "sourceLine": 21,
+        "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "5",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "23",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route103_Text_MayRoute103Pokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playBgm",
+            "argument": "MUS_ENCOUNTER_MAY",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_FacePlayer",
+            "value": 0,
+            "target": "LOCALID_ROUTE103_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_FacePlayer\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"face_player\",\"Direction\":null,\"Supported\":true,\"Kind\":5,\"DurationTicks\":1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_ExclamationMark",
+            "value": 0,
+            "target": "LOCALID_ROUTE103_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_ExclamationMark\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"emote_exclamation_mark\",\"Direction\":null,\"Supported\":true,\"Kind\":9,\"DurationTicks\":1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_Delay48",
+            "value": 0,
+            "target": "LOCALID_ROUTE103_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_Delay48\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16},{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16},{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route103_Text_MayLetsBattle",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "VAR_STARTER_MON",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "41",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "44",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "47",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route103_Text_BrendanRoute103Pokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playBgm",
+            "argument": "MUS_ENCOUNTER_BRENDAN",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_FacePlayer",
+            "value": 0,
+            "target": "LOCALID_ROUTE103_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_FacePlayer\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"face_player\",\"Direction\":null,\"Supported\":true,\"Kind\":5,\"DurationTicks\":1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_ExclamationMark",
+            "value": 0,
+            "target": "LOCALID_ROUTE103_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_ExclamationMark\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"emote_exclamation_mark\",\"Direction\":null,\"Supported\":true,\"Kind\":9,\"DurationTicks\":1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_Delay48",
+            "value": 0,
+            "target": "LOCALID_ROUTE103_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_Delay48\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16},{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16},{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route103_Text_BrendanLetsBattle",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "VAR_STARTER_MON",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "50",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "53",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "56",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_MAY_ROUTE_103_TREECKO",
+            "value": 1,
+            "target": "",
+            "value2": 0,
+            "argument2": "Route103_Text_MayDefeated"
+          },
+          {
+            "code": "jump",
+            "argument": "59",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_MAY_ROUTE_103_TORCHIC",
+            "value": 1,
+            "target": "",
+            "value2": 0,
+            "argument2": "Route103_Text_MayDefeated"
+          },
+          {
+            "code": "jump",
+            "argument": "59",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_MAY_ROUTE_103_MUDKIP",
+            "value": 1,
+            "target": "",
+            "value2": 0,
+            "argument2": "Route103_Text_MayDefeated"
+          },
+          {
+            "code": "jump",
+            "argument": "59",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_BRENDAN_ROUTE_103_TREECKO",
+            "value": 1,
+            "target": "",
+            "value2": 0,
+            "argument2": "Route103_Text_BrendanDefeated"
+          },
+          {
+            "code": "jump",
+            "argument": "62",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_BRENDAN_ROUTE_103_TORCHIC",
+            "value": 1,
+            "target": "",
+            "value2": 0,
+            "argument2": "Route103_Text_BrendanDefeated"
+          },
+          {
+            "code": "jump",
+            "argument": "62",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_BRENDAN_ROUTE_103_MUDKIP",
+            "value": 1,
+            "target": "",
+            "value2": 0,
+            "argument2": "Route103_Text_BrendanDefeated"
+          },
+          {
+            "code": "jump",
+            "argument": "62",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route103_Text_MayTimeToHeadBack",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "65",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route103_Text_BrendanTimeToHeadBack",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "65",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "VAR_FACING",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "76",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "83",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "91",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "91",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route103_Movement_RivalExit1",
+            "value": 0,
+            "target": "LOCALID_ROUTE103_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Route103_Movement_RivalExit1\",\"SourcePath\":\"data/maps/Route103/scripts.inc\",\"SourceSha256\":\"FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_LEDGE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route103_Movement_RivalExit2",
+            "value": 0,
+            "target": "LOCALID_ROUTE103_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Route103_Movement_RivalExit2\",\"SourcePath\":\"data/maps/Route103/scripts.inc\",\"SourceSha256\":\"FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC\",\"Instructions\":[{\"Command\":\"jump_2_down\",\"Direction\":0,\"Supported\":true,\"Kind\":10,\"DurationTicks\":32},{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "99",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route103_Movement_WatchRivalExitFacingNorth",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Route103_Movement_WatchRivalExitFacingNorth\",\"SourcePath\":\"data/maps/Route103/scripts.inc\",\"SourceSha256\":\"FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC\",\"Instructions\":[{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16},{\"Command\":\"delay_4\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":4},{\"Command\":\"walk_in_place_faster_left\",\"Direction\":2,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4},{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16},{\"Command\":\"walk_in_place_faster_down\",\"Direction\":0,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route103_Movement_RivalExitFacingNorth1",
+            "value": 0,
+            "target": "LOCALID_ROUTE103_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Route103_Movement_RivalExitFacingNorth1\",\"SourcePath\":\"data/maps/Route103/scripts.inc\",\"SourceSha256\":\"FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC\",\"Instructions\":[{\"Command\":\"walk_left\",\"Direction\":2,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_LEDGE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route103_Movement_RivalExitFacingNorth2",
+            "value": 0,
+            "target": "LOCALID_ROUTE103_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Route103_Movement_RivalExitFacingNorth2\",\"SourcePath\":\"data/maps/Route103/scripts.inc\",\"SourceSha256\":\"FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC\",\"Instructions\":[{\"Command\":\"jump_2_down\",\"Direction\":0,\"Supported\":true,\"Kind\":10,\"DurationTicks\":32},{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "99",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route103_Movement_WatchRivalExitFacingEastOrWest",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Route103_Movement_WatchRivalExitFacingEastOrWest\",\"SourcePath\":\"data/maps/Route103/scripts.inc\",\"SourceSha256\":\"FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC\",\"Instructions\":[{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16},{\"Command\":\"walk_in_place_faster_down\",\"Direction\":0,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route103_Movement_RivalExit1",
+            "value": 0,
+            "target": "LOCALID_ROUTE103_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Route103_Movement_RivalExit1\",\"SourcePath\":\"data/maps/Route103/scripts.inc\",\"SourceSha256\":\"FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_LEDGE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Route103_Movement_RivalExit2",
+            "value": 0,
+            "target": "LOCALID_ROUTE103_RIVAL",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Route103_Movement_RivalExit2\",\"SourcePath\":\"data/maps/Route103/scripts.inc\",\"SourceSha256\":\"FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC\",\"Instructions\":[{\"Command\":\"jump_2_down\",\"Direction\":0,\"Supported\":true,\"Kind\":10,\"DurationTicks\":32},{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "99",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "removeObject",
+            "argument": "",
+            "value": 0,
+            "target": "LOCALID_ROUTE103_RIVAL",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_BIRCH_LAB_STATE",
+            "value": 4,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DEFEATED_RIVAL_ROUTE103",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_OLDALE_RIVAL_STATE",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_OLDALE_TOWN_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "saveBgm",
+            "argument": "MUS_DUMMY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeDefaultBgm",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Text_MayLetsGoBack",
+      "sourcePath": "data/maps/OldaleTown/scripts.inc",
+      "sourceLine": 384,
+      "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+      "rawText": "MAY: {PLAYER}{KUN}!\\nOver here!\\lLet's hurry home!",
+      "displayText": "MAY: {PLAYER}{KUN}!\nOver here!\u001bLet's hurry home!",
+      "controls": [
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Text_BrendanLetsGoBack",
+      "sourcePath": "data/maps/OldaleTown/scripts.inc",
+      "sourceLine": 389,
+      "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+      "rawText": "BRENDAN: I'm heading back to my dad's\\nLAB now.\\l{PLAYER}, you should hustle back, too.",
+      "displayText": "BRENDAN: I'm heading back to my dad's\nLAB now.\u001b{PLAYER}, you should hustle back, too.",
+      "controls": [
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route103_Text_MayRoute103Pokemon",
+      "sourcePath": "data/maps/Route103/scripts.inc",
+      "sourceLine": 289,
+      "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+      "rawText": "MAY: Let's see\u2026 The POK\u00e9MON found\\non ROUTE 103 include\u2026",
+      "displayText": "MAY: Let's see\u2026 The POK\u00e9MON found\non ROUTE 103 include\u2026",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route103_Text_MayLetsBattle",
+      "sourcePath": "data/maps/Route103/scripts.inc",
+      "sourceLine": 293,
+      "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+      "rawText": "Oh, hi, {PLAYER}{KUN}!\\p\u2026Oh, I see, my dad gave you\\na POK\u00e9MON as a gift.\\pSince we're here, let's have a quick\\nbattle!\\pI'll give you a taste of what being\\na TRAINER is like.",
+      "displayText": "Oh, hi, {PLAYER}{KUN}!\f\u2026Oh, I see, my dad gave you\na POK\u00e9MON as a gift.\fSince we're here, let's have a quick\nbattle!\fI'll give you a taste of what being\na TRAINER is like.",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route103_Text_BrendanRoute103Pokemon",
+      "sourcePath": "data/maps/Route103/scripts.inc",
+      "sourceLine": 316,
+      "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+      "rawText": "BRENDAN: Okay, so it's this one and\\nthat one that live on ROUTE 103\u2026",
+      "displayText": "BRENDAN: Okay, so it's this one and\nthat one that live on ROUTE 103\u2026",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route103_Text_BrendanLetsBattle",
+      "sourcePath": "data/maps/Route103/scripts.inc",
+      "sourceLine": 320,
+      "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+      "rawText": "Hey, it's {PLAYER}!\\p\u2026Oh, yeah, Dad gave you a POK\u00e9MON.\\pSince we're here, how about a little\\nbattle?\\pI'll teach you what being a TRAINER's\\nabout!",
+      "displayText": "Hey, it's {PLAYER}!\f\u2026Oh, yeah, Dad gave you a POK\u00e9MON.\fSince we're here, how about a little\nbattle?\fI'll teach you what being a TRAINER's\nabout!",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route103_Text_MayTimeToHeadBack",
+      "sourcePath": "data/maps/Route103/scripts.inc",
+      "sourceLine": 306,
+      "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+      "rawText": "MAY: I think I know why my dad has\\nan eye out for you now.\\pI mean, you just got that POK\u00e9MON,\\nbut it already likes you.\\pYou might be able to befriend any\\nkind of POK\u00e9MON easily.\\pWell, it's time to head back to\\nthe LAB.",
+      "displayText": "MAY: I think I know why my dad has\nan eye out for you now.\fI mean, you just got that POK\u00e9MON,\nbut it already likes you.\fYou might be able to befriend any\nkind of POK\u00e9MON easily.\fWell, it's time to head back to\nthe LAB.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route103_Text_BrendanTimeToHeadBack",
+      "sourcePath": "data/maps/Route103/scripts.inc",
+      "sourceLine": 331,
+      "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+      "rawText": "BRENDAN: I think I get it.\\nI think I know why my dad has his eye\\lout for you now.\\pLook, your POK\u00e9MON already likes you,\\neven though you just got it.\\p{PLAYER}, I get the feeling that you\\ncould befriend any POK\u00e9MON with ease.\\pWe should head back to the LAB.",
+      "displayText": "BRENDAN: I think I get it.\nI think I know why my dad has his eye\u001bout for you now.\fLook, your POK\u00e9MON already likes you,\neven though you just got it.\f{PLAYER}, I get the feeling that you\ncould befriend any POK\u00e9MON with ease.\fWe should head back to the LAB.",
+      "controls": [
+        "\\n",
+        "\\l",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route103_Text_MayDefeated",
+      "sourcePath": "data/maps/Route103/scripts.inc",
+      "sourceLine": 302,
+      "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+      "rawText": "Wow! That's great!\\n{PLAYER}{KUN}, you're pretty good!",
+      "displayText": "Wow! That's great!\n{PLAYER}{KUN}, you're pretty good!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route103_Text_BrendanDefeated",
+      "sourcePath": "data/maps/Route103/scripts.inc",
+      "sourceLine": 328,
+      "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+      "rawText": "Huh, {PLAYER}, you're not too shabby.",
+      "displayText": "Huh, {PLAYER}, you're not too shabby.",
+      "controls": []
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

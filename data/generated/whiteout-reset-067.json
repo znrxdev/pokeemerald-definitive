@@ -1,0 +1,33 @@
+{
+  "Schema": 1,
+  "ClearFlags": [
+    "FLAG_SYS_CYCLING_ROAD",
+    "FLAG_SYS_CRUISE_MODE",
+    "FLAG_SYS_SAFARI_MODE",
+    "FLAG_SYS_USE_STRENGTH",
+    "FLAG_SYS_USE_FLASH"
+  ],
+  "ZeroVariables": [
+    "VAR_MAP_SCENE_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE"
+  ],
+  "ProfessorName": "PROF. BIRCH",
+  "InactiveConfig": [
+    "B_VAR_WILD_AI_FLAGS",
+    "B_VAR_NO_BAG_USE",
+    "B_FLAG_INVERSE_BATTLE",
+    "WE_FLAG_FORCE_DOUBLE_WILD",
+    "WE_SMART_WILD_AI_FLAG",
+    "WE_FLAG_NO_CATCHING",
+    "WE_FLAG_NO_RUNNING",
+    "B_FLAG_DYNAMAX_BATTLE",
+    "B_FLAG_SKY_BATTLE",
+    "B_FLAG_NO_WHITEOUT"
+  ],
+  "SourceHashes": {
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "include/config/wild_encounter.h": "026ea3f8608fc61c847df71d4042cd841a5523929a9eb3bc3e0c894fd7f6eaab",
+    "src/overworld.c": "f48fd4af5984df24e545d8ffd40fe27574f383fb987bcf10a71721a672bc2914",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "src/field_screen_effect.c": "e269275ff957afd64d2fc561ffca20056e8858ac807049fd450ded7665e0f036"
+  }
+}

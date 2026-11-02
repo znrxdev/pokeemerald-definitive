@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "PlayersHouse_1F_EventScript_Mom",
+      "program": {
+        "schemaVersion": 3,
+        "label": "PlayersHouse_1F_EventScript_Mom",
+        "backend": "control-flow-constraints-v2",
+        "sourcePath": "data/scripts/players_house.inc",
+        "sourceLine": 300,
+        "sourceSha256": "69FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_LITTLEROOT_HOUSES_STATE_MAY",
+            "value": 4,
+            "target": "5",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_LITTLEROOT_HOUSES_STATE_BRENDAN",
+            "value": 4,
+            "target": "5",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "8",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_DontPushYourselfTooHard",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_YouShouldRestABit",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "10",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "16",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "addVar",
+            "argument": "GAME_STAT_GAME_STAT_RESTED_AT_HOME",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_TakeCareHoney",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "HardwareFade:FADE_TO_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playFanfare",
+            "argument": "MUS_HEAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitFanfare",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "HealPlayerParty",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "sourceNoOp",
+            "argument": "FollowingPokemonDisabled",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "HardwareFade:FADE_FROM_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "entryConditions": {
+          "FLAG_RESCUED_BIRCH": 1,
+          "FLAG_HAS_MATCH_CALL": 0
+        },
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_1F_Text_DontPushYourselfTooHard",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+      "sourceLine": 348,
+      "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+      "rawText": "Don't push yourself too hard, dear.\\nYou can always come home.\\pGo for it, honey!",
+      "displayText": "Don't push yourself too hard, dear.\nYou can always come home.\fGo for it, honey!",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_1F_Text_YouShouldRestABit",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+      "sourceLine": 336,
+      "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+      "rawText": "MOM: How are you doing, {PLAYER}?\\nYou look a little tired.\\pI think you should rest a bit.",
+      "displayText": "MOM: How are you doing, {PLAYER}?\nYou look a little tired.\fI think you should rest a bit.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_1F_Text_TakeCareHoney",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+      "sourceLine": 341,
+      "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+      "rawText": "MOM: Take care, honey!",
+      "displayText": "MOM: Take care, honey!",
+      "controls": []
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

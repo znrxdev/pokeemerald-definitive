@@ -52,7 +52,10 @@ public partial class TraversalHost
                     "battler"=>row.GetProperty("withinSafeArea").GetBoolean()&&!row.GetProperty("intersectsCommands").GetBoolean()&&row.GetProperty("nativeScale").GetInt32()==1
                         &&row.GetProperty("intentionalForegroundOcclusion").GetInt32()==(row.GetProperty("player").GetBoolean()?2:0),
                     "text"=>row.GetProperty("withinScreen").GetBoolean()&&row.GetProperty("measured").GetInt32()<=row.GetProperty("budget").GetInt32(),
-                    "hud"=>row.GetProperty("measuredName").GetInt32()<=row.GetProperty("nameWidth").GetInt32(), _=>false
+                    "hud"=>row.GetProperty("measuredName").GetInt32()<=row.GetProperty("nameWidth").GetInt32(),
+                    "action"=>row.GetProperty("withinActionWindow").GetBoolean()&&row.GetProperty("index").GetInt32() is >=0 and <=3,
+                    "actionWindows"=>BattleLayout001.Commands.Contains(JsonSerializer.Deserialize<BattleRect>(row.GetProperty("prompt")))&&BattleLayout001.Commands.Contains(JsonSerializer.Deserialize<BattleRect>(row.GetProperty("options")))&&row.GetProperty("options").GetProperty("X").GetInt32()==120,
+                    _=>false
                 });
                 if(!valid)throw new InvalidOperationException("Visual geometry failed: "+name);
                 _viewport.GetTexture().GetImage().SavePng(Path.Combine(_evidence,name+"-view.png"));

@@ -3,6 +3,9 @@ namespace Emerald.Core;
 /// <summary>Small save-facing inventory boundary for source-confirmed story rewards.</summary>
 public enum ItemId : ushort
 {
+    PrettyFeather = 156,
+    BrightPowder = 459,
+    PechaBerry = 516,
     LoadedDice = 762,
     SafetyGoggles = 504,
     HeavyDutyBoots = 510,

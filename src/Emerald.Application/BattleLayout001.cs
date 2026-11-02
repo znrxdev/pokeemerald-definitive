@@ -21,6 +21,13 @@ public static class BattleLayout001
     public const int Width = 240, Height = 160, CommandHeight = 42;
     public static BattleRect Screen => new(0, 0, Width, Height);
     public static BattleRect Commands => new(0, Height - CommandHeight, Width, CommandHeight);
+    public static BattleRect ActionPrompt=>new(0,Commands.Y,122,CommandHeight);
+    public static BattleRect ActionMenu=>new(120,Commands.Y,120,CommandHeight);
+    public static BattleRect ActionLabel(int index)
+    {
+        if(index is <0 or >3)throw new ArgumentOutOfRangeException(nameof(index));
+        return new(134+index%2*64,Commands.Y+5+index/2*16,index%2==0?58:36,16);
+    }
     public static BattleRect OpponentHud => new(6, 6, 112, 30);
     public static BattleRect PlayerHud => new(Width - 118, Commands.Y - 42, 112, 40);
     public const int HpInnerWidth = 58, ExperienceInnerWidth = 78;

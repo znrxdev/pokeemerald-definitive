@@ -175,6 +175,7 @@ public sealed partial class NativeObjectRegistry
         var key = $"{CurrentMap}:{localId}";
         if (!_active.TryGetValue(key, out var removed)) return false;
         _explicitlyAdded.Remove(key);
+        if(removed.Definition.VisibilityFlag is { Length: > 0 } flag && flag!="0")world.SetFlag(flag); // RemoveObjectEventByLocalIdAndMap sets the template hide flag.
         LastRemovedObjectPosition = removed.Position;
         _active.Remove(key);
         world.RemoveDynamicObject(key);

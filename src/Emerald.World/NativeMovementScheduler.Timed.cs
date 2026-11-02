@@ -88,10 +88,11 @@ public sealed partial class NativeMovementScheduler
         if(state.Elapsed==0)
         {
             state.From=state.To=current;
-            if(instruction.Kind is SourceMovementKind.Directional or SourceMovementKind.Jump)
+            if(instruction.Kind is SourceMovementKind.Directional or SourceMovementKind.Jump or SourceMovementKind.JumpFar)
             {
                 var direction=instruction.Direction!.Value;
-                int x=current.X+(direction==Facing.Left?-1:direction==Facing.Right?1:0),y=current.Y+(direction==Facing.Up?-1:direction==Facing.Down?1:0);
+                int distance=instruction.Kind==SourceMovementKind.JumpFar?2:1;
+                int x=current.X+(direction==Facing.Left?-distance:direction==Facing.Right?distance:0),y=current.Y+(direction==Facing.Up?-distance:direction==Facing.Down?distance:0);
                 if(x<0||y<0||x>ushort.MaxValue||y>ushort.MaxValue)throw new InvalidOperationException("Scripted map boundary.");
                 state.To=new(current.Map,(ushort)x,(ushort)y);ValidateStep(request.ObjectId,current,state.To,direction);
             }
@@ -122,16 +123,16 @@ public sealed partial class NativeMovementScheduler
         state.Elapsed++;
         if(state.Elapsed==instruction.DurationTicks)
         {
-            if(instruction.Kind is SourceMovementKind.Directional or SourceMovementKind.Jump)
+            if(instruction.Kind is SourceMovementKind.Directional or SourceMovementKind.Jump or SourceMovementKind.JumpFar)
             {
                 ValidateStep(request.ObjectId,current,state.To,instruction.Direction!.Value);
-                var result=AtOpenDoor(state.From)||AtOpenDoor(state.To)||HeldWarpCell(state.To)||DestinationVacating(state.To,request.ObjectId)?CommitDoorStep(request.ObjectId,state.To):request.ObjectId=="PLAYER"?_world.Move(instruction.Direction.Value):MoveRegisteredObject(request.ObjectId,instruction.Direction.Value);
+                var result=instruction.Kind==SourceMovementKind.JumpFar||AtOpenDoor(state.From)||AtOpenDoor(state.To)||HeldWarpCell(state.To)||DestinationVacating(state.To,request.ObjectId)?CommitDoorStep(request.ObjectId,state.To):request.ObjectId=="PLAYER"?_world.Move(instruction.Direction.Value):MoveRegisteredObject(request.ObjectId,instruction.Direction.Value);
                 if(result!=WorldMovementResult.Moved)throw new InvalidOperationException("Scripted step failed; warp not committed.");
                 if(_facingLocks.TryGetValue(request.ObjectId,out var locked))Face(request.ExecutionId,request.ObjectId,locked.Facing);
             }
             AddSignal(request,"StepCompleted",instruction.Command,PositionFor(request.ObjectId));
         }
-        _poses[request.ObjectId]=new(request.ExecutionId,request.Token,request.ObjectId,state.From,state.To,FacingFor(request.ObjectId),instruction.Command,state.Elapsed,instruction.DurationTicks,instruction.Kind==SourceMovementKind.Jump?SourceMovementRules.NormalJumpOffsetY(state.Elapsed):0);
+        _poses[request.ObjectId]=new(request.ExecutionId,request.Token,request.ObjectId,state.From,state.To,FacingFor(request.ObjectId),instruction.Command,state.Elapsed,instruction.DurationTicks,instruction.Kind==SourceMovementKind.Jump?SourceMovementRules.NormalJumpOffsetY(state.Elapsed):instruction.Kind==SourceMovementKind.JumpFar?SourceMovementRules.FarJumpOffsetY(state.Elapsed):0);
         if(state.Elapsed<instruction.DurationTicks)return;
         state.Index++;state.Elapsed=0;
         if(state.Index==state.Program.Instructions.Length)

@@ -219,6 +219,7 @@ public partial class TraversalHost : Control
         try
         {
             long next=_session.Snapshot.Tick+1;
+            DriveWildCampaignValidation(next);
             DriveNewGameValidation(next);
             DriveBreakthroughProof(next);
             DriveGameSaveReadProof(next);
@@ -312,7 +313,7 @@ public partial class TraversalHost : Control
         }
         _status.Text=$"{_maps[s.Map].Name}\nCelda ({s.X}, {s.Y}) · {s.Facing}\nElevación {s.Elevation} · {s.Phase}";
         _details.Text=$"Tick {s.Tick} · paso {s.StepId}\nPasos completos {s.CompletedSteps}\nTransiciones {s.Transitions}\nResultado: {s.LastOutcome}\n\nPosición: Emerald.World\nCámara: presentación\nTriggers detectados: {_session.Signals.Count(e=>e.Kind=="CoordTriggerRecognized")}";
-        _trainerOverlay?.Present(_session.Events?.StarterBattle?.Snapshot??_trainerMenu?.Snapshot);
+        _trainerOverlay?.Present(_session.WildMenu?.Snapshot??_session.Events?.StarterBattle?.Snapshot??_trainerMenu?.Snapshot);
         if(_session.Events is {} events)
         {
             var e=events.Snapshot;_details.Text+=$"\n\nEvento: {e.Phase}\nControl: {(e.InputLocked?"bloqueado":"libre")}\n{e.LastResult}";

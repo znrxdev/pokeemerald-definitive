@@ -15,7 +15,7 @@ public partial class TraversalHost
     private readonly Dictionary<string,Sprite2D> _campaignEmotes=[];
     private readonly HashSet<SourceMetatileChange> _drawnCampaignMetatiles=[];
     private static readonly string[] CampaignBundles=["source-events.json","interior-events-054.json","movement-events-057.json",
-        "new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json"];
+        "new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json","whiteout-events-067.json","route103-events-001.json","mom-heal-001.json"];
     private static SourceEventBundle[] ReadCampaignBundles()=>CampaignBundles.Select(f=>JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/"+f),EventContentCatalog.JsonOptions)!).ToArray();
     private static EventContentCatalog ReadCampaignContent()
     {
@@ -25,7 +25,7 @@ public partial class TraversalHost
             movementEnabled:true,trainerBattlesEnabled:true,sourceObjectsEnabled:true,sceneServicesEnabled:true);
     }
     private static DataDrivenEventProgram ReadCampaignReset()=>ReadCampaignBundles().SelectMany(b=>b.Events).Last(e=>e.Id=="EventScript_ResetAllMapFlags").Program!;
-    private static SourceMapScriptDefinition[] ReadCampaignScripts()=>JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(Godot.FileAccess.GetFileAsString("res://Events/lifecycle-066.json"))!.Concat(JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(Godot.FileAccess.GetFileAsString("res://Events/lab-lifecycle-001.json"))!).ToArray();
+    private static SourceMapScriptDefinition[] ReadCampaignScripts()=>JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(Godot.FileAccess.GetFileAsString("res://Events/lifecycle-066.json"))!.Concat(JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(Godot.FileAccess.GetFileAsString("res://Events/lab-lifecycle-001.json"))!).Concat(JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(Godot.FileAccess.GetFileAsString("res://Events/route103-lifecycle-001.json"))!).ToArray();
     private static SourceDoorCatalog ReadCampaignDoors()=>JsonSerializer.Deserialize<SourceDoorCatalog>(Godot.FileAccess.GetFileAsString("res://Doors066/door-assets.json"))!;
     private void SetupCampaignPresentation()
     {
@@ -70,6 +70,7 @@ public partial class TraversalHost
     private void UpdateCampaignPresentation()
     {
         if(!_normalCampaign)return;
+        if(_session.WildFailure is not null)_campaignSaveStatus!.Text="Este contexto de encuentro todavía no está disponible.";
         _avatar.Visible=!_session.IsPlayerHidden;
         if(_session.Events?.Choice is {} choice)
         {_dialoguePanel.Visible=true;_dialogueSpeaker.Text="";_dialogueText.Text=choice.Prompt.Replace("\f","\n");_dialogueHint.Text=(choice.Yes?"> SÍ     NO":"  SÍ   > NO")+"    Z / Enter: aceptar";}

@@ -48,6 +48,7 @@ public sealed partial class WorldEventSession
         if (!IsActive || _executor?.ExecutionId != executionId) return;
         if (TrainerBattles?.Phase == TrainerCampaignPhase098.Lost)
         {
+            if(_world.IsFreshNewGame)return; // Traversal transfers the same event owner into source home whiteout.
             // A confirmed loss ends this source continuation; no post-victory ops run.
             // The canonical world has no implicit healing/save/whiteout implementation.
             _executor.Cancel("Confirmed trainer defeat; party recovery required", _services);

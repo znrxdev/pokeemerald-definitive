@@ -97,4 +97,10 @@ public sealed class BattlePresentation001Tests
         Assert.Equal("Actions",menu.Snapshot!.Phase);
         Assert.Equal(before,JsonSerializer.Serialize(session.Party.Snapshot()));Assert.Equal(rng,state.RandomState);
     }
+    [Fact]public void ActionsHaveOriginalRightWindowAndStableTwoByTwoOrder()
+    {
+        var cells=Enumerable.Range(0,4).Select(BattleLayout001.ActionLabel).ToArray();
+        Assert.All(cells,c=>Assert.True(BattleLayout001.ActionMenu.Contains(c)));Assert.Equal(cells[0].Y,cells[1].Y);Assert.Equal(cells[2].Y,cells[3].Y);Assert.Equal(cells[0].X,cells[2].X);Assert.Equal(cells[1].X,cells[3].X);Assert.True(cells[0].Right<=cells[1].X);Assert.Equal(118,BattleLayout001.Commands.Y);
+    }
+
 }

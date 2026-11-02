@@ -1,7 +1,7 @@
 
 namespace Emerald.World;
 
-public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm }
+public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp }
 public enum SourceComparisonOperator : byte { LessThan, Equal, GreaterThan, LessThanOrEqual, GreaterThanOrEqual, NotEqual }
 public readonly record struct EventOperation(EventOpCode Code, string Argument = "", int Value = 0, string Target = "PLAYER", int Value2 = 0, string Argument2 = "");
 public readonly record struct EventTrace(int Pc, EventOpCode Code, string Argument, WorldEventPhase Phase);
@@ -90,9 +90,11 @@ public sealed class EventScriptExecutor
             var op = _operations[_pc]; Context.Trace.Add(new EventTrace(_pc, op.Code, op.Argument, Context.Phase));
             switch (op.Code)
             {
+                case EventOpCode.SourceNoOp:
+                    if(op.Argument is not("TextColorUnused" or "FollowingPokemonDisabled"))throw new NotSupportedException("Unreviewed source no-op.");_pc++;break;
                 case EventOpCode.StartTrainerBattle:
                     var trainerService=services?.TrainerBattles??throw new NotSupportedException("Verified trainer battle context/service unavailable; no battle committed.");
-                    if(op.Value != 0)throw new NotSupportedException("Unreviewed trainer entry profile.");
+                    if(op.Value is not(0 or 1)||op.Value==1&&!string.IsNullOrEmpty(op.Target))throw new NotSupportedException("Unreviewed trainer entry profile.");
                     bool trainerComplete=trainerService.Update(new(ExecutionId,op.Argument,op.Target,op.Argument2,Context.SelectedObject){NoIntroContinue131=op.Value==1});
                     // The native normal-trainer entry locks before its defeated check;
                     // the post-battle AUTOCLOSE message releases that same owner.
@@ -171,7 +173,12 @@ public sealed class EventScriptExecutor
                     _pc++;
                     break;
                 case EventOpCode.AddVar:
-                    ApplyVariableArithmetic(op.Argument, (Context.Vars.GetValueOrDefault(op.Argument) + op.Value) & 0xFFFF, world, services);
+                    if(op.Argument.StartsWith("GAME_STAT_GAME_STAT_",StringComparison.Ordinal))
+                    {
+                        int count=Context.Vars.GetValueOrDefault(op.Argument);if(op.Value!=1||count==int.MaxValue)throw new NotSupportedException("Unrepresented source statistic increment.");
+                        ApplyVariableArithmetic(op.Argument,count+1,world,services);
+                    }
+                    else ApplyVariableArithmetic(op.Argument, (Context.Vars.GetValueOrDefault(op.Argument) + op.Value) & 0xFFFF, world, services);
                     _pc++;
                     break;
                 case EventOpCode.SubVar:

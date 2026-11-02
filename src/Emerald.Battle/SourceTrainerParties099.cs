@@ -7,11 +7,12 @@ namespace Emerald.Battle;
 public static class SourceTrainerParties099
 {
     internal sealed record Mon(ushort Species,byte Level,int[] Ivs,byte Nature,byte AbilitySlot);
-    internal sealed record Trainer(string Symbol,ushort TrainerId,Mon[] Members);
+    internal sealed record Trainer(string Symbol,ushort TrainerId,Mon[] Members,ulong? AiFlags=null);
     private sealed record Document(int Schema,uint LocalRngStream,int[] NatureAdjustLut,Trainer[] Trainers,Dictionary<string,string> SourceHashes);
     private static readonly Document Data=Load();
     private static readonly IReadOnlyDictionary<string,Trainer> Trainers=Data.Trainers.ToDictionary(t=>t.Symbol,StringComparer.Ordinal);
     public static IReadOnlyCollection<string> Symbols=>Array.AsReadOnly(Trainers.Keys.Order(StringComparer.Ordinal).ToArray());
+    public static TrainerAiFlags CampaignAiFlags(string symbol)=>(TrainerAiFlags)(SemanticProfile(symbol).AiFlags??1UL);
     internal static Trainer SemanticProfile(string symbol)=>Trainers.TryGetValue(symbol,out var profile)?profile:throw new NotSupportedException("Source semantic trainer profile unavailable: "+symbol);
     internal static IReadOnlyDictionary<string,string> SemanticSourceHashes=>Data.SourceHashes;
     private static Document Load()

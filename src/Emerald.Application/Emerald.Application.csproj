@@ -1,3 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup><ProjectReference Include="../Emerald.Battle/Emerald.Battle.csproj" /><ProjectReference Include="../Emerald.Core/Emerald.Core.csproj" /><ProjectReference Include="../Emerald.World/Emerald.World.csproj" /><ProjectReference Include="../Emerald.MapImport/Emerald.MapImport.csproj" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../data/generated/land-encounters-001.json" LogicalName="Emerald.Application.Data.land-encounters-001.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../data/generated/whiteout-rules-067.json" LogicalName="Emerald.Application.Data.whiteout-rules-067.json" /><EmbeddedResource Include="../../data/generated/whiteout-reset-067.json" LogicalName="Emerald.Application.Data.whiteout-reset-067.json" /></ItemGroup>
 </Project>

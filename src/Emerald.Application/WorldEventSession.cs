@@ -135,7 +135,7 @@ public sealed partial class WorldEventSession
         {
             var program=_content.GetExecutable(id,_world);
             _eventId=id;_executor=new(program.Operations,$"event-{++_sequence:D4}",externalMovementClock:_content.MovementEnabled);
-            if(selected.HasValue)_executor.Context.SelectObject(selected.Value);
+            if(selected.HasValue){_executor.Context.SelectObject(selected.Value);if(program.Operations.Any(o=>o.Code==EventOpCode.CopyVar&&o.Target=="VAR_FACING"||o.Argument=="VAR_FACING"))_world.SetVar("VAR_FACING",_world.Facing switch{Facing.Down=>1,Facing.Up=>2,Facing.Left=>3,_=>4});}
             foreach(var pair in _world.Vars)_executor.Context.Vars[pair.Key]=pair.Value;
             foreach(string flag in _world.Flags)_executor.Context.Flags.Add(flag);
             var trainerEntry=program.Operations.FirstOrDefault(op=>op.Code==EventOpCode.StartTrainerBattle);
@@ -176,6 +176,11 @@ public sealed partial class WorldEventSession
         try{_executor.Cancel("Explicit diagnostic session abort",_services);}
         finally{Finish("DiagnosticAbort");}
         return Result(true,"DiagnosticAborted");
+    }
+    internal void ReleaseTrainerForWhiteout098(string executionId)
+    {
+        if(!IsActive||_executor?.ExecutionId!=executionId||TrainerBattles?.Phase!=TrainerCampaignPhase098.Lost)throw new InvalidOperationException("No lost trainer event owns recovery.");
+        _executor.Cancel("Confirmed trainer loss transfers to original whiteout",_services);Finish("TrainerWhiteout");
     }
     private void Resume(bool acknowledged)
     {

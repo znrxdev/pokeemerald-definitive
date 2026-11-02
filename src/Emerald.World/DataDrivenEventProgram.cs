@@ -49,7 +49,7 @@ public static class DataDrivenEventProgramCodec
     public static DataDrivenEventProgram FromCompiled(UnifiedSourceProgram program)
     {
         ArgumentNullException.ThrowIfNull(program);
-        return new(program.EntryConditions is{Count:>0}?2:CurrentSchemaVersion, program.Label, program.Backend, program.SourcePath,
+        return new(program.EntryConditions is{Count:>0}?program.Backend=="control-flow-constraints-v2"?3:2:CurrentSchemaVersion, program.Label, program.Backend, program.SourcePath,
             program.SourceLine, program.SourceSha256, program.UnsupportedCommands,
             program.Operations.Select(DataDrivenEventOperation.FromRuntime).ToArray()){EntryConditions=program.EntryConditions};
     }
@@ -57,9 +57,9 @@ public static class DataDrivenEventProgramCodec
     public static UnifiedSourceProgram ToCompiled(DataDrivenEventProgram program)
     {
         ArgumentNullException.ThrowIfNull(program);
-        if (program.SchemaVersion != CurrentSchemaVersion && !(program.SchemaVersion==2&&program.Backend=="control-flow-constraints-v1"&&program.EntryConditions is{Count:>0}))
+        if (program.SchemaVersion != CurrentSchemaVersion && !(program.SchemaVersion==2&&program.Backend=="control-flow-constraints-v1"&&program.EntryConditions is{Count:>0}) && !(program.SchemaVersion==3&&program.Backend=="control-flow-constraints-v2"&&program.EntryConditions is{Count:>0}))
             throw new NotSupportedException($"Unsupported event-content schema {program.SchemaVersion}; expected {CurrentSchemaVersion}.");
-        if(program.SchemaVersion==1&&program.EntryConditions is not null||program.EntryConditions?.Any(p=>!Regex.IsMatch(p.Key,@"^VAR_[A-Za-z0-9_]+$")||p.Value is <0 or >65535)==true)throw new InvalidDataException("Invalid constrained event schema/guards.");
+        if(program.SchemaVersion==1&&program.EntryConditions is not null||program.EntryConditions?.Any(p=>!Regex.IsMatch(p.Key,program.SchemaVersion==3?@"^(VAR|FLAG)_[A-Za-z0-9_]+$":@"^VAR_[A-Za-z0-9_]+$")||p.Value is <0 or >65535||p.Key.StartsWith("FLAG_",StringComparison.Ordinal)&&p.Value>1)==true)throw new InvalidDataException("Invalid constrained event schema/guards.");
         ArgumentNullException.ThrowIfNull(program.UnsupportedCommands);
         ArgumentNullException.ThrowIfNull(program.Operations);
         if (string.IsNullOrWhiteSpace(program.Label) || string.IsNullOrWhiteSpace(program.Backend) || string.IsNullOrWhiteSpace(program.SourcePath) ||
@@ -95,6 +95,7 @@ public static class DataDrivenEventProgramCodec
 
     private static void ValidateOperation(string label, DataDrivenEventOperation operation)
     {
+        if(operation.Code==EventOpCode.SourceNoOp&&operation.Argument is not("TextColorUnused" or "FollowingPokemonDisabled"))throw new InvalidDataException("Unreviewed source no-op.");
         var needsArgument = operation.Code is EventOpCode.Special or EventOpCode.SpecialVar or EventOpCode.Message or EventOpCode.SetVar or EventOpCode.CopyVar
             or EventOpCode.SetFlag or EventOpCode.ClearFlag or EventOpCode.GiveItem or EventOpCode.RemoveItem
             or EventOpCode.SetDynamicWarp or EventOpCode.SetRespawn or EventOpCode.CheckItem or EventOpCode.Warp or EventOpCode.WarpSilent or EventOpCode.WarpToPosition or EventOpCode.ApplyMovement

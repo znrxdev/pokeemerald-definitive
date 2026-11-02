@@ -66,6 +66,75 @@
       ]
     },
     {
+      "Symbol": "TRAINER_BRENDAN_ROUTE_103_MUDKIP",
+      "TrainerId": 520,
+      "Members": [
+        {
+          "Species": 252,
+          "SpeciesSymbol": "SPECIES_TREECKO",
+          "Level": 5,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        }
+      ],
+      "AiFlagsSource": "AI_FLAG_BASIC_TRAINER",
+      "AiFlags": 7
+    },
+    {
+      "Symbol": "TRAINER_BRENDAN_ROUTE_103_TORCHIC",
+      "TrainerId": 526,
+      "Members": [
+        {
+          "Species": 258,
+          "SpeciesSymbol": "SPECIES_MUDKIP",
+          "Level": 5,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        }
+      ],
+      "AiFlagsSource": "AI_FLAG_BASIC_TRAINER",
+      "AiFlags": 7
+    },
+    {
+      "Symbol": "TRAINER_BRENDAN_ROUTE_103_TREECKO",
+      "TrainerId": 523,
+      "Members": [
+        {
+          "Species": 255,
+          "SpeciesSymbol": "SPECIES_TORCHIC",
+          "Level": 5,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        }
+      ],
+      "AiFlagsSource": "AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_TRY_TO_FAINT | AI_FLAG_FORCE_SETUP_FIRST_TURN",
+      "AiFlags": 11
+    },
+    {
       "Symbol": "TRAINER_CALVIN_1",
       "TrainerId": 318,
       "Members": [
@@ -127,6 +196,75 @@
           "AbilitySlot": 0
         }
       ]
+    },
+    {
+      "Symbol": "TRAINER_MAY_ROUTE_103_MUDKIP",
+      "TrainerId": 529,
+      "Members": [
+        {
+          "Species": 252,
+          "SpeciesSymbol": "SPECIES_TREECKO",
+          "Level": 5,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        }
+      ],
+      "AiFlagsSource": "AI_FLAG_BASIC_TRAINER",
+      "AiFlags": 7
+    },
+    {
+      "Symbol": "TRAINER_MAY_ROUTE_103_TORCHIC",
+      "TrainerId": 535,
+      "Members": [
+        {
+          "Species": 258,
+          "SpeciesSymbol": "SPECIES_MUDKIP",
+          "Level": 5,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        }
+      ],
+      "AiFlagsSource": "AI_FLAG_BASIC_TRAINER",
+      "AiFlags": 7
+    },
+    {
+      "Symbol": "TRAINER_MAY_ROUTE_103_TREECKO",
+      "TrainerId": 532,
+      "Members": [
+        {
+          "Species": 255,
+          "SpeciesSymbol": "SPECIES_TORCHIC",
+          "Level": 5,
+          "Ivs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Nature": 0,
+          "AbilitySlot": 0
+        }
+      ],
+      "AiFlagsSource": "AI_FLAG_BASIC_TRAINER",
+      "AiFlags": 7
     },
     {
       "Symbol": "TRAINER_RICK",

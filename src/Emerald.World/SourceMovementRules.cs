@@ -11,6 +11,9 @@ public static class SourceMovementRules
   if(data.Schema!=1||data.NormalJumpTicks!=16||data.NormalJumpTiles!=1||data.NormalJumpOffsetsY.Length!=16||data.NormalJumpOffsetsY.Any(v=>v is >0 or <-16)||data.NormalJumpOffsetsY[^1]!=0||data.SourcePlanSha256.Length!=64||data.SourceHashes.Count!=2||data.SourceHashes.Any(h=>h.Value.Length!=64))throw new InvalidDataException("Unreviewed jump source rules.");
   return data;
  }
+ // event_object_movement.c10855 high arc; FAR32ticks maps timer>>1 and forces y2=0 on finish.
+ private static readonly int[] FarHigh=[-4,-6,-8,-10,-11,-12,-12,-12,-11,-10,-9,-8,-6,-4,0,0];
+ public static int FarJumpOffsetY(int elapsed)=>elapsed is >=1 and <=32?elapsed==32?0:FarHigh[(elapsed-1)/2]:throw new ArgumentOutOfRangeException(nameof(elapsed));
  public static int NormalJumpTicks=>Data.NormalJumpTicks;
  public static int NormalJumpOffsetY(int elapsed)=>elapsed is >=1 and <=16?Data.NormalJumpOffsetsY[elapsed-1]:throw new ArgumentOutOfRangeException(nameof(elapsed));
 }

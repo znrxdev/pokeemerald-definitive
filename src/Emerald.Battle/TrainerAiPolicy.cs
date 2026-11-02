@@ -11,6 +11,7 @@ public enum TrainerAiFlags : ulong
 {
     CheckBadMove = 1UL << 0,
     TryToFaint = 1UL << 1,
+    ForceSetupFirstTurn = 1UL << 3,
     CheckViability = 1UL << 2,
     PreferHighestDamageMove = 1UL << 22,
     BasicTrainer = CheckBadMove | TryToFaint | CheckViability,
@@ -45,6 +46,7 @@ public sealed partial class SourceBackedTrainerActionPolicy : ITrainerActionPoli
 
     public TrainerAiDecision Decide(BattleState battle)
     {
+        if((Flags&TrainerAiFlags.ForceSetupFirstTurn)!=0&&battle.OpponentPp.Keys.Any(m=>m is not(MoveId.Scratch or MoveId.Growl or MoveId.Ember)))throw new NotSupportedException("ForceSetupFirstTurn only verified inert for this source early-Torchic move family.");
         var candidates = new Dictionary<MoveId, int>();
         if(battle.RequiresStruggle(false))return new(MoveId.Struggle,Flags,0,false,"all-pp-exhausted-struggle",candidates);
         foreach (var pair in battle.OpponentPp)

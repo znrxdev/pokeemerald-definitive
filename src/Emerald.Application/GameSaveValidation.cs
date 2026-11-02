@@ -94,7 +94,7 @@ internal static class GameSaveValidation
                 || actor.Cycle < 0 || actor.AcceptedMoves < 0 ||
                 actor.MovementType != definition.MovementType && !NativeNpcState.IsSupportedMovementType(actor.MovementType)
                 || world.RemovedObjects.Contains(actor.Key, StringComparer.Ordinal))
-                throw new InvalidDataException("Invalid actor pose, movement or visibility.");
+                throw new InvalidDataException($"Invalid actor pose, movement or visibility: {actor.Key} ({actor.X},{actor.Y}) {actor.Facing} {actor.MovementType}; map={world.Map}; removed={world.RemovedObjects.Contains(actor.Key)}.");
             if (!world.DynamicObjects.Any(a => a.LocalId == actor.Key && a.Map == world.Map && a.X == actor.X && a.Y == actor.Y && a.Visible))
                 throw new InvalidDataException("World occupancy and saved actor pose disagree.");
         }

@@ -8,7 +8,7 @@ public sealed partial class TraversalSession
     private EventContentCatalog? _persistentContent;
     private TrainerCampaignConfiguration098? _persistentTrainers;
 
-    public string? SaveBlockedReason => Events?.Fanfare?.Snapshot?.TaskActive==true ? "A source fanfare task is still active." : _lifecycle?.Snapshot.InputLocked==true||Truck?.Snapshot.InputLocked==true
+    public string? SaveBlockedReason => RecoveryOwnsInput ? "Original whiteout recovery is unsettled." : WildOwnsInput||_wildNeutral ? "A wild battle or its input return boundary is unsettled." : Events?.Fanfare?.Snapshot?.TaskActive==true ? "A source fanfare task is still active." : _lifecycle?.Snapshot.InputLocked==true||Truck?.Snapshot.InputLocked==true
         ? "A campaign entry callback or truck scene is unsettled."
         : _objects.ActiveObjects.Any(a=>a.IsInvisible) ? "A source actor is hidden by an unfinished scene."
         : !IsCampaign&&Party.Slots.Any(p=>p?.OriginalTrainerId is not null)?"Per-mon ownership requires the explicit campaign save contract."

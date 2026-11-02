@@ -36,9 +36,9 @@ public partial class BattleOverlay066 : Control
         }
     }
     public void Present(CampaignBattleSnapshot? snapshot) { _snapshot = snapshot; Visible = snapshot is not null; QueueRedraw(); }
-    private void Text(string text, int x, int y, int width)
+    private void Text(string text, int x, int y, int width,bool light=false)
     {
-        string shown=BattleLayout001.Fit(text,width,_font.Measure);_font.Draw(this,shown,x,y);
+        string shown=BattleLayout001.Fit(text,width,_font.Measure);_font.Draw(this,shown,x,y,light:light);
         _geometry.Add(new{kind="text",text,shown,x,y,budget=width,measured=_font.Measure(shown),withinScreen=x>=0&&x+_font.Measure(shown)<=BattleLayout001.Width&&y>=0&&y+16<=BattleLayout001.Height});
     }
     private void Cursor(int x, int y) => DrawColoredPolygon([new Vector2(x,y+4),new(x+4,y+8),new(x,y+12)],new Color("16454b"));
@@ -122,8 +122,22 @@ public partial class BattleOverlay066 : Control
         }
         else if(s.Phase=="Actions")
         {
+            // Original arrangement: message window left, one 2x2 action window right.
+            var prompt=BattleLayout001.ActionPrompt;var options=BattleLayout001.ActionMenu;
+            DrawRect(Rect(prompt),new Color("484858"));DrawRect(new(prompt.X+1,prompt.Y+1,prompt.Width-2,prompt.Height-2),new Color("c86060"));
+            DrawRect(new(prompt.X+3,prompt.Y+3,prompt.Width-6,prompt.Height-6),new Color("306870"));
+            DrawRect(Rect(options),new Color("484058"));DrawRect(new(options.X+2,options.Y+2,options.Width-4,options.Height-4),new Color("a8a8b8"));
+            DrawRect(new(options.X+4,options.Y+4,options.Width-8,options.Height-8),new Color("f8f8f8"));
+            string name=(s.PlayerName??DisplayName(s.Player)).ToUpperInvariant();name=BattleLayout001.Fit(name,106-_font.Measure(" do?"),_font.Measure);
+            Text("What will",8,y+5,106,light:true);Text(name+" do?",8,y+21,106,light:true);
             string[] actions=["FIGHT","BAG","POKéMON","RUN"];
-            for(int i=0;i<actions.Length;i++){int x=24+i%2*110,top=y+1+i/2*16;Text(actions[i],x,top,97);if(s.ActionSelection==i)Cursor(x-9,top);}
+            for(int i=0;i<actions.Length;i++)
+            {
+                var cell=BattleLayout001.ActionLabel(i);Text(actions[i],cell.X,cell.Y,cell.Width);
+                if(s.ActionSelection==i)Cursor(cell.X-8,cell.Y);
+                _geometry.Add(new{kind="action",index=i,label=actions[i],cell,selected=s.ActionSelection==i,withinActionWindow=options.Contains(cell)});
+            }
+            _geometry.Add(new{kind="actionWindows",prompt,options,sourceArrangement="message-left/actions-right-two-by-two",dynamicPlayerName=name});
         }
         else if(s.Phase=="Moves")
         {

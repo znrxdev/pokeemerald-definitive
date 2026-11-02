@@ -76,9 +76,19 @@
       "Parameter": 0
     },
     {
+      "Id": 156,
+      "Symbol": "ITEM_PRETTY_FEATHER",
+      "Parameter": 0
+    },
+    {
       "Id": 213,
       "Symbol": "ITEM_THUNDER_STONE",
       "Parameter": 0
+    },
+    {
+      "Id": 459,
+      "Symbol": "ITEM_BRIGHT_POWDER",
+      "Parameter": 10
     },
     {
       "Id": 460,
@@ -113,6 +123,11 @@
     {
       "Id": 510,
       "Symbol": "ITEM_HEAVY_DUTY_BOOTS",
+      "Parameter": 0
+    },
+    {
+      "Id": 516,
+      "Symbol": "ITEM_PECHA_BERRY",
       "Parameter": 0
     },
     {

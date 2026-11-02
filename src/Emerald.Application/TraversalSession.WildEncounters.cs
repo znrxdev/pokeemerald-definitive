@@ -1,0 +1,64 @@
+using Emerald.Core;
+using Emerald.Battle;
+using Emerald.World;
+namespace Emerald.Application;
+
+public sealed record WildEncounterObservation001(long Tick,long Step,string Map,int X,int Y,int Behavior,WildStepResult Result);
+public sealed partial class TraversalSession
+{
+    private LandWildEncounter067? _wildEncounters;
+    public EncounterBattleSession067? WildBattle {get;private set;}
+    public EncounterBattleMenu067? WildMenu {get;private set;}
+    public string? WildFailure {get;private set;}
+    private long _encounterSequence;
+    private bool _wildNeutral;
+    private readonly List<WildEncounterObservation001> _wildObservations=[];
+    public IReadOnlyList<WildEncounterObservation001> WildObservations=>_wildObservations.AsReadOnly();
+    public IReadOnlyList<EncounterActionResult> LastWildResults {get;private set;}=[];
+    public bool WildOwnsInput=>WildBattle is not null;
+    private void ResetWildOnMapEntry()=>_wildEncounters?.ResetOnEntry();
+    private void TryWildOnCompletedStep(bool coordinateCandidate)
+    {
+        if(!IsCampaign||coordinateCandidate||Events?.IsActive==true||Events?.RequiresNeutralInput==true||_lifecycle?.Snapshot.InputLocked==true||_warpTicks!=0||_warpNeutral||_wildNeutral||WildOwnsInput||Party.UsableSlots().Count==0)return;
+        if(Party.Active is null||Party.Active.IsFainted)Party.SelectActive(Party.UsableSlots()[0]);
+        _wildEncounters??=new(GameState);var before=GameState.CaptureBattleRollback();var checkpoint=_wildEncounters.CaptureCheckpoint104();
+        try
+        {
+            int behavior=_world.EffectiveCell(_world.CurrentMap,_world.Position.X,_world.Position.Y)!.Behavior;
+            var result=_wildEncounters.Step(_world.CurrentMap,behavior,Party.Active!);
+            _wildObservations.Add(new(_tick,_step,_world.CurrentMap,_world.Position.X,_world.Position.Y,behavior,result));
+            if(result.Status==WildStepStatus.Unsupported){WildFailure=result.Reason;return;}
+            if(result.Opponent is null)return;
+            WildBattle=new("wild:"+(++_encounterSequence),GameState,result.Opponent,new(0,0),captureAllowed:false);
+            WildMenu=new(WildBattle);WildFailure=null;
+            _signals.Add(new(_tick,_step,"WildBattleStarted",_world.CurrentMap,_world.Position.X,_world.Position.Y,result.Opponent.Pokemon.Species.ToString()));
+        }
+        catch(Exception ex) when(ex is NotSupportedException or InvalidOperationException or KeyNotFoundException or InvalidDataException)
+        {
+            GameState.RestoreBattleRollback(before);_wildEncounters.RestoreTransient(checkpoint);WildBattle=null;WildMenu=null;WildFailure=ex.Message;
+            _signals.Add(new(_tick,_step,"WildEncounterRejected",_world.CurrentMap,_world.Position.X,_world.Position.Y,ex.Message));
+        }
+    }
+    public bool SubmitWildCommand(string owner,long revision,CampaignBattleCommand command)
+    {
+        if(WildMenu is null||!WildMenu.Handle(owner,revision,command))return false;
+        if(WildMenu.ReturnRequested)
+        {
+            if(WildBattle!.Outcome==EncounterOutcome.Lost){BeginWildWhiteout();return true;}
+            LastWildResults=WildMenu.Results.ToArray();WildBattle.CompleteNormalReturn123();
+            _signals.Add(new(_tick,_step,"WildBattleReturned",_world.CurrentMap,_world.Position.X,_world.Position.Y,WildBattle.Outcome.ToString()));
+            WildBattle=null;WildMenu=null;_wildEncounters!.ResetOnEntry();_wildNeutral=true;
+        }
+        return true;
+    }
+    private void BeginWildWhiteout()
+    {
+        try
+        {
+            LastWildResults=WildMenu!.Results.ToArray();
+            if(!BeginWhiteout(WildBattle!))WildFailure="Whiteout recovery unavailable.";
+        }
+        catch(NotSupportedException ex){WildFailure=ex.Message;}
+
+    }
+}
