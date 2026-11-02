@@ -1,0 +1,205 @@
+{
+  "Status": "PASS_WITH_LISTED_PARTIAL_SUBSYSTEMS",
+  "CSharpTrx": [
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\canonical-frontend-csharp\\PC_ZNR_2026-11-02_02_44_19_net8.0.trx",
+      "Counters": {
+        "total": "31",
+        "executed": "31",
+        "passed": "31",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\canonical-frontend-csharp\\PC_ZNR_2026-11-02_02_44_20_net8.0.trx",
+      "Counters": {
+        "total": "1310",
+        "executed": "1309",
+        "passed": "1309",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\canonical-frontend-csharp\\PC_ZNR_2026-11-02_02_44_20_net8.0[1].trx",
+      "Counters": {
+        "total": "138",
+        "executed": "138",
+        "passed": "138",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    }
+  ],
+  "Evidence": [
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\canonical-frontend-build.json",
+      "Bytes": 489,
+      "Sha256": "12a9049a56dd5b899dffaa1dd06e71f5cd1fc98d218bec7ce06796cf06304e6f"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\canonical-frontend-csharp.json",
+      "Bytes": 640,
+      "Sha256": "82a07fcf576acfbba2496b9481c972b255b3c850101965fbc5a47d21a7eeeaf8"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\FRONTEND-CANONICAL-PROMOTION.json",
+      "Bytes": 277,
+      "Sha256": "41e43ebae69adbc3056af2bda7428d580a22cfe0ac08a0445a01d899912f0f4c"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\FRONTEND-PROMOTION-PREFLIGHT.json",
+      "Bytes": 24762,
+      "Sha256": "0a1827a617dbbcf54ca1897b842e2b92140ce890847082976f72aaf2c5e471ac"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\FRONTEND-RELEASE-CANDIDATE.json",
+      "Bytes": 164,
+      "Sha256": "425275e1aa5d82598d79428ceab552561e71726bbc36ff661cac7d57eaad7fb9"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\FRONTEND-WINDOWS-PAYLOAD-MANIFEST.json",
+      "Bytes": 40471,
+      "Sha256": "f72c98a27bdd8dd685ca0b1aa0c5fe182de80ee80673dc4686690c5914cb2ca2"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\FRONTEND-HARNESS-RESULTS.json",
+      "Bytes": 1381,
+      "Sha256": "6636621fe87f937c1e1cfa79ee89672fe61f7d99dac27b04f74ee883d5a66c61"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\FRONTEND-PREFERENCES-INDEPENDENT.json",
+      "Bytes": 810,
+      "Sha256": "0754907922c01269db24d0862069243c47a042970e1a63d0e0e3ec6905e3e6d5"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\PORTABLE-PREFERENCES-QA.json",
+      "Bytes": 280,
+      "Sha256": "c0589a32433fb23e3d6a2e1f29c32b4eceba90918d2d35abf343ee8d6967cf60"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\HERO-PIXEL-INVARIANTS.json",
+      "Bytes": 2653,
+      "Sha256": "3e1d5ebd42fd2b7dfe2750e240d8410e00e0ebc3c8af9cbd2990d323bbb0198a"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\BATTLE-PIXEL-REGRESSION.json",
+      "Bytes": 1983,
+      "Sha256": "0f12ef0600b5f50fbca5c29eedfec893cd4f2c5921c62d19c216d9ac90f2aebd"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\REMAPPED-WORLD-CROSS-PROCESS.json",
+      "Bytes": 285,
+      "Sha256": "7455fd96ea71c7beb02ed2a34ee802ed6089757da1a664a9be819534a39a7592"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\WINDOWS-REMAPPED-CROSS-PROCESS.json",
+      "Bytes": 192,
+      "Sha256": "368a4ab4a1064d15c3ef5d1f071cd79070c46dd49c2178f53c8ed9975079ddd2"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\FRONTEND-LEGAL-START-INDEPENDENT.json",
+      "Bytes": 662,
+      "Sha256": "59eb9184658edc66616d399928bd07ebae3c472f2adadb3e1c830e053d00af13"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\PROTECTED-FINAL.json",
+      "Bytes": 620,
+      "Sha256": "d1b8f6d28c681a47e8df1bf7835ad96a8f37d8a639d3b1fdc7ff534244ffee4e"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\frontend-windows-full\\startup-result.json",
+      "Bytes": 21196,
+      "Sha256": "b07b32592dcc85866fe282eca22ab5094c402a14ea3a3e1b2a6086b65a959078"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\frontend-windows-full\\new-game-result.json",
+      "Bytes": 34462,
+      "Sha256": "5c43826ac86783426116ee450735ba977a2ca5a1c4a4f8708a08ef54f3832e08"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\frontend-windows-config-read\\startup-result.json",
+      "Bytes": 2926,
+      "Sha256": "011e343c69e8f572eaa410dac89cadd4fe18bdcd77253b740563c752a6e0abc4"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\frontend-normal-ui-r3\\startup-result.json",
+      "Bytes": 21354,
+      "Sha256": "dc2f1369be7c18ee24035680cb86aa984d3e66c11ea869feaea1c1d0505415a9"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\frontend-normal-ui-r3\\new-game-result.json",
+      "Bytes": 34458,
+      "Sha256": "f0055700ea885ec6469832ce18cd43c58889696649efbd0f0a9a64a0fbe6b986"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\frontend-story-godot30\\new-game-result.json",
+      "Bytes": 287468,
+      "Sha256": "abd292f846f1c041cad1108526c148cd81abccc3d098e7081e3ab55205ef1852"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\frontend-starter-disk-load\\new-game-result.json",
+      "Bytes": 38825,
+      "Sha256": "7c5a7732590469c6bb0b9312063cca9478df51e74b3da587e1ad0fa9c486f373"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\frontend-v1-godot-cross-process.json",
+      "Bytes": 652,
+      "Sha256": "9ed98e0b1eb27654c9f888652fdc4636df00b68c44d0e83b187b942858308fb7"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\frontend-v1-windows-cross-process.json",
+      "Bytes": 660,
+      "Sha256": "cdd1e3f594d34fe575e60bdb5ccd26739873e892bbd85773db44e7d1b659c734"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\canonical-frontend-config-read\\startup-result.json",
+      "Bytes": 2926,
+      "Sha256": "7f3d2eb00559c4877d3b703ac5a92106ed40970a322ce60c5ba262d0836e5e80"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\frontend-windows-art\\art-result.json",
+      "Bytes": 254,
+      "Sha256": "71dc4240567bcf529192abd5691a45b6140966ace3d79356698911dc0fa5a3ec"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\startup-frontend-presentation-001\\evidence\\native-heroes-gallery\\art-result.json",
+      "Bytes": 254,
+      "Sha256": "71dc4240567bcf529192abd5691a45b6140966ace3d79356698911dc0fa5a3ec"
+    }
+  ]
+}
