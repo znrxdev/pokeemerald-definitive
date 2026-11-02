@@ -1,0 +1,105 @@
+{
+  "TASK_ID": "EMERALD-CANONICAL-CAMPAIGN-CONTINUITY-WILD-ENCOUNTERS-ROUTE103-001",
+  "PriorTaskId": "EMERALD-CANONICAL-WILD-ENCOUNTERS-ROUTE103-001",
+  "STATUS_GLOBAL": "PARTIAL",
+  "CANONICAL_START_CHECKPOINT": "b466a6bee14b8e3987bf2a9dc40f5884a57fd149",
+  "CANONICAL_FINAL_CHECKPOINT": "03d968ab579c3d6c3162140ee83d6fee6fcff0f0",
+  "WILD_ENCOUNTER_TRIGGER_STATUS": "RUNTIME_VERIFIED: una comprobación por paso lógico completado, después de arbitrar eventos/warps; no por frame ni pared",
+  "WILD_SOURCE_TABLE_STATUS": "SOURCE_VERIFIED: Route101 y Route103, slots/niveles/frecuencia/items",
+  "WILD_RNG_STATUS": "UNIT_TESTED + independiente runtime; SFC32 Application y contrato de edición explícito",
+  "WILD_BATTLE_RUNTIME_STATUS": "RUNTIME_VERIFIED: victoria y huida Godot/Windows; Battle compartido",
+  "WILD_CAPTURE_STATUS": "PARTIAL: no Poké Balls legales todavía; entrada captura rechazada sin consumo",
+  "WILD_ESCAPE_STATUS": "RUNTIME_VERIFIED Godot/Windows",
+  "WHITEOUT_STATUS": "PARTIAL: recuperación casa UNIT_TESTED; no certificación gráfica integral ni enfermera",
+  "ROUTE103_IMPORT_STATUS": "SOURCE_VERIFIED + RUNTIME_VERIFIED mapa/celdas/conexión/actores; PARTIAL animaciones estáticas",
+  "FORGE_ADOPTION_DECISION": "MapImport canónico; PR003 solo copia de tooling aislada para seis perfiles rival; sin promoción global",
+  "ROUTE103_CONNECTIONS_STATUS": "Oldale↔Ruta103 recorrida; conexión Ruta110 fuente preservada y destino no integrado",
+  "RIVAL_EVENT_STATUS": "RUNTIME_VERIFIED scripts originales y efectos posbatalla",
+  "RIVAL_BATTLE_STATUS": "RUNTIME_VERIFIED ambos protagonistas/Mudkip; seis perfiles con vectores independientes",
+  "CONTINUOUS_CAMPAIGN_STATUS": "RUNTIME_VERIFIED dirigido NuevaPartida→historia→inicial→salvajes→madre→Oldale→Ruta103→rival→save/load",
+  "GAMESAVE_V1_V2_STATUS": "PASS: V1, identity-v2 y campaign-start-v2 sin cambios de formato; procesos separados y carga cruzada",
+  "GODOT_RUNTIME_STATUS": "RUNTIME_VERIFIED dirigido",
+  "WINDOWS_X64_RUNTIME_STATUS": "RUNTIME_VERIFIED dirigido; export actualizado tras correcciones visuales",
+  "AUTONOMOUS_GAMEPLAY_STATUS": "NOT_TESTED",
+  "TESTS_EXECUTED": {
+    "Core": 31,
+    "Battle": 1309,
+    "Application": 131,
+    "Passed": 1471,
+    "Skipped": 1,
+    "Failed": 0,
+    "Harness": {
+      "Events": 37,
+      "MapImport": 34,
+      "Movement": 47,
+      "Poc": 107,
+      "Traversal": 52,
+      "Warps": 62,
+      "Total": 339,
+      "Failed": 0,
+      "Workers": 4
+    },
+    "IndependentWildPrefixes": 96,
+    "IndependentRivalProfiles": 6,
+    "Forge": "Solo comprobaciones de proyección acotadas; suite global PR003 no repetida"
+  },
+  "PROTECTED_FILES_STATUS": "PASS manifiestos M136 1939 y PR003130; frozenC HEAD/binario idénticos; .vs ajeno preservado; no D:/junctions/saves reales",
+  "CHECKPOINTS": {
+    "PhaseA": "5a7e1ac3c3224dcc95a467932f9e591b9b8f6e21",
+    "PhaseB": "c26a7171a36edbbb8a77cf27a0e9cbcbe0aab105",
+    "StageCampaign": "ecb03c9fd445dd63cdb43c36559072880ea38948",
+    "CanonicalCampaign": "af2cc2051f51353ff4ae881a206558a4843a5ebd",
+    "StageCentered": "c36395f91db065c4a231ade43b0c3658befd870b",
+    "CanonicalCentered": "03d968ab579c3d6c3162140ee83d6fee6fcff0f0"
+  },
+  "KNOWN_BLOCKERS": [
+    "Captura ordinaria deshabilitada atómicamente: todavía no se ejecutó el regreso posrival al laboratorio que entrega Pokédex y cinco Poké Balls; faltan los owners persistentes de Pokédex/PC para ese flujo.",
+    "Whiteout verificado por tests integrados de recuperación en casa. Un primer probe gráfico observó pérdida y vuelta a casa, pero terminó detenido por fallo del controlador de pruebas. No se acredita un ciclo gráfico completo de whiteout ni los destinos enfermera.",
+    "Ruta103 conserva cinco pistas General, pero el render canónico sigue estático. M136 tiene MapAnimationState reutilizable; no se promovió su pipeline ni se duplicó el importador.",
+    "Ruta102 tiene mapa pero su tabla de encuentros queda explícitamente fuera del perfil revisado. La conexión fuente Ruta103→Ruta110 se conserva y rechaza el destino no integrado.",
+    "Encuentros limitados al perfil terrestre temprano revisado, sin modificadores complejos, surf, pesca o roaming. Klutz+Gas y reacciones Pecha no modeladas rechazan antes de mutar.",
+    "Identidad/RNG del rival usa eed-trainer-semantic-v1; no certifica CRC de estructuras C con padding/punteros ni secuencia completa de IA nativa. IA global y Battle siguen PARTIAL.",
+    "Una prueba histórica SKIP conserva el oráculo crítico antiguo ×2 frente a configuración efectiva GEN9 ×1,5. No se convirtió en PASS.",
+    "Recorridos gráficos con controlador de inputs normales: RUNTIME_VERIFIED dirigido. AUTONOMOUS_GAMEPLAY sigue NOT_TESTED."
+  ],
+  "CODEX_HANDOFF_PATH": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\csharp\\game\\docs\\wild-route103-001\\CODEX-HANDOFF.md",
+  "NEXT_EXACT_TASK": "Continuar inmediatamente FASE2 EMERALD-CANONICAL-STARTUP-FRONTEND-AND-PRESENTATION-001 desde copia independiente del canónico actualizado; conservar este cierre y backlog de captura/animaciones.",
+  "WindowsActive": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\csharp\\releases\\051\\wr002-active\\EmeraldDefinitive051.exe",
+  "WindowsRollback": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\csharp\\releases\\051\\wr001-active\\EmeraldDefinitive051.exe",
+  "EvidenceRoot": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence",
+  "GraphicalValidation": [
+    {
+      "Label": "opponent-center-godot30",
+      "Fixtures": 9,
+      "RequestedMaxFps": 30,
+      "SampleFrames": 32,
+      "SampleMeanFps": 30.032510192283148,
+      "SustainedFpsClaim": false
+    },
+    {
+      "Label": "opponent-center-godot60",
+      "Fixtures": 9,
+      "RequestedMaxFps": 60,
+      "SampleFrames": 32,
+      "SampleMeanFps": 60.13929764817761,
+      "SustainedFpsClaim": false
+    },
+    {
+      "Label": "opponent-center-windows30",
+      "Fixtures": 9,
+      "RequestedMaxFps": 30,
+      "SampleFrames": 32,
+      "SampleMeanFps": 30.034145068674956,
+      "SustainedFpsClaim": false
+    },
+    {
+      "Label": "opponent-center-windows60",
+      "Fixtures": 9,
+      "RequestedMaxFps": 60,
+      "SampleFrames": 32,
+      "SampleMeanFps": 60.140993040559465,
+      "SustainedFpsClaim": false
+    }
+  ],
+  "CreatedUtc": "2026-11-02T07:30:11.034465+00:00"
+}

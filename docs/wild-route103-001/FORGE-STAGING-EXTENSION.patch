@@ -1,0 +1,20 @@
+--- PR003/trainer_parties099.py
++++ isolated-tooling/trainer_parties099.py
+@@ -4,7 +4,7 @@
+ from .battle_coverage import enum_symbols
+ from .trainer_rewards098 import normal_trainer_fields,literal_trainer_party,_integer
+ 
+-def review_trainer_parties(trainers,opponents,species,configuration,utility,symbols):
++def review_trainer_parties(trainers,opponents,species,configuration,utility,symbols,accepted_ai_profiles=None):
+     if not re.search(r'^#define\s+B_TRAINER_MON_RANDOM_ABILITY\s+0\s*(?://[^\n]*)?$',configuration,re.M):raise ForgeError('Random trainer ability configuration is not projected')
+     if 'Crc32B((const u8 *)trainer, sizeof(struct Trainer)) ^ READ_OTID_FROM_SAVE' not in utility:raise ForgeError('Native seed boundary changed')
+     for literal in ['(LocalRandom32(&trainer->localRngState) & 0xFFFFDF00) + 0x1000','genderValue = genderValue & 0x000000FF']:
+@@ -16,7 +16,7 @@
+     identities=enum_symbols(species,'SPECIES_');records=[]
+     for symbol in sorted(set(symbols)):
+         fields=normal_trainer_fields(trainers,symbol)
+-        if fields.get('battleType')!='TRAINER_BATTLE_TYPE_SINGLES' or fields.get('aiFlags')!='AI_FLAG_CHECK_BAD_MOVE':raise ForgeError('Unreviewed trainer battle/AI profile: '+symbol)
++        if fields.get('battleType')!='TRAINER_BATTLE_TYPE_SINGLES' or fields.get('aiFlags') not in (accepted_ai_profiles if accepted_ai_profiles is not None else {'AI_FLAG_CHECK_BAD_MOVE'}):raise ForgeError('Unreviewed trainer battle/AI profile: '+symbol)
+         mons=[]
+         for member in literal_trainer_party(fields,symbol):
+             if member.get('gender')!='TRAINER_MON_RANDOM_GENDER' or member.get('nature')!='NATURE_HARDY':raise ForgeError('Unreviewed gender/nature generation: '+symbol)

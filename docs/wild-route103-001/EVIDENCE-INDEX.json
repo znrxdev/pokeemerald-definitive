@@ -1,0 +1,250 @@
+{
+  "Status": "PASS_WITH_EXPLICIT_LIMITATIONS",
+  "Tests": [
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\canonical-opponent-center-csharp\\PC_ZNR_2026-11-02_01_23_23_net8.0.trx",
+      "Counters": {
+        "total": "31",
+        "executed": "31",
+        "passed": "31",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\canonical-opponent-center-csharp\\PC_ZNR_2026-11-02_01_23_24_net8.0.trx",
+      "Counters": {
+        "total": "1310",
+        "executed": "1309",
+        "passed": "1309",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\canonical-opponent-center-csharp\\PC_ZNR_2026-11-02_01_23_24_net8.0[1].trx",
+      "Counters": {
+        "total": "131",
+        "executed": "131",
+        "passed": "131",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    }
+  ],
+  "Evidence": [
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\canonical-opponent-center-build.json",
+      "Bytes": 498,
+      "Sha256": "9512ec8ddbd88f04e3ba182384de8074e2432ea39db77f3d2afd14181cae0854"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\canonical-opponent-center-csharp.json",
+      "Bytes": 651,
+      "Sha256": "3051daae4556bd18909986fd00d8f781a2ae9203f1db04e8f944bfd1e8af4d93"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\PHASE-B-HARNESS-RESULTS.json",
+      "Bytes": 1328,
+      "Sha256": "80cc467bbdf72e4109224268eb1fe4dae8e68913e8c54d20a71a12299d3a36d4"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\ROUTE103-INDEPENDENT-MAP.json",
+      "Bytes": 627,
+      "Sha256": "ff230205d974adc993f7b5397c12c7007429bea1c4656bc53fc86bdeb4e48737"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\ROUTE103-GODOT-INDEPENDENT.json",
+      "Bytes": 5218,
+      "Sha256": "03fd8d06b2278fdfa73546a7ae54965840ba4feb95f93f08b32f0f30361fed91"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\ROUTE103-WINDOWS-INDEPENDENT.json",
+      "Bytes": 5020,
+      "Sha256": "7a3979628e1fd7e0b83621df4c186ed9e2f70e36c6daa3a62aa77d16cdd113a4"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\route103-godot-loaded-INDEPENDENT.json",
+      "Bytes": 5265,
+      "Sha256": "0ac5e65ff5497d7d02d20bdf1b4890756dd1d4035d0c9e773a420ce24414b5d5"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\route103-windows-loaded-INDEPENDENT.json",
+      "Bytes": 5067,
+      "Sha256": "3b8a4062dadb67e083e2d88c2a643a3a657ff9e5677ebccbecc5cfcfe1b07e19"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\route103-windows-to-godot-INDEPENDENT.json",
+      "Bytes": 5067,
+      "Sha256": "4b1ce0a696dd88850b91228c1bfc09d380f8de35efc60cdcff9ddf85a758d0e0"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\route103-godot-to-windows-INDEPENDENT.json",
+      "Bytes": 5265,
+      "Sha256": "37448121afaa43b132ea8ef34f5f93c67abd77490275d6a9edb962c23216c881"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\final-v1-godot-cross-process.json",
+      "Bytes": 638,
+      "Sha256": "f23413c6ec80967234c6b6da51ec4c1b1b85f64878eb62aa5c1a08e7a188c69b"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\final-v1-windows-cross-process.json",
+      "Bytes": 646,
+      "Sha256": "e8853ec3b3970fcdbd99b47b883add448fd22e626e8563be376ee3be456c2aa2"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\FINAL-PROTECTED-INTEGRITY.json",
+      "Bytes": 808,
+      "Sha256": "f2d2e0d492717c11d15880af5682825c2ccbd6886ceb39f5c480e0eee39fc046"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\CANONICAL-PROMOTION.json",
+      "Bytes": 391,
+      "Sha256": "83f38aa38747c21c141a3fd8dcb8b73656a1fccfcaa93706109b6b4ad86d2392"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\OPPONENT-CENTER-CANONICAL-PROMOTION.json",
+      "Bytes": 957,
+      "Sha256": "40cf57b6e80802976913198ef64e13373ebbfbd046feafcd763e1ad15e1bd6af"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\OPPONENT-CENTER-PAYLOAD-MANIFEST.json",
+      "Bytes": 40471,
+      "Sha256": "624cf813f3384b649ce2a5aa030763462b3bae3ac5843ce0f9572fa85b1c8b39"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\FORGE-REUSE-DECISION.json",
+      "Bytes": 690,
+      "Sha256": "1a6848e07de1279db661a7dafd10f116225abf87d8b4d19c17f32c80f8ba21c9"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\ROUTE103-FIRST-PROBE-STOP.json",
+      "Bytes": 736,
+      "Sha256": "8bb1eefd713a33c832549754e34c5b0e39d1c41d4bfd90918f28e84418688028"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-godot30.json",
+      "Bytes": 1283,
+      "Sha256": "cc9c958d9f83912d89de14acd4b248b7157cf97ff8150715bf949b8f21c15969"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-godot30-center-comparison.json",
+      "Bytes": 3017,
+      "Sha256": "7e3e5c4f5ee5e7ba7c0cfd22d637de66728aabd6bb6db0c465b0fba0a98973d8"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-godot30-original-pixels.json",
+      "Bytes": 5002,
+      "Sha256": "f111e8fa2bd4f17ee384520783e1d8ddd04cab3eb56e79064d7b424ae9cf8448"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-godot30\\presentation-result.json",
+      "Bytes": 87383,
+      "Sha256": "0d5944c55e996910d9c6384d975efd76e747fe7fe55c64c8229e08e43cb01d3e"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-godot60.json",
+      "Bytes": 1283,
+      "Sha256": "8c2b9c63184bea076af0568610afcd80a49069b35c9ceba13ff366d9d837fae4"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-godot60-center-comparison.json",
+      "Bytes": 3017,
+      "Sha256": "a2d36a2c1817f45101e64f17e6fd561f0f1d41fabba5434dc538965cc7a2e4cf"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-godot60-original-pixels.json",
+      "Bytes": 5002,
+      "Sha256": "efcb288369f954223182f21437111041617b181b1e5f78ec52e7433df3f8cea7"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-godot60\\presentation-result.json",
+      "Bytes": 87379,
+      "Sha256": "214652130361c92ff79a562c5c78cce81cca30f44981311990f631df4fd1e994"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-windows30.json",
+      "Bytes": 1183,
+      "Sha256": "b180ab909e9936063d3bd7522f8211bb5de9dc3a05d355d7014bd2e983dff61a"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-windows30-center-comparison.json",
+      "Bytes": 3019,
+      "Sha256": "3f6b3a4ad83158b6ca9ff9c45fb6fab65ffb690d398da0a73452f97ff1ca1569"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-windows30-original-pixels.json",
+      "Bytes": 5004,
+      "Sha256": "5994d540a159e3aa66fbfb27cff9482283a085246d52a57d328c03726fbddb19"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-windows30\\presentation-result.json",
+      "Bytes": 87379,
+      "Sha256": "eb6b59ef8af85431d1caf9be524744498307b43f957bf8eefa97771a990cb303"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-windows60.json",
+      "Bytes": 1185,
+      "Sha256": "8d98e09dc2a7f9b41e0ce4dcd398e29003089d956e6ffcf71fd9f128453d33cb"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-windows60-center-comparison.json",
+      "Bytes": 3019,
+      "Sha256": "9573f879f839b2ee9ab157f82069602e0640ff36bb10058568c3ae10a0dc912c"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-windows60-original-pixels.json",
+      "Bytes": 5004,
+      "Sha256": "53ecc6070b020043cb857cd93219a0fd6c5f84f76f51b3eb16cabeb8c17c85a0"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\opponent-center-windows60\\presentation-result.json",
+      "Bytes": 87390,
+      "Sha256": "867e5d658c3bffa5eceaeb5bddf716b8ac1587f4f937e5eeeb1997c85e7c40ae"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\route103-godot-normal-r2\\wild-result.json",
+      "Bytes": 1699206,
+      "Sha256": "59493bda915ca752cbf5ecc96c3f6c26628c89ced11a43aa190af07346916d08"
+    },
+    {
+      "Path": "C:\\Users\\PC\\Documents\\Codex\\wild-encounters-route103-001\\evidence\\route103-windows-normal\\wild-result.json",
+      "Bytes": 1748848,
+      "Sha256": "d4afe5a040a64bf7fd6fdfaedba13e277458d8d398d5fca67b5a0a06dbd116a7"
+    }
+  ]
+}
