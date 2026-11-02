@@ -21,7 +21,7 @@ public sealed partial class BattleState
         var selectedAttackStages=SourceDirectMoveCatalog067.UsesTargetAttack(data.Id)?defendStages:attackStages;
         var defendStat=SourceDirectMoveCatalog067.DefendingStat(data);
         var status=player?OpponentStatus:PlayerStatus;
-        CriticalHitResult? critical=data.FixedHpDamage>0?null:CriticalHitResolver.RollMove(data.Id,attacker,defender,status.Condition is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison,_criticalOptions,ref random);
+        CriticalHitResult? critical=data.FixedHpDamage>0?null:CriticalHitResolver.RollMove(data.Id,attacker,defender,status.Condition is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison,_criticalOptions,ref random,(player?PlayerVolatile:OpponentVolatile).FocusEnergy);
         var damage=DamageCalculator.Calculate(new(attacker,defender,data.Id,critical?.IsCritical??false,CurrentHp:player?PlayerHp:OpponentHp,
             Burned:(player?PlayerStatus:OpponentStatus).Condition==PrimaryStatusCondition.Burn,PresentTargets:presentTargets,PowerOverride:powerOverride,HeldItem:player?PlayerHeldItem:OpponentHeldItem,
             AttackerStatus:(player?PlayerStatus:OpponentStatus).Condition,DefenderStatus:status.Condition,DefenderHp:player?OpponentHp:PlayerHp,

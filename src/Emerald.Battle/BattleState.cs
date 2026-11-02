@@ -177,7 +177,7 @@ public sealed partial class BattleState
     public static bool HasPrimaryHandler(MoveId move)
     {
         if(!MoveCatalog.TryGet(move,out var data))return false;
-        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
+        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
         return move is not(MoveId.SelfDestruct or MoveId.Rollout or MoveId.Rage);
     }
     /// <summary>Resolves one legal single battle turn. Wild policy chooses its first damaging move; this is not full trainer AI.</summary>
@@ -488,6 +488,7 @@ public sealed partial class BattleState
             // Source gLastMoves is written at PP deduction, even on a miss.
             volatileState.RecordMove(move);
         }
+        if(move==MoveId.FocusEnergy){bool applied=volatileState.TryApplyFocusEnergy();LastMessage=applied?"The user is getting pumped":"Focus Energy failed";return new(true,true,move,null,null);}
         if(SourceProtectionRules067.Contains(move))return ExecuteProtection067(player,move,targetHasActed,actedParticipants,ref random);
         if(IsEntryHazardMove067(move))return PlaceEntryHazard067(player?_attackerIndex:_defenderIndex,move);
         if(SourceDirectMoveCatalog067.IsHpRecovery(move))return ExecuteRecovery067(player?_attackerIndex:_defenderIndex,move);

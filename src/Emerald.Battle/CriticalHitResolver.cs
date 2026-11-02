@@ -30,10 +30,10 @@ public static class CriticalHitResolver
   return new(critical,stage,denominator,sample,before,random.Capture(),"source weighted critical roll");
  }
  public static CriticalHitResult RollMove(MoveId move,PersistentPokemon attacker,PersistentPokemon defender,bool poisoned,
-  BattleCriticalOptions options,ref Sfc32Random random)
+  BattleCriticalOptions options,ref Sfc32Random random,bool focusEnergy=false)
  {
   var rule=SourceCriticalRules.Move(move);
-  return Roll(new(MoveStage:rule.Stage,Always:rule.Always,
+  return Roll(new(MoveStage:rule.Stage,Always:rule.Always,FocusEnergy:focusEnergy,
    SuperLuck:SourceCriticalRules.HasAbility(attacker.AbilityId,"ABILITY_SUPER_LUCK"),
    MercilessPoison:poisoned&&SourceCriticalRules.HasAbility(attacker.AbilityId,"ABILITY_MERCILESS"),
    Armor:SourceCriticalRules.HasAbility(defender.AbilityId,"ABILITY_BATTLE_ARMOR")||SourceCriticalRules.HasAbility(defender.AbilityId,"ABILITY_SHELL_ARMOR"),

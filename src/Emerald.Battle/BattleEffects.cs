@@ -32,6 +32,8 @@ public sealed record SecondaryStatResult(Stat? Stat,AccuracyStat? Accuracy,sbyte
 /// <summary>Battle-local volatile effects. These are never serialized into a save.</summary>
 public sealed class BattleVolatileState
 {
+    public bool FocusEnergy {get;private set;}
+    public bool TryApplyFocusEnergy(){if(FocusEnergy)return false;FocusEnergy=true;return true;}
     public byte ConfusionTurns {get;private set;}
     public bool TryApplyConfusion(byte turns){if(turns is <2 or >5)throw new ArgumentOutOfRangeException(nameof(turns));if(ConfusionTurns>0)return false;ConfusionTurns=turns;return true;}
     public bool AdvanceConfusion(){if(ConfusionTurns>0)ConfusionTurns--;return ConfusionTurns>0;}
@@ -70,7 +72,7 @@ public sealed class BattleVolatileState
         if(TauntTurns!=0)return false;
         TauntTurns=(byte)(targetHasActed?4:3);return true;
     }
-    public void Reset(){ConfusionTurns=0;Protected=false;Endured=false;ConsecutiveProtectUses=0;Flinched=false;TauntTurns=0;LastMove=null;DisabledMove=null;DisableTurns=0;Tormented=false;EncoredMove=null;EncoreTurns=0;_encoreSlot=0;}
+    public void Reset(){FocusEnergy=false;ConfusionTurns=0;Protected=false;Endured=false;ConsecutiveProtectUses=0;Flinched=false;TauntTurns=0;LastMove=null;DisabledMove=null;DisableTurns=0;Tormented=false;EncoredMove=null;EncoreTurns=0;_encoreSlot=0;}
 
     public bool TryApplyFlinch(bool targetHasActed)
     {
