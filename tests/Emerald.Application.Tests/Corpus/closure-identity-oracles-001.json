@@ -1,0 +1,187 @@
+{
+  "Schema": 1,
+  "SourceRevision": "4730d8433be2967cb7d9e6565b54f19a19cf95f6",
+  "IdentityScope": "SOURCE_INITIALIZATION_BOUNDARY_ONLY_NOT_COMPLETE_NEW_GAME",
+  "IdentityVectors": [
+    {
+      "TimerSeed": 0,
+      "InterveningDraws": 0,
+      "PreparedLower": 14464,
+      "Upper": 38018,
+      "OriginalTrainerId": 2491562112,
+      "Before": {
+        "A": 1180554615,
+        "B": 4062336601,
+        "C": 4120024018,
+        "Counter": 17,
+        "Stream": 1
+      },
+      "AfterLower": {
+        "A": 4066068338,
+        "B": 2720477794,
+        "C": 3000950323,
+        "Counter": 18,
+        "Stream": 1
+      },
+      "BeforeUpper": {
+        "A": 4066068338,
+        "B": 2720477794,
+        "C": 3000950323,
+        "Counter": 18,
+        "Stream": 1
+      },
+      "After": {
+        "A": 2725650939,
+        "B": 1238749131,
+        "C": 1526257089,
+        "Counter": 19,
+        "Stream": 1
+      },
+      "NextDraw": 3964400089
+    },
+    {
+      "TimerSeed": 1,
+      "InterveningDraws": 0,
+      "PreparedLower": 28350,
+      "Upper": 58955,
+      "OriginalTrainerId": 3863703230,
+      "Before": {
+        "A": 1966444699,
+        "B": 4186518988,
+        "C": 2349432866,
+        "Counter": 17,
+        "Stream": 1
+      },
+      "AfterLower": {
+        "A": 4193644886,
+        "B": 3965026610,
+        "C": 1930446760,
+        "Counter": 18,
+        "Stream": 1
+      },
+      "BeforeUpper": {
+        "A": 4193644886,
+        "B": 3965026610,
+        "C": 1930446760,
+        "Counter": 18,
+        "Stream": 1
+      },
+      "After": {
+        "A": 3961760754,
+        "B": 194151656,
+        "C": 3680097442,
+        "Counter": 19,
+        "Stream": 1
+      },
+      "NextDraw": 4155912429
+    },
+    {
+      "TimerSeed": 4294967295,
+      "InterveningDraws": 0,
+      "PreparedLower": 61815,
+      "Upper": 23930,
+      "OriginalTrainerId": 1568338295,
+      "Before": {
+        "A": 705787386,
+        "B": 3345335907,
+        "C": 1712118409,
+        "Counter": 17,
+        "Stream": 1
+      },
+      "AfterLower": {
+        "A": 3339089024,
+        "B": 2524163793,
+        "C": 1118043657,
+        "Counter": 18,
+        "Stream": 1
+      },
+      "BeforeUpper": {
+        "A": 3339089024,
+        "B": 2524163793,
+        "C": 1118043657,
+        "Counter": 18,
+        "Stream": 1
+      },
+      "After": {
+        "A": 2520291078,
+        "B": 1472458321,
+        "C": 513964002,
+        "Counter": 19,
+        "Stream": 1
+      },
+      "NextDraw": 3992749418
+    },
+    {
+      "TimerSeed": 1,
+      "InterveningDraws": 3,
+      "PreparedLower": 28350,
+      "Upper": 41745,
+      "OriginalTrainerId": 2735828670,
+      "Before": {
+        "A": 1966444699,
+        "B": 4186518988,
+        "C": 2349432866,
+        "Counter": 17,
+        "Stream": 1
+      },
+      "AfterLower": {
+        "A": 4193644886,
+        "B": 3965026610,
+        "C": 1930446760,
+        "Counter": 18,
+        "Stream": 1
+      },
+      "BeforeUpper": {
+        "A": 3061017998,
+        "B": 3969809759,
+        "C": 1186023843,
+        "Counter": 21,
+        "Stream": 1
+      },
+      "After": {
+        "A": 3974640225,
+        "B": 2084279995,
+        "C": 3615146283,
+        "Counter": 22,
+        "Stream": 1
+      },
+      "NextDraw": 1763952946
+    },
+    {
+      "TimerSeed": 771,
+      "InterveningDraws": 9,
+      "PreparedLower": 48132,
+      "Upper": 11808,
+      "OriginalTrainerId": 773897220,
+      "Before": {
+        "A": 1420726770,
+        "B": 1733711908,
+        "C": 509786088,
+        "Counter": 17,
+        "Stream": 1
+      },
+      "AfterLower": {
+        "A": 1734734600,
+        "B": 293107496,
+        "C": 3104355965,
+        "Counter": 18,
+        "Stream": 1
+      },
+      "BeforeUpper": {
+        "A": 1604788033,
+        "B": 3464045169,
+        "C": 134009887,
+        "Counter": 27,
+        "Stream": 1
+      },
+      "After": {
+        "A": 3458080480,
+        "B": 1206088983,
+        "C": 2986426727,
+        "Counter": 28,
+        "Stream": 1
+      },
+      "NextDraw": 369202195
+    }
+  ]
+}

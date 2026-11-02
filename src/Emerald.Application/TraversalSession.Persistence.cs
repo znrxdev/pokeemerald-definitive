@@ -8,7 +8,9 @@ public sealed partial class TraversalSession
     private EventContentCatalog? _persistentContent;
     private TrainerCampaignConfiguration098? _persistentTrainers;
 
-    public string? SaveBlockedReason => Events?.IsActive == true || Events?.Snapshot.InputLocked == true
+    public string? SaveBlockedReason => GameState.IsPlayerIdentityInitializationPending
+        ? "Player identity initialization is incomplete; finish the new-game boundary before saving."
+        : Events?.IsActive == true || Events?.Snapshot.InputLocked == true
         ? "An event or battle is active; finish the interaction before saving."
         : _remaining != 0 || _warpTicks != 0 || _warpNeutral
             ? "Movement or a map transition is not settled."
@@ -31,6 +33,9 @@ public sealed partial class TraversalSession
     }
 
     public TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state)
+        => CreateGameSaveCandidate(state, null);
+
+    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity)
     {
         if (SaveBlockedReason is { } reason) throw new InvalidOperationException("Load unavailable: " + reason);
         GameSaveValidation.Validate(state, Catalogue);
@@ -39,6 +44,7 @@ public sealed partial class TraversalSession
             state.Inventory.Items.ToDictionary(i => (ItemId)i.Id, i => i.Count)) { SourcePocketProfile133 = state.Inventory.SourcePocketProfile });
         var r = state.WorldRandom;
         var owned = new ApplicationGameState(party, new(r.A, r.B, r.C, r.Counter, r.Stream), new(state.Money), bag);
+        owned.RestorePlayerIdentity(identity);
         var world = state.World;
         var candidate = new TraversalSession(Catalogue, world.Map, world.X, world.Y, world.Facing,
             eventContent: _persistentContent, warpResources: _warpResources, gameState: owned, trainers: _persistentTrainers);

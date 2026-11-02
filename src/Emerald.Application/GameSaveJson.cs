@@ -36,7 +36,7 @@ internal static class GameSaveJson
         return envelope.State;
     }
 
-    private static void ValidateShape(JsonElement state)
+    internal static void ValidateShape(JsonElement state)
     {
         Shape(state, "party activeSlot inventory money worldRandom world actors");
         Shape(state.GetProperty("worldRandom"), "a b c counter stream");
@@ -58,14 +58,14 @@ internal static class GameSaveJson
         foreach (var actor in actors.GetProperty("movementTypes").EnumerateArray()) Shape(actor, "key movementType");
     }
 
-    private static void Shape(JsonElement node, string names)
+    internal static void Shape(JsonElement node, string names)
     {
         if (node.ValueKind != JsonValueKind.Object || !node.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal)
             .SequenceEqual(names.Split(' ').Order(StringComparer.Ordinal)))
             throw new InvalidDataException("Missing or unknown V1 fields; no defaults are invented.");
     }
 
-    private static void RejectDuplicates(JsonElement node)
+    internal static void RejectDuplicates(JsonElement node)
     {
         if (node.ValueKind == JsonValueKind.Object)
         {

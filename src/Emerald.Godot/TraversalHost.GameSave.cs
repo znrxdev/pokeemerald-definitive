@@ -36,14 +36,15 @@ public partial class TraversalHost
         if (!result.Success) throw new InvalidDataException("GameSave startup load rejected: " + result.Reason);
         _session = result.Candidate!;
         _loadedStableState = PersistentFingerprint(_session);
-        GD.Print("GAMESAVE_V1_LOADED " + Path.Combine(_saveDirectory, _requestedLoad));
+        GD.Print($"GAMESAVE_V{(_session.GameState.PlayerIdentity is null?1:2)}_LOADED " + Path.Combine(_saveDirectory, _requestedLoad));
     }
 
     private void SetupGameSavePresentation()
     {
-        var label = new Label { Text = "F5: guardar V1 · F9: cargar V1 (solo mundo estable)", Position = new(24, 844) };
+        string version=_session.GameState.PlayerIdentity is null?"V1":"V2";
+        var label = new Label { Text = $"F5: guardar {version} · F9: cargar {version} (solo mundo estable)", Position = new(24, 844) };
         label.AddThemeFontSizeOverride("font_size", 14); AddChild(label);
-        GD.Print("GAMESAVE_V1_STORAGE " + _saveDirectory);
+        GD.Print($"GAMESAVE_{version}_STORAGE " + _saveDirectory);
     }
 
     private bool HandleGameSaveKey(Key key)
@@ -51,7 +52,7 @@ public partial class TraversalHost
         if (key == Key.F5)
         {
             var saved = _saveStore.Save(_saveSlot, _session);
-            _inspect.Text = saved.Success ? "GameSave V1 guardado: " + SaveFile : "Guardado rechazado: " + saved.Reason;
+            _inspect.Text = saved.Success ? $"GameSave {(_session.GameState.PlayerIdentity is null?"V1":"V2")} guardado: " + SaveFile : "Guardado rechazado: " + saved.Reason;
             return true;
         }
         if (key != Key.F9) return false;
@@ -61,7 +62,7 @@ public partial class TraversalHost
         var owner = GetTree().Root.GetNode<OverworldSessionOwner>("OverworldSessionOwner"); owner.Session = _session;
         _trainerMenu = _session.Events is null ? null : new(_session.Events); _trainerOverlay?.Present(null);
         _held.Clear(); _lastMap = null; _shownExecution = null; _shownRevision = -1;
-        _inspect.Text = "GameSave V1 cargado: " + SaveFile;
+        _inspect.Text = $"GameSave {(_session.GameState.PlayerIdentity is null?"V1":"V2")} cargado: " + SaveFile;
         return true;
     }
 

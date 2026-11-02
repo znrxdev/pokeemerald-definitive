@@ -4,7 +4,7 @@ namespace Emerald.Application;
 
 /// <summary>The Application lifetime owns one persistent party, bag, wallet and world RNG.
 /// Battle borrows the party and a ref to this stream; Godot only submits commands.</summary>
-public sealed class ApplicationGameState
+public sealed partial class ApplicationGameState
 {
     private Sfc32Random _random;
     internal ref Sfc32Random Random => ref _random;
