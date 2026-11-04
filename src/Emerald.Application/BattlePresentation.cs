@@ -21,5 +21,13 @@ public sealed record CampaignBattleSnapshot(string ExecutionId,long Revision,str
     public BattleExperienceView001? PlayerExperience {get;init;}
     public BattleDisplayGender001? PlayerGender {get;init;}
     public BattleDisplayGender001? OpponentGender {get;init;}
+    public CampaignMenuView001? Bag005 {get;init;}
+    public int? ItemTargetSlot005 {get;init;}
+    public CampaignMenuView001? Party005 {get;init;}
+    public SpeciesId? CaptureDex006 {get;init;}
+    public SpeciesId? CaptureDisplay008 {get;init;}
+    public bool CaptureYesNo006 {get;init;}
+    public int CaptureChoice006 {get;init;}
+    public PokemonNicknameView005? CaptureNickname006 {get;init;}
 }
 public sealed record CampaignTurn066(int Number,MoveId PlayerMove,MoveId? OpponentMove,TurnResult? Result,string Outcome,Sfc32State Before,Sfc32State After);

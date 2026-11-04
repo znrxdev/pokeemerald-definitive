@@ -1,0 +1,49 @@
+{
+  "Status": "SOURCE_PROJECTED",
+  "Sources": [
+    {
+      "Path": "graphics/battle_interface/expbar.png",
+      "Sha256": "a9c11f47536e1998dc3e1fd14aba21ad024dc04d4085c967c311d647eef56518",
+      "Bytes": 166
+    },
+    {
+      "Path": "graphics/battle_interface/ball_status_bar.png",
+      "Sha256": "d974b5ef0bf274d28898432e58b847e9c81f689c65780f236b635426d990e643",
+      "Bytes": 174
+    },
+    {
+      "Path": "graphics/fonts/down_arrow.png",
+      "Sha256": "7f1e557e4dce2cadbab8740eb0bc60e43630472f7ad73ba06bc64e7397f49f1b",
+      "Bytes": 156
+    },
+    {
+      "Path": "src/battle_interface.c",
+      "Sha256": "c5bdfd432712ef5b9e28ffffa5fce7744a77cd279a1b1d1da69d30554df1ed70",
+      "Bytes": 112617
+    },
+    {
+      "Path": "src/text.c",
+      "Sha256": "2546045b03ae0279ec8da1faf4a1c39a27be04c03384e2bc36feab522635a2be",
+      "Bytes": 97967
+    },
+    {
+      "Path": "src/battle_controller_player.c",
+      "Sha256": "91c094106cb57b6d6da53bd0eedf77310144b8715714ecb7715976f8737bc432",
+      "Bytes": 99284
+    }
+  ],
+  "Outputs": [
+    {
+      "Path": "expbar-healthbox008.png",
+      "Bytes": 165,
+      "Sha256": "4f474db41922a6f878477cbf3e808d827390f2c6746706c7703b5d5f82133ded"
+    },
+    {
+      "Path": "continue-arrow008.png",
+      "Bytes": 155,
+      "Sha256": "a6a24b4daa5be48626ea0dfe3eee2c1d412574a75b34b43d3ddf93f66bba7bd6"
+    }
+  ],
+  "Correction": "EXP tiles are copied into healthbox OBJ tiles and use TAG_HEALTHBOX_PAL; the HP bar has a different sprite/palette. Preserve the previous008 projection as historical data.",
+  "Arrow": "Original8x48 PNG, transparent palette0, RGB5; text.c y offsets0,1,2,1 with8 decrement frames between updates."
+}

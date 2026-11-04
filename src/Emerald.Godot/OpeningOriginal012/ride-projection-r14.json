@@ -1,0 +1,30 @@
+{
+  "ForgePlanSha256": "0a982f9ba1d02a9210949ce90d79754014079f70460eed90906fd07ac517c7de",
+  "Textures": [
+    {
+      "File": "ride-trees-alt-r14.png",
+      "Sha256": "b6895e15f35ff556f73b71b78ddeef3d849a4137e2357a03c786888006f79427",
+      "Size": [
+        512,
+        256
+      ],
+      "Sources": [
+        "trees.png",
+        "trees_map.bin",
+        "CycleSceneryPalette(0)"
+      ]
+    },
+    {
+      "File": "ride-small-trees-r14.png",
+      "Sha256": "b512ab0c17b3fb482ba3c85e37d362958174f849509ca2956321e7b4b5622aa3",
+      "Size": [
+        96,
+        32
+      ],
+      "Sources": [
+        "trees_small.png",
+        "sSpriteMetadata_Trees"
+      ]
+    }
+  ]
+}

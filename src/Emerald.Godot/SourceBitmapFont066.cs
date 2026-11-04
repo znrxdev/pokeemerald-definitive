@@ -6,7 +6,20 @@ public sealed class SourceBitmapFont066
     private sealed record Metrics(int Schema,Dictionary<string,Glyph> Glyphs,int X,int Y,int LineHeight);
     private readonly Metrics _metrics=JsonSerializer.Deserialize<Metrics>(Godot.FileAccess.GetFileAsString("res://Dialogue066/metrics.json"))!;
     private readonly Texture2D _font,_lightFont;
-    private Glyph GlyphFor(char c)=>_metrics.Glyphs.TryGetValue(c.ToString(),out var glyph)?glyph:_metrics.Glyphs["?"];
+    private int[]? _arrowWidths008;
+    private Glyph GlyphFor(char c)
+    {
+        if(Emerald.World.SourceTextGlyphs008.Index(c) is >=0 and var index)
+        {
+            if(_arrowWidths008 is null)
+            {
+                using var layout=JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://UiCampaignSource001/layout.json"));
+                _arrowWidths008=layout.RootElement.GetProperty("Font-normal").GetProperty("Widths").EnumerateArray().Select(v=>v.GetInt32()).ToArray();
+            }
+            return new(index,_arrowWidths008[index]);
+        }
+        return _metrics.Glyphs.TryGetValue(c.ToString(),out var glyph)?glyph:_metrics.Glyphs["?"];
+    }
     public int Measure(string text)=>text.Split('\n').Select(line=>line.Sum(c=>GlyphFor(c).Width)).DefaultIfEmpty().Max();
     public SourceBitmapFont066()
     {
@@ -33,7 +46,7 @@ public sealed class SourceBitmapFont066
         {
             if(c=='\n'){x=left;y+=_metrics.LineHeight;continue;}
             var glyph=GlyphFor(c);
-            if(y+16<=maxY)canvas.DrawTextureRectRegion(light?_lightFont:_font,new(x,y,16,16),new(glyph.Index%16*16,glyph.Index/16*16,16,16));x+=glyph.Width;
+            if(y+16<=maxY)canvas.DrawTextureRectRegion(NativePaletteCanvas005.Texture(canvas,light?_lightFont:_font),new(x,y,16,16),new(glyph.Index%16*16,glyph.Index/16*16,16,16));x+=glyph.Width;
         }
     }
 }

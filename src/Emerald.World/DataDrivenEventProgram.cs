@@ -95,7 +95,11 @@ public static class DataDrivenEventProgramCodec
 
     private static void ValidateOperation(string label, DataDrivenEventOperation operation)
     {
+        if (operation.Code == EventOpCode.PlayMonCry && !SourceSoundService.SupportsCry(operation.Argument, operation.Argument2))
+            throw new NotSupportedException("Unprojected source cry or mode.");
         if(operation.Code==EventOpCode.SourceNoOp&&operation.Argument is not("TextColorUnused" or "FollowingPokemonDisabled"))throw new InvalidDataException("Unreviewed source no-op.");
+        if (operation.Code == EventOpCode.Message && operation.Value is not (0 or 1))
+            throw new InvalidDataException("Invalid source message timing.");
         var needsArgument = operation.Code is EventOpCode.Special or EventOpCode.SpecialVar or EventOpCode.Message or EventOpCode.SetVar or EventOpCode.CopyVar
             or EventOpCode.SetFlag or EventOpCode.ClearFlag or EventOpCode.GiveItem or EventOpCode.RemoveItem
             or EventOpCode.SetDynamicWarp or EventOpCode.SetRespawn or EventOpCode.CheckItem or EventOpCode.Warp or EventOpCode.WarpSilent or EventOpCode.WarpToPosition or EventOpCode.ApplyMovement

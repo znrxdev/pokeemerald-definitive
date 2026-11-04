@@ -60,8 +60,9 @@ public partial class TraversalHost
         var loaded = _saveStore.Load(_saveSlot, _session);
         if (!loaded.Success) { _inspect.Text = "Carga rechazada: " + loaded.Reason;if(_normalCampaign&&_campaignSaveStatus is not null)_campaignSaveStatus.Text=_inspect.Text;return true; }
         _session = loaded.Candidate!;
+        _departingActorSprites008.Clear();
         var owner = GetTree().Root.GetNode<OverworldSessionOwner>("OverworldSessionOwner"); owner.Session = _session;
-        _trainerMenu = _session.Events is null ? null : new(_session.Events); _trainerOverlay?.Present(null);
+        _trainerMenu = _session.Events is null ? null : new(_session.Events,_session.GameState.PlayerIdentity,_session.PlayerName,(PlayerAvatar)_session.PlayerGender); _trainerOverlay?.Present(null);
         _held.Clear(); _lastMap = null; _shownExecution = null; _shownRevision = -1;
         _inspect.Text = $"GameSave {(_session.GameState.PlayerIdentity is null?"V1":"V2")} cargado: " + SaveFile;
         if(_normalCampaign&&_campaignSaveStatus is not null)_campaignSaveStatus.Text="Partida cargada · F5: guardar · F9: cargar";

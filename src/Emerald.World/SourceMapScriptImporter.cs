@@ -20,11 +20,13 @@ public static class SourceMapScriptImporter
             if(Regex.IsMatch(line,@"^\.byte\s+0$")){terminated=true;break;}
             var m=Regex.Match(line,@"^map_script\s+(MAP_SCRIPT_\w+),\s*(\w+)$");if(!m.Success)throw new NotSupportedException("Unknown map-script directive: "+line);
             string kind=m.Groups[1].Value,label=m.Groups[2].Value;
-            if(!blocks.ContainsKey(label))throw new InvalidDataException("Map callback/table missing: "+label);
+
             if(kind is "MAP_SCRIPT_ON_FRAME_TABLE" or "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE")
             {
                 bool ended=false;
-                foreach(string tableRaw in blocks[label].Split('\n'))
+                if (!blocks.TryGetValue(label, out var table))
+                    throw new InvalidDataException("Missing local map callback table: " + label);
+                foreach(string tableRaw in table.Split('\n'))
                 {
                     string row=tableRaw.Split('@')[0].Trim();if(row.Length==0)continue;
                     if(Regex.IsMatch(row,@"^\.2byte\s+0$")){ended=true;break;}
@@ -37,7 +39,18 @@ public static class SourceMapScriptImporter
                 }
                 if(!ended)throw new InvalidDataException("Unterminated map-script table.");
             }
-            else if(kind is "MAP_SCRIPT_ON_TRANSITION" or "MAP_SCRIPT_ON_LOAD" or "MAP_SCRIPT_ON_RESUME")callbacks.Add(new(kind,label));
+            else if (kind is "MAP_SCRIPT_ON_TRANSITION" or "MAP_SCRIPT_ON_LOAD" or "MAP_SCRIPT_ON_RESUME")
+            {
+                if (!blocks.ContainsKey(label))
+                {
+                    var pattern = new Regex(@"(?m)^\s*" + Regex.Escape(label) + @":{1,2}\s*(?:@.*)?$");
+                    int matches = NativeSourceMovementCompiler.EnumerateSourceScriptFiles(root)
+                        .Sum(file => pattern.Matches(File.ReadAllText(file)).Count);
+                    if (matches != 1)
+                        throw new InvalidDataException("Missing or ambiguous shared map callback: " + label);
+                }
+                callbacks.Add(new(kind, label));
+            }
             else throw new NotSupportedException("Unreviewed map callback: "+kind);
         }
         if(!terminated)throw new InvalidDataException("Unterminated map-script header.");

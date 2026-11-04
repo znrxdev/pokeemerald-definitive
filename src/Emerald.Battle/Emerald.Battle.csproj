@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup><EmbeddedResource Include="../../data/generated/contact-spore-101.json" LogicalName="Emerald.Battle.Data.contact-spore-101.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../data/generated/move-learning-rules-005.json" LogicalName="Emerald.Battle.Data.move-learning-rules-005.json" /></ItemGroup>
   <PropertyGroup>
     <AssemblyName>Emerald.Battle</AssemblyName>
     <RootNamespace>Emerald.Battle</RootNamespace>
@@ -22,6 +23,7 @@
     <ProjectReference Include="../Emerald.Core/Emerald.Core.csproj" />
     <EmbeddedResource Include="../../data/generated/battle-context-067.json" LogicalName="Emerald.Battle.Data.battle-context-067.json" />
     <EmbeddedResource Include="../../data/generated/progression-067.json" LogicalName="Emerald.Battle.Data.progression-067.json" />
+    <EmbeddedResource Include="../../data/generated/hoenn-starter-learnsets-008.json" LogicalName="Emerald.Battle.Data.hoenn-starter-learnsets-008.json" />
     <EmbeddedResource Include="../../data/generated/trainer-rick-067.json" LogicalName="Emerald.Battle.Data.trainer-rick-067.json" />
     <EmbeddedResource Include="../../data/generated/pp-rules-067.json" LogicalName="Emerald.Battle.Data.pp-rules-067.json" />
     <EmbeddedResource Include="../../data/generated/campaign-battle-066.json" LogicalName="Emerald.Battle.Data.campaign-battle-066.json" />

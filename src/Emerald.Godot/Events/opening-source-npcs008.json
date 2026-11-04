@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "Common_EventScript_ShowPokemartSign",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Common_EventScript_ShowPokemartSign",
+        "backend": "linear-event",
+        "sourcePath": "data/event_scripts.s",
+        "sourceLine": 1171,
+        "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PokemartSign",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Common_EventScript_ShowPokemonCenterSign",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Common_EventScript_ShowPokemonCenterSign",
+        "backend": "linear-event",
+        "sourcePath": "data/event_scripts.s",
+        "sourceLine": 1175,
+        "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PokemonCenterSign",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_EventScript_Twin",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_EventScript_Twin",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown/scripts.inc",
+        "sourceLine": 253,
+        "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_ADVENTURE_STARTED",
+            "value": 0,
+            "target": "8",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_RESCUED_BIRCH",
+            "value": 0,
+            "target": "11",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfNot",
+            "argument": "VAR_LITTLEROOT_TOWN_STATE",
+            "value": 0,
+            "target": "15",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_Text_GoodLuckCatchingPokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "GetPlayerBigGuyGirlString",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_Text_YouSavedBirch",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "GetPlayerBigGuyGirlString",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_Text_CanYouGoSeeWhatsHappening",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_FaceOriginalDirection",
+            "value": 0,
+            "target": "LOCALID_LITTLEROOT_TWIN",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_FaceOriginalDirection\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"face_original_direction\",\"Direction\":null,\"Supported\":true,\"Kind\":3,\"DurationTicks\":1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_TOWN_STATE",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "gText_PokemartSign",
+      "sourcePath": "data/event_scripts.s",
+      "sourceLine": 1361,
+      "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+      "rawText": "\u201cSelected items for your convenience!\u201d\\nPOK\u00e9MON MART",
+      "displayText": "\u201cSelected items for your convenience!\u201d\nPOK\u00e9MON MART",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_PokemonCenterSign",
+      "sourcePath": "data/event_scripts.s",
+      "sourceLine": 1365,
+      "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+      "rawText": "\u201cRejuvenate your tired partners!\u201d\\nPOK\u00e9MON CENTER",
+      "displayText": "\u201cRejuvenate your tired partners!\u201d\nPOK\u00e9MON CENTER",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut",
+      "sourcePath": "data/maps/LittlerootTown/scripts.inc",
+      "sourceLine": 967,
+      "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+      "rawText": "Um, um, um!\\pIf you go outside and go in the grass,\\nwild POK\u00e9MON will jump out!",
+      "displayText": "Um, um, um!\fIf you go outside and go in the grass,\nwild POK\u00e9MON will jump out!",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_Text_GoodLuckCatchingPokemon",
+      "sourcePath": "data/maps/LittlerootTown/scripts.inc",
+      "sourceLine": 989,
+      "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+      "rawText": "Are you going to catch POK\u00e9MON?\\nGood luck!",
+      "displayText": "Are you going to catch POK\u00e9MON?\nGood luck!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_Text_YouSavedBirch",
+      "sourcePath": "data/maps/LittlerootTown/scripts.inc",
+      "sourceLine": 985,
+      "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+      "rawText": "You saved PROF. BIRCH!\\nI'm so glad!",
+      "displayText": "You saved PROF. BIRCH!\nI'm so glad!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_Text_CanYouGoSeeWhatsHappening",
+      "sourcePath": "data/maps/LittlerootTown/scripts.inc",
+      "sourceLine": 976,
+      "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+      "rawText": "Um, hi!\\pThere are scary POK\u00e9MON outside!\\nI can hear their cries!\\pI want to go see what's going on,\\nbut I don't have any POK\u00e9MON\u2026\\pCan you go see what's happening\\nfor me?",
+      "displayText": "Um, hi!\fThere are scary POK\u00e9MON outside!\nI can hear their cries!\fI want to go see what's going on,\nbut I don't have any POK\u00e9MON\u2026\fCan you go see what's happening\nfor me?",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

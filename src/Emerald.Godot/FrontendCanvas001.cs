@@ -1,9 +1,12 @@
 using Godot;
 using Emerald.Application;
 
+/// <summary>Beta frontend; native text, original owners and corrected transparent window frames.</summary>
 public partial class FrontendCanvas001 : Control
 {
+    public static readonly Vector2 LogicalSize=new(320,200);
     public FrontendSession Session {get;set;}=null!;
+    public SavedAdventureSummary? SaveSummary { get; init; }
     public NamingKeyboard001 Naming {get;set;}=null!;
     public GameKeyBindings001 Bindings {get;set;}=new();
     public bool Controls {get;set;}
@@ -13,113 +16,101 @@ public partial class FrontendCanvas001 : Control
     private SourceBitmapFont066 _font=null!;
     private NativeWindow001 _window=null!;
     private readonly Dictionary<string,Texture2D> _textures=[];
-    private Rect2I _logoInk;
-    public override void _Ready(){Size=new(240,160);TextureFilter=TextureFilterEnum.Nearest;MouseFilter=MouseFilterEnum.Ignore;_font=new();_window=new();using var logoImage=Texture("res://Startup001/logo-native.png").GetImage();_logoInk=logoImage.GetUsedRect();}
+    public override void _Ready(){Size=LogicalSize;TextureFilter=TextureFilterEnum.Nearest;MouseFilter=MouseFilterEnum.Ignore;_font=new();_window=new();}
     private Texture2D Texture(string path)
-    {if(!_textures.TryGetValue(path,out var texture)){texture=GD.Load<Texture2D>(path)??throw new InvalidDataException(path);_textures[path]=texture;}return texture;}
-    private void Art(string name,int x,int y)=>DrawTexture(Texture("res://Startup001/"+name+".png"),new(x,y));
-    private void Text(string text,int x,int y,int width=224,bool light=false)=>_font.Draw(this,Emerald.Application.BattleLayout001.Fit(text,width,_font.Measure),x,y,light:light);
-    private void Center(string text,int y,bool light=false)=>Text(text,(240-_font.Measure(text))/2,y,240,light);
+    {if(!_textures.TryGetValue(path,out var value)){value=GD.Load<Texture2D>(path)??throw new InvalidDataException(path);_textures[path]=value;}return value;}
+    private void Text(string text,int x,int y,int width=296,bool light=false)=>_font.Draw(this,BattleLayout001.Fit(text,width,_font.Measure),x,y,maxY:200,light:light);
+    private void Center(string text,int y,bool light=false)=>Text(text,(320-_font.Measure(text))/2,y,320,light);
     private void Box(int x,int y,int w,int h)=>_window.Draw(this,new(x,y,w,h),Session.Options.WindowFrame);
-    private void Pointer(int x,int y)=>DrawColoredPolygon([new Vector2(x,y+4),new(x+4,y+8),new(x,y+12)],new Color("b84850"));
-    private void Frame(string name,int x,int y,int frame,int width,int height,int scale=1)
-    {
-        var texture=Texture("res://Startup001/"+name+".png");int count=texture.GetHeight()/height;
-        DrawTextureRectRegion(texture,new(x,y,width*scale,height*scale),new(0,(frame%count)*height,width,height));
-    }
+    private void Pointer(int x,int y)=>DrawColoredPolygon([new Vector2(x,y+4),new(x+4,y+8),new(x,y+12)],new Color("b65b50"));
+    private void Header(string title)
+    {DrawRect(new(0,0,320,26),new Color("263e43"));Text(title,12,5,296,true);DrawRect(new(0,25,320,1),new Color("a7bab4"));}
+    private void Footer(string text)
+    {DrawRect(new(0,180,320,20),new Color("263e43"));Text(text,10,181,300,true);}
+    private void MenuBackground()
+    {DrawTextureRect(Texture("res://Frontend003/lab-background.png"),new(0,0,320,200),false);DrawRect(new(0,0,320,200),new Color(.94f,.96f,.94f,.89f));}
+    private void Portrait(string hero,int x,int y)=>DrawTextureRect(Texture("res://HeroOriginal004/"+hero+"-front.png"),new(x,y,128,128),false);
     public override void _Draw()
     {
         if(Session is null||_font is null)return;var s=Session.Snapshot;
-        DrawRect(new(0,0,240,160),new Color("c8e0d0"));
-        if(s.Phase==FrontendPhase.Opening){Opening();return;}
-        if(s.Phase==FrontendPhase.Title){Title();return;}
-        if(Controls){ControlsMenu();return;}
-        if(s.Phase==FrontendPhase.MainMenu){MainMenu();return;}
-        if(s.Phase==FrontendPhase.Options){Options();return;}
-        DrawRect(new(0,0,240,112),new Color("d8e8d8"));
-        // Native front portraits retain scale and the original face; clothing refinement only.
-        string hero=s.Avatar==PlayerAvatar.May?"may":"brendan";
-        bool player=s.Phase is FrontendPhase.Gender or FrontendPhase.NameEntry or FrontendPhase.NameConfirmation or FrontendPhase.ReadyForTruck||s.MessageId is "gText_Birch_WhatsYourName"or"gText_Birch_SoItsPlayer"or"gText_Birch_YourePlayer"or"gText_Birch_AreYouReady";
-        if(s.Phase==FrontendPhase.NameEntry){NamingScreen(hero);return;}
-        if(player)Frame(hero+"-front",88,28,0,64,64);
-        else DrawTexture(Texture("res://Frontend/birch.png"),new(88,26));
-        if(s.MessageId=="gText_ThisIsAPokemon")DrawTexture(Texture("res://Frontend/lotad.png"),new(38,44));
-        if(s.Phase==FrontendPhase.Gender)
+        if(s.Phase is FrontendPhase.Opening or FrontendPhase.Title)return; // The opening compositor owns both.
+        if(s.Phase==FrontendPhase.ContinueRequested)
         {
-            Box(150,43,82,48);Text("BOY",166,49,58);Text("GIRL",166,65,58);Pointer(157,s.Avatar==PlayerAvatar.Brendan?49:65);
-            Dialogue("Are you a boy?\nOr are you a girl?");return;
-        }
-        if(s.Phase==FrontendPhase.NameConfirmation)
-        {Box(155,52,76,46);Text("YES",173,57,50);Text("NO",173,73,50);Pointer(162,s.ConfirmYes?57:73);}
-        Dialogue(s.Phase==FrontendPhase.NameConfirmation?Session.CurrentPage:Session.VisibleText);
-    }
-    public void Dialogue(string value)
-    {
-        Box(0,112,240,48);
-        var lines=new List<string>();foreach(string paragraph in value.Split('\n'))
-        {
-            string line="";foreach(string word in paragraph.Split(' ',StringSplitOptions.RemoveEmptyEntries))
-            {if(_font.Measure(line.Length==0?word:line+" "+word)>220){lines.Add(line);line="";}line=line.Length==0?word:line+" "+word;}lines.Add(line);
-        }
-        var shown=lines.TakeLast(2).ToArray();for(int i=0;i<shown.Length;i++)Text(shown[i],9,116+i*16,222);
-        if(Session.Snapshot.Tick%60<30)DrawColoredPolygon([new Vector2(226,150),new(232,150),new(229,153)],new Color("587078"));
-    }
-    private void Opening()
-    {
-        int tick=Session.Opening.TickCount;var scene=Session.Opening.Scene;
-        if(scene==StartupScene001.Copyright){DrawRect(new(0,0,240,160),Colors.Black);Center("POKéMON EMERALD",52,true);Center("GAME FREAK",72,true);Center("EDICION DEFINITIVA",118,true);return;}
-        if(scene is StartupScene001.Sky or StartupScene001.Riders)
-        {
-            int scroll=tick/2%256;Art("riders-clouds",-scroll,-62);Art("riders-clouds",512-scroll,-62);
-            DrawRect(new(0,112,240,48),new Color("488858"));for(int y=116;y<160;y+=8)DrawRect(new(0,y,240,2),new Color("70a870"));
-            Frame("flygon",240-tick%300,12,tick/9,64,32);
-            if(scene==StartupScene001.Riders)
-            {Frame("bicycle",38,80,tick/8,64,32);Frame("rider-brendan",38,45,tick/8,64,64);Frame("bicycle",145,83,tick/8,64,32);Frame("rider-may",145,48,tick/8,64,64);}
+            DrawRect(new(Vector2.Zero,LogicalSize),Colors.Black);
             return;
         }
-        if(scene==StartupScene001.Legends)
-        {DrawRect(new(0,0,240,160),new Color("345878"));Frame("intro-kyogre",-8,24,tick/30,64,64,2);Frame("intro-groudon",122,24,tick/30,64,64,2);return;}
-        Art("title-rayquaza",-8,-16);Frame("intro-rayquaza",56,15+(int)(Math.Sin(tick/14.0)*3),tick/24,64,64,2);
+        if(Controls){ControlsMenu();return;}
+        if(s.Phase==FrontendPhase.MainMenu){if(OriginalOpening012)NativeMainMenu012();else MainMenu();return;}
+        if(s.Phase==FrontendPhase.Options){Options();return;}
+        if(OriginalOpening012){DrawBirch012(s);return;}
+        string hero=s.Avatar==PlayerAvatar.May?"may":"brendan";
+        DrawTextureRect(Texture("res://Frontend003/lab-background.png"),new(0,0,320,200),false);
+        DrawRect(new(0,0,320,148),new Color(.98f,.97f,.91f,.07f));
+        if(s.Phase==FrontendPhase.NameEntry){NamingScreen(hero);return;}
+        bool player=s.Phase is FrontendPhase.Gender or FrontendPhase.NameConfirmation or FrontendPhase.ReadyForTruck||s.MessageId is "gText_Birch_WhatsYourName"or"gText_Birch_SoItsPlayer"or"gText_Birch_YourePlayer"or"gText_Birch_AreYouReady";
+        DrawEllipseShadow(player?143:160,140,36);
+        if(player)Portrait(hero,player&&s.Phase is FrontendPhase.Gender or FrontendPhase.NameConfirmation?76:96,14);
+        else DrawTextureRect(Texture("res://Frontend/birch.png"),new(96,13,128,128),false);
+        if(s.MessageId=="gText_ThisIsAPokemon")DrawTextureRect(Texture("res://Frontend/lotad.png"),new(42,76,64,64),false);
+        if(s.Phase==FrontendPhase.Gender)
+        {Choices("BOY","GIRL",s.Avatar==PlayerAvatar.Brendan);Dialogue("Are you a boy?\nOr are you a girl?","Are you a boy?\nOr are you a girl?");return;}
+        if(s.Phase==FrontendPhase.NameConfirmation)Choices("YES","NO",s.ConfirmYes);
+        Dialogue(s.Phase==FrontendPhase.NameConfirmation?Session.CurrentPage:Session.VisibleText,Session.CurrentPage);
     }
-    private void Title()
+    private void DrawEllipseShadow(int x,int y,int width)
+    {DrawSetTransform(new(x,y),0,new Vector2(width/2f,4));DrawCircle(Vector2.Zero,1,new Color(.1f,.16f,.14f,.14f));DrawSetTransform(Vector2.Zero);}
+    private void Choices(string a,string b,bool first)
+    {Box(232,60,80,56);Text(a,250,69,52);Text(b,250,89,52);Pointer(241,first?69:89);}
+    public static string[] Wrap(string text,int width,Func<string,int> measure)
     {
-        int tick=(int)Session.Snapshot.Tick;Art("title-rayquaza",-8,-12);Art("title-clouds",-8-(tick/3%256),-14);Art("title-clouds",248-(tick/3%256),-14);
-        DrawTexture(Texture("res://Startup001/logo-native.png"),new((240-_logoInk.Size.X)/2-_logoInk.Position.X,30));DrawTexture(Texture("res://Frontend/emerald.png"),new(56,88));
-        Center("EDICION DEFINITIVA",121,true);if(tick%60<40)Center("PRESS START",139,true);
+        var lines=new List<string>();foreach(string paragraph in text.Replace("\f","\n").Split('\n'))
+        {string line="";foreach(string word in paragraph.Split(' ',StringSplitOptions.RemoveEmptyEntries)){if(measure(line.Length==0?word:line+" "+word)>width){lines.Add(line);line="";}line=line.Length==0?word:line+" "+word;}lines.Add(line);}return lines.ToArray();
+    }
+    public void Dialogue(string text,string? fullPage=null)
+    {
+        const int top=148,height=52;Box(0,top,320,height);
+        var lines=Wrap(text,294,_font.Measure).TakeLast(2).ToArray();int count=Math.Clamp(Wrap(fullPage??text,294,_font.Measure).Length,1,2);
+        int y=top+8+(height-16-count*16)/2;for(int i=0;i<lines.Length;i++)Text(lines[i],12,y+i*16,294);
+        if(Session.Snapshot.Tick%60<30)DrawColoredPolygon([new Vector2(305,188),new(311,188),new(308,191)],new Color("647879"));
     }
     private void MainMenu()
     {
-        DrawRect(new(0,0,240,160),new Color("d8e8e0"));bool saved=Session.CanContinue;int selected=Session.Snapshot.MenuSelection;
+        MenuBackground();Header("POKéMON ESMERALDA");bool saved=Session.CanContinue;int selected=Session.Snapshot.MenuSelection;
         string[] labels=saved?["CONTINUE","NEW GAME","OPTIONS"]:["NEW GAME","OPTIONS"];
         for(int i=0;i<labels.Length;i++)
         {
-            int top=saved?12+i*46:40+i*52;Box(10,top,220,40);
-            if(i==selected){DrawRect(new(18,top+7,204,26),new Color("d0e8e0"));Pointer(22,top+11);}Text(labels[i],34,top+11,188);
+            int top=saved?40+i*42:53+i*49;Box(35,top,250,36);
+            if(i==selected){DrawRect(new(43,top+8,234,20),new Color("d8e5e6"));Pointer(49,top+10);}Text(labels[i],64,top+10,202);
         }
-        if(Notice.Length>0)Text(Notice,12,143,216);
+        Footer(Notice.Length>0?Notice:Bindings.A.ToUpperInvariant()+": SELECT   "+Bindings.B.ToUpperInvariant()+": BACK");
     }
     private void Options()
     {
-        var o=Session.Options;DrawRect(new(0,0,240,160),new Color("d8e8e0"));Text("OPTION",12,1);
-        string[] names=["TEXT SPEED","BATTLE SCENE","BATTLE STYLE","SOUND","BUTTON MODE","FRAME","KEY MAPPING","CANCEL"];
-        string[] values=[o.TextSpeed.ToString().ToUpperInvariant(),o.BattleScenes?"ON":"OFF",o.ShiftBattleStyle?"SHIFT":"SET",o.MonoSound?"MONO":"STEREO",o.ButtonMode==ButtonMode001.LEqualsA?"L=A":o.ButtonMode.ToString().ToUpperInvariant(),"TYPE "+(o.WindowFrame+1),"A: OPEN","A: SAVE"];
-        for(int i=0;i<names.Length;i++){int y=23+i*16;if(i==Session.OptionSelection)DrawRect(new(6,y+1,228,14),new Color("b8d8d0"));Text(names[i],14,y,111);Text(values[i],137,y,92);}
+        MenuBackground();Header("OPTIONS");var o=Session.Options;
+        string[] names=["TEXT SPEED","BATTLE SCENE","BATTLE STYLE","SOUND","BUTTON MODE","TEXT FRAME","KEY MAPPING","SAVE & BACK"];
+        string[] values=[o.TextSpeed.ToString().ToUpperInvariant(),o.BattleScenes?"ON":"OFF",o.ShiftBattleStyle?"SHIFT":"SET",o.MonoSound?"MONO":"STEREO",o.ButtonMode==ButtonMode001.LEqualsA?"L=A":o.ButtonMode.ToString().ToUpperInvariant(),"TYPE "+(o.WindowFrame+1),"EDIT CONTROLS","SAVE"];
+        string[] hints=["LEFT / RIGHT: CHANGE VALUE","BATTLE ANIMATION PREFERENCE","SWITCH PROMPT PREFERENCE","AUDIO OUTPUT PREFERENCE","L / R BUTTON BEHAVIOUR","SELECT A TEXT WINDOW STYLE","SET YOUR OWN KEY BINDINGS","SAVE OPTIONS AND RETURN"];
+        for(int i=0;i<names.Length;i++)
+        {
+            int y=29+i*18;if(i==Session.OptionSelection){DrawRect(new(7,y+1,306,16),new Color("d0e2e4"));Pointer(10,y);}
+            Text(names[i],22,y,138);Text(values[i],177,y,124);DrawRect(new(22,y+17,279,1),new Color("c6d2cf"));
+        }
+        Footer(Notice.Length>0?Notice:hints[Session.OptionSelection]);
     }
     private void ControlsMenu()
     {
-        DrawRect(new(0,0,240,160),new Color("d8e8e0"));Text("KEY MAPPING",12,1);int start=Math.Clamp(ControlSelection-5,0,4);
+        MenuBackground();Header("KEY MAPPING");int start=Math.Clamp(ControlSelection-5,0,3);
+        string[] names=["MOVE UP","MOVE DOWN","MOVE LEFT","MOVE RIGHT","CONFIRM / A","CANCEL / B","MENU / START","SELECT","L","R"];
         for(int i=start;i<Math.Min(10,start+7);i++)
-        {int y=22+(i-start)*16;if(i==ControlSelection)DrawRect(new(6,y+1,228,14),new Color("b8d8d0"));Text(((GameAction001)i).ToString().ToUpperInvariant(),15,y,94);Text(CapturingBinding&&i==ControlSelection?"PRESS KEY":Bindings.KeyFor((GameAction001)i).ToUpperInvariant(),132,y,100);}
-        Text(Notice.Length>0?Notice:CapturingBinding?"ESC: CANCEL":"A: REBIND   B: BACK",10,140,220);
+        {int y=34+(i-start)*19;if(i==ControlSelection){DrawRect(new(7,y,306,18),new Color("d0e2e4"));Pointer(10,y);}Text(names[i],23,y,164);Text(CapturingBinding&&i==ControlSelection?"PRESS KEY...":Bindings.KeyFor((GameAction001)i).ToUpperInvariant(),203,y,100);}
+        Footer(Notice.Length>0?Notice:CapturingBinding?"ESC: CANCEL REBIND":Bindings.A.ToUpperInvariant()+": REBIND   "+Bindings.B.ToUpperInvariant()+": BACK");
     }
     private void NamingScreen(string hero)
     {
-        DrawRect(new(0,0,240,160),new Color("e8d8e0"));Box(2,2,236,40);Text("YOUR NAME?",12,6);Text(Naming.Name,96,23,132);
-        for(int i=0;i<7;i++)DrawRect(new(96+i*16,38,11,1),new Color("785878"));
-        Frame(hero+"-front",15,57,0,64,64);Box(86,47,152,109);
-        for(int row=0;row<4;row++)for(int col=0;col<9;col++)
-        {int x=96+col*15,y=54+row*18;if(Naming.Row==row&&Naming.Column==col)DrawRect(new(x-2,y+1,13,15),new Color("e8a0a0"));Text(Naming.Characters[row*9+col].ToString(),x,y,14);}
-        string[] buttons=["BACK","CASE","OK"];
-        for(int i=0;i<3;i++){int x=94+i*47;if(Naming.Row==4&&Naming.Column/3==i)DrawRect(new(x-2,130,44,16),new Color("e8a0a0"));Text(buttons[i],x,130,44);}
+        Header("TYPE YOUR NAME");Portrait(hero,9,37);
+        Text("Type your name",148,48,164);Box(145,73,166,43);Text(Naming.Name,158,86,140);
+        if(Session.Snapshot.Tick%60<32)DrawRect(new(158+_font.Measure(Naming.Name),90,1,11),new Color("35484d"));
+        Text("Use your keyboard.",148,124,164);Text("1-7 letters or numbers.",148,142,164);
+        Footer(Notice.Length>0?Notice:"ENTER: CONFIRM  BACKSPACE: DELETE");
     }
 }

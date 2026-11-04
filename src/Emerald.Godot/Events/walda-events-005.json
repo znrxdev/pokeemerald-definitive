@@ -1,0 +1,873 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "RustboroCity_Flat1_1F_EventScript_Man",
+      "program": {
+        "schemaVersion": 1,
+        "label": "RustboroCity_Flat1_1F_EventScript_Man",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/RustboroCity_Flat1_1F/scripts.inc",
+        "sourceLine": 4,
+        "sourceSha256": "D6BFBB7FD0E633EDC6522B2CC8592747EBF38478B5CE0530ECCC45F36659C9F2",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_1F_Text_EveryPokemonHasAbility",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroCity_Flat1_1F_EventScript_Woman",
+      "program": {
+        "schemaVersion": 1,
+        "label": "RustboroCity_Flat1_1F_EventScript_Woman",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/RustboroCity_Flat1_1F/scripts.inc",
+        "sourceLine": 8,
+        "sourceSha256": "D6BFBB7FD0E633EDC6522B2CC8592747EBF38478B5CE0530ECCC45F36659C9F2",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_1F_Text_PokemonStrange",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroCity_Flat1_2F_EventScript_PokeDoll",
+      "program": {
+        "schemaVersion": 1,
+        "label": "RustboroCity_Flat1_2F_EventScript_PokeDoll",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+        "sourceLine": 74,
+        "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_ItsAPokemonPlushDoll",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroCity_Flat1_2F_EventScript_WaldasDad",
+      "program": {
+        "schemaVersion": 1,
+        "label": "RustboroCity_Flat1_2F_EventScript_WaldasDad",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+        "sourceLine": 5,
+        "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "TryBufferWaldaPhrase",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "5",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "10",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_HelloDoYouKnowFunnyPhrase",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "choice",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "15",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_WonderfulLetsHearSuggestion",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "18",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_BeenSayingXDoYouKnowBetterPhrase",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "choice",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "15",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_WonderfulLetsHearSuggestion",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "18",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_OhIsThatRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "DoWaldaNamingScreen",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "VAR_0x8004"
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_0x8004",
+            "value": 1,
+            "target": "25",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_0x8004",
+            "value": 2,
+            "target": "28",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "TryGetWallpaperWithWaldaPhrase",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "33",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "41",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_OhYouDontKnowAny",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_ThinkOfMyOwnPhrase",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "46",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_ShesNotSmilingAtAll2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_LetsGiveItATry2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "46",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_OhShesLaughing",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_FacePlayer",
+            "value": 0,
+            "target": "LOCALID_WALDAS_DAD",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_FacePlayer\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022face_player\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:5,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_ThankYouIllGiveYouWallpaper",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_LetsGiveItATry",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "46",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_ShesNotSmilingAtAll",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "face",
+            "argument": "EAST",
+            "value": 0,
+            "target": "LOCALID_WALDAS_DAD",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroCity_Flat1_2F_EventScript_WaldasMom",
+      "program": {
+        "schemaVersion": 1,
+        "label": "RustboroCity_Flat1_2F_EventScript_WaldasMom",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+        "sourceLine": 70,
+        "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_Flat1_2F_Text_ComingUpWithMealsIsHard",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_1F_Text_EveryPokemonHasAbility",
+      "sourcePath": "data/maps/RustboroCity_Flat1_1F/scripts.inc",
+      "sourceLine": 12,
+      "sourceSha256": "D6BFBB7FD0E633EDC6522B2CC8592747EBF38478B5CE0530ECCC45F36659C9F2",
+      "rawText": "Every POK\u00E9MON has a special ability\\nthat it can use.",
+      "displayText": "Every POK\u00E9MON has a special ability\nthat it can use.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_1F_Text_PokemonStrange",
+      "sourcePath": "data/maps/RustboroCity_Flat1_1F/scripts.inc",
+      "sourceLine": 16,
+      "sourceSha256": "D6BFBB7FD0E633EDC6522B2CC8592747EBF38478B5CE0530ECCC45F36659C9F2",
+      "rawText": "POK\u00E9MON are such strange creatures.",
+      "displayText": "POK\u00E9MON are such strange creatures.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_ItsAPokemonPlushDoll",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 173,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "It\u0027s a POK\u00E9MON plush DOLL!",
+      "displayText": "It\u0027s a POK\u00E9MON plush DOLL!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_HelloDoYouKnowFunnyPhrase",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 87,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "Oh, hello!\\nWelcome to the PEPPER household.\\pI have a question for you.\\nHave you ever baby-sat?\\pYou see, I\u0027m a new father, so raising\\na child is all new to me.\\pAnd I have a problem. My daughter\\nWALDA doesn\u0027t laugh enough.\\pI think she\u0027d laugh for me if I told\\nher something funny.\\pDo you know of a funny word or\\nphrase you can tell me?",
+      "displayText": "Oh, hello!\nWelcome to the PEPPER household.\fI have a question for you.\nHave you ever baby-sat?\fYou see, I\u0027m a new father, so raising\na child is all new to me.\fAnd I have a problem. My daughter\nWALDA doesn\u0027t laugh enough.\fI think she\u0027d laugh for me if I told\nher something funny.\fDo you know of a funny word or\nphrase you can tell me?",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_WonderfulLetsHearSuggestion",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 107,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "Oh, that\u0027s wonderful.\\nSo, let\u0027s hear it, your suggestion.",
+      "displayText": "Oh, that\u0027s wonderful.\nSo, let\u0027s hear it, your suggestion.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_BeenSayingXDoYouKnowBetterPhrase",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 101,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "I\u0027ve been saying \u201C{STR_VAR_1}\u201D\\nto amuse her lately.\\pDo you know of a better word or\\na phrase that might work?",
+      "displayText": "I\u0027ve been saying \u201C{STR_VAR_1}\u201D\nto amuse her lately.\fDo you know of a better word or\na phrase that might work?",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_OhIsThatRight",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 111,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "Oh, is that right?\\pWell, if you come up with a good\\nsuggestion, I\u0027m all ears.",
+      "displayText": "Oh, is that right?\fWell, if you come up with a good\nsuggestion, I\u0027m all ears.",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_OhYouDontKnowAny",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 149,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "Oh, so you don\u0027t know any good words.\\nI guess I\u0027ll try to amuse her with\\lthe saying I used before.\\pAnyways, if you have a good suggestion,\\ndon\u0027t hesitate in telling me, okay?",
+      "displayText": "Oh, so you don\u0027t know any good words.\nI guess I\u0027ll try to amuse her with\u001Bthe saying I used before.\fAnyways, if you have a good suggestion,\ndon\u0027t hesitate in telling me, okay?",
+      "controls": [
+        "\\n",
+        "\\l",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_ThinkOfMyOwnPhrase",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 136,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "Oh, so you don\u0027t know any good words.\\nI\u0027d better think for myself, then.\\pHmm\u2026\\nHow about \u201C{STR_VAR_1}\u201D?\\lLet\u0027s see if that will work.",
+      "displayText": "Oh, so you don\u0027t know any good words.\nI\u0027d better think for myself, then.\fHmm\u2026\nHow about \u201C{STR_VAR_1}\u201D?\u001BLet\u0027s see if that will work.",
+      "controls": [
+        "\\n",
+        "\\p",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_ShesNotSmilingAtAll2",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 143,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "{STR_VAR_1}.\\n{STR_VAR_1}.\\pHmmm\u2026 She\u0027s not smiling at all.\\nMaybe WALDA is one serious child\u2026",
+      "displayText": "{STR_VAR_1}.\n{STR_VAR_1}.\fHmmm\u2026 She\u0027s not smiling at all.\nMaybe WALDA is one serious child\u2026",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_LetsGiveItATry2",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 116,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "Ah, I see.\\nWell, let\u0027s give it a try, shall we?",
+      "displayText": "Ah, I see.\nWell, let\u0027s give it a try, shall we?",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_OhShesLaughing",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 120,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "{STR_VAR_1}.\\n{STR_VAR_1}.\\pOh, yes! She\u0027s laughing!\\nOh, I am as delighted as she!",
+      "displayText": "{STR_VAR_1}.\n{STR_VAR_1}.\fOh, yes! She\u0027s laughing!\nOh, I am as delighted as she!",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_ThankYouIllGiveYouWallpaper",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 156,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "Thank you!\\pThanks to you, my darling WALDA\\nlaughed for me!\\pActually, I may not look all that\\nspecial, but I\u0027m one of DEVON\\lCORPORATION\u0027s top researchers.\\pSo, how about I do something in return\\nfor you?\\pI know, I\u0027ll add some new wallpaper\\npatterns for the BOXES in the PC\\lPOK\u00E9MON Storage System.\\pIn the wallpaper pattern menu,\\nselect \u201CFRIENDS.\u201D\\pThat will give you access to the new\\nwallpaper patterns.",
+      "displayText": "Thank you!\fThanks to you, my darling WALDA\nlaughed for me!\fActually, I may not look all that\nspecial, but I\u0027m one of DEVON\u001BCORPORATION\u0027s top researchers.\fSo, how about I do something in return\nfor you?\fI know, I\u0027ll add some new wallpaper\npatterns for the BOXES in the PC\u001BPOK\u00E9MON Storage System.\fIn the wallpaper pattern menu,\nselect \u201CFRIENDS.\u201D\fThat will give you access to the new\nwallpaper patterns.",
+      "controls": [
+        "\\p",
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_LetsGiveItATry",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 126,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "Ah, I see.\\nWell, let\u0027s give it a try, shall we?",
+      "displayText": "Ah, I see.\nWell, let\u0027s give it a try, shall we?",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_ShesNotSmilingAtAll",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 130,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "{STR_VAR_1}.\\n{STR_VAR_1}.\\pHmmm\u2026 She\u0027s not smiling at all.\\nMaybe WALDA is one serious child\u2026",
+      "displayText": "{STR_VAR_1}.\n{STR_VAR_1}.\fHmmm\u2026 She\u0027s not smiling at all.\nMaybe WALDA is one serious child\u2026",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_Flat1_2F_Text_ComingUpWithMealsIsHard",
+      "sourcePath": "data/maps/RustboroCity_Flat1_2F/scripts.inc",
+      "sourceLine": 78,
+      "sourceSha256": "14A19E340DBB58753DE6E07F9D6210BB8ADEE1F6E7F563897D20675266B0FAB4",
+      "rawText": "Oh, it\u0027s so hard every day\u2026\\pWhat\u0027s hard?\\nYou need to ask?\\pIt\u0027s trying to figure out what to\\nmake for meals every day.\\pIt really isn\u0027t easy coming up with\\nmeals every day.",
+      "displayText": "Oh, it\u0027s so hard every day\u2026\fWhat\u0027s hard?\nYou need to ask?\fIt\u0027s trying to figure out what to\nmake for meals every day.\fIt really isn\u0027t easy coming up with\nmeals every day.",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

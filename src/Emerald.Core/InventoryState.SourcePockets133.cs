@@ -3,8 +3,7 @@ using System.Security.Cryptography;
 
 namespace Emerald.Core;
 
-/// <summary>Count/space projection for ordinary source pockets. Source slots,
-/// multiple stacks, Pyramid and obtain-item presentation are separate contracts.</summary>
+/// <summary>Effective ordinary pocket capacities and item classification.</summary>
 internal static class SourceBagPocketRules133
 {
     private sealed record Row(ushort Id,string Pocket);
@@ -36,30 +35,64 @@ internal static class SourceBagPocketRules133
 
 public sealed partial class InventoryState
 {
+    private readonly List<InventoryStack008> _sourceStacks008 = [];
+    public bool RequiresStackSave008 { get; private set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool UsesSourcePockets133 {get;private init;}
     /// <summary>New explicit empty ordinary bag; never infer native slot state
     /// from a legacy bag. Metadata-only stored IDs do not acquire item effects.</summary>
     public static InventoryState CreateSourcePockets133()=>new(){UsesSourcePockets133=true};
+    public void ReorderSourcePocket(string pocket, IReadOnlyList<ItemId> ordered)
+    {
+        if (!UsesSourcePockets133) throw new InvalidOperationException("This inventory does not have source pockets.");
+        var stacks = _sourceStacks008.Where(stack => SourceBagPocketRules133.Pocket(stack.Item) == pocket).ToArray();
+        if (stacks.Select(stack => stack.Item).Distinct().Count() != stacks.Length)
+            throw new InvalidOperationException("Duplicate item piles require their physical slot permutation.");
+        ReorderSourceStacks008(pocket, ordered.Select(item => Array.FindIndex(stacks, stack => stack.Item == item)).ToArray());
+    }
+
     private bool CanAddSource133(ItemId item,ushort amount)
     {
         if((ushort)item==0)return false;
         string pocket=SourceBagPocketRules133.Pocket(item);
         if(amount==0)return true;
-        int used=_counts.Keys.Count(i=>SourceBagPocketRules133.Pocket(i)==pocket);
-        int capacity=SourceBagPocketRules133.Capacity(pocket),current=Count(item),total=current+amount;
-        if(total>SourceBagPocketRules133.Maximum)
+        return FreeSpaceForItem133(item) >= amount;
+    }
+
+    // Source BagPocket_GetFreeSpaceForItem. Incoming is retained for older
+    // single-pile callers; purchases use a cloned preflight for exact slots.
+    public int FreeSpaceForItem133(ItemId item, ItemId? incoming = null)
+    {
+        int current = Count(item);
+        if (!UsesSourcePockets133)
         {
-            if(SourceBagPocketRules133.SingleStack(pocket)||used==capacity)return false;
-            throw new NotSupportedException("Source ordinary bag needs multiple physical stacks; no count changed.");
+            int usedSlots = _counts.Count + (incoming is {} added && Count(added) == 0 ? 1 : 0);
+            return current > 0 || usedSlots < DistinctItemCapacity ? ushort.MaxValue - current : 0;
         }
-        return current>0||used<capacity;
+
+        string pocket = SourceBagPocketRules133.Pocket(item);
+        int used = _sourceStacks008.Count(stack => SourceBagPocketRules133.Pocket(stack.Item) == pocket);
+        if (incoming is {} addedItem && Count(addedItem) == 0 &&
+            SourceBagPocketRules133.Pocket(addedItem) == pocket) used++;
+        int empty = Math.Max(0, SourceBagPocketRules133.Capacity(pocket) - used);
+        int maximum = SourceBagPocketRules133.Maximum;
+        if (SourceBagPocketRules133.SingleStack(pocket))
+            return current > 0 || empty > 0 ? maximum - current : 0;
+        return empty * maximum + _sourceStacks008.Where(stack => stack.Item == item).Sum(stack => maximum - stack.Quantity);
     }
     private static InventoryState RestoreSource133(InventoryCheckpoint104 checkpoint)
     {
         if(checkpoint.SourcePocketProfile133!=SourceBagPocketRules133.Fingerprint||checkpoint.DistinctItemCapacity!=DefaultDistinctItemCapacity||checkpoint.Items is null)
             throw new InvalidDataException("Source bag checkpoint profile is missing or differs.");
         var inventory=CreateSourcePockets133();
+        if (checkpoint.SourceStacks008 is {} physical)
+        {
+            inventory.RestoreStacks008(physical);
+            if (!inventory.Snapshot().OrderBy(pair => pair.Key).SequenceEqual(checkpoint.Items.OrderBy(pair => pair.Key)))
+                throw new InvalidDataException("Physical BAG stacks differ from their aggregate quantities.");
+            inventory.RequiresStackSave008 = true;
+            return inventory;
+        }
         foreach(var (item,count) in checkpoint.Items)
         {
             if(count==0||count>SourceBagPocketRules133.Maximum)throw new InvalidDataException("Source single-stack checkpoint quantity is invalid.");

@@ -1,0 +1,19 @@
+using Emerald.Application;
+using Godot;
+
+public partial class CampaignServicesOverlay001
+{
+    private bool DrawSourceFieldPause008(CampaignMenuView001 view)
+    {
+        if(view.Page!="Pause")return false;
+        // menu.c:AddStartMenuWindow and start_menu.c:PrintStartMenuActions.
+        // Draw on the live field, with the original frame/font/cursor assets.
+        // Remaining PLAYER/POKéDEX consumers are tracked separately; geometry
+        // does not certify completeness of the current functional action list.
+        if(view.Entries.Count is <1 or >8)throw new NotSupportedException("Unreviewed source start-menu height.");
+        _source.Window(this,new(176,8,56,(view.Entries.Count*2+2)*8),WindowFrame,transparentFieldExterior:true);
+        for(int i=0;i<view.Entries.Count;i++)SourceText(view.Entries[i],184,17+i*16,standard:true);
+        SourceCursor(176,17+view.Selection*16,standard:true);
+        return true;
+    }
+}

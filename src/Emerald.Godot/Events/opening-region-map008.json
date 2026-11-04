@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "EventScript_RegionMap",
+      "program": {
+        "schemaVersion": 1,
+        "label": "EventScript_RegionMap",
+        "backend": "linear-event",
+        "sourcePath": "data/event_scripts.s",
+        "sourceLine": 1252,
+        "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Common_Text_LookCloserAtMap",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeScreen",
+            "argument": "FADE_TO_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "FieldShowRegionMap",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "Common_Text_LookCloserAtMap",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+      "sourceLine": 294,
+      "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+      "rawText": "{PLAYER} took a closer look at the\\n{REGION} region map.",
+      "displayText": "{PLAYER} took a closer look at the\n{REGION} region map.",
+      "controls": [
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

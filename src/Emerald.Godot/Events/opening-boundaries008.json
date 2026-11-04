@@ -1,0 +1,321 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "LittlerootTown_EventScript_NeedPokemonTriggerLeft",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_EventScript_NeedPokemonTriggerLeft",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown/scripts.inc",
+        "sourceLine": 284,
+        "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_Movement_TwinApproachPlayerLeft",
+            "value": 0,
+            "target": "LOCALID_LITTLEROOT_TWIN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_Movement_TwinApproachPlayerLeft\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022face_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:6,\u0022DurationTicks\u0022:1},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022disable_jump_landing_ground_effect\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:12,\u0022DurationTicks\u0022:1},{\u0022Command\u0022:\u0022jump_in_place_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:11,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022face_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:6,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "8",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_Movement_TwinReturnLeft",
+            "value": 0,
+            "target": "LOCALID_LITTLEROOT_TWIN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_Movement_TwinReturnLeft\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_Movement_TwinPushPlayerFromRoute",
+            "value": 0,
+            "target": "LOCALID_LITTLEROOT_TWIN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_Movement_TwinPushPlayerFromRoute\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_Movement_PushPlayerBackFromRoute",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_Movement_PushPlayerBackFromRoute\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022lock_facing_direction\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:7,\u0022DurationTicks\u0022:1},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022unlock_facing_direction\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:7,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_Text_DangerousIfYouDontHavePokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_EventScript_NeedPokemonTriggerRight",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_EventScript_NeedPokemonTriggerRight",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown/scripts.inc",
+        "sourceLine": 342,
+        "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_Movement_TwinApproachPlayerRight",
+            "value": 0,
+            "target": "LOCALID_LITTLEROOT_TWIN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_Movement_TwinApproachPlayerRight\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022face_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:6,\u0022DurationTicks\u0022:1},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022disable_jump_landing_ground_effect\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:12,\u0022DurationTicks\u0022:1},{\u0022Command\u0022:\u0022jump_in_place_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:11,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_fast_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022face_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:6,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "8",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_Movement_TwinReturnRight",
+            "value": 0,
+            "target": "LOCALID_LITTLEROOT_TWIN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_Movement_TwinReturnRight\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_Movement_TwinPushPlayerFromRoute",
+            "value": 0,
+            "target": "LOCALID_LITTLEROOT_TWIN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_Movement_TwinPushPlayerFromRoute\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_Movement_PushPlayerBackFromRoute",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_Movement_PushPlayerBackFromRoute\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u0022D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022lock_facing_direction\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:7,\u0022DurationTicks\u0022:1},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022unlock_facing_direction\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:7,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_Text_DangerousIfYouDontHavePokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut",
+      "sourcePath": "data/maps/LittlerootTown/scripts.inc",
+      "sourceLine": 967,
+      "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+      "rawText": "Um, um, um!\\pIf you go outside and go in the grass,\\nwild POK\u00E9MON will jump out!",
+      "displayText": "Um, um, um!\fIf you go outside and go in the grass,\nwild POK\u00E9MON will jump out!",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_Text_DangerousIfYouDontHavePokemon",
+      "sourcePath": "data/maps/LittlerootTown/scripts.inc",
+      "sourceLine": 972,
+      "sourceSha256": "D0CA790F4A5D759DE7ECC782B2D85534A5102C3FF90597DAF4E7EF8B083EAA7E",
+      "rawText": "It\u0027s dangerous if you don\u0027t have\\nyour own POK\u00E9MON.",
+      "displayText": "It\u0027s dangerous if you don\u0027t have\nyour own POK\u00E9MON.",
+      "controls": [
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

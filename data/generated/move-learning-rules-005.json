@@ -1,0 +1,50 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "CanForgetHiddenMove": false,
+  "HiddenMoves": [
+    {
+      "Id": 15,
+      "Identifier": "MOVE_CUT"
+    },
+    {
+      "Id": 19,
+      "Identifier": "MOVE_FLY"
+    },
+    {
+      "Id": 57,
+      "Identifier": "MOVE_SURF"
+    },
+    {
+      "Id": 70,
+      "Identifier": "MOVE_STRENGTH"
+    },
+    {
+      "Id": 148,
+      "Identifier": "MOVE_FLASH"
+    },
+    {
+      "Id": 249,
+      "Identifier": "MOVE_ROCK_SMASH"
+    },
+    {
+      "Id": 127,
+      "Identifier": "MOVE_WATERFALL"
+    },
+    {
+      "Id": 291,
+      "Identifier": "MOVE_DIVE"
+    }
+  ],
+  "SourceHashes": {
+    "include/config/pokemon.h": "e476277d082276ac078452c44482cf9b3b6fb076159fe4745f0774bc276b85ba",
+    "include/constants/tms_hms.h": "649802a5a5fa8ce042d748e14770007a29f6a4fadc626f2bf8f2101436b0cb4a",
+    "src/pokemon.c": "238b9b33710afd09aa66d85119a57f9bbe1d45ea83fadf64254ccb3dffb92d09",
+    "src/pokemon_summary_screen.c": "4b4af387643ea27f07fa39b0aa0ad81581bce584dfed8c56d48b7899efb587c9",
+    "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+    "src/evolution_scene.c": "a3e06b638814cacba3965c7ab242e50e90c486d5c4ab9c212c8a3bcd9f6d57c0",
+    "src/chooseboxmon.c": "3f72b0ccec6a727ebfd11c67f4790621283582f1e7ff790e109c74d71c03e57f",
+    "src/move_relearner.c": "4b2a328fcb08b8c7390c2073cbf8a09f1d8d304e82039a86ed8f47323116c4f8",
+    "src/menu_specialized.c": "a46460ce3f2ee21abde89c5bf65d11e292b09d6dac7bcc3a52c95ad71bb6dd15"
+  }
+}

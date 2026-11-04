@@ -1,0 +1,672 @@
+{
+  "Schema": 1,
+  "Cues": [
+    {
+      "Id": "SE_EXIT",
+      "Channel": "SE1",
+      "File": "se_exit.wav",
+      "Frames": 36524,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_exit.s",
+      "SourceSha256": "2c49dc093d4df61c9f1e9d5e2a2ccedd946400b802da41738751d4faa93c50da",
+      "Sha256": "c9e96d68b58ae4ce6a92ed63e5b1126f6f83c0bef0af808d656d3406ce7e3611"
+    },
+    {
+      "Id": "SE_LEDGE",
+      "Channel": "SE1",
+      "File": "se_ledge.wav",
+      "Frames": 17324,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_ledge.s",
+      "SourceSha256": "c039f0db7e8e0308aaf8290800f2e24315a875d487e9a39ac6d3a5dffad37183",
+      "Sha256": "d73a1fd095cf7476286d4061c44e4693f7aa960de5711fd9de46fff1fb7ea80b"
+    },
+    {
+      "Id": "SE_M_ABSORB",
+      "Channel": "SE1",
+      "File": "se_m_absorb.wav",
+      "Frames": 17324,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_absorb.s",
+      "SourceSha256": "d5402d5c0499606ba4fcacc025f114c12fb94a6f72533ea1461b5f547a41a3ac",
+      "Sha256": "64cd547e553900220ba69bb2a9defd2ec9dc460a683842e9b470a69a5f6b28ee"
+    },
+    {
+      "Id": "SE_M_BITE",
+      "Channel": "SE1",
+      "File": "se_m_bite.wav",
+      "Frames": 20908,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_bite.s",
+      "SourceSha256": "ba2f4d5e18e3b902ef9a74a7e8b10b1ebd1f0aab3385ac708f6035f9dba78685",
+      "Sha256": "a5b05c19c8c2583c94384bf59bf6e76587e91fa2e6aa43ff8f1aa5d198357762"
+    },
+    {
+      "Id": "SE_M_BUBBLE",
+      "Channel": "SE1",
+      "File": "se_m_bubble.wav",
+      "Frames": 20908,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_bubble.s",
+      "SourceSha256": "ff34f8901e75ce3d8f3b4d7b8f162a7c7267d73804258d81ff3c99d4da926161",
+      "Sha256": "643dbb93d13c935a418ec325ce29a28ff0a1348b59977550a6cbe41cfbbd6ea8"
+    },
+    {
+      "Id": "SE_M_COMET_PUNCH",
+      "Channel": "SE1",
+      "File": "se_m_comet_punch.wav",
+      "Frames": 26284,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_comet_punch.s",
+      "SourceSha256": "f7bc0c33842f7b77ced7ffe97901945b8976486374e6486cf49272720eaf157a",
+      "Sha256": "e9a6df24d698e3283cb3c747e3eb2b51e1948316e91def244483e2e2f78a98a8"
+    },
+    {
+      "Id": "SE_M_CRABHAMMER",
+      "Channel": "SE1",
+      "File": "se_m_crabhammer.wav",
+      "Frames": 26284,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_crabhammer.s",
+      "SourceSha256": "ed30ed77572649e25017f850eac114e17ea1de3483281478dff91fe92bd19414",
+      "Sha256": "2d37236aa324a6b5f2e6273b462295529a86102255e6d485922abf4bc780d8b5"
+    },
+    {
+      "Id": "SE_M_DETECT",
+      "Channel": "SE2",
+      "File": "se_m_detect.wav",
+      "Frames": 29868,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_detect.s",
+      "SourceSha256": "38a4857f4485a34f09e6a3b96ae5531fbafdbec027f87a4d1b61d9c2455d81ad",
+      "Sha256": "b2179ef9f3de0b5f3aabee7671d3d08afbed763585b8481b97d17c3dfaf9ff76"
+    },
+    {
+      "Id": "SE_M_DIG",
+      "Channel": "SE1",
+      "File": "se_m_dig.wav",
+      "Frames": 19628,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_dig.s",
+      "SourceSha256": "fd571035f4845aafb27a8a5e68743d635b84efe5e1f800523dbaa71404273750",
+      "Sha256": "04a31e7180f0937ddca963c8779ca7cd1a6b84ac2ce255fb4eb7e3e9ef33b3a1"
+    },
+    {
+      "Id": "SE_M_DOUBLE_SLAP",
+      "Channel": "SE1",
+      "File": "se_m_double_slap.wav",
+      "Frames": 26284,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_double_slap.s",
+      "SourceSha256": "e20c680f83cc61785c39fc3db7df63ec923b43a798c4533c8d854658e4196216",
+      "Sha256": "9e23f3fa85f7bbb23c337f715b637a2ba94842740d436f7485efaa398ea194e3"
+    },
+    {
+      "Id": "SE_M_DRAGON_RAGE",
+      "Channel": "SE1",
+      "File": "se_m_dragon_rage.wav",
+      "Frames": 79276,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_dragon_rage.s",
+      "SourceSha256": "ea2732f8dfba7a55e14d0d8cbfa25e14f9ff01771ce5c5c1ff07b866e2c91ccb",
+      "Sha256": "84ceb3f82c173b031b0840b0cc5819ef6535bfee48986b5fa8600f6516a201b7"
+    },
+    {
+      "Id": "SE_M_EMBER",
+      "Channel": "SE1",
+      "File": "se_m_ember.wav",
+      "Frames": 26284,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_ember.s",
+      "SourceSha256": "e0589137d301b10316274ccf3aecf52e78dad265ac619421cdbfd404b0eab554",
+      "Sha256": "677a970f70cd64be7ba1e0ef164ef779798e7da88c026d9b91bf9e62daa73890"
+    },
+    {
+      "Id": "SE_M_ENCORE",
+      "Channel": "SE1",
+      "File": "se_m_encore.wav",
+      "Frames": 17324,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_encore.s",
+      "SourceSha256": "c980d5d448fc2d479351dd60c7baa927c9a27876c7ff801739795f7b0cc0bdf1",
+      "Sha256": "d69d9fecf214c9ab08d3ae1338559384e8292b00ef4cd2098eddd2745433461b"
+    },
+    {
+      "Id": "SE_M_FLAME_WHEEL",
+      "Channel": "SE1",
+      "File": "se_m_flame_wheel.wav",
+      "Frames": 32940,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_flame_wheel.s",
+      "SourceSha256": "6721eba5d5aad795a4a0d22c10bc59fd8b429923182ca510b5e59f263b5b5d47",
+      "Sha256": "e89eab9b1584d7f531a018d69ca6baecac0320cf95f6bfbd8eabb0d7eb314735"
+    },
+    {
+      "Id": "SE_M_GUST",
+      "Channel": "SE2",
+      "File": "se_m_gust.wav",
+      "Frames": 55552,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_gust.s",
+      "SourceSha256": "dfeebcb46aff4c30783ac26a005f0a0057f877be5e1ae98fa32394fa9948d95b",
+      "Sha256": "5a1525fbd2aaae033d0df6f34d3205b790844ef13f404d736064a7ee24962583"
+    },
+    {
+      "Id": "SE_M_GUST2",
+      "Channel": "SE2",
+      "File": "se_m_gust2.wav",
+      "Frames": 43948,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_gust2.s",
+      "SourceSha256": "57090e4cbd12424002cc4ef1ab5f5ae4ac2641b0bdd1fbed104860f6b5dce418",
+      "Sha256": "1799db885a4918ba416b832349b9742058ce593fc8c91a4764d3380049d77c4d"
+    },
+    {
+      "Id": "SE_M_HARDEN",
+      "Channel": "SE1",
+      "File": "se_m_harden.wav",
+      "Frames": 26284,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_harden.s",
+      "SourceSha256": "5beb815cea29754a7aa24c6ef8ea093de397f45785304c22ee9c172900430cfb",
+      "Sha256": "eaffc09475966be158e2087f6b7bf5ed3ffa920e5c241514c72a074d5affa0e7"
+    },
+    {
+      "Id": "SE_M_HEADBUTT",
+      "Channel": "SE1",
+      "File": "se_m_headbutt.wav",
+      "Frames": 26284,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_headbutt.s",
+      "SourceSha256": "dee2ec6af481c65ae0f824bc9d919800f469f0a213396438d49f6525f5259135",
+      "Sha256": "6bee4c66bcd07cce7e005eab5843b4c3f1fabb824badb9db3a85eb7a3fee6de3"
+    },
+    {
+      "Id": "SE_M_HORN_ATTACK",
+      "Channel": "SE1",
+      "File": "se_m_horn_attack.wav",
+      "Frames": 26284,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_horn_attack.s",
+      "SourceSha256": "1f48a980d2174a9e6742c6ca6dd40ea5d073b7a78fb4c85032520537fd1bf6b6",
+      "Sha256": "85957c80a2a56d99b1008809bca57d51c493a33b85f7444048fc6a3c61f74ce3"
+    },
+    {
+      "Id": "SE_M_JUMP_KICK",
+      "Channel": "SE1",
+      "File": "se_m_jump_kick.wav",
+      "Frames": 23212,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_jump_kick.s",
+      "SourceSha256": "e89d5f418dceff21efa861ef6c8991d15e2bad2ad0376544cb079df74c1cea48",
+      "Sha256": "e40b079df60db486235091ca51d4e2342faa598468a741228a629fc47aaa933e"
+    },
+    {
+      "Id": "SE_M_LEER",
+      "Channel": "SE1",
+      "File": "se_m_leer.wav",
+      "Frames": 52908,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_leer.s",
+      "SourceSha256": "cef8480e2fbd7f6cdb5136ed6575ab002e7b48f8cd482dd1fc8423610301d422",
+      "Sha256": "55336fd4ecfdab3d85eb842a19af7b7c62794e6563c6dc535d7185ebe1971404"
+    },
+    {
+      "Id": "SE_M_MEGA_KICK",
+      "Channel": "SE1",
+      "File": "se_m_mega_kick.wav",
+      "Frames": 61612,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_mega_kick.s",
+      "SourceSha256": "9cba3ed065e7f73e81aecd1b0029d7ed54888726829774f71a20ee18025c1951",
+      "Sha256": "0ce8b843db5b9c9c90147e19ec14fc52b3f4532f3c67abe0e0fe62e9cf1e00ab"
+    },
+    {
+      "Id": "SE_M_RAZOR_WIND",
+      "Channel": "SE1",
+      "File": "se_m_razor_wind.wav",
+      "Frames": 32940,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_razor_wind.s",
+      "SourceSha256": "9846f8434ca5401ba468f71d0706c29ba7cffcfb87d2df6fba39290edf531804",
+      "Sha256": "aadfd1b4f7e8bdfff3ca7ca762c2861e765c57013216af00c67a97c62b3ca194"
+    },
+    {
+      "Id": "SE_M_RAZOR_WIND2",
+      "Channel": "SE1",
+      "File": "se_m_razor_wind2.wav",
+      "Frames": 18860,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_razor_wind2.s",
+      "SourceSha256": "c7fde6abfe7c9e60ccbed676f67e63d2ba548e6cc4602b8f537aa4f2b7847cfa",
+      "Sha256": "66bd3967c3517db6ca117a91c6343692c3190d918b7d023beb4362201aba07b7"
+    },
+    {
+      "Id": "SE_M_ROCK_THROW",
+      "Channel": "SE1",
+      "File": "se_m_rock_throw.wav",
+      "Frames": 43948,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_rock_throw.s",
+      "SourceSha256": "ff71f03d5983709d036b54c8e1fd705fae15b7c1dad9621890f4184d65e8f34f",
+      "Sha256": "87bb9ec40d6baeced4a8b2bc5451e18693f4f2c59ac089c98985bd5d78b166c0"
+    },
+    {
+      "Id": "SE_M_SAND_ATTACK",
+      "Channel": "SE1",
+      "File": "se_m_sand_attack.wav",
+      "Frames": 26284,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_sand_attack.s",
+      "SourceSha256": "425c2987c4f2aa1f0d53e04e732127aa64a444647f6c21e088d650d25070972d",
+      "Sha256": "fe30547f3d2866e4b9add9221a233826d73823341c812354b12d11428f756456"
+    },
+    {
+      "Id": "SE_M_SCRATCH",
+      "Channel": "SE1",
+      "File": "se_m_scratch.wav",
+      "Frames": 20908,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_scratch.s",
+      "SourceSha256": "cc67b08c5b050676f2b623e3ebd75c75348395db3ffc92de5e0472a295a8f72c",
+      "Sha256": "0b091c141e7a9f0bdb6da3aa3740f4d892f6c229e7c384cbda521df6b2868357"
+    },
+    {
+      "Id": "SE_M_SKETCH",
+      "Channel": "SE1",
+      "File": "se_m_sketch.wav",
+      "Frames": 15788,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_sketch.s",
+      "SourceSha256": "d59c9aeb08f336941a262c7f2b5404e7d61081f3c63ecbaba427c8293b78b947",
+      "Sha256": "dffb90c9c32037eb8d2cf250dea0497dccad41eaae1eb6ac2a56c3d778897c45"
+    },
+    {
+      "Id": "SE_M_STRING_SHOT",
+      "Channel": "SE1",
+      "File": "se_m_string_shot.wav",
+      "Frames": 29868,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_string_shot.s",
+      "SourceSha256": "a44e597a232692c2e6ed1af96c268853eb3062e366341531282818c30749227e",
+      "Sha256": "96ba014a99772d293258546b1609b60c6120fb407fbcc58b0b204f8e024b7c4a"
+    },
+    {
+      "Id": "SE_M_STRING_SHOT2",
+      "Channel": "SE1",
+      "File": "se_m_string_shot2.wav",
+      "Frames": 51372,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_string_shot2.s",
+      "SourceSha256": "458bd9f528776b3319ed0f14177d0a8538ce458bb4585bfc34f7fd2f8ef19433",
+      "Sha256": "2c04ea1aa0034a1bcfa1c684c0923a71411b15b2f6d07e1783a747e423487739"
+    },
+    {
+      "Id": "SE_M_SUPERSONIC",
+      "Channel": "SE1",
+      "File": "se_m_supersonic.wav",
+      "Frames": 39596,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_supersonic.s",
+      "SourceSha256": "2f6af105159c836885636528bae8b7ddd8a4962470f8242cd3afa79168ac7010",
+      "Sha256": "4f04efd5a1dfecc390a0fa6a161f616e8f9ab044e74e77cc6695e81117638fb2"
+    },
+    {
+      "Id": "SE_M_TAIL_WHIP",
+      "Channel": "SE2",
+      "File": "se_m_tail_whip.wav",
+      "Frames": 26284,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_tail_whip.s",
+      "SourceSha256": "d628456c459106fb52bb0df2419739e43e2e246b5d9ac7acac466388731e0d11",
+      "Sha256": "1bc536fad5991130e0e2c451d3c36ce7b8b319bf889b756c66897c8bd6814f73"
+    },
+    {
+      "Id": "SE_M_VITAL_THROW2",
+      "Channel": "SE1",
+      "File": "se_m_vital_throw2.wav",
+      "Frames": 20908,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_vital_throw2.s",
+      "SourceSha256": "ad1daf78d4bf9a78de0ee0c3e552fd8899f614df6ea15b7e152456cafc44befc",
+      "Sha256": "1f97691366e0cbc81a0a0c8652dad80ec4837159f0411a7f50699d7998d40cc0"
+    },
+    {
+      "Id": "SE_M_WING_ATTACK",
+      "Channel": "SE1",
+      "File": "se_m_wing_attack.wav",
+      "Frames": 20908,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_wing_attack.s",
+      "SourceSha256": "62c8b4af8dfbd41abef878ebd5d57b30168b5d629860fa84511fadf6bf4eeee3",
+      "Sha256": "716cef532d9841a234ed6dc68229d64b2688c48579e6268818db23180a1dc6de"
+    },
+    {
+      "Id": "SE_PIN",
+      "Channel": "SE1",
+      "File": "se_pin.wav",
+      "Frames": 25516,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_pin.s",
+      "SourceSha256": "fb61583375a0659c91335e79bc4c15ab9dabf9c75c30f806e5e2cf0417b022f5",
+      "Sha256": "4292b38fad74a02e0bc8f691c22837ce246abec9e2841ed4a480aad285d05d13"
+    },
+    {
+      "Id": "SE_TRUCK_DOOR",
+      "Channel": "SE1",
+      "File": "se_truck_door.wav",
+      "Frames": 17324,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_truck_door.s",
+      "SourceSha256": "2f987e9f322b04e4379e3dd8cc0cdf24345a0f517ef5fceae78934743fab8530",
+      "Sha256": "4c76c14bd1042827030d3ecd21bb3dcd68d4320365f2332ba49b9e4d2b9f18f1"
+    },
+    {
+      "Id": "SE_TRUCK_MOVE",
+      "Channel": "SE1",
+      "File": "se_truck_move.wav",
+      "Frames": 498500,
+      "LoopBegin": 285854,
+      "LoopEnd": 498500,
+      "Source": "sound/songs/midi/se_truck_move.s",
+      "SourceSha256": "e948f3adc6cf537bd1d06eebebf445c2e1c9feec454c87f191b8f3e474d3af78",
+      "Sha256": "fcc0f23ffee369cadbd395046accc03a4ba4dfcea317b72cf009c497916b2395"
+    },
+    {
+      "Id": "SE_TRUCK_STOP",
+      "Channel": "SE1",
+      "File": "se_truck_stop.wav",
+      "Frames": 114860,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_truck_stop.s",
+      "SourceSha256": "40365e0a0fe9c483987a8d4554b3184e48adda286c632773e01f31083e35a8f2",
+      "Sha256": "f2075d7b9052d1d8529fa88a84804e195aa82007367e3e75ea1070bada36f9e4"
+    },
+    {
+      "Id": "SE_TRUCK_UNLOAD",
+      "Channel": "SE2",
+      "File": "se_truck_unload.wav",
+      "Frames": 28332,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_truck_unload.s",
+      "SourceSha256": "98cacc7dcd6f21af6ec57c43d3ba35c684057240e5e1bc7e6dfc1f4abfcc3e24",
+      "Sha256": "97b6f77b9e5d72791ddba1b4cdfe226c3afd61889f775262f032839877d01980"
+    }
+  ],
+  "Moves": {
+    "Pound": [
+      {
+        "Tick": 5,
+        "Id": "SE_M_DOUBLE_SLAP"
+      }
+    ],
+    "Tackle": [
+      {
+        "Tick": 6,
+        "Id": "SE_M_COMET_PUNCH"
+      }
+    ],
+    "Scratch": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_SCRATCH"
+      }
+    ],
+    "TailWhip": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_TAIL_WHIP"
+      }
+    ],
+    "Leer": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_LEER"
+      }
+    ],
+    "Absorb": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_ABSORB"
+      }
+    ],
+    "WaterGun": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_BUBBLE"
+      },
+      {
+        "Tick": 30,
+        "Id": "SE_M_CRABHAMMER"
+      }
+    ],
+    "Ember": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_EMBER"
+      },
+      {
+        "Tick": 24,
+        "Id": "SE_M_FLAME_WHEEL"
+      }
+    ],
+    "QuickAttack": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_JUMP_KICK"
+      },
+      {
+        "Tick": 4,
+        "Id": "SE_M_VITAL_THROW2"
+      }
+    ],
+    "StringShot": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_STRING_SHOT"
+      }
+    ],
+    "Harden": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_HARDEN"
+      }
+    ],
+    "Withdraw": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_HEADBUTT"
+      }
+    ],
+    "MudSlap": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_SAND_ATTACK"
+      }
+    ],
+    "Peck": [
+      {
+        "Tick": 6,
+        "Id": "SE_M_HORN_ATTACK"
+      }
+    ],
+    "SandAttack": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_SAND_ATTACK"
+      }
+    ],
+    "Tickle": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_DETECT"
+      }
+    ],
+    "Confusion": [
+      {
+        "Tick": 6,
+        "Id": "SE_M_SUPERSONIC"
+      }
+    ],
+    "FocusEnergy": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_DRAGON_RAGE"
+      }
+    ],
+    "Supersonic": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_SUPERSONIC"
+      }
+    ],
+    "Bite": [
+      {
+        "Tick": 8,
+        "Id": "SE_M_BITE"
+      }
+    ],
+    "MegaDrain": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_ABSORB"
+      }
+    ],
+    "Astonish": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_ENCORE"
+      },
+      {
+        "Tick": 16,
+        "Id": "SE_M_SKETCH"
+      }
+    ],
+    "MudSport": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_DIG"
+      }
+    ],
+    "Foresight": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_SKETCH"
+      }
+    ],
+    "PoisonSting": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_RAZOR_WIND2"
+      },
+      {
+        "Tick": 18,
+        "Id": "SE_M_HORN_ATTACK"
+      }
+    ],
+    "Gust": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_GUST"
+      },
+      {
+        "Tick": 18,
+        "Id": "SE_M_GUST2"
+      }
+    ],
+    "RockThrow": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_ROCK_THROW"
+      }
+    ],
+    "WingAttack": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_WING_ATTACK"
+      }
+    ],
+    "ConfuseRay": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_STRING_SHOT2"
+      }
+    ],
+    "Recover": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_MEGA_KICK"
+      }
+    ],
+    "GigaDrain": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_ABSORB"
+      }
+    ],
+    "Leafage": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_RAZOR_WIND2"
+      },
+      {
+        "Tick": 20,
+        "Id": "SE_M_RAZOR_WIND"
+      }
+    ],
+    "Headbutt": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_HEADBUTT"
+      }
+    ],
+    "Struggle": [
+      {
+        "Tick": 0,
+        "Id": "SE_M_HEADBUTT"
+      }
+    ]
+  },
+  "BattleScriptSha256": "99fb4f6ed6ad92a8d1eedb837cccf5d570116b38c408d5921d71b43522c2efb2",
+  "SongTableSha256": "52b8fcce75712ab50632f9b51ad4197efc52e5cf6882735746ca989e891159c5",
+  "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+  "LoopRendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8"
+}

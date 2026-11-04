@@ -28,17 +28,28 @@ public static class NativeSourceEventCompiler
             var lines = File.ReadAllLines(file);
             var active = false;
             var sourceLine = 0;
+            int conditionDepth = 0;
             var operations = new List<EventOperation>();
             var unsupported = new List<string>();
             for (var index = 0; index < lines.Length; index++)
             {
                 var line = lines[index];
+                if (SourceCampaignServiceLowering001.IsConditionalDirective(line))
+                {
+                    conditionDepth = Math.Max(0, conditionDepth + SourceCampaignServiceLowering001.ConditionalDepthDelta(line));
+                    if (active) unsupported.Add("unresolved_source_condition");
+                    continue;
+                }
                 var labelMatch = LabelPattern.Match(line);
                 if (labelMatch.Success)
                 {
                     if (active) return Finish(label, root, file, sourceLine, operations, unsupported);
                     active = labelMatch.Groups["label"].Value == label;
-                    if (active) sourceLine = index + 1;
+                    if (active)
+                    {
+                        sourceLine = index + 1;
+                        if (conditionDepth > 0) unsupported.Add("unresolved_source_condition");
+                    }
                     continue;
                 }
                 if (!active) continue;
@@ -53,6 +64,7 @@ public static class NativeSourceEventCompiler
                 }
                 switch (command)
                 {
+                    case "pokemart": operations.Add(SourceCampaignServiceLowering001.Pokemart(root,args)); break;
                     case "setberrytree":operations.Add(NativeBerryInitializationCompiler.Lower(args,root));break;
                     case "return": operations.Add(new(EventOpCode.Return)); break;
                     case "lockall": operations.Add(new(EventOpCode.LockAll)); break;
@@ -88,10 +100,20 @@ public static class NativeSourceEventCompiler
                         break;
                     case "savebgm":operations.Add(new(EventOpCode.SaveBgm,args.Trim()));break;
                     case "fadedefaultbgm":operations.Add(new(EventOpCode.FadeDefaultBgm));break;
+                    case "fadescreen" when args is "FADE_TO_BLACK" or "FADE_FROM_BLACK":
+                        operations.Add(new(EventOpCode.FadeScreen,args));break;
                     case "playse":
                         var effect = args.Split(',', StringSplitOptions.TrimEntries)[0];
                         if (string.IsNullOrWhiteSpace(effect)) unsupported.Add(command);
                         else operations.Add(new(EventOpCode.PlaySe, effect));
+                        break;
+                    case "waitse" when args.Length == 0: operations.Add(new(EventOpCode.WaitSe)); break;
+                    case "waitmoncry" when args.Length == 0: operations.Add(new(EventOpCode.WaitMonCry)); break;
+                    case "playmoncry":
+                        var cry = args.Split(',', StringSplitOptions.TrimEntries);
+                        if (cry.Length == 2 && SourceSoundService.SupportsCry(cry[0], cry[1]))
+                            operations.Add(new(EventOpCode.PlayMonCry, cry[0], Argument2: cry[1]));
+                        else unsupported.Add(command);
                         break;
                     case "warp" or "warpsilent":
                         var warpArgs = args.Split(',', StringSplitOptions.TrimEntries);

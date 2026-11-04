@@ -7,6 +7,7 @@ public readonly record struct NativeMovementTickResult(NativeMovementOutcome Out
 public interface IMovementScheduler
 {
     NativeMovementRequest ApplyProgram(string executionId,string objectId,TimedMovementProgram program);
+    NativeMovementRequest ApplyScriptedProgram(string executionId,string objectId,TimedMovementProgram program)=>ApplyProgram(executionId,objectId,program);
     bool HasActive(string executionId);
     void CancelExecution(string executionId);
     NativeMovementRequest Apply(string executionId, string objectId, Facing direction, int steps);

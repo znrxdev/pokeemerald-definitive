@@ -45,8 +45,7 @@ internal static class GameSaveJson
         foreach (var mon in state.GetProperty("party").EnumerateArray())
         {
             if (mon.ValueKind == JsonValueKind.Null) continue;
-            Shape(mon, "personality species level experience nature iVs eVs abilityId hp moves status toxicCounter sleepTurns nickname heldItem pokerus");
-            foreach (var move in mon.GetProperty("moves").EnumerateArray()) Shape(move, "id pp maxPp");
+            ValidatePokemonShape(mon);
         }
         var world = state.GetProperty("world");
         Shape(world, "map x y facing elevation playerName playerGender variables flags rewardLedger itemLedger consumedItems consumedTriggers removedObjects dynamicObjects metatiles sourceObjectsActive interiorWarpsEnabled historicalRoute101Gate playerHidden");
@@ -56,6 +55,12 @@ internal static class GameSaveJson
         foreach (var actor in actors.GetProperty("active").EnumerateArray()) Shape(actor, "key x y facing movementType cycle acceptedMoves");
         foreach (var actor in actors.GetProperty("positions").EnumerateArray()) Shape(actor, "key x y");
         foreach (var actor in actors.GetProperty("movementTypes").EnumerateArray()) Shape(actor, "key movementType");
+    }
+
+    internal static void ValidatePokemonShape(JsonElement mon)
+    {
+        Shape(mon, "personality species level experience nature iVs eVs abilityId hp moves status toxicCounter sleepTurns nickname heldItem pokerus");
+        foreach (var move in mon.GetProperty("moves").EnumerateArray()) Shape(move, "id pp maxPp");
     }
 
     internal static void Shape(JsonElement node, string names)

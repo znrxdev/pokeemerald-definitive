@@ -1,7 +1,7 @@
 config_version=5
 
 [application]
-config/name="Pokémon Esmeralda · Edición Definitiva · Overworld 049"
+config/name="Pokémon Esmeralda · Beta Frontend 003"
 run/main_scene="res://BootHost.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 
@@ -11,6 +11,7 @@ window/size/viewport_height=900
 window/size/window_width_override=1240
 window/size/window_height_override=900
 window/size/resizable=true
+window/size/mode=0
 window/size/no_focus=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"

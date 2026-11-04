@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "EventScript_PokemonCenterBookShelf",
+      "program": {
+        "schemaVersion": 1,
+        "label": "EventScript_PokemonCenterBookShelf",
+        "backend": "linear-event",
+        "sourcePath": "data/scripts/check_furniture.inc",
+        "sourceLine": 9,
+        "sourceSha256": "3B343C12CBFA865F857CE4FFBE024191050DF06B116A8BF88AF3CBA188574FE9",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Text_PokemonCenterBookShelf",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "EventScript_ShopShelf",
+      "program": {
+        "schemaVersion": 1,
+        "label": "EventScript_ShopShelf",
+        "backend": "linear-event",
+        "sourcePath": "data/scripts/check_furniture.inc",
+        "sourceLine": 21,
+        "sourceSha256": "3B343C12CBFA865F857CE4FFBE024191050DF06B116A8BF88AF3CBA188574FE9",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Text_ShopShelf",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "Text_PokemonCenterBookShelf",
+      "sourcePath": "data/text/check_furniture.inc",
+      "sourceLine": 7,
+      "sourceSha256": "03713BB40CBBB532BB18C7361D4BC812D0907E9F994CABB74423DAC81491A04A",
+      "rawText": "POK\u00E9MON magazines!\\nPOK\u00E9MON PAL\u2026\\pPOK\u00E9MON HANDBOOK\u2026\\nADORABLE POK\u00E9MON\u2026",
+      "displayText": "POK\u00E9MON magazines!\nPOK\u00E9MON PAL\u2026\fPOK\u00E9MON HANDBOOK\u2026\nADORABLE POK\u00E9MON\u2026",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Text_ShopShelf",
+      "sourcePath": "data/text/check_furniture.inc",
+      "sourceLine": 21,
+      "sourceSha256": "03713BB40CBBB532BB18C7361D4BC812D0907E9F994CABB74423DAC81491A04A",
+      "rawText": "The shelves brim with all sorts of\\nPOK\u00E9MON merchandise.",
+      "displayText": "The shelves brim with all sorts of\nPOK\u00E9MON merchandise.",
+      "controls": [
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

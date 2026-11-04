@@ -22,7 +22,7 @@ public sealed partial class TraversalSession : IEventWarpService
     private MapPosition _warpRollback;
     private string? _warpDoorOwner;
     public WarpTransitionSnapshot WarpSnapshot => new(_warpPhase, _warpTicks > 0, _warpNeutral, _warpSequence, _warpResult, _pendingWarp);
-    public const int WalkTicks=16, TurnTicks=4;
+    public const int WalkTicks=16, TurnTicks=4, LedgeJumpTicks=32;
     private readonly WorldState _world;
     private readonly NativeObjectRegistry _objects=new();
     private int _remaining,_duration,_completed;
@@ -41,18 +41,45 @@ public sealed partial class TraversalSession : IEventWarpService
     public PartyState Party => GameState.Party;
     public Emerald.World.WorldStateSnapshot WorldSnapshot=>_world.Snapshot();
     public string PlayerName=>_world.PlayerName;
+    public string SourceMapMusic005 => _world.DefaultMusic;
     public int PlayerGender=>_world.PlayerGender;
     public bool IsPlayerHidden=>_world.IsPlayerHidden;
     public MapPosition? DynamicWarp=>_world.DynamicWarp;
     public string? Respawn=>_world.Respawn;
     public IReadOnlyDictionary<string,string> SourceGraphics=>_world.SourceGraphics;
+    public string ResolveSourceGraphics(string graphicsId) => _world.ResolveSourceGraphics(graphicsId);
+    public string? SourceLocationName008()
+    {
+        if (_world.HasFlag("FLAG_HIDE_MAP_NAME_POPUP")) return null;
+        using var header = System.Text.Json.JsonDocument.Parse(Catalogue.Find(_world.CurrentMap)!.OriginalHeaderJson);
+        var fields = header.RootElement;
+        return fields.TryGetProperty("show_map_name", out var show) && show.GetBoolean()
+            && fields.TryGetProperty("region_map_section", out var section) && section.GetString() is {} id
+            ? FieldRegionMapSession008.NameOf(id) : null;
+    }
+    public string SaveLocationName013(string mapId)
+    {
+        if (Catalogue.Find(mapId) is not {} map) return mapId;
+        using var header = System.Text.Json.JsonDocument.Parse(map.OriginalHeaderJson);
+        if (header.RootElement.TryGetProperty("region_map_section", out var section) && section.GetString() is {} id)
+            return FieldRegionMapSession008.NameOf(id) ?? map.Name;
+        return map.Name;
+    }
     public IReadOnlyList<SourceMetatileChange> MetatileChanges=>_world.MetatileChanges;
     public WorldCell? EffectiveCell(int x,int y)=>_world.EffectiveCell(_world.CurrentMap,x,y);
     public MapLifecycleSnapshot? Lifecycle=>_lifecycle?.Snapshot;
     public TruckSequence? Truck {get;private set;}
     private readonly IReadOnlyList<SourceMapScriptDefinition>? _mapScripts;
     private readonly SourceDoorCatalog? _doors;
-    private readonly GameOptions? _options;
+    private GameOptions? _options;
+    public GameOptions EffectiveOptions008=>_options??new();
+    public void ApplyFieldOptions008(GameOptions options)
+    {
+        options.Validate();
+        if(SaveBlockedReason is not null)throw new InvalidOperationException("Options require a settled campaign boundary.");
+        Events?.ApplyFieldOptions008(options);
+        _options=options;
+    }
     private MapLifecycleSession? _lifecycle;
     private string? _scriptWarpOwner,_scriptWarpCompleted,_scriptWarpFailure;
     public IReadOnlyList<ActorSnapshot> Actors=>Array.AsReadOnly(_objects.ActiveObjects.Select(o=>new ActorSnapshot(o.Definition.Map,o.Definition.LocalId,o.X,o.Y,o.Facing,o.IsInvisible)).ToArray());
@@ -88,15 +115,27 @@ public sealed partial class TraversalSession : IEventWarpService
         if(mapScripts is not null){_lifecycle=new(_world,Events??throw new InvalidOperationException("Callbacks require event content."),mapScripts,eventContent?.SceneServicesEnabled==true);if(!deferLifecycle)_lifecycle.EnterMap();}
         _checkpoints.Add(Snapshot);
     }
-    private void EnterMap()
+    private void EnterMap(bool restoreStable=false)
     {
+        if(!restoreStable&&_persistentContent?.SceneServicesEnabled==true)_world.ClearTemporaryFieldEventData008();
+        _world.ResetTransientActorFlags008();
         ResetWildOnMapEntry();
+        _ambientWalks008.Clear();
+        _ambientEntry008 = _tick;
         _world.ResetMapMetatiles(_world.CurrentMap);
         var map=Catalogue.Find(_world.CurrentMap)!;
         var definitions=map.Objects.Select(o=>new SourceObjectEvent(map.Id,o.LocalId,o.GraphicsId,o.X,o.Y,
             o.MovementType.EndsWith("_UP",StringComparison.Ordinal)?Facing.Up:o.MovementType.EndsWith("_LEFT",StringComparison.Ordinal)?Facing.Left:o.MovementType.EndsWith("_RIGHT",StringComparison.Ordinal)?Facing.Right:Facing.Down,
-            o.MovementType,ScriptFor(o),"",$"data/maps/{map.Name}/map.json",o.Flag));
-        _objects.EnterMap(map.Id,_world,definitions);_lifecycle?.EnterMap();
+            o.MovementType,ScriptFor(o),"",$"data/maps/{map.Name}/map.json",o.Flag,o.MovementRangeX,o.MovementRangeY));
+        _objects.EnterMap(map.Id,_world,definitions);
+        if(!restoreStable && _world.IsFreshNewGame && map.Id=="MAP_LITTLEROOT_TOWN"
+            && _world.HasFlag("FLAG_RESCUED_BIRCH") && _objects.Find("LOCALID_LITTLEROOT_TWIN") is {} twin)
+        {
+            // After the rescue the guide returns to her ordinary town placement.
+            _objects.SetObjectPermanentPosition(_world,twin.Definition.LocalId,twin.Definition.X,twin.Definition.Y);
+            _objects.SetObjectMovementType(_world,twin.Definition.LocalId,twin.Definition.MovementType);
+        }
+        _lifecycle?.EnterMap();
     }
     public bool TryCommand(Facing direction)
     {
@@ -124,7 +163,10 @@ public sealed partial class TraversalSession : IEventWarpService
                 _signals.Add(new(_tick,_step,"WarpRecognized",_world.CurrentMap,nx,ny,$"{warp.DestinationMap}:{warp.DestinationWarpId}; interior lifecycle NOT_RUN"));
             return true;
         }
-        _to=_world.Position;_step++;_phase=result==WorldMovementResult.Warped?"Transition":"Walking";_remaining=_duration=WalkTicks;
+        _to=_world.Position;_step++;
+        _phase=result switch { WorldMovementResult.Warped=>"Transition",WorldMovementResult.JumpedLedge=>"LedgeJump",_=>"Walking" };
+        _remaining=_duration=result==WorldMovementResult.JumpedLedge?LedgeJumpTicks:WalkTicks;
+        if(result==WorldMovementResult.JumpedLedge)Events?.Sounds?.Play("ledge-"+_step,"SE_LEDGE");
         _signals.Add(new(_tick,_step,"StepStarted",_to.Map,_to.X,_to.Y,_outcome));
         if(result==WorldMovementResult.Warped)EnterMap();
         return true;
@@ -135,7 +177,17 @@ public sealed partial class TraversalSession : IEventWarpService
         if(_wildNeutral&&held is null)_wildNeutral=false;
         if(WildOwnsInput)return Snapshot;
         bool scriptedOwner=Events?.IsActive==true;
-        if(Truck?.Snapshot.InputLocked==true){Truck.Tick();return Snapshot;}
+        if(Truck?.Snapshot is {InputLocked:true} truck)
+        {
+            Truck.Tick();
+            int phase=Truck.Snapshot.Phase;
+            if(phase!=truck.Phase)
+            {
+                string? cue=phase switch{1=>"SE_TRUCK_MOVE",3=>"SE_TRUCK_STOP",5=>"SE_TRUCK_UNLOAD",6=>"SE_TRUCK_DOOR",_=>null};
+                if(cue is not null)Events?.Sounds?.Play("opening-truck",cue);
+            }
+            return Snapshot;
+        }
         Events?.Tick(_tick,held);_lifecycle?.Tick();
         if(IsCampaign&&!RecoveryOwnsInput&&Events is{IsActive:true,TrainerBattles.Phase:TrainerCampaignPhase098.Lost})
         {
@@ -146,10 +198,11 @@ public sealed partial class TraversalSession : IEventWarpService
         if (_warpTicks>0) { AdvanceWarp(); return Snapshot; }
         if(scriptedOwner && _remaining==0){_from=_to=_world.Position;return Snapshot;}
         if(RecoveryOwnsInput)return Snapshot;
+        AdvanceAmbientWalks008();
         if (_remaining==0 && held.HasValue)TryCommand(held.Value);
         if (_remaining>0 && --_remaining==0)
         {
-            if (_phase is "Walking" or "Transition")
+            if (_phase is "Walking" or "Transition" or "LedgeJump")
             {
                 _completed++;
                 _signals.Add(new(_tick,_step,"PositionEntered",_to.Map,_to.X,_to.Y,"Completed logical step"));
@@ -157,7 +210,7 @@ public sealed partial class TraversalSession : IEventWarpService
                 foreach(var e in Catalogue.Find(_to.Map)!.CoordEvents.Where(e=>e.X==_to.X && e.Y==_to.Y && (e.Elevation==0 || e.Elevation==_world.Elevation) && _world.GetVar(e.Variable)==e.Value))
                     _signals.Add(new(_tick,_step,"CoordTriggerRecognized",_to.Map,_to.X,_to.Y,$"{e.Index}:{e.Script}; {e.Variable}={e.Value}; executor NOT_RUN"));
             }
-            bool entered=_phase is "Walking" or "Transition";
+            bool entered=_phase is "Walking" or "Transition" or "LedgeJump";
             _phase="Idle";_from=_to=_world.Position;_checkpoints.Add(Snapshot);
             if(entered)
             {
@@ -189,9 +242,11 @@ public sealed partial class TraversalSession : IEventWarpService
         {
             _warpDoorOwner="warp-door-"+_warpSequence;
             Events!.Doors!.Start(_warpDoorOwner,_world.Position.X,_world.Position.Y,true);
+            Events.Sounds?.Play(_warpDoorOwner,"SE_DOOR");
             _warpPhase="OpeningDoor";_warpTicks=20;
             WarpSignal("DoorOpening",_warpDoorOwner);
         }
+        else if(resolution.Accepted)Events?.Sounds?.Play("warp-"+_warpSequence,"SE_EXIT");
         WarpSignal("WarpPreparing",resolution.Reason);
     }
     private bool CanAnimateWarpDoor(MapPosition p)

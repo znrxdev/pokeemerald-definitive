@@ -10,12 +10,26 @@ public static class BattleTransitionRules003
         =>trainer?enemyLevel<playerLevel?BattleTransition003.PokeballsTrail:BattleTransition003.AngledWipes
             :enemyLevel<playerLevel?BattleTransition003.Slice:BattleTransition003.WhiteBars;
 }
-public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return }
+public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats }
+public sealed record BattleLevelView013(SpeciesId Species,string Name,byte Level,bool Active,DerivedStats Before,DerivedStats After);
+public static class BattleEntranceTiming008
+{
+    public const int ThrowTicks = 34, OpenTicks = 14, SendOutTicks = 64, WildTicks = 36;
+    public const int SendOutCryTick = ThrowTicks + OpenTicks, WildCryTick = 25;
+}
 public enum BattleSoundAvailability003 { NotAvailable }
 public sealed record BattleSoundCue003(string Cue, BattleSoundAvailability003 Availability);
 public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int Actor,int Duration,
     CampaignBattleSnapshot Before,CampaignBattleSnapshot After,MoveId? Move=null,bool Hit=true,int ImpactIndex=0)
 {
+    public CaptureVisualClip006? Capture006 { get; init; }
+    public CaptureDexTransition008? Dex008 { get; init; }
+    public string? MessageTag008 { get; init; }
+    public BattleExperienceStage008? Experience008 { get; init; }
+    public BattleLevelView013? Level013 { get; init; }
+    public bool StatTotals013 { get; init; }
+    public string? ReserveExperience013 { get; init; }
+    public bool RequiresConfirmation => Kind is BattleVisualKind003.AppearanceMessage or BattleVisualKind003.Message or BattleVisualKind003.LevelStats;
     // A cue shares the visual event boundary. No verified audio is shipped by
     // this increment, so consumers must not claim native audiovisual parity.
     public BattleSoundCue003 Sound => new(
@@ -33,6 +47,14 @@ public sealed class BattleVisualPlayback003
     private CampaignBattleSnapshot? _shown,_latest;private int _tick;
     private bool _playerVisible,_opponentVisible;
     public bool Busy=>_pending.Count>0;
+    public bool WaitingForConfirmation => _pending.TryPeek(out var clip) && clip.RequiresConfirmation;
+    public bool ConfirmMessage()
+    {
+        if (!WaitingForConfirmation) return false;
+        var clip = _pending.Dequeue();
+        _shown = clip.After; _tick = 0; CompletedEvents++;
+        return true;
+    }
     public long CompletedEvents {get;private set;}
     public int PendingCount=>_pending.Count;
     public BattleTransition003 Transition {get;private set;}
@@ -45,15 +67,144 @@ public sealed class BattleVisualPlayback003
         {
             var clip=_pending.TryPeek(out var e)?e:null;
             var view=_shown;
-            if(view is not null&&clip is not null)view=view with{Message=clip.After.Message,Phase="Message",Choices=null};
+            if(view is not null && clip is {Kind:BattleVisualKind003.SendOut})
+                view=Participant(view,clip.After,clip.Actor);
+            if(view is not null && clip?.MessageTag008=="LevelUp")
+                view=view with{PlayerLevel=clip.After.PlayerLevel,PlayerExperience=clip.After.PlayerExperience,
+                    PlayerHp=clip.After.PlayerHp,PlayerMaxHp=clip.After.PlayerMaxHp};
+            if(clip?.Dex008 is {} dex) view=dex.Frames[_tick].Dex
+                ? clip.Before.CaptureDex006 is not null?clip.Before:clip.After
+                : clip.Before.CaptureDex006 is null?clip.Before:clip.After;
+            else if(view is not null&&clip is not null)view=view with
+            {
+                Message=clip.Capture006 is {} capture && _tick<capture.ControllerTicks
+                    ? clip.Before.Message : clip.After.Message,
+                Phase="Message", Choices=null, CaptureYesNo006=false, CaptureDex006=null
+            };
             return new(view,clip,_tick,Busy,Transition,TrainerSymbol,PlayerGender,_playerVisible,_opponentVisible);
         }
     }
+    public void CommitCaptureDexFade006(CampaignBattleSnapshot before,CampaignBattleSnapshot after)
+    {
+        if (Busy || before.ExecutionId != after.ExecutionId ||
+            before.CaptureDex006 == after.CaptureDex006)
+            throw new InvalidOperationException("Invalid capture registration transition.");
+        _shown=before; _latest=after;
+        var transition=new CaptureDexTransition008(after.CaptureDex006 is not null);
+        _pending.Enqueue(new(++_nextId,BattleVisualKind003.CaptureDexFade,-1,transition.Frames.Count,before,after)
+            {Dex008=transition});
+    }
     private static CampaignBattleSnapshot Visual(CampaignBattleSnapshot s,string? message=null)=>s with{Phase="Message",Choices=null,Message=message??s.Message};
+    private static string Name(CampaignBattleSnapshot view,int actor)
+    {
+        string? name=actor==0?view.PlayerName:view.OpponentName;
+        SpeciesId? species=actor==0?view.Player:view.Opponent;
+        return !string.IsNullOrWhiteSpace(name)?name:species is {} id?SpeciesCatalog.Get(id).Name:"POKéMON";
+    }
     private void Add(BattleVisualKind003 kind,int actor,int duration,CampaignBattleSnapshot after,MoveId? move=null,bool hit=true,int impact=0)
     {
         var before=_pending.Count==0?_shown!:_pending.Last().After;
         _pending.Enqueue(new(++_nextId,kind,actor,duration,before,after,move,hit,impact));
+    }
+    private void Message(string tag,int actor,CampaignBattleSnapshot view,string text)
+    {
+        var before=_pending.Count==0?_shown!:_pending.Last().After;
+        _pending.Enqueue(new(++_nextId,BattleVisualKind003.Message,actor,1,before,Visual(view,text)){MessageTag008=tag});
+    }
+    private static CampaignBattleSnapshot Participant(CampaignBattleSnapshot view,CampaignBattleSnapshot source,int actor)
+        =>actor==0?view with{Player=source.Player,PlayerIdentity003=source.PlayerIdentity003,PlayerName=source.PlayerName,
+            PlayerLevel=source.PlayerLevel,PlayerHp=source.PlayerHp,PlayerMaxHp=source.PlayerMaxHp,
+            PlayerStatus=source.PlayerStatus,PlayerGender=source.PlayerGender,PlayerExperience=source.PlayerExperience}
+        :view with{Opponent=source.Opponent,OpponentIdentity003=source.OpponentIdentity003,OpponentName=source.OpponentName,
+            OpponentLevel=source.OpponentLevel,OpponentHp=source.OpponentHp,OpponentMaxHp=source.OpponentMaxHp,
+            OpponentStatus=source.OpponentStatus,OpponentGender=source.OpponentGender};
+    private void DamageMessages(ActionResult action,int actor,CampaignBattleSnapshot current)
+    {
+        if(action.Damage is not {} damage || !action.Hit)return;
+        if(damage.IsCritical && damage.Damage>0)Message("Critical",actor,current,"A critical hit!");
+        if(damage.TypeMultiplier==0)Message("Immunity",actor,current,"It doesn't affect "+Name(current,actor^1)+"…");
+        else if(damage.TypeMultiplier<1)Message("Effectiveness",actor,current,"It's not very effective…");
+        else if(damage.TypeMultiplier>1)Message("Effectiveness",actor,current,"It's super effective!");
+    }
+    private void Experience(CampaignBattleSnapshot before,CampaignBattleSnapshot final,
+        IReadOnlyList<PartyPokemon?>? beforeParty,IReadOnlyList<PartyPokemon?>? afterParty)
+    {
+        if(beforeParty is null || afterParty is null)
+        {
+            if(before.PlayerIdentity003==final.PlayerIdentity003 && before.Player is {} species
+                && before.PlayerExperience is {} from && final.PlayerExperience is {} to)
+                ExperienceRecipient013(species,Name(before,0),true,before.PlayerLevel,from,to,final,null,null);
+            return;
+        }
+        var recipients=Enumerable.Range(0,beforeParty.Count)
+            .Where(i=>beforeParty[i] is {} old && afterParty[i] is {} next && old.Personality==next.Personality
+                && old.Pokemon.Species==next.Pokemon.Species && next.Pokemon.Experience>old.Pokemon.Experience)
+            .OrderBy(i=>beforeParty[i]!.Personality!=final.PlayerIdentity003);
+        foreach(int slot in recipients)
+        {
+            var old=beforeParty[slot]!;
+            var next=afterParty[slot]!;
+            bool active=old.Personality==final.PlayerIdentity003 && old.Personality==before.PlayerIdentity003;
+            ExperienceRecipient013(old.Pokemon.Species,next.Nickname??SpeciesCatalog.Get(old.Pokemon.Species).Name,
+                active,old.Pokemon.Level,BattleExperienceView001.From(old.Pokemon),
+                BattleExperienceView001.From(next.Pokemon),final,old.Pokemon,next.Pokemon);
+        }
+    }
+
+    private void ExperienceRecipient013(SpeciesId species,string name,bool active,byte levelBefore,
+        BattleExperienceView001 from,BattleExperienceView001 to,CampaignBattleSnapshot final,
+        PersistentPokemon? oldPokemon,PersistentPokemon? newPokemon)
+    {
+        var stages=BattleExperiencePlayback008.Build(species,levelBefore,from,to);
+        if(stages.Count==0)return;
+        var current=_pending.Count==0?_shown!:_pending.Last().After;
+        string? reserve=active?null:name;
+        string experienceMessage=$"{name} gained {to.Total-from.Total} EXP. Points!";
+        Message("ExperienceGain",0,current,experienceMessage);
+        var levels=new List<(byte Level,BattleLevelView013? Stats)>();
+        DerivedStats? beforeStats=oldPokemon?.CalculateStats();
+        foreach(var stage in stages)
+        {
+            current=Visual(current,experienceMessage);
+            if(active) current=current with{PlayerLevel=stage.Level,PlayerExperience=stage.Before};
+            var next=active?current with{PlayerExperience=stage.After}:current;
+            _pending.Enqueue(new(++_nextId,BattleVisualKind003.Experience,0,stage.Duration,current,next)
+                {Experience008=stage,ReserveExperience013=reserve});
+            current=next;
+            if(!stage.ReachesNextLevel) continue;
+            byte level=(byte)(stage.Level+1);
+            BattleLevelView013? stats=null;
+            if(beforeStats is {} previous && newPokemon is not null)
+            {
+                var computed=(newPokemon with{Level=level}).CalculateStats();
+                stats=new(species,name,level,active,previous,computed);
+                beforeStats=computed;
+            }
+            if(active)
+            {
+                var growth=SpeciesCatalog.Get(species).GrowthRate;
+                uint start=ExperienceTables.For(growth,level),end=level==100?start:ExperienceTables.For(growth,(uint)level+1);
+                ushort max=level==final.PlayerLevel?final.PlayerMaxHp:stats?.After.Hp??current.PlayerMaxHp;
+                ushort hp=level==final.PlayerLevel?final.PlayerHp:current.PlayerHp==0?(ushort)0
+                    :(ushort)Math.Clamp(current.PlayerHp+max-current.PlayerMaxHp,0,max);
+                current=current with{PlayerLevel=level,PlayerExperience=new(stage.After.Total,start,end,level==100),
+                    PlayerHp=hp,PlayerMaxHp=max};
+            }
+            // FANFARE_LEVEL_UP in sound.c.
+            Add(BattleVisualKind003.LevelFanfare,0,80,current);
+            levels.Add((level,stats));
+        }
+        foreach(var entry in levels)
+        {
+            Message("LevelUp",0,current,$"{name} grew to LV. {entry.Level}!");
+            if(entry.Stats is not {} stats) continue;
+            foreach(bool totals in new[]{false,true})
+            {
+                var page=Visual(current,$"{name} grew to LV. {entry.Level}!");
+                _pending.Enqueue(new(++_nextId,BattleVisualKind003.LevelStats,0,1,page,page)
+                    {MessageTag008=totals?"LevelStatsTotals":"LevelStatsGain",Level013=stats,StatTotals013=totals});
+            }
+        }
     }
     public void Observe(CampaignBattleSnapshot? raw,bool trainer,string? trainerSymbol=null,int playerGender=0)
     {
@@ -66,25 +217,57 @@ public sealed class BattleVisualPlayback003
             _shown=Visual(raw);
             int transitionTicks=Transition switch{BattleTransition003.Slice=>85,BattleTransition003.PokeballsTrail=>146,BattleTransition003.WhiteBars=>105,_=>100};
             Add(BattleVisualKind003.Transition,-1,transitionTicks,Visual(raw));
-            if(trainer)Add(BattleVisualKind003.TrainerEntrance,1,42,Visual(raw,"A TRAINER challenges you!"));
-            Add(BattleVisualKind003.SendOut,1,49,Visual(raw,trainer?"The foe sent out a POKéMON!":"A wild POKéMON appeared!"));
-            Add(BattleVisualKind003.SendOut,0,49,Visual(raw,"Go! "+raw.PlayerName));return;
+            const string trainerMessage = "A TRAINER challenges you!";
+            string wildMessage = $"Wild {raw.OpponentName ?? SpeciesCatalog.Get(raw.Opponent.Value).Name} appeared!";
+            // The field wipe ends at black. Load the actual battle layers under
+            // the black cover, then reveal before either send-out can advance.
+            Add(BattleVisualKind003.SceneReveal,-1,17,Visual(raw,trainer?trainerMessage:wildMessage));
+            string foeSendOut = "The foe sent out "+Name(raw,1)+"!";
+            if(trainer)
+            {
+                Add(BattleVisualKind003.TrainerEntrance,1,42,Visual(raw,trainerMessage));
+                Message("TrainerChallenge",1,raw,trainerMessage);
+                Add(BattleVisualKind003.TrainerExit,1,35,Visual(raw,foeSendOut));
+            }
+            Add(trainer?BattleVisualKind003.SendOut:BattleVisualKind003.WildEntrance,1,
+                trainer?BattleEntranceTiming008.SendOutTicks:BattleEntranceTiming008.WildTicks,Visual(raw,trainer?foeSendOut:wildMessage));
+            if (!trainer) Add(BattleVisualKind003.AppearanceMessage,1,1,Visual(raw,wildMessage));
+            else Message("TrainerSendOut",1,raw,foeSendOut);
+            Add(BattleVisualKind003.SendOut,0,BattleEntranceTiming008.SendOutTicks,Visual(raw,"Go! "+Name(raw,0)+"!"));return;
         }
         if(raw is null&&_owner is not null&&!_returning)
         {
             _returning=true;
             var last=_pending.Count>0?_pending.Last().After:_shown;
-            if(last is not null){Add(BattleVisualKind003.Outcome,-1,25,Visual(last,"The battle has ended."));Add(BattleVisualKind003.Return,-1,24,last);}
+            if(last is not null)
+            {
+                string message = last.Outcome == "Lost" ? "You are out of usable POKéMON!" : "The battle has ended.";
+                Add(BattleVisualKind003.Outcome,-1,25,Visual(last,message));
+                Add(BattleVisualKind003.Return,-1,24,last);
+            }
         }
         if(!Busy&&!_returning)_shown=raw;
     }
     /// <summary>Called once by the command boundary after acceptance. Rejected
     /// commands and snapshot refreshes do not enqueue a move or a withdrawal.</summary>
-    public void Commit(CampaignBattleSnapshot before,CampaignBattleSnapshot? after,TurnResult? turn)
+    public void Commit(CampaignBattleSnapshot before,CampaignBattleSnapshot? after,TurnResult? turn,
+        CapturePresentation006? capture006 = null,CampaignBattleSnapshot? settlement008 = null,
+        IReadOnlyList<PartyPokemon?>? beforeParty = null,IReadOnlyList<PartyPokemon?>? afterParty = null)
     {
         if(Busy)throw new InvalidOperationException("The presentation still owns the command boundary.");
         _shown=Visual(before);_latest=after;
-        var final=after??before with{PlayerHp=turn?.PlayerHp??before.PlayerHp,OpponentHp=turn?.OpponentHp??before.OpponentHp};
+        var final=after??settlement008??before with{PlayerHp=turn?.PlayerHp??before.PlayerHp,OpponentHp=turn?.OpponentHp??before.OpponentHp};
+        if (capture006 is {} capture)
+        {
+            var clip = CaptureVisual006.Build(capture);
+            var start = Visual(before, $"You used {CampaignItemServices001.Describe(capture.Ball).Name}!");
+            var end = capture.Result.Success ? Visual(final) : Visual(before, final.Message);
+            _pending.Enqueue(new(++_nextId, BattleVisualKind003.Capture, 1, clip.Frames.Count, start, end)
+            { Capture006 = clip });
+            _shown = start;
+            if (capture.Result.Success){Experience(before,final,beforeParty,afterParty);return;}
+            Add(BattleVisualKind003.Outcome,-1,30,end);
+        }
         bool playerChanged=after is not null&&before.PlayerIdentity003!=after.PlayerIdentity003;
         bool opponentChanged=after is not null&&before.OpponentIdentity003!=after.OpponentIdentity003;
         bool deferredOpponent=opponentChanged&&turn?.Status is BattleStatus.Won or BattleStatus.Draw;
@@ -92,14 +275,25 @@ public sealed class BattleVisualPlayback003
         {
             if(before.PlayerHp>0)Add(BattleVisualKind003.Recall,0,24,Visual(before));
             var entered=Visual(before with{Player=final.Player,PlayerIdentity003=final.PlayerIdentity003,PlayerHp=final.PlayerEntryHp003??final.PlayerHp,PlayerMaxHp=final.PlayerMaxHp,PlayerLevel=final.PlayerLevel,PlayerName=final.PlayerName,PlayerStatus=final.PlayerStatus,PlayerExperience=final.PlayerExperience,PlayerGender=final.PlayerGender});
-            Add(BattleVisualKind003.SendOut,0,49,entered);
+            Add(BattleVisualKind003.SendOut,0,BattleEntranceTiming008.SendOutTicks,entered);
         }
         if(opponentChanged&&!deferredOpponent)
         {
             if(before.OpponentHp>0)Add(BattleVisualKind003.Recall,1,24,Visual(before));
-            Add(BattleVisualKind003.SendOut,1,49,Visual(final));
+            Add(BattleVisualKind003.SendOut,1,BattleEntranceTiming008.SendOutTicks,Visual(final));
         }
         var current=_pending.Count>0?_pending.Last().After:_shown!;
+        bool[] fainted=[false,false];
+        void Faint(int actor)
+        {
+            if(fainted[actor])return;fainted[actor]=true;
+            string name=Name(current,actor);
+            current=Visual(current,(actor==1?"Foe ":"")+name+" fainted!");
+            Add(BattleVisualKind003.Faint,actor,32,current);
+            if(actor==1 && final.Outcome=="Won")current=current with{Outcome="Won"};
+            if(actor==0 && final.Outcome=="Lost")current=current with{Outcome="Lost"};
+            Message("Faint",actor,current,current.Message);
+        }
         if(turn is{} resolved)
         {
             foreach(bool player in resolved.PlayerActionOrder003??new[]{true,false})
@@ -107,19 +301,44 @@ public sealed class BattleVisualPlayback003
                 var action=player?resolved.Player:resolved.Opponent;int actor=player?0:1;
                 if(action.Executed&&action.Move is{} move)
                 {
-                    string name=(player?current.PlayerName:current.OpponentName)??(player?current.Player:current.Opponent)?.ToString()??"POKéMON";
+                    string name=Name(current,actor);
                     current=Visual(current,name+" used "+MoveCatalog.Get(move).Name+"!");
                     Add(BattleVisualKind003.Move,actor,MoveVisualRules003.Duration(move),current,move,action.Hit);
-                    int hits=Math.Max(1,action.FixedStrikes?.Strikes.Count??1);
-                    if(action.Hit&&MoveCatalog.Get(move).Category!=MoveCategory.Status)for(int i=0;i<hits;i++)Add(BattleVisualKind003.Impact,actor^1,8,current,move,true,i);
-                    uint damage=action.FixedStrikes is{} strikes?(uint)strikes.HpDamage:action.Damage?.Damage??0;
-                    if(damage>0)
+                    if(action.FixedStrikes is {} strikes)
                     {
-                        ushort hp=player?current.OpponentHp:current.PlayerHp;
-                        var changed=player?current with{OpponentHp=(ushort)Math.Max(0,(long)hp-damage)}:current with{PlayerHp=(ushort)Math.Max(0,(long)hp-damage)};
-                        Add(BattleVisualKind003.Hp,actor^1,20,changed);current=changed;
+                        foreach(var strike in strikes.Strikes)
+                        {
+                            if(strike.Result.Hit && strike.Result.Damage is {TypeMultiplier:>0})
+                                Add(BattleVisualKind003.Impact,actor^1,8,current,move,true,strike.Number-1);
+                            if(strike.TargetHpAfter!=strike.TargetHpBefore)
+                            {
+                                current=player?current with{OpponentHp=strike.TargetHpAfter}:current with{PlayerHp=strike.TargetHpAfter};
+                                Add(BattleVisualKind003.Hp,actor^1,20,current);
+                            }
+                            if(strike.ActorHpAfter!=strike.ActorHpBefore)
+                            {
+                                current=player?current with{PlayerHp=strike.ActorHpAfter}:current with{OpponentHp=strike.ActorHpAfter};
+                                Add(BattleVisualKind003.Hp,actor,20,current);
+                            }
+                            DamageMessages(strike.Result,actor,current);
+                        }
                     }
-                    if(action.DrainHealHp>0||action.Recovery is{Restored:>0})
+                    else
+                    {
+                        if(action.Hit && MoveCatalog.Get(move).Category!=MoveCategory.Status && action.Damage is {TypeMultiplier:>0})
+                            Add(BattleVisualKind003.Impact,actor^1,8,current,move);
+                        if(action.Damage is {Damage:>0} damage)
+                        {
+                            ushort hp=player?current.OpponentHp:current.PlayerHp;
+                            current=player?current with{OpponentHp=(ushort)Math.Max(0,(long)hp-damage.Damage)}
+                                :current with{PlayerHp=(ushort)Math.Max(0,(long)hp-damage.Damage)};
+                            Add(BattleVisualKind003.Hp,actor^1,20,current);
+                        }
+                        DamageMessages(action,actor,current);
+                    }
+                    if(action.BlockedByProtection)Message("Protection",actor,current,Name(current,actor^1)+" protected itself!");
+                    else if(action.Accuracy is {Hit:false})Message("Miss",actor,current,name+"'s attack missed!");
+                    if(action.FixedStrikes is null && (action.DrainHealHp>0||action.Recovery is{Restored:>0}))
                     {
                         ushort heal=action.DrainHealHp>0?action.DrainHealHp:action.Recovery!.Restored;
                         current=player?current with{PlayerHp=(ushort)Math.Min(current.PlayerMaxHp,current.PlayerHp+heal)}:current with{OpponentHp=(ushort)Math.Min(current.OpponentMaxHp,current.OpponentHp+heal)};
@@ -130,6 +349,8 @@ public sealed class BattleVisualPlayback003
                         bool self=BattleSourceRules.Target(move) is "TARGET_USER" or "TARGET_USER_AND_ALLY";
                         Add(BattleVisualKind003.Status,self?actor:actor^1,20,current,move);
                     }
+                    if(current.PlayerHp==0)Faint(0);
+                    if(current.OpponentHp==0)Faint(1);
                 }
                 else if(action.PreventedByConfusion)
                 {
@@ -142,17 +363,31 @@ public sealed class BattleVisualPlayback003
             // result. They are never recalculated by this presentation owner.
             if(resolved.PlayerHp!=current.PlayerHp){current=current with{PlayerHp=resolved.PlayerHp};Add(BattleVisualKind003.Hp,0,20,current);}
             if(resolved.OpponentHp!=current.OpponentHp){current=current with{OpponentHp=resolved.OpponentHp};Add(BattleVisualKind003.Hp,1,20,current);}
-            if(resolved.PlayerHp==0)Add(BattleVisualKind003.Faint,0,32,current);
-            if(resolved.OpponentHp==0)Add(BattleVisualKind003.Faint,1,32,current);
+            if(after is null && resolved.Status is BattleStatus.Lost or BattleStatus.Draw)
+                current = current with { Outcome = "Lost" };
+            if(resolved.PlayerHp==0)Faint(0);
+            if(resolved.OpponentHp==0)Faint(1);
         }
-        if(deferredOpponent)Add(BattleVisualKind003.SendOut,1,49,Visual(final));
+        Experience(before,final,beforeParty,afterParty);
+        if(deferredOpponent)
+        {
+            var entered=Participant(_pending.Last().After,final,1);
+            Add(BattleVisualKind003.SendOut,1,BattleEntranceTiming008.SendOutTicks,Visual(entered));
+            Message("TrainerSendOut",1,entered,"The foe sent out "+Name(entered,1)+"!");
+        }
         if(_pending.Count==0&&after is not null)_shown=after;
         if(after is not null&&_pending.Count>0)
         {
             // Final authoritative snapshot restores status, HP/EXP, menu and
             // anchors after all intermediate presentation samples.
-            var tail=_pending.Last();var all=_pending.ToArray();_pending.Clear();
-            foreach(var item in all)_pending.Enqueue(item.Id==tail.Id?item with{After=after}:item);
+            var tail=_pending.Last();
+            if(tail.RequiresConfirmation || tail.Kind==BattleVisualKind003.Experience)
+                Add(BattleVisualKind003.Settle,-1,1,after);
+            else
+            {
+                var all=_pending.ToArray();_pending.Clear();
+                foreach(var item in all)_pending.Enqueue(item.Id==tail.Id?item with{After=after}:item);
+            }
         }
         if(after is null)Observe(null,TrainerSymbol is not null);
     }
@@ -161,6 +396,7 @@ public sealed class BattleVisualPlayback003
         if(ticks<0)throw new ArgumentOutOfRangeException(nameof(ticks));
         while(ticks>0&&_pending.TryPeek(out var current))
         {
+            if (current.RequiresConfirmation) break;
             int advance=Math.Min(ticks,current.Duration-_tick);_tick+=advance;ticks-=advance;
             if(current.Kind==BattleVisualKind003.Hp)
             {
@@ -168,11 +404,14 @@ public sealed class BattleVisualPlayback003
                 ushort hp=(ushort)(from+(to-from)*_tick/current.Duration);
                 _shown=current.Actor==0?current.Before with{PlayerHp=hp}:current.Before with{OpponentHp=hp};
             }
+            else if(current.Experience008 is {} experience && current.ReserveExperience013 is null)
+                _shown=current.Before with{PlayerLevel=experience.Level,PlayerExperience=BattleExperiencePlayback008.Sample(experience,_tick)};
             else _shown=current.Before;
             if(_tick<current.Duration)break;
             _shown=current.After;_pending.Dequeue();_tick=0;CompletedEvents++;
-            if(current.Kind==BattleVisualKind003.SendOut){if(current.Actor==0)_playerVisible=true;else _opponentVisible=true;}
+            if(current.Kind is BattleVisualKind003.SendOut or BattleVisualKind003.WildEntrance){if(current.Actor==0)_playerVisible=true;else _opponentVisible=true;}
             if(current.Kind is BattleVisualKind003.Recall or BattleVisualKind003.Faint){if(current.Actor==0)_playerVisible=false;else _opponentVisible=false;}
+            if(current.Capture006 is {Capture.Result.Success:true}) _opponentVisible=false;
         }
         if(!Busy)
         {
@@ -180,7 +419,7 @@ public sealed class BattleVisualPlayback003
             else _shown=_latest??_shown;
         }
     }
-    public void CompleteForTest(){while(Busy)Advance(4096);}
+    public void CompleteForTest(){while(Busy){if(!ConfirmMessage())Advance(4096);}}
     public void Cancel(){_pending.Clear();_owner=null;_shown=null;_latest=null;_tick=0;_returning=false;}
 }
 

@@ -7,9 +7,9 @@ using File=System.IO.File;
 /// <summary>Selective native indexed-art import. No C execution, source writes, AI replacement or geometry changes.</summary>
 public static class StartupAssets001
 {
-    public static void Build(string root)
+    public static void Build(string root,bool originalHeroesOnly=false)
     {
-        var source=new SourceBundle(root);string target=ProjectSettings.GlobalizePath("res://Startup001");
+        var source=new SourceBundle(root);string target=ProjectSettings.GlobalizePath(originalHeroesOnly?"res://HeroOriginal004":"res://Startup001");
         Directory.CreateDirectory(target);
         var receipts=new List<object>();
         Color[] Palette(string path)
@@ -45,6 +45,8 @@ public static class StartupAssets001
             else {byte[] bytes=image.SavePngToBuffer();using var file=new FileStream(path,FileMode.CreateNew);file.Write(bytes);}
             receipts.Add(new{name,width=image.GetWidth(),height=image.GetHeight(),sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))),policy});image.Dispose();
         }
+        if(!originalHeroesOnly)
+        {
         Save("title-rayquaza",Map("graphics/title_screen/rayquaza.png","graphics/title_screen/rayquaza.bin","graphics/title_screen/rayquaza_and_clouds.pal"));
         Save("title-clouds",Map("graphics/title_screen/clouds.png","graphics/title_screen/clouds.bin","graphics/title_screen/rayquaza_and_clouds.pal"));
         Save("logo-native",Picture("graphics/title_screen/pokemon_logo.png","graphics/title_screen/pokemon_logo.pal",maximumIndex:255));
@@ -67,8 +69,16 @@ public static class StartupAssets001
             for(int y=0;y<indexed.Height;y++)for(int x=0;x<indexed.Width;x++)image.SetPixel(x,y,colors[indexed.Indices[y*indexed.Width+x]]);
             Save("native-frame-"+i,image,"Original frame PNG's own palette; source text_window.c frame contract");
         }
+        }
         foreach(string hero in new[]{"brendan","may"})
         {
+            if(originalHeroesOnly)
+            {
+                Save(hero+"-walk",Picture($"graphics/object_events/pics/people/{hero}/walking.png",$"graphics/object_events/palettes/{hero}.pal"));
+                Save(hero+"-front",Picture($"graphics/trainers/front_pics/{hero}.png",$"graphics/trainers/palettes/{hero}.pal"));
+                Save(hero+"-back",Picture($"graphics/trainers/back_pics/{hero}.png",$"graphics/trainers/palettes/{hero}.pal"));
+                continue;
+            }
             void Hero(string kind,string png,string pal,int frameHeight,int protectedRows)
             {
                 using var original=Picture(png,pal);var image=(Image)original.Duplicate();int changed=0;
@@ -91,7 +101,7 @@ public static class StartupAssets001
             Hero("back",$"graphics/trainers/back_pics/{hero}.png",$"graphics/trainers/palettes/{hero}.pal",64,35);
         }
         string manifest=Path.Combine(target,"manifest-final.json");if(File.Exists(manifest))throw new IOException("Preserve final asset manifest.");
-        File.WriteAllText(manifest,JsonSerializer.Serialize(new{schema=1,sourceHashes=source.Sources,outputs=receipts,aiAssets="NONE: editable native indexed assets and palettes were sufficient",limits="Edition animated composition; exact native intro timings/OAM/scanline effects not certified"},new JsonSerializerOptions{WriteIndented=true}));
+        File.WriteAllText(manifest,JsonSerializer.Serialize(new{schema=1,sourceHashes=source.Sources,outputs=receipts,aiAssets="NONE: editable native indexed assets and palettes were sufficient",limits=originalHeroesOnly?"Original hero artwork restored without palette refinements; asset provenance, not trainer-sendout runtime certification":"Edition animated composition; exact native intro timings/OAM/scanline effects not certified"},new JsonSerializerOptions{WriteIndented=true}));
         GD.Print("STARTUP_ASSETS001 PASS "+receipts.Count+" outputs");
     }
 }

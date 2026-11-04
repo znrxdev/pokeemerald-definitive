@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "RustboroCity_Flat1_2F",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "9C491B854B3EF5C9F4C74ED1DA72EF4A79C079D7523B375AF5B69AC8C89D9D67"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "FBBBE215F01C2591D150DC9B9B72E988F1A5CEBEC7821A1D8C174A4E139E00F9"
+    }
+  ]
+}

@@ -33,9 +33,13 @@ public sealed partial class NativeMovementScheduler
         _clockTick=tick;
     }
     public NativeMovementRequest ApplyProgram(string executionId,string objectId,TimedMovementProgram program)
+        =>RegisterProgram(executionId,objectId,program,false);
+    public NativeMovementRequest ApplyScriptedProgram(string executionId,string objectId,TimedMovementProgram program)
+        =>RegisterProgram(executionId,objectId,program,true);
+    private NativeMovementRequest RegisterProgram(string executionId,string objectId,TimedMovementProgram program,bool allowScriptedOverlap)
     {
         _=TimedMovementProgramCodec.Read(System.Text.Json.JsonSerializer.Serialize(program));
-        var request=ApplyCore(executionId,objectId,Facing.Down,program.Instructions.Length,false);
+        var request=ApplyCore(executionId,objectId,Facing.Down,program.Instructions.Length,allowScriptedOverlap);
         _programs.Add(request.Token,new(program,_world.CurrentMap));
         AddSignal(request,"ProgramRegistered",program.Label,PositionFor(objectId));
         return request;
@@ -65,20 +69,45 @@ public sealed partial class NativeMovementScheduler
             else Tick(executionId,token);
         }
     }
-    private void ValidateStep(string objectId,MapPosition from,MapPosition to,Facing direction)
+    private void ValidateStep(string objectId,MapPosition from,MapPosition to,Facing direction,bool allowScriptedOverlap)
     {
         var map=_world.Maps.Find(from.Map)!;
-        if(to.Map!=from.Map || _world.EffectiveCell(to.Map,to.X,to.Y) is not {} target)throw new InvalidOperationException("Scripted cross-map movement unsupported.");
+        bool connectedNpc = objectId != "PLAYER" && allowScriptedOverlap;
+        if(to.Map!=from.Map || ScriptCell006(to, connectedNpc) is not {} target)throw new InvalidOperationException("Scripted cross-map movement unsupported.");
         bool door=AtOpenDoor(to),fromDoor=AtOpenDoor(from);
         if(map.Warps.Any(w=>w.X==to.X&&w.Y==to.Y)&&!door&&!HeldWarpCell(to))throw new NotSupportedException("Scripted warp entry requires Application ownership.");
-        var source=map.Cell(from.X,from.Y)!;
+        var source=ScriptCell006(from, connectedNpc) ?? throw new InvalidOperationException("Scripted source cell unavailable.");
         if(WorldWarpResolver.IsSupported(source.Behavior)&&WorldWarpResolver.Find(map,from.X,from.Y,source.Elevation)>=0)source=source with{Behavior=0};
         if(door||HeldWarpCell(to))target=target with{Collision=0,Behavior=0};
         if(fromDoor)source=source with{Collision=0,Behavior=0};
         var reason=TerrainRules.Check(source,target,direction,objectId=="PLAYER"?_world.Elevation:source.Elevation);
-        if(reason!=WorldMovementBlockReason.None)throw new InvalidOperationException("Scripted terrain blocked: "+reason);
-        if(_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=objectId&&a.X==to.X&&a.Y==to.Y&&!(door&&(a.IsInvisible||BecomingInvisible(a.Definition.LocalId)))&&!Vacating(a.Definition.LocalId,to))==true || objectId!="PLAYER"&&_world.Position==to&&!Vacating("PLAYER",to))
+        // Held source NPC actions use InitMovementNormal without the ordinary
+        // autonomous collision check. Permit their finite connected exit strip;
+        // keep the stricter reviewed policy for all ordinary and player movement.
+        bool connectedExit = connectedNpc && (map.Cell(from.X,from.Y) is null || map.Cell(to.X,to.Y) is null);
+        if(reason!=WorldMovementBlockReason.None && !connectedExit)throw new InvalidOperationException("Scripted terrain blocked: "+reason+" "+objectId+" "+from+" -> "+to);
+        if(!allowScriptedOverlap&&(_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=objectId&&a.X==to.X&&a.Y==to.Y&&!(door&&(a.IsInvisible||BecomingInvisible(a.Definition.LocalId)))&&!Vacating(a.Definition.LocalId,to))==true || objectId!="PLAYER"&&_world.Position==to&&!Vacating("PLAYER",to)))
             throw new InvalidOperationException("Scripted destination occupied.");
+    }
+    private WorldCell? ScriptCell006(MapPosition position, bool allowConnectedNpc)
+    {
+        if (_world.EffectiveCell(position.Map, position.X, position.Y) is { } local) return local;
+        if (!allowConnectedNpc) return null;
+        // Native held NPC exits keep home-map coordinates. A script may repeat
+        // the exit after the sprite is offscreen; neither player nor actor owner
+        // changes maps. Bound this host to one actually imported neighbor.
+        var map = _world.Maps.Find(position.Map)!;
+        bool south = position.Y >= map.Height && position.X < map.Width;
+        bool east = position.X >= map.Width && position.Y < map.Height;
+        if (!south && !east) return null;
+        var connection = map.Connections.SingleOrDefault(c => c.Direction == (south ? Facing.Down : Facing.Right));
+        if (connection is null || _world.Maps.Find(connection.DestinationMap) is not { } neighbor) return null;
+        int x = south ? position.X - connection.Offset : position.X - map.Width;
+        int y = south ? position.Y - map.Height : position.Y - connection.Offset;
+        if (_world.EffectiveCell(neighbor.Id, x, y) is not { } cell) return null;
+        if (neighbor.Warps.Any(w => w.X == x && w.Y == y))
+            throw new NotSupportedException("Held NPC movement cannot enter an unowned neighboring warp.");
+        return cell with { X = position.X, Y = position.Y };
     }
     private void AdvanceProgram(NativeMovementRequest request,ProgramState state)
     {
@@ -94,7 +123,7 @@ public sealed partial class NativeMovementScheduler
                 int distance=instruction.Kind==SourceMovementKind.JumpFar?2:1;
                 int x=current.X+(direction==Facing.Left?-distance:direction==Facing.Right?distance:0),y=current.Y+(direction==Facing.Up?-distance:direction==Facing.Down?distance:0);
                 if(x<0||y<0||x>ushort.MaxValue||y>ushort.MaxValue)throw new InvalidOperationException("Scripted map boundary.");
-                state.To=new(current.Map,(ushort)x,(ushort)y);ValidateStep(request.ObjectId,current,state.To,direction);
+                state.To=new(current.Map,(ushort)x,(ushort)y);ValidateStep(request.ObjectId,current,state.To,direction,request.AllowScriptedOverlap);
             }
             if(instruction.Kind==SourceMovementKind.Visibility)
             {
@@ -105,7 +134,7 @@ public sealed partial class NativeMovementScheduler
             }
             if(instruction.Direction is {} facing && !_facingLocks.ContainsKey(request.ObjectId))Face(request.ExecutionId,request.ObjectId,facing);
             if(instruction.Kind==SourceMovementKind.OriginalDirection)
-                Face(request.ExecutionId,request.ObjectId,request.ObjectId=="PLAYER"?_world.Facing:_registry!.Find(request.ObjectId)!.Definition.Facing);
+                Face(request.ExecutionId,request.ObjectId,request.ObjectId=="PLAYER"?_world.Facing:_registry!.Find(request.ObjectId)!.OriginalFacing);
             if(instruction.Kind==SourceMovementKind.FacePlayer)
             {
                 if(request.ObjectId=="PLAYER")throw new NotSupportedException("Player cannot face itself.");
@@ -117,6 +146,12 @@ public sealed partial class NativeMovementScheduler
                 if(instruction.Command=="lock_facing_direction")_facingLocks[request.ObjectId]=(request.ExecutionId,FacingFor(request.ObjectId));
                 else _facingLocks.Remove(request.ObjectId);
             }
+            if(instruction.Kind==SourceMovementKind.LandingEffect)
+            {
+                bool disabled=instruction.Command=="disable_jump_landing_ground_effect";
+                if(request.ObjectId=="PLAYER")_world.PlayerLandingEffectDisabled008=disabled;
+                else _registry!.Find(request.ObjectId)!.LandingEffectDisabled008=disabled;
+            }
             AddSignal(request,"StepStarted",instruction.Command,current);
         }
         if(current!=state.From)throw new InvalidOperationException("Actor moved outside its owned action.");
@@ -125,14 +160,15 @@ public sealed partial class NativeMovementScheduler
         {
             if(instruction.Kind is SourceMovementKind.Directional or SourceMovementKind.Jump or SourceMovementKind.JumpFar)
             {
-                ValidateStep(request.ObjectId,current,state.To,instruction.Direction!.Value);
-                var result=instruction.Kind==SourceMovementKind.JumpFar||AtOpenDoor(state.From)||AtOpenDoor(state.To)||HeldWarpCell(state.To)||DestinationVacating(state.To,request.ObjectId)?CommitDoorStep(request.ObjectId,state.To):request.ObjectId=="PLAYER"?_world.Move(instruction.Direction.Value):MoveRegisteredObject(request.ObjectId,instruction.Direction.Value);
+                ValidateStep(request.ObjectId,current,state.To,instruction.Direction!.Value,request.AllowScriptedOverlap);
+                var result=request.AllowScriptedOverlap||instruction.Kind==SourceMovementKind.JumpFar||AtOpenDoor(state.From)||AtOpenDoor(state.To)||HeldWarpCell(state.To)||DestinationVacating(state.To,request.ObjectId)?CommitDoorStep(request.ObjectId,state.To):request.ObjectId=="PLAYER"?_world.Move(instruction.Direction.Value):MoveRegisteredObject(request.ObjectId,instruction.Direction.Value);
                 if(result!=WorldMovementResult.Moved)throw new InvalidOperationException("Scripted step failed; warp not committed.");
                 if(_facingLocks.TryGetValue(request.ObjectId,out var locked))Face(request.ExecutionId,request.ObjectId,locked.Facing);
             }
             AddSignal(request,"StepCompleted",instruction.Command,PositionFor(request.ObjectId));
         }
-        _poses[request.ObjectId]=new(request.ExecutionId,request.Token,request.ObjectId,state.From,state.To,FacingFor(request.ObjectId),instruction.Command,state.Elapsed,instruction.DurationTicks,instruction.Kind==SourceMovementKind.Jump?SourceMovementRules.NormalJumpOffsetY(state.Elapsed):instruction.Kind==SourceMovementKind.JumpFar?SourceMovementRules.FarJumpOffsetY(state.Elapsed):0);
+        _poses[request.ObjectId]=new(request.ExecutionId,request.Token,request.ObjectId,state.From,state.To,FacingFor(request.ObjectId),instruction.Command,state.Elapsed,instruction.DurationTicks,instruction.Kind==SourceMovementKind.Jump?SourceMovementRules.NormalJumpOffsetY(state.Elapsed):instruction.Kind==SourceMovementKind.JumpFar?SourceMovementRules.FarJumpOffsetY(state.Elapsed):instruction.Kind==SourceMovementKind.JumpInPlace?SourceMovementRules.InPlaceJumpOffsetY008(state.Elapsed):0)
+        {LandingEffectDisabled008=request.ObjectId=="PLAYER"?_world.PlayerLandingEffectDisabled008:_registry!.Find(request.ObjectId)!.LandingEffectDisabled008};
         if(state.Elapsed<instruction.DurationTicks)return;
         state.Index++;state.Elapsed=0;
         if(state.Index==state.Program.Instructions.Length)
@@ -150,7 +186,8 @@ public sealed partial class NativeMovementScheduler
     }
     private WorldMovementResult CommitDoorStep(string objectId,MapPosition to)
     {
-        // ValidateStep already checked terrain/occupants twice. Never auto-warp a held source action.
+        // Terrain and bounds were checked twice; only explicit source-held actions allow actor overlap.
+        // Never auto-warp a held source action: Application owns the transition.
         if(objectId=="PLAYER")_world.SetPosition(to.Map,to.X,to.Y);
         else{var actor=_registry!.Find(objectId)!;actor.SetPosition(to.X,to.Y);_world.SetDynamicObjectPosition($"{to.Map}:{objectId}",to.Map,to.X,to.Y);}
         return WorldMovementResult.Moved;

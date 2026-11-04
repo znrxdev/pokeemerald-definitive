@@ -8,7 +8,10 @@ public sealed record GameSaveStateV2Identity(GameSaveStateV1 Domain, PlayerTrain
 public sealed record GameSaveV2Identity(string Format, int SchemaVersion, string Compatibility,
     GameSaveStateV2Identity State, string IntegritySha256);
 
-internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerIdentity001? PlayerIdentity, int SchemaVersion,CampaignStateV1? Campaign=null);
+internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerIdentity001? PlayerIdentity, int SchemaVersion,CampaignStateV1? Campaign=null, CampaignServicesState005? Services=null, CampaignAcquisitionCheckpoint006? Acquisition=null)
+{
+    public Emerald.Core.InventoryStack008[]? BagStacks008 { get; init; }
+}
 
 internal static class GameSaveIdentityCodec001
 {
@@ -16,7 +19,13 @@ internal static class GameSaveIdentityCodec001
 
     internal static byte[] Encode(TraversalSession session)
     {
+        if (session.GameState.Inventory.RequiresStackSave008)
+            return CampaignBagSaveCodec008.Encode(session);
+        if (session.GameState.CampaignServices005?.Acquisition006 is not null)
+            return CampaignAcquisitionSaveCodec006.Encode(session);
         var domain = session.CaptureGameSave();
+        if (session.GameState.CampaignServices005 is not null)
+            return CampaignServicesSaveCodec.Encode(session, domain);
         if(session.IsCampaign)return CampaignSaveCodec.Encode(session,domain);
         if (session.GameState.PlayerIdentity is not { } identity) return GameSaveJson.Encode(domain);
         var payload = new GameSaveStateV2Identity(domain, identity);
@@ -33,6 +42,16 @@ internal static class GameSaveIdentityCodec001
         GameSaveJson.Shape(root, "format schemaVersion compatibility state integritySha256");
         int schema = root.GetProperty("schemaVersion").GetInt32();
         if (schema == 1) return new(GameSaveJson.Decode(bytes), null, 1);
+        if (schema == 5 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
+            root.GetProperty("compatibility").GetString() == CampaignBagSaveCodec008.Compatibility)
+            return CampaignBagSaveCodec008.Decode(bytes, root);
+        if (schema == 4 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
+            root.GetProperty("compatibility").GetString() == CampaignAcquisitionSaveCodec006.Compatibility)
+            return CampaignAcquisitionSaveCodec006.Decode(bytes, root);
+        if (schema == 3 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
+            root.GetProperty("compatibility").GetString() is CampaignServicesSaveCodec.Compatibility
+                or CampaignServicesSaveCodec.WaldaCompatibility)
+            return CampaignServicesSaveCodec.Decode(bytes, root);
         if(schema==2&&root.GetProperty("format").GetString()==GameSaveJson.Format&&root.GetProperty("compatibility").GetString()==CampaignSaveCodec.Compatibility)return CampaignSaveCodec.Decode(bytes,root);
         if (schema != 2 || root.GetProperty("format").GetString() != GameSaveJson.Format
             || root.GetProperty("compatibility").GetString() != V2Compatibility)

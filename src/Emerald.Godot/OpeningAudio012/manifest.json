@@ -1,0 +1,112 @@
+{
+  "Schema": 1,
+  "Tracks": [
+    {
+      "Id": "mus_intro",
+      "Frames": 1587116,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/mus_intro.s",
+      "SourceSha256": "6dc3afa5d6b87f63a4e312c99bb21f9dc3858ecba831c1579afa3be85ec18a0a",
+      "Sha256": "241f7b33d8991da98366ac5a4d466827baa0b1c5d2eb14223f738020a5a3b0fd"
+    },
+    {
+      "Id": "mus_intro_battle",
+      "Frames": 664748,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/mus_intro_battle.s",
+      "SourceSha256": "5b56b3ad73968a94655e53dcaa04db72bee6c4930833d801a0ed4fe8f699b61b",
+      "Sha256": "cf5fca718f56476a5c68eb28dc041d16a1d5557afeb138e4d289f2d60d4ddd52"
+    },
+    {
+      "Id": "mus_title",
+      "Frames": 4434092,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/mus_title.s",
+      "SourceSha256": "4a85e7653cd474e908145a4c5e8810f0abf1d426dc8113333de87047f272639d",
+      "Sha256": "b8680ffb13340220c1032d5c219c206cb5f762b9af335cd2eeddb5b6326c2a31"
+    },
+    {
+      "Id": "mus_route122",
+      "Frames": 4289942,
+      "LoopBegin": 2232148,
+      "LoopEnd": 4289942,
+      "Source": "sound/songs/midi/mus_route122.s",
+      "SourceSha256": "f8e76bfb75d525fc35bf37ba1b7e0b793c72a915a8a088b2f79954c629b5b2f9",
+      "Sha256": "5e865f3851e8bd1fdd987faa0c620e6a0dc568a5b04df44733aa0d116180fd19"
+    },
+    {
+      "Id": "se_bike_hop",
+      "Frames": 12204,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_bike_hop.s",
+      "SourceSha256": "e4677b1f57d5298c720caf7de1d0cc71a83910cc059365acc3e9a742baffde23",
+      "Sha256": "b9c29bac4b11868c464a0c3b7d4e6dab2e1cf4a3bf3b2afc9b2258ac416bef29"
+    },
+    {
+      "Id": "se_m_double_slap",
+      "Frames": 26284,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_m_double_slap.s",
+      "SourceSha256": "e20c680f83cc61785c39fc3db7df63ec923b43a798c4533c8d854658e4196216",
+      "Sha256": "9e23f3fa85f7bbb23c337f715b637a2ba94842740d436f7485efaa398ea194e3"
+    },
+    {
+      "Id": "se_intro_blast",
+      "Frames": 141996,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Source": "sound/songs/midi/se_intro_blast.s",
+      "SourceSha256": "622682afd0824bc7da455ba162ac5798d2ef587884aadef21c9bbef5adc3c2f1",
+      "Sha256": "7abce390300d0b2351395fd19a0f19216c81336ae3b8cd441e0b5c6dacafddce"
+    },
+    {
+      "Id": "cry_groudon",
+      "Frames": 163500,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Cry": "Groudon",
+      "Pan": 0,
+      "Volume": 100,
+      "ToolIndex": 482,
+      "Sha256": "59737f0d693e2c3655eb4365bea7d692b9092597c48f72c01e7015efa334dfae"
+    },
+    {
+      "Id": "cry_kyogre",
+      "Frames": 163500,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Cry": "Kyogre",
+      "Pan": 0,
+      "Volume": 120,
+      "ToolIndex": 480,
+      "Sha256": "858115405d84d9918e8c51673fe40edc8d0a25f7af9f97ac5990fa54f08492dc"
+    },
+    {
+      "Id": "cry_lotad",
+      "Frames": 163500,
+      "LoopBegin": 0,
+      "LoopEnd": 0,
+      "Cry": "Lotad",
+      "Pan": -25,
+      "Volume": 120,
+      "ToolIndex": 343,
+      "Sha256": "443d33a97fb595187ed459f4219ca11fa1112af7e4e72656f871e7ef17b9f48f"
+    }
+  ],
+  "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+  "LoopRendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8",
+  "CrySourceHashes": {
+    "src/intro.c": "cf122e961aea3fedf00aa335d08f9f8ae95c1ace69f9985eeac8718f9fc77a12",
+    "src/main_menu.c": "36ff5c01ae73f232452c454dbe6ef2e07be9be73b518b6fc725eeb0ce4b0148b",
+    "src/pokeball.c": "660689d249e70ccd972abad3cbb20e80364d60289b2462895bc9211088e822c2",
+    "src/pokemon.c": "238b9b33710afd09aa66d85119a57f9bbe1d45ea83fadf64254ccb3dffb92d09",
+    "src/sound.c": "a00e1fa37926e37af99b11604758c2d2aad4b9ae9bc01fefe4851858318ddd91",
+    "sound/cry_tables.inc": "fee2ac6ded2a9bc1ec7c70871e6dd6a5f6e35c62ebb68165ca34e74982f1db29",
+    "sound/direct_sound_data.inc": "cf953a4d730f0ed5321c9d839ec222f6116586ba9543fdbc7d443a53d8dffecd"
+  }
+}

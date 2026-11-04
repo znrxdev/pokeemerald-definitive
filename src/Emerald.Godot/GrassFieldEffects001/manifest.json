@@ -1,0 +1,68 @@
+{
+  "Schema": 1,
+  "Kind": "SOURCE_GRASS_FIELD_EFFECTS_001",
+  "SourceRoot": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+  "Sources": [
+    {
+      "Path": "graphics/field_effects/palettes/general_1.pal",
+      "Sha256": "860E2A221BC172ED4B655EBD52CEA66D55419A3534BF9350A5214F2862D4021A",
+      "Bytes": 212
+    },
+    {
+      "Path": "graphics/field_effects/pics/long_grass.png",
+      "Sha256": "E72E012FD3D5E57F2D5812DABD229A6C81864870927DAF0DD65809167F6CEEE3",
+      "Bytes": 400
+    },
+    {
+      "Path": "graphics/field_effects/pics/tall_grass.png",
+      "Sha256": "B1980D221ED54B08FFBF7BFE27FF69C81B32E6D2045ABD31F3D6CAFD868703AF",
+      "Bytes": 349
+    },
+    {
+      "Path": "include/constants/metatile_behaviors.h",
+      "Sha256": "CCB946B19DE04C6BD7F4C5A36FD25FAE09623A07EA9E3CF36A63A62C2A63B5C2",
+      "Bytes": 6257
+    },
+    {
+      "Path": "src/data/field_effects/field_effect_objects.h",
+      "Sha256": "725D19B494778797B24B32881FD8C89479AF3949606991700193B3879610136C",
+      "Bytes": 36280
+    },
+    {
+      "Path": "src/event_object_movement.c",
+      "Sha256": "31F141C5471D30553890E3473558A625A7BDD7ABF65030E2E5948D1C8C6F5B09",
+      "Bytes": 463822
+    },
+    {
+      "Path": "src/field_effect_helpers.c",
+      "Sha256": "DE2E10A75036D1599149EBB539D5C7BC8BC6D533125579E0325ADBB9D22A971E",
+      "Bytes": 66892
+    },
+    {
+      "Path": "src/metatile_behavior.c",
+      "Sha256": "7C1FEC6697C1C2072D01B8B075E98831E06C1F7A56912A5AC8185BCFA8E8319A",
+      "Bytes": 48295
+    }
+  ],
+  "Outputs": [
+    {
+      "Path": "tall-grass.png",
+      "Width": 80,
+      "Height": 16,
+      "Frames": 5,
+      "Sha256": "60D8DE0857DD5939A135A33B2D4DA2D0BF509396FA96F948A54B4C4335864DF7",
+      "RgbaSha256": "CC54311C764B56C2777E631EA15EA22A557FE0801965AD57F28B6179B8BCA4D9"
+    },
+    {
+      "Path": "long-grass.png",
+      "Width": 64,
+      "Height": 16,
+      "Frames": 4,
+      "Sha256": "B6753F7F2AAEE7AD60187E3D44EC6D639479D91951F578D602C8C94783350B3B",
+      "RgbaSha256": "ED28874AA3D67C7E79C284D34EB19F23B29E6D2734FF5561163DB228612A7A71"
+    }
+  ],
+  "SourceExecuted": false,
+  "Palette": "FLDEFF_PAL_TAG_GENERAL_1; nativeRGB555; index0transparent",
+  "Frames": "original horizontal16x16 frames"
+}

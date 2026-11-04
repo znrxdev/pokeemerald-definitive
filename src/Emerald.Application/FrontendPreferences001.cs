@@ -7,7 +7,7 @@ public enum ButtonMode001 { Normal, LR, LEqualsA }
 
 /// <summary>Physical key names, independent of Godot. Escape remains an emergency cancel.</summary>
 public sealed record GameKeyBindings001(string Up="Up",string Down="Down",string Left="Left",string Right="Right",
-    string A="Z",string B="X",string Start="M",string Select="Shift",string L="Q",string R="E")
+    string A="Z",string B="X",string Start="Enter",string Select="Shift",string L="J",string R="E")
 {
     public string KeyFor(GameAction001 action)=>action switch
     {GameAction001.Up=>Up,GameAction001.Down=>Down,GameAction001.Left=>Left,GameAction001.Right=>Right,GameAction001.A=>A,GameAction001.B=>B,GameAction001.Start=>Start,GameAction001.Select=>Select,GameAction001.L=>L,GameAction001.R=>R,_=>throw new ArgumentOutOfRangeException(nameof(action))};

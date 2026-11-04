@@ -1,0 +1,60 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "MinimumOwned": 3,
+  "Mail": [
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210
+  ],
+  "Restricted": [
+    {
+      "Map": null,
+      "Move": 57
+    },
+    {
+      "Map": null,
+      "Move": 291
+    },
+    {
+      "Map": "MAP_EVER_GRANDE_CITY_POKEMON_LEAGUE_1F",
+      "Move": 70
+    },
+    {
+      "Map": "MAP_EVER_GRANDE_CITY_POKEMON_LEAGUE_1F",
+      "Move": 249
+    },
+    {
+      "Map": "MAP_EVER_GRANDE_CITY_POKEMON_LEAGUE_2F",
+      "Move": 70
+    },
+    {
+      "Map": "MAP_EVER_GRANDE_CITY_POKEMON_LEAGUE_2F",
+      "Move": 249
+    }
+  ],
+  "ShrinkFrames": 120,
+  "ShrinkDelta": -2,
+  "ReturnFrames": 15,
+  "ReturnInitial": 16,
+  "ReturnDelta": 16,
+  "ReturnHeldItem": true,
+  "SourceHashes": {
+    "src/pokemon_storage_system.c": "669df6b3ed00181f42bb93838b6f2261ed9fa4631dfcd5c9daa47a58fbd8a076",
+    "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+    "include/constants/items.h": "2d37d71fd294fbfc148cace384c08cecd23d81c21300d28862176bf9bf75cb56",
+    "src/mail_data.c": "c131c28c7192f8c7975155db5a8e5a43bec302879c8bbbe8b9adb239b0e39036",
+    "include/config/overworld.h": "85d30914688cbc1c24226568977333fc3656befc558f3840d8b1c2c3671cb2fd",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "src/sprite.c": "d0f247ae8465ad2b61e7fbcdcda418533f9e824431588feb4217124e48a8a82c"
+  }
+}

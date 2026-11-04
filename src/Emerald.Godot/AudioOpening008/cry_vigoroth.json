@@ -1,0 +1,9 @@
+{
+  "Frames": 35528,
+  "ReleaseFrame": 31858,
+  "FirstIdleMixerFrame": 43,
+  "InputReceiptSha256": "c5d4bab1de9141b08333629533b419444dc19c56056c7b30195e95de429e00da",
+  "InputWaveSha256": "bacf532898131790e9855348d9eda590e7f4c9b32d0807bdf27c20e2b26c92a1",
+  "MixerLogSha256": "21da20d237086b506154ba07f64b4bdfee35e2eeba97dbdac996c11a81f1929b",
+  "Sha256": "5a7e280081f39f75156ae2e3c0f3e013b915b879d346319a377b9280ece2d417"
+}

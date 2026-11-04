@@ -1,0 +1,417 @@
+[
+  [
+    [
+      {
+        "Character": "A",
+        "X": 11,
+        "Glyph": 187
+      },
+      {
+        "Character": "B",
+        "X": 23,
+        "Glyph": 188
+      },
+      {
+        "Character": "C",
+        "X": 35,
+        "Glyph": 189
+      },
+      {
+        "Character": "D",
+        "X": 67,
+        "Glyph": 190
+      },
+      {
+        "Character": "E",
+        "X": 79,
+        "Glyph": 191
+      },
+      {
+        "Character": "F",
+        "X": 91,
+        "Glyph": 192
+      },
+      {
+        "Character": ".",
+        "X": 136,
+        "Glyph": 173
+      }
+    ],
+    [
+      {
+        "Character": "G",
+        "X": 11,
+        "Glyph": 193
+      },
+      {
+        "Character": "H",
+        "X": 23,
+        "Glyph": 194
+      },
+      {
+        "Character": "I",
+        "X": 35,
+        "Glyph": 195
+      },
+      {
+        "Character": "J",
+        "X": 67,
+        "Glyph": 196
+      },
+      {
+        "Character": "K",
+        "X": 79,
+        "Glyph": 197
+      },
+      {
+        "Character": "L",
+        "X": 91,
+        "Glyph": 198
+      },
+      {
+        "Character": ",",
+        "X": 136,
+        "Glyph": 184
+      }
+    ],
+    [
+      {
+        "Character": "M",
+        "X": 11,
+        "Glyph": 199
+      },
+      {
+        "Character": "N",
+        "X": 23,
+        "Glyph": 200
+      },
+      {
+        "Character": "O",
+        "X": 35,
+        "Glyph": 201
+      },
+      {
+        "Character": "P",
+        "X": 67,
+        "Glyph": 202
+      },
+      {
+        "Character": "Q",
+        "X": 79,
+        "Glyph": 203
+      },
+      {
+        "Character": "R",
+        "X": 91,
+        "Glyph": 204
+      },
+      {
+        "Character": "S",
+        "X": 103,
+        "Glyph": 205
+      }
+    ],
+    [
+      {
+        "Character": "T",
+        "X": 11,
+        "Glyph": 206
+      },
+      {
+        "Character": "U",
+        "X": 23,
+        "Glyph": 207
+      },
+      {
+        "Character": "V",
+        "X": 35,
+        "Glyph": 208
+      },
+      {
+        "Character": "W",
+        "X": 67,
+        "Glyph": 209
+      },
+      {
+        "Character": "X",
+        "X": 79,
+        "Glyph": 210
+      },
+      {
+        "Character": "Y",
+        "X": 91,
+        "Glyph": 211
+      },
+      {
+        "Character": "Z",
+        "X": 103,
+        "Glyph": 212
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "Character": "a",
+        "X": 11,
+        "Glyph": 213
+      },
+      {
+        "Character": "b",
+        "X": 23,
+        "Glyph": 214
+      },
+      {
+        "Character": "c",
+        "X": 35,
+        "Glyph": 215
+      },
+      {
+        "Character": "d",
+        "X": 67,
+        "Glyph": 216
+      },
+      {
+        "Character": "e",
+        "X": 79,
+        "Glyph": 217
+      },
+      {
+        "Character": "f",
+        "X": 91,
+        "Glyph": 218
+      },
+      {
+        "Character": ".",
+        "X": 136,
+        "Glyph": 173
+      }
+    ],
+    [
+      {
+        "Character": "g",
+        "X": 11,
+        "Glyph": 219
+      },
+      {
+        "Character": "h",
+        "X": 23,
+        "Glyph": 220
+      },
+      {
+        "Character": "i",
+        "X": 36,
+        "Glyph": 221
+      },
+      {
+        "Character": "j",
+        "X": 67,
+        "Glyph": 222
+      },
+      {
+        "Character": "k",
+        "X": 79,
+        "Glyph": 223
+      },
+      {
+        "Character": "l",
+        "X": 92,
+        "Glyph": 224
+      },
+      {
+        "Character": ",",
+        "X": 136,
+        "Glyph": 184
+      }
+    ],
+    [
+      {
+        "Character": "m",
+        "X": 11,
+        "Glyph": 225
+      },
+      {
+        "Character": "n",
+        "X": 23,
+        "Glyph": 226
+      },
+      {
+        "Character": "o",
+        "X": 35,
+        "Glyph": 227
+      },
+      {
+        "Character": "p",
+        "X": 67,
+        "Glyph": 228
+      },
+      {
+        "Character": "q",
+        "X": 79,
+        "Glyph": 229
+      },
+      {
+        "Character": "r",
+        "X": 92,
+        "Glyph": 230
+      },
+      {
+        "Character": "s",
+        "X": 103,
+        "Glyph": 231
+      }
+    ],
+    [
+      {
+        "Character": "t",
+        "X": 11,
+        "Glyph": 232
+      },
+      {
+        "Character": "u",
+        "X": 23,
+        "Glyph": 233
+      },
+      {
+        "Character": "v",
+        "X": 35,
+        "Glyph": 234
+      },
+      {
+        "Character": "w",
+        "X": 67,
+        "Glyph": 235
+      },
+      {
+        "Character": "x",
+        "X": 79,
+        "Glyph": 236
+      },
+      {
+        "Character": "y",
+        "X": 91,
+        "Glyph": 237
+      },
+      {
+        "Character": "z",
+        "X": 103,
+        "Glyph": 238
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "Character": "0",
+        "X": 11,
+        "Glyph": 161
+      },
+      {
+        "Character": "1",
+        "X": 33,
+        "Glyph": 162
+      },
+      {
+        "Character": "2",
+        "X": 55,
+        "Glyph": 163
+      },
+      {
+        "Character": "3",
+        "X": 77,
+        "Glyph": 164
+      },
+      {
+        "Character": "4",
+        "X": 99,
+        "Glyph": 165
+      }
+    ],
+    [
+      {
+        "Character": "5",
+        "X": 11,
+        "Glyph": 166
+      },
+      {
+        "Character": "6",
+        "X": 33,
+        "Glyph": 167
+      },
+      {
+        "Character": "7",
+        "X": 55,
+        "Glyph": 168
+      },
+      {
+        "Character": "8",
+        "X": 77,
+        "Glyph": 169
+      },
+      {
+        "Character": "9",
+        "X": 99,
+        "Glyph": 170
+      }
+    ],
+    [
+      {
+        "Character": "!",
+        "X": 12,
+        "Glyph": 171
+      },
+      {
+        "Character": "?",
+        "X": 33,
+        "Glyph": 172
+      },
+      {
+        "Character": "\u2642",
+        "X": 55,
+        "Glyph": 181
+      },
+      {
+        "Character": "\u2640",
+        "X": 77,
+        "Glyph": 182
+      },
+      {
+        "Character": "/",
+        "X": 99,
+        "Glyph": 186
+      },
+      {
+        "Character": "-",
+        "X": 122,
+        "Glyph": 174
+      }
+    ],
+    [
+      {
+        "Character": "\u2026",
+        "X": 11,
+        "Glyph": 176
+      },
+      {
+        "Character": "\u201c",
+        "X": 33,
+        "Glyph": 177
+      },
+      {
+        "Character": "\u201d",
+        "X": 55,
+        "Glyph": 178
+      },
+      {
+        "Character": "\u2018",
+        "X": 79,
+        "Glyph": 179
+      },
+      {
+        "Character": "'",
+        "X": 101,
+        "Glyph": 180
+      }
+    ]
+  ]
+]

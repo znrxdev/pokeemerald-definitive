@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "OldaleTown_House2",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "C84B848C127911B1F91E89FF12DBFECD20581327207C132676B4A3DC54ADEEB7"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "2E7D629D9C7FEDCF65AC1172F62407FA3AFC1A14646990EDFDE9E995220ABCB6"
+    }
+  ]
+}

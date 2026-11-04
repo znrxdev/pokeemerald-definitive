@@ -2,15 +2,17 @@ using Emerald.Core;
 using System.Text.Json;
 namespace Emerald.Battle;
 
-/// <summary>Original Gen9 learnsets/EV yields for the current executable species set.
+/// <summary>Expansion progression, with the Emerald level-up learnsets for the three base Hoenn starters.
 /// EXP context is an ordinary untraded participant without Lucky Egg, affection or EXP Charm.</summary>
 public static class SourceProgressionRules067
 {
     private sealed record MoveRow(byte Level,ushort Id,string Symbol);
     private sealed record SpeciesRow(ushort Id,string Name,MoveRow[] Moves,ushort[] Effort,int UnevolvedBonusLevel,string SourcePath,string SourceSha256,string LearnsetSymbol);
     private sealed record Document(int Schema,int Generation,SpeciesRow[] Species,uint[] ScalingFactors,Dictionary<string,string> SourceHashes,string SourcePlanSha256);
+    private sealed record StarterDocument(int Schema,int Generation,Dictionary<SpeciesId,MoveRow[]> Learnsets,Dictionary<string,string> SourceHashes);
     private static readonly Document Data=Load();
     private static readonly IReadOnlyDictionary<SpeciesId,SpeciesRow> Species=Data.Species.ToDictionary(row=>(SpeciesId)row.Id);
+    private static readonly IReadOnlyDictionary<SpeciesId,MoveRow[]> StarterLearnsets=LoadStarters();
     private static Document Load()
     {
         using var stream=typeof(SourceProgressionRules067).Assembly.GetManifestResourceStream("Emerald.Battle.Data.progression-067.json")??throw new InvalidDataException("Missing source progression data.");
@@ -21,7 +23,21 @@ public static class SourceProgressionRules067
             throw new InvalidDataException("Unreviewed source progression profile.");
         return data;
     }
-    public static IReadOnlyList<LevelUpMove> Learnset(SpeciesId species)=>Species[species].Moves.Select(m=>new LevelUpMove(m.Level,(MoveId)m.Id)).ToArray();
+    private static IReadOnlyDictionary<SpeciesId,MoveRow[]> LoadStarters()
+    {
+        using var stream=typeof(SourceProgressionRules067).Assembly.GetManifestResourceStream("Emerald.Battle.Data.hoenn-starter-learnsets-008.json")
+            ?? throw new InvalidDataException("Missing Emerald starter learnsets.");
+        var data=JsonSerializer.Deserialize<StarterDocument>(stream) ?? throw new InvalidDataException("Empty Emerald starter learnsets.");
+        if(data.Schema!=1||data.Generation!=3||data.SourceHashes.Count!=2||data.SourceHashes.Values.Any(h=>h.Length!=64)||
+            !data.Learnsets.Keys.Order().SequenceEqual(new[]{SpeciesId.Treecko,SpeciesId.Torchic,SpeciesId.Mudkip})||
+            data.Learnsets.Values.Any(rows=>rows.Length==0||rows[0].Level!=1||rows.Any(m=>m.Level is <1 or >100)||
+                !rows.Select(m=>m.Level).SequenceEqual(rows.Select(m=>m.Level).Order())))
+            throw new InvalidDataException("Invalid Emerald starter learnset projection.");
+        return data.Learnsets;
+    }
+    public static IReadOnlyList<LevelUpMove> Learnset(SpeciesId species)=>
+        (StarterLearnsets.TryGetValue(species,out var starter)?starter:Species[species].Moves)
+            .Select(m=>new LevelUpMove(m.Level,(MoveId)m.Id)).ToArray();
     public static IReadOnlyList<MoveId> InitialMoves(SpeciesId species,byte level)
     {
         if(level is <1 or >100)throw new ArgumentOutOfRangeException(nameof(level));
@@ -44,10 +60,13 @@ public static class SourceProgressionRules067
     {
         var v=Species[species].Effort;return new(v[0],v[1],v[2],v[3],v[4],v[5]);
     }
-    public static uint Experience(PersistentPokemon defeated,PersistentPokemon recipient)
+    public static uint Experience(PersistentPokemon defeated,PersistentPokemon recipient,bool sharedOnly=false)
     {
         if(recipient.Level>=100)return 0;
         ulong value=(uint)(SpeciesCatalog.Get(defeated.Species).ExperienceYield*defeated.Level/5);
+        // GEN_LATEST split rules grant the held item recipient half the base
+        // amount before applying level scaling. A participant already gets full EXP.
+        if(sharedOnly)value=Math.Max(1,value/2);
         int evolution=Species[recipient.Species].UnevolvedBonusLevel;
         if(evolution>0&&recipient.Level>=evolution)value=value*4915/4096;
         value=value*Data.ScalingFactors[defeated.Level*2+10]/Data.ScalingFactors[defeated.Level+recipient.Level+10]+1;
@@ -68,10 +87,18 @@ public static class SourceProgressionRules067
         for(int i=0;i<6;i++){int gain=Math.Max(0,Math.Min(add[i],Math.Min(perStatCap-values[i],510-total)));values[i]+=(ushort)gain;total+=gain;}
         return new(values[0],values[1],values[2],values[3],values[4],values[5]);
     }
-    public static PartyExperienceProgressionResult Preview(PartyPokemon member,PersistentPokemon defeated,IEnumerable<LevelUpMove>? levelUpLearnset=null)
+    public static IEnumerable<int> Recipients(PartyState party,IReadOnlySet<int> participants)
+    {
+        for(int slot=0;slot<party.Slots.Count;slot++)
+            if(participants.Contains(slot) && party.Slots[slot] is {IsFainted:false}) yield return slot;
+        for(int slot=0;slot<party.Slots.Count;slot++)
+            if(!participants.Contains(slot) && party.Slots[slot] is {IsFainted:false,HeldItem:ItemId.ExpShare}) yield return slot;
+    }
+    public static PartyExperienceProgressionResult Preview(PartyPokemon member,PersistentPokemon defeated,
+        IEnumerable<LevelUpMove>? levelUpLearnset=null,bool sharedOnly=false)
     {
         if(member.IsFainted)throw new InvalidOperationException("Fainted recipients cannot receive ordinary battle EXP.");
-        uint reward=Experience(defeated,member.Pokemon);
+        uint reward=Experience(defeated,member.Pokemon,sharedOnly);
         var withEffort=member with{Pokemon=member.Pokemon with{EVs=AddEffort(member.Pokemon.EVs,YieldFor(defeated.Species,member))}};
         var learnset=(levelUpLearnset??Learnset(member.Pokemon.Species)).ToArray();
         var preview=ExperienceProgression.ApplyToPartyMember(withEffort,reward,learnset);

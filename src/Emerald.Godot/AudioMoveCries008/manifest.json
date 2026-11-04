@@ -1,0 +1,267 @@
+{
+  "Schema": 1,
+  "Assets": {
+    "GROWL_TREECKO": {
+      "Frames": 44301,
+      "Sha256": "d1dfc10a28b513926634198d863116b62fd40728c1bf27bf4b2bd9fdb8590dd7",
+      "RawToolIndexes": [
+        1480,
+        321
+      ]
+    },
+    "GROWL_TORCHIC": {
+      "Frames": 39871,
+      "Sha256": "59ed29930b35fb4f36a3162a69e685d98ba3fa2836fd5131d80d6bfb712785f3",
+      "RawToolIndexes": [
+        1484,
+        325
+      ]
+    },
+    "GROWL_MUDKIP": {
+      "Frames": 35440,
+      "Sha256": "8597d5b795031f9a15a39f4cf1845b29c45ab0259b3f88f851f75d8babf17300",
+      "RawToolIndexes": [
+        1488,
+        329
+      ]
+    },
+    "GROWL_POOCHYENA": {
+      "Frames": 39132,
+      "Sha256": "2109cd58ee942c26e11802d20f2050ad1f8681ca0ab1842ef915decbd6952355",
+      "RawToolIndexes": [
+        1492,
+        333
+      ]
+    },
+    "GROWL_ZIGZAGOON": {
+      "Frames": 43562,
+      "Sha256": "09daeb8982491784c124e8aea16ff594fa8c8630c7a3e910a435ffc72908f0b1",
+      "RawToolIndexes": [
+        1494,
+        335
+      ]
+    },
+    "GROWL_WURMPLE": {
+      "Frames": 37656,
+      "Sha256": "14b4e84ea7cc8e624dabfdb3a0105b3d87eb4feece3eea22af43e7845519e47f",
+      "RawToolIndexes": [
+        1497,
+        338
+      ]
+    },
+    "GROWL_LOTAD": {
+      "Frames": 22150,
+      "Sha256": "577f7bbb3d8d2153087cf9a9df3854ae0ed670bb74fb95a7746c726a3645e210",
+      "RawToolIndexes": [
+        1502,
+        343
+      ]
+    },
+    "GROWL_SEEDOT": {
+      "Frames": 36917,
+      "Sha256": "599d38b35c7495505b4f6549c7eac92a82eac60d6e29fad24f73ae678374902e",
+      "RawToolIndexes": [
+        1505,
+        346
+      ]
+    },
+    "GROWL_RALTS": {
+      "Frames": 40609,
+      "Sha256": "57607fe0364f6d5856b25be0b37ce7547186d79e6851cac026f967878f89c2aa",
+      "RawToolIndexes": [
+        1512,
+        353
+      ]
+    },
+    "GROWL_WINGULL": {
+      "Frames": 45039,
+      "Sha256": "bc72fa9a04ff23983d44ffb4b201a28fdb18a4ef1c57204104f2aa9a4d8fdd47",
+      "RawToolIndexes": [
+        1510,
+        351
+      ]
+    },
+    "GROWL_SHROOMISH": {
+      "Frames": 38394,
+      "Sha256": "dccd70a02a4ae02c5d9dfca10c5c17ed8b9d81356398c4e47939aeb1f4c25515",
+      "RawToolIndexes": [
+        1520,
+        361
+      ]
+    },
+    "GROWL_TAILLOW": {
+      "Frames": 28058,
+      "Sha256": "8d5aea33d73e2f0663604448630af7b987eba34bddf47775f7141a35bee612f5",
+      "RawToolIndexes": [
+        1508,
+        349
+      ]
+    },
+    "GROWL_GROVYLE": {
+      "Frames": 62760,
+      "Sha256": "cbe6d41f463040a5fd3c0a3f210cfbcbd7b7a68a4ec87071fb097ee43ce1057b",
+      "RawToolIndexes": [
+        1481,
+        322
+      ]
+    },
+    "GROWL_COMBUSKEN": {
+      "Frames": 80480,
+      "Sha256": "3ab9a842432b31e408d3e1cdd570ce8217b4be65ebf68b23bd31d788d05c7302",
+      "RawToolIndexes": [
+        1485,
+        326
+      ]
+    },
+    "GROWL_MARSHTOMP": {
+      "Frames": 55376,
+      "Sha256": "bc558d7cc489bb7565bf64f8d79cdea1dc24aaeca3e61a67fcd189097ff214e9",
+      "RawToolIndexes": [
+        1489,
+        330
+      ]
+    },
+    "GROWL_LOMBRE": {
+      "Frames": 50208,
+      "Sha256": "479f7ee22318b420eff753cb98346163831dca9809508e066e868c3214570db9",
+      "RawToolIndexes": [
+        1503,
+        344
+      ]
+    },
+    "GROWL_SLUGMA": {
+      "Frames": 55376,
+      "Sha256": "1b6c1c5bccca2861b1b0b1b1f215cc0bee64138f0bfb580e394b5918f02a6534",
+      "RawToolIndexes": [
+        1447,
+        288
+      ]
+    },
+    "GROWL_ZUBAT": {
+      "Frames": 60544,
+      "Sha256": "4ddb51b7a279a248e466e940fe1bdb1b84bf1b44298802c19842be97f0c9d2ea",
+      "RawToolIndexes": [
+        1211,
+        52
+      ]
+    },
+    "GROWL_CARVANHA": {
+      "Frames": 40609,
+      "Sha256": "812942c73fe75022006dc91b2da2c6f6af0950945076b236a2ea1c49bc8865a9",
+      "RawToolIndexes": [
+        1560,
+        401
+      ]
+    },
+    "GROWL_ELECTRIKE": {
+      "Frames": 45777,
+      "Sha256": "f035f63e5eaaab8f114ec2bd0529ac45aa42bd964648e4e757f00e31e6100143",
+      "RawToolIndexes": [
+        1548,
+        389
+      ]
+    },
+    "GROWL_VOLTORB": {
+      "Frames": 71620,
+      "Sha256": "363639455339a3ad275bba1024471c5b015ba9cec781c5267442634403b4e321",
+      "RawToolIndexes": [
+        1285,
+        126
+      ]
+    },
+    "GROWL_MAGNEMITE": {
+      "Frames": 59806,
+      "Sha256": "4fa7a6e7d36a7d40ace0c07b14b750a366fadd8e8efec6620d15746fe7d2f44c",
+      "RawToolIndexes": [
+        1261,
+        102
+      ]
+    },
+    "GROWL_MANECTRIC": {
+      "Frames": 64236,
+      "Sha256": "1ce9c28a8b361016e796098add815be495d2945ecde0771d29e18c74326b5c52",
+      "RawToolIndexes": [
+        1549,
+        390
+      ]
+    },
+    "GROWL_MEDITITE": {
+      "Frames": 36917,
+      "Sha256": "7f720465eae4523a3d77bea1c8e380efbb2b899dd13da4881dd25391e165284b",
+      "RawToolIndexes": [
+        1545,
+        386
+      ]
+    },
+    "GROWL_GULPIN": {
+      "Frames": 36179,
+      "Sha256": "dc536a5c8b863b7abfc31835849ca89511b6c208088fe34766e67d8febd1069d",
+      "RawToolIndexes": [
+        1558,
+        399
+      ]
+    },
+    "GROWL_VOLBEAT": {
+      "Frames": 43562,
+      "Sha256": "987ce9f213da9eb7c44b8e63c9322858d137a4827010a8b4ff2c722cb47d6a2b",
+      "RawToolIndexes": [
+        1553,
+        394
+      ]
+    },
+    "GROWL_ILLUMISE": {
+      "Frames": 55376,
+      "Sha256": "9769345f88fceef0a9aa962929c770e84decf20fcacbb8a8807d3fed409a2063",
+      "RawToolIndexes": [
+        1554,
+        395
+      ]
+    },
+    "GROWL_DUSKULL": {
+      "Frames": 42086,
+      "Sha256": "948519781f2a34d5204639677f6b909e4c5ed7b6af619a86e6defed801940cf4",
+      "RawToolIndexes": [
+        1601,
+        442
+      ]
+    },
+    "GROWL_NOSEPASS": {
+      "Frames": 47992,
+      "Sha256": "b0ba920ac6e03c6589a939639a9d859cbc789c8cd4fd0cd1c21b45d2d178e658",
+      "RawToolIndexes": [
+        1533,
+        374
+      ]
+    },
+    "HOWL_POOCHYENA": {
+      "Frames": 19197,
+      "Sha256": "f5a2bebc13532787366e2525b806261130287ec5f5cf55f24dab56f1a883138d",
+      "RawToolIndexes": [
+        333
+      ]
+    },
+    "HOWL_ELECTRIKE": {
+      "Frames": 25104,
+      "Sha256": "4ad580e61e1d30580d1bfd9f122c6a5930cfb3af81d14105aeff156cc69e8726",
+      "RawToolIndexes": [
+        389
+      ]
+    },
+    "HOWL_MANECTRIC": {
+      "Frames": 42086,
+      "Sha256": "265b8fce393d66581116669bfbf676c325a7066c910813727ea6f96dbde7b60e",
+      "RawToolIndexes": [
+        390
+      ]
+    }
+  },
+  "Sources": {
+    "src/sound.c": "a00e1fa37926e37af99b11604758c2d2aad4b9ae9bc01fefe4851858318ddd91",
+    "src/battle_anim_sound_tasks.c": "9a203528a3130374a93f5aee5626cdbafe3dcf9113eaf7daf7250eea70374bd9",
+    "src/m4a.c": "a8edec42ef3626391d98bf8ac668a812443a889bdea3e0416ac79d4d23b86e73",
+    "sound/cry_tables.inc": "fee2ac6ded2a9bc1ec7c70871e6dd6a5f6e35c62ebb68165ca34e74982f1db29",
+    "sound/direct_sound_data.inc": "cf953a4d730f0ed5321c9d839ec222f6116586ba9543fdbc7d443a53d8dffecd",
+    "data/battle_anim_scripts.s": "99fb4f6ed6ad92a8d1eedb837cccf5d570116b38c408d5921d71b43522c2efb2"
+  },
+  "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4"
+}

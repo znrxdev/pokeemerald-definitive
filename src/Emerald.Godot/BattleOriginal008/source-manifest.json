@@ -1,0 +1,194 @@
+{
+  "Status": "SOURCE_PIXELS_PROJECTED",
+  "Sources": [
+    {
+      "Path": "src/battle_bg.c",
+      "Bytes": 38316,
+      "Sha256": "759a49f59b967bd6b6e6cf66543ff78e10ffc52d0c004086ca66b3b345f69623"
+    },
+    {
+      "Path": "src/battle_interface.c",
+      "Bytes": 112617,
+      "Sha256": "c5bdfd432712ef5b9e28ffffa5fce7744a77cd279a1b1d1da69d30554df1ed70"
+    },
+    {
+      "Path": "src/battle_gfx_sfx_util.c",
+      "Bytes": 52728,
+      "Sha256": "afe5bc764192b49af844b7c6bdcee3d97581a029b1d0eee2ff6dfa6f9c4fda32"
+    },
+    {
+      "Path": "src/data/battle_environment.h",
+      "Bytes": 21903,
+      "Sha256": "51b5fab2b1e53f971de089451bf6c757d7769436eecdc8327a366fca9b5b11ca"
+    },
+    {
+      "Path": "include/config/battle.h",
+      "Bytes": 55893,
+      "Sha256": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a"
+    },
+    {
+      "Path": "src/graphics.c",
+      "Bytes": 168215,
+      "Sha256": "2b291bcdad0cdc49cef6393a93f292fedf2b8a8bde8075df5b5387d7307ac5ec"
+    },
+    {
+      "Path": "graphics/battle_environment/tall_grass/tiles.png",
+      "Bytes": 739,
+      "Sha256": "51718058919d02c824f8f4cba9587bb083e8f5306e935cb8450202c2c764f104"
+    },
+    {
+      "Path": "graphics/battle_environment/tall_grass/palette.pal",
+      "Bytes": 516,
+      "Sha256": "651a7c2155c1614d1038cb9754d078595ec20752bf7a1f32ace70b1a777c6d2a"
+    },
+    {
+      "Path": "graphics/battle_environment/tall_grass/map.bin",
+      "Bytes": 4096,
+      "Sha256": "9998a214d3e803313279070772c3fff6eaa1506b49f9fff3cde6583a7bc2fb60"
+    },
+    {
+      "Path": "graphics/battle_environment/building/tiles.png",
+      "Bytes": 709,
+      "Sha256": "cee1ec4edb3f719997a2ba0f96704f909068aa70e85b3df5ac6d5788d5731d84"
+    },
+    {
+      "Path": "graphics/battle_environment/building/palette.pal",
+      "Bytes": 542,
+      "Sha256": "21efe6d0be57151766fb6236d87889334ed9e57e7e576fce28b6e1e2d464876e"
+    },
+    {
+      "Path": "graphics/battle_environment/building/map.bin",
+      "Bytes": 4096,
+      "Sha256": "c69a7d15ae064148fa682dbf512eb8c7dd053139c09f439edfe5054b722d7f89"
+    },
+    {
+      "Path": "graphics/battle_interface/ball_status_bar.png",
+      "Bytes": 174,
+      "Sha256": "d974b5ef0bf274d28898432e58b847e9c81f689c65780f236b635426d990e643"
+    },
+    {
+      "Path": "graphics/battle_interface/ball_display.png",
+      "Bytes": 191,
+      "Sha256": "ae1723f4e5ff4d36b8769e90d3246e3c083e405f6b89e759d068007571814ad3"
+    },
+    {
+      "Path": "graphics/battle_interface/healthbox_singles_player.png",
+      "Bytes": 328,
+      "Sha256": "1132c0e2fb6cba10ada7ff7ef9b05603c68e19caf1a76276d59f9eb51b5a11fa"
+    },
+    {
+      "Path": "graphics/battle_interface/healthbox_singles_opponent.png",
+      "Bytes": 278,
+      "Sha256": "84e7640560f66cd457bc3104aa1ffd16581ad8c7d3b8e38dc77f9a7c1b47bc6a"
+    },
+    {
+      "Path": "graphics/battle_interface/hpbar.png",
+      "Bytes": 217,
+      "Sha256": "738ff4fcf4d7672e76e0f1bc99587f0499d7c71ae7a6ac87e5447d77fa3cdc05"
+    },
+    {
+      "Path": "graphics/battle_interface/expbar.png",
+      "Bytes": 166,
+      "Sha256": "a9c11f47536e1998dc3e1fd14aba21ad024dc04d4085c967c311d647eef56518"
+    },
+    {
+      "Path": "graphics/battle_interface/hpbar_anim.png",
+      "Bytes": 216,
+      "Sha256": "873b522b60147b0d0afcea0fcef59b43a0a7c40cd950f963f29fba4b3585c5d8"
+    },
+    {
+      "Path": "graphics/battle_interface/textbox_0.pal",
+      "Bytes": 203,
+      "Sha256": "14a5bb6e874cbed8ed04c018eb2c0358966a553cd0222fb981bb84c6a2c9e5a4"
+    },
+    {
+      "Path": "graphics/battle_interface/textbox_1.pal",
+      "Bytes": 185,
+      "Sha256": "b403ca41fd1b4479d555bfc24aa4b4bafbfad049950695aa1a9e9c5430bb47aa"
+    },
+    {
+      "Path": "graphics/battle_interface/textbox.png",
+      "Bytes": 444,
+      "Sha256": "94c6a1891b600f7b622659c8c08fc34e905d29b453091a48c8bc2405ba05c50b"
+    },
+    {
+      "Path": "graphics/battle_interface/textbox_map.bin",
+      "Bytes": 4096,
+      "Sha256": "469a866fe10af029afea67a23f5ab0c0102c675d6a16115089712d1717550d2d"
+    },
+    {
+      "Path": "graphics/battle_interface/status.png",
+      "Bytes": 553,
+      "Sha256": "c171957c41118aa332fba02222926e79125506991c5484ce70781bea30d3e166"
+    }
+  ],
+  "Outputs": [
+    {
+      "Path": "tall_grass.png",
+      "Bytes": 1588,
+      "Sha256": "f1cc58c232c2221dcc2d4b14f05627539ce107bf6fa5dfff3d7dc4382de536c8"
+    },
+    {
+      "Path": "building.png",
+      "Bytes": 1441,
+      "Sha256": "2bb5ebf6ee6f1375dffede988f4af92bacfbe683267b235186b2e10e3db6aec6"
+    },
+    {
+      "Path": "healthbox-player.png",
+      "Bytes": 516,
+      "Sha256": "df31580909b0aefa5fb9ac497b932ee1b891a65933d8db63decb3fa7395b7638"
+    },
+    {
+      "Path": "healthbox-opponent.png",
+      "Bytes": 419,
+      "Sha256": "f229c3778fc333b70f2b5f8d1c2bb8ee747410a35356a20ec3abe284ddb66dcb"
+    },
+    {
+      "Path": "hpbar.png",
+      "Bytes": 252,
+      "Sha256": "9c31f830409808859c4133ea9231ae4f5653fd08335be9332156c91f0f841057"
+    },
+    {
+      "Path": "expbar.png",
+      "Bytes": 166,
+      "Sha256": "767f8f9d8c1b2d93c58b0a044d8fdc6735efd336c619ac7ae90f605bf2bbd61c"
+    },
+    {
+      "Path": "hpbar_anim.png",
+      "Bytes": 254,
+      "Sha256": "1f364bff1f49729d1e669c38871db7995fc0c2bc2c47b643f929eae2533d9563"
+    },
+    {
+      "Path": "message-frame.png",
+      "Bytes": 509,
+      "Sha256": "fb500aab06184994fe013c5b4c06790c37a60b8b2051a7fd373925421c53c6e6"
+    },
+    {
+      "Path": "status-PSN.png",
+      "Bytes": 187,
+      "Sha256": "c22b707a87cb6d8f47cbc619750fd05951f658a6150648b03a2a807bab48103b"
+    },
+    {
+      "Path": "status-PAR.png",
+      "Bytes": 179,
+      "Sha256": "00523e92d314d89edf8e26568e29a6a60e44009481590028e56ffc8f941e0652"
+    },
+    {
+      "Path": "status-SLP.png",
+      "Bytes": 179,
+      "Sha256": "df210c7fd157771a58631b1dab184499c1318ca44961d1f99f551f39fa92df6a"
+    },
+    {
+      "Path": "status-FRZ.png",
+      "Bytes": 187,
+      "Sha256": "5a3678f54944313bd641168333cb298fd64d2df18f760c7415206d28dcf8fb66"
+    },
+    {
+      "Path": "status-BRN.png",
+      "Bytes": 181,
+      "Sha256": "f2e0282a6265082319ea30df171fb8450dbd8c369056c7cbb49ae7d377282eec"
+    }
+  ],
+  "Rules": "BG3 32-column tilemap, palette base2, tile flips, RGB5 expansion; OBJ index0 transparent. Original HP and EXP tile variants remain dynamic at runtime.",
+  "Scope": "Singles presentation in the opening grass maps. Building assets available for the existing indoor presentation consumer. No C execution or edits."
+}

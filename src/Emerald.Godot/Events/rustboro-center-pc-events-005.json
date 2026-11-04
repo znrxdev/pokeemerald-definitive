@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "RustboroCity_PokemonCenter_1F_EventScript_Boy",
+      "program": {
+        "schemaVersion": 1,
+        "label": "RustboroCity_PokemonCenter_1F_EventScript_Boy",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/RustboroCity_PokemonCenter_1F/scripts.inc",
+        "sourceLine": 23,
+        "sourceSha256": "491077EB9CE95E74D98F5CC99DA07850D22F740226E6FA8CAC64D8B7C1B11C7A",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_PokemonCenter_1F_Text_MaleAndFemalePokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroCity_PokemonCenter_1F_EventScript_Girl",
+      "program": {
+        "schemaVersion": 1,
+        "label": "RustboroCity_PokemonCenter_1F_EventScript_Girl",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/RustboroCity_PokemonCenter_1F/scripts.inc",
+        "sourceLine": 27,
+        "sourceSha256": "491077EB9CE95E74D98F5CC99DA07850D22F740226E6FA8CAC64D8B7C1B11C7A",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_PokemonCenter_1F_Text_HMCutNextDoor",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroCity_PokemonCenter_1F_EventScript_Man",
+      "program": {
+        "schemaVersion": 1,
+        "label": "RustboroCity_PokemonCenter_1F_EventScript_Man",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/RustboroCity_PokemonCenter_1F/scripts.inc",
+        "sourceLine": 19,
+        "sourceSha256": "491077EB9CE95E74D98F5CC99DA07850D22F740226E6FA8CAC64D8B7C1B11C7A",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCity_PokemonCenter_1F_Text_PokemonHavePersonalities",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_PokemonCenter_1F_Text_MaleAndFemalePokemon",
+      "sourcePath": "data/maps/RustboroCity_PokemonCenter_1F/scripts.inc",
+      "sourceLine": 37,
+      "sourceSha256": "491077EB9CE95E74D98F5CC99DA07850D22F740226E6FA8CAC64D8B7C1B11C7A",
+      "rawText": "Just like people, there are male and\\nfemale POK\u00E9MON.\\pBut no one seems to have any idea how\\nthey\u0027re different.",
+      "displayText": "Just like people, there are male and\nfemale POK\u00E9MON.\fBut no one seems to have any idea how\nthey\u0027re different.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_PokemonCenter_1F_Text_HMCutNextDoor",
+      "sourcePath": "data/maps/RustboroCity_PokemonCenter_1F/scripts.inc",
+      "sourceLine": 43,
+      "sourceSha256": "491077EB9CE95E74D98F5CC99DA07850D22F740226E6FA8CAC64D8B7C1B11C7A",
+      "rawText": "The man next door gave me an HM!\\pI used it to teach my POK\u00E9MON how to\\nCUT down skinny trees.",
+      "displayText": "The man next door gave me an HM!\fI used it to teach my POK\u00E9MON how to\nCUT down skinny trees.",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "RustboroCity_PokemonCenter_1F_Text_PokemonHavePersonalities",
+      "sourcePath": "data/maps/RustboroCity_PokemonCenter_1F/scripts.inc",
+      "sourceLine": 31,
+      "sourceSha256": "491077EB9CE95E74D98F5CC99DA07850D22F740226E6FA8CAC64D8B7C1B11C7A",
+      "rawText": "My POK\u00E9MON has a NAIVE nature, and my\\nfriend\u0027s has a JOLLY nature.\\pIt\u0027s fascinating how POK\u00E9MON have\\npersonalities!",
+      "displayText": "My POK\u00E9MON has a NAIVE nature, and my\nfriend\u0027s has a JOLLY nature.\fIt\u0027s fascinating how POK\u00E9MON have\npersonalities!",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

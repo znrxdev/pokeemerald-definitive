@@ -12,7 +12,7 @@ public sealed partial class WorldState
     private readonly Dictionary<string,string> _textVariables=new(StringComparer.Ordinal);
     public void SetTextVariable(string key,string value)
     {if(key is not("STR_VAR_1"or"STR_VAR_2"or"STR_VAR_3"))throw new NotSupportedException("Unsupported source text buffer.");_textVariables[key]=value;}
-    public IReadOnlyDictionary<string,string> TextVariables=>new Dictionary<string,string>(_textVariables,StringComparer.Ordinal){{"PLAYER",PlayerName},{"KUN",""},{"RIVAL",SourceSceneRules066.Text(GetVar("VAR_PLAYER_GENDER")==0?"May":"Brendan")}};
+    public IReadOnlyDictionary<string,string> TextVariables=>new Dictionary<string,string>(_textVariables,StringComparer.Ordinal){{"PLAYER",PlayerName},{"KUN",""},{"REGION","HOENN"},{"RIVAL",SourceSceneRules066.Text(GetVar("VAR_PLAYER_GENDER")==0?"May":"Brendan")}};
     public string? SavedMusic {get;private set;}
     public void SaveMusic(string id){if(!id.StartsWith("MUS_",StringComparison.Ordinal))throw new InvalidDataException("Unresolved music ID.");SavedMusic=id=="MUS_DUMMY"?null:id;}
     public string DefaultMusic
@@ -59,6 +59,13 @@ public sealed partial class WorldState
     }
     private readonly Dictionary<string,string> _sourceGraphics=new(StringComparer.Ordinal);
     public IReadOnlyDictionary<string,string> SourceGraphics=>_sourceGraphics;
+    public string ResolveSourceGraphics(string graphicsId)
+    {
+        const string dynamicPrefix = "OBJ_EVENT_GFX_VAR_";
+        return graphicsId.StartsWith(dynamicPrefix, StringComparison.Ordinal)
+            ? _sourceGraphics.GetValueOrDefault("VAR_OBJ_GFX_ID_" + graphicsId[dynamicPrefix.Length..]) ?? graphicsId
+            : graphicsId;
+    }
     public void SetSourceGraphics(string variable,int value,string symbol)
     {
         if(!variable.StartsWith("VAR_OBJ_GFX_ID_",StringComparison.Ordinal)||!symbol.StartsWith("OBJ_EVENT_GFX_",StringComparison.Ordinal)||value<0)throw new InvalidDataException("Invalid source graphics variable.");
@@ -228,6 +235,14 @@ public sealed partial class WorldState
             y = direction is Facing.Left or Facing.Right ? Position.Y - connection.Offset : direction == Facing.Up ? target.Height - 1 : 0;
         }
         if (EffectiveCell(target.Id,x,y) is not {} destination) return Block(WorldMovementBlockReason.Boundary);
+        bool jumping = !connected && TerrainRules.IsLedge(destination.Behavior,direction);
+        if (jumping)
+        {
+            x += x - Position.X;
+            y += y - Position.Y;
+            if (EffectiveCell(target.Id,x,y) is not {} landing) return Block(WorldMovementBlockReason.Boundary);
+            destination = landing;
+        }
         // La puerta animada es sólida para andar, pero admite la entrada norte original.
         bool targetWarp = WorldWarpResolver.Find(target, x, y, Elevation) >= 0;
         bool supportedWarp = EnableInteriorWarps && targetWarp && WorldWarpResolver.IsSupported(destination.Behavior);
@@ -248,7 +263,7 @@ public sealed partial class WorldState
         CurrentMap = target.Id;
         Position = new MapPosition(target.Id,(ushort)x,(ushort)y);
         if (origin.Elevation != 15 && destination.Elevation != 15) Elevation = destination.Elevation;
-        if (!connected) return WorldMovementResult.Moved;
+        if (!connected) return jumping ? WorldMovementResult.JumpedLedge : WorldMovementResult.Moved;
         LastWarp = new WarpTransition(previous.Map,previous.X,previous.Y,target.Id,-1,(ushort)x,(ushort)y);
         _warpCount++;
         return WorldMovementResult.Warped;
@@ -257,7 +272,7 @@ public sealed partial class WorldState
     private WorldMovementResult Block(WorldMovementBlockReason reason)
     { LastMovementBlockReason = reason; return WorldMovementResult.BlockedByBoundary; }
 
-    private bool IsDynamicObjectBlocked(string map, ushort x, ushort y)
+    internal bool IsDynamicObjectBlocked(string map, ushort x, ushort y)
         => _dynamicObjects.Any(pair => !_hiddenDynamicObjects.Contains(pair.Key)
             && pair.Value.Map == map && pair.Value.X == x && pair.Value.Y == y);
 

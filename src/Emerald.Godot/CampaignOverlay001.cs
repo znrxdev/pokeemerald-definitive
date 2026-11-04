@@ -5,8 +5,12 @@ using Emerald.Application;
 public partial class CampaignOverlay001 : Control
 {
     public string Dialogue {get;set;}="";
+    public string DialogueLayoutText {get;set;}="";
     public bool DialogueVisible {get;set;}
+    public bool SourceRecoveryNarration005 { get; set; }
+    private SourceMenuArt001? _recoveryFont005;
     public bool? ChoiceYes {get;set;}
+    public IReadOnlyList<string>? SaveInfo013 {get;set;}
     public bool MenuVisible {get;set;}
     public bool ShowControls {get;set;}
     public int Selection {get;set;}
@@ -18,12 +22,25 @@ public partial class CampaignOverlay001 : Control
     public override void _Draw()
     {
         if(_font is null)return;
+        if (DialogueVisible && SourceRecoveryNarration005)
+        {
+            _recoveryFont005 ??= new();
+            DrawRect(new(0, 0, 240, 160), Colors.Black);
+            _recoveryFont005.Text(this, Dialogue, 2, 48, "normal", new Color("ffffff"), new Color("525252"));
+            return;
+        }
         if(DialogueVisible)
         {
+            if(SaveInfo013 is {} rows)
+            {
+                _window.Draw(this,new(0,0,144,15+rows.Count*16),Options.WindowFrame);
+                for(int i=0;i<rows.Count;i++)Text(rows[i],9,7+i*16,126);
+            }
             _window.Draw(this,new(0,112,240,48),Options.WindowFrame);
             var lines=new List<string>();foreach(string paragraph in Dialogue.Replace("\f","\n").Split('\n'))
             {string line="";foreach(string word in paragraph.Split(' ',StringSplitOptions.RemoveEmptyEntries)){if(_font.Measure(line.Length==0?word:line+" "+word)>220){lines.Add(line);line="";}line=line.Length==0?word:line+" "+word;}lines.Add(line);}
-            var visible=lines.TakeLast(2).ToArray();for(int i=0;i<visible.Length;i++)Text(visible[i],9,116+i*16,222);
+            var visible=lines.TakeLast(2).ToArray();int count=Math.Clamp(FrontendCanvas001.Wrap(DialogueLayoutText.Length==0?Dialogue:DialogueLayoutText,220,_font.Measure).Length,1,2);
+            int top=120+(32-count*16)/2;for(int i=0;i<visible.Length;i++)Text(visible[i],9,top+i*16,222);
             if(ChoiceYes is {} yes){_window.Draw(this,new(162,65,76,44),Options.WindowFrame);Text((yes?">":" ")+"YES",173,70,56);Text((!yes?">":" ")+"NO",173,86,56);}
         }
         if(!MenuVisible)return;

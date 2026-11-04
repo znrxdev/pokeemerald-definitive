@@ -6,7 +6,10 @@ namespace Emerald.World;
 
 public sealed record TimedMovementProgram(string Label,string SourcePath,string SourceSha256,SourceMovementInstruction[] Instructions);
 public sealed record TimedMovementPose(string ExecutionId,string Token,string ObjectId,MapPosition From,MapPosition To,Facing Facing,
-    string Command,int ElapsedTicks,int DurationTicks,int OffsetY=0);
+    string Command,int ElapsedTicks,int DurationTicks,int OffsetY=0)
+{
+    public bool LandingEffectDisabled008 {get;init;}
+}
 public sealed record ScheduledMovementSignal(long Tick,string ExecutionId,string Token,string ObjectId,string Kind,string Command,MapPosition Position);
 
 public static class TimedMovementProgramCodec

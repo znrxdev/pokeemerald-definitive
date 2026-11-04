@@ -1,0 +1,186 @@
+{
+  "Schema": 1,
+  "Generation": 3,
+  "Learnsets": {
+    "Treecko": [
+      {
+        "Level": 1,
+        "Id": 1,
+        "Symbol": "MOVE_POUND"
+      },
+      {
+        "Level": 1,
+        "Id": 43,
+        "Symbol": "MOVE_LEER"
+      },
+      {
+        "Level": 6,
+        "Id": 71,
+        "Symbol": "MOVE_ABSORB"
+      },
+      {
+        "Level": 11,
+        "Id": 98,
+        "Symbol": "MOVE_QUICK_ATTACK"
+      },
+      {
+        "Level": 16,
+        "Id": 228,
+        "Symbol": "MOVE_PURSUIT"
+      },
+      {
+        "Level": 21,
+        "Id": 103,
+        "Symbol": "MOVE_SCREECH"
+      },
+      {
+        "Level": 26,
+        "Id": 72,
+        "Symbol": "MOVE_MEGA_DRAIN"
+      },
+      {
+        "Level": 31,
+        "Id": 97,
+        "Symbol": "MOVE_AGILITY"
+      },
+      {
+        "Level": 36,
+        "Id": 21,
+        "Symbol": "MOVE_SLAM"
+      },
+      {
+        "Level": 41,
+        "Id": 197,
+        "Symbol": "MOVE_DETECT"
+      },
+      {
+        "Level": 46,
+        "Id": 202,
+        "Symbol": "MOVE_GIGA_DRAIN"
+      }
+    ],
+    "Torchic": [
+      {
+        "Level": 1,
+        "Id": 10,
+        "Symbol": "MOVE_SCRATCH"
+      },
+      {
+        "Level": 1,
+        "Id": 45,
+        "Symbol": "MOVE_GROWL"
+      },
+      {
+        "Level": 7,
+        "Id": 116,
+        "Symbol": "MOVE_FOCUS_ENERGY"
+      },
+      {
+        "Level": 10,
+        "Id": 52,
+        "Symbol": "MOVE_EMBER"
+      },
+      {
+        "Level": 16,
+        "Id": 64,
+        "Symbol": "MOVE_PECK"
+      },
+      {
+        "Level": 19,
+        "Id": 28,
+        "Symbol": "MOVE_SAND_ATTACK"
+      },
+      {
+        "Level": 25,
+        "Id": 83,
+        "Symbol": "MOVE_FIRE_SPIN"
+      },
+      {
+        "Level": 28,
+        "Id": 98,
+        "Symbol": "MOVE_QUICK_ATTACK"
+      },
+      {
+        "Level": 34,
+        "Id": 163,
+        "Symbol": "MOVE_SLASH"
+      },
+      {
+        "Level": 37,
+        "Id": 119,
+        "Symbol": "MOVE_MIRROR_MOVE"
+      },
+      {
+        "Level": 43,
+        "Id": 53,
+        "Symbol": "MOVE_FLAMETHROWER"
+      }
+    ],
+    "Mudkip": [
+      {
+        "Level": 1,
+        "Id": 33,
+        "Symbol": "MOVE_TACKLE"
+      },
+      {
+        "Level": 1,
+        "Id": 45,
+        "Symbol": "MOVE_GROWL"
+      },
+      {
+        "Level": 6,
+        "Id": 189,
+        "Symbol": "MOVE_MUD_SLAP"
+      },
+      {
+        "Level": 10,
+        "Id": 55,
+        "Symbol": "MOVE_WATER_GUN"
+      },
+      {
+        "Level": 15,
+        "Id": 117,
+        "Symbol": "MOVE_BIDE"
+      },
+      {
+        "Level": 19,
+        "Id": 193,
+        "Symbol": "MOVE_FORESIGHT"
+      },
+      {
+        "Level": 24,
+        "Id": 300,
+        "Symbol": "MOVE_MUD_SPORT"
+      },
+      {
+        "Level": 28,
+        "Id": 36,
+        "Symbol": "MOVE_TAKE_DOWN"
+      },
+      {
+        "Level": 33,
+        "Id": 250,
+        "Symbol": "MOVE_WHIRLPOOL"
+      },
+      {
+        "Level": 37,
+        "Id": 182,
+        "Symbol": "MOVE_PROTECT"
+      },
+      {
+        "Level": 42,
+        "Id": 56,
+        "Symbol": "MOVE_HYDRO_PUMP"
+      },
+      {
+        "Level": 46,
+        "Id": 283,
+        "Symbol": "MOVE_ENDEAVOR"
+      }
+    ]
+  },
+  "SourceHashes": {
+    "src/data/pokemon/level_up_learnsets/gen_3.h": "af250f8a73d4f94f749b0575973837fcf0c72e7e3a749874b56bd947544db7e3",
+    "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200"
+  }
+}

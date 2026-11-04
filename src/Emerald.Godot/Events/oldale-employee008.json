@@ -1,0 +1,569 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "OldaleTown_EventScript_MartEmployee",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_EventScript_MartEmployee",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown/scripts.inc",
+        "sourceLine": 37,
+        "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_RECEIVED_POTION_OLDALE",
+            "value": 0,
+            "target": "16",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_TEMP_1",
+            "value": 0,
+            "target": "16",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_TEMP_1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playBgm",
+            "argument": "MUS_FOLLOW_ME",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_IWorkAtPokemonMart",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "VAR_FACING",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "19",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "24",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "29",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_PotionExplanation",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_EmployeeSouth",
+            "value": 0,
+            "target": "LOCALID_OLDALE_MART_EMPLOYEE",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022OldaleTown_Movement_EmployeeSouth\u0022,\u0022SourcePath\u0022:\u0022data/maps/OldaleTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u002221E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_PlayerSouth",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022OldaleTown_Movement_PlayerSouth\u0022,\u0022SourcePath\u0022:\u0022data/maps/OldaleTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u002221E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "34",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_EmployeeNorth",
+            "value": 0,
+            "target": "LOCALID_OLDALE_MART_EMPLOYEE",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022OldaleTown_Movement_EmployeeNorth\u0022,\u0022SourcePath\u0022:\u0022data/maps/OldaleTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u002221E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_PlayerNorth",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022OldaleTown_Movement_PlayerNorth\u0022,\u0022SourcePath\u0022:\u0022data/maps/OldaleTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u002221E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "34",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_PlayerEast",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022OldaleTown_Movement_PlayerEast\u0022,\u0022SourcePath\u0022:\u0022data/maps/OldaleTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u002221E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_EmployeeEast",
+            "value": 0,
+            "target": "LOCALID_OLDALE_MART_EMPLOYEE",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022OldaleTown_Movement_EmployeeEast\u0022,\u0022SourcePath\u0022:\u0022data/maps/OldaleTown/scripts.inc\u0022,\u0022SourceSha256\u0022:\u002221E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "34",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_ThisIsAPokemonMart",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8000",
+            "value": 28,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8001",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8006",
+            "value": 0,
+            "target": "VAR_0x8000",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "AddSourceGift008",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8007",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_0x8007",
+            "value": 0,
+            "target": "48",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playFanfare",
+            "argument": "MUS_OBTAIN_ITEM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_ObtainedTheItem",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 10,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitFanfare",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PutItemInPocket",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "49",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "55",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_PotionExplanation",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_RECEIVED_POTION_OLDALE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeDefaultBgm",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_TooBadBagIsFull",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeDefaultBgm",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Text_IWorkAtPokemonMart",
+      "sourcePath": "data/maps/OldaleTown/scripts.inc",
+      "sourceLine": 346,
+      "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+      "rawText": "Hi!\\nI work at a POK\u00E9MON MART.\\pCan I get you to come with me?",
+      "displayText": "Hi!\nI work at a POK\u00E9MON MART.\fCan I get you to come with me?",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Text_PotionExplanation",
+      "sourcePath": "data/maps/OldaleTown/scripts.inc",
+      "sourceLine": 359,
+      "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+      "rawText": "A POTION can be used anytime, so it\u0027s\\neven more useful than a POK\u00E9MON CENTER\\lin certain situations.",
+      "displayText": "A POTION can be used anytime, so it\u0027s\neven more useful than a POK\u00E9MON CENTER\u001Bin certain situations.",
+      "controls": [
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Text_ThisIsAPokemonMart",
+      "sourcePath": "data/maps/OldaleTown/scripts.inc",
+      "sourceLine": 351,
+      "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+      "rawText": "This is a POK\u00E9MON MART.\\nJust look for our blue roof.\\pWe sell a variety of goods including\\nPOK\u00E9 BALLS for catching POK\u00E9MON.\\pHere, I\u0027d like you to have this as\\na promotional item.",
+      "displayText": "This is a POK\u00E9MON MART.\nJust look for our blue roof.\fWe sell a variety of goods including\nPOK\u00E9 BALLS for catching POK\u00E9MON.\fHere, I\u0027d like you to have this as\na promotional item.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_ObtainedTheItem",
+      "sourcePath": "data/text/obtain_item.inc",
+      "sourceLine": 1,
+      "sourceSha256": "24C734D68B3A3A91275362B158FBD56548F18914D29DADECA86F74DC58167A6B",
+      "rawText": "Obtained the {STR_VAR_2}!",
+      "displayText": "Obtained the {STR_VAR_2}!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_PutItemInPocket",
+      "sourcePath": "data/text/obtain_item.inc",
+      "sourceLine": 7,
+      "sourceSha256": "24C734D68B3A3A91275362B158FBD56548F18914D29DADECA86F74DC58167A6B",
+      "rawText": "{PLAYER} put away the {STR_VAR_2}\\nin the {STR_VAR_3} POCKET.",
+      "displayText": "{PLAYER} put away the {STR_VAR_2}\nin the {STR_VAR_3} POCKET.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_TooBadBagIsFull",
+      "sourcePath": "data/text/obtain_item.inc",
+      "sourceLine": 14,
+      "sourceSha256": "24C734D68B3A3A91275362B158FBD56548F18914D29DADECA86F74DC58167A6B",
+      "rawText": "Too bad!\\nThe BAG is full\u2026",
+      "displayText": "Too bad!\nThe BAG is full\u2026",
+      "controls": [
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

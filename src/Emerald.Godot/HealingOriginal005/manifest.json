@@ -1,0 +1,27 @@
+{
+  "Status": "SOURCE_VERIFIED_ASSET_PROJECTION",
+  "Source": {
+    "graphics/field_effects/pics/pokeball_glow.png": "fc470e1181c2511483f7836888a59ab2831b9c7f76a874b791971610bb7da242",
+    "graphics/field_effects/palettes/pokeball_glow.pal": "557da95e3c8ee91542d6c84b2cb1c5f15b4472bd9551e850e0132ab831458b97",
+    "graphics/field_effects/palettes/general_0.pal": "bc6d32c43e71d26cb8dd97a72d99290f5802c4c8410ceb266e3e2408148ebaba",
+    "graphics/field_effects/pics/pokecenter_monitor/0.png": "989cd31ab8a1e91b3a0c2ca2ffbb0db790c80debbc9fa714486ed928f1bc9af5",
+    "graphics/field_effects/pics/pokecenter_monitor/1.png": "4dffd26f8327a664cfd74797ac820b2693dbca539c646036f546b54be7fc8cb1",
+    "src/field_effect.c": "67549d0d53f110d1494119fe641382fe9aaddee9561ff9afe6601eeddb47c7c2",
+    "data/field_effect_scripts.s": "989f1635bf131ac74234fb4cd8c9adbc9ceece26c71626387b82d2e659ac848c",
+    "src/data/object_events/object_event_graphics.h": "8c5c1865aaeb536b8f927c7f54863b8deca2234e33b8f066dc6a60a3c8879178"
+  },
+  "Output": {
+    "ball-base.png": "33d2372c78f9d2fa03885624b5ae52242b13a4c11d727bf443743f361ac75736",
+    "ball-mode1-phase0.png": "e3530da439def468a69ea0497f5b38f6029c3e6226d4ac5e9e044ea2940aa364",
+    "ball-mode1-phase1.png": "3ed0bb0ce561f2a973d6db85ba43b3fe706487b992c2ac787a3ad3c13783dfea",
+    "ball-mode1-phase2.png": "93273b324dbd6488c300f919b5aa1196a77045edc5411b399d5d77e755218e9f",
+    "ball-mode1-phase3.png": "48a645f7ca3411c943c6e52c962626ffa01ba7330e62dc029f911897f1864da5",
+    "ball-mode2-phase0.png": "507dcd6d5e46b656406f590453ca038e4ca1c9d114d3e5ff6ab3a67cb97ab2e2",
+    "ball-mode2-phase1.png": "94e3cace0c2cec96fa6de0e9cbf2f35dcd229464dbfee6000bd191be583c545d",
+    "ball-mode2-phase2.png": "26f95c8b64d32f84958c44f0905ddf6aea6e1df6f97a66afe1814f5e3ede4fc7",
+    "ball-mode2-phase3.png": "33d2372c78f9d2fa03885624b5ae52242b13a4c11d727bf443743f361ac75736",
+    "monitor-0.png": "9b9bf499847aa550b69d5c8a54f1cf8d04f0ef27d6aa5c6b63b33006ba87ea61",
+    "monitor-1.png": "ab511633c994c63e59511b87831c43fe33064cefaf30883ffff5eed68866855c"
+  },
+  "Rule": "Original tile order, transparent index 0, RGB5 palette. Flash modifies red and green only."
+}

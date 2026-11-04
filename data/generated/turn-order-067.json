@@ -6,6 +6,16 @@
   "QuickClawItem": 462,
   "Items": [
     {
+      "Id": 43,
+      "Symbol": "ITEM_ANTIDOTE",
+      "Parameter": 0
+    },
+    {
+      "Id": 47,
+      "Symbol": "ITEM_AWAKENING",
+      "Parameter": 0
+    },
+    {
       "Id": 1,
       "Symbol": "ITEM_POKE_BALL",
       "Parameter": 0
@@ -23,6 +33,11 @@
     {
       "Id": 4,
       "Symbol": "ITEM_MASTER_BALL",
+      "Parameter": 0
+    },
+    {
+      "Id": 5,
+      "Symbol": "ITEM_PREMIER_BALL",
       "Parameter": 0
     },
     {
@@ -93,6 +108,11 @@
     {
       "Id": 460,
       "Symbol": "ITEM_WHITE_HERB",
+      "Parameter": 0
+    },
+    {
+      "Id": 461,
+      "Symbol": "ITEM_EXP_SHARE",
       "Parameter": 0
     },
     {

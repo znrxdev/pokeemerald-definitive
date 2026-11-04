@@ -7,6 +7,7 @@ public partial class TraversalHost
 {
     private TrainerBattleMenu098? _trainerMenu;
     private BattleOverlay066? _trainerOverlay;
+    private CampaignServicesOverlay001? _battleBagOverlay005;
     private string? _trainerProofMode;
     private string? _trainerProofExecution;
     private int _trainerProofReturns;
@@ -31,11 +32,13 @@ public partial class TraversalHost
     private void SetupTrainerPresentation()
     {
         if (_session.Events is null) return;
-        _trainerMenu = new(_session.Events);
+        _trainerMenu = new(_session.Events,_session.GameState.PlayerIdentity,_session.PlayerName,(PlayerAvatar)_session.PlayerGender);
         _trainerOverlay = new() { MouseFilter = MouseFilterEnum.Ignore };
         var battleLayer = new CanvasLayer { Name = "BattlePresentationLayer", Layer = 100 };
         _viewport.AddChild(battleLayer);battleLayer.AddChild(_trainerOverlay);
         _trainerOverlay.Present(null);
+        var bagLayer=new CanvasLayer{Layer=101};_viewport.AddChild(bagLayer);
+        _battleBagOverlay005=new();bagLayer.AddChild(_battleBagOverlay005);
         InitializeBattleVisual003();
         _trainerProofPartyBefore = JsonSerializer.Serialize(_session.Party.Snapshot());
         _trainerProofRandomBefore = _session.GameState.RandomState;
@@ -45,8 +48,15 @@ public partial class TraversalHost
     {
         if(_session.WildMenu is {} wild)
         {
+            var before=wild.Snapshot.Party005;
             CampaignBattleCommand? c=code switch{Key.Up or Key.W=>CampaignBattleCommand.Up,Key.Down or Key.S=>CampaignBattleCommand.Down,Key.Left or Key.A=>CampaignBattleCommand.Left,Key.Right or Key.D=>CampaignBattleCommand.Right,Key.Z or Key.Enter or Key.Space=>CampaignBattleCommand.Confirm,Key.X or Key.Escape=>CampaignBattleCommand.Cancel,_=>null};
-            if(c is {} wildCommand)_session.SubmitWildCommand(wild.Snapshot.ExecutionId,wild.Snapshot.Revision,wildCommand);return true;
+            if(c is {} wildCommand)
+            {
+                string owner=wild.Snapshot.ExecutionId;
+                _session.SubmitWildCommand(owner,wild.Snapshot.Revision,wildCommand);
+                PlayBattlePartyCue005(owner,before,_session.WildMenu?.Snapshot.Party005);
+            }
+            return true;
         }
         if(HandleCampaignSceneKey(code))return true;
         if (_trainerMenu?.Snapshot is not { } snapshot) return false;
@@ -57,7 +67,11 @@ public partial class TraversalHost
             Key.Z or Key.Enter or Key.Space => CampaignBattleCommand.Confirm,
             Key.X or Key.Escape => CampaignBattleCommand.Cancel, _ => null
         };
-        if (command.HasValue) _trainerMenu.Handle(snapshot.ExecutionId, snapshot.Revision, command.Value);
+        if (command.HasValue)
+        {
+            _trainerMenu.Handle(snapshot.ExecutionId, snapshot.Revision, command.Value);
+            PlayBattlePartyCue005(snapshot.ExecutionId,snapshot.Party005,_trainerMenu.Snapshot?.Party005);
+        }
         return true; // Battle owns keyboard focus, including diagnostic scene shortcuts.
     }
 

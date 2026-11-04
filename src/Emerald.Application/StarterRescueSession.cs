@@ -18,7 +18,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
         get
         {
             if(_owner is null)return null;var b=_battle?.Battle;
-            var moves=b?.PlayerMoves.Select(m=>new CampaignMoveView(m,MoveCatalog.Get(m).Name,b.PlayerPp[m],MoveCatalog.Get(m).Pp)).ToArray()??[];
+            var moves=b?.PlayerMoves.Select(m=>new CampaignMoveView(m,MoveCatalog.Get(m).Name,b.PlayerPp[m],MoveCatalog.Get(m).Pp){Type=MoveCatalog.Get(m).Type}).ToArray()??[];
             return new(_owner,_revision,_phase,_starter,_yes,_action,_move,_message,b?.Player.Species,b?.Opponent.Species,b?.Player.Level??0,b?.Opponent.Level??0,b?.PlayerHp??0,b?.Player.CalculateStats().Hp??0,b?.OpponentHp??0,b?.Opponent.CalculateStats().Hp??0,moves,LastOutcome,state.RandomState)
             { PlayerIdentity003=Party.Active?.Personality??0,PlayerGender=Party.Active is {} mon?BattleCardData001.Gender(mon.Personality,SpeciesCatalog.Get(mon.Pokemon.Species).GenderRatio):null,PlayerExperience=Party.Active is {} active?BattleExperienceView001.From(active.Pokemon):null };
         }
@@ -51,8 +51,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
         }
         else if(_phase=="Actions")
         {
-            if(command is CampaignBattleCommand.Left or CampaignBattleCommand.Right)_action^=1;
-            if(command is CampaignBattleCommand.Up or CampaignBattleCommand.Down)_action^=2;
+            _action=BattleMenuGrid001.Navigate(_action,4,command);
             if(command==CampaignBattleCommand.Confirm)
             {
                 if(_action==0)_phase="Moves";
@@ -62,8 +61,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
         else if(_phase=="Moves")
         {
             int count=_battle!.Battle.PlayerMoves.Count;
-            if(command is CampaignBattleCommand.Left or CampaignBattleCommand.Up)_move=(_move+count-1)%count;
-            if(command is CampaignBattleCommand.Right or CampaignBattleCommand.Down)_move=(_move+1)%count;
+            _move=BattleMenuGrid001.Navigate(_move,count,command);
             if(command==CampaignBattleCommand.Cancel)_phase="Actions";
             if(command==CampaignBattleCommand.Confirm)
             {
@@ -84,11 +82,22 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
         var species=Starters[_starter];_=CampaignBattleRules066.InitialMoves(species,5);_=CampaignBattleRules066.InitialMoves(SpeciesId.Zigzagoon,2);
         var pending=Random;
         var player=CampaignBattleRules066.Create(species,5,ref pending) with {OriginalTrainerId=state.PlayerIdentity!.OriginalTrainerId};
+        if (state.CampaignServices005 is not null)
+        {
+            // The preceding source boundary requires Route 101. MAPSEC_ROUTE_101 is 16.
+            player = player with
+            {
+                Origin005 = new(world.PlayerName, checked((byte)world.PlayerGender), 5, 16,
+                    3, 1, SpeciesCatalog.Get(species).Friendship, 0, 0, false, false)
+            };
+        }
         var opponent=CampaignBattleRules066.Create(SpeciesId.Zigzagoon,2,ref pending);
         var candidate=new PartyState();candidate.Add(player);candidate.SelectActive(0);
         _=new PartyBattleSession(candidate,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),deferVictoryRewards:true,criticalOptions:new(FirstBattle:true));
         Random=pending;
         Party.Add(player);Party.SelectActive(0);world.SetVar("VAR_STARTER_MON",_starter);world.SetVar("VAR_RESULT",_starter);
+        state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterCaught(species);
+        state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterSeen(opponent.Pokemon.Species);
         _battle=new(Party,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),deferVictoryRewards:true,criticalOptions:new(FirstBattle:true));
         _phase="Actions";_message="Wild ZIGZAGOON appeared!";LastOutcome=null;
     }
@@ -116,7 +125,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
     public void HealParty()
     {
         if(Party.Count==0)throw new InvalidOperationException("Cannot heal an unacquired campaign party.");
-        for(int i=0;i<PartyState.MaxPartySize;i++)if(Party.Slots[i] is not null)Party.UpdateSlot(i,m=>m with{CurrentHp=m.MaxHp,Status=default,Moves=m.Moves.Select(move=>move with{CurrentPp=move.MaxPp}).ToArray()});
+        state.HealPlayerParty005();
     }
     public void Cancel(string execution){if(_owner==execution){_owner=null;_phase="Idle";}}
 }

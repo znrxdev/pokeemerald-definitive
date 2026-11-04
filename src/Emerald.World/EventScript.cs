@@ -1,11 +1,11 @@
 
 namespace Emerald.World;
 
-public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp }
+public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry }
 public enum SourceComparisonOperator : byte { LessThan, Equal, GreaterThan, LessThanOrEqual, GreaterThanOrEqual, NotEqual }
 public readonly record struct EventOperation(EventOpCode Code, string Argument = "", int Value = 0, string Target = "PLAYER", int Value2 = 0, string Argument2 = "");
 public readonly record struct EventTrace(int Pc, EventOpCode Code, string Argument, WorldEventPhase Phase);
-public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled, SuspendedForDoor, SuspendedForWarp, SuspendedForSpecial }
+public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled, SuspendedForDoor, SuspendedForWarp, SuspendedForSpecial, SuspendedForText, SuspendedForSound }
 
 public sealed class EventContext
 {
@@ -49,6 +49,7 @@ public sealed class EventScriptExecutor
 {
     private readonly IReadOnlyList<EventOperation> _operations;
     private int _pc;
+    private int? _soundWaitPc;
     public EventContext Context { get; } = new();
     public string ExecutionId { get; }
     private readonly bool _externalMovementClock;
@@ -72,7 +73,9 @@ public sealed class EventScriptExecutor
         if (Context.Phase == WorldEventPhase.SuspendedForChoice && confirmationProvider is not null && services?.Dialogue.IsOpen == true)
         {
             if (!confirmationProvider()) return;
-            if (_pc >= _operations.Count || _operations[_pc].Code != EventOpCode.CloseMessage) services.Dialogue.Close();
+            if (_pc >= _operations.Count || _operations[_pc].Code is not
+                (EventOpCode.CloseMessage or EventOpCode.WaitSe or EventOpCode.WaitMonCry))
+                services.Dialogue.Close();
             Context.Phase = WorldEventPhase.Running;
         }
         if (Context.Phase == WorldEventPhase.SuspendedForDelay && Context.DelayRemaining > 0)
@@ -112,6 +115,23 @@ public sealed class EventScriptExecutor
                     if(!services.Fanfare.Complete(ExecutionId)){Context.Phase=WorldEventPhase.SuspendedForFanfare;return;}_pc++;break;
                 case EventOpCode.PlaySe:
                     (services?.Sounds??throw new NotSupportedException("Sound request service unavailable.")).Play(ExecutionId,op.Argument);_pc++;break;
+                case EventOpCode.PlayMonCry:
+                    (services?.Sounds ?? throw new NotSupportedException("Source cry service unavailable."))
+                        .PlayCry(ExecutionId, op.Argument, op.Argument2);
+                    _pc++;
+                    break;
+                case EventOpCode.WaitSe:
+                case EventOpCode.WaitMonCry:
+                    var playback = (services?.Sounds ?? throw new NotSupportedException("Source sound wait unavailable.")).Playback();
+                    // Native scripts return after setting the callback and again after it reports completion.
+                    if (_soundWaitPc == _pc && !(op.Code == EventOpCode.WaitSe ? playback.EffectsBusy : playback.CryBusy))
+                    {
+                        _soundWaitPc = null;
+                        _pc++;
+                    }
+                    else _soundWaitPc = _pc;
+                    Context.Phase = WorldEventPhase.SuspendedForSound;
+                    return;
                 case EventOpCode.PlayBgm:
                     if(op.Value!=0)(world??throw new InvalidOperationException("Music requires world.")).SaveMusic(op.Argument);
                     (services?.Sounds??throw new NotSupportedException("Music request service unavailable.")).Music(ExecutionId,op.Argument,"BGM_START");_pc++;break;
@@ -128,7 +148,9 @@ public sealed class EventScriptExecutor
                 case EventOpCode.CloseDoor:
                     var coordinates=op.Argument.Split(',',StringSplitOptions.TrimEntries);
                     if(coordinates.Length!=2)throw new InvalidDataException("Invalid source door coordinate operands.");
-                    (services?.Doors??throw new NotSupportedException("Door service unavailable.")).Start(ExecutionId,ReadSourceValue(coordinates[0],services,world),ReadSourceValue(coordinates[1],services,world),op.Code==EventOpCode.OpenDoor);_pc++;break;
+                    (services?.Doors??throw new NotSupportedException("Door service unavailable.")).Start(ExecutionId,ReadSourceValue(coordinates[0],services,world),ReadSourceValue(coordinates[1],services,world),op.Code==EventOpCode.OpenDoor);
+                    if(op.Code==EventOpCode.OpenDoor)services.Sounds?.Play(ExecutionId,"SE_DOOR");
+                    _pc++;break;
                 case EventOpCode.WaitDoorAnimation:
                     if(services?.Doors is null)throw new NotSupportedException("Door service unavailable.");
                     if(services.Doors.IsActive){Context.Phase=WorldEventPhase.SuspendedForDoor;return;}_pc++;break;
@@ -137,11 +159,19 @@ public sealed class EventScriptExecutor
                     var warp=op.Argument.Split(':');
                     if(warp.Length!=3||!ushort.TryParse(warp[1],out var wx)||!ushort.TryParse(warp[2],out var wy))throw new InvalidDataException("Invalid source warp operands.");
                     (services?.Warps??throw new NotSupportedException("Script warp service unavailable.")).Request(ExecutionId,warp[0],wx,wy,op.Code==EventOpCode.WarpSilent);_pc++;break;
+                case EventOpCode.SpecialVar when services?.Specials is not null:
+                    ApplyVariableArithmetic(op.Target, services.Specials.Query(ExecutionId, op.Argument), world, services);
+                    _pc++;
+                    break;
                 case EventOpCode.Special when op.Argument=="CheckPlayerGender":
                     if(world is null)throw new InvalidOperationException("Source gender query requires world identity.");
                     Context.Vars["VAR_RESULT"]=world.PlayerGender;world.SetVar("VAR_RESULT",world.PlayerGender);_pc++;break;
                 case EventOpCode.Special when services?.Specials is not null:
-                    if(!services.Specials.Execute(ExecutionId,op.Argument)){Context.Phase=WorldEventPhase.SuspendedForSpecial;return;}_pc++;break;
+                    if(!services.Specials.Execute(ExecutionId,op.Argument)){Context.Phase=WorldEventPhase.SuspendedForSpecial;return;}
+                    if(services.Specials.TakeCompletedResult(ExecutionId,op.Argument) is {} specialResult)
+                        ApplyVariableArithmetic(string.IsNullOrEmpty(op.Argument2) ? "VAR_RESULT" : op.Argument2,
+                            specialResult,world,services);
+                    _pc++;break;
                 case EventOpCode.FadeScreen when services?.Specials is not null:
                     if(!services.Specials.Execute(ExecutionId,"Fade:"+op.Argument)){Context.Phase=WorldEventPhase.SuspendedForSpecial;return;}_pc++;break;
                 case EventOpCode.InitializeBerryTree:
@@ -493,7 +523,7 @@ public sealed class EventScriptExecutor
                 case EventOpCode.ApplyMovement when services?.Movement is not null && !string.IsNullOrEmpty(op.Argument2):
                     var program=TimedMovementProgramCodec.Read(op.Argument2);
                     var target=ResolveObjectTarget(op.Target);
-                    var request=services.Movement.ApplyProgram(ExecutionId,target,program);
+                    var request=services.Movement.ApplyScriptedProgram(ExecutionId,target,program);
                     Context.MovementToken=request.Token;Context.LastMovementObjectId=target;Context.MovementTokens[target]=request.Token;_pc++;break;
                 case EventOpCode.ApplyMovement when services?.Movement is not null:
                     var movementDirection = ParseFacing(op.Argument);
@@ -533,7 +563,7 @@ public sealed class EventScriptExecutor
                     if (world is null || services?.Movement is null) throw new InvalidOperationException("Face operation requires world and movement services.");
                     var faceTarget = ResolveObjectTarget(op.Target);
                     var faceDirection = string.Equals(op.Argument, "ORIGINAL", StringComparison.Ordinal)
-                        ? services.Objects?.Find(faceTarget)?.Definition.Facing ?? world.Facing
+                        ? services.Objects?.Find(faceTarget)?.OriginalFacing ?? world.Facing
                         : ParseFacing(op.Argument);
                     services.Movement.Face(ExecutionId, faceTarget, faceDirection);
                     _pc++;
@@ -563,10 +593,29 @@ public sealed class EventScriptExecutor
                     if(_externalMovementClock&&services?.Doors is not null&&services.Movement?.HasActive(ExecutionId)==true){Context.Phase=WorldEventPhase.SuspendedForMovement;return;}
                     if(_externalMovementClock && services?.Movement?.HasActive(ExecutionId)==true)throw new InvalidOperationException("Event ended with required movement still active.");
                     Context.Phase = WorldEventPhase.Completed; _pc++; return;
+                case EventOpCode.WaitMessagePrinted:
+                    if (services?.Dialogue is { IsFullyPrinted: false })
+                    {
+                        Context.Phase = WorldEventPhase.SuspendedForText;
+                        return;
+                    }
+                    _pc++;
+                    break;
+                case EventOpCode.WaitMessageButton:
+                    _pc++;
+                    if (confirmationProvider is not null && services?.Dialogue.IsOpen == true)
+                    {
+                        Context.Phase = WorldEventPhase.SuspendedForChoice;
+                        return;
+                    }
+                    break;
                 case EventOpCode.Message:
+                    // Native message/msgbox replaces the existing field printer.
+                    // PC menus intentionally keep their prompt open across a special.
+                    if (services?.Dialogue.IsOpen == true) services.Dialogue.Close();
                     services?.Dialogue.Show(op.Argument);
                     _pc++;
-                    if (confirmationProvider is not null)
+                    if (op.Value == 0 && confirmationProvider is not null)
                     {
                         Context.Phase = WorldEventPhase.SuspendedForChoice;
                         return;
@@ -634,6 +683,7 @@ public sealed class EventScriptExecutor
 
     private void CleanupScene(NativeEventServices? services)
     {
+        services?.Sounds?.CancelCry(ExecutionId);
         services?.TrainerBattles?.Cancel(ExecutionId);services?.Fanfare?.Cancel(ExecutionId);
         services?.Doors?.ClearExecution(ExecutionId);services?.Warps?.Cancel(ExecutionId);services?.Specials?.Cancel(ExecutionId);
         if(_visibilityBefore is {} before&&services?.State is {} state)state.RestorePlayerVisibility(before.Map,before.Hidden);

@@ -18,7 +18,7 @@ public readonly record struct BattleSpritePlacement(int DrawX, int DrawY, Battle
 /// stand on their platform. Neither treatment edits or scales original pixels.</summary>
 public static class BattleLayout001
 {
-    public const int Width = 240, Height = 160, CommandHeight = 42;
+    public const int Width = 240, Height = 160, CommandHeight = 48;
     public static BattleRect Screen => new(0, 0, Width, Height);
     public static BattleRect Commands => new(0, Height - CommandHeight, Width, CommandHeight);
     public static BattleRect ActionPrompt=>new(0,Commands.Y,122,CommandHeight);
@@ -26,15 +26,22 @@ public static class BattleLayout001
     public static BattleRect ActionLabel(int index)
     {
         if(index is <0 or >3)throw new ArgumentOutOfRangeException(nameof(index));
-        return new(134+index%2*64,Commands.Y+5+index/2*16,index%2==0?58:36,16);
+        return new(134+index%2*64,Commands.Y+8+index/2*16,index%2==0?58:36,16);
     }
-    public static BattleRect OpponentHud => new(6, 6, 112, 30);
-    public static BattleRect PlayerHud => new(Width - 118, Commands.Y - 42, 112, 40);
-    public const int HpInnerWidth = 58, ExperienceInnerWidth = 78;
+    public static BattleRect OpponentHud => new(12, 14, 104, 32);
+    public static BattleRect MoveLabel(int index)
+    {
+        if(index is <0 or >3)throw new ArgumentOutOfRangeException(nameof(index));
+        return new(15+index%2*86,Commands.Y+8+index/2*16,77,16);
+    }
+    public static BattleRect MoveDetails => new(181,Commands.Y+8,55,32);
+    // Source singles healthbox origins: (158-32,88-16), (44-32,30-16).
+    public static BattleRect PlayerHud => new(126, 72, 104, 40);
+    public const int HpInnerWidth = 48, ExperienceInnerWidth = 64;
     public static BattleRect PlayerArea => new(8, OpponentHud.Bottom + 2, 104, Commands.Y - OpponentHud.Bottom - 2);
     public static BattleRect OpponentArea => new(128, 4, 104, PlayerHud.Y - 8);
-    public static BattleRect PlayerPlatform => new(12, Commands.Y - 13, 115, 22);
-    public static BattleRect OpponentPlatform => new(135, 58, 98, 17);
+    public static BattleRect PlayerPlatform => new(0, 104, 128, 24);
+    public static BattleRect OpponentPlatform => new(112, 49, 128, 31);
 
     public static BattleSpritePlacement Place(BattleRect ink, bool player)
     {

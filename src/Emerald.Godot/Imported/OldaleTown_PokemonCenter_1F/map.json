@@ -1218,6 +1218,71 @@
       ]
     },
     {
+      "Id": 5,
+      "Tileset": "gTileset_Building",
+      "RawAttributes": 131,
+      "Behavior": 131,
+      "LayerType": 0,
+      "Tiles": [
+        {
+          "Raw": 500,
+          "TileId": 500,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 501,
+          "TileId": 501,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 37,
+          "TileId": 37,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 38,
+          "TileId": 38,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 0,
+          "TileId": 0,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 0,
+          "TileId": 0,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 0,
+          "TileId": 0,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 0,
+          "TileId": 0,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        }
+      ]
+    },
+    {
       "Id": 514,
       "Tileset": "gTileset_PokemonCenter",
       "RawAttributes": 0,
@@ -6921,7 +6986,7 @@
       "Y": 1,
       "Background": 1,
       "RawTile": 33538,
-      "AtlasIndex": 76,
+      "AtlasIndex": 78,
       "FlipH": false,
       "FlipV": false
     },
@@ -6930,7 +6995,7 @@
       "Y": 1,
       "Background": 1,
       "RawTile": 33539,
-      "AtlasIndex": 77,
+      "AtlasIndex": 79,
       "FlipH": false,
       "FlipV": false
     },
@@ -7875,7 +7940,7 @@
       "Y": 5,
       "Background": 1,
       "RawTile": 29479,
-      "AtlasIndex": 108,
+      "AtlasIndex": 110,
       "FlipH": false,
       "FlipV": false
     },
@@ -7884,7 +7949,7 @@
       "Y": 5,
       "Background": 1,
       "RawTile": 30503,
-      "AtlasIndex": 108,
+      "AtlasIndex": 110,
       "FlipH": true,
       "FlipV": false
     },
@@ -9009,7 +9074,7 @@
       "Y": 10,
       "Background": 1,
       "RawTile": 33644,
-      "AtlasIndex": 159,
+      "AtlasIndex": 161,
       "FlipH": false,
       "FlipV": false
     },
@@ -9018,7 +9083,7 @@
       "Y": 10,
       "Background": 1,
       "RawTile": 33645,
-      "AtlasIndex": 160,
+      "AtlasIndex": 162,
       "FlipH": false,
       "FlipV": false
     },
@@ -9261,7 +9326,7 @@
       "Y": 11,
       "Background": 1,
       "RawTile": 33660,
-      "AtlasIndex": 169,
+      "AtlasIndex": 171,
       "FlipH": false,
       "FlipV": false
     },
@@ -9270,7 +9335,7 @@
       "Y": 11,
       "Background": 1,
       "RawTile": 33661,
-      "AtlasIndex": 170,
+      "AtlasIndex": 172,
       "FlipH": false,
       "FlipV": false
     },
@@ -9279,7 +9344,7 @@
       "Y": 11,
       "Background": 1,
       "RawTile": 33646,
-      "AtlasIndex": 161,
+      "AtlasIndex": 163,
       "FlipH": false,
       "FlipV": false
     },
@@ -9288,7 +9353,7 @@
       "Y": 11,
       "Background": 1,
       "RawTile": 33647,
-      "AtlasIndex": 162,
+      "AtlasIndex": 164,
       "FlipH": false,
       "FlipV": false
     },
@@ -10521,7 +10586,7 @@
       "Y": 16,
       "Background": 1,
       "RawTile": 45635,
-      "AtlasIndex": 34,
+      "AtlasIndex": 36,
       "FlipH": false,
       "FlipV": false
     },
@@ -10764,7 +10829,7 @@
       "Y": 16,
       "Background": 1,
       "RawTile": 46659,
-      "AtlasIndex": 34,
+      "AtlasIndex": 36,
       "FlipH": true,
       "FlipV": false
     },
@@ -10773,7 +10838,7 @@
       "Y": 17,
       "Background": 1,
       "RawTile": 45569,
-      "AtlasIndex": 6,
+      "AtlasIndex": 8,
       "FlipH": false,
       "FlipV": false
     },
@@ -10782,7 +10847,7 @@
       "Y": 17,
       "Background": 1,
       "RawTile": 45635,
-      "AtlasIndex": 34,
+      "AtlasIndex": 36,
       "FlipH": false,
       "FlipV": false
     },
@@ -11007,7 +11072,7 @@
       "Y": 17,
       "Background": 1,
       "RawTile": 46659,
-      "AtlasIndex": 34,
+      "AtlasIndex": 36,
       "FlipH": true,
       "FlipV": false
     },
@@ -11016,7 +11081,7 @@
       "Y": 17,
       "Background": 1,
       "RawTile": 45569,
-      "AtlasIndex": 6,
+      "AtlasIndex": 8,
       "FlipH": false,
       "FlipV": false
     },
@@ -11034,7 +11099,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25092,
-      "AtlasIndex": 9,
+      "AtlasIndex": 11,
       "FlipH": false,
       "FlipV": false
     },
@@ -11061,7 +11126,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25091,
-      "AtlasIndex": 8,
+      "AtlasIndex": 10,
       "FlipH": false,
       "FlipV": false
     },
@@ -11070,7 +11135,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25090,
-      "AtlasIndex": 7,
+      "AtlasIndex": 9,
       "FlipH": false,
       "FlipV": false
     },
@@ -11079,7 +11144,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25091,
-      "AtlasIndex": 8,
+      "AtlasIndex": 10,
       "FlipH": false,
       "FlipV": false
     },
@@ -11088,7 +11153,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25090,
-      "AtlasIndex": 7,
+      "AtlasIndex": 9,
       "FlipH": false,
       "FlipV": false
     },
@@ -11097,7 +11162,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25091,
-      "AtlasIndex": 8,
+      "AtlasIndex": 10,
       "FlipH": false,
       "FlipV": false
     },
@@ -11106,7 +11171,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25090,
-      "AtlasIndex": 7,
+      "AtlasIndex": 9,
       "FlipH": false,
       "FlipV": false
     },
@@ -11115,7 +11180,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25091,
-      "AtlasIndex": 8,
+      "AtlasIndex": 10,
       "FlipH": false,
       "FlipV": false
     },
@@ -11124,7 +11189,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25090,
-      "AtlasIndex": 7,
+      "AtlasIndex": 9,
       "FlipH": false,
       "FlipV": false
     },
@@ -11133,7 +11198,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25091,
-      "AtlasIndex": 8,
+      "AtlasIndex": 10,
       "FlipH": false,
       "FlipV": false
     },
@@ -11142,7 +11207,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25090,
-      "AtlasIndex": 7,
+      "AtlasIndex": 9,
       "FlipH": false,
       "FlipV": false
     },
@@ -11187,7 +11252,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25091,
-      "AtlasIndex": 8,
+      "AtlasIndex": 10,
       "FlipH": false,
       "FlipV": false
     },
@@ -11196,7 +11261,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25090,
-      "AtlasIndex": 7,
+      "AtlasIndex": 9,
       "FlipH": false,
       "FlipV": false
     },
@@ -11205,7 +11270,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25091,
-      "AtlasIndex": 8,
+      "AtlasIndex": 10,
       "FlipH": false,
       "FlipV": false
     },
@@ -11214,7 +11279,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 25090,
-      "AtlasIndex": 7,
+      "AtlasIndex": 9,
       "FlipH": false,
       "FlipV": false
     },
@@ -11259,7 +11324,7 @@
       "Y": 0,
       "Background": 2,
       "RawTile": 26116,
-      "AtlasIndex": 9,
+      "AtlasIndex": 11,
       "FlipH": true,
       "FlipV": false
     },
@@ -11277,7 +11342,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25092,
-      "AtlasIndex": 9,
+      "AtlasIndex": 11,
       "FlipH": false,
       "FlipV": false
     },
@@ -11286,7 +11351,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25108,
-      "AtlasIndex": 18,
+      "AtlasIndex": 20,
       "FlipH": false,
       "FlipV": false
     },
@@ -11295,7 +11360,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 33604,
-      "AtlasIndex": 137,
+      "AtlasIndex": 139,
       "FlipH": false,
       "FlipV": false
     },
@@ -11304,7 +11369,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 33605,
-      "AtlasIndex": 138,
+      "AtlasIndex": 140,
       "FlipH": false,
       "FlipV": false
     },
@@ -11313,7 +11378,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -11322,7 +11387,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -11331,7 +11396,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -11340,7 +11405,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -11349,7 +11414,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -11358,7 +11423,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -11367,7 +11432,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -11376,7 +11441,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -11385,7 +11450,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -11394,7 +11459,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -11403,7 +11468,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25351,
-      "AtlasIndex": 81,
+      "AtlasIndex": 83,
       "FlipH": false,
       "FlipV": false
     },
@@ -11412,7 +11477,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25352,
-      "AtlasIndex": 82,
+      "AtlasIndex": 84,
       "FlipH": false,
       "FlipV": false
     },
@@ -11421,7 +11486,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25353,
-      "AtlasIndex": 83,
+      "AtlasIndex": 85,
       "FlipH": false,
       "FlipV": false
     },
@@ -11439,7 +11504,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -11448,7 +11513,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -11457,7 +11522,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -11466,7 +11531,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -11475,7 +11540,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 33576,
-      "AtlasIndex": 109,
+      "AtlasIndex": 111,
       "FlipH": false,
       "FlipV": false
     },
@@ -11484,7 +11549,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 33577,
-      "AtlasIndex": 110,
+      "AtlasIndex": 112,
       "FlipH": false,
       "FlipV": false
     },
@@ -11493,7 +11558,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 33578,
-      "AtlasIndex": 111,
+      "AtlasIndex": 113,
       "FlipH": false,
       "FlipV": false
     },
@@ -11502,7 +11567,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 33579,
-      "AtlasIndex": 112,
+      "AtlasIndex": 114,
       "FlipH": false,
       "FlipV": false
     },
@@ -11511,7 +11576,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 26132,
-      "AtlasIndex": 18,
+      "AtlasIndex": 20,
       "FlipH": true,
       "FlipV": false
     },
@@ -11520,7 +11585,7 @@
       "Y": 1,
       "Background": 2,
       "RawTile": 26116,
-      "AtlasIndex": 9,
+      "AtlasIndex": 11,
       "FlipH": true,
       "FlipV": false
     },
@@ -11529,7 +11594,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25108,
-      "AtlasIndex": 18,
+      "AtlasIndex": 20,
       "FlipH": false,
       "FlipV": false
     },
@@ -11538,7 +11603,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25124,
-      "AtlasIndex": 27,
+      "AtlasIndex": 29,
       "FlipH": false,
       "FlipV": false
     },
@@ -11547,7 +11612,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 33620,
-      "AtlasIndex": 147,
+      "AtlasIndex": 149,
       "FlipH": false,
       "FlipV": false
     },
@@ -11556,7 +11621,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 33621,
-      "AtlasIndex": 148,
+      "AtlasIndex": 150,
       "FlipH": false,
       "FlipV": false
     },
@@ -11565,7 +11630,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 33548,
-      "AtlasIndex": 86,
+      "AtlasIndex": 88,
       "FlipH": false,
       "FlipV": false
     },
@@ -11574,7 +11639,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 33549,
-      "AtlasIndex": 87,
+      "AtlasIndex": 89,
       "FlipH": false,
       "FlipV": false
     },
@@ -11583,7 +11648,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 33550,
-      "AtlasIndex": 88,
+      "AtlasIndex": 90,
       "FlipH": false,
       "FlipV": false
     },
@@ -11592,7 +11657,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 33551,
-      "AtlasIndex": 89,
+      "AtlasIndex": 91,
       "FlipH": false,
       "FlipV": false
     },
@@ -11619,7 +11684,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25344,
-      "AtlasIndex": 74,
+      "AtlasIndex": 76,
       "FlipH": false,
       "FlipV": false
     },
@@ -11628,7 +11693,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25345,
-      "AtlasIndex": 75,
+      "AtlasIndex": 77,
       "FlipH": false,
       "FlipV": false
     },
@@ -11637,7 +11702,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 26369,
-      "AtlasIndex": 75,
+      "AtlasIndex": 77,
       "FlipH": true,
       "FlipV": false
     },
@@ -11646,7 +11711,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 26368,
-      "AtlasIndex": 74,
+      "AtlasIndex": 76,
       "FlipH": true,
       "FlipV": false
     },
@@ -11655,7 +11720,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25367,
-      "AtlasIndex": 94,
+      "AtlasIndex": 96,
       "FlipH": false,
       "FlipV": false
     },
@@ -11664,7 +11729,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25368,
-      "AtlasIndex": 95,
+      "AtlasIndex": 97,
       "FlipH": false,
       "FlipV": false
     },
@@ -11673,7 +11738,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 25369,
-      "AtlasIndex": 96,
+      "AtlasIndex": 98,
       "FlipH": false,
       "FlipV": false
     },
@@ -11727,7 +11792,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 33592,
-      "AtlasIndex": 125,
+      "AtlasIndex": 127,
       "FlipH": false,
       "FlipV": false
     },
@@ -11736,7 +11801,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 33593,
-      "AtlasIndex": 126,
+      "AtlasIndex": 128,
       "FlipH": false,
       "FlipV": false
     },
@@ -11745,7 +11810,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 33594,
-      "AtlasIndex": 127,
+      "AtlasIndex": 129,
       "FlipH": false,
       "FlipV": false
     },
@@ -11754,7 +11819,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 33595,
-      "AtlasIndex": 128,
+      "AtlasIndex": 130,
       "FlipH": false,
       "FlipV": false
     },
@@ -11763,7 +11828,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 26148,
-      "AtlasIndex": 27,
+      "AtlasIndex": 29,
       "FlipH": true,
       "FlipV": false
     },
@@ -11772,7 +11837,7 @@
       "Y": 2,
       "Background": 2,
       "RawTile": 26132,
-      "AtlasIndex": 18,
+      "AtlasIndex": 20,
       "FlipH": true,
       "FlipV": false
     },
@@ -11781,7 +11846,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25124,
-      "AtlasIndex": 27,
+      "AtlasIndex": 29,
       "FlipH": false,
       "FlipV": false
     },
@@ -11790,7 +11855,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 31,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -11799,7 +11864,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 33636,
-      "AtlasIndex": 157,
+      "AtlasIndex": 159,
       "FlipH": false,
       "FlipV": false
     },
@@ -11808,7 +11873,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 33637,
-      "AtlasIndex": 158,
+      "AtlasIndex": 160,
       "FlipH": false,
       "FlipV": false
     },
@@ -11817,7 +11882,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 33564,
-      "AtlasIndex": 99,
+      "AtlasIndex": 101,
       "FlipH": false,
       "FlipV": false
     },
@@ -11826,7 +11891,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 33565,
-      "AtlasIndex": 100,
+      "AtlasIndex": 102,
       "FlipH": false,
       "FlipV": false
     },
@@ -11835,7 +11900,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 33566,
-      "AtlasIndex": 101,
+      "AtlasIndex": 103,
       "FlipH": false,
       "FlipV": false
     },
@@ -11844,7 +11909,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 33567,
-      "AtlasIndex": 102,
+      "AtlasIndex": 104,
       "FlipH": false,
       "FlipV": false
     },
@@ -11853,7 +11918,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 30470,
-      "AtlasIndex": 80,
+      "AtlasIndex": 82,
       "FlipH": true,
       "FlipV": false
     },
@@ -11862,7 +11927,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 30469,
-      "AtlasIndex": 79,
+      "AtlasIndex": 81,
       "FlipH": true,
       "FlipV": false
     },
@@ -11871,7 +11936,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25360,
-      "AtlasIndex": 90,
+      "AtlasIndex": 92,
       "FlipH": false,
       "FlipV": false
     },
@@ -11880,7 +11945,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25361,
-      "AtlasIndex": 91,
+      "AtlasIndex": 93,
       "FlipH": false,
       "FlipV": false
     },
@@ -11889,7 +11954,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 26385,
-      "AtlasIndex": 91,
+      "AtlasIndex": 93,
       "FlipH": true,
       "FlipV": false
     },
@@ -11898,7 +11963,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 26384,
-      "AtlasIndex": 90,
+      "AtlasIndex": 92,
       "FlipH": true,
       "FlipV": false
     },
@@ -11925,7 +11990,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25404,
-      "AtlasIndex": 129,
+      "AtlasIndex": 131,
       "FlipH": false,
       "FlipV": false
     },
@@ -11934,7 +11999,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 25405,
-      "AtlasIndex": 130,
+      "AtlasIndex": 132,
       "FlipH": false,
       "FlipV": false
     },
@@ -11943,7 +12008,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 29445,
-      "AtlasIndex": 79,
+      "AtlasIndex": 81,
       "FlipH": false,
       "FlipV": false
     },
@@ -11952,7 +12017,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 29446,
-      "AtlasIndex": 80,
+      "AtlasIndex": 82,
       "FlipH": false,
       "FlipV": false
     },
@@ -12015,7 +12080,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 26164,
-      "AtlasIndex": 31,
+      "AtlasIndex": 33,
       "FlipH": true,
       "FlipV": false
     },
@@ -12024,7 +12089,7 @@
       "Y": 3,
       "Background": 2,
       "RawTile": 26148,
-      "AtlasIndex": 27,
+      "AtlasIndex": 29,
       "FlipH": true,
       "FlipV": false
     },
@@ -12033,7 +12098,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25140,
-      "AtlasIndex": 31,
+      "AtlasIndex": 33,
       "FlipH": false,
       "FlipV": false
     },
@@ -12042,7 +12107,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 35,
+      "AtlasIndex": 37,
       "FlipH": false,
       "FlipV": false
     },
@@ -12051,7 +12116,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 33652,
-      "AtlasIndex": 167,
+      "AtlasIndex": 169,
       "FlipH": false,
       "FlipV": false
     },
@@ -12060,7 +12125,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 33653,
-      "AtlasIndex": 168,
+      "AtlasIndex": 170,
       "FlipH": false,
       "FlipV": false
     },
@@ -12069,7 +12134,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 33580,
-      "AtlasIndex": 113,
+      "AtlasIndex": 115,
       "FlipH": false,
       "FlipV": false
     },
@@ -12078,7 +12143,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 33581,
-      "AtlasIndex": 114,
+      "AtlasIndex": 116,
       "FlipH": false,
       "FlipV": false
     },
@@ -12087,7 +12152,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 33582,
-      "AtlasIndex": 115,
+      "AtlasIndex": 117,
       "FlipH": false,
       "FlipV": false
     },
@@ -12096,7 +12161,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 33583,
-      "AtlasIndex": 116,
+      "AtlasIndex": 118,
       "FlipH": false,
       "FlipV": false
     },
@@ -12105,7 +12170,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 30527,
-      "AtlasIndex": 132,
+      "AtlasIndex": 134,
       "FlipH": true,
       "FlipV": false
     },
@@ -12114,7 +12179,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 30526,
-      "AtlasIndex": 131,
+      "AtlasIndex": 133,
       "FlipH": true,
       "FlipV": false
     },
@@ -12123,7 +12188,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25376,
-      "AtlasIndex": 103,
+      "AtlasIndex": 105,
       "FlipH": false,
       "FlipV": false
     },
@@ -12132,7 +12197,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25377,
-      "AtlasIndex": 104,
+      "AtlasIndex": 106,
       "FlipH": false,
       "FlipV": false
     },
@@ -12141,7 +12206,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 26401,
-      "AtlasIndex": 104,
+      "AtlasIndex": 106,
       "FlipH": true,
       "FlipV": false
     },
@@ -12150,7 +12215,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 26400,
-      "AtlasIndex": 103,
+      "AtlasIndex": 105,
       "FlipH": true,
       "FlipV": false
     },
@@ -12159,7 +12224,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -12168,7 +12233,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -12177,7 +12242,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25420,
-      "AtlasIndex": 141,
+      "AtlasIndex": 143,
       "FlipH": false,
       "FlipV": false
     },
@@ -12186,7 +12251,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25421,
-      "AtlasIndex": 142,
+      "AtlasIndex": 144,
       "FlipH": false,
       "FlipV": false
     },
@@ -12195,7 +12260,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 29502,
-      "AtlasIndex": 131,
+      "AtlasIndex": 133,
       "FlipH": false,
       "FlipV": false
     },
@@ -12204,7 +12269,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 29503,
-      "AtlasIndex": 132,
+      "AtlasIndex": 134,
       "FlipH": false,
       "FlipV": false
     },
@@ -12213,7 +12278,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 29490,
-      "AtlasIndex": 119,
+      "AtlasIndex": 121,
       "FlipH": false,
       "FlipV": false
     },
@@ -12222,7 +12287,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 29491,
-      "AtlasIndex": 120,
+      "AtlasIndex": 122,
       "FlipH": false,
       "FlipV": false
     },
@@ -12231,7 +12296,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -12240,7 +12305,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -12249,7 +12314,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -12258,7 +12323,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -12267,7 +12332,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 26180,
-      "AtlasIndex": 35,
+      "AtlasIndex": 37,
       "FlipH": true,
       "FlipV": false
     },
@@ -12276,7 +12341,7 @@
       "Y": 4,
       "Background": 2,
       "RawTile": 26164,
-      "AtlasIndex": 31,
+      "AtlasIndex": 33,
       "FlipH": true,
       "FlipV": false
     },
@@ -12285,7 +12350,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25156,
-      "AtlasIndex": 35,
+      "AtlasIndex": 37,
       "FlipH": false,
       "FlipV": false
     },
@@ -12294,7 +12359,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25157,
-      "AtlasIndex": 36,
+      "AtlasIndex": 38,
       "FlipH": false,
       "FlipV": false
     },
@@ -12357,7 +12422,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 30486,
-      "AtlasIndex": 93,
+      "AtlasIndex": 95,
       "FlipH": true,
       "FlipV": false
     },
@@ -12366,7 +12431,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 30485,
-      "AtlasIndex": 92,
+      "AtlasIndex": 94,
       "FlipH": true,
       "FlipV": false
     },
@@ -12375,7 +12440,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 29444,
-      "AtlasIndex": 78,
+      "AtlasIndex": 80,
       "FlipH": false,
       "FlipV": false
     },
@@ -12384,7 +12449,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 29444,
-      "AtlasIndex": 78,
+      "AtlasIndex": 80,
       "FlipH": false,
       "FlipV": false
     },
@@ -12393,7 +12458,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 29444,
-      "AtlasIndex": 78,
+      "AtlasIndex": 80,
       "FlipH": false,
       "FlipV": false
     },
@@ -12402,7 +12467,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 29444,
-      "AtlasIndex": 78,
+      "AtlasIndex": 80,
       "FlipH": false,
       "FlipV": false
     },
@@ -12411,7 +12476,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -12420,7 +12485,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -12429,7 +12494,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 29444,
-      "AtlasIndex": 78,
+      "AtlasIndex": 80,
       "FlipH": false,
       "FlipV": false
     },
@@ -12438,7 +12503,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 29444,
-      "AtlasIndex": 78,
+      "AtlasIndex": 80,
       "FlipH": false,
       "FlipV": false
     },
@@ -12447,7 +12512,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 29461,
-      "AtlasIndex": 92,
+      "AtlasIndex": 94,
       "FlipH": false,
       "FlipV": false
     },
@@ -12456,7 +12521,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 29462,
-      "AtlasIndex": 93,
+      "AtlasIndex": 95,
       "FlipH": false,
       "FlipV": false
     },
@@ -12483,7 +12548,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -12492,7 +12557,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -12501,7 +12566,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -12510,7 +12575,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -12519,7 +12584,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 26182,
-      "AtlasIndex": 37,
+      "AtlasIndex": 39,
       "FlipH": true,
       "FlipV": false
     },
@@ -12528,7 +12593,7 @@
       "Y": 5,
       "Background": 2,
       "RawTile": 26180,
-      "AtlasIndex": 35,
+      "AtlasIndex": 37,
       "FlipH": true,
       "FlipV": false
     },
@@ -12537,7 +12602,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25123,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": false,
       "FlipV": false
     },
@@ -12546,7 +12611,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -12555,7 +12620,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 37702,
-      "AtlasIndex": 139,
+      "AtlasIndex": 141,
       "FlipH": false,
       "FlipV": false
     },
@@ -12564,7 +12629,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 37703,
-      "AtlasIndex": 140,
+      "AtlasIndex": 142,
       "FlipH": false,
       "FlipV": false
     },
@@ -12573,7 +12638,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 37642,
-      "AtlasIndex": 84,
+      "AtlasIndex": 86,
       "FlipH": false,
       "FlipV": false
     },
@@ -12582,7 +12647,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 37643,
-      "AtlasIndex": 85,
+      "AtlasIndex": 87,
       "FlipH": false,
       "FlipV": false
     },
@@ -12591,7 +12656,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -12600,7 +12665,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -12609,7 +12674,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 30502,
-      "AtlasIndex": 107,
+      "AtlasIndex": 109,
       "FlipH": true,
       "FlipV": false
     },
@@ -12618,7 +12683,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 30501,
-      "AtlasIndex": 106,
+      "AtlasIndex": 108,
       "FlipH": true,
       "FlipV": false
     },
@@ -12627,7 +12692,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 29476,
-      "AtlasIndex": 105,
+      "AtlasIndex": 107,
       "FlipH": false,
       "FlipV": false
     },
@@ -12636,7 +12701,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 29476,
-      "AtlasIndex": 105,
+      "AtlasIndex": 107,
       "FlipH": false,
       "FlipV": false
     },
@@ -12645,7 +12710,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 29476,
-      "AtlasIndex": 105,
+      "AtlasIndex": 107,
       "FlipH": false,
       "FlipV": false
     },
@@ -12654,7 +12719,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 29476,
-      "AtlasIndex": 105,
+      "AtlasIndex": 107,
       "FlipH": false,
       "FlipV": false
     },
@@ -12663,7 +12728,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 29495,
-      "AtlasIndex": 124,
+      "AtlasIndex": 126,
       "FlipH": false,
       "FlipV": false
     },
@@ -12672,7 +12737,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 30519,
-      "AtlasIndex": 124,
+      "AtlasIndex": 126,
       "FlipH": true,
       "FlipV": false
     },
@@ -12681,7 +12746,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 29476,
-      "AtlasIndex": 105,
+      "AtlasIndex": 107,
       "FlipH": false,
       "FlipV": false
     },
@@ -12690,7 +12755,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 29476,
-      "AtlasIndex": 105,
+      "AtlasIndex": 107,
       "FlipH": false,
       "FlipV": false
     },
@@ -12699,7 +12764,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 29477,
-      "AtlasIndex": 106,
+      "AtlasIndex": 108,
       "FlipH": false,
       "FlipV": false
     },
@@ -12708,7 +12773,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 29478,
-      "AtlasIndex": 107,
+      "AtlasIndex": 109,
       "FlipH": false,
       "FlipV": false
     },
@@ -12717,7 +12782,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -12726,7 +12791,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -12735,7 +12800,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -12744,7 +12809,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -12753,7 +12818,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -12762,7 +12827,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -12771,7 +12836,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 26128,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": true,
       "FlipV": false
     },
@@ -12780,7 +12845,7 @@
       "Y": 6,
       "Background": 2,
       "RawTile": 26147,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": true,
       "FlipV": false
     },
@@ -12789,7 +12854,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25123,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": false,
       "FlipV": false
     },
@@ -12798,7 +12863,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -12807,7 +12872,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 37718,
-      "AtlasIndex": 149,
+      "AtlasIndex": 151,
       "FlipH": false,
       "FlipV": false
     },
@@ -12816,7 +12881,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 37719,
-      "AtlasIndex": 150,
+      "AtlasIndex": 152,
       "FlipH": false,
       "FlipV": false
     },
@@ -12825,7 +12890,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 37658,
-      "AtlasIndex": 97,
+      "AtlasIndex": 99,
       "FlipH": false,
       "FlipV": false
     },
@@ -12834,7 +12899,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 37659,
-      "AtlasIndex": 98,
+      "AtlasIndex": 100,
       "FlipH": false,
       "FlipV": false
     },
@@ -12843,7 +12908,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -12852,7 +12917,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -12861,7 +12926,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 30518,
-      "AtlasIndex": 123,
+      "AtlasIndex": 125,
       "FlipH": true,
       "FlipV": false
     },
@@ -12870,7 +12935,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 29492,
-      "AtlasIndex": 121,
+      "AtlasIndex": 123,
       "FlipH": false,
       "FlipV": false
     },
@@ -12879,7 +12944,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 30517,
-      "AtlasIndex": 122,
+      "AtlasIndex": 124,
       "FlipH": true,
       "FlipV": false
     },
@@ -12888,7 +12953,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 29493,
-      "AtlasIndex": 122,
+      "AtlasIndex": 124,
       "FlipH": false,
       "FlipV": false
     },
@@ -12897,7 +12962,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 30517,
-      "AtlasIndex": 122,
+      "AtlasIndex": 124,
       "FlipH": true,
       "FlipV": false
     },
@@ -12906,7 +12971,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 29493,
-      "AtlasIndex": 122,
+      "AtlasIndex": 124,
       "FlipH": false,
       "FlipV": false
     },
@@ -12915,7 +12980,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 30517,
-      "AtlasIndex": 122,
+      "AtlasIndex": 124,
       "FlipH": true,
       "FlipV": false
     },
@@ -12924,7 +12989,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 29493,
-      "AtlasIndex": 122,
+      "AtlasIndex": 124,
       "FlipH": false,
       "FlipV": false
     },
@@ -12933,7 +12998,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 30517,
-      "AtlasIndex": 122,
+      "AtlasIndex": 124,
       "FlipH": true,
       "FlipV": false
     },
@@ -12942,7 +13007,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 29493,
-      "AtlasIndex": 122,
+      "AtlasIndex": 124,
       "FlipH": false,
       "FlipV": false
     },
@@ -12951,7 +13016,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 30516,
-      "AtlasIndex": 121,
+      "AtlasIndex": 123,
       "FlipH": true,
       "FlipV": false
     },
@@ -12960,7 +13025,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 29494,
-      "AtlasIndex": 123,
+      "AtlasIndex": 125,
       "FlipH": false,
       "FlipV": false
     },
@@ -12969,7 +13034,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -12978,7 +13043,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -12987,7 +13052,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -12996,7 +13061,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13005,7 +13070,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13014,7 +13079,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13023,7 +13088,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 26144,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": true,
       "FlipV": false
     },
@@ -13032,7 +13097,7 @@
       "Y": 7,
       "Background": 2,
       "RawTile": 26147,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": true,
       "FlipV": false
     },
@@ -13041,7 +13106,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25123,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": false,
       "FlipV": false
     },
@@ -13050,7 +13115,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -13059,7 +13124,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13068,7 +13133,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13077,7 +13142,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13086,7 +13151,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13095,7 +13160,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13104,7 +13169,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13131,7 +13196,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -13140,7 +13205,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -13149,7 +13214,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -13158,7 +13223,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -13167,7 +13232,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -13176,7 +13241,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -13185,7 +13250,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -13194,7 +13259,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -13203,7 +13268,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -13212,7 +13277,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -13221,7 +13286,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -13230,7 +13295,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13239,7 +13304,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13248,7 +13313,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13257,7 +13322,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13266,7 +13331,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13275,7 +13340,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 26128,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": true,
       "FlipV": false
     },
@@ -13284,7 +13349,7 @@
       "Y": 8,
       "Background": 2,
       "RawTile": 26147,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": true,
       "FlipV": false
     },
@@ -13293,7 +13358,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25123,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": false,
       "FlipV": false
     },
@@ -13302,7 +13367,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -13311,7 +13376,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13320,7 +13385,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13329,7 +13394,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13338,7 +13403,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13347,7 +13412,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13356,7 +13421,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13383,7 +13448,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13392,7 +13457,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13401,7 +13466,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25217,
-      "AtlasIndex": 40,
+      "AtlasIndex": 42,
       "FlipH": false,
       "FlipV": false
     },
@@ -13410,7 +13475,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25218,
-      "AtlasIndex": 41,
+      "AtlasIndex": 43,
       "FlipH": false,
       "FlipV": false
     },
@@ -13419,7 +13484,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25219,
-      "AtlasIndex": 42,
+      "AtlasIndex": 44,
       "FlipH": false,
       "FlipV": false
     },
@@ -13428,7 +13493,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25220,
-      "AtlasIndex": 43,
+      "AtlasIndex": 45,
       "FlipH": false,
       "FlipV": false
     },
@@ -13437,7 +13502,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25220,
-      "AtlasIndex": 43,
+      "AtlasIndex": 45,
       "FlipH": false,
       "FlipV": false
     },
@@ -13446,7 +13511,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13455,7 +13520,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13464,7 +13529,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13473,7 +13538,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13482,7 +13547,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13491,7 +13556,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13500,7 +13565,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13509,7 +13574,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13518,7 +13583,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13527,7 +13592,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 26144,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": true,
       "FlipV": false
     },
@@ -13536,7 +13601,7 @@
       "Y": 9,
       "Background": 2,
       "RawTile": 26147,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": true,
       "FlipV": false
     },
@@ -13545,7 +13610,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25123,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": false,
       "FlipV": false
     },
@@ -13554,7 +13619,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -13563,7 +13628,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13572,7 +13637,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13581,7 +13646,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13590,7 +13655,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13599,7 +13664,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13608,7 +13673,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13617,7 +13682,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13626,7 +13691,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13635,7 +13700,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13644,7 +13709,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25232,
-      "AtlasIndex": 44,
+      "AtlasIndex": 46,
       "FlipH": false,
       "FlipV": false
     },
@@ -13653,7 +13718,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25233,
-      "AtlasIndex": 45,
+      "AtlasIndex": 47,
       "FlipH": false,
       "FlipV": false
     },
@@ -13662,7 +13727,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25234,
-      "AtlasIndex": 46,
+      "AtlasIndex": 48,
       "FlipH": false,
       "FlipV": false
     },
@@ -13671,7 +13736,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25235,
-      "AtlasIndex": 47,
+      "AtlasIndex": 49,
       "FlipH": false,
       "FlipV": false
     },
@@ -13680,7 +13745,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25236,
-      "AtlasIndex": 48,
+      "AtlasIndex": 50,
       "FlipH": false,
       "FlipV": false
     },
@@ -13689,7 +13754,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25237,
-      "AtlasIndex": 49,
+      "AtlasIndex": 51,
       "FlipH": false,
       "FlipV": false
     },
@@ -13698,7 +13763,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13707,7 +13772,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13716,7 +13781,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13725,7 +13790,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13734,7 +13799,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13743,7 +13808,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13752,7 +13817,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13761,7 +13826,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13770,7 +13835,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13779,7 +13844,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 26128,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": true,
       "FlipV": false
     },
@@ -13788,7 +13853,7 @@
       "Y": 10,
       "Background": 2,
       "RawTile": 26147,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": true,
       "FlipV": false
     },
@@ -13797,7 +13862,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25123,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": false,
       "FlipV": false
     },
@@ -13806,7 +13871,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -13815,7 +13880,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13824,7 +13889,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13833,7 +13898,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13842,7 +13907,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13851,7 +13916,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13860,7 +13925,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13869,7 +13934,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13878,7 +13943,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13887,7 +13952,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -13896,7 +13961,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25248,
-      "AtlasIndex": 50,
+      "AtlasIndex": 52,
       "FlipH": false,
       "FlipV": false
     },
@@ -13905,7 +13970,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25249,
-      "AtlasIndex": 51,
+      "AtlasIndex": 53,
       "FlipH": false,
       "FlipV": false
     },
@@ -13914,7 +13979,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25250,
-      "AtlasIndex": 52,
+      "AtlasIndex": 54,
       "FlipH": false,
       "FlipV": false
     },
@@ -13923,7 +13988,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25251,
-      "AtlasIndex": 53,
+      "AtlasIndex": 55,
       "FlipH": false,
       "FlipV": false
     },
@@ -13932,7 +13997,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25252,
-      "AtlasIndex": 54,
+      "AtlasIndex": 56,
       "FlipH": false,
       "FlipV": false
     },
@@ -13941,7 +14006,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25253,
-      "AtlasIndex": 55,
+      "AtlasIndex": 57,
       "FlipH": false,
       "FlipV": false
     },
@@ -13950,7 +14015,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -13959,7 +14024,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13968,7 +14033,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13977,7 +14042,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -13986,7 +14051,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -13995,7 +14060,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14004,7 +14069,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14013,7 +14078,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14022,7 +14087,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14031,7 +14096,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 26144,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": true,
       "FlipV": false
     },
@@ -14040,7 +14105,7 @@
       "Y": 11,
       "Background": 2,
       "RawTile": 26147,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": true,
       "FlipV": false
     },
@@ -14049,7 +14114,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 33666,
-      "AtlasIndex": 175,
+      "AtlasIndex": 177,
       "FlipH": false,
       "FlipV": false
     },
@@ -14058,7 +14123,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 33666,
-      "AtlasIndex": 175,
+      "AtlasIndex": 177,
       "FlipH": false,
       "FlipV": false
     },
@@ -14067,7 +14132,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 33662,
-      "AtlasIndex": 171,
+      "AtlasIndex": 173,
       "FlipH": false,
       "FlipV": false
     },
@@ -14076,7 +14141,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 33663,
-      "AtlasIndex": 172,
+      "AtlasIndex": 174,
       "FlipH": false,
       "FlipV": false
     },
@@ -14085,7 +14150,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -14094,7 +14159,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -14103,7 +14168,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -14112,7 +14177,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -14121,7 +14186,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -14130,7 +14195,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -14139,7 +14204,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14148,7 +14213,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25264,
-      "AtlasIndex": 56,
+      "AtlasIndex": 58,
       "FlipH": false,
       "FlipV": false
     },
@@ -14157,7 +14222,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25265,
-      "AtlasIndex": 57,
+      "AtlasIndex": 59,
       "FlipH": false,
       "FlipV": false
     },
@@ -14166,7 +14231,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25266,
-      "AtlasIndex": 58,
+      "AtlasIndex": 60,
       "FlipH": false,
       "FlipV": false
     },
@@ -14175,7 +14240,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25267,
-      "AtlasIndex": 59,
+      "AtlasIndex": 61,
       "FlipH": false,
       "FlipV": false
     },
@@ -14184,7 +14249,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25268,
-      "AtlasIndex": 60,
+      "AtlasIndex": 62,
       "FlipH": false,
       "FlipV": false
     },
@@ -14193,7 +14258,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25269,
-      "AtlasIndex": 61,
+      "AtlasIndex": 63,
       "FlipH": false,
       "FlipV": false
     },
@@ -14202,7 +14267,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14211,7 +14276,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -14220,7 +14285,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -14229,7 +14294,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 37642,
-      "AtlasIndex": 84,
+      "AtlasIndex": 86,
       "FlipH": false,
       "FlipV": false
     },
@@ -14238,7 +14303,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 37643,
-      "AtlasIndex": 85,
+      "AtlasIndex": 87,
       "FlipH": false,
       "FlipV": false
     },
@@ -14247,7 +14312,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 33600,
-      "AtlasIndex": 133,
+      "AtlasIndex": 135,
       "FlipH": false,
       "FlipV": false
     },
@@ -14256,7 +14321,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 33601,
-      "AtlasIndex": 134,
+      "AtlasIndex": 136,
       "FlipH": false,
       "FlipV": false
     },
@@ -14265,7 +14330,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 33602,
-      "AtlasIndex": 135,
+      "AtlasIndex": 137,
       "FlipH": false,
       "FlipV": false
     },
@@ -14274,7 +14339,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 33603,
-      "AtlasIndex": 136,
+      "AtlasIndex": 138,
       "FlipH": false,
       "FlipV": false
     },
@@ -14283,7 +14348,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 26128,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": true,
       "FlipV": false
     },
@@ -14292,7 +14357,7 @@
       "Y": 12,
       "Background": 2,
       "RawTile": 26147,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": true,
       "FlipV": false
     },
@@ -14301,7 +14366,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 33664,
-      "AtlasIndex": 173,
+      "AtlasIndex": 175,
       "FlipH": false,
       "FlipV": false
     },
@@ -14310,7 +14375,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 33665,
-      "AtlasIndex": 174,
+      "AtlasIndex": 176,
       "FlipH": false,
       "FlipV": false
     },
@@ -14319,7 +14384,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 33662,
-      "AtlasIndex": 171,
+      "AtlasIndex": 173,
       "FlipH": false,
       "FlipV": false
     },
@@ -14328,7 +14393,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 33663,
-      "AtlasIndex": 172,
+      "AtlasIndex": 174,
       "FlipH": false,
       "FlipV": false
     },
@@ -14337,7 +14402,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14346,7 +14411,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14355,7 +14420,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14364,7 +14429,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14373,7 +14438,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14382,7 +14447,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14391,7 +14456,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -14400,7 +14465,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25280,
-      "AtlasIndex": 62,
+      "AtlasIndex": 64,
       "FlipH": false,
       "FlipV": false
     },
@@ -14409,7 +14474,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25281,
-      "AtlasIndex": 63,
+      "AtlasIndex": 65,
       "FlipH": false,
       "FlipV": false
     },
@@ -14418,7 +14483,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25282,
-      "AtlasIndex": 64,
+      "AtlasIndex": 66,
       "FlipH": false,
       "FlipV": false
     },
@@ -14427,7 +14492,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25283,
-      "AtlasIndex": 65,
+      "AtlasIndex": 67,
       "FlipH": false,
       "FlipV": false
     },
@@ -14436,7 +14501,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25284,
-      "AtlasIndex": 66,
+      "AtlasIndex": 68,
       "FlipH": false,
       "FlipV": false
     },
@@ -14445,7 +14510,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25285,
-      "AtlasIndex": 67,
+      "AtlasIndex": 69,
       "FlipH": false,
       "FlipV": false
     },
@@ -14454,7 +14519,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -14463,7 +14528,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14472,7 +14537,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14481,7 +14546,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 37658,
-      "AtlasIndex": 97,
+      "AtlasIndex": 99,
       "FlipH": false,
       "FlipV": false
     },
@@ -14490,7 +14555,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 37659,
-      "AtlasIndex": 98,
+      "AtlasIndex": 100,
       "FlipH": false,
       "FlipV": false
     },
@@ -14499,7 +14564,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 33616,
-      "AtlasIndex": 143,
+      "AtlasIndex": 145,
       "FlipH": false,
       "FlipV": false
     },
@@ -14508,7 +14573,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 33617,
-      "AtlasIndex": 144,
+      "AtlasIndex": 146,
       "FlipH": false,
       "FlipV": false
     },
@@ -14517,7 +14582,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 33618,
-      "AtlasIndex": 145,
+      "AtlasIndex": 147,
       "FlipH": false,
       "FlipV": false
     },
@@ -14526,7 +14591,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 33619,
-      "AtlasIndex": 146,
+      "AtlasIndex": 148,
       "FlipH": false,
       "FlipV": false
     },
@@ -14535,7 +14600,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 26144,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": true,
       "FlipV": false
     },
@@ -14544,7 +14609,7 @@
       "Y": 13,
       "Background": 2,
       "RawTile": 26147,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": true,
       "FlipV": false
     },
@@ -14553,7 +14618,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 33680,
-      "AtlasIndex": 176,
+      "AtlasIndex": 178,
       "FlipH": false,
       "FlipV": false
     },
@@ -14562,7 +14627,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 33681,
-      "AtlasIndex": 177,
+      "AtlasIndex": 179,
       "FlipH": false,
       "FlipV": false
     },
@@ -14571,7 +14636,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 33682,
-      "AtlasIndex": 178,
+      "AtlasIndex": 180,
       "FlipH": false,
       "FlipV": false
     },
@@ -14580,7 +14645,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 33683,
-      "AtlasIndex": 179,
+      "AtlasIndex": 181,
       "FlipH": false,
       "FlipV": false
     },
@@ -14589,7 +14654,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -14598,7 +14663,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -14607,7 +14672,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -14616,7 +14681,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -14625,7 +14690,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -14634,7 +14699,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -14643,7 +14708,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14652,7 +14717,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25296,
-      "AtlasIndex": 68,
+      "AtlasIndex": 70,
       "FlipH": false,
       "FlipV": false
     },
@@ -14661,7 +14726,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25297,
-      "AtlasIndex": 69,
+      "AtlasIndex": 71,
       "FlipH": false,
       "FlipV": false
     },
@@ -14670,7 +14735,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25298,
-      "AtlasIndex": 70,
+      "AtlasIndex": 72,
       "FlipH": false,
       "FlipV": false
     },
@@ -14679,7 +14744,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25299,
-      "AtlasIndex": 71,
+      "AtlasIndex": 73,
       "FlipH": false,
       "FlipV": false
     },
@@ -14688,7 +14753,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25300,
-      "AtlasIndex": 72,
+      "AtlasIndex": 74,
       "FlipH": false,
       "FlipV": false
     },
@@ -14697,7 +14762,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25301,
-      "AtlasIndex": 73,
+      "AtlasIndex": 75,
       "FlipH": false,
       "FlipV": false
     },
@@ -14706,7 +14771,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14715,7 +14780,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -14724,7 +14789,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -14733,7 +14798,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 37702,
-      "AtlasIndex": 139,
+      "AtlasIndex": 141,
       "FlipH": false,
       "FlipV": false
     },
@@ -14742,7 +14807,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 37703,
-      "AtlasIndex": 140,
+      "AtlasIndex": 142,
       "FlipH": false,
       "FlipV": false
     },
@@ -14751,7 +14816,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 33632,
-      "AtlasIndex": 153,
+      "AtlasIndex": 155,
       "FlipH": false,
       "FlipV": false
     },
@@ -14760,7 +14825,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 33633,
-      "AtlasIndex": 154,
+      "AtlasIndex": 156,
       "FlipH": false,
       "FlipV": false
     },
@@ -14769,7 +14834,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 33634,
-      "AtlasIndex": 155,
+      "AtlasIndex": 157,
       "FlipH": false,
       "FlipV": false
     },
@@ -14778,7 +14843,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 33635,
-      "AtlasIndex": 156,
+      "AtlasIndex": 158,
       "FlipH": false,
       "FlipV": false
     },
@@ -14787,7 +14852,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 26128,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": true,
       "FlipV": false
     },
@@ -14796,7 +14861,7 @@
       "Y": 14,
       "Background": 2,
       "RawTile": 26147,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": true,
       "FlipV": false
     },
@@ -14823,7 +14888,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25162,
-      "AtlasIndex": 39,
+      "AtlasIndex": 41,
       "FlipH": false,
       "FlipV": false
     },
@@ -14832,7 +14897,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25162,
-      "AtlasIndex": 39,
+      "AtlasIndex": 41,
       "FlipH": false,
       "FlipV": false
     },
@@ -14841,7 +14906,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14850,7 +14915,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14859,7 +14924,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14868,7 +14933,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14877,7 +14942,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14886,7 +14951,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14895,7 +14960,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14904,7 +14969,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14913,7 +14978,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14922,7 +14987,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14931,7 +14996,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14940,7 +15005,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14949,7 +15014,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14958,7 +15023,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14967,7 +15032,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -14976,7 +15041,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -14985,7 +15050,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 37718,
-      "AtlasIndex": 149,
+      "AtlasIndex": 151,
       "FlipH": false,
       "FlipV": false
     },
@@ -14994,7 +15059,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 37719,
-      "AtlasIndex": 150,
+      "AtlasIndex": 152,
       "FlipH": false,
       "FlipV": false
     },
@@ -15003,7 +15068,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 33648,
-      "AtlasIndex": 163,
+      "AtlasIndex": 165,
       "FlipH": false,
       "FlipV": false
     },
@@ -15012,7 +15077,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 33649,
-      "AtlasIndex": 164,
+      "AtlasIndex": 166,
       "FlipH": false,
       "FlipV": false
     },
@@ -15021,7 +15086,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 33650,
-      "AtlasIndex": 165,
+      "AtlasIndex": 167,
       "FlipH": false,
       "FlipV": false
     },
@@ -15030,7 +15095,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 33651,
-      "AtlasIndex": 166,
+      "AtlasIndex": 168,
       "FlipH": false,
       "FlipV": false
     },
@@ -15039,7 +15104,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 26144,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": true,
       "FlipV": false
     },
@@ -15048,7 +15113,7 @@
       "Y": 15,
       "Background": 2,
       "RawTile": 26147,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": true,
       "FlipV": false
     },
@@ -15057,7 +15122,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25123,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": false,
       "FlipV": false
     },
@@ -15066,7 +15131,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -15075,7 +15140,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -15084,7 +15149,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -15093,7 +15158,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -15102,7 +15167,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -15111,7 +15176,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -15120,7 +15185,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -15129,7 +15194,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -15138,7 +15203,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -15147,7 +15212,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -15156,7 +15221,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -15165,7 +15230,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25097,
-      "AtlasIndex": 10,
+      "AtlasIndex": 12,
       "FlipH": false,
       "FlipV": false
     },
@@ -15174,7 +15239,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25098,
-      "AtlasIndex": 11,
+      "AtlasIndex": 13,
       "FlipH": false,
       "FlipV": false
     },
@@ -15183,7 +15248,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25099,
-      "AtlasIndex": 12,
+      "AtlasIndex": 14,
       "FlipH": false,
       "FlipV": false
     },
@@ -15192,7 +15257,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25100,
-      "AtlasIndex": 13,
+      "AtlasIndex": 15,
       "FlipH": false,
       "FlipV": false
     },
@@ -15201,7 +15266,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -15210,7 +15275,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -15219,7 +15284,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -15228,7 +15293,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -15237,7 +15302,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -15246,7 +15311,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -15255,7 +15320,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 37702,
-      "AtlasIndex": 139,
+      "AtlasIndex": 141,
       "FlipH": false,
       "FlipV": false
     },
@@ -15264,7 +15329,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 37703,
-      "AtlasIndex": 140,
+      "AtlasIndex": 142,
       "FlipH": false,
       "FlipV": false
     },
@@ -15273,7 +15338,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 37642,
-      "AtlasIndex": 84,
+      "AtlasIndex": 86,
       "FlipH": false,
       "FlipV": false
     },
@@ -15282,7 +15347,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 37643,
-      "AtlasIndex": 85,
+      "AtlasIndex": 87,
       "FlipH": false,
       "FlipV": false
     },
@@ -15291,7 +15356,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 26128,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": true,
       "FlipV": false
     },
@@ -15300,7 +15365,7 @@
       "Y": 16,
       "Background": 2,
       "RawTile": 26147,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": true,
       "FlipV": false
     },
@@ -15309,7 +15374,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25123,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": false,
       "FlipV": false
     },
@@ -15318,7 +15383,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -15327,7 +15392,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -15336,7 +15401,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -15345,7 +15410,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -15354,7 +15419,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -15363,7 +15428,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -15372,7 +15437,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -15381,7 +15446,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -15390,7 +15455,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -15399,7 +15464,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -15408,7 +15473,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -15417,7 +15482,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25113,
-      "AtlasIndex": 19,
+      "AtlasIndex": 21,
       "FlipH": false,
       "FlipV": false
     },
@@ -15426,7 +15491,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25114,
-      "AtlasIndex": 20,
+      "AtlasIndex": 22,
       "FlipH": false,
       "FlipV": false
     },
@@ -15435,7 +15500,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25115,
-      "AtlasIndex": 21,
+      "AtlasIndex": 23,
       "FlipH": false,
       "FlipV": false
     },
@@ -15444,7 +15509,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25116,
-      "AtlasIndex": 22,
+      "AtlasIndex": 24,
       "FlipH": false,
       "FlipV": false
     },
@@ -15453,7 +15518,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -15462,7 +15527,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -15471,7 +15536,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -15480,7 +15545,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -15489,7 +15554,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -15498,7 +15563,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -15507,7 +15572,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 37718,
-      "AtlasIndex": 149,
+      "AtlasIndex": 151,
       "FlipH": false,
       "FlipV": false
     },
@@ -15516,7 +15581,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 37719,
-      "AtlasIndex": 150,
+      "AtlasIndex": 152,
       "FlipH": false,
       "FlipV": false
     },
@@ -15525,7 +15590,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 37658,
-      "AtlasIndex": 97,
+      "AtlasIndex": 99,
       "FlipH": false,
       "FlipV": false
     },
@@ -15534,7 +15599,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 37659,
-      "AtlasIndex": 98,
+      "AtlasIndex": 100,
       "FlipH": false,
       "FlipV": false
     },
@@ -15543,7 +15608,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 26144,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": true,
       "FlipV": false
     },
@@ -15552,7 +15617,7 @@
       "Y": 17,
       "Background": 2,
       "RawTile": 26147,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": true,
       "FlipV": false
     },
@@ -15561,7 +15626,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 45569,
-      "AtlasIndex": 6,
+      "AtlasIndex": 8,
       "FlipH": false,
       "FlipV": false
     },
@@ -15570,7 +15635,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 45569,
-      "AtlasIndex": 6,
+      "AtlasIndex": 8,
       "FlipH": false,
       "FlipV": false
     },
@@ -15579,7 +15644,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 25091,
-      "AtlasIndex": 8,
+      "AtlasIndex": 10,
       "FlipH": false,
       "FlipV": false
     },
@@ -15588,7 +15653,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 25090,
-      "AtlasIndex": 7,
+      "AtlasIndex": 9,
       "FlipH": false,
       "FlipV": false
     },
@@ -15687,7 +15752,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 25091,
-      "AtlasIndex": 8,
+      "AtlasIndex": 10,
       "FlipH": false,
       "FlipV": false
     },
@@ -15696,7 +15761,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 25090,
-      "AtlasIndex": 7,
+      "AtlasIndex": 9,
       "FlipH": false,
       "FlipV": false
     },
@@ -15705,7 +15770,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 25091,
-      "AtlasIndex": 8,
+      "AtlasIndex": 10,
       "FlipH": false,
       "FlipV": false
     },
@@ -15714,7 +15779,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 25090,
-      "AtlasIndex": 7,
+      "AtlasIndex": 9,
       "FlipH": false,
       "FlipV": false
     },
@@ -15759,7 +15824,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 25091,
-      "AtlasIndex": 8,
+      "AtlasIndex": 10,
       "FlipH": false,
       "FlipV": false
     },
@@ -15768,7 +15833,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 25090,
-      "AtlasIndex": 7,
+      "AtlasIndex": 9,
       "FlipH": false,
       "FlipV": false
     },
@@ -15777,7 +15842,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 25091,
-      "AtlasIndex": 8,
+      "AtlasIndex": 10,
       "FlipH": false,
       "FlipV": false
     },
@@ -15786,7 +15851,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 25090,
-      "AtlasIndex": 7,
+      "AtlasIndex": 9,
       "FlipH": false,
       "FlipV": false
     },
@@ -15795,7 +15860,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 46593,
-      "AtlasIndex": 6,
+      "AtlasIndex": 8,
       "FlipH": true,
       "FlipV": false
     },
@@ -15804,7 +15869,7 @@
       "Y": 0,
       "Background": 3,
       "RawTile": 46593,
-      "AtlasIndex": 6,
+      "AtlasIndex": 8,
       "FlipH": true,
       "FlipV": false
     },
@@ -15813,7 +15878,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 45569,
-      "AtlasIndex": 6,
+      "AtlasIndex": 8,
       "FlipH": false,
       "FlipV": false
     },
@@ -15822,7 +15887,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 45569,
-      "AtlasIndex": 6,
+      "AtlasIndex": 8,
       "FlipH": false,
       "FlipV": false
     },
@@ -15831,7 +15896,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -15840,7 +15905,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -15939,7 +16004,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -15948,7 +16013,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -15957,7 +16022,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -15966,7 +16031,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16011,7 +16076,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -16020,7 +16085,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16029,7 +16094,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -16038,7 +16103,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16047,7 +16112,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 46593,
-      "AtlasIndex": 6,
+      "AtlasIndex": 8,
       "FlipH": true,
       "FlipV": false
     },
@@ -16056,7 +16121,7 @@
       "Y": 1,
       "Background": 3,
       "RawTile": 46593,
-      "AtlasIndex": 6,
+      "AtlasIndex": 8,
       "FlipH": true,
       "FlipV": false
     },
@@ -16083,7 +16148,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -16092,7 +16157,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16101,7 +16166,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -16110,7 +16175,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16119,7 +16184,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -16128,7 +16193,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16137,7 +16202,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -16146,7 +16211,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16155,7 +16220,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -16164,7 +16229,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16173,7 +16238,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -16182,7 +16247,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16191,7 +16256,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -16200,7 +16265,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16209,7 +16274,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -16218,7 +16283,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16227,7 +16292,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -16236,7 +16301,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16263,7 +16328,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -16272,7 +16337,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16281,7 +16346,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25107,
-      "AtlasIndex": 17,
+      "AtlasIndex": 19,
       "FlipH": false,
       "FlipV": false
     },
@@ -16290,7 +16355,7 @@
       "Y": 2,
       "Background": 3,
       "RawTile": 25106,
-      "AtlasIndex": 16,
+      "AtlasIndex": 18,
       "FlipH": false,
       "FlipV": false
     },
@@ -16335,7 +16400,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16344,7 +16409,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16353,7 +16418,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16362,7 +16427,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16371,7 +16436,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16380,7 +16445,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16389,7 +16454,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16398,7 +16463,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16407,7 +16472,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16416,7 +16481,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16425,7 +16490,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16434,7 +16499,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16443,7 +16508,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16452,7 +16517,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16461,7 +16526,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16470,7 +16535,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16479,7 +16544,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16488,7 +16553,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16515,7 +16580,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16524,7 +16589,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16533,7 +16598,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16542,7 +16607,7 @@
       "Y": 3,
       "Background": 3,
       "RawTile": 25122,
-      "AtlasIndex": 25,
+      "AtlasIndex": 27,
       "FlipH": false,
       "FlipV": false
     },
@@ -16587,7 +16652,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -16596,7 +16661,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -16605,7 +16670,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -16614,7 +16679,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -16623,7 +16688,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -16632,7 +16697,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -16641,7 +16706,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -16650,7 +16715,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -16659,7 +16724,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -16668,7 +16733,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -16677,7 +16742,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -16686,7 +16751,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -16713,7 +16778,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -16722,7 +16787,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -16731,7 +16796,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -16740,7 +16805,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25160,
-      "AtlasIndex": 38,
+      "AtlasIndex": 40,
       "FlipH": false,
       "FlipV": false
     },
@@ -16749,7 +16814,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -16758,7 +16823,7 @@
       "Y": 4,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -16839,7 +16904,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25138,
-      "AtlasIndex": 30,
+      "AtlasIndex": 32,
       "FlipH": false,
       "FlipV": false
     },
@@ -16848,7 +16913,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -16857,7 +16922,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -16866,7 +16931,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -16875,7 +16940,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -16884,7 +16949,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -16893,7 +16958,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -16902,7 +16967,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -16911,7 +16976,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25392,
-      "AtlasIndex": 117,
+      "AtlasIndex": 119,
       "FlipH": false,
       "FlipV": false
     },
@@ -16920,7 +16985,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25393,
-      "AtlasIndex": 118,
+      "AtlasIndex": 120,
       "FlipH": false,
       "FlipV": false
     },
@@ -16929,7 +16994,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 26417,
-      "AtlasIndex": 118,
+      "AtlasIndex": 120,
       "FlipH": true,
       "FlipV": false
     },
@@ -16938,7 +17003,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 26416,
-      "AtlasIndex": 117,
+      "AtlasIndex": 119,
       "FlipH": true,
       "FlipV": false
     },
@@ -16965,7 +17030,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25436,
-      "AtlasIndex": 151,
+      "AtlasIndex": 153,
       "FlipH": false,
       "FlipV": false
     },
@@ -16974,7 +17039,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25437,
-      "AtlasIndex": 152,
+      "AtlasIndex": 154,
       "FlipH": false,
       "FlipV": false
     },
@@ -16983,7 +17048,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -16992,7 +17057,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -17001,7 +17066,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -17010,7 +17075,7 @@
       "Y": 5,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -17091,7 +17156,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -17100,7 +17165,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -17109,7 +17174,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -17118,7 +17183,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -17145,7 +17210,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -17154,7 +17219,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -17163,7 +17228,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -17172,7 +17237,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -17181,7 +17246,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -17190,7 +17255,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -17199,7 +17264,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -17208,7 +17273,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -17217,7 +17282,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -17226,7 +17291,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -17235,7 +17300,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -17244,7 +17309,7 @@
       "Y": 6,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -17343,7 +17408,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -17352,7 +17417,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -17361,7 +17426,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -17370,7 +17435,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -17397,7 +17462,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -17406,7 +17471,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -17415,7 +17480,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -17424,7 +17489,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -17433,7 +17498,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -17442,7 +17507,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -17451,7 +17516,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -17460,7 +17525,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -17469,7 +17534,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -17478,7 +17543,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -17487,7 +17552,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -17496,7 +17561,7 @@
       "Y": 7,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -17649,7 +17714,7 @@
       "Y": 8,
       "Background": 3,
       "RawTile": 26162,
-      "AtlasIndex": 30,
+      "AtlasIndex": 32,
       "FlipH": true,
       "FlipV": false
     },
@@ -17658,7 +17723,7 @@
       "Y": 8,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -17901,7 +17966,7 @@
       "Y": 9,
       "Background": 3,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -17910,7 +17975,7 @@
       "Y": 9,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -18585,7 +18650,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25123,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": false,
       "FlipV": false
     },
@@ -18594,7 +18659,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -18765,7 +18830,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -18774,7 +18839,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -18783,7 +18848,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -18792,7 +18857,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -18801,7 +18866,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -18810,7 +18875,7 @@
       "Y": 12,
       "Background": 3,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -18837,7 +18902,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25123,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": false,
       "FlipV": false
     },
@@ -18846,7 +18911,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -19017,7 +19082,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -19026,7 +19091,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -19035,7 +19100,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -19044,7 +19109,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -19053,7 +19118,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -19062,7 +19127,7 @@
       "Y": 13,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -19089,7 +19154,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25123,
-      "AtlasIndex": 26,
+      "AtlasIndex": 28,
       "FlipH": false,
       "FlipV": false
     },
@@ -19098,7 +19163,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -19269,7 +19334,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25104,
-      "AtlasIndex": 14,
+      "AtlasIndex": 16,
       "FlipH": false,
       "FlipV": false
     },
@@ -19278,7 +19343,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25105,
-      "AtlasIndex": 15,
+      "AtlasIndex": 17,
       "FlipH": false,
       "FlipV": false
     },
@@ -19287,7 +19352,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -19296,7 +19361,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -19305,7 +19370,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25136,
-      "AtlasIndex": 28,
+      "AtlasIndex": 30,
       "FlipH": false,
       "FlipV": false
     },
@@ -19314,7 +19379,7 @@
       "Y": 14,
       "Background": 3,
       "RawTile": 25137,
-      "AtlasIndex": 29,
+      "AtlasIndex": 31,
       "FlipH": false,
       "FlipV": false
     },
@@ -19341,637 +19406,637 @@
       "Y": 15,
       "Background": 3,
       "RawTile": 25123,
+      "AtlasIndex": 28,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 1,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 25153,
+      "AtlasIndex": 35,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 2,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 3,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 4,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 5,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 6,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 7,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 8,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 9,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 10,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 11,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 12,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 13,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 14,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 15,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 16,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 17,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 18,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 19,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 20,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 25152,
+      "AtlasIndex": 34,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 21,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 25153,
+      "AtlasIndex": 35,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 22,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 25152,
+      "AtlasIndex": 34,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 23,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 25153,
+      "AtlasIndex": 35,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 24,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 25152,
+      "AtlasIndex": 34,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 25,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 25153,
+      "AtlasIndex": 35,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 26,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 27,
+      "Y": 15,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 0,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 1,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 2,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 3,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 4,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 5,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 6,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 7,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 8,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 9,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 10,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 11,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 12,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 25104,
+      "AtlasIndex": 16,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 13,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 25105,
+      "AtlasIndex": 17,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 14,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 25104,
+      "AtlasIndex": 16,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 15,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 25105,
+      "AtlasIndex": 17,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 16,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 17,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 18,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 19,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 20,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 21,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 22,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 25104,
+      "AtlasIndex": 16,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 23,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 25105,
+      "AtlasIndex": 17,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 24,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 25104,
+      "AtlasIndex": 16,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 25,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 25105,
+      "AtlasIndex": 17,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 26,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 27,
+      "Y": 16,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 0,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 1,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 2,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 3,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 4,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 5,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 6,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 7,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 8,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 9,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 10,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 11,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 12308,
+      "AtlasIndex": 1,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 12,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 25120,
+      "AtlasIndex": 25,
+      "FlipH": false,
+      "FlipV": false
+    },
+    {
+      "X": 13,
+      "Y": 17,
+      "Background": 3,
+      "RawTile": 25121,
       "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
     {
-      "X": 1,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 25153,
-      "AtlasIndex": 33,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 2,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 3,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 4,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 5,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 6,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 7,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 8,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 9,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 10,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 11,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 12,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 13,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 14,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 15,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 16,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 17,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 18,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 19,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 20,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 25152,
-      "AtlasIndex": 32,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 21,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 25153,
-      "AtlasIndex": 33,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 22,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 25152,
-      "AtlasIndex": 32,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 23,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 25153,
-      "AtlasIndex": 33,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 24,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 25152,
-      "AtlasIndex": 32,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 25,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 25153,
-      "AtlasIndex": 33,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 26,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 27,
-      "Y": 15,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 0,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 1,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 2,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 3,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 4,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 5,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 6,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 7,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 8,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 9,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 10,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 11,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 12,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 25104,
-      "AtlasIndex": 14,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 13,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 25105,
-      "AtlasIndex": 15,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 14,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 25104,
-      "AtlasIndex": 14,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 15,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 25105,
-      "AtlasIndex": 15,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 16,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 17,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 18,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 19,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 20,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 21,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 22,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 25104,
-      "AtlasIndex": 14,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 23,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 25105,
-      "AtlasIndex": 15,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 24,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 25104,
-      "AtlasIndex": 14,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 25,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 25105,
-      "AtlasIndex": 15,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 26,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 27,
-      "Y": 16,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 0,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 1,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 2,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 3,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 4,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 5,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 6,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 7,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 8,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 9,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 10,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 11,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 12308,
-      "AtlasIndex": 1,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 12,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 25120,
-      "AtlasIndex": 23,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
-      "X": 13,
-      "Y": 17,
-      "Background": 3,
-      "RawTile": 25121,
-      "AtlasIndex": 24,
-      "FlipH": false,
-      "FlipV": false
-    },
-    {
       "X": 14,
       "Y": 17,
       "Background": 3,
       "RawTile": 25120,
-      "AtlasIndex": 23,
+      "AtlasIndex": 25,
       "FlipH": false,
       "FlipV": false
     },
@@ -19980,7 +20045,7 @@
       "Y": 17,
       "Background": 3,
       "RawTile": 25121,
-      "AtlasIndex": 24,
+      "AtlasIndex": 26,
       "FlipH": false,
       "FlipV": false
     },
@@ -20043,7 +20108,7 @@
       "Y": 17,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -20052,7 +20117,7 @@
       "Y": 17,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -20061,7 +20126,7 @@
       "Y": 17,
       "Background": 3,
       "RawTile": 25152,
-      "AtlasIndex": 32,
+      "AtlasIndex": 34,
       "FlipH": false,
       "FlipV": false
     },
@@ -20070,7 +20135,7 @@
       "Y": 17,
       "Background": 3,
       "RawTile": 25153,
-      "AtlasIndex": 33,
+      "AtlasIndex": 35,
       "FlipH": false,
       "FlipV": false
     },
@@ -20138,1217 +20203,1231 @@
     },
     {
       "Index": 6,
+      "TileId": 500,
+      "Palette": 0,
+      "Source": "data/tilesets/primary/building/tiles.png",
+      "LocalTile": 500
+    },
+    {
+      "Index": 7,
+      "TileId": 501,
+      "Palette": 0,
+      "Source": "data/tilesets/primary/building/tiles.png",
+      "LocalTile": 501
+    },
+    {
+      "Index": 8,
       "TileId": 513,
       "Palette": 11,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 1
     },
     {
-      "Index": 7,
+      "Index": 9,
       "TileId": 514,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 2
     },
     {
-      "Index": 8,
+      "Index": 10,
       "TileId": 515,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 3
     },
     {
-      "Index": 9,
+      "Index": 11,
       "TileId": 516,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 4
     },
     {
-      "Index": 10,
+      "Index": 12,
       "TileId": 521,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 9
     },
     {
-      "Index": 11,
+      "Index": 13,
       "TileId": 522,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 10
     },
     {
-      "Index": 12,
+      "Index": 14,
       "TileId": 523,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 11
     },
     {
-      "Index": 13,
+      "Index": 15,
       "TileId": 524,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 12
     },
     {
-      "Index": 14,
+      "Index": 16,
       "TileId": 528,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 16
     },
     {
-      "Index": 15,
+      "Index": 17,
       "TileId": 529,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 17
     },
     {
-      "Index": 16,
+      "Index": 18,
       "TileId": 530,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 18
     },
     {
-      "Index": 17,
+      "Index": 19,
       "TileId": 531,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 19
     },
     {
-      "Index": 18,
+      "Index": 20,
       "TileId": 532,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 20
     },
     {
-      "Index": 19,
+      "Index": 21,
       "TileId": 537,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 25
     },
     {
-      "Index": 20,
+      "Index": 22,
       "TileId": 538,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 26
     },
     {
-      "Index": 21,
+      "Index": 23,
       "TileId": 539,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 27
     },
     {
-      "Index": 22,
+      "Index": 24,
       "TileId": 540,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 28
     },
     {
-      "Index": 23,
+      "Index": 25,
       "TileId": 544,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 32
     },
     {
-      "Index": 24,
+      "Index": 26,
       "TileId": 545,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 33
     },
     {
-      "Index": 25,
+      "Index": 27,
       "TileId": 546,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 34
     },
     {
-      "Index": 26,
+      "Index": 28,
       "TileId": 547,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 35
     },
     {
-      "Index": 27,
+      "Index": 29,
       "TileId": 548,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 36
     },
     {
-      "Index": 28,
+      "Index": 30,
       "TileId": 560,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 48
     },
     {
-      "Index": 29,
+      "Index": 31,
       "TileId": 561,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 49
     },
     {
-      "Index": 30,
+      "Index": 32,
       "TileId": 562,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 50
     },
     {
-      "Index": 31,
+      "Index": 33,
       "TileId": 564,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 52
     },
     {
-      "Index": 32,
+      "Index": 34,
       "TileId": 576,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 64
     },
     {
-      "Index": 33,
+      "Index": 35,
       "TileId": 577,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 65
     },
     {
-      "Index": 34,
+      "Index": 36,
       "TileId": 579,
       "Palette": 11,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 67
     },
     {
-      "Index": 35,
+      "Index": 37,
       "TileId": 580,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 68
     },
     {
-      "Index": 36,
+      "Index": 38,
       "TileId": 581,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 69
     },
     {
-      "Index": 37,
+      "Index": 39,
       "TileId": 582,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 70
     },
     {
-      "Index": 38,
+      "Index": 40,
       "TileId": 584,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 72
     },
     {
-      "Index": 39,
+      "Index": 41,
       "TileId": 586,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 74
     },
     {
-      "Index": 40,
+      "Index": 42,
       "TileId": 641,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 129
     },
     {
-      "Index": 41,
+      "Index": 43,
       "TileId": 642,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 130
     },
     {
-      "Index": 42,
+      "Index": 44,
       "TileId": 643,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 131
     },
     {
-      "Index": 43,
+      "Index": 45,
       "TileId": 644,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 132
     },
     {
-      "Index": 44,
+      "Index": 46,
       "TileId": 656,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 144
     },
     {
-      "Index": 45,
+      "Index": 47,
       "TileId": 657,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 145
     },
     {
-      "Index": 46,
+      "Index": 48,
       "TileId": 658,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 146
     },
     {
-      "Index": 47,
+      "Index": 49,
       "TileId": 659,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 147
     },
     {
-      "Index": 48,
+      "Index": 50,
       "TileId": 660,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 148
     },
     {
-      "Index": 49,
+      "Index": 51,
       "TileId": 661,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 149
     },
     {
-      "Index": 50,
+      "Index": 52,
       "TileId": 672,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 160
     },
     {
-      "Index": 51,
+      "Index": 53,
       "TileId": 673,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 161
     },
     {
-      "Index": 52,
+      "Index": 54,
       "TileId": 674,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 162
     },
     {
-      "Index": 53,
+      "Index": 55,
       "TileId": 675,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 163
     },
     {
-      "Index": 54,
+      "Index": 56,
       "TileId": 676,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 164
     },
     {
-      "Index": 55,
+      "Index": 57,
       "TileId": 677,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 165
     },
     {
-      "Index": 56,
+      "Index": 58,
       "TileId": 688,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 176
     },
     {
-      "Index": 57,
+      "Index": 59,
       "TileId": 689,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 177
     },
     {
-      "Index": 58,
+      "Index": 60,
       "TileId": 690,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 178
     },
     {
-      "Index": 59,
+      "Index": 61,
       "TileId": 691,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 179
     },
     {
-      "Index": 60,
+      "Index": 62,
       "TileId": 692,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 180
     },
     {
-      "Index": 61,
+      "Index": 63,
       "TileId": 693,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 181
     },
     {
-      "Index": 62,
+      "Index": 64,
       "TileId": 704,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 192
     },
     {
-      "Index": 63,
+      "Index": 65,
       "TileId": 705,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 193
     },
     {
-      "Index": 64,
+      "Index": 66,
       "TileId": 706,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 194
     },
     {
-      "Index": 65,
+      "Index": 67,
       "TileId": 707,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 195
     },
     {
-      "Index": 66,
+      "Index": 68,
       "TileId": 708,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 196
     },
     {
-      "Index": 67,
+      "Index": 69,
       "TileId": 709,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 197
     },
     {
-      "Index": 68,
+      "Index": 70,
       "TileId": 720,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 208
     },
     {
-      "Index": 69,
+      "Index": 71,
       "TileId": 721,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 209
     },
     {
-      "Index": 70,
+      "Index": 72,
       "TileId": 722,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 210
     },
     {
-      "Index": 71,
+      "Index": 73,
       "TileId": 723,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 211
     },
     {
-      "Index": 72,
+      "Index": 74,
       "TileId": 724,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 212
     },
     {
-      "Index": 73,
+      "Index": 75,
       "TileId": 725,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 213
     },
     {
-      "Index": 74,
+      "Index": 76,
       "TileId": 768,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 256
     },
     {
-      "Index": 75,
+      "Index": 77,
       "TileId": 769,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 257
     },
     {
-      "Index": 76,
+      "Index": 78,
       "TileId": 770,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 258
     },
     {
-      "Index": 77,
+      "Index": 79,
       "TileId": 771,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 259
     },
     {
-      "Index": 78,
+      "Index": 80,
       "TileId": 772,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 260
     },
     {
-      "Index": 79,
+      "Index": 81,
       "TileId": 773,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 261
     },
     {
-      "Index": 80,
+      "Index": 82,
       "TileId": 774,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 262
     },
     {
-      "Index": 81,
+      "Index": 83,
       "TileId": 775,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 263
     },
     {
-      "Index": 82,
+      "Index": 84,
       "TileId": 776,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 264
     },
     {
-      "Index": 83,
+      "Index": 85,
       "TileId": 777,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 265
     },
     {
-      "Index": 84,
+      "Index": 86,
       "TileId": 778,
       "Palette": 9,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 266
     },
     {
-      "Index": 85,
+      "Index": 87,
       "TileId": 779,
       "Palette": 9,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 267
     },
     {
-      "Index": 86,
+      "Index": 88,
       "TileId": 780,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 268
     },
     {
-      "Index": 87,
+      "Index": 89,
       "TileId": 781,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 269
     },
     {
-      "Index": 88,
+      "Index": 90,
       "TileId": 782,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 270
     },
     {
-      "Index": 89,
+      "Index": 91,
       "TileId": 783,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 271
     },
     {
-      "Index": 90,
+      "Index": 92,
       "TileId": 784,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 272
     },
     {
-      "Index": 91,
+      "Index": 93,
       "TileId": 785,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 273
     },
     {
-      "Index": 92,
+      "Index": 94,
       "TileId": 789,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 277
     },
     {
-      "Index": 93,
+      "Index": 95,
       "TileId": 790,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 278
     },
     {
-      "Index": 94,
+      "Index": 96,
       "TileId": 791,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 279
     },
     {
-      "Index": 95,
+      "Index": 97,
       "TileId": 792,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 280
     },
     {
-      "Index": 96,
+      "Index": 98,
       "TileId": 793,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 281
     },
     {
-      "Index": 97,
+      "Index": 99,
       "TileId": 794,
       "Palette": 9,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 282
     },
     {
-      "Index": 98,
+      "Index": 100,
       "TileId": 795,
       "Palette": 9,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 283
     },
     {
-      "Index": 99,
+      "Index": 101,
       "TileId": 796,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 284
     },
     {
-      "Index": 100,
+      "Index": 102,
       "TileId": 797,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 285
     },
     {
-      "Index": 101,
+      "Index": 103,
       "TileId": 798,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 286
     },
     {
-      "Index": 102,
+      "Index": 104,
       "TileId": 799,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 287
     },
     {
-      "Index": 103,
+      "Index": 105,
       "TileId": 800,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 288
     },
     {
-      "Index": 104,
+      "Index": 106,
       "TileId": 801,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 289
     },
     {
-      "Index": 105,
+      "Index": 107,
       "TileId": 804,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 292
     },
     {
-      "Index": 106,
+      "Index": 108,
       "TileId": 805,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 293
     },
     {
-      "Index": 107,
+      "Index": 109,
       "TileId": 806,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 294
     },
     {
-      "Index": 108,
+      "Index": 110,
       "TileId": 807,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 295
     },
     {
-      "Index": 109,
+      "Index": 111,
       "TileId": 808,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 296
     },
     {
-      "Index": 110,
+      "Index": 112,
       "TileId": 809,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 297
     },
     {
-      "Index": 111,
+      "Index": 113,
       "TileId": 810,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 298
     },
     {
-      "Index": 112,
+      "Index": 114,
       "TileId": 811,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 299
     },
     {
-      "Index": 113,
+      "Index": 115,
       "TileId": 812,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 300
     },
     {
-      "Index": 114,
+      "Index": 116,
       "TileId": 813,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 301
     },
     {
-      "Index": 115,
+      "Index": 117,
       "TileId": 814,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 302
     },
     {
-      "Index": 116,
+      "Index": 118,
       "TileId": 815,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 303
     },
     {
-      "Index": 117,
+      "Index": 119,
       "TileId": 816,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 304
     },
     {
-      "Index": 118,
+      "Index": 120,
       "TileId": 817,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 305
     },
     {
-      "Index": 119,
+      "Index": 121,
       "TileId": 818,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 306
     },
     {
-      "Index": 120,
+      "Index": 122,
       "TileId": 819,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 307
     },
     {
-      "Index": 121,
+      "Index": 123,
       "TileId": 820,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 308
     },
     {
-      "Index": 122,
+      "Index": 124,
       "TileId": 821,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 309
     },
     {
-      "Index": 123,
+      "Index": 125,
       "TileId": 822,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 310
     },
     {
-      "Index": 124,
+      "Index": 126,
       "TileId": 823,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 311
     },
     {
-      "Index": 125,
+      "Index": 127,
       "TileId": 824,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 312
     },
     {
-      "Index": 126,
+      "Index": 128,
       "TileId": 825,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 313
     },
     {
-      "Index": 127,
+      "Index": 129,
       "TileId": 826,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 314
     },
     {
-      "Index": 128,
+      "Index": 130,
       "TileId": 827,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 315
     },
     {
-      "Index": 129,
+      "Index": 131,
       "TileId": 828,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 316
     },
     {
-      "Index": 130,
+      "Index": 132,
       "TileId": 829,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 317
     },
     {
-      "Index": 131,
+      "Index": 133,
       "TileId": 830,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 318
     },
     {
-      "Index": 132,
+      "Index": 134,
       "TileId": 831,
       "Palette": 7,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 319
     },
     {
-      "Index": 133,
+      "Index": 135,
       "TileId": 832,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 320
     },
     {
-      "Index": 134,
+      "Index": 136,
       "TileId": 833,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 321
     },
     {
-      "Index": 135,
+      "Index": 137,
       "TileId": 834,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 322
     },
     {
-      "Index": 136,
+      "Index": 138,
       "TileId": 835,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 323
     },
     {
-      "Index": 137,
+      "Index": 139,
       "TileId": 836,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 324
     },
     {
-      "Index": 138,
+      "Index": 140,
       "TileId": 837,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 325
     },
     {
-      "Index": 139,
+      "Index": 141,
       "TileId": 838,
       "Palette": 9,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 326
     },
     {
-      "Index": 140,
+      "Index": 142,
       "TileId": 839,
       "Palette": 9,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 327
     },
     {
-      "Index": 141,
+      "Index": 143,
       "TileId": 844,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 332
     },
     {
-      "Index": 142,
+      "Index": 144,
       "TileId": 845,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 333
     },
     {
-      "Index": 143,
+      "Index": 145,
       "TileId": 848,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 336
     },
     {
-      "Index": 144,
+      "Index": 146,
       "TileId": 849,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 337
     },
     {
-      "Index": 145,
+      "Index": 147,
       "TileId": 850,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 338
     },
     {
-      "Index": 146,
+      "Index": 148,
       "TileId": 851,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 339
     },
     {
-      "Index": 147,
+      "Index": 149,
       "TileId": 852,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 340
     },
     {
-      "Index": 148,
+      "Index": 150,
       "TileId": 853,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 341
     },
     {
-      "Index": 149,
+      "Index": 151,
       "TileId": 854,
       "Palette": 9,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 342
     },
     {
-      "Index": 150,
+      "Index": 152,
       "TileId": 855,
       "Palette": 9,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 343
     },
     {
-      "Index": 151,
+      "Index": 153,
       "TileId": 860,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 348
     },
     {
-      "Index": 152,
+      "Index": 154,
       "TileId": 861,
       "Palette": 6,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 349
     },
     {
-      "Index": 153,
+      "Index": 155,
       "TileId": 864,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 352
     },
     {
-      "Index": 154,
+      "Index": 156,
       "TileId": 865,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 353
     },
     {
-      "Index": 155,
+      "Index": 157,
       "TileId": 866,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 354
     },
     {
-      "Index": 156,
+      "Index": 158,
       "TileId": 867,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 355
     },
     {
-      "Index": 157,
+      "Index": 159,
       "TileId": 868,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 356
     },
     {
-      "Index": 158,
+      "Index": 160,
       "TileId": 869,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 357
     },
     {
-      "Index": 159,
+      "Index": 161,
       "TileId": 876,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 364
     },
     {
-      "Index": 160,
+      "Index": 162,
       "TileId": 877,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 365
     },
     {
-      "Index": 161,
+      "Index": 163,
       "TileId": 878,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 366
     },
     {
-      "Index": 162,
+      "Index": 164,
       "TileId": 879,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 367
     },
     {
-      "Index": 163,
+      "Index": 165,
       "TileId": 880,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 368
     },
     {
-      "Index": 164,
+      "Index": 166,
       "TileId": 881,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 369
     },
     {
-      "Index": 165,
+      "Index": 167,
       "TileId": 882,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 370
     },
     {
-      "Index": 166,
+      "Index": 168,
       "TileId": 883,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 371
     },
     {
-      "Index": 167,
+      "Index": 169,
       "TileId": 884,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 372
     },
     {
-      "Index": 168,
+      "Index": 170,
       "TileId": 885,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 373
     },
     {
-      "Index": 169,
+      "Index": 171,
       "TileId": 892,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 380
     },
     {
-      "Index": 170,
+      "Index": 172,
       "TileId": 893,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 381
     },
     {
-      "Index": 171,
+      "Index": 173,
       "TileId": 894,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 382
     },
     {
-      "Index": 172,
+      "Index": 174,
       "TileId": 895,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 383
     },
     {
-      "Index": 173,
+      "Index": 175,
       "TileId": 896,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 384
     },
     {
-      "Index": 174,
+      "Index": 176,
       "TileId": 897,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 385
     },
     {
-      "Index": 175,
+      "Index": 177,
       "TileId": 898,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 386
     },
     {
-      "Index": 176,
+      "Index": 178,
       "TileId": 912,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 400
     },
     {
-      "Index": 177,
+      "Index": 179,
       "TileId": 913,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 401
     },
     {
-      "Index": 178,
+      "Index": 180,
       "TileId": 914,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",
       "LocalTile": 402
     },
     {
-      "Index": 179,
+      "Index": 181,
       "TileId": 915,
       "Palette": 8,
       "Source": "data/tilesets/secondary/pokemon_center/tiles.png",

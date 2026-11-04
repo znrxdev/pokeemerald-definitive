@@ -11,6 +11,7 @@ public enum ItemId : ushort
     HeavyDutyBoots = 510,
     ProtectivePads = 507,
     WhiteHerb = 460,
+    ExpShare = 461,
     AdrenalineOrb = 505,
     QuickClaw = 462,
     ClearAmulet = 759,
@@ -23,8 +24,11 @@ public enum ItemId : ushort
     UltraBall = 3,
     // Mirrors include/constants/items.h (ITEM_MASTER_BALL = 4).
     MasterBall = 4,
+    PremierBall = 5,
     // Mirrors include/constants/items.h (ITEM_PARALYZE_HEAL = 44).
     ParalyzeHeal = 44,
+    Antidote = 43,
+    Awakening = 47,
     // Mirrors include/constants/items.h (ITEM_FULL_HEAL = 48).
     FullHeal = 48,
     Ether = 49,
@@ -69,11 +73,14 @@ public sealed record InventoryCheckpoint104(int DistinctItemCapacity,Dictionary<
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? SourcePocketProfile133 {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public InventoryStack008[]? SourceStacks008 {get;init;}
 }
 
 public sealed partial class InventoryState
 {
     private readonly Dictionary<ItemId, ushort> _counts = [];
+    private readonly List<ItemId> _slotOrder = [];
 
     public const int DefaultDistinctItemCapacity = 30;
     public int DistinctItemCapacity { get; }
@@ -96,28 +103,37 @@ public sealed partial class InventoryState
 
     public bool TryAdd(ItemId item, ushort amount)
     {
+        if (UsesSourcePockets133) return AddSource008(item, amount);
         if (!CanAdd(item, amount)) return false;
         if (amount == 0) return true;
         var current = Count(item);
+        if (current == 0) _slotOrder.Add(item);
         _counts[item] = (ushort)(current + amount);
         return true;
     }
 
     public bool TryRemove(ItemId item, ushort amount)
     {
-        if(UsesSourcePockets133){if((ushort)item==0)return false;_=SourceBagPocketRules133.Pocket(item);}
+        if (UsesSourcePockets133) return RemoveSource008(item, amount);
         if (amount == 0) return true;
         var current = Count(item);
         if (current < amount) return false;
         var remaining = (ushort)(current - amount);
-        if (remaining == 0) _counts.Remove(item);
+        if (remaining == 0)
+        {
+            _counts.Remove(item);
+            _slotOrder.Remove(item);
+        }
         else _counts[item] = remaining;
         return true;
     }
 
     public IReadOnlyDictionary<ItemId, ushort> Snapshot()
-        => new Dictionary<ItemId, ushort>(_counts);
-    public InventoryCheckpoint104 CaptureCheckpoint104()=>new(DistinctItemCapacity,new(_counts)){SourcePocketProfile133=UsesSourcePockets133?SourceBagPocketRules133.Fingerprint:null};
+        => _slotOrder.ToDictionary(item => item, item => _counts[item]);
+
+    public InventoryCheckpoint104 CaptureCheckpoint104() => new(DistinctItemCapacity, new(Snapshot()))
+        { SourcePocketProfile133 = UsesSourcePockets133 ? SourceBagPocketRules133.Fingerprint : null,
+            SourceStacks008 = RequiresStackSave008 ? StackSnapshot008().ToArray() : null };
     public static InventoryState FromCheckpoint104(InventoryCheckpoint104 checkpoint)
     {
         if(checkpoint.SourcePocketProfile133 is not null)return RestoreSource133(checkpoint);

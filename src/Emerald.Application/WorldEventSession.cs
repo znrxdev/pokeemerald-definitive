@@ -27,9 +27,11 @@ public sealed partial class WorldEventSession
     public SourceDoorService? Doors {get;}
     public SourceSoundService? Sounds {get;}
     public SourceFanfareService067? Fanfare {get;}
+    public PokemonCenterHealSnapshot005? PokemonCenterHeal005 => _specials?.HealingSnapshot005;
     private int? _choiceAnswer;private long _choiceRevision;private bool _choiceYes=true;
     public SourceChoiceSnapshot? Choice=>!IsActive||_executor?.Context.PendingChoiceVariable is null?null:new(_executor.ExecutionId,_choiceRevision,_dialogue.LastText,_choiceYes);
     public NicknameRequest? Nickname=>_specials?.Nickname;
+    public CampaignMenuSession001? Menus001=>_specials?.Menus001;
     public WorldClock ClockState {get;}
     public WallClockSession Clock {get;}
     public StarterRescueSession? StarterBattle {get;}
@@ -37,6 +39,10 @@ public sealed partial class WorldEventSession
     private readonly SourceFieldEffectSession _effects=new();
     public IReadOnlyList<SourceEmotePose> Emotes=>_effects.Poses.ToArray();
     public float SceneDarkness=>_specials?.Darkness??0;
+    internal void HoldWhiteoutBlack() => _specials!.HoldWhiteoutBlack();
+    public FieldRegionMapSnapshot008? FieldRegionMap008=>_specials?.RegionMap008?.Snapshot;
+    public bool CloseFieldRegionMap008()=>_specials?.RegionMap008?.Close()==true;
+    public void SetRegionMapHeld008(Facing facing,bool held)=>_specials?.RegionMap008?.SetHeld(facing,held);
     public IReadOnlyList<TimedMovementPose> MovementPoses=>_movement.Poses;
     public IReadOnlyList<ScheduledMovementSignal> MovementSignals=>_movement.Signals;
     public int ProgramCounter=>_executor?.ProgramCounter??0;
@@ -47,6 +53,13 @@ public sealed partial class WorldEventSession
     private string _lastResult="Ready";
     public bool IsActive { get; private set; }
     public bool RequiresNeutralInput { get; private set; }
+    internal void ApplyFieldOptions008(GameOptions options)
+    {
+        options.Validate();
+        if(IsActive||_dialogue.IsOpen)throw new InvalidOperationException("Options cannot replace an active script's presentation.");
+        _dialogue.ApplyOptions008(options);
+        if(_specials is not null)_specials.Menus001.SourceOptions005=options;
+    }
     public IReadOnlyList<EventLifecycleSignal> Signals=>_signals.AsReadOnly();
     public EventSessionSnapshot Snapshot=>new(IsActive,_executor?.Context.Phase.ToString()??"Idle",_executor?.ExecutionId,_eventId,IsActive||_host.InputLocked,
         _dialogue.Snapshot,_lastResult,_host.LockCount,_host.ReleaseCount,Array.AsReadOnly(_world.Flags.Order(StringComparer.Ordinal).ToArray()),
@@ -54,18 +67,25 @@ public sealed partial class WorldEventSession
         Array.AsReadOnly(_executor?.Context.Trace.ToArray()??[]));
     public WorldEventSession(WorldState world,NativeObjectRegistry objects,EventContentCatalog content,ApplicationGameState? state=null,TrainerCampaignConfiguration098? trainers=null,SourceDoorCatalog? doors=null,IEventWarpService? warps=null,GameOptions? options=null)
     {
-        _world=world;_objects=objects;_content=content;_dialogue=new(content,world,options??new());
+        options??=new();
+        _world=world;_objects=objects;_content=content;_dialogue=new(content,world,options);
         _movement=new(world,objects);
         if(state is not null && trainers is not null)TrainerBattles=new(state,world,_dialogue,trainers);
         Doors=doors is null?null:new(world,doors);_movement.Doors=Doors;Sounds=content.SceneServicesEnabled?new():null;
         ClockState=new();Clock=new(ClockState);
-        if(content.SceneServicesEnabled){StarterBattle=new(world,state??throw new InvalidOperationException("Campaign requires the Application owner."));_specials=new(world,Clock,ClockState,StarterBattle,state!);Fanfare=new();}
+        if (content.SceneServicesEnabled)
+        {
+            StarterBattle = new(world, state ?? throw new InvalidOperationException("Campaign requires the Application owner."));
+            Fanfare = new();
+            _specials = new(world, Clock, ClockState, StarterBattle, state, Sounds!, Fanfare,options);
+        }
         _services=new(_dialogue,_host,_movement,new SourceWorldStateService(world),objects,TrainerBattles,Doors,Sounds,warps,_specials,Fanfare);
     }
     public void Tick(long tick,Facing? held)
     {
         if(tick<=_tick)return;
-        _tick=tick;_movement.ObserveTick(tick);_dialogue.Tick();Clock.Tick(held);_specials?.Tick();Fanfare?.Tick(tick);_effects.Tick(tick,_world.CurrentMap,_objects,_movement.Signals);
+        _tick=tick;_movement.ObserveTick(tick);_dialogue.Tick();Clock.Tick(held);Fanfare?.Tick(tick);_specials?.Tick(tick);_effects.Tick(tick,_world.CurrentMap,_objects,_movement.Signals);
+        if(Menus001 is { EventOwned:true } eventMenu)eventMenu.TickSourceUi005();
         if(!IsActive && held is null)RequiresNeutralInput=false;
         if(!IsActive || !_content.MovementEnabled)return;
         try
@@ -73,9 +93,15 @@ public sealed partial class WorldEventSession
             _movement.AdvanceClock(_executor!.ExecutionId,tick);
             _effects.Tick(tick,_world.CurrentMap,_objects,_movement.Signals);
             Doors?.AdvanceClock(_executor.ExecutionId,tick);
-            if(_executor.Context.Phase is WorldEventPhase.SuspendedForMovement or WorldEventPhase.SuspendedForDelay or WorldEventPhase.SuspendedForDoor or WorldEventPhase.SuspendedForWarp or WorldEventPhase.SuspendedForSpecial or WorldEventPhase.SuspendedForFanfare)Resume(false);
+            if(_executor.Context.Phase is WorldEventPhase.SuspendedForMovement or WorldEventPhase.SuspendedForDelay or WorldEventPhase.SuspendedForDoor or WorldEventPhase.SuspendedForWarp or WorldEventPhase.SuspendedForSpecial or WorldEventPhase.SuspendedForFanfare or WorldEventPhase.SuspendedForText or WorldEventPhase.SuspendedForSound)Resume(false);
         }
         catch(Exception ex){Recover(ex);}
+    }
+    public void TickFieldMenuFrame005()
+    {
+        if(Menus001 is not { IsOpen:true,EventOwned:false } menu)return;
+        Fanfare?.AdvanceFrame();
+        menu.TickSourceUi005();
     }
     private EventCommandResult Result(bool accepted,string reason)
     {_lastResult=reason;return new(accepted,reason);}
@@ -85,7 +111,11 @@ public sealed partial class WorldEventSession
         if(avatarBusy)return Result(false,"AvatarBusy");
         int x=_world.Position.X+(_world.Facing==Facing.Left?-1:_world.Facing==Facing.Right?1:0);
         int y=_world.Position.Y+(_world.Facing==Facing.Up?-1:_world.Facing==Facing.Down?1:0);
-        var npc=_objects.ActiveObjects.FirstOrDefault(o=>o.X==x&&o.Y==y);
+        int objectX=x,objectY=y;
+        // field_control_avatar.c reaches one additional tile across MB_COUNTER.
+        if(_world.EffectiveCell(_world.CurrentMap,x,y)?.Behavior==0x80)
+        {objectX+=_world.Facing==Facing.Left?-1:_world.Facing==Facing.Right?1:0;objectY+=_world.Facing==Facing.Up?-1:_world.Facing==Facing.Down?1:0;}
+        var npc=_objects.ActiveObjects.FirstOrDefault(o=>o.X==objectX&&o.Y==objectY);
         if(npc is not null)
         {
             var definition=_world.Maps.Find(_world.CurrentMap)!.Objects.Single(o=>o.LocalId==npc.Definition.LocalId);
@@ -94,15 +124,32 @@ public sealed partial class WorldEventSession
         }
         var map=_world.Maps.Find(_world.CurrentMap)!;
         using var json=JsonDocument.Parse(map.OriginalHeaderJson);
+        string? rejectedBackground=null;
         foreach(var bg in json.RootElement.GetProperty("bg_events").EnumerateArray())
         {
             if(bg.GetProperty("x").GetInt32()!=x || bg.GetProperty("y").GetInt32()!=y || bg.GetProperty("type").GetString()!="sign")continue;
-            if(!TerrainRules.ElevationsMeet(_world.Elevation,checked((byte)bg.GetProperty("elevation").GetInt32())))return Result(false,"BackgroundElevationMismatch");
+            if(!TerrainRules.ElevationsMeet(_world.Elevation,checked((byte)bg.GetProperty("elevation").GetInt32())))
+            {rejectedBackground="BackgroundElevationMismatch";continue;}
             string facing=bg.GetProperty("player_facing_dir").GetString()!;
-            if(facing!="BG_EVENT_PLAYER_FACING_ANY")return Result(false,"UnsupportedBackgroundFacing");
+            bool faces=facing switch{"BG_EVENT_PLAYER_FACING_ANY"=>true,"BG_EVENT_PLAYER_FACING_NORTH"=>_world.Facing==Facing.Up,"BG_EVENT_PLAYER_FACING_SOUTH"=>_world.Facing==Facing.Down,"BG_EVENT_PLAYER_FACING_WEST"=>_world.Facing==Facing.Left,"BG_EVENT_PLAYER_FACING_EAST"=>_world.Facing==Facing.Right,_=>false};
+            if(!faces){rejectedBackground="BackgroundFacingMismatch";continue;}
             return Begin(bg.GetProperty("script").GetString()!,null,"Sign");
         }
-        return Result(false,"NoEventInFront");
+        if(_content.SceneServicesEnabled&&_world.EffectiveCell(_world.CurrentMap,x,y) is {} metatile)
+        {
+            // field_control_avatar.c:GetInteractionScript resolves object and
+            // explicit background scripts before behavior-based interactions.
+            string? script=metatile.Behavior switch
+            {
+                var behavior when behavior==SourcePcUi005.PcBehavior=>"EventScript_PC",
+                0xE2=>"EventScript_PokemonCenterBookShelf", // MB_POKEMON_CENTER_BOOKSHELF
+                0xE5=>"EventScript_ShopShelf", // MB_SHOP_SHELF
+                0x85=>"EventScript_RegionMap", // MB_REGION_MAP
+                _=>null
+            };
+            if(script is not null)return Begin(script,null,metatile.Behavior==SourcePcUi005.PcBehavior?"PC":"Sign");
+        }
+        return Result(false,rejectedBackground??"NoEventInFront");
     }
     public void PositionEntered(long stepId)
     {
@@ -122,11 +169,16 @@ public sealed partial class WorldEventSession
     }
     public bool SubmitNickname(string owner,string? name)=>_specials?.SubmitNickname(owner,name)==true;
     public void ValidateProgram(string id)=>_content.GetExecutable(id,_world);
-    public EventCommandResult RunMapCallback(string map,string id)
+    public EventCommandResult RunMapCallback(string map, string id)
+        => RunMapCallback(map, id, null);
+
+    internal EventCommandResult RunMapCallback(string map, string id, string? healer)
     {
         if(map!=_world.CurrentMap)return Result(false,"StaleMapCallback");
         bool priorNeutral=RequiresNeutralInput;int priorLocks=_host.LockCount;
-        var result=Begin(id,null,"Map callback");
+        if (healer is not null && _objects.Find(healer) is null)
+            return Result(false, "SourceHealerUnavailable");
+        var result=Begin(id,null,"Map callback",healer);
         // Synchronous housekeeping callbacks do not take player control. A
         // dialogue, movement, battle, error or explicit lock retains its gate.
         if(result.Accepted&&!IsActive&&_lastResult=="EventCompleted"&&_host.LockCount==priorLocks)
@@ -138,15 +190,22 @@ public sealed partial class WorldEventSession
         if(!IsActive||_executor?.ExecutionId!=owner||StarterBattle?.Submit(owner,revision,command)!=true)return false;
         if(StarterBattle.Snapshot?.Phase=="Returning")Resume(false);return true;
     }
-    private EventCommandResult Begin(string id,SourceObjectEvent? selected,string speaker)
+    private EventCommandResult Begin(string id,SourceObjectEvent? selected,string speaker,string? healer=null)
     {
         if(IsActive)return Result(false,"EventAlreadyActive");
         try
         {
             var program=_content.GetExecutable(id,_world);
+            if (id == "OldaleTown_PokemonCenter_1F_EventScript_Nurse") _specials?.ValidateOpeningNurse();
             _eventId=id;_executor=new(program.Operations,$"event-{++_sequence:D4}",externalMovementClock:_content.MovementEnabled);
             if(selected.HasValue){_executor.Context.SelectObject(selected.Value);if(program.Operations.Any(o=>o.Code==EventOpCode.CopyVar&&o.Target=="VAR_FACING"||o.Argument=="VAR_FACING"))_world.SetVar("VAR_FACING",_world.Facing switch{Facing.Down=>1,Facing.Up=>2,Facing.Left=>3,_=>4});}
             foreach(var pair in _world.Vars)_executor.Context.Vars[pair.Key]=pair.Value;
+            if (healer is not null)
+            {
+                // SetWhiteoutRespawnWarpAndHealerNPC binds both native scratch variables.
+                _executor.Context.ObjectVars["VAR_LAST_TALKED"] = healer;
+                _executor.Context.ObjectVars["VAR_0x800B"] = healer;
+            }
             foreach(string flag in _world.Flags)_executor.Context.Flags.Add(flag);
             var trainerEntry=program.Operations.FirstOrDefault(op=>op.Code==EventOpCode.StartTrainerBattle);
             string displaySpeaker=trainerEntry.Code==EventOpCode.StartTrainerBattle?TrainerCatalog.Get(trainerEntry.Argument).Name:speaker;
@@ -165,10 +224,25 @@ public sealed partial class WorldEventSession
     public EventCommandResult Confirm(string executionId,long revision)
     {
         if(!IsActive || _executor?.ExecutionId!=executionId || _dialogue.Snapshot?.Revision!=revision)return Result(false,"StaleDialogueAcknowledgement");
+        if (_executor.Context.Phase == WorldEventPhase.SuspendedForSound)
+            return Result(false, "SoundWaitOwnsInput");
         try
         {
             if(_dialogue.Reveal())return Result(true,"TextRevealed");
-            if(!_dialogue.Advance())return Result(true,"PageAdvanced");
+            if (_executor.Context.Phase == WorldEventPhase.SuspendedForText)
+            {
+                if (!_dialogue.IsFullyPrinted)
+                {
+                    Sounds?.Play(executionId, "SE_SELECT");
+                    _dialogue.Advance();
+                }
+                return Result(true, "SourceMessagePrinting");
+            }
+            if(!_dialogue.Advance())
+            {
+                Sounds?.Play(executionId, "SE_SELECT");
+                return Result(true,"PageAdvanced");
+            }
             if(TrainerBattles is { Phase:TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.DefeatText })
             {
                 TrainerBattles.ConfirmDialogue(executionId);
@@ -189,7 +263,9 @@ public sealed partial class WorldEventSession
     }
     internal void ReleaseTrainerForWhiteout098(string executionId)
     {
-        if(!IsActive||_executor?.ExecutionId!=executionId||TrainerBattles?.Phase!=TrainerCampaignPhase098.Lost)throw new InvalidOperationException("No lost trainer event owns recovery.");
+        if(!IsActive||_executor?.ExecutionId!=executionId||
+            TrainerBattles is not {Phase:TrainerCampaignPhase098.Lost,Request:{} request}||request.ExecutionId!=executionId)
+            throw new InvalidOperationException("No lost trainer event owns recovery.");
         _executor.Cancel("Confirmed trainer loss transfers to original whiteout",_services);Finish("TrainerWhiteout");
     }
     private void Resume(bool acknowledged)
@@ -198,7 +274,7 @@ public sealed partial class WorldEventSession
         if(_executor.Context.Phase==WorldEventPhase.Completed){Finish("EventCompleted");return;}
         if(_executor.Context.PendingChoiceVariable is not null)return;
         if(_executor.Context.Phase==WorldEventPhase.SuspendedForBattle && TrainerBattles is not null)return;
-        if(_content.MovementEnabled && _executor.Context.Phase is WorldEventPhase.SuspendedForMovement or WorldEventPhase.SuspendedForDelay or WorldEventPhase.SuspendedForDoor or WorldEventPhase.SuspendedForWarp or WorldEventPhase.SuspendedForSpecial or WorldEventPhase.SuspendedForFanfare)
+        if(_content.MovementEnabled && _executor.Context.Phase is WorldEventPhase.SuspendedForMovement or WorldEventPhase.SuspendedForDelay or WorldEventPhase.SuspendedForDoor or WorldEventPhase.SuspendedForWarp or WorldEventPhase.SuspendedForSpecial or WorldEventPhase.SuspendedForFanfare or WorldEventPhase.SuspendedForText or WorldEventPhase.SuspendedForSound)
         {_signals.Add(new(_tick,_executor.Context.Phase.ToString(),_eventId!,_executor.ExecutionId,"pc="+_executor.ProgramCounter));return;}
         if(_executor.Context.Phase!=WorldEventPhase.SuspendedForChoice || _dialogue.Snapshot is null)
             throw new NotSupportedException("Unavailable continuation: "+_executor.Context.Phase);
@@ -230,6 +306,7 @@ public sealed partial class WorldEventSession
 
 internal sealed class EventDialogueService(EventContentCatalog content,WorldState world,GameOptions options) : IDialogueService
 {
+    internal void ApplyOptions008(GameOptions value){value.Validate();options=value;}
     private readonly List<string> _history=[];
     private string _executionId="",_speaker="";
     private SourceDialogueEntry? _entry;
@@ -239,6 +316,7 @@ internal sealed class EventDialogueService(EventContentCatalog content,WorldStat
     private readonly SourceTextPlayback _playback=new();
     public string LastText {get;private set;}="";
     public bool IsOpen=>_entry is not null;
+    public bool IsFullyPrinted => !IsOpen || _page + 1 == _pages.Length && (!content.SceneServicesEnabled || _playback.Complete);
     public string? CurrentMessage=>_entry?.Id;
     public IReadOnlyList<string> History=>_history.AsReadOnly();
     public DialogueSnapshot? Snapshot=>_entry is null?null:new(_executionId,_revision,_entry.Id,_speaker,_pages[_page],_page+1,_pages.Length,_entry.RawText,_entry.SourcePath,content.SceneServicesEnabled?_playback.Text[.._playback.VisibleCharacters]:null,!content.SceneServicesEnabled||_playback.Complete);

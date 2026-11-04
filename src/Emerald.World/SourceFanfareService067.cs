@@ -3,7 +3,7 @@ namespace Emerald.World;
 
 public sealed record FanfareSnapshot067(long Sequence,string ExecutionId,string Identity,int RemainingTicks,bool TaskActive,string LogicalStatus,string PlaybackStatus);
 
-/// <summary>Source task lifetime is independent of audible playback. Original MIDI/MPlay is not a Godot audio stream.</summary>
+/// <summary>Source task lifetime is independent of presentation playback.</summary>
 public sealed class SourceFanfareService067
 {
     private sealed record Rules(int Schema,Dictionary<string,int> Durations);
@@ -22,12 +22,18 @@ public sealed class SourceFanfareService067
     {
         if(!Data.Durations.TryGetValue(identity,out int duration))throw new NotSupportedException("Unimported source fanfare: "+identity);
         if(Snapshot is{TaskActive:true} active&&active.ExecutionId!=execution)throw new InvalidOperationException("Fanfare task belongs to another event.");
-        Snapshot=new(++_sequence,execution,identity,duration,true,"RUNNING","RESOURCE_UNAVAILABLE; audible playback NOT_TESTED");
+        Snapshot=new(++_sequence,execution,identity,duration,true,"RUNNING","REQUESTED; presentation resolves playback");
     }
     public void Tick(long tick)
     {
         if(tick<=_tick)return;
         _tick=tick;
+        AdvanceFrame();
+    }
+    /// <summary>Borrow the same source task while a field menu pauses World ticks.
+    /// This must not advance the World tick guard, or later event fanfares stall.</summary>
+    public void AdvanceFrame()
+    {
         if(Snapshot is not{TaskActive:true} active)return;
         Snapshot=active.RemainingTicks>0?active with{RemainingTicks=active.RemainingTicks-1}:active with{TaskActive=false,LogicalStatus="COMPLETED"};
     }

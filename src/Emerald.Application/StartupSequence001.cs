@@ -9,6 +9,7 @@ public sealed class StartupSequence001
     public StartupScene001 Scene=>TickCount switch{<90=>StartupScene001.Copyright,<270=>StartupScene001.Sky,<510=>StartupScene001.Riders,<750=>StartupScene001.Legends,<Duration=>StartupScene001.Rayquaza,_=>StartupScene001.Complete};
     public void Tick(){if(TickCount<Duration)TickCount++;}
     public void Skip()=>TickCount=Duration;
+    internal void Reset()=>TickCount=0;
 }
 
 public sealed class NamingKeyboard001

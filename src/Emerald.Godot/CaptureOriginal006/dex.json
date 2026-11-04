@@ -1,0 +1,122 @@
+{
+  "carvanha": {
+    "Number": 103,
+    "Name": "Carvanha",
+    "Category": "Savage",
+    "Description": "Carvanha attack ships in swarms, making\nthem sink. Although it is said to be a very\nvicious Pokémon, it timidly flees as soon\nas it finds itself alone.",
+    "Height": "2’07”",
+    "Weight": "45.9 lbs."
+  },
+  "duskull": {
+    "Number": 154,
+    "Name": "Duskull",
+    "Category": "Requiem",
+    "Description": "A glare from its single scarlet eye makes\neven burly grown-ups freeze in utter fear.\nIt is a nocturnal Pokémon that roams\nabout under the cloak of darkness.",
+    "Height": "2’07”",
+    "Weight": "33.1 lbs."
+  },
+  "gulpin": {
+    "Number": 101,
+    "Name": "Gulpin",
+    "Category": "Stomach",
+    "Description": "This Pokémon's stomach fluid can even\ndigest scrap iron. In one gulp, it can\nswallow something that is as large as\nitself.",
+    "Height": "1’04”",
+    "Weight": "22.7 lbs."
+  },
+  "marshtomp": {
+    "Number": 8,
+    "Name": "Marshtomp",
+    "Category": "Mud Fish",
+    "Description": "Its toughened hind legs enable it to stand\nupright. Because it weakens if its skin\ndries out, it replenishes fluids by playing\nin mud.",
+    "Height": "2’04”",
+    "Weight": "61.7 lbs."
+  },
+  "mudkip": {
+    "Number": 7,
+    "Name": "Mudkip",
+    "Category": "Mud Fish",
+    "Description": "On land, it can powerfully lift large\nboulders by planting its four feet and\nheaving. It sleeps by burying itself in soil\nat the water's edge.",
+    "Height": "1’04”",
+    "Weight": "16.8 lbs."
+  },
+  "poochyena": {
+    "Number": 10,
+    "Name": "Poochyena",
+    "Category": "Bite",
+    "Description": "It savagely threatens foes with bared\nfangs. It chases after fleeing targets\ntenaciously. It turns tail and runs,\nhowever, if the foe strikes back.",
+    "Height": "1’08”",
+    "Weight": "30.0 lbs."
+  },
+  "shroomish": {
+    "Number": 36,
+    "Name": "Shroomish",
+    "Category": "Mushroom",
+    "Description": "It loves to eat damp, composted soil in\nforests. If you enter a forest after a\nlong rain, you can see many Shroomish\nfeasting on composted soil.",
+    "Height": "1’04”",
+    "Weight": "9.9 lbs."
+  },
+  "taillow": {
+    "Number": 26,
+    "Name": "Taillow",
+    "Category": "Tiny Swallow",
+    "Description": "Although it is small, it is very courageous.\nIt will take on a larger Skarmory on an\nequal footing. However, its will weakens if\nit becomes hungry.",
+    "Height": "1’00”",
+    "Weight": "5.1 lbs."
+  },
+  "torchic": {
+    "Number": 4,
+    "Name": "Torchic",
+    "Category": "Chick",
+    "Description": "If attacked, it strikes back by spitting\nballs of fire it forms in its stomach.\nA Torchic dislikes darkness because it\ncan't see its surroundings.",
+    "Height": "1’04”",
+    "Weight": "5.5 lbs."
+  },
+  "treecko": {
+    "Number": 1,
+    "Name": "Treecko",
+    "Category": "Wood Gecko",
+    "Description": "It makes its nest in a giant tree in the\nforest. It ferociously guards against\nanything nearing its territory. It is said\nto be the protector of the forest's trees.",
+    "Height": "1’08”",
+    "Weight": "11.0 lbs."
+  },
+  "volbeat": {
+    "Number": 90,
+    "Name": "Volbeat",
+    "Category": "Firefly",
+    "Description": "With their taillights lit, Volbeat fly in\na swarm, drawing geometric designs in the\nnight sky. They move their nests if their\npond water becomes dirty.",
+    "Height": "2’04”",
+    "Weight": "39.0 lbs."
+  },
+  "voltorb": {
+    "Number": 88,
+    "Name": "Voltorb",
+    "Category": "Ball",
+    "Description": "It bears an uncanny and unexplained\nresemblance to a Poké Ball. Because it\nexplodes at the slightest shock, even\nveteran Trainers treat it with caution.",
+    "Height": "1’08”",
+    "Weight": "22.9 lbs."
+  },
+  "wingull": {
+    "Number": 28,
+    "Name": "Wingull",
+    "Category": "Seagull",
+    "Description": "It makes its nest on a sheer cliff at the\nedge of the sea. It has trouble keeping\nits wings flapping in flight. Instead, it\nsoars on updrafts.",
+    "Height": "2’00”",
+    "Weight": "20.9 lbs."
+  },
+  "wurmple": {
+    "Number": 15,
+    "Name": "Wurmple",
+    "Category": "Worm",
+    "Description": "It sticks to tree branches and eats\nleaves. The thread it spits from its mouth,\nwhich becomes gooey when it touches\nair, slows the movement of its foes.",
+    "Height": "1’00”",
+    "Weight": "7.9 lbs."
+  },
+  "zigzagoon": {
+    "Number": 12,
+    "Name": "Zigzagoon",
+    "Category": "Tiny Raccoon",
+    "Description": "Rubbing its nose against the ground, it\nalways wanders about back and forth in\nsearch of something. It is distinguished\nby the zigzag footprints it leaves.",
+    "Height": "1’04”",
+    "Weight": "38.6 lbs."
+  }
+}

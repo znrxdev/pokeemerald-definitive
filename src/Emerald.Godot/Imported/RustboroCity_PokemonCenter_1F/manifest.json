@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "RustboroCity_PokemonCenter_1F",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "597B97E77F65CA55F230BCED5009AB5B1325EE63F91684F31D7FDD4236051255"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "A87C29358A55B746E33E9E022C21D911E23861398E0CF4B22DF0C33D6DB32B5F"
+    }
+  ]
+}

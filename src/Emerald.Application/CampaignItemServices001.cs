@@ -1,0 +1,162 @@
+using Emerald.Core;
+
+namespace Emerald.Application;
+
+public sealed partial class ApplicationGameState
+{
+    /// <summary>Persistent owner shared by the bedroom PC and Pokémon Center
+    /// PlayerPC. A fresh empty application does not acquire the new-game Potion
+    /// implicitly: the legal new-game factory initializes the source item once.</summary>
+    public PcItemStorage001 PcItems001 { get; } = new();
+}
+
+public sealed record CampaignItemDefinition001(ItemId Item, string Name, uint Price,
+    string Pocket, string Description, bool OrdinaryTransferReviewed, string Source);
+public readonly record struct CampaignItemResult001(bool Accepted, string Reason, uint MoneyChanged = 0)
+{
+    public ushort PendingPremierBonus { get; init; }
+}
+
+/// <summary>Transactions over existing Application owners. Menus and scripts
+/// own their continuation; this service neither consumes RNG nor creates party,
+/// bag or wallet snapshots as competing live state.</summary>
+public sealed partial class CampaignItemServices001(ApplicationGameState state)
+{
+    // Exact effective source projection: items.h Potion498/Antidote819/
+    // ParalyzeHeal837/Awakening908, item.h I_PRICE=GEN_LATEST, general.h
+    // GEN_LATEST=GEN_9. The old literal-price metadata importer excludes these
+    // four rows; do not silently substitute classic GEN3 prices.
+    private static readonly CampaignItemDefinition001[] EarlyMedicine =
+    [
+        new(ItemId.Potion, "Potion", 200, "POCKET_ITEMS", "Restores the HP of\na Pokémon by\n20 points.", true, "src/data/items.h:498; I_PRICE=GEN9"),
+        new((ItemId)43, "Antidote", 200, "POCKET_ITEMS", "Heals a poisoned\nPokémon.", true, "src/data/items.h:819; I_PRICE=GEN9"),
+        new(ItemId.ParalyzeHeal, "Paralyze Heal", 200, "POCKET_ITEMS", "Heals a paralyzed\nPokémon.", true, "src/data/items.h:837; I_PRICE=GEN9"),
+        new((ItemId)47, "Awakening", 200, "POCKET_ITEMS", "Awakens a sleeping\nPokémon.", true, "src/data/items.h:908; I_PRICE=GEN9")
+    ];
+
+    public static CampaignItemDefinition001 Describe(ItemId item)
+    {
+        if (item == ItemId.PokeBall)
+            return new(item, "Poké Ball", 200, "POCKET_POKE_BALLS",
+                "A tool used for\ncatching wild\nPokémon.", true, "src/data/items.h:55");
+        if (item == ItemId.PremierBall)
+            return new(item, "Premier Ball", 20, "POCKET_POKE_BALLS",
+                "A rare Ball made\nin commemoration\nof some event.", true, "src/data/items.h:119; I_PRICE=GEN9");
+        var early = EarlyMedicine.FirstOrDefault(row => row.Item == item);
+        if (early is not null) return early;
+        var metadata = ItemCatalog.Get((ushort)item);
+        // Metadata has no importance bit. Ordinary transfer operations are
+        // currently reviewed only for the explicit source entries above; the
+        // display catalog never grants unsafe discard/sell semantics.
+        return new(item, metadata.Name, metadata.Price, metadata.Pocket ?? "",
+            "", false, metadata.Source);
+    }
+
+    public static IReadOnlyList<CampaignItemDefinition001> StockOldale(bool adventureStarted)
+        => Array.AsReadOnly(adventureStarted
+            ? new[] { Describe(ItemId.PokeBall) }.Concat(EarlyMedicine).ToArray()
+            : EarlyMedicine.ToArray());
+
+    private static bool Transferable(ItemId item)
+    {
+        try { return Describe(item).OrdinaryTransferReviewed; }
+        catch (KeyNotFoundException) { return false; }
+    }
+
+    private static CampaignItemResult001 Rejected(string reason) => new(false, reason);
+
+    public CampaignItemResult001 Deposit(ItemId item, ushort quantity, int? pocketSlot = null)
+    {
+        if (quantity == 0 || !Transferable(item)) return Rejected("Item transfer is not source-reviewed.");
+        if (state.Inventory.Count(item) < quantity) return Rejected("Not enough items in the BAG.");
+        if (!SelectedStackFits008(item, quantity, pocketSlot)) return Rejected("Selected BAG stack changed.");
+        if (!state.PcItems001.CanAdd(item, quantity)) return Rejected("No room for items in the PC.");
+        // All operations below are deterministic in this single-thread owner.
+        if (!state.PcItems001.TryAdd(item, quantity)) throw new InvalidOperationException("PC changed after transaction preflight.");
+        if (!RemoveSelected008(item, quantity, pocketSlot)) throw new InvalidOperationException("BAG changed after transaction preflight.");
+        return new(true, "Items deposited.");
+    }
+
+    public CampaignItemResult001 Withdraw(int index, ushort quantity)
+    {
+        if (!state.PcItems001.CanRemoveAt(index, quantity)) return Rejected("Invalid PC quantity or slot.");
+        ItemId item = state.PcItems001.Get(index).Item;
+        bool fits;
+        try { fits = state.Inventory.CanAdd(item, quantity); }
+        catch (NotSupportedException) { return Rejected("This withdrawal requires unrepresented BAG stacks; nothing changed."); }
+        if (!fits) return Rejected("There is no room in the BAG.");
+        if (!state.Inventory.TryAdd(item, quantity)) throw new InvalidOperationException("BAG changed after transaction preflight.");
+        if (!state.PcItems001.TryRemoveAt(index, quantity)) throw new InvalidOperationException("PC changed after transaction preflight.");
+        return new(true, "Items withdrawn.");
+    }
+
+    public CampaignItemResult001 Toss(int index, ushort quantity, bool confirmed)
+    {
+        if (!confirmed) return Rejected("Canceled.");
+        if (!state.PcItems001.CanRemoveAt(index, quantity)) return Rejected("Invalid PC quantity or slot.");
+        if (!Transferable(state.PcItems001.Get(index).Item)) return Rejected("This item cannot be discarded by the reviewed service.");
+        _ = state.PcItems001.TryRemoveAt(index, quantity);
+        return new(true, "Items discarded.");
+    }
+
+    public CampaignItemResult001 BuyOldale(ItemId item, ushort quantity, bool adventureStarted)
+    {
+        var definition = StockOldale(adventureStarted).FirstOrDefault(row => row.Item == item);
+        if (definition is null || quantity == 0) return Rejected("The item is not in this shop's current stock.");
+        uint price = definition.Price * quantity;
+        if (price > state.Wallet.Money) return Rejected("You don't have enough money.");
+        bool fits;
+        try { fits = state.Inventory.CanAdd(item, quantity); }
+        catch (NotSupportedException) { return Rejected("This purchase requires unrepresented BAG stacks; nothing changed."); }
+        if (!fits) return Rejected("There is no room in the BAG.");
+        ushort requestedBonus = definition.Pocket == "POCKET_POKE_BALLS" ? (ushort)(quantity / 10) : (ushort)0;
+        if (requestedBonus > 0)
+        {
+            var candidate = InventoryState.FromCheckpoint104(state.Inventory.CaptureCheckpoint104());
+            if (!candidate.TryAdd(item, quantity))
+                throw new InvalidOperationException("Purchase preflight differs from the source BAG.");
+            ushort bonus = (ushort)Math.Min(requestedBonus, candidate.FreeSpaceForItem133(ItemId.PremierBall));
+            if (!candidate.CanAdd(ItemId.PremierBall, bonus))
+                throw new InvalidOperationException("Premier preflight differs from physical BAG space.");
+        }
+        if (!state.Inventory.TryAdd(item, quantity)) throw new InvalidOperationException("BAG changed after transaction preflight.");
+        uint removed = state.Wallet.RemoveCapped(price);
+        if (removed != price) throw new InvalidOperationException("Wallet changed after transaction preflight.");
+        return new(true, "Here you are! Thank you!", price) { PendingPremierBonus = requestedBonus };
+    }
+
+    internal ushort AwardPremierBonus(ushort requested)
+    {
+        ushort amount = (ushort)Math.Min(requested, state.Inventory.FreeSpaceForItem133(ItemId.PremierBall));
+        if (amount > 0 && !state.Inventory.TryAdd(ItemId.PremierBall, amount))
+            throw new InvalidOperationException("The BAG changed during the source mart continuation.");
+        return amount;
+    }
+
+    private bool SelectedStackFits008(ItemId item, ushort quantity, int? slot)
+    {
+        if (slot is null) return true;
+        var stack = state.Inventory.PocketStacks008(Describe(item).Pocket).ElementAtOrDefault(slot.Value);
+        return stack is not null && stack.Item == item && stack.Quantity >= quantity;
+    }
+
+    // Source SELL and PC DEPOSIT call RemoveBagItem by identity; their selected
+    // row limits the quantity picker, but removal starts at the first matching
+    // pile. Only TOSS calls RemoveBagItemFromSlot directly.
+    private bool RemoveSelected008(ItemId item, ushort quantity, int? slot) =>
+        state.Inventory.TryRemove(item, quantity);
+
+    public CampaignItemResult001 Sell(ItemId item, ushort quantity, int? pocketSlot = null)
+    {
+        if (quantity == 0 || !Transferable(item)) return Rejected("This item cannot be sold by the reviewed service.");
+        var definition = Describe(item);
+        if (definition.Price == 0 || state.Inventory.Count(item) < quantity ||
+            !SelectedStackFits008(item, quantity, pocketSlot)) return Rejected("Invalid sale quantity or unsellable item.");
+        // include/constants/item.h ITEM_SELL_FACTOR=(GEN9?4:2), item.c958.
+        uint price = definition.Price / 4 * quantity;
+        if (!RemoveSelected008(item, quantity, pocketSlot)) throw new InvalidOperationException("BAG changed after transaction preflight.");
+        uint before = state.Wallet.Money;
+        state.Wallet.AddCapped(price);
+        return new(true, "Thank you!", state.Wallet.Money - before);
+    }
+}

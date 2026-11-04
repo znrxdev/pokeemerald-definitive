@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace Emerald.World;
 
@@ -29,15 +30,31 @@ public static class SourceDialogueImporter
     public static SourceDialogueEntry Import(string id, string? repositoryRoot = null)
     {
         var root = SourceTextResolver.FindRepositoryRoot(repositoryRoot ?? Directory.GetCurrentDirectory());
-        var sharedTrainerText=Path.Combine(root,"data","text","trainers.inc");
-        var paths=Directory.EnumerateFiles(Path.Combine(root,"data","maps"),"scripts.inc",SearchOption.AllDirectories)
-            .Concat(File.Exists(sharedTrainerText)?[sharedTrainerText]:Array.Empty<string>());
-        foreach (var sourcePath in paths)
+        if (!Regex.IsMatch(id, @"^[A-Za-z_][A-Za-z0-9_]*$")) throw new ArgumentException("Invalid source dialogue symbol.", nameof(id));
+        var labelPattern = new Regex(@"^\s*" + Regex.Escape(id) + @":{1,2}\s*(?:@.*)?$", RegexOptions.CultureInvariant);
+        var candidates = new List<(string Path, string[] Lines, int Index)>();
+        foreach (var sourcePath in EnumerateDialogueFiles(root))
         {
             var lines = File.ReadAllLines(sourcePath);
             for (var index = 0; index < lines.Length; index++)
             {
-                if (!string.Equals(lines[index].TrimEnd(), id + ":", StringComparison.Ordinal)) continue;
+                if (labelPattern.IsMatch(lines[index]))
+                    candidates.Add((sourcePath, lines, index));
+            }
+        }
+        if (candidates.Count == 0) throw new KeyNotFoundException($"Dialogue source label '{id}' was not found in the selected map/shared text corpus.");
+        if (candidates.Count != 1) throw new InvalidDataException($"Ambiguous source dialogue label '{id}'.");
+        foreach (var candidate in candidates)
+        {
+            string sourcePath = candidate.Path;
+            string[] lines = candidate.Lines;
+            int index = candidate.Index;
+            int depth = 0;
+            for (int i = 0; i < index; i++)
+                if (SourceCampaignServiceLowering001.IsConditionalDirective(lines[i]))
+                    depth = Math.Max(0, depth + SourceCampaignServiceLowering001.ConditionalDepthDelta(lines[i]));
+            if (depth > 0) throw new NotSupportedException("Dialogue is under an unresolved source condition: " + id);
+            {
                 var raw = new StringBuilder();
                 var controls = new List<string>();
                 var line = index + 1;
@@ -49,14 +66,27 @@ public static class SourceDialogueImporter
                     raw.Append(literal);
                     CollectControls(literal, controls);
                 }
-                if (raw.Length == 0) throw new InvalidDataException($"Dialogue '{id}' has no .string payload in {sourcePath}:{index + 1}.");
-                if (raw[^1] == '$') raw.Length--;
+                if (raw.Length == 0 || raw[^1] != '$') throw new InvalidDataException($"Dialogue '{id}' has no terminated .string payload in {sourcePath}:{index + 1}.");
+                raw.Length--;
                 var relative = Path.GetRelativePath(root, sourcePath).Replace(Path.DirectorySeparatorChar, '/');
                 var hash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(sourcePath)));
                 return new(1, id, relative, index + 1, hash, raw.ToString(), ToDisplayText(raw.ToString()), controls.Distinct().ToArray());
             }
         }
-        throw new KeyNotFoundException($"Dialogue source label '{id}' was not found in map scripts or the shared trainer text corpus.");
+        throw new InvalidOperationException("Source dialogue selection was empty after validation.");
+    }
+
+    private static IEnumerable<string> EnumerateDialogueFiles(string root)
+    {
+        string shared = Path.Combine(root, "data/event_scripts.s");
+        if (File.Exists(shared)) yield return shared;
+        foreach (string directory in new[] { "data/maps", "data/scripts", "data/text" })
+        {
+            string path = Path.Combine(root, directory);
+            if (!Directory.Exists(path)) continue;
+            foreach (string file in Directory.EnumerateFiles(path, "*.inc", SearchOption.AllDirectories))
+                yield return file;
+        }
     }
 
     public static SourceDialogueCatalog ImportAll(string? repositoryRoot = null)

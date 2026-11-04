@@ -29,8 +29,20 @@ public sealed partial class TraversalSession
             _wildObservations.Add(new(_tick,_step,_world.CurrentMap,_world.Position.X,_world.Position.Y,behavior,result));
             if(result.Status==WildStepStatus.Unsupported){WildFailure=result.Reason;return;}
             if(result.Opponent is null)return;
-            WildBattle=new("wild:"+(++_encounterSequence),GameState,result.Opponent,new(0,0),captureAllowed:false);
-            WildMenu=new(WildBattle);WildFailure=null;
+            var opponent=result.Opponent;
+            if(GameState.PlayerIdentity is not null && GameState.CampaignServices005 is not null)
+            {
+                ushort section=_world.CurrentMap switch{"MAP_ROUTE101"=>16,"MAP_ROUTE103"=>18,
+                    _=>throw new NotSupportedException("Unreviewed wild acquisition location.")};
+                opponent=opponent with{Pokerus=0,Origin005=new(PlayerName,checked((byte)PlayerGender),opponent.Pokemon.Level,
+                    section,3,1,SpeciesCatalog.Get(opponent.Pokemon.Species).Friendship,0,0,false,false)};
+            }
+            bool capture=GameState.CampaignServices005?.Acquisition006?.Pokedex is {Obtained:true} &&
+                _world.HasFlag("FLAG_SYS_POKEDEX_GET") && _world.HasFlag("FLAG_ADVENTURE_STARTED");
+            int badges=Enumerable.Range(1,8).Count(badge=>_world.HasFlag($"FLAG_BADGE{badge:00}_GET"));
+            bool charm=GameState.Inventory.Snapshot().Keys.Any(item=>ItemCatalog.TryGet((ushort)item,out var data)&&data.Identifier=="ITEM_CATCHING_CHARM");
+            WildBattle=new("wild:"+(++_encounterSequence),GameState,opponent,new(badges,0,charm),captureAllowed:capture);
+            WildMenu=new(WildBattle,GameState.PlayerIdentity,PlayerName,(PlayerAvatar)PlayerGender);WildFailure=null;
             _signals.Add(new(_tick,_step,"WildBattleStarted",_world.CurrentMap,_world.Position.X,_world.Position.Y,result.Opponent.Pokemon.Species.ToString()));
         }
         catch(Exception ex) when(ex is NotSupportedException or InvalidOperationException or KeyNotFoundException or InvalidDataException)
@@ -46,6 +58,7 @@ public sealed partial class TraversalSession
         {
             if(WildBattle!.Outcome==EncounterOutcome.Lost){BeginWildWhiteout();return true;}
             LastWildResults=WildMenu.Results.ToArray();WildBattle.CompleteNormalReturn123();
+            if(WildBattle.FatalFailure006 is {} failure)WildFailure="Capture transaction aborted: "+failure;
             _signals.Add(new(_tick,_step,"WildBattleReturned",_world.CurrentMap,_world.Position.X,_world.Position.Y,WildBattle.Outcome.ToString()));
             WildBattle=null;WildMenu=null;_wildEncounters!.ResetOnEntry();_wildNeutral=true;
         }

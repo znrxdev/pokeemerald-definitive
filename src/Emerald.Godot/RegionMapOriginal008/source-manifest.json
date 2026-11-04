@@ -1,0 +1,27 @@
+{
+  "Schema": 1,
+  "Kind": "SOURCE_AFFINE_HOENN_FIELD_MAP",
+  "Sources": {
+    "src/data/region_map/region_map_layout.h": "591ec8ca686916d53fa531044905c33c5158a7d21c5464290e9a985a01eef894",
+    "src/data/region_map/region_map_sections.json": "d0a3d8097c7a725b677fb64022cfde693bbdbf51a4ce0e2ad89ea534bcf1c6f0",
+    "src/field_region_map.c": "59a54f6b1cfcae759388fbb48ade6a6801a29340ac6c6c7c42acce0bd1486ae3",
+    "src/region_map.c": "00eefb6bf6e8a5d1277b7fb62fc7128354d7c316c91a59b747882a46169b2a9d",
+    "src/field_specials.c": "2e339c26eff16861888faeb20d4360bd848f85878e8ccd3a3d032eda4f86e3f5",
+    "data/event_scripts.s": "46fecfa3fdab03d5a85574dc8100e5ce024ec3e4a24904f2a84149f933ccec01",
+    "data/specials.inc": "4f49a5476c28b3a342a1fe89441755000a1c03d8456fbaef8509f9d8f89eec33",
+    "graphics/pokenav/region_map/map.png": "c297c624313f1421c0ed5e4dd460b61720da00adeaac25a799dad94ce24051ab",
+    "graphics/pokenav/region_map/map.bin": "dcf3d464dad11083ece52687184c89ab069c108340ecf5540eb0f14c6d8c8096",
+    "graphics/pokenav/region_map/map.pal": "e5d0bef82e10e49644bc96a8b0d064ca370727b8e17bcab173e953c13c3d17e0",
+    "graphics/pokenav/region_map/cursor.pal": "c585769024aacb04f1f5e76039d452565336bb55cf127871cf4a1328e815293e",
+    "graphics/pokenav/region_map/cursor_small.png": "6c4f1da5385cb73f9386ed56c188f9b47655cebf06389e8c279ef9bb6a9bc1ee",
+    "graphics/pokenav/region_map/brendan_icon.png": "af5485a831494f11cb36f68bcc30cd0b71fe039d737a5e3b48b0d8002a21d7a8",
+    "graphics/pokenav/region_map/may_icon.png": "0386ef5a391c9d7c41889d1f6ab9c0bf1985045d588bd22b0b24d02774bf283c"
+  },
+  "PngSha256": {
+    "background.png": "b2915ee247817363eb6acaac307df485c9efdd23577e2d84b6039f6a833c4c62",
+    "cursor.png": "734c641381797f1ebefb82838588692979d7e566721f1d140ea383f348ddbadb",
+    "brendan.png": "f68e7acabf55b2123c97cf8645d3d3440fd0d8efbe1293775e84d7f3476500cd",
+    "may.png": "870acf07c48d330c5ee567226f112d975d11b14cb18ced36dfb7f8f6ab634944"
+  },
+  "DataSha256": "c50e90628b11419cd01a640e23e2fad860aa1cd9a14eb71ca5bf7097ab541e47"
+}

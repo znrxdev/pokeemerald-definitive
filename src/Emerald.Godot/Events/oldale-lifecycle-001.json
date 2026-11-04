@@ -1,0 +1,1 @@
+[{"Map":"MAP_OLDALE_TOWN","SourcePath":"data/maps/OldaleTown/scripts.inc","SourceSha256":"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA","Callbacks":[{"Kind":"MAP_SCRIPT_ON_TRANSITION","Label":"OldaleTown_OnTransition"}],"Conditions":[]}]

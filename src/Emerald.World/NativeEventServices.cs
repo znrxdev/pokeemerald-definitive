@@ -2,6 +2,7 @@ namespace Emerald.World;
 public interface IDialogueService
 {
     bool IsOpen { get; }
+    bool IsFullyPrinted => true;
     string? CurrentMessage { get; }
     IReadOnlyList<string> History { get; }
     void Show(string messageId);

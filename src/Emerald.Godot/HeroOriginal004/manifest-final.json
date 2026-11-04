@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "sourceHashes": [
+    {
+      "Path": "graphics/object_events/palettes/brendan.pal",
+      "Sha256": "407449B83A93CA4B05077C9F8FD017B975CBC9FA9ECB9B059BC9DDC92F5AB7E2",
+      "Bytes": 203
+    },
+    {
+      "Path": "graphics/object_events/palettes/may.pal",
+      "Sha256": "47F5A4093F6EC2F6B7C220B2C8627B418582F2874CE46C73D7C0EA8B2C7A5D99",
+      "Bytes": 204
+    },
+    {
+      "Path": "graphics/object_events/pics/people/brendan/walking.png",
+      "Sha256": "F33EC07A5FD17F4422455F8BC55CD3D3522FA65C3BF740ECBDC00DA705EAA0D1",
+      "Bytes": 796
+    },
+    {
+      "Path": "graphics/object_events/pics/people/may/walking.png",
+      "Sha256": "7F185CDA9854F7812545C306795B454DC750BE440E582974518BA8A63C9B7E87",
+      "Bytes": 771
+    },
+    {
+      "Path": "graphics/trainers/back_pics/brendan.png",
+      "Sha256": "9742002793DAC999BF6C136997764F38AF967F6C1E1C3C6DB2275B2FE0862423",
+      "Bytes": 2394
+    },
+    {
+      "Path": "graphics/trainers/back_pics/may.png",
+      "Sha256": "6979EAB3E7ACEFA0FD9A3A81ACB977CFD339F24F7ED59E11AB9A647E161F54F9",
+      "Bytes": 2322
+    },
+    {
+      "Path": "graphics/trainers/front_pics/brendan.png",
+      "Sha256": "3BA282D389BDBB280867B2BBF990F30B14C9F9314B24ED1F4ED019D2920BD7C9",
+      "Bytes": 698
+    },
+    {
+      "Path": "graphics/trainers/front_pics/may.png",
+      "Sha256": "90F6EAC48B6A0B287E615D2D754804C3FF1484A1114A9656C59EF40661A5675C",
+      "Bytes": 689
+    },
+    {
+      "Path": "graphics/trainers/palettes/brendan.pal",
+      "Sha256": "C280889A9F109C7D486210DA4DD0616608AF288F136BBB901F01BA5817368954",
+      "Bytes": 206
+    },
+    {
+      "Path": "graphics/trainers/palettes/may.pal",
+      "Sha256": "84B95BA167630B11E61B06EF6F5A8DC8E525EFD3D23A482FBA134635358F6A09",
+      "Bytes": 205
+    }
+  ],
+  "outputs": [
+    {
+      "name": "brendan-walk",
+      "width": 144,
+      "height": 32,
+      "sha256": "1C9FA90A84B9C3501E583CB5BE2141C6A5204FBA0CD765984F2B88547F208B9F",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "brendan-front",
+      "width": 64,
+      "height": 64,
+      "sha256": "10B5B69D34208A254932D28D2C4B16FBC648003C26A5584F12871289D6EBDB6A",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "brendan-back",
+      "width": 64,
+      "height": 256,
+      "sha256": "2B337AB32C9EDD0E78E0E1611421D9DDDDEC9B919624697C81EBCEB51E7A1C9F",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "may-walk",
+      "width": 144,
+      "height": 32,
+      "sha256": "45F168284D1FEFB70FCBFF54E9BE8FFA8EFC55EA7392113A498D8AB60B8FFE63",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "may-front",
+      "width": 64,
+      "height": 64,
+      "sha256": "0BAF56995468594CDDF2B61CEDB64216B513BA253E783AB301C4D1E6A35A02F2",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    },
+    {
+      "name": "may-back",
+      "width": 64,
+      "height": 256,
+      "sha256": "33D07526DF41E88693289C40DF281D4280A48822509232F78DE8F5EB2FA8F356",
+      "policy": "Native indexed import; paletteBGR555; native pixels"
+    }
+  ],
+  "aiAssets": "NONE: editable native indexed assets and palettes were sufficient",
+  "limits": "Original hero artwork restored without palette refinements; asset provenance, not trainer-sendout runtime certification"
+}

@@ -25,7 +25,11 @@ public static class ImportedWorldAdapter
         var connections = Items(header,"connections").Select(c => new WorldConnection(Str(c,"map"),Direction(Str(c,"direction")),c.GetProperty("offset").GetInt32())).ToArray();
         if (connections.Select(c=>c.Direction).Distinct().Count()!=connections.Length)throw new InvalidDataException("Ambiguous connections.");
         var objects = Items(header,"object_events").Select((o,i)=>new WorldObject(o.TryGetProperty("local_id",out var local) ? local.GetString()! : $"LOCALID_{i+1}",
-            Str(o,"graphics_id"),checked((ushort)Int(o,"x")),checked((ushort)Int(o,"y")),checked((byte)Int(o,"elevation")),Str(o,"movement_type"),Str(o,"flag"),o.GetRawText())).ToArray();
+            Str(o,"graphics_id"),checked((ushort)Int(o,"x")),checked((ushort)Int(o,"y")),checked((byte)Int(o,"elevation")),Str(o,"movement_type"),Str(o,"flag"),o.GetRawText())
+        {
+            MovementRangeX=o.TryGetProperty("movement_range_x",out var rangeX)?rangeX.GetByte():(byte)0,
+            MovementRangeY=o.TryGetProperty("movement_range_y",out var rangeY)?rangeY.GetByte():(byte)0
+        }).ToArray();
         if (objects.Select(o=>o.LocalId).Distinct().Count()!=objects.Length)throw new InvalidDataException("Duplicate object identities.");
         foreach (var o in objects)if (o.Flag!="0" && !o.Flag.StartsWith("FLAG_",StringComparison.Ordinal))throw new InvalidDataException("Unknown object visibility predicate.");
         var warps = Items(header,"warp_events").Select(w=>new WorldWarp(Int(w,"x"),Int(w,"y"),Str(w,"dest_map"),WarpId(w),w.GetRawText())).ToArray();

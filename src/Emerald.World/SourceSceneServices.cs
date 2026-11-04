@@ -9,14 +9,15 @@ public static class SourceTextVariables
     public static void Validate(string text)
     {
         foreach(Match m in Tokens.Matches(text))
-            if(m.Groups[1].Value is not ("PLAYER" or "KUN" or "RIVAL" or "STR_VAR_1" or "STR_VAR_2" or "STR_VAR_3"))throw new NotSupportedException("Unsupported text variable: "+m.Value);
+            if(!SourceTextGlyphs008.Aliases.ContainsKey(m.Groups[1].Value)&&m.Groups[1].Value is not ("PLAYER" or "KUN" or "RIVAL" or "REGION" or "STR_VAR_1" or "STR_VAR_2" or "STR_VAR_3"))throw new NotSupportedException("Unsupported text variable: "+m.Value);
         if(Tokens.Replace(text,"").IndexOfAny(['{','}'])>=0)throw new NotSupportedException("Malformed text variable.");
     }
     public static string Expand(string text,IReadOnlyDictionary<string,string> values)
     {
         Validate(text);
         // One pass: names are data, never recursively interpreted as source controls.
-        return Tokens.Replace(text,m=>values.TryGetValue(m.Groups[1].Value,out var value)?value:throw new NotSupportedException("Unbound text variable: "+m.Value));
+        return Tokens.Replace(text,m=>SourceTextGlyphs008.Aliases.TryGetValue(m.Groups[1].Value,out var glyph)?glyph:
+            values.TryGetValue(m.Groups[1].Value,out var value)?value:throw new NotSupportedException("Unbound text variable: "+m.Value));
     }
 }
 
@@ -70,20 +71,43 @@ public sealed class SourceDoorService
 }
 
 public sealed record SourceSoundRequest(long Sequence,string ExecutionId,string Identity,string Status,string Kind="SE");
-/// <summary>PlaySE does not wait. A missing resource is recorded, never reported as audible.</summary>
+public readonly record struct SourceSoundPlayback(bool EffectsBusy, bool CryBusy);
+
+/// <summary>Requests source sounds and polls the attached playback for explicit script waits.</summary>
 public sealed class SourceSoundService
 {
     private readonly List<SourceSoundRequest> _requests=[];
     public IReadOnlyList<SourceSoundRequest> Requests=>_requests.AsReadOnly();
+    public Func<SourceSoundPlayback>? ReadPlayback { private get; set; }
+    public SourceSoundRequest? CryRequest { get; private set; }
+
+    public SourceSoundPlayback Playback() => ReadPlayback?.Invoke() ??
+        throw new NotSupportedException("Source sound waits require a playback observer.");
+
+    public static bool SupportsCry(string species, string mode) =>
+        species == "SPECIES_VIGOROTH" && mode == "CRY_MODE_NORMAL";
+
+    public void PlayCry(string execution, string species, string mode)
+    {
+        if (!SupportsCry(species, mode)) throw new NotSupportedException("Unprojected source cry or mode.");
+        _ = Playback();
+        CryRequest = new(_requests.Count + 1, execution, "CRY_VIGOROTH", "REQUESTED; presentation resolves playback", "CRY");
+        _requests.Add(CryRequest);
+    }
+
+    public void CancelCry(string execution)
+    {
+        if (CryRequest?.ExecutionId == execution) CryRequest = null;
+    }
     public void Play(string execution,string identity)
     {
         if(!identity.StartsWith("SE_",StringComparison.Ordinal))throw new NotSupportedException("Unresolved source sound identity.");
-        _requests.Add(new(_requests.Count+1,execution,identity,"RESOURCE_UNAVAILABLE; playback NOT_TESTED"));
+        _requests.Add(new(_requests.Count+1,execution,identity,"REQUESTED; presentation resolves playback"));
     }
     public void Music(string execution,string identity,string kind)
     {
         if(!identity.StartsWith("MUS_",StringComparison.Ordinal))throw new NotSupportedException("Unresolved source music identity.");
-        _requests.Add(new(_requests.Count+1,execution,identity,"RESOURCE_UNAVAILABLE; playback/fade NOT_TESTED",kind));
+        _requests.Add(new(_requests.Count+1,execution,identity,"REQUESTED; presentation resolves playback/fade",kind));
     }
 }
 
@@ -96,5 +120,7 @@ public interface IEventWarpService
 public interface ISourceSpecialService
 {
     bool Execute(string execution,string special);
+    int? TakeCompletedResult(string execution,string special) => null;
+    int Query(string execution, string special) => throw new NotSupportedException("Unavailable source query: " + special);
     void Cancel(string execution);
 }

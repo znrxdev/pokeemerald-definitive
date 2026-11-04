@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "OldaleTown_OnTransition",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_OnTransition",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown/scripts.inc",
+        "sourceLine": 6,
+        "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "call",
+            "argument": "6",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_VISITED_OLDALE_TOWN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfFlagUnset",
+            "argument": "FLAG_ADVENTURE_STARTED",
+            "value": 0,
+            "target": "10",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfFlagUnset",
+            "argument": "FLAG_RECEIVED_POTION_OLDALE",
+            "value": 0,
+            "target": "13",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfFlagSet",
+            "argument": "FLAG_ADVENTURE_STARTED",
+            "value": 0,
+            "target": "16",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "18",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "20",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPermanentPosition",
+            "argument": "",
+            "value": 1,
+            "target": "LOCALID_FOOTPRINTS_MAN",
+            "value2": 11,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectMovementType",
+            "argument": "MOVEMENT_TYPE_FACE_LEFT",
+            "value": 0,
+            "target": "LOCALID_FOOTPRINTS_MAN",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectPermanentPosition",
+            "argument": "",
+            "value": 13,
+            "target": "LOCALID_OLDALE_MART_EMPLOYEE",
+            "value2": 14,
+            "argument2": ""
+          },
+          {
+            "code": "setObjectMovementType",
+            "argument": "MOVEMENT_TYPE_FACE_DOWN",
+            "value": 0,
+            "target": "LOCALID_OLDALE_MART_EMPLOYEE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_OLDALE_TOWN_STATE",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setGraphicsVariable",
+            "argument": "VAR_OBJ_GFX_ID_0",
+            "value": 105,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL"
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setGraphicsVariable",
+            "argument": "VAR_OBJ_GFX_ID_0",
+            "value": 100,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL"
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

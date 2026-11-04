@@ -130,6 +130,7 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
 
     private void ObserveOutcome()
     {
+        _state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterSeen(ActiveSession!.Battle.Opponent.Species);
         if (ActiveSession!.Phase == TrainerBattlePhase.Won)
         { _dialogue.Show(_request!.DefeatText); Phase = TrainerCampaignPhase098.DefeatText; }
         else if (ActiveSession.Phase is TrainerBattlePhase.Lost or TrainerBattlePhase.Draw)

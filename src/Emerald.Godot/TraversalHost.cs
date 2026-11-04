@@ -18,6 +18,7 @@ public partial class TraversalHost : Control
     private readonly Dictionary<string,Node2D> _nodes=[];
     private readonly Dictionary<string,ImportedMap> _maps=[];
     private readonly Dictionary<string,Sprite2D> _npcs=[];
+    private readonly HashSet<string> _departingActorSprites008=[];
     private readonly HashSet<Key> _held=[];
     private GameKeyBindings001 _productBindings=new();
     private GameOptions? _productOptions;
@@ -55,6 +56,7 @@ public partial class TraversalHost : Control
             if(args.FirstOrDefault(a=>a.StartsWith("--build-world-presentation001=")) is{} worldAssets){WorldPresentationAssets001.Build(worldAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.FirstOrDefault(a=>a.StartsWith("--build-battle-visual-assets003=")) is{} visualAssets){BattleVisualAssets003.Build(visualAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.Contains("--startup-art-proof")){var gallery=new HeroArtGallery001();AddChild(gallery);gallery.Run(args.First(a=>a.StartsWith("--evidence-dir="))[15..]);return;}
+            if(args.FirstOrDefault(a=>a.StartsWith("--build-original-heroes004=")) is {} originalHeroes){StartupAssets001.Build(originalHeroes.Split('=',2)[1],originalHeroesOnly:true);GetTree().Quit();return;}
             if(args.FirstOrDefault(a=>a.StartsWith("--build-startup-assets=")) is {} startupAssets){StartupAssets001.Build(startupAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.Contains("--build-battle-cards001")){BattleArtAssets001.BuildOriginalCards(args.FirstOrDefault(a=>a.StartsWith("--card-output="))?[14..]);GetTree().Quit();return;}
             if(args.Contains("--build-battle-art001")){BattleArtAssets001.Build(args.First(a=>a.StartsWith("--art-source="))[13..]);GetTree().Quit();return;}
@@ -85,7 +87,7 @@ public partial class TraversalHost : Control
                 catch(Exception ex) when(name!="LittlerootTown" && _replay is null && _eventReplay is null)
                 {GD.Print($"REGISTERED_MAP_UNAVAILABLE {name}: {ex.Message}");}
             }
-            var catalogue=new WorldMapCatalogue(_maps.Values.Select(ImportedWorldAdapter.Adapt));
+            var catalogue=new WorldMapCatalogue(_maps.Values.Select(ImportedWorldAdapter.Adapt).Select(m=>_normalCampaign?PokemonCenterMaintenance001.Apply(m):m));
             var content=_replay is null?EventContentCatalog.Read(Godot.FileAccess.GetFileAsString("res://Events/source-events.json")):null;
             InteriorStartupState? startup=null;
             if(_replay is null && _eventReplay is null)
@@ -182,6 +184,7 @@ public partial class TraversalHost : Control
             if(!ResourceLoader.Exists($"res://Imported/{map.Name}/{map.Name}.tscn") || !ResourceLoader.Exists($"res://Imported/{map.Name}/atlas.png"))
             {GD.Print($"MAP_PRESENTATION_UNAVAILABLE {map.Name}; warps will reject before commit");continue;}
             var node=GD.Load<PackedScene>($"res://Imported/{map.Name}/{map.Name}.tscn").Instantiate<Node2D>();node.Position=new(pair.Value.X,pair.Value.Y);_viewport.AddChild(node);_nodes[pair.Key]=node;
+            node.GetNodeOrNull<AmbientMapAnimation136>("AmbientAnimation136")?.SetPhysicsProcess(false);
             var gaps=new Node2D{Name="SourceGapOverlay",ZIndex=100,Visible=!_normalCampaign};node.AddChild(gaps);
             gaps.Draw+=()=>{var ids=map.SourceGaps.Select(g=>g.AtlasIndex).ToHashSet();foreach(var c in map.DrawCells.Where(c=>ids.Contains(c.AtlasIndex)))gaps.DrawRect(new Rect2(c.X*8,c.Y*8,8,8),new Color(1,.1f,.8f,.75f));};gaps.QueueRedraw();
             foreach(var obj in _session.Catalogue.Find(pair.Key)!.Objects)
@@ -199,16 +202,35 @@ public partial class TraversalHost : Control
     }
     public override void _Input(InputEvent input)
     {
-        if(!_ready || input is not InputEventKey key || key.Echo)return;
+        if(!_ready || input is not InputEventKey key)return;
+        if(ProductControls001.HandleWindowShortcut(key)){GetViewport().SetInputAsHandled();return;}
         Key physical=key.PhysicalKeycode!=Key.None?key.PhysicalKeycode:key.Keycode;
+        if(HandleFieldOptions008(key,physical)){GetViewport().SetInputAsHandled();return;}
         Key code=ProductControls001.Normalize(_productBindings,physical,_productOptions);
-        if(_battleVisual003.Busy){_held.Clear();return;}
+        if(HandleFieldRegionMap008(code,key.Pressed)){GetViewport().SetInputAsHandled();return;}
+        if(HandlePcPresentationInput005(key,code)){GetViewport().SetInputAsHandled();return;}
+        if(HandleNicknameKey005(key)){GetViewport().SetInputAsHandled();return;}
+        if(key.Echo&&(_session.Events?.Menus001?.StorageGroupActive005!=true||
+            code is not(Key.Up or Key.Down or Key.Left or Key.Right)))return;
+        if(key.Pressed && HandleBattleMoveInfo013(physical,code)){GetViewport().SetInputAsHandled();return;}
+        if(_battleVisual003.Busy)
+        {
+            _held.Clear();
+            if(key.Pressed && !key.Echo && code is Key.Z or Key.Enter or Key.Space && _battleVisual003.ConfirmMessage())
+            {
+                _sourceSounds005?.PlayCaptureCue006("SE_SELECT");
+                PresentBattle003();
+            }
+            return;
+        }
+        if(HandleSourceSave008(code,key.Pressed))return;
         if(HandleProductPause(code,key.Pressed))return;
         if(key.Pressed)_held.Add(code);else _held.Remove(code);
         _inputEvents.Add(new{tick=_session.Snapshot.Tick+1,key=code.ToString(),physical=physical.ToString(),pressed=key.Pressed,origin=_replay is null&&_eventReplay is null&&_interiorReplay is null&&_movementReplay is null?"product keyboard":"Godot Input.ParseInputEvent → _Input"});
         if(key.Pressed && HandleGameSaveKey(code))return;
         if(key.Pressed && HandleTrainerKey(code))return;
-        if(key.Pressed && code is Key.Z or Key.Enter or Key.Space)EventProductCommands.Activate(_session);
+        if(key.Pressed && code is Key.Z or Key.Enter or Key.Space)
+            EventProductCommands.Activate(_session);
         if(key.Pressed && code is Key.X or Key.Escape)_session.Events?.CancelDialogue();
         if(key.Pressed && code==Key.F2)OpenDiagnostic("res://MapHost.tscn");
         if(key.Pressed && code==Key.F3)OpenDiagnostic("res://Main.tscn");
@@ -232,9 +254,14 @@ public partial class TraversalHost : Control
     {
         if(!_ready||_finishing)return;
         if(_worldFixCapturePending)return;
+        CompletePcMosaicConfirmation005();
         DriveStartupWorldValidation();
         if(_finishing)return;
-        if(_productPause)return;
+        if(_productPause)
+        {
+            AdvanceSourceSave008();_session.Events?.TickFieldMenuFrame005();UpdateServicesOverlay001();
+            return;
+        }
         try
         {
             if(AdvanceBattleVisual003())return;
@@ -254,6 +281,8 @@ public partial class TraversalHost : Control
             if(_interiorReplay is not null)foreach(var i in _interiorReplay.Inputs.Where(i=>i.Tick==next))
             {var code=Enum.Parse<Key>(i.Key);Input.ParseInputEvent(new InputEventKey{PhysicalKeycode=code,Keycode=code,Pressed=i.Pressed});Input.FlushBufferedEvents();}
             var snapshot=_session.Tick(HeldDirection());if(_replay is not null)_frames.Add(snapshot);
+            if (_nodes[snapshot.Map].GetNodeOrNull<AmbientMapAnimation136>("AmbientAnimation136") is { } ambient)
+                ambient.AdvanceTick();
             if(_eventReplay is not null)
             {
                 _eventFrames.Add(new(snapshot,_session.Events!.Snapshot));
@@ -296,8 +325,23 @@ public partial class TraversalHost : Control
         var s=_session.Snapshot;
         if(_visibleMap!=s.Map)
         {
+            _departingActorSprites008.Clear();
+            // Walking across a connected edge does not replace the whole camera view.
+            // Keep the outgoing poses as presentation only while that map scrolls away.
+            if(_normalCampaign&&s.Phase=="Transition"&&s.From.Map==_visibleMap&&s.To.Map==s.Map)
+                foreach(var npc in _npcs)
+                    if(npc.Value.Visible&&npc.Key.StartsWith(s.From.Map+":",StringComparison.Ordinal))
+                        _departingActorSprites008.Add(npc.Key);
             var component=ConnectedMapLayout.Place(_session.Catalogue,s.Map);
-            foreach(var pair in _nodes)pair.Value.Visible=component.ContainsKey(pair.Key);
+            foreach(var pair in _nodes)
+            {
+                pair.Value.Visible=component.ContainsKey(pair.Key);
+                if (pair.Value.GetNodeOrNull<AmbientMapAnimation136>("AmbientAnimation136") is { } animation)
+                {
+                    animation.SetPhysicsProcess(false);
+                    if (pair.Key == s.Map) animation.ResetAnimation();
+                }
+            }
             int left=component.Min(p=>_placements[p.Key].X),top=component.Min(p=>_placements[p.Key].Y);
             int width=component.Max(p=>_placements[p.Key].X+_maps[p.Key].Width*16)-left;
             int height=component.Max(p=>_placements[p.Key].Y+_maps[p.Key].Height*16)-top;
@@ -309,7 +353,7 @@ public partial class TraversalHost : Control
             _visibleMap=s.Map;
         }
         _warpShade.Color=new Color(0,0,0,_session.WarpSnapshot.InputLocked?.7f:0);
-        float progress=s.Phase is "Walking" or "Transition"?Math.Clamp((s.DurationTicks-s.RemainingTicks+fraction)/s.DurationTicks,0,1):1;
+        float progress=s.Phase is "Walking" or "Transition" or "LedgeJump"?Math.Clamp((s.DurationTicks-s.RemainingTicks+fraction)/s.DurationTicks,0,1):1;
         _avatar.Position=Pixel(s.From).Lerp(Pixel(s.To),progress).Round();_camera.Position=_avatar.Position;_camera.ForceUpdateScroll();
         var playerMotion=_session.Events?.MovementPoses.FirstOrDefault(p=>p.ObjectId=="PLAYER");
         if(playerMotion is not null)_avatar.Position=MotionPixel(playerMotion,fraction);
@@ -320,15 +364,21 @@ public partial class TraversalHost : Control
         if(playerMotion is not null && playerMotion.Command.StartsWith("walk",StringComparison.Ordinal))
             frame=(playerMotion.Facing==Facing.Down?3:playerMotion.Facing==Facing.Up?5:7)+(playerMotion.ElapsedTicks<playerMotion.DurationTicks/2?0:1);
         _camera.Position=_avatar.Position;_camera.ForceUpdateScroll();
+        if (s.Phase == "LedgeJump")
+        {
+            _avatar.Position += new Vector2(0,SourceMovementRules.FarJumpOffsetY(
+                Math.Max(1,s.DurationTicks-s.RemainingTicks)));
+        }
         _avatar.RegionRect=new Rect2(frame*16,0,16,32);_avatar.FlipH=s.Facing==Facing.Right;
         foreach(var pair in _npcs)
         {
+            if(_departingActorSprites008.Contains(pair.Key))continue;
             bool activeMap=pair.Key.StartsWith(s.Map+":",StringComparison.Ordinal);
             pair.Value.Visible=activeMap && _session.Occupants.Any(o=>$"{o.Map}:{o.LocalId}"==pair.Key || o.LocalId==pair.Key);
             var actor=_session.Actors.FirstOrDefault(a=>$"{a.Map}:{a.LocalId}"==pair.Key);
             if(actor is not null)
             {
-                var motion=_session.Events?.MovementPoses.FirstOrDefault(p=>p.ObjectId==actor.LocalId);
+                var motion=ActorMovementPose008(actor.LocalId);
                 pair.Value.Visible=pair.Value.Visible&&!actor.IsInvisible;
                 pair.Value.Position=motion is null?Pixel(new(actor.Map,actor.X,actor.Y)):MotionPixel(motion,fraction);
             }
@@ -381,6 +431,9 @@ public partial class TraversalHost : Control
         float progress=Math.Clamp((motion.ElapsedTicks+fraction)/motion.DurationTicks,0,1);
         return Pixel(motion.From).Lerp(Pixel(motion.To),progress).Round()+new Vector2(0,motion.OffsetY);
     }
+    private TimedMovementPose? ActorMovementPose008(string localId) =>
+        _session.Events?.MovementPoses.FirstOrDefault(p=>p.ObjectId==localId) ??
+        (_session.Events?.IsActive!=true ? _session.AmbientActorPose008(localId) : null);
     private async void FinishMovementReplay()
     {
         await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);

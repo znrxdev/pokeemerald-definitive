@@ -12,13 +12,16 @@ public readonly record struct ActiveCaptureResult(bool Eligible,bool Success,byt
 
 public static partial class CaptureMechanics
 {
+    public static bool IsActiveBall(ItemId item) => item is ItemId.PokeBall or ItemId.GreatBall
+        or ItemId.UltraBall or ItemId.MasterBall or ItemId.PremierBall;
+
     /// <summary>Active source ordinary single-battle calculation. Inventory and captured identity are owned by Application.</summary>
     public static ActiveCaptureResult AttemptActive(PersistentPokemon wild,ushort currentHp,PersistentStatus status,ItemId ball,CaptureContext context,ref Sfc32Random random)
     {
         context.Validate();var before=random.Capture();var maxHp=wild.CalculateStats().Hp;
         if(currentHp==0||currentHp>maxHp)return new(false,false,0,0,0,false,false,before,before,"Target HP is not capturable");
         if(ball==ItemId.MasterBall)return new(true,true,0,uint.MaxValue,0,false,context.SpeciesAlreadyCaught,before,before,"Guaranteed Master Ball capture");
-        uint multiplier=ball switch{ItemId.PokeBall=>100,ItemId.GreatBall=>150,ItemId.UltraBall=>200,_=>0};
+        uint multiplier=ball switch{ItemId.PokeBall or ItemId.PremierBall=>100,ItemId.GreatBall=>150,ItemId.UltraBall=>200,_=>0};
         if(multiplier==0)return new(false,false,0,0,0,false,false,before,before,"Ball effect is not implemented");
         uint odds=(uint)(((long)maxHp*3-currentHp*2)*SpeciesCatalog.Get(wild.Species).CatchRate/(maxHp*3));
         odds=odds*multiplier/100;

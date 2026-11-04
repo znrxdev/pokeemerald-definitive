@@ -1,0 +1,539 @@
+{
+  "Schema": 1,
+  "Actors": [
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_MAN_1",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/man_1.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_Man1",
+      "Palette": "graphics/object_events/palettes/npc_3.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc3",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_3",
+      "PicTable": "sPicTable_Man1",
+      "Width": 16,
+      "Texture": "res://ActorsWalda005/obj_event_gfx_man_1.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "180a412ad90b204965917251b6a9c10eb1d86ca00c22fb4645b5610ea5db6386"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_MAN_3",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/man_3.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_Man3",
+      "Palette": "graphics/object_events/palettes/npc_2.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc2",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_2",
+      "PicTable": "sPicTable_Man3",
+      "Width": 16,
+      "Texture": "res://ActorsWalda005/obj_event_gfx_man_3.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "9b804e76bd9a0bd33d05a32be80306debef985cf506f7240af2b52aa0c75264e"
+    },
+    {
+      "Animations": {},
+      "GraphicsId": "OBJ_EVENT_GFX_MUDKIP_DOLL",
+      "Height": 16,
+      "Images": [
+        "graphics/object_events/pics/dolls/mudkip_doll.png"
+      ],
+      "Inanimate": true,
+      "InfoSymbol": "gObjectEventGraphicsInfo_MudkipDoll",
+      "Palette": "graphics/object_events/palettes/npc_1.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc1",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_1",
+      "PicTable": "sPicTable_MudkipDoll",
+      "Width": 16,
+      "Texture": "res://ActorsWalda005/obj_event_gfx_mudkip_doll.png",
+      "FrameCount": 1,
+      "AnchorX": 0,
+      "AnchorY": -8.0,
+      "OutputSha256": "fdbde0d4f9ca122be3d4e0fc7d6e97e13d3e11e8745c045d3019df84cb8acbd6"
+    },
+    {
+      "Animations": {},
+      "GraphicsId": "OBJ_EVENT_GFX_PIKACHU_DOLL",
+      "Height": 16,
+      "Images": [
+        "graphics/object_events/pics/dolls/pikachu_doll.png"
+      ],
+      "Inanimate": true,
+      "InfoSymbol": "gObjectEventGraphicsInfo_PikachuDoll",
+      "Palette": "graphics/object_events/palettes/npc_2.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc2",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_2",
+      "PicTable": "sPicTable_PikachuDoll",
+      "Width": 16,
+      "Texture": "res://ActorsWalda005/obj_event_gfx_pikachu_doll.png",
+      "FrameCount": 1,
+      "AnchorX": 0,
+      "AnchorY": -8.0,
+      "OutputSha256": "18695bf24bbafe26ca5ba38b3c38153c214ed0d6623f3642924fa810db8077c1"
+    },
+    {
+      "Animations": {},
+      "GraphicsId": "OBJ_EVENT_GFX_SKITTY_DOLL",
+      "Height": 16,
+      "Images": [
+        "graphics/object_events/pics/dolls/skitty_doll.png"
+      ],
+      "Inanimate": true,
+      "InfoSymbol": "gObjectEventGraphicsInfo_SkittyDoll",
+      "Palette": "graphics/object_events/palettes/npc_1.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc1",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_1",
+      "PicTable": "sPicTable_SkittyDoll",
+      "Width": 16,
+      "Texture": "res://ActorsWalda005/obj_event_gfx_skitty_doll.png",
+      "FrameCount": 1,
+      "AnchorX": 0,
+      "AnchorY": -8.0,
+      "OutputSha256": "77faa6b4ab8426416b7ad9cbfeebfe1bb2b31617e0982290b57762271dc18a76"
+    },
+    {
+      "Animations": {},
+      "GraphicsId": "OBJ_EVENT_GFX_TORCHIC_DOLL",
+      "Height": 16,
+      "Images": [
+        "graphics/object_events/pics/dolls/torchic_doll.png"
+      ],
+      "Inanimate": true,
+      "InfoSymbol": "gObjectEventGraphicsInfo_TorchicDoll",
+      "Palette": "graphics/object_events/palettes/npc_2.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc2",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_2",
+      "PicTable": "sPicTable_TorchicDoll",
+      "Width": 16,
+      "Texture": "res://ActorsWalda005/obj_event_gfx_torchic_doll.png",
+      "FrameCount": 1,
+      "AnchorX": 0,
+      "AnchorY": -8.0,
+      "OutputSha256": "60c1d18be044e5c4376608dc9741b3d55ad78649ec43b5de5d4b715a74e4d633"
+    },
+    {
+      "Animations": {},
+      "GraphicsId": "OBJ_EVENT_GFX_TREECKO_DOLL",
+      "Height": 16,
+      "Images": [
+        "graphics/object_events/pics/dolls/treecko_doll.png"
+      ],
+      "Inanimate": true,
+      "InfoSymbol": "gObjectEventGraphicsInfo_TreeckoDoll",
+      "Palette": "graphics/object_events/palettes/npc_3.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc3",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_3",
+      "PicTable": "sPicTable_TreeckoDoll",
+      "Width": 16,
+      "Texture": "res://ActorsWalda005/obj_event_gfx_treecko_doll.png",
+      "FrameCount": 1,
+      "AnchorX": 0,
+      "AnchorY": -8.0,
+      "OutputSha256": "35947f417157f8e057cb85dd92f266b2fe052a2d1a6c8eaf68434fd523b093ce"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_TWIN",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/twin.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_Twin",
+      "Palette": "graphics/object_events/palettes/npc_2.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc2",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_2",
+      "PicTable": "sPicTable_Twin",
+      "Width": 16,
+      "Texture": "res://ActorsWalda005/obj_event_gfx_twin.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "fed98b2f5462032d850a1ff6e2c71c2fdd0a0fe7a27d8896ce26bca01db148ce"
+    }
+  ],
+  "PlanSha256": "019997a0d906c7ab866bfdd62e44967eb39ecc699e33e3036dab3c9005e1bb12",
+  "SourceHashes": {
+    "graphics/object_events/palettes/npc_1.pal": "0599afcc1e0957bceed1c24a84e17af5dbc61e244060b3bed78129a0f7b39bec",
+    "graphics/object_events/palettes/npc_2.pal": "b47f2d2f26fbd42f1dc7375f56714765305c854b994f8046fb35d699220e1f9f",
+    "graphics/object_events/palettes/npc_3.pal": "04419ac012eb1819202520bb910f9c04451f3e144210bd4bfb5c2f2c4f378767",
+    "graphics/object_events/pics/dolls/mudkip_doll.png": "812e45654f9428ecf4c1ff4873edfb8e7430565a45f659972f3646ea18e043e8",
+    "graphics/object_events/pics/dolls/pikachu_doll.png": "04bce44dbeb317a79aa6240bf74497f3ee208c0f490f0d5823c2a42f8a2d17a3",
+    "graphics/object_events/pics/dolls/skitty_doll.png": "86b783339a95ae44cc9a7571397fc5b5ba71a45806203571ee9c2ba3a13e1c41",
+    "graphics/object_events/pics/dolls/torchic_doll.png": "6ec693a90a8f934282f61616bca6b04e2cc3e6f84eab2e239ee8c89d83236c1f",
+    "graphics/object_events/pics/dolls/treecko_doll.png": "8ddf47d193b1b7b47b4c5ce6950b6fc2cd71935466e124cdac287b68bd6de1ab",
+    "graphics/object_events/pics/people/man_1.png": "cd71f4ec4dd2b634cf48d79020be960127434fcfcc56ed536f4e7084d6ffc57c",
+    "graphics/object_events/pics/people/man_3.png": "34319acb3f0ce5280b4d9fc49007ebb03650d7ff4f63a6afbb8f361ddba9c862",
+    "graphics/object_events/pics/people/twin.png": "2c63a015f1b70b94914f6de87afaf51c4b952abc71e5a86fcc8901e0618dc88f",
+    "include/sprite.h": "0f6d0be20990c060cee94e5c1ea2220115f2d374d6150f1f163e4f8350558b58",
+    "spritesheet_rules.mk": "e4c75038e7899cb0bb38b1046c2591db5508958076299333afabf49f1466f6e1",
+    "src/data/object_events/object_event_anims.h": "ce0c726165d9f3e36cbc04df76e93c9e54e8e08f84c555f1593440d564d7e445",
+    "src/data/object_events/object_event_graphics.h": "8c5c1865aaeb536b8f927c7f54863b8deca2234e33b8f066dc6a60a3c8879178",
+    "src/data/object_events/object_event_graphics_info.h": "7ead2d5678bc3213c1135edd01e808d4e7419621e0f9a6937ecd3a5c8eed6953",
+    "src/data/object_events/object_event_graphics_info_pointers.h": "94cecd3180a2790b9227d003cd596b3831c62859936c52da9f88a61cebd1ef72",
+    "src/data/object_events/object_event_pic_tables.h": "253a3f580af02ccaccc59bcbaf0aab60c81f7b52aa1ba03e92c884ef85a5bb07",
+    "src/event_object_movement.c": "31f141c5471d30553890e3473558a625a7bdd7abf65030e2e5948d1c8c6f5b09"
+  },
+  "PixelRule": "Existing066 original indices, source frame aliases/order and RGB5 palettes; independent new8NPC sheets, not altered art."
+}

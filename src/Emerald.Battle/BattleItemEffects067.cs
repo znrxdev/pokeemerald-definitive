@@ -40,7 +40,9 @@ public static class BattleItemEffects
         if(member.IsFainted)return new(false,member,"Target is fainted");
         if(item==ItemId.Potion)
             return member.CurrentHp<member.MaxHp?new(true,member with{CurrentHp=(ushort)Math.Min(member.MaxHp,member.CurrentHp+BattleConfiguration067.PotionHp)},"HP restored"):new(false,member,"HP already full");
-        if(item==ItemId.FullHeal||item==ItemId.ParalyzeHeal&&member.Status.Condition==PrimaryStatusCondition.Paralysis)
+        if(item==ItemId.FullHeal||item==ItemId.ParalyzeHeal&&member.Status.Condition==PrimaryStatusCondition.Paralysis
+            ||item==ItemId.Antidote&&member.Status.Condition is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison
+            ||item==ItemId.Awakening&&member.Status.Condition==PrimaryStatusCondition.Sleep)
             return member.Status.Condition!=PrimaryStatusCondition.None?new(true,member with{Status=default},"Status cured"):new(false,member,"No matching persistent status");
         return new(false,member,"Item effect is not implemented for this target");
     }

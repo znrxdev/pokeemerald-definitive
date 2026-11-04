@@ -38,6 +38,11 @@ public static class MapResourceBuilder
                 layer.SetCell(new Vector2I(cell.X,cell.Y),0,new Vector2I(cell.AtlasIndex%32,cell.AtlasIndex/32),transform);
             }
         }
+        if (map.Animations.Any(t=>t.Program is not null))
+        {
+            var animation = new AmbientMapAnimation136 { Name="AmbientAnimation136", MapName=name };
+            root.AddChild(animation);animation.Owner=root;
+        }
         var scene = new PackedScene();if (scene.Pack(root) != Error.Ok || ResourceSaver.Save(scene,$"res://Imported/{name}/{name}.tscn") != Error.Ok)throw new IOException("Could not save TileMapLayer scene.");
         Canonicalize(setPath);Canonicalize($"res://Imported/{name}/{name}.tscn");
         root.Free();GD.Print($"MAP_RESOURCE_BUILT {name} layers=3 cells={map.DrawCells.Length} gaps={map.SourceGaps.Length}");

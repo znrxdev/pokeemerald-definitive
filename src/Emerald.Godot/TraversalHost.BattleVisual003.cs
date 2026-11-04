@@ -12,7 +12,15 @@ public partial class TraversalHost
     private readonly List<object> _visualReceipts003=[];
     private Emerald.Core.Sfc32State? _visualLockedRandom003;
     private long _visualTicks003;
+    private string? _resolvedTurnMenu008;
     private CampaignBattleSnapshot? RawBattle003()=>_session.WildMenu?.Snapshot??_session.Events?.StarterBattle?.Snapshot??_trainerMenu?.Snapshot;
+    private string? CurrentTrainerSymbol003()
+    {
+        var events=_session.Events;
+        return events is {IsActive:true,TrainerBattles:{Phase:TrainerCampaignPhase098.Active or TrainerCampaignPhase098.DefeatText,Request:{} request}}&&
+            events.Snapshot.ExecutionId==request.ExecutionId&&_session.WildMenu is null
+            ?request.TrainerSymbol:null;
+    }
     private TurnResult? LastTurn003()
     {
         if(_session.WildMenu is{} wild)return wild.Results.LastOrDefault()?.Turn;
@@ -32,10 +40,23 @@ public partial class TraversalHost
     {
         if(_trainerOverlay is null)return;
         var raw=RawBattle003();
+        if(_battleBagOverlay005 is {} menu)
+        {
+            var view=raw?.Bag005??raw?.Party005;
+            if(raw?.ItemTargetSlot005 is {} slot)
+            {
+                var party=_session.Party.Snapshot().Slots.OfType<Emerald.Core.PartyPokemonSnapshot>().ToArray();
+                if(party.All(mon=>mon.Species is Emerald.Core.SpeciesId.Treecko or Emerald.Core.SpeciesId.Torchic or Emerald.Core.SpeciesId.Mudkip))
+                    view=new("ItemTarget","PARTY",[],0,[],"",raw.Revision){Party=party,PartySelection=slot};
+            }
+            menu.WindowFrame=_productOptions?.WindowFrame??0;
+            menu.Present(view is null?null:view with {Avatar=(PlayerAvatar)_session.PlayerGender},raw?.CaptureNickname006);
+        }
         bool wasBusy=_battleVisual003.Busy;
-        string? trainer=_session.Events?.TrainerBattles?.Request?.TrainerSymbol;
+        string? trainer=CurrentTrainerSymbol003();
         _battleVisual003.Observe(raw,trainer is not null,trainer,_session.PlayerGender);
         var sample=_battleVisual003.Sample;
+        _cries001?.ObserveSendOut(sample,_productOptions);
         if(!wasBusy&&sample.Event?.Kind==BattleVisualKind003.Transition)
         {
             // Previous rendered viewport still contains the world at this
@@ -45,9 +66,12 @@ public partial class TraversalHost
             _trainerOverlay.WorldBefore003=ImageTexture.CreateFromImage(previous);
         }
         if(_battleVisual003.Busy)_held.Clear();
-        _trainerOverlay.Visual003=_battleVisual003.Busy?sample:null;
+        _trainerOverlay.CaptureWindowFrame006=_productOptions?.WindowFrame??0;
+        _trainerOverlay.MoveInfoKey013=_productOptions?.ButtonMode==ButtonMode001.LEqualsA?null:_productBindings.L;
+        _trainerOverlay.Visual003=sample.Snapshot is not null?sample:null;
         _trainerOverlay.Present(sample.Snapshot??raw);
         if(raw is{Player:null}or{Opponent:null})_trainerOverlay.Present(raw);
+        if(!_trainerOverlay.StarterBusy008)_cries001?.ObserveStarter(raw,_productOptions);
         if (raw is null && sample.Snapshot is null && !sample.Busy)
         {
             _trainerOverlay.WorldBefore003?.Dispose();
@@ -61,20 +85,47 @@ public partial class TraversalHost
         if(_visualLockedRandom003 is{} locked&&locked!=random)throw new InvalidOperationException("Battle RNG changed during presentation-only time.");
         _visualLockedRandom003=random;
         var sample=_battleVisual003.Sample;
+        if(sample is {Event.Kind:BattleVisualKind003.LevelFanfare,Tick:>0} &&
+            sample.Tick+_visualAdvance003>=sample.Event.Duration && _sourceSounds005?.LevelFanfarePlaying013==true)
+            return true;
+        _sourceSounds005?.ObserveExperience008(sample);
+        if(_battleVisual003.WaitingForConfirmation)return true;
         if(_evidence is not null&&sample.Event is{} clip&&_visualObservedId003!=clip.Id)
         {
             _visualObservedId003=clip.Id;
-            _visualReceipts003.Add(new{clip.Id,clip.Kind,clip.Actor,clip.Move,clip.Duration,random,clip.Before.PlayerHp,clip.Before.OpponentHp,PlayerAfter=clip.After.PlayerHp,OpponentAfter=clip.After.OpponentHp});
+            _visualReceipts003.Add(new{clip.Id,clip.Kind,clip.Actor,clip.Move,clip.Duration,random,clip.Before.PlayerHp,clip.Before.OpponentHp,PlayerAfter=clip.After.PlayerHp,OpponentAfter=clip.After.OpponentHp,DexFrames008=clip.Dex008?.Frames});
         }
         // A sparse set of actual intermediate captures, not a frame dump.
         if(_evidence is not null&&sample.Event is{} current&&sample.Tick>=current.Duration/2&&_visualCapture003.Add(current.Id)
             &&_visualCapture003.Count<=48)
             Capture("visual003-"+current.Id+"-"+current.Kind+"-"+current.Move);
-        _battleVisual003.Advance(_visualAdvance003);_visualTicks003+=_visualAdvance003;
+        int advance = _visualAdvance003;
+        if(sample is {Tick:0,Event.Kind:BattleVisualKind003.LevelFanfare}) advance=1;
+        if(sample.Event is {} active)advance=Math.Min(advance,active.Duration-sample.Tick);
+        if(sample.Event?.Capture006 is {} capture)
+            for(int i=sample.Tick;i<sample.Tick+advance;i++)
+                if(capture.Frames[i].Cue is {} cue)_sourceSounds005?.PlayCaptureCue006(cue);
+        if(sample.Event?.Dex008 is not null)
+            for(int i=sample.Tick;i<sample.Tick+advance;i++)
+                _cries001?.ObserveRegistration008(sample with{Tick=i},_productOptions);
+        _sourceSounds005?.ObserveBattleMove008(sample,advance);
+        _battleVisual003.Advance(advance);_visualTicks003+=advance;
         if(_session.GameState.RandomState!=random)throw new InvalidOperationException("Visual playback mutated the domain RNG.");
         PresentBattle003();
         if(!_battleVisual003.Busy)
         {
+            _sourceSounds005?.ObserveExperience008(_battleVisual003.Sample);
+            if(_resolvedTurnMenu008 is {} menuOwner && RawBattle003() is {Phase:"Message"} menu && menu.ExecutionId==menuOwner)
+            {
+                // Existing session keeps a presentation-only turn-summary page.
+                // Once the real result clips finish, return to its action menu.
+                var stableParty=JsonSerializer.Serialize(_session.Party.Snapshot());var stableRandom=_session.GameState.RandomState;
+                HandleTrainerKeyCore003(Key.Z);
+                if(stableRandom!=_session.GameState.RandomState || stableParty!=JsonSerializer.Serialize(_session.Party.Snapshot()))
+                    throw new InvalidOperationException("Acknowledging a resolved turn mutated party or RNG.");
+                PresentBattle003();
+            }
+            _resolvedTurnMenu008=null;
             _visualLockedRandom003=null;
             if(_evidence is not null)
             {
@@ -86,22 +137,78 @@ public partial class TraversalHost
     }
     private bool HandleTrainerKey(Key code)
     {
-        if(_battleVisual003.Busy)return true;
+        if(_battleVisual003.Busy||_trainerOverlay?.StarterBusy008==true)return true;
         var before=RawBattle003();var random=_session.GameState.RandomState;
+        var trainerBefore=_session.Events?.TrainerBattles?.ActiveSession;
+        var starterBefore=_session.Events?.StarterBattle;
+        var wildBefore=_session.WildMenu;
+        var previousTurn=LastTurn003();
+        var partyMembersBefore=_session.Party.Slots.ToArray();
         var partyBefore=_session.Party.Snapshot();var foeBefore=_session.Events?.TrainerBattles?.ActiveSession?.TrainerParty.Snapshot();
+        var previousWildResult=_session.WildMenu?.Results.LastOrDefault();
         bool handled=HandleTrainerKeyCore003(code);
+        var wildResult=_session.WildMenu?.Results.LastOrDefault();
+        var capture=!ReferenceEquals(previousWildResult,wildResult)&&wildResult is {Accepted:true}
+            ?wildResult.Presentation006:null;
         var after=RawBattle003();
         if(after is not null)after=after with{PlayerEntryHp003=partyBefore.Slots.FirstOrDefault(p=>p?.Personality==after.PlayerIdentity003)?.Hp,OpponentEntryHp003=foeBefore?.Slots.FirstOrDefault(p=>p?.Personality==after.OpponentIdentity003)?.Hp};
         if(before?.Player is not null&&before.Opponent is not null)
         {
             bool changed=after is null||before.PlayerIdentity003!=after.PlayerIdentity003||before.OpponentIdentity003!=after.OpponentIdentity003;
             bool resolved=random!=_session.GameState.RandomState;
-            if(changed||resolved)
+            if (before.CaptureYesNo006 && after is not null && before.Revision != after.Revision)
+                _sourceSounds005?.PlayCaptureCue006("SE_SELECT");
+            if (after is not null && before.CaptureDex006 != after.CaptureDex006)
             {
-                _battleVisual003.Commit(before,after,resolved?LastTurn003():null);
+                _battleVisual003.CommitCaptureDexFade006(before,after);
+                _visualLockedRandom003=null;PresentBattle003();
+                return handled;
+            }
+            bool experienceChanged=Enumerable.Range(0,partyMembersBefore.Length).Any(i=>
+                partyMembersBefore[i] is {} old && _session.Party.Slots[i] is {} member &&
+                old.Personality==member.Personality && old.Pokemon.Experience<member.Pokemon.Experience);
+            if(changed||resolved||experienceChanged||capture is not null)
+            {
+                var candidate=LastTurn003()??trainerBefore?.LastResolvedTurn
+                    ??starterBefore?.Turns.LastOrDefault()?.Result??wildBefore?.Results.LastOrDefault()?.Turn;
+                TurnResult? turn=resolved&&!Nullable.Equals(previousTurn,candidate)?candidate:null;
+                CampaignBattleSnapshot? settled=null;
+                if(after is null && turn is {} result)
+                {
+                    var member=_session.Party.Slots.FirstOrDefault(m=>m?.Personality==before.PlayerIdentity003);
+                    settled=before with{OpponentHp=result.OpponentHp,PlayerHp=result.PlayerHp,
+                        Outcome=result.Status is BattleStatus.Lost or BattleStatus.Draw?"Lost":result.Status.ToString()};
+                    if(member is not null && result.Status==BattleStatus.Won)
+                        settled=settled with{PlayerLevel=member.Pokemon.Level,PlayerHp=member.CurrentHp,
+                            PlayerMaxHp=member.MaxHp,PlayerExperience=BattleExperienceView001.From(member.Pokemon)};
+                }
+                _battleVisual003.Commit(before,after,turn,capture,settled,partyMembersBefore,_session.Party.Slots);
+                if(turn is not null && before.Phase=="Moves" && after?.Phase=="Message")_resolvedTurnMenu008=after.ExecutionId;
                 _visualLockedRandom003=null;PresentBattle003();
             }
         }
         return handled;
+    }
+
+    private bool HandleBattleMoveInfo013(Key physical,Key normalized)
+    {
+        if(_trainerOverlay is not {} overlay || _battleVisual003.Busy || RawBattle003() is not {Phase:"Moves"} moves)
+            return false;
+        bool toggle=_productOptions?.ButtonMode!=ButtonMode001.LEqualsA &&
+            _productBindings.Resolve(physical.ToString())==GameAction001.L;
+        if(overlay.MoveInfoOpen013)
+        {
+            if(toggle || normalized is Key.Z or Key.X)
+            {
+                overlay.MoveInfoOpen013=false;
+                _sourceSounds005?.PlayUiCue013("SE_SELECT");
+                overlay.QueueRedraw();
+            }
+            return true;
+        }
+        if(!toggle || (uint)moves.MoveSelection>=(uint)moves.Moves.Count) return false;
+        overlay.MoveInfoOpen013=true;
+        overlay.QueueRedraw();
+        return true;
     }
 }

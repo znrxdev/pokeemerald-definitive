@@ -17,7 +17,7 @@ public sealed class SourceTextResolver
 {
     private static readonly Regex Control = new("\\{(?<name>[A-Z0-9_]+)\\}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     private static readonly IReadOnlyDictionary<string, string> SupportedControls =
-        new Dictionary<string, string>(StringComparer.Ordinal) { ["RIGHT_ARROW"] = "→", ["LEFT_ARROW"] = "←" };
+        SourceTextGlyphs008.Aliases;
 
     public string RepositoryRoot { get; }
     public SourceTextResolver(string repositoryRoot)

@@ -1,0 +1,1844 @@
+{
+  "RenderReceipts": [
+    {
+      "RendererSha256": "cbcfd53b86298371eafca08d1c89478cc77d225a975420ec6419e73df5775a87",
+      "Sha256": "FAA252C2B2DFD3B67EB99AB245EC39EF83D95813C85E2DBA4808F543B4222874"
+    },
+    {
+      "RendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8",
+      "Sha256": "8B3873B797E776835D4C9179BA6187E1549DE30B84306B2886360659CDD1D634"
+    },
+    {
+      "RendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8",
+      "Sha256": "6e22919de4c60ef8463286e467ee8818b34fc5744b8f97a8257050c9f08b7462"
+    }
+  ],
+  "Tracks": [
+    {
+      "Id": "MUS_LITTLEROOT",
+      "Source": "sound/songs/midi/mus_littleroot.s",
+      "SourceSha256": "30c394445a5a899826dff3e82365f449488d50415f744a6d84f7f7574972c743",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 40,
+        "space64": 1
+      },
+      "LoopBeginFrame": 2401970,
+      "LoopEndFrame": 4764701,
+      "LoopMarkers": [
+        [
+          1,
+          2401970,
+          2341
+        ],
+        [
+          2,
+          4764701,
+          4645
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_littleroot",
+        "TrackCount": 9,
+        "Voicegroup": "voicegroup_littleroot",
+        "MasterVolume": 100,
+        "Reverb": 50,
+        "InitialTempoCommand": 54,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_littleroot_1",
+            "LoopStartTick": 36,
+            "LoopEndTick": 2340,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 22
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_littleroot_2",
+            "LoopStartTick": 36,
+            "LoopEndTick": 2340,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 78
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_littleroot_3",
+            "LoopStartTick": 36,
+            "LoopEndTick": 2340,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 123
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_littleroot_4",
+            "LoopStartTick": 36,
+            "LoopEndTick": 2340,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 36
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_littleroot_5",
+            "LoopStartTick": 36,
+            "LoopEndTick": 2340,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 26
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_littleroot_6",
+            "LoopStartTick": 36,
+            "LoopEndTick": 2340,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 9
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_littleroot_7",
+            "LoopStartTick": 36,
+            "LoopEndTick": 2340,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 31
+          },
+          {
+            "Track": 8,
+            "Entry": "mus_littleroot_8",
+            "LoopStartTick": 36,
+            "LoopEndTick": 2340,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 8
+          },
+          {
+            "Track": 9,
+            "Entry": "mus_littleroot_9",
+            "LoopStartTick": 36,
+            "LoopEndTick": 2340,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 16
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 4764701,
+      "SampleRate": 44100,
+      "WavSha256": "4b1b33d1f0340e9543eccb0563d7a4e80f1f3ce9e9bcb695d85d8b802669ae04"
+    },
+    {
+      "Id": "MUS_OLDALE",
+      "Source": "sound/songs/midi/mus_oldale.s",
+      "SourceSha256": "d5b3ffed2b1f544ccb26f8c47e6f91c03c04ae3a3faeed1063b98e4b88369062",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 21,
+        "space64": 1
+      },
+      "LoopBeginFrame": 1703487,
+      "LoopEndFrame": 3404653,
+      "LoopMarkers": [
+        [
+          1,
+          1703487,
+          1537
+        ],
+        [
+          2,
+          3404653,
+          3073
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_oldale",
+        "TrackCount": 7,
+        "Voicegroup": "voicegroup_oldale",
+        "MasterVolume": 80,
+        "Reverb": 50,
+        "InitialTempoCommand": 50,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_oldale_1",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1536,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 37
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_oldale_2",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1536,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 28
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_oldale_3",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1536,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 40
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_oldale_4",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1536,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 14
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_oldale_5",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1536,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 37
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_oldale_6",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1536,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 11
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_oldale_7",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1536,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 10
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 3404653,
+      "SampleRate": 44100,
+      "WavSha256": "443801cff38a56026c234ffc0f4e4a72fea74db492fd6d2b74e5315e52477bcd"
+    },
+    {
+      "Id": "MUS_ROUTE101",
+      "Source": "sound/songs/midi/mus_route101.s",
+      "SourceSha256": "6717e4c7c0f7ebc520b7593e940508fc91188d4e947f0ae42b89149b9e380216",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 46,
+        "space64": 1
+      },
+      "LoopBeginFrame": 1506350,
+      "LoopEndFrame": 2998558,
+      "LoopMarkers": [
+        [
+          1,
+          1506350,
+          1549
+        ],
+        [
+          2,
+          2998558,
+          3085
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_route101",
+        "TrackCount": 8,
+        "Voicegroup": "voicegroup_route101",
+        "MasterVolume": 80,
+        "Reverb": 50,
+        "InitialTempoCommand": 57,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_route101_1",
+            "LoopStartTick": 12,
+            "LoopEndTick": 1548,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 46
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_route101_2",
+            "LoopStartTick": 12,
+            "LoopEndTick": 1548,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 77
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_route101_3",
+            "LoopStartTick": 12,
+            "LoopEndTick": 1548,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 49
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_route101_4",
+            "LoopStartTick": 12,
+            "LoopEndTick": 1548,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 49
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_route101_5",
+            "LoopStartTick": 12,
+            "LoopEndTick": 1548,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 50
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_route101_6",
+            "LoopStartTick": 12,
+            "LoopEndTick": 1548,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 23
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_route101_7",
+            "LoopStartTick": 12,
+            "LoopEndTick": 1548,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 37
+          },
+          {
+            "Track": 8,
+            "Entry": "mus_route101_8",
+            "LoopStartTick": 12,
+            "LoopEndTick": 1548,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 81
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 2998558,
+      "SampleRate": 44100,
+      "WavSha256": "dd6043544879c02fea8be8d3f012f0adcb820f56b183872390770c0eefdc5ba7"
+    },
+    {
+      "Id": "MUS_POKE_CENTER",
+      "Source": "sound/songs/midi/mus_poke_center.s",
+      "SourceSha256": "9bc56ff7a14e4b7877528f37648215a525c3d7febcff9ce6c04a3a3c4d00641a",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 30,
+        "space64": 1
+      },
+      "LoopBeginFrame": 1740405,
+      "LoopEndFrame": 3376601,
+      "LoopMarkers": [
+        [
+          1,
+          1740405,
+          1633
+        ],
+        [
+          2,
+          3376601,
+          3169
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_poke_center",
+        "TrackCount": 9,
+        "Voicegroup": "voicegroup_poke_center",
+        "MasterVolume": 92,
+        "Reverb": 50,
+        "InitialTempoCommand": 52,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_poke_center_1",
+            "LoopStartTick": 96,
+            "LoopEndTick": 1632,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 7
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_poke_center_2",
+            "LoopStartTick": 96,
+            "LoopEndTick": 1632,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 62
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_poke_center_3",
+            "LoopStartTick": 96,
+            "LoopEndTick": 1632,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 3
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_poke_center_4",
+            "LoopStartTick": 96,
+            "LoopEndTick": 1632,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 16
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_poke_center_5",
+            "LoopStartTick": 96,
+            "LoopEndTick": 1632,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 31
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_poke_center_6",
+            "LoopStartTick": 96,
+            "LoopEndTick": 1632,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 22
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_poke_center_7",
+            "LoopStartTick": 96,
+            "LoopEndTick": 1632,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 73
+          },
+          {
+            "Track": 8,
+            "Entry": "mus_poke_center_8",
+            "LoopStartTick": 96,
+            "LoopEndTick": 1632,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 1
+          },
+          {
+            "Track": 9,
+            "Entry": "mus_poke_center_9",
+            "LoopStartTick": 96,
+            "LoopEndTick": 1632,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 100
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 3376601,
+      "SampleRate": 44100,
+      "WavSha256": "32504b843bb78158fadeded94fda450617cf189260442dc81c63934dc1baad02"
+    },
+    {
+      "Id": "MUS_VS_WILD",
+      "Source": "sound/songs/midi/mus_vs_wild.s",
+      "SourceSha256": "46ea6d7049134cf4e9915395dfcc0094c8eb2011425cf8f788c6f4fcfe520977",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 132,
+        "space64": 1
+      },
+      "LoopBeginFrame": 2335519,
+      "LoopEndFrame": 4071385,
+      "LoopMarkers": [
+        [
+          1,
+          2335519,
+          4130
+        ],
+        [
+          2,
+          4071385,
+          7202
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_vs_wild",
+        "TrackCount": 8,
+        "Voicegroup": "voicegroup_vs_wild",
+        "MasterVolume": 80,
+        "Reverb": 50,
+        "InitialTempoCommand": 98,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_vs_wild_1",
+            "LoopStartTick": 1056,
+            "LoopEndTick": 4128,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 70
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_vs_wild_2",
+            "LoopStartTick": 1056,
+            "LoopEndTick": 4128,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 79
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_vs_wild_3",
+            "LoopStartTick": 1056,
+            "LoopEndTick": 4128,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 69
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_vs_wild_4",
+            "LoopStartTick": 1056,
+            "LoopEndTick": 4128,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 64
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_vs_wild_5",
+            "LoopStartTick": 1056,
+            "LoopEndTick": 4128,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 25
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_vs_wild_6",
+            "LoopStartTick": 1056,
+            "LoopEndTick": 4128,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 17
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_vs_wild_7",
+            "LoopStartTick": 1056,
+            "LoopEndTick": 4128,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 86
+          },
+          {
+            "Track": 8,
+            "Entry": "mus_vs_wild_8",
+            "LoopStartTick": 1056,
+            "LoopEndTick": 4128,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 125
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 4071385,
+      "SampleRate": 44100,
+      "WavSha256": "8fb2db9475519e44c8464627331199d47d24d530f2acc9e50d23d2074c10c8e0"
+    },
+    {
+      "Id": "MUS_VS_RIVAL",
+      "Source": "sound/songs/midi/mus_vs_rival.s",
+      "SourceSha256": "59b88ba34649ca96e1fd351c2ba50eaa21f638713f98754cc031d84e7834cc04",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 142,
+        "space64": 1
+      },
+      "LoopBeginFrame": 2877472,
+      "LoopEndFrame": 5210664,
+      "LoopMarkers": [
+        [
+          1,
+          2877472,
+          5088
+        ],
+        [
+          2,
+          5210664,
+          9216
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_vs_rival",
+        "TrackCount": 8,
+        "Voicegroup": "voicegroup_vs_rival",
+        "MasterVolume": 80,
+        "Reverb": 50,
+        "InitialTempoCommand": 98,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_vs_rival_1",
+            "LoopStartTick": 960,
+            "LoopEndTick": 5088,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 89
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_vs_rival_2",
+            "LoopStartTick": 960,
+            "LoopEndTick": 5088,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 98
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_vs_rival_3",
+            "LoopStartTick": 960,
+            "LoopEndTick": 5088,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 73
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_vs_rival_4",
+            "LoopStartTick": 960,
+            "LoopEndTick": 5088,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 52
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_vs_rival_5",
+            "LoopStartTick": 960,
+            "LoopEndTick": 5088,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 10
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_vs_rival_6",
+            "LoopStartTick": 960,
+            "LoopEndTick": 5088,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 7
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_vs_rival_7",
+            "LoopStartTick": 960,
+            "LoopEndTick": 5088,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 113
+          },
+          {
+            "Track": 8,
+            "Entry": "mus_vs_rival_8",
+            "LoopStartTick": 960,
+            "LoopEndTick": 5088,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 153
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 5210664,
+      "SampleRate": 44100,
+      "WavSha256": "97a70045eb660434f4acd4721eab54f80f7997bc5d07c9f0f35b63b96ab8ac24"
+    },
+    {
+      "Id": "MUS_BIRCH_LAB",
+      "Source": "sound/songs/midi/mus_birch_lab.s",
+      "SourceSha256": "d2675ed8aa62b83805569999344dd09c84bc196bd3c90304ea8043abe3bd7727",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 22,
+        "space64": 1
+      },
+      "LoopBeginFrame": 1278195,
+      "LoopEndFrame": 2554070,
+      "LoopMarkers": [
+        [
+          1,
+          1278195,
+          1152
+        ],
+        [
+          2,
+          2554070,
+          2304
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_birch_lab",
+        "TrackCount": 7,
+        "Voicegroup": "voicegroup_birch_lab",
+        "MasterVolume": 80,
+        "Reverb": 50,
+        "InitialTempoCommand": 50,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_birch_lab_1",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1152,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 40
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_birch_lab_2",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1152,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 61
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_birch_lab_3",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1152,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 54
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_birch_lab_4",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1152,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 42
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_birch_lab_5",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1152,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 49
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_birch_lab_6",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1152,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 51
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_birch_lab_7",
+            "LoopStartTick": 0,
+            "LoopEndTick": 1152,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 23
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 2554070,
+      "SampleRate": 44100,
+      "WavSha256": "79815a627f0b74465ff94ccebb1b0ab34adcc2e6689f83665d2f24a0143f0850"
+    },
+    {
+      "Id": "MUS_POKE_MART",
+      "Source": "sound/songs/midi/mus_poke_mart.s",
+      "SourceSha256": "4188a191e5f0a16b7c4e3580ccc07b4995c650628746dfde39e93934b9630f47",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 37,
+        "space64": 1
+      },
+      "LoopBeginFrame": 1981109,
+      "LoopEndFrame": 3711813,
+      "LoopMarkers": [
+        [
+          1,
+          1981109,
+          3072
+        ],
+        [
+          2,
+          3711813,
+          5760
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_poke_mart",
+        "TrackCount": 8,
+        "Voicegroup": "voicegroup_poke_mart",
+        "MasterVolume": 85,
+        "Reverb": 50,
+        "InitialTempoCommand": 86,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_poke_mart_1",
+            "LoopStartTick": 384,
+            "LoopEndTick": 3072,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 102
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_poke_mart_2",
+            "LoopStartTick": 384,
+            "LoopEndTick": 3072,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 98
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_poke_mart_3",
+            "LoopStartTick": 384,
+            "LoopEndTick": 3072,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 156
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_poke_mart_4",
+            "LoopStartTick": 384,
+            "LoopEndTick": 3072,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 2
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_poke_mart_5",
+            "LoopStartTick": 384,
+            "LoopEndTick": 3072,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 59
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_poke_mart_6",
+            "LoopStartTick": 384,
+            "LoopEndTick": 3072,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 29
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_poke_mart_7",
+            "LoopStartTick": 384,
+            "LoopEndTick": 3072,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 15
+          },
+          {
+            "Track": 8,
+            "Entry": "mus_poke_mart_8",
+            "LoopStartTick": 384,
+            "LoopEndTick": 3072,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 171
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 3711813,
+      "SampleRate": 44100,
+      "WavSha256": "dc69c216e88a7d7af88625cdf97b55db60023ad8de161595eed622400fcae93d"
+    },
+    {
+      "Id": "MUS_ENCOUNTER_BRENDAN",
+      "Source": "sound/songs/midi/mus_encounter_brendan.s",
+      "SourceSha256": "6d699239e3ae6260cab2893ab2093f688a52ba3347a49d62518f4cd3f7bc2157",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 60,
+        "space64": 1
+      },
+      "LoopBeginFrame": 1497489,
+      "LoopEndFrame": 2826524,
+      "LoopMarkers": [
+        [
+          1,
+          1497489,
+          1728
+        ],
+        [
+          2,
+          2826524,
+          3264
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_encounter_brendan",
+        "TrackCount": 10,
+        "Voicegroup": "voicegroup_encounter_brendan",
+        "MasterVolume": 78,
+        "Reverb": 50,
+        "InitialTempoCommand": 64,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_encounter_brendan_1",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 79
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_encounter_brendan_2",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 38
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_encounter_brendan_3",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 123
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_encounter_brendan_4",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 50
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_encounter_brendan_5",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 8
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_encounter_brendan_6",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 98
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_encounter_brendan_7",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 87
+          },
+          {
+            "Track": 8,
+            "Entry": "mus_encounter_brendan_8",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 98
+          },
+          {
+            "Track": 9,
+            "Entry": "mus_encounter_brendan_9",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 67
+          },
+          {
+            "Track": 10,
+            "Entry": "mus_encounter_brendan_10",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 78
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 2826524,
+      "SampleRate": 44100,
+      "WavSha256": "7dae21c3ce2f15d3f9287f151878fdc05779ba7fa8ad28ff4c257cdaa5e3faa0"
+    },
+    {
+      "Id": "MUS_ENCOUNTER_MAY",
+      "Source": "sound/songs/midi/mus_encounter_may.s",
+      "SourceSha256": "3827914f4a036a4413f4039564b74625a388c9f69fd8c52543412fdb55ff168d",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 60,
+        "space64": 1
+      },
+      "LoopBeginFrame": 1497489,
+      "LoopEndFrame": 2826524,
+      "LoopMarkers": [
+        [
+          1,
+          1497489,
+          1728
+        ],
+        [
+          2,
+          2826524,
+          3264
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_encounter_may",
+        "TrackCount": 10,
+        "Voicegroup": "voicegroup_encounter_may",
+        "MasterVolume": 78,
+        "Reverb": 50,
+        "InitialTempoCommand": 64,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_encounter_may_1",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 79
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_encounter_may_2",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 38
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_encounter_may_3",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 123
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_encounter_may_4",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 50
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_encounter_may_5",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 8
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_encounter_may_6",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 98
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_encounter_may_7",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 87
+          },
+          {
+            "Track": 8,
+            "Entry": "mus_encounter_may_8",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 98
+          },
+          {
+            "Track": 9,
+            "Entry": "mus_encounter_may_9",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 67
+          },
+          {
+            "Track": 10,
+            "Entry": "mus_encounter_may_10",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1728,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 78
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 2826524,
+      "SampleRate": 44100,
+      "WavSha256": "ff5d0d1d0468da64086ae0b8b88452cda5b8a02186c2c21a55c1b5dbd781c6f2"
+    },
+    {
+      "Id": "MUS_ENCOUNTER_INTERVIEWER",
+      "Source": "sound/songs/midi/mus_encounter_interviewer.s",
+      "SourceSha256": "ee2947b2c4919f2a910be187416e40faeb6dd9c3cc8b34827ec1290db54d13c0",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 25,
+        "space64": 1
+      },
+      "LoopBeginFrame": 456413,
+      "LoopEndFrame": 756182,
+      "LoopMarkers": [
+        [
+          1,
+          456413,
+          582
+        ],
+        [
+          2,
+          756182,
+          966
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_encounter_interviewer",
+        "TrackCount": 9,
+        "Voicegroup": "voicegroup_encounter_interviewer",
+        "MasterVolume": 62,
+        "Reverb": 50,
+        "InitialTempoCommand": 71,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_encounter_interviewer_1",
+            "LoopStartTick": 198,
+            "LoopEndTick": 582,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 6
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_encounter_interviewer_2",
+            "LoopStartTick": 198,
+            "LoopEndTick": 582,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 47
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_encounter_interviewer_3",
+            "LoopStartTick": 198,
+            "LoopEndTick": 582,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 25
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_encounter_interviewer_4",
+            "LoopStartTick": 198,
+            "LoopEndTick": 582,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 47
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_encounter_interviewer_5",
+            "LoopStartTick": 198,
+            "LoopEndTick": 582,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 6
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_encounter_interviewer_6",
+            "LoopStartTick": 198,
+            "LoopEndTick": 582,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 7
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_encounter_interviewer_7",
+            "LoopStartTick": 198,
+            "LoopEndTick": 582,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 7
+          },
+          {
+            "Track": 8,
+            "Entry": "mus_encounter_interviewer_8",
+            "LoopStartTick": 198,
+            "LoopEndTick": 582,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 18
+          },
+          {
+            "Track": 9,
+            "Entry": "mus_encounter_interviewer_9",
+            "LoopStartTick": 198,
+            "LoopEndTick": 582,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 41
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 756182,
+      "SampleRate": 44100,
+      "WavSha256": "6d7faa8c033f103ee6fd81abd593b8bfd87a5f77573e6d8db2bd323f2fef2690"
+    },
+    {
+      "Id": "MUS_FOLLOW_ME",
+      "Source": "sound/songs/midi/mus_follow_me.s",
+      "SourceSha256": "9b5d9dc524925c64a36eaa0b73668f5f426b3eea375d1a7e91956f844ca48593",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 50,
+        "space64": 1
+      },
+      "LoopBeginFrame": 1165232,
+      "LoopEndFrame": 2162009,
+      "LoopMarkers": [
+        [
+          1,
+          1165232,
+          1344
+        ],
+        [
+          2,
+          2162009,
+          2496
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_follow_me",
+        "TrackCount": 8,
+        "Voicegroup": "voicegroup_follow_me",
+        "MasterVolume": 74,
+        "Reverb": 50,
+        "InitialTempoCommand": 64,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_follow_me_1",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1344,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 61
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_follow_me_2",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1344,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 36
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_follow_me_3",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1344,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 50
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_follow_me_4",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1344,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 33
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_follow_me_5",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1344,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 45
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_follow_me_6",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1344,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 44
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_follow_me_7",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1344,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 61
+          },
+          {
+            "Track": 8,
+            "Entry": "mus_follow_me_8",
+            "LoopStartTick": 192,
+            "LoopEndTick": 1344,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 36
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 2162009,
+      "SampleRate": 44100,
+      "WavSha256": "8115e6b891b6c2bdb482742eb792cf7819524376b4892b009e041e5ebffed831"
+    },
+    {
+      "Id": "MUS_HELP",
+      "Source": "sound/songs/midi/mus_help.s",
+      "SourceSha256": "19621b67d2431eb28aa3ed8e7546345bfe07d5cd625eb914ad2da2546e2f5b31",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 22,
+        "space64": 1
+      },
+      "LoopBeginFrame": 359686,
+      "LoopEndFrame": 632877,
+      "LoopMarkers": [
+        [
+          1,
+          359686,
+          486
+        ],
+        [
+          2,
+          632877,
+          870
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_help",
+        "TrackCount": 7,
+        "Voicegroup": "voicegroup_help",
+        "MasterVolume": 78,
+        "Reverb": 50,
+        "InitialTempoCommand": 68,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_help_1",
+            "LoopStartTick": 102,
+            "LoopEndTick": 486,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 33
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_help_2",
+            "LoopStartTick": 102,
+            "LoopEndTick": 486,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 34
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_help_3",
+            "LoopStartTick": 102,
+            "LoopEndTick": 486,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 17
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_help_4",
+            "LoopStartTick": 102,
+            "LoopEndTick": 486,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 34
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_help_5",
+            "LoopStartTick": 102,
+            "LoopEndTick": 486,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 18
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_help_6",
+            "LoopStartTick": 102,
+            "LoopEndTick": 486,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 18
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_help_7",
+            "LoopStartTick": 102,
+            "LoopEndTick": 486,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 17
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 632877,
+      "SampleRate": 44100,
+      "WavSha256": "308ad23b6b02cae1b007542b42c1a196c0fe6da7fdb0bf9a84032fffbea4ad4e"
+    },
+    {
+      "Id": "MUS_OBTAIN_ITEM",
+      "Source": "sound/songs/midi/mus_obtain_item.s",
+      "SourceSha256": "2a4cc73c40ea83ce545876f67ee9b247a61e21e101c27a6f93711e35ee1ea422",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 7,
+        "space64": 1
+      },
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_obtain_item",
+        "TrackCount": 6,
+        "Voicegroup": "voicegroup_fanfare",
+        "MasterVolume": 90,
+        "Reverb": 50,
+        "InitialTempoCommand": 95,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_obtain_item_1",
+            "EndTick": 204,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 6
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_obtain_item_2",
+            "EndTick": 204,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 8
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_obtain_item_3",
+            "EndTick": 204,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 7
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_obtain_item_4",
+            "EndTick": 204,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 6
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_obtain_item_5",
+            "EndTick": 204,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 6
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_obtain_item_6",
+            "EndTick": 204,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 6
+          }
+        ]
+      },
+      "Player": "se2",
+      "Looping": false,
+      "Frames": 137380,
+      "SampleRate": 44100,
+      "WavSha256": "ddfe52dbab9f0d0490ecd6063e0d7d012d84b7762fc39a17dfbe46e46d803856"
+    },
+    {
+      "Id": "MUS_LEVEL_UP",
+      "Source": "sound/songs/midi/mus_level_up.s",
+      "SourceSha256": "3ebcc71850ee6535d860904571191fd19d4b7b6fa2cf8c796799e22c57661b8e",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 6,
+        "space64": 1
+      },
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_level_up",
+        "TrackCount": 5,
+        "Voicegroup": "voicegroup_fanfare",
+        "MasterVolume": 90,
+        "Reverb": 50,
+        "InitialTempoCommand": 87,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_level_up_1",
+            "EndTick": 96,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 4
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_level_up_2",
+            "EndTick": 96,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 4
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_level_up_3",
+            "EndTick": 96,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 4
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_level_up_4",
+            "EndTick": 96,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 2
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_level_up_5",
+            "EndTick": 96,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 2
+          }
+        ]
+      },
+      "Player": "se2",
+      "Looping": false,
+      "Frames": 77577,
+      "SampleRate": 44100,
+      "WavSha256": "b313b6a1fe6bcfc161736648a65dd3227abfe17fa0d6cb5c7d7c1a8d98a2f1ae"
+    },
+    {
+      "Id": "MUS_VICTORY_TRAINER",
+      "Source": "sound/songs/midi/mus_victory_trainer.s",
+      "SourceSha256": "18af4639cc0db389060daa8b8fbbeb2fd97fb88e7803ce6f88bad6df312dec8b",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 30,
+        "space64": 1
+      },
+      "LoopBeginFrame": 719263,
+      "LoopEndFrame": 1344652,
+      "LoopMarkers": [
+        [
+          1,
+          719263,
+          880
+        ],
+        [
+          2,
+          1344652,
+          1648
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_victory_trainer",
+        "TrackCount": 9,
+        "Voicegroup": "voicegroup_victory_trainer",
+        "MasterVolume": 91,
+        "Reverb": 50,
+        "InitialTempoCommand": 68,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_victory_trainer_1",
+            "LoopStartTick": 112,
+            "LoopEndTick": 880,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 16
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_victory_trainer_2",
+            "LoopStartTick": 112,
+            "LoopEndTick": 880,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 51
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_victory_trainer_3",
+            "LoopStartTick": 112,
+            "LoopEndTick": 880,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 100
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_victory_trainer_4",
+            "LoopStartTick": 112,
+            "LoopEndTick": 880,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 64
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_victory_trainer_5",
+            "LoopStartTick": 112,
+            "LoopEndTick": 880,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 50
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_victory_trainer_6",
+            "LoopStartTick": 112,
+            "LoopEndTick": 880,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 21
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_victory_trainer_7",
+            "LoopStartTick": 112,
+            "LoopEndTick": 880,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 27
+          },
+          {
+            "Track": 8,
+            "Entry": "mus_victory_trainer_8",
+            "LoopStartTick": 112,
+            "LoopEndTick": 880,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 83
+          },
+          {
+            "Track": 9,
+            "Entry": "mus_victory_trainer_9",
+            "LoopStartTick": 112,
+            "LoopEndTick": 880,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 58
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 1344652,
+      "SampleRate": 44100,
+      "WavSha256": "73d1f4774f978d4e808082b1381022f595ffaf89e0044ff3b721ccb771b7816c"
+    },
+    {
+      "Id": "MUS_VICTORY_WILD",
+      "Source": "sound/songs/midi/mus_victory_wild.s",
+      "SourceSha256": "8bd2b0293f7a3a5b8d9753f9fab28fe63047cd9a1cf715d6dbe267a7099e9cef",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 25,
+        "space64": 1
+      },
+      "LoopBeginFrame": 693423,
+      "LoopEndFrame": 1301085,
+      "LoopMarkers": [
+        [
+          1,
+          693423,
+          873
+        ],
+        [
+          2,
+          1301085,
+          1641
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_victory_wild",
+        "TrackCount": 7,
+        "Voicegroup": "voicegroup_victory_wild",
+        "MasterVolume": 80,
+        "Reverb": 50,
+        "InitialTempoCommand": 70,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_victory_wild_1",
+            "LoopStartTick": 105,
+            "LoopEndTick": 873,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 31
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_victory_wild_2",
+            "LoopStartTick": 105,
+            "LoopEndTick": 873,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 26
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_victory_wild_3",
+            "LoopStartTick": 105,
+            "LoopEndTick": 873,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 29
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_victory_wild_4",
+            "LoopStartTick": 105,
+            "LoopEndTick": 873,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 18
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_victory_wild_5",
+            "LoopStartTick": 105,
+            "LoopEndTick": 873,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 27
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_victory_wild_6",
+            "LoopStartTick": 105,
+            "LoopEndTick": 873,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 19
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_victory_wild_7",
+            "LoopStartTick": 105,
+            "LoopEndTick": 873,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 52
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 1301085,
+      "SampleRate": 44100,
+      "WavSha256": "84e13c19ecc293e345602eb3f5bfe553fdde7f6918562b826628f314bb7f2f97"
+    },
+    {
+      "Id": "MUS_RUSTBORO",
+      "Source": "sound/songs/midi/mus_rustboro.s",
+      "SourceSha256": "3eb555cbcff0c2ecec252db4cc0dba6daa10f9f30a3338b169027697b99305bb",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 77,
+        "space64": 1
+      },
+      "LoopBeginFrame": 2733490,
+      "LoopEndFrame": 5391565,
+      "LoopMarkers": [
+        [
+          1,
+          2733490,
+          3156
+        ],
+        [
+          2,
+          5391565,
+          6228
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_rustboro",
+        "TrackCount": 8,
+        "Voicegroup": "voicegroup_rustboro",
+        "MasterVolume": 85,
+        "Reverb": 50,
+        "InitialTempoCommand": 64,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_rustboro_1",
+            "LoopStartTick": 84,
+            "LoopEndTick": 3156,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 192
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_rustboro_2",
+            "LoopStartTick": 84,
+            "LoopEndTick": 3156,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 127
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_rustboro_3",
+            "LoopStartTick": 84,
+            "LoopEndTick": 3156,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 96
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_rustboro_4",
+            "LoopStartTick": 84,
+            "LoopEndTick": 3156,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 125
+          },
+          {
+            "Track": 5,
+            "Entry": "mus_rustboro_5",
+            "LoopStartTick": 84,
+            "LoopEndTick": 3156,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 48
+          },
+          {
+            "Track": 6,
+            "Entry": "mus_rustboro_6",
+            "LoopStartTick": 84,
+            "LoopEndTick": 3156,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 206
+          },
+          {
+            "Track": 7,
+            "Entry": "mus_rustboro_7",
+            "LoopStartTick": 84,
+            "LoopEndTick": 3156,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 147
+          },
+          {
+            "Track": 8,
+            "Entry": "mus_rustboro_8",
+            "LoopStartTick": 84,
+            "LoopEndTick": 3156,
+            "EndKind": "GOTO",
+            "ExplicitNoteCommands": 42
+          }
+        ]
+      },
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 5391565,
+      "SampleRate": 44100,
+      "WavSha256": "8b505c7cc4f11312ef52ae592ae3cd1dafcffbfcda7b90e864091165dfd3ece7"
+    }
+  ],
+  "SchemaVersion": 1
+}

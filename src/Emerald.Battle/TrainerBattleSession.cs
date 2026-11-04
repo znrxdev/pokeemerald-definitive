@@ -322,8 +322,9 @@ public sealed partial class TrainerBattleSession
         var planned=new Dictionary<int,PartyExperienceProgressionResult>();
         try
         {
-            foreach(int slot in _participatingPlayerSlots.Order())
-                if(PlayerParty.Slots[slot] is{IsFainted:false} member)planned.Add(slot,SourceProgressionRules067.Preview(member,defeated,PlayerLevelUpLearnset));
+            foreach(int slot in SourceProgressionRules067.Recipients(PlayerParty,_participatingPlayerSlots))
+                planned.Add(slot,SourceProgressionRules067.Preview(PlayerParty.Slots[slot]!,defeated,PlayerLevelUpLearnset,
+                    sharedOnly:!_participatingPlayerSlots.Contains(slot)));
         }
         catch(Exception ex)when(ex is NotSupportedException or KeyNotFoundException)
         {

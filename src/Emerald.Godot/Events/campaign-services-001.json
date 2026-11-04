@@ -1,0 +1,1551 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "LittlerootTown_BrendansHouse_2F_EventScript_PC",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_BrendansHouse_2F_EventScript_PC",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+        "sourceLine": 237,
+        "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "5",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "12",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "DoPCTurnOnEffect",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_PC_ON",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PlayerHouseBootPC",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "BedroomPC",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PokemonTrainerSchoolEmail",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "LittlerootTown_MaysHouse_2F_EventScript_PC",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_MaysHouse_2F_EventScript_PC",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_MaysHouse_2F/scripts.inc",
+        "sourceLine": 283,
+        "sourceSha256": "CF1C0A93650684231DF0111F3183F7ACCD8CBCBFD5DAA13C3CB8F4F4BEA67376",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "5",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "8",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PokemonTrainerSchoolEmail",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "DoPCTurnOnEffect",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_PC_ON",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PlayerHouseBootPC",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "BedroomPC",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_EventScript_BlockedPath",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_EventScript_BlockedPath",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/OldaleTown/scripts.inc",
+        "sourceLine": 201,
+        "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_PlayerStepBack",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_PlayerStepBack\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"delay_8\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":8},{\"Command\":\"walk_right\",\"Direction\":3,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_BackUp",
+            "value": 0,
+            "target": "LOCALID_FOOTPRINTS_MAN",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_BackUp\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_fast_up\",\"Direction\":1,\"Supported\":true,\"Kind\":0,\"DurationTicks\":8},{\"Command\":\"walk_in_place_faster_left\",\"Direction\":2,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4},{\"Command\":\"lock_facing_direction\",\"Direction\":null,\"Supported\":true,\"Kind\":7,\"DurationTicks\":1},{\"Command\":\"walk_right\",\"Direction\":3,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"unlock_facing_direction\",\"Direction\":null,\"Supported\":true,\"Kind\":7,\"DurationTicks\":1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_WaitDontComeInHere",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "OldaleTown_Movement_ReturnToOriginalPosition",
+            "value": 0,
+            "target": "LOCALID_FOOTPRINTS_MAN",
+            "value2": 0,
+            "argument2": "{\"Label\":\"OldaleTown_Movement_ReturnToOriginalPosition\",\"SourcePath\":\"data/maps/OldaleTown/scripts.inc\",\"SourceSha256\":\"21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA\",\"Instructions\":[{\"Command\":\"walk_down\",\"Direction\":0,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16},{\"Command\":\"walk_left\",\"Direction\":2,\"Supported\":true,\"Kind\":0,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_EventScript_FootprintsMan",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_EventScript_FootprintsMan",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown/scripts.inc",
+        "sourceLine": 191,
+        "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_ADVENTURE_STARTED",
+            "value": 0,
+            "target": "9",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_DiscoveredFootprints",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_FaceOriginalDirection",
+            "value": 0,
+            "target": "LOCALID_FOOTPRINTS_MAN",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_FaceOriginalDirection\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"face_original_direction\",\"Direction\":null,\"Supported\":true,\"Kind\":3,\"DurationTicks\":1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Text_FinishedSketchingFootprints",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_House1_EventScript_Woman",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_House1_EventScript_Woman",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/OldaleTown_House1/scripts.inc",
+        "sourceLine": 4,
+        "sourceSha256": "FF19AB6A9C4DB1503F6A9AA6E7CFDCBA87CFC98696E72552E866847FD5FEEAD0",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_House1_Text_LeftPokemonGoesOutFirst",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_House2_EventScript_Man",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_House2_EventScript_Man",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/OldaleTown_House2/scripts.inc",
+        "sourceLine": 8,
+        "sourceSha256": "5A400CAC4F7EA932CFB1FD55C5DA5628499F0DED55CFD6AF40D3C3BE02CDBC2C",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_House2_Text_YoullGoFurtherWithStrongPokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_House2_EventScript_Woman",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_House2_EventScript_Woman",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/OldaleTown_House2/scripts.inc",
+        "sourceLine": 4,
+        "sourceSha256": "5A400CAC4F7EA932CFB1FD55C5DA5628499F0DED55CFD6AF40D3C3BE02CDBC2C",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_House2_Text_PokemonLevelUp",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_Mart_EventScript_Boy",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_Mart_EventScript_Boy",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/OldaleTown_Mart/scripts.inc",
+        "sourceLine": 51,
+        "sourceSha256": "380C9A8C855EAFE5FA18B7C6F803F410188258304F4CF85FAA443126B611C6E3",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Mart_Text_RestoreHPWithPotion",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_Mart_EventScript_Clerk",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_Mart_EventScript_Clerk",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown_Mart/scripts.inc",
+        "sourceLine": 5,
+        "sourceSha256": "380C9A8C855EAFE5FA18B7C6F803F410188258304F4CF85FAA443126B611C6E3",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_HowMayIServeYou",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_ADVENTURE_STARTED",
+            "value": 0,
+            "target": "9",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "Pokemart:OldaleTown_Mart_Pokemart_Basic",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "[\"ITEM_POTION\",\"ITEM_ANTIDOTE\",\"ITEM_PARALYZE_HEAL\",\"ITEM_AWAKENING\"]"
+          },
+          {
+            "code": "message",
+            "argument": "gText_PleaseComeAgain",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "Pokemart:OldaleTown_Mart_Pokemart_Expanded",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "[\"ITEM_POKE_BALL\",\"ITEM_POTION\",\"ITEM_ANTIDOTE\",\"ITEM_PARALYZE_HEAL\",\"ITEM_AWAKENING\"]"
+          },
+          {
+            "code": "message",
+            "argument": "gText_PleaseComeAgain",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_Mart_EventScript_Woman",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_Mart_EventScript_Woman",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown_Mart/scripts.inc",
+        "sourceLine": 39,
+        "sourceSha256": "380C9A8C855EAFE5FA18B7C6F803F410188258304F4CF85FAA443126B611C6E3",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_ADVENTURE_STARTED",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Mart_Text_PokeBallsAreSoldOut",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_Mart_Text_ImGoingToBuyPokeBalls",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_PokemonCenter_1F_EventScript_Boy",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_PokemonCenter_1F_EventScript_Boy",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+        "sourceLine": 23,
+        "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_PokemonCenter_1F_EventScript_Gentleman",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_PokemonCenter_1F_EventScript_Gentleman",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+        "sourceLine": 19,
+        "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_PokemonCenter_1F_EventScript_Girl",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_PokemonCenter_1F_EventScript_Girl",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+        "sourceLine": 28,
+        "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_SYS_POKEDEX_GET",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "OldaleTown_PokemonCenter_1F_Text_TradedInWirelessClub",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "PlayersHouse_2F_EventScript_GameCube",
+      "program": {
+        "schemaVersion": 1,
+        "label": "PlayersHouse_2F_EventScript_GameCube",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+        "sourceLine": 268,
+        "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_2F_Text_ItsAGameCube",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "PlayersHouse_2F_EventScript_Notebook",
+      "program": {
+        "schemaVersion": 1,
+        "label": "PlayersHouse_2F_EventScript_Notebook",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+        "sourceLine": 264,
+        "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_2F_Text_Notebook",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "gText_PlayerHouseBootPC",
+      "sourcePath": "data/event_scripts.s",
+      "sourceLine": 1395,
+      "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+      "rawText": "{PLAYER} booted up the PC.",
+      "displayText": "{PLAYER} booted up the PC.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_PokemonTrainerSchoolEmail",
+      "sourcePath": "data/event_scripts.s",
+      "sourceLine": 1386,
+      "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+      "rawText": "There's an e-mail from POKéMON TRAINER\\nSCHOOL.\\p… … … … … …\\pA POKéMON may learn up to four moves.\\pA TRAINER's expertise is tested on the\\nmove sets chosen for POKéMON.\\p… … … … … …",
+      "displayText": "There's an e-mail from POKéMON TRAINER\nSCHOOL.\f… … … … … …\fA POKéMON may learn up to four moves.\fA TRAINER's expertise is tested on the\nmove sets chosen for POKéMON.\f… … … … … …",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Text_WaitDontComeInHere",
+      "sourcePath": "data/maps/OldaleTown/scripts.inc",
+      "sourceLine": 364,
+      "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+      "rawText": "Aaaaah! Wait!\\nPlease don't come in here.\\pI just discovered the footprints of\\na rare POKéMON!\\pWait until I finish sketching\\nthem, okay?",
+      "displayText": "Aaaaah! Wait!\nPlease don't come in here.\fI just discovered the footprints of\na rare POKéMON!\fWait until I finish sketching\nthem, okay?",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Text_DiscoveredFootprints",
+      "sourcePath": "data/maps/OldaleTown/scripts.inc",
+      "sourceLine": 372,
+      "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+      "rawText": "I just discovered the footprints of\\na rare POKéMON!\\pWait until I finish sketching\\nthem, okay?",
+      "displayText": "I just discovered the footprints of\na rare POKéMON!\fWait until I finish sketching\nthem, okay?",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Text_FinishedSketchingFootprints",
+      "sourcePath": "data/maps/OldaleTown/scripts.inc",
+      "sourceLine": 378,
+      "sourceSha256": "21E4ED52E4A4DFE6A7F641BBB55F91E01ABAF081266E7747F367C1411ACA50BA",
+      "rawText": "I finished sketching the footprints of\\na rare POKéMON.\\pBut it turns out they were only my\\nown footprints…",
+      "displayText": "I finished sketching the footprints of\na rare POKéMON.\fBut it turns out they were only my\nown footprints…",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_House1_Text_LeftPokemonGoesOutFirst",
+      "sourcePath": "data/maps/OldaleTown_House1/scripts.inc",
+      "sourceLine": 8,
+      "sourceSha256": "FF19AB6A9C4DB1503F6A9AA6E7CFDCBA87CFC98696E72552E866847FD5FEEAD0",
+      "rawText": "When a POKéMON battle starts, the one\\nat the left of the list goes out first.\\pSo, when you get more POKéMON in your\\nparty, try switching around the order\\lof your POKéMON.\\pIt could give you an advantage.",
+      "displayText": "When a POKéMON battle starts, the one\nat the left of the list goes out first.\fSo, when you get more POKéMON in your\nparty, try switching around the order\u001bof your POKéMON.\fIt could give you an advantage.",
+      "controls": [
+        "\\n",
+        "\\p",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_House2_Text_YoullGoFurtherWithStrongPokemon",
+      "sourcePath": "data/maps/OldaleTown_House2/scripts.inc",
+      "sourceLine": 16,
+      "sourceSha256": "5A400CAC4F7EA932CFB1FD55C5DA5628499F0DED55CFD6AF40D3C3BE02CDBC2C",
+      "rawText": "If the POKéMON with you become\\nstronger, you'll be able to go farther\\laway from here.",
+      "displayText": "If the POKéMON with you become\nstronger, you'll be able to go farther\u001baway from here.",
+      "controls": [
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_House2_Text_PokemonLevelUp",
+      "sourcePath": "data/maps/OldaleTown_House2/scripts.inc",
+      "sourceLine": 12,
+      "sourceSha256": "5A400CAC4F7EA932CFB1FD55C5DA5628499F0DED55CFD6AF40D3C3BE02CDBC2C",
+      "rawText": "When POKéMON battle, they eventually\\nlevel up and become stronger.",
+      "displayText": "When POKéMON battle, they eventually\nlevel up and become stronger.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Mart_Text_RestoreHPWithPotion",
+      "sourcePath": "data/maps/OldaleTown_Mart/scripts.inc",
+      "sourceLine": 63,
+      "sourceSha256": "380C9A8C855EAFE5FA18B7C6F803F410188258304F4CF85FAA443126B611C6E3",
+      "rawText": "If a POKéMON gets hurt and loses its HP\\nand faints, it won't be able to battle.\\pTo prevent your POKéMON from fainting,\\nrestore its HP with a POTION.",
+      "displayText": "If a POKéMON gets hurt and loses its HP\nand faints, it won't be able to battle.\fTo prevent your POKéMON from fainting,\nrestore its HP with a POTION.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_HowMayIServeYou",
+      "sourcePath": "data/scripts/mart_clerk.inc",
+      "sourceLine": 1,
+      "sourceSha256": "E365467A4CE28D5228AEDEDFE9F5C4F782D031B159E6256ABBE0A5A265A8E1F4",
+      "rawText": "Welcome!\\pHow may I serve you?",
+      "displayText": "Welcome!\fHow may I serve you?",
+      "controls": [
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_PleaseComeAgain",
+      "sourcePath": "data/scripts/mart_clerk.inc",
+      "sourceLine": 5,
+      "sourceSha256": "E365467A4CE28D5228AEDEDFE9F5C4F782D031B159E6256ABBE0A5A265A8E1F4",
+      "rawText": "Please come again!",
+      "displayText": "Please come again!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Mart_Text_PokeBallsAreSoldOut",
+      "sourcePath": "data/maps/OldaleTown_Mart/scripts.inc",
+      "sourceLine": 55,
+      "sourceSha256": "380C9A8C855EAFE5FA18B7C6F803F410188258304F4CF85FAA443126B611C6E3",
+      "rawText": "The clerk says they're all sold out.\\nI can't buy any POKé BALLS.",
+      "displayText": "The clerk says they're all sold out.\nI can't buy any POKé BALLS.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_Mart_Text_ImGoingToBuyPokeBalls",
+      "sourcePath": "data/maps/OldaleTown_Mart/scripts.inc",
+      "sourceLine": 59,
+      "sourceSha256": "380C9A8C855EAFE5FA18B7C6F803F410188258304F4CF85FAA443126B611C6E3",
+      "rawText": "I'm going to buy a bunch of POKé BALLS\\nand catch a bunch of POKéMON!",
+      "displayText": "I'm going to buy a bunch of POKé BALLS\nand catch a bunch of POKéMON!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat",
+      "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+      "sourceLine": 46,
+      "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+      "rawText": "POKéMON CENTERS are great!\\pYou can use their services as much\\nas you like, and it's all for free.\\lYou never have to worry!",
+      "displayText": "POKéMON CENTERS are great!\fYou can use their services as much\nas you like, and it's all for free.\u001bYou never have to worry!",
+      "controls": [
+        "\\p",
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC",
+      "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+      "sourceLine": 40,
+      "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+      "rawText": "That PC in the corner there is\\nfor any POKéMON TRAINER to use.\\pNaturally, that means you're welcome\\nto use it, too.",
+      "displayText": "That PC in the corner there is\nfor any POKéMON TRAINER to use.\fNaturally, that means you're welcome\nto use it, too.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable",
+      "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+      "sourceLine": 52,
+      "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+      "rawText": "The POKéMON WIRELESS CLUB on\\nthe second floor was built recently.\\pBut they say they're still making\\nadjustments.",
+      "displayText": "The POKéMON WIRELESS CLUB on\nthe second floor was built recently.\fBut they say they're still making\nadjustments.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "OldaleTown_PokemonCenter_1F_Text_TradedInWirelessClub",
+      "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+      "sourceLine": 58,
+      "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+      "rawText": "The POKéMON WIRELESS CLUB on\\nthe second floor was built recently.\\pI traded POKéMON right away.",
+      "displayText": "The POKéMON WIRELESS CLUB on\nthe second floor was built recently.\fI traded POKéMON right away.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_2F_Text_ItsAGameCube",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+      "sourceLine": 298,
+      "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+      "rawText": "It's a Nintendo GameCube.\\pA Game Boy Advance is connected to\\nserve as the Controller.",
+      "displayText": "It's a Nintendo GameCube.\fA Game Boy Advance is connected to\nserve as the Controller.",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_2F_Text_Notebook",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_2F/scripts.inc",
+      "sourceLine": 286,
+      "sourceSha256": "4EFDA0AE476010265E5F5020E935C89925AB9E3CEF3ABFE0D9CD16FD662E9095",
+      "rawText": "{PLAYER} flipped open the notebook.\\pADVENTURE RULE NO. 1\\nOpen the MENU with START.\\pADVENTURE RULE NO. 2\\nRecord your progress with SAVE.\\pThe remaining pages are blank…",
+      "displayText": "{PLAYER} flipped open the notebook.\fADVENTURE RULE NO. 1\nOpen the MENU with START.\fADVENTURE RULE NO. 2\nRecord your progress with SAVE.\fThe remaining pages are blank…",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

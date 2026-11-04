@@ -1,0 +1,390 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "EventScript_PC",
+      "program": {
+        "schemaVersion": 3,
+        "label": "EventScript_PC",
+        "backend": "control-flow-constraints-v2",
+        "sourcePath": "data/scripts/pc.inc",
+        "sourceLine": 2,
+        "sourceSha256": "511EF15AFA174099711C1716EECBFD4532B5178862F56DC4BC6AFA2E7E741F23",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "DoPCTurnOnEffect",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_PC_ON",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Text_BootUpPC",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "6",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_WhichPCShouldBeAccessed",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ScriptMenu_CreatePCMultichoice",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "10",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "22",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "27",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "31",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "32",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "127",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "32",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_PC_LOGIN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "37",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_StorageSystemOpened",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ShowPokemonStorageSystemPC",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "6",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_PC_LOGIN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_AccessedPlayersPC",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "PlayerPC",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "6",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "32",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_PC_OFF",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "DoPCTurnOffEffect",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_AccessedSomeonesPC",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "entryConditions": {
+          "FLAG_SYS_PC_LANETTE": 0,
+          "FLAG_SYS_GAME_CLEAR": 0
+        },
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "Text_BootUpPC",
+      "sourcePath": "data/text/pc.inc",
+      "sourceLine": 1,
+      "sourceSha256": "8D5FDD67701F31EBFD0060322555387973A1E6B128C16607DB4F7855B1D42BBF",
+      "rawText": "{PLAYER} booted up the PC.",
+      "displayText": "{PLAYER} booted up the PC.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_WhichPCShouldBeAccessed",
+      "sourcePath": "data/text/pc.inc",
+      "sourceLine": 4,
+      "sourceSha256": "8D5FDD67701F31EBFD0060322555387973A1E6B128C16607DB4F7855B1D42BBF",
+      "rawText": "Which PC should be accessed?",
+      "displayText": "Which PC should be accessed?",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_StorageSystemOpened",
+      "sourcePath": "data/text/pc.inc",
+      "sourceLine": 10,
+      "sourceSha256": "8D5FDD67701F31EBFD0060322555387973A1E6B128C16607DB4F7855B1D42BBF",
+      "rawText": "POKéMON Storage System opened.",
+      "displayText": "POKéMON Storage System opened.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_AccessedPlayersPC",
+      "sourcePath": "data/text/pc.inc",
+      "sourceLine": 13,
+      "sourceSha256": "8D5FDD67701F31EBFD0060322555387973A1E6B128C16607DB4F7855B1D42BBF",
+      "rawText": "Accessed {PLAYER}'s PC.",
+      "displayText": "Accessed {PLAYER}'s PC.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_AccessedSomeonesPC",
+      "sourcePath": "data/text/pc.inc",
+      "sourceLine": 7,
+      "sourceSha256": "8D5FDD67701F31EBFD0060322555387973A1E6B128C16607DB4F7855B1D42BBF",
+      "rawText": "Accessed SOMEONE'S PC.",
+      "displayText": "Accessed SOMEONE'S PC.",
+      "controls": []
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

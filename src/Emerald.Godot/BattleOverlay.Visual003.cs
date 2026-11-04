@@ -10,7 +10,7 @@ public partial class BattleOverlay066
         if(!_effects003.TryGetValue(name,out var texture))_effects003[name]=texture=GD.Load<Texture2D>("res://BattleAnimations003/"+name+".png")??throw new InvalidDataException("Original battle effect missing: "+name);
         return texture;
     }
-    private static Vector2 Anchor003(int actor)=>actor==0?new(53,85):new(184,48);
+    private static Vector2 Anchor003(int actor)=>actor==0?new(53,85):new(BattleLayout001.OpponentPlatform.X+BattleLayout001.OpponentPlatform.Width/2,48);
     private void Particle003(string name,Vector2 position,int width,int height,int frame=0,float alpha=1,float scale=1)
     {
         var texture=Effect003(name);int columns=Math.Max(1,texture.GetWidth()/width),rows=Math.Max(1,texture.GetHeight()/height);frame=Math.Clamp(frame,0,columns*rows-1);
@@ -23,7 +23,13 @@ public partial class BattleOverlay066
         float p=(float)Visual003.Tick/e.Duration;int t=Visual003.Tick;var offset=Vector2.Zero;float scale=1,alpha=1,crop=1;
         if(e.Actor==actor)
         {
-            if(e.Kind==BattleVisualKind003.SendOut){scale=t<25?0:Math.Clamp((t-25)/12f,0,1);alpha=t<25?0:1;}
+            if(e.Kind==BattleVisualKind003.SendOut)
+            {
+                scale=Math.Clamp((t-BattleEntranceTiming008.ThrowTicks)/(float)BattleEntranceTiming008.OpenTicks,0,1);
+                alpha=scale>0?1:0;
+            }
+            if(e.Kind==BattleVisualKind003.WildEntrance)
+                offset.X=Mathf.Round(70*Math.Max(0,1-t/(float)BattleEntranceTiming008.WildCryTick));
             if(e.Kind==BattleVisualKind003.Recall){scale=Math.Max(0,1-p);alpha=1-p;}
             if(e.Kind==BattleVisualKind003.Faint){offset.Y=(int)(p*40);crop=1-p;}
             if(e.Kind==BattleVisualKind003.Impact)offset.X=(t%4<2?-3:3);
@@ -37,6 +43,11 @@ public partial class BattleOverlay066
     private void DrawTransition003(BattleVisualSample003 sample)
     {
         var e=sample.Event!;int t=sample.Tick;
+        if(t>=e.Duration-2)
+        {
+            DrawRect(new(0,0,240,160),Colors.Black);
+            return;
+        }
         if(WorldBefore003 is not null)DrawTextureRect(WorldBefore003,new(0,0,240,160),false);else DrawTexture(_background,Vector2.Zero);
         if(t<48)
         {
@@ -71,27 +82,29 @@ public partial class BattleOverlay066
         {
             for(int row=0;row<20;row++){int width=Math.Clamp(main*12-row*5,0,280);DrawRect(new(0,row*8,width,8),Colors.Black);DrawRect(new(240-width,152-row*8,width,8),Colors.Black);}
         }
-        // Intentional reveal from the transition's final cover. No menu flash.
-        if(t>=e.Duration-12){DrawTexture(_background,Vector2.Zero);DrawRect(new(0,0,240,160),new Color(0,0,0,Math.Clamp((e.Duration-t)/12f,0,1)));}
     }
     private void DrawBattleEffects003()
     {
         if(Visual003?.Event is not{} e)return;
         int t=Visual003.Tick;float p=(float)t/e.Duration;int actor=e.Actor;
         Vector2 user=Anchor003(Math.Max(0,actor)),target=Anchor003(Math.Max(0,actor)^1);
-        if(e.Kind==BattleVisualKind003.TrainerEntrance)
+        if(e.Kind is BattleVisualKind003.TrainerEntrance or BattleVisualKind003.TrainerExit || e.MessageTag008=="TrainerChallenge")
         {
             string? name=Visual003.TrainerSymbol switch{"TRAINER_RICK"=>"trainer-rick","TRAINER_ALLEN"=>"trainer-allen","TRAINER_TIANA"=>"trainer-tiana",{} symbol when symbol.Contains("BRENDAN")=>"player-brendan-front",{} symbol when symbol.Contains("MAY")=>"player-may-front",_=>null};
-            if(name is not null)DrawTexture(Effect003(name),new(151+(int)((1-p)*64),8));
+            float elapsed = e.RequiresConfirmation?0:t / (float)(e.Duration - 1);
+            float offscreen = e.Kind == BattleVisualKind003.TrainerEntrance ? 1 - elapsed : elapsed;
+            if(name is not null)DrawTexture(Effect003(name),new(Mathf.Round(151+97*offscreen),8));
             return;
         }
         if(e.Kind==BattleVisualKind003.SendOut)
         {
             Vector2 start=actor==0?new(24,68):new(208,24);Vector2 end=Anchor003(actor)+new Vector2(0,16);
-            float arc=Math.Clamp(t/25f,0,1);Vector2 ball=start.Lerp(end,arc)+new Vector2(0,-30*MathF.Sin(arc*MathF.PI));
-            if(t<35)Particle003(t>=30?"ball-open":"poke-ball",ball,16,16,t<25||t>=30?0:1);
-            if(actor==0&&t<18){var back=Effect003(Visual003.PlayerGender==0?"player-brendan-back":"player-may-back");DrawTextureRectRegion(back,new(8,52,64,64),new(0,Math.Min(3,t/5)*64,64,64));}
-            if(t>=25&&t<43)for(int i=0;i<8;i++){float a=i*MathF.Tau/8;Vector2 point=end+new Vector2(MathF.Cos(a),MathF.Sin(a))*(t-25);DrawRect(new(point,new(2,2)),new Color(1,.75f,.85f,1-(t-25)/18f));}
+            int opened=t-BattleEntranceTiming008.ThrowTicks;
+            float arc=Math.Clamp(t/(float)BattleEntranceTiming008.ThrowTicks,0,1);
+            Vector2 ball=start.Lerp(end,arc)+new Vector2(0,-30*MathF.Sin(arc*MathF.PI));
+            if(opened<12)Particle003(opened>=5?"ball-open":"poke-ball",ball,16,16,opened is >=0 and <5?1:0);
+            if(actor==0&&t<25){var back=Effect003(Visual003.PlayerGender==0?"player-brendan-back":"player-may-back");DrawTextureRectRegion(back,new(8,52,64,64),new(0,Math.Min(3,t/7)*64,64,64));}
+            if(opened is >=0 and <20)for(int i=0;i<8;i++){float a=i*MathF.Tau/8;Vector2 point=end+new Vector2(MathF.Cos(a),MathF.Sin(a))*opened;DrawRect(new(point,new(2,2)),new Color(1,.75f,.85f,1-opened/20f));}
             return;
         }
         if(e.Kind==BattleVisualKind003.Recall){DrawCircle(Anchor003(actor),6+(1-p)*12,new Color(1,.4f,.6f,.25f));return;}

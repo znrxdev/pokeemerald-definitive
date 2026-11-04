@@ -1,0 +1,726 @@
+{
+  "Schema": 1,
+  "ForgePlanSha256": "0a982f9ba1d02a9210949ce90d79754014079f70460eed90906fd07ac517c7de",
+  "InterfacePlanSha256": "087fa7e87e34b313a05240ba08c0937088f1f811018755de64fe714804d98e1e",
+  "Textures": [
+    {
+      "File": "copyright.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/copyright.png",
+        "graphics/intro/copyright.bin"
+      ],
+      "Sha256": "a31c6717aeebf5530d35f92beeec379a80a83510b689d5e8cb941e51ad2ed03d"
+    },
+    {
+      "File": "powered-by.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/expansion_intro/powered_by.png",
+        "graphics/expansion_intro/powered_by.bin",
+        "graphics/expansion_intro/credits.pal"
+      ],
+      "Sha256": "106e0a6a04fae8472a378ca2645d66f967de997cfc847e0346aa1cfb305f21e7"
+    },
+    {
+      "File": "credits.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/expansion_intro/rhh_credits.png",
+        "graphics/expansion_intro/rhh_credits.bin",
+        "graphics/expansion_intro/credits.pal"
+      ],
+      "Sha256": "8660acd35e2d8243995873cbd1be63582a62074003508906e1a0ad94ce942464"
+    },
+    {
+      "File": "dizzy.png",
+      "Size": [
+        32,
+        256
+      ],
+      "Sources": [
+        "graphics/expansion_intro/sprites/dizzy_egg.png"
+      ],
+      "Sha256": "da63d7f4b635a059f7a9db8670413999982e6827f0cfb468b2e3eef4844b813b"
+    },
+    {
+      "File": "porygon.png",
+      "Size": [
+        64,
+        320
+      ],
+      "Sources": [
+        "graphics/expansion_intro/sprites/porygon.png"
+      ],
+      "Sha256": "3639e9867e2fd3b77b084c5a15773127123b635bb7999a8254d0bec4a2ad1674"
+    },
+    {
+      "File": "porygon-shiny.png",
+      "Size": [
+        64,
+        320
+      ],
+      "Sources": [
+        "graphics/expansion_intro/sprites/porygon.png",
+        "graphics/expansion_intro/sprites/shiny.pal"
+      ],
+      "Sha256": "642bf34eec62d464a4a80f17fbb963059bc75f9c7fae141850e8aae8361555c5"
+    },
+    {
+      "File": "title-logo.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/title_screen/pokemon_logo.png",
+        "graphics/title_screen/pokemon_logo.bin",
+        "graphics/title_screen/pokemon_logo.gbapal"
+      ],
+      "Sha256": "2a7577195bd3251e362cfb122f5df894378cbf44ce62e0ab409489ecb7dbbd72"
+    },
+    {
+      "File": "title-rayquaza.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/title_screen/rayquaza.png",
+        "graphics/title_screen/rayquaza.bin",
+        "graphics/title_screen/pokemon_logo.gbapal",
+        "graphics/title_screen/rayquaza_and_clouds.gbapal"
+      ],
+      "Sha256": "e7cdccf6495957e648ecdf1ab09cabd6e7872f3f7d3abea8f0076598acba25c9"
+    },
+    {
+      "File": "title-clouds.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/title_screen/clouds.png",
+        "graphics/title_screen/clouds.bin",
+        "graphics/title_screen/pokemon_logo.gbapal",
+        "graphics/title_screen/rayquaza_and_clouds.gbapal"
+      ],
+      "Sha256": "c0065d4fa316e21165ce6d77e89f849b5891922f26afa710b7e555b311e088da"
+    },
+    {
+      "File": "title-emerald-version.png",
+      "Size": [
+        128,
+        32
+      ],
+      "Sources": [
+        "graphics/title_screen/emerald_version.png"
+      ],
+      "Sha256": "2bd38b90e793bb372ebb8dd23375b74375afa34ff80c81277a7bf87d05d14e1d"
+    },
+    {
+      "File": "title-press-start.png",
+      "Size": [
+        160,
+        24
+      ],
+      "Sources": [
+        "graphics/title_screen/press_start.png"
+      ],
+      "Sha256": "450bb4a6edea3146684dec5de5eabffa87b8c9a985cf3a6e58df43e930b08989"
+    },
+    {
+      "File": "title-logo-shine.png",
+      "Size": [
+        64,
+        64
+      ],
+      "Sources": [
+        "graphics/title_screen/logo_shine.png"
+      ],
+      "Sha256": "a51e3889c5daa8c16a92e30886cb9de9cc9cbeb11bd61cd6491229444bfb1920"
+    },
+    {
+      "File": "birch-bg-0.png",
+      "Size": [
+        256,
+        160
+      ],
+      "Sources": [
+        "graphics/birch_speech/shadow.png",
+        "graphics/birch_speech/map.bin",
+        "graphics/birch_speech/bg0.pal",
+        "graphics/birch_speech/bg1.pal",
+        "graphics/birch_speech/bg2.pal"
+      ],
+      "Sha256": "288b5ad1a87f26ec9447eadcfa577e101b86d5466710399049455c6f110474cd"
+    },
+    {
+      "File": "birch-bg-1.png",
+      "Size": [
+        256,
+        160
+      ],
+      "Sources": [
+        "graphics/birch_speech/shadow.png",
+        "graphics/birch_speech/map.bin",
+        "graphics/birch_speech/bg0.pal",
+        "graphics/birch_speech/bg1.pal",
+        "graphics/birch_speech/bg2.pal"
+      ],
+      "Sha256": "20323c812c787eb523ca0388347fd33694b79152f23fd600f359ccd3b672089e"
+    },
+    {
+      "File": "birch-bg-2.png",
+      "Size": [
+        256,
+        160
+      ],
+      "Sources": [
+        "graphics/birch_speech/shadow.png",
+        "graphics/birch_speech/map.bin",
+        "graphics/birch_speech/bg0.pal",
+        "graphics/birch_speech/bg1.pal",
+        "graphics/birch_speech/bg2.pal"
+      ],
+      "Sha256": "6e4fedb5a3d1a81c12d8008cc6b9420749fc30e67a43a7a81491a42c2e2ce8f1"
+    },
+    {
+      "File": "birch-bg-3.png",
+      "Size": [
+        256,
+        160
+      ],
+      "Sources": [
+        "graphics/birch_speech/shadow.png",
+        "graphics/birch_speech/map.bin",
+        "graphics/birch_speech/bg0.pal",
+        "graphics/birch_speech/bg1.pal",
+        "graphics/birch_speech/bg2.pal"
+      ],
+      "Sha256": "5b95385c5de10a3aa1b8642d0cb385faaf2510896eca9d1566b8a78b5ddafe90"
+    },
+    {
+      "File": "birch-bg-4.png",
+      "Size": [
+        256,
+        160
+      ],
+      "Sources": [
+        "graphics/birch_speech/shadow.png",
+        "graphics/birch_speech/map.bin",
+        "graphics/birch_speech/bg0.pal",
+        "graphics/birch_speech/bg1.pal",
+        "graphics/birch_speech/bg2.pal"
+      ],
+      "Sha256": "02c8aed799ef590cfd1bad54df0588bb6a9345bc3718b7432eb2a155de88f353"
+    },
+    {
+      "File": "birch-bg-5.png",
+      "Size": [
+        256,
+        160
+      ],
+      "Sources": [
+        "graphics/birch_speech/shadow.png",
+        "graphics/birch_speech/map.bin",
+        "graphics/birch_speech/bg0.pal",
+        "graphics/birch_speech/bg1.pal",
+        "graphics/birch_speech/bg2.pal"
+      ],
+      "Sha256": "e3f611a45973dad80de36477be206fb1bcb2328f4a24c89e8c6d1ebdc0a92562"
+    },
+    {
+      "File": "birch-bg-6.png",
+      "Size": [
+        256,
+        160
+      ],
+      "Sources": [
+        "graphics/birch_speech/shadow.png",
+        "graphics/birch_speech/map.bin",
+        "graphics/birch_speech/bg0.pal",
+        "graphics/birch_speech/bg1.pal",
+        "graphics/birch_speech/bg2.pal"
+      ],
+      "Sha256": "d519c82e56761c1764b4a382a88c462221c87201e0f83b4cd017935f4256ad7b"
+    },
+    {
+      "File": "birch-bg-7.png",
+      "Size": [
+        256,
+        160
+      ],
+      "Sources": [
+        "graphics/birch_speech/shadow.png",
+        "graphics/birch_speech/map.bin",
+        "graphics/birch_speech/bg0.pal",
+        "graphics/birch_speech/bg1.pal",
+        "graphics/birch_speech/bg2.pal"
+      ],
+      "Sha256": "2223d4a7848faae29fc4e1106e46cae12b80e522c380c44b81e7804d96910d60"
+    },
+    {
+      "File": "birch-bg-8.png",
+      "Size": [
+        256,
+        160
+      ],
+      "Sources": [
+        "graphics/birch_speech/shadow.png",
+        "graphics/birch_speech/map.bin",
+        "graphics/birch_speech/bg0.pal",
+        "graphics/birch_speech/bg1.pal",
+        "graphics/birch_speech/bg2.pal"
+      ],
+      "Sha256": "0ac4352d766574f3850505a45a675eff6c5be292a8b78c7aa68afd20324b9328"
+    },
+    {
+      "File": "birch.png",
+      "Size": [
+        64,
+        64
+      ],
+      "Sources": [
+        "graphics/birch_speech/birch.png"
+      ],
+      "Sha256": "81af3051871db52a4fc3b123af43cc94b19cfa49b57489eeec718da68b2f26b6"
+    },
+    {
+      "File": "lotad.png",
+      "Size": [
+        64,
+        128
+      ],
+      "Sources": [
+        "graphics/pokemon/lotad/anim_front.png",
+        "graphics/pokemon/lotad/normal.pal"
+      ],
+      "Sha256": "e9c04c559b93ba53c0da1a4024b0afc6167bafde2a0625e1089967671c749b47"
+    },
+    {
+      "File": "ball.png",
+      "Size": [
+        16,
+        48
+      ],
+      "Sources": [
+        "graphics/balls/poke.png"
+      ],
+      "Sha256": "e21b96f10188298298cadc07e75c171d9cdb00e77d96c5161325b477e91f9faf"
+    },
+    {
+      "File": "birch-message-frame.png",
+      "Size": [
+        240,
+        48
+      ],
+      "Sources": [
+        "graphics/text_window/message_box.png",
+        "src/menu.c",
+        "src/main_menu.c"
+      ],
+      "Sha256": "13ee29ee19006395b524d9580f6e7dd0bd0c6c44b52b88c743386e3ea3d9fd3c"
+    },
+    {
+      "File": "forest-0.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_1/bg.png",
+        "graphics/intro/scene_1/bg0_map.bin"
+      ],
+      "Sha256": "2df53068fee4600af049f3ab168281dfe24d9db0700e63736469939de792321f"
+    },
+    {
+      "File": "forest-1.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_1/bg.png",
+        "graphics/intro/scene_1/bg1_map.bin"
+      ],
+      "Sha256": "bc6f9648ce5eccb11d495c545b0c472ef4bc27b17c68e64b3962fff5c212490d"
+    },
+    {
+      "File": "forest-2.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_1/bg.png",
+        "graphics/intro/scene_1/bg2_map.bin"
+      ],
+      "Sha256": "aabb5bccb348ebbdf71f1494b750454e33fd9aef87e97c69459734df57201a77"
+    },
+    {
+      "File": "forest-3.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_1/bg.png",
+        "graphics/intro/scene_1/bg3_map.bin"
+      ],
+      "Sha256": "75b1bf8f7e264f475ccc62a76a58146befff0dfb6e0cce5d8a1a45c39cf84e49"
+    },
+    {
+      "File": "forest-drops.png",
+      "Size": [
+        32,
+        320
+      ],
+      "Sources": [
+        "graphics/intro/scene_1/drops_logo.png",
+        "graphics/intro/scene_1/drops.pal"
+      ],
+      "Sha256": "93edc727bd5eaafcaf217568ed1f2025a6b70f87ec83a8e1c470038853369910"
+    },
+    {
+      "File": "forest-logo.png",
+      "Size": [
+        32,
+        320
+      ],
+      "Sources": [
+        "graphics/intro/scene_1/drops_logo.png",
+        "graphics/intro/scene_1/logo.pal"
+      ],
+      "Sha256": "9806a1f096a11404c78b9978d9ef89f7b563fa33ab0583bb97367fca61390077"
+    },
+    {
+      "File": "forest-sparkle.png",
+      "Size": [
+        16,
+        128
+      ],
+      "Sources": [
+        "graphics/intro/scene_1/sparkle.png"
+      ],
+      "Sha256": "93715f32a3ecc8107977a9fa4cd669486cb8897974d0a64917be7c657c444236"
+    },
+    {
+      "File": "forest-flygon.png",
+      "Size": [
+        64,
+        32
+      ],
+      "Sources": [
+        "graphics/intro/scene_1/flygon.png"
+      ],
+      "Sha256": "200c053731d04ae1371c33f17be95f5e80c3331fcee6d488737ff3421f0d690b"
+    },
+    {
+      "File": "ride-clouds_bg.png",
+      "Size": [
+        512,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_2/clouds_bg.png",
+        "graphics/intro/scene_2/clouds_bg_map.bin",
+        "graphics/intro/scene_2/clouds_bg.pal"
+      ],
+      "Sha256": "8cc5e57a9c8dc49e4e332a981011047eddccf579750a3185d4122e69ede67aed"
+    },
+    {
+      "File": "ride-grass.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_2/grass.png",
+        "graphics/intro/scene_2/grass_map.bin",
+        "graphics/intro/scene_2/grass.png"
+      ],
+      "Sha256": "8e5ac99023f75dfee15e0c6ea8941bc6f01cb39c167e2e46d098c85f7b1ecb55"
+    },
+    {
+      "File": "ride-trees.png",
+      "Size": [
+        512,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_2/trees.png",
+        "graphics/intro/scene_2/trees_map.bin",
+        "graphics/intro/scene_2/trees.png"
+      ],
+      "Sha256": "34ccee8d2954af199bd058d0865b78f8eb40b2605843e080ba2a51daa7fb3b42"
+    },
+    {
+      "File": "ride-houses.png",
+      "Size": [
+        512,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_2/houses.png",
+        "graphics/intro/scene_2/houses_map.bin",
+        "graphics/intro/scene_2/houses.pal"
+      ],
+      "Sha256": "51cb90611242b034f5a926d9ee9b47cad091323219956d7bfdcfce1a45eb55b3"
+    },
+    {
+      "File": "ride-brendan.png",
+      "Size": [
+        64,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_2/brendan.png",
+        "graphics/intro/scene_2/player.pal"
+      ],
+      "Sha256": "ead08bcb9c024d7a6fc48e7ceaae542a75a6ae53d70345d86568c3c1bb9bbbb6"
+    },
+    {
+      "File": "ride-may.png",
+      "Size": [
+        64,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_2/may.png",
+        "graphics/intro/scene_2/player.pal"
+      ],
+      "Sha256": "875b2c78e108fa8d5dbf306b7f47eacef9bce845a5c8978329d19f2c50fa9297"
+    },
+    {
+      "File": "ride-bicycle.png",
+      "Size": [
+        64,
+        128
+      ],
+      "Sources": [
+        "graphics/intro/scene_2/bicycle.png",
+        "graphics/intro/scene_2/player.pal"
+      ],
+      "Sha256": "ffe0f7b690923ba5effda41de8c14f973b3af889b14c46533a489628a2a4f125"
+    },
+    {
+      "File": "ride-flygon.png",
+      "Size": [
+        64,
+        128
+      ],
+      "Sources": [
+        "graphics/intro/scene_2/flygon.png"
+      ],
+      "Sha256": "7094cf7da6385d6d6d372d7aa9ff0d6c35c262692016cca07d167cfbd907425f"
+    },
+    {
+      "File": "ride-manectric.png",
+      "Size": [
+        64,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_2/manectric.png"
+      ],
+      "Sha256": "49909918b1c30fcd417c5a3d8572cdd243b52641a12c9b04e7df922a5bb5ab6e"
+    },
+    {
+      "File": "ride-torchic.png",
+      "Size": [
+        32,
+        192
+      ],
+      "Sources": [
+        "graphics/intro/scene_2/torchic.png"
+      ],
+      "Sha256": "fbc30f01b37b9b0641c880b6382fe0084600e89c5e7d96947a0c585dc4ab2f33"
+    },
+    {
+      "File": "ride-volbeat.png",
+      "Size": [
+        32,
+        64
+      ],
+      "Sources": [
+        "graphics/intro/scene_2/volbeat.png"
+      ],
+      "Sha256": "a95db15893d9e94e141796b369806563baffbd0010dc8c91f6495c4b752bbdfc"
+    },
+    {
+      "File": "legend-ball.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_3/pokeball.png",
+        "graphics/intro/scene_3/pokeball_map.bin"
+      ],
+      "Sha256": "b1c669745274c661df75069f8fa678e90f7dd395f75c91c8b604f74b042521d3"
+    },
+    {
+      "File": "legend-groudon.png",
+      "Size": [
+        512,
+        1024
+      ],
+      "Sources": [
+        "graphics/intro/scene_3/groudon.png",
+        "graphics/intro/scene_3/groudon.bin",
+        "graphics/intro/scene_3/bg.pal"
+      ],
+      "Sha256": "d82102895545116ba43aeb43f26de38c852905c535b4e8ccf88f82079aa032ad"
+    },
+    {
+      "File": "legend-groudon-bg.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_3/legend_bg.png",
+        "graphics/intro/scene_3/groudon_bg.bin",
+        "graphics/intro/scene_3/bg.pal"
+      ],
+      "Sha256": "9723003df6202e157fe2bad64d75c556cfadfef434c49ed6fdaf089aa0153f71"
+    },
+    {
+      "File": "legend-kyogre.png",
+      "Size": [
+        512,
+        1024
+      ],
+      "Sources": [
+        "graphics/intro/scene_3/kyogre.png",
+        "graphics/intro/scene_3/kyogre.bin",
+        "graphics/intro/scene_3/bg.pal"
+      ],
+      "Sha256": "a6d395dc2cc9e9fc7710069bb7cf5048247e2def69ea485985f73d77c47935ce"
+    },
+    {
+      "File": "legend-kyogre-bg.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_3/legend_bg.png",
+        "graphics/intro/scene_3/kyogre_bg.bin",
+        "graphics/intro/scene_3/bg.pal"
+      ],
+      "Sha256": "42c7d7a412f704e9468d9ba58292b23e1d659ddb4e839345ad08bb37b44ee2e5"
+    },
+    {
+      "File": "legend-clouds_left.png",
+      "Size": [
+        512,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_3/clouds.png",
+        "graphics/intro/scene_3/clouds_left.bin",
+        "graphics/intro/scene_3/bg.pal"
+      ],
+      "Sha256": "24c63ace4de288510cba507af611f9f677806bfd507d9068042bb46b1400467f"
+    },
+    {
+      "File": "legend-clouds_right.png",
+      "Size": [
+        512,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_3/clouds.png",
+        "graphics/intro/scene_3/clouds_right.bin",
+        "graphics/intro/scene_3/bg.pal"
+      ],
+      "Sha256": "1c72dba07a881915ee3e28d66a9c60a8301dabfc87dd168c41ac0f2b05ae8caa"
+    },
+    {
+      "File": "legend-clouds_sun.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_3/clouds.png",
+        "graphics/intro/scene_3/clouds_sun.bin",
+        "graphics/intro/scene_3/bg.pal"
+      ],
+      "Sha256": "eb6ea06c557579e091de1bbbcaa16c4e191c7023103a520ac8a278b85d03e5d0"
+    },
+    {
+      "File": "legend-rayquaza.png",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_3/rayquaza.png",
+        "graphics/intro/scene_3/rayquaza.bin",
+        "graphics/intro/scene_3/bg.pal"
+      ],
+      "Sha256": "a8a51ca54d9de1a336b5453b697bde9282b9fccf0653cda5b1af6230ad769aca"
+    },
+    {
+      "File": "legend-ray-clouds.png",
+      "Size": [
+        512,
+        256
+      ],
+      "Sources": [
+        "graphics/intro/scene_3/rayquaza_clouds.png",
+        "graphics/intro/scene_3/rayquaza_clouds.bin",
+        "graphics/intro/scene_3/bg.pal",
+        "graphics/intro/scene_3/kyogre.png",
+        "graphics/intro/scene_3/clouds_left.bin"
+      ],
+      "Sha256": "8c53d730b7f49729b815c139d6bf7fd50266c6d36905d9839e2cc190f0b381da"
+    },
+    {
+      "File": "legend-lightning.png",
+      "Size": [
+        32,
+        192
+      ],
+      "Sources": [
+        "graphics/intro/scene_3/lightning.png"
+      ],
+      "Sha256": "f4be8910c6f9f3aa66101647d251972784fc6cca5278b6f345d7fa4ab40ba624"
+    },
+    {
+      "File": "legend-bubbles.png",
+      "Size": [
+        16,
+        192
+      ],
+      "Sources": [
+        "graphics/intro/scene_3/bubbles.png"
+      ],
+      "Sha256": "82a6769191c99cd1d96cb5408b8464a11309698ff843ff4e2cd80e0878f4fd79"
+    },
+    {
+      "File": "legend-orb.png",
+      "Size": [
+        64,
+        80
+      ],
+      "Sources": [
+        "graphics/intro/scene_3/misc.png",
+        "graphics/intro/scene_3/rayquaza_orb.pal"
+      ],
+      "Sha256": "5a72160c7ef5a38c13ed936946ab17ba3091e7d5b40ccb0e3bae22174cf9247e"
+    }
+  ]
+}

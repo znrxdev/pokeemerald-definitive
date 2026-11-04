@@ -1,0 +1,58 @@
+{
+  "Status": "SOURCE_UNCHANGED_STATIC_PROJECTION",
+  "Sources": [
+    {
+      "Path": "graphics/interface/scroll_indicator.png",
+      "Bytes": 197,
+      "Sha256": "a279a889b4c34b1365388b92a665c6828d4957504cc90a7cdf02f2f2fd1e456d"
+    },
+    {
+      "Path": "graphics/interface/red.pal",
+      "Bytes": 196,
+      "Sha256": "997971c861104848a4198bf252542afb1dfed7144a42fb9fafb58795fdd33e34"
+    },
+    {
+      "Path": "src/list_menu.c",
+      "Bytes": 41775,
+      "Sha256": "f90ae4f22ed3d5abdfd1cf27515d97c1f36f38bcaf1b007a4515dfd74f418c88"
+    },
+    {
+      "Path": "src/item_menu.c",
+      "Bytes": 101776,
+      "Sha256": "ea04aaa67ae1f9fdc4695c6f4d0e66ee9372dfd7f648ddc83ff4fb06d47ded4f"
+    },
+    {
+      "Path": "src/trig.c",
+      "Bytes": 22555,
+      "Sha256": "7be9fec21002228f55e8a4bf36a83903991f48ca551fa02f1271ba7c8b51d5bf"
+    }
+  ],
+  "Outputs": [
+    {
+      "Path": "source-scroll-indicator.png",
+      "Bytes": 261,
+      "Sha256": "37fab7d828e5f115474a332962d84bc5a1f134b1ca90124cebfeb89ae19c5ff4"
+    },
+    {
+      "Path": "source-scroll-left.png",
+      "Bytes": 185,
+      "Sha256": "c787adbb13936f5ea84f9dd7d59c4fbcb124f3c6feb1b551b458084261c03511"
+    },
+    {
+      "Path": "source-scroll-right.png",
+      "Bytes": 189,
+      "Sha256": "276d94850a1f1c99d01a91fe80e96ac33c290e69088e924d0637d5cfe3273d87"
+    },
+    {
+      "Path": "source-scroll-up.png",
+      "Bytes": 171,
+      "Sha256": "5921c624b01770be849ed4f9eadc3e3d8d89fb8469275931581c9e332a2a04f0"
+    },
+    {
+      "Path": "source-scroll-down.png",
+      "Bytes": 192,
+      "Sha256": "50b91585241f4fb7322982cca9f7ea03463c19f7930917e5461e4c6baef2f929"
+    }
+  ],
+  "Runtime": "NOT_TESTED"
+}

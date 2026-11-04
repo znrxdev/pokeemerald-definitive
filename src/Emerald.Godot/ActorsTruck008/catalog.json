@@ -1,0 +1,39 @@
+{
+  "Schema": 1,
+  "Actors": [
+    {
+      "Animations": {},
+      "GraphicsId": "OBJ_EVENT_GFX_TRUCK",
+      "Height": 48,
+      "Images": [
+        "graphics/object_events/pics/misc/truck.png"
+      ],
+      "Inanimate": true,
+      "InfoSymbol": "gObjectEventGraphicsInfo_Truck",
+      "Palette": "graphics/object_events/palettes/truck.pal",
+      "PaletteSymbol": "gObjectEventPal_Truck",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_TRUCK",
+      "PicTable": "sPicTable_Truck",
+      "Width": 48,
+      "Texture": "res://ActorsTruck008/obj_event_gfx_truck.png",
+      "FrameCount": 1,
+      "AnchorX": 0,
+      "AnchorY": -24.0,
+      "OutputSha256": "29731f153926e909a5a6ecc9ca32745cdbe9ca6c2318573cc8640d788328eba8"
+    }
+  ],
+  "PlanSha256": "0783faa856be9be74931e4c59055fddf1c5e7840069e95c229d4563ffd89904c",
+  "SourceHashes": {
+    "graphics/object_events/palettes/truck.pal": "e47626c687de9abd5effa5689fa2f5166e85ed5784e4bf92cd1a96dbd541cd81",
+    "graphics/object_events/pics/misc/truck.png": "cd03e0e84235edfa95ee60f1be56d7ff270771ef695494d39651293e3104475c",
+    "include/sprite.h": "0f6d0be20990c060cee94e5c1ea2220115f2d374d6150f1f163e4f8350558b58",
+    "spritesheet_rules.mk": "e4c75038e7899cb0bb38b1046c2591db5508958076299333afabf49f1466f6e1",
+    "src/data/object_events/object_event_anims.h": "ce0c726165d9f3e36cbc04df76e93c9e54e8e08f84c555f1593440d564d7e445",
+    "src/data/object_events/object_event_graphics.h": "8c5c1865aaeb536b8f927c7f54863b8deca2234e33b8f066dc6a60a3c8879178",
+    "src/data/object_events/object_event_graphics_info.h": "7ead2d5678bc3213c1135edd01e808d4e7419621e0f9a6937ecd3a5c8eed6953",
+    "src/data/object_events/object_event_graphics_info_pointers.h": "94cecd3180a2790b9227d003cd596b3831c62859936c52da9f88a61cebd1ef72",
+    "src/data/object_events/object_event_pic_tables.h": "253a3f580af02ccaccc59bcbaf0aab60c81f7b52aa1ba03e92c884ef85a5bb07",
+    "src/event_object_movement.c": "31f141c5471d30553890e3473558a625a7bdd7abf65030e2e5948d1c8c6f5b09"
+  },
+  "PixelRule": "Existing066 original indices, source frame aliases/order and RGB5 palettes; independent new8NPC sheets, not altered art."
+}

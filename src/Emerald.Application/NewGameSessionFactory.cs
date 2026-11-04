@@ -21,6 +21,8 @@ public static class NewGameSessionFactory
         if(!content.SceneServicesEnabled||!content.MovementEnabled)throw new InvalidOperationException("Campaign scene capabilities are required.");
         uint seed=testEntropySeed??BitConverter.ToUInt32(RandomNumberGenerator.GetBytes(4));
         var state=new ApplicationGameState(new(),new Sfc32Random(seed).Capture(),new(3000),InventoryState.CreateSourcePockets133());
+        state.CampaignServices005 = new(state.Party) { Acquisition006 = CampaignAcquisitionState006.Fresh() };
+        state.PcItems001.RestoreInPlace([new(ItemId.Potion,1)]);
         state.BeginNewGamePlayerIdentity(seed);state.CompleteNewGamePlayerIdentity();
         state.NewGameTrace=new(seed,state.RandomState,state.PlayerIdentity!.OriginalTrainerId,RngContract);
         return new(maps,map.Id,2,2,Facing.Down,eventContent:content,warpResources:resources,gameState:state,

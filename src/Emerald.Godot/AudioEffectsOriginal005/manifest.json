@@ -1,0 +1,226 @@
+{
+  "Tracks": [
+    {
+      "Id": "MUS_HEAL",
+      "Source": "sound/songs/midi/mus_heal.s",
+      "SourceSha256": "d1bb351642830611031c9d6475051afb18690c51fd1e674b81c6e1ea7210f603",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 5,
+        "space64": 1
+      },
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "mus_heal",
+        "TrackCount": 4,
+        "Voicegroup": "voicegroup_fanfare",
+        "MasterVolume": 90,
+        "Reverb": 50,
+        "InitialTempoCommand": 66,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "mus_heal_1",
+            "EndTick": 120,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 6
+          },
+          {
+            "Track": 2,
+            "Entry": "mus_heal_2",
+            "EndTick": 120,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 1
+          },
+          {
+            "Track": 3,
+            "Entry": "mus_heal_3",
+            "EndTick": 120,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 1
+          },
+          {
+            "Track": 4,
+            "Entry": "mus_heal_4",
+            "EndTick": 120,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 9
+          }
+        ]
+      },
+      "Player": "se2",
+      "Looping": false,
+      "Frames": 117678,
+      "SampleRate": 44100,
+      "WavSha256": "9bbb68b821d462531319d6776863a643d0a324e51d5fe443ee619a4b5394bf40"
+    },
+    {
+      "Id": "SE_BALL",
+      "Source": "sound/songs/midi/se_ball.s",
+      "SourceSha256": "e691735324d23a336305542bd00be47ead5fbac61927eae9026b276bf5242f3b",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 2,
+        "space64": 1
+      },
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "se_ball",
+        "TrackCount": 1,
+        "Voicegroup": "voicegroup_rs_sfx_1",
+        "MasterVolume": 70,
+        "Reverb": 50,
+        "InitialTempoCommand": 64,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "se_ball_1",
+            "EndTick": 6,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 2
+          }
+        ]
+      },
+      "Player": "se1",
+      "Looping": false,
+      "Frames": 22446,
+      "SampleRate": 44100,
+      "WavSha256": "566934af6dcc641d00f9bc273baa68cacbd4f7e4f7ccceef822eabe8c28b8dd5"
+    },
+    {
+      "Id": "SE_SELECT",
+      "Source": "sound/songs/midi/se_select.s",
+      "SourceSha256": "957816f3fc0d4f35bb770b3557ea230bad7d5dbf744a5ff0d3b29aa9f7482373",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 2,
+        "space64": 1
+      },
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "se_select",
+        "TrackCount": 1,
+        "Voicegroup": "voicegroup_rs_sfx_1",
+        "MasterVolume": 80,
+        "Reverb": 50,
+        "InitialTempoCommand": 150,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "se_select_1",
+            "EndTick": 18,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 2
+          }
+        ]
+      },
+      "Player": "se2",
+      "Looping": false,
+      "Frames": 22958,
+      "SampleRate": 44100,
+      "WavSha256": "1bc5ebbcb8e644e16b4be593a4683d892055dc357329b1034ab7afdf25c24671"
+    },
+    {
+      "Id": "SE_DOOR",
+      "Source": "sound/songs/midi/se_door.s",
+      "SourceSha256": "9d2abe848251b8ef4066a94f197df2f4aa024e7eb2fd3f2a61a31611462c7a84",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 2,
+        "space64": 1
+      },
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "se_door",
+        "TrackCount": 1,
+        "Voicegroup": "voicegroup_rs_sfx_1",
+        "MasterVolume": 80,
+        "Reverb": 50,
+        "InitialTempoCommand": 55,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "se_door_1",
+            "EndTick": 24,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 2
+          }
+        ]
+      },
+      "Player": "se1",
+      "Looping": false,
+      "Frames": 41646,
+      "SampleRate": 44100,
+      "WavSha256": "30e2b0e99f83817be666f779bd67ca52df193785df43cc25bc6c365b4e9386cb"
+    },
+    {
+      "Id": "SE_PC_ON",
+      "Source": "sound/songs/midi/se_pc_on.s",
+      "SourceSha256": "4c16ba86413b4d7b359ed10d41488b2fc393fd4ba9e547a4c43fbc1c2ae86390",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 2,
+        "space64": 1
+      },
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "se_pc_on",
+        "TrackCount": 1,
+        "Voicegroup": "voicegroup_rs_sfx_1",
+        "MasterVolume": 100,
+        "Reverb": 50,
+        "InitialTempoCommand": 72,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "se_pc_on_1",
+            "EndTick": 57,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 2
+          }
+        ]
+      },
+      "Player": "se1",
+      "Looping": false,
+      "Frames": 60846,
+      "SampleRate": 44100,
+      "WavSha256": "96de87715da962d1fb2dc2a72b8cdd3062b14617cb746cd5a682c9a1b9331c6d"
+    },
+    {
+      "Id": "SE_PC_OFF",
+      "Source": "sound/songs/midi/se_pc_off.s",
+      "SourceSha256": "be1a5be5850ac02a52a178372610b18c3fafdae971c433412601b681708a89c3",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 2,
+        "space64": 1
+      },
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "SourceClock": {
+        "Name": "se_pc_off",
+        "TrackCount": 1,
+        "Voicegroup": "voicegroup_rs_sfx_1",
+        "MasterVolume": 100,
+        "Reverb": 50,
+        "InitialTempoCommand": 60,
+        "Tracks": [
+          {
+            "Track": 1,
+            "Entry": "se_pc_off_1",
+            "EndTick": 18,
+            "EndKind": "FINE",
+            "ExplicitNoteCommands": 1
+          }
+        ]
+      },
+      "Player": "se1",
+      "Looping": false,
+      "Frames": 33454,
+      "SampleRate": 44100,
+      "WavSha256": "838ac6a154b42c374f7fdcad11a3e6477701d8999c4f15be1a740dab6ebefb09"
+    }
+  ],
+  "SourceRenderReceiptSha256": "E87A9B46AE40175ED2CC16E8161DF347B7676A26792A46D42F316209CFD8F7A7",
+  "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+  "SchemaVersion": 1
+}

@@ -71,7 +71,9 @@ public static class MapImporter
         var primary = ReadTileset(source, layout.GetProperty("primary_tileset").GetString()!, headers, graphics, metaHeaders);
         var secondary = ReadTileset(source, layout.GetProperty("secondary_tileset").GetString()!, headers, graphics, metaHeaders);
         if (primary.Info.IsSecondary || !secondary.Info.IsSecondary)throw new InvalidDataException("Primary/secondary identity mismatch.");
-        var tracks = ReadAnimations(source, animationSource, primary.Info.Callback).Concat(ReadAnimations(source, animationSource, secondary.Info.Callback)).ToArray();
+        bool timed = secondary.Info.Callback == "InitTilesetAnim_Rustboro";
+        var tracks = ReadAnimations(source, animationSource, primary.Info.Callback, timed).Concat(ReadAnimations(source, animationSource, secondary.Info.Callback, timed)).ToArray();
+        MapAnimationState.Validate(tracks);
         ushort[][] palettes = Enumerable.Range(0, paletteTotal).Select(bank => ReadPalette(source.Text(bank < primaryPalettes ? primary.Palettes[bank] : secondary.Palettes[bank]))).ToArray();
         var mapWords = Words(source.Bytes(layout.GetProperty("blockdata_filepath").GetString()!));
         if (mapWords.Length != checked(width * height))throw new InvalidDataException("Layout length does not match dimensions.");
@@ -94,7 +96,7 @@ public static class MapImporter
             for (int q = 0; q < 4; q++)pending.Add((cell.X * 2 + q % 2,cell.Y * 2 + q / 2,unused,DecodeTile(filler)));
             for (int slot = 0; slot < 8; slot++)pending.Add((cell.X * 2 + slot % 2,cell.Y * 2 + (slot % 4) / 2,BackgroundFor(metatile.LayerType,slot),metatile.Tiles[slot]));
         }
-        var animationImages = tracks.Select(t => (Track:t,Image:PngCodec.ReadIndexed(source.Bytes(t.Frames[0])))).ToArray();
+        var animationImages = tracks.Where(t => t.Program is null).Select(t => (Track:t,Image:PngCodec.ReadIndexed(source.Bytes(t.Frames[0])))).ToArray();
         foreach (var (track,image)in animationImages)if (image.TileCount < track.TileCount)throw new InvalidDataException("Animation frame is shorter than source DMA length.");
         var keys = pending.Select(p => (p.Tile.TileId,p.Tile.Palette)).Concat(metatiles.Where(m=>(extraMetatiles??[]).Contains(m.Id)).SelectMany(m=>m.Tiles).Select(t=>(t.TileId,t.Palette))).Distinct().OrderBy(x => x.TileId).ThenBy(x => x.Palette).ToArray();
         var atlas = keys.Select((key,index) => new AtlasEntry(index,key.TileId,key.Palette,key.TileId < primaryTiles ? primary.Info.TilesPath : secondary.Info.TilesPath,key.TileId < primaryTiles ? key.TileId : key.TileId - primaryTiles)).ToArray();
@@ -124,7 +126,7 @@ public static class MapImporter
         var indices = atlas.ToDictionary(a => (a.TileId,a.Palette),a => a.Index);
         var draw = pending.OrderBy(p => p.Bg).ThenBy(p => p.Y).ThenBy(p => p.X).Select(p => new DrawCell(p.X,p.Y,p.Bg,p.Tile.Raw,indices[(p.Tile.TileId,p.Tile.Palette)],p.Tile.FlipH,p.Tile.FlipV)).ToArray();
         var border = Words(source.Bytes(layout.GetProperty("border_filepath").GetString()!));
-        return new(new(1,mapName,width,height,"emerald",primaryTiles,primaryMetatiles,primaryPalettes,header,layout,border,[primary.Info,secondary.Info],cells,metatiles,draw,atlas,palettes,tracks,source.Sources,gaps.ToArray(),"Static first declared frame per imported animation track; frame order and timing retained, not played.","JASC → BGR555 → replicated RGB5; palette index 0 transparent on all BG; backdrop black."),atlasWidth,atlasHeight,rgba);
+        return new(new(1,mapName,width,height,"emerald",primaryTiles,primaryMetatiles,primaryPalettes,header,layout,border,[primary.Info,secondary.Info],cells,metatiles,draw,atlas,palettes,tracks,source.Sources,gaps.ToArray(),timed ? "Source base tiles at load; counter starts at zero; increment then queued indexed uploads at fixed 60 Hz; reset on map load." : "Static first declared frame per imported animation track; frame order and timing retained, not played.","JASC → BGR555 → replicated RGB5; palette index 0 transparent on all BG; backdrop black."),atlasWidth,atlasHeight,rgba);
     }
 
     private sealed record TilesetData(TilesetInfo Info, IndexedImage Image, ushort[] Words, ushort[] Attributes, string[] Palettes);
@@ -132,6 +134,7 @@ public static class MapImporter
     {
         string body = Match(headers,@"\b"+Regex.Escape(id)+@"\s*=\s*\{(.*?)\};").Groups[1].Value;
         string Field(string name) => Match(body,@"\."+name+@"\s*=\s*(\w+)").Groups[1].Value;
+        if(id=="gTileset_Rustboro"&&Field("callback")!="InitTilesetAnim_Rustboro")throw new InvalidDataException("Rustboro source callback was omitted or replaced.");
         string tileSymbol = Field("tiles"),palSymbol = Field("palettes"),metaSymbol = Field("metatiles"),attrSymbol = Field("metatileAttributes");
         var tileMatch = Match(graphics,@"\b"+Regex.Escape(tileSymbol)+"""\[\]\s*=\s*INCGFX_U\d+\("([^"]+)"([^;]*);""");
         string tilePath = tileMatch.Groups[1].Value;var image = PngCodec.ReadIndexed(source.Bytes(tilePath));
@@ -146,12 +149,14 @@ public static class MapImporter
         if (words.Length % 8 != 0 || attributes.Length != words.Length / 8)throw new InvalidDataException("Metatile/attribute count mismatch.");
         return new(new(id,Field("isSecondary") == "TRUE",tilePath,tileCount,meta,attrs,Field("callback")),image,words,attributes,palettes);
     }
-    private static AnimationTrack[] ReadAnimations(SourceBundle source,string text,string init)
+    private static AnimationTrack[] ReadAnimations(SourceBundle source,string text,string init,bool timed)
     {
         if (init == "NULL")return [];
         string Body(string name) => Match(text,@"\b"+Regex.Escape(name)+@"\([^;{}]*\)\s*\{(.*?)\}").Groups[1].Value;
         string body = Body(init);string callback = Match(body,@"s(?:Primary|Secondary)TilesetAnimCallback\s*=\s*(\w+)").Groups[1].Value;
+        if (init == "InitTilesetAnim_Rustboro" && callback != "TilesetAnim_Rustboro")throw new InvalidDataException("Rustboro animation callback is required.");
         if (callback == "NULL")return [];
+        if (callback == "TilesetAnim_Rustboro")return ReadRustboro(source,text);
         var tracks = new List<AnimationTrack>();string driver = Body(callback);
         var requests = Regex.Matches(driver,@"if\s*\(timer\s*%\s*(\d+)\s*==\s*(\d+)\)\s*(QueueAnimTiles_\w+)\(timer\s*/\s*(\d+)\);");
         if (requests.Count == 0)throw new InvalidDataException("Animation callback is outside verified import grammar: "+callback);
@@ -161,9 +166,53 @@ public static class MapImporter
             string array = upload.Groups[1].Value;string arrayBody = Match(text,@"\b"+Regex.Escape(array)+@"\[\]\s*=\s*\{(.*?)\};").Groups[1].Value;
             string[] frames = Regex.Matches(arrayBody,@"\b\w+\b").Select(m => Match(text,@"\b"+Regex.Escape(m.Value)+"""\[\]\s*=\s*INCGFX_U16\("([^"]+)"\s*,""").Groups[1].Value).ToArray();
             if (frames.Length == 0)throw new InvalidDataException("Empty animation.");foreach (string frame in frames)source.Bytes(frame);
-            tracks.Add(new(callback,queue,int.Parse(upload.Groups[2].Value),int.Parse(upload.Groups[3].Value),int.Parse(request.Groups[4].Value),int.Parse(request.Groups[2].Value),frames,"First frame frozen; source sequence retained."));
+            int destination = int.Parse(upload.Groups[2].Value), count = int.Parse(upload.Groups[3].Value), period = int.Parse(request.Groups[4].Value), phase = int.Parse(request.Groups[2].Value);
+            var track = new AnimationTrack(callback,queue,destination,count,period,phase,frames,"First frame frozen; source sequence retained.");
+            if (timed)track = track with { Policy="Increment before callback; source indexed uploads", Program=Program(source,frames,count,Enumerable.Range(0,256).Where(t=>t%period==phase).Select(t=>new AnimationUpload(t,t/period%frames.Length,destination)).ToArray()) };
+            tracks.Add(track);
         }
         return tracks.ToArray();
+    }
+    private static AnimationProgram Program(SourceBundle source,string[] frames,int count,AnimationUpload[] uploads)
+    {
+        var pixels = frames.Select(path =>
+        {
+            var image = PngCodec.ReadIndexed(source.Bytes(path));
+            if (image.TileCount != count)throw new InvalidDataException("Animation frame does not match the source transfer length.");
+            return Enumerable.Range(0,count*64).Select(i=>image.TilePixel(i/64,i%8,i%64/8)).ToArray();
+        }).ToArray();
+        return new(256,uploads,pixels);
+    }
+    private static AnimationTrack[] ReadRustboro(SourceBundle source,string text)
+    {
+        // Adaptador acotado al callback verificado; un cambio fuente no se acepta por aproximación.
+        string Compact(string s)=>Regex.Replace(s,@"\s+","");
+        void Require(string fragment)
+        {
+            if (!Compact(text).Contains(Compact(fragment),StringComparison.Ordinal))throw new InvalidDataException("Rustboro source contract changed: "+fragment);
+        }
+        Require("void InitTilesetAnim_General(void) { sPrimaryTilesetAnimCounter = 0; sPrimaryTilesetAnimCounterMax = 256; sPrimaryTilesetAnimCallback = TilesetAnim_General; }");
+        Require("void InitTilesetAnim_Rustboro(void) { sSecondaryTilesetAnimCounter = 0; sSecondaryTilesetAnimCounterMax = sPrimaryTilesetAnimCounterMax; sSecondaryTilesetAnimCallback = TilesetAnim_Rustboro; }");
+        Require("if (++sSecondaryTilesetAnimCounter >= sSecondaryTilesetAnimCounterMax) sSecondaryTilesetAnimCounter = 0;");
+        string driver="static void TilesetAnim_Rustboro(u16 timer) { if (timer % 8 == 0) { QueueAnimTiles_Rustboro_WindyWater(timer / 8, 0); QueueAnimTiles_Rustboro_Fountain(timer / 8); }";
+        for(int phase=1;phase<8;phase++)driver+=$"if (timer % 8 == {phase}) QueueAnimTiles_Rustboro_WindyWater(timer / 8, {phase});";
+        Require(driver+"}");
+        Require("static void QueueAnimTiles_Rustboro_WindyWater(u16 timer_div, u8 timer_mod) { timer_div -= timer_mod; timer_div %= ARRAY_COUNT(gTilesetAnims_Rustboro_WindyWater); if (gTilesetAnims_Rustboro_WindyWater[timer_div]) AppendTilesetAnimToBuffer(gTilesetAnims_Rustboro_WindyWater[timer_div], gTilesetAnims_Rustboro_WindyWater_VDests[timer_mod], 4 * TILE_SIZE_4BPP); }");
+        Require("static void QueueAnimTiles_Rustboro_Fountain(u16 timer) { u16 i = timer % ARRAY_COUNT(gTilesetAnims_Rustboro_Fountain); AppendTilesetAnimToBuffer(gTilesetAnims_Rustboro_Fountain[i], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(NUM_TILES_IN_PRIMARY + 448)), 4 * TILE_SIZE_4BPP); }");
+        var destinations=Regex.Matches(Match(text,@"gTilesetAnims_Rustboro_WindyWater_VDests\[\]\s*=\s*\{(.*?)\};").Groups[1].Value,@"TILE_OFFSET_4BPP\(NUM_TILES_IN_PRIMARY\s*\+\s*(\d+)\)").Select(m=>512+int.Parse(m.Groups[1].Value)).ToArray();
+        if(!destinations.SequenceEqual(new[]{640,644,648,652,656,660,664,668}))throw new InvalidDataException("Rustboro destination table mismatch.");
+        string[] Frames(string name,int expected)
+        {
+            string body=Match(text,@"\b"+name+@"\[\]\s*=\s*\{(.*?)\};").Groups[1].Value;
+            string[] symbols=Regex.Matches(body,@"\b\w+\b").Select(m=>m.Value).ToArray();
+            if(symbols.Length!=expected)throw new InvalidDataException("Incomplete Rustboro frame sequence.");
+            return symbols.Select(symbol=>Match(text,@"\b"+symbol+"""\[\]\s*=\s*INCGFX_U16\("([^"]+)"\s*,\s*"\.4bpp"\)""").Groups[1].Value).ToArray();
+        }
+        string[] water=Frames("gTilesetAnims_Rustboro_WindyWater",8),fountain=Frames("gTilesetAnims_Rustboro_Fountain",2);
+        var waterUploads=Enumerable.Range(0,256).Select(t=>new AnimationUpload(t,unchecked((ushort)(t/8-t%8))%8,destinations[t%8])).ToArray();
+        var fountainUploads=Enumerable.Range(0,256).Where(t=>t%8==0).Select(t=>new AnimationUpload(t,t/8%2,960)).ToArray();
+        return [new("TilesetAnim_Rustboro","QueueAnimTiles_Rustboro_WindyWater",640,4,1,0,water,"Source u16 subtraction; staggered slots; no palette mutation",Program(source,water,4,waterUploads)),
+            new("TilesetAnim_Rustboro","QueueAnimTiles_Rustboro_Fountain",960,4,8,0,fountain,"After water at phase zero; no palette mutation",Program(source,fountain,4,fountainUploads))];
     }
     private static Match Match(string text,string pattern)
     {

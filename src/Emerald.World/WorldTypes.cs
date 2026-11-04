@@ -14,7 +14,7 @@ public readonly record struct WorldStateSnapshot(
 public readonly record struct DynamicObjectSnapshot(string LocalId, string Map, ushort X, ushort Y, bool Visible);
 public readonly record struct MetatileOverrideSnapshot(ushort X, ushort Y, string Name, bool Collision);
 
-public enum WorldMovementResult : byte { Moved, Warped, BlockedByBoundary }
+public enum WorldMovementResult : byte { Moved, Warped, BlockedByBoundary, JumpedLedge }
 public enum WorldMovementBlockReason : byte { None, Boundary, Object, Terrain, Elevation, Directional, UnsupportedMetadata, UnsupportedMode, UnsupportedDestination, StoryGate, InvalidCommand }
 
 public enum SourceCollisionKind : byte { Walkable, Blocked, OutsideMap }

@@ -21,7 +21,8 @@ public sealed partial class TraversalSession
         =>BeginWhiteout(battle.Id,()=>battle.CompleteNormalReturn123());
     public bool ReturnFromTrainerLoss098(string executionId)
     {
-        if(RecoveryOwnsInput||Events is not{IsActive:true,TrainerBattles:{Phase:TrainerCampaignPhase098.Lost}}||Events.Snapshot.ExecutionId!=executionId)return false;
+        if(RecoveryOwnsInput||Events is not{IsActive:true,TrainerBattles:{Phase:TrainerCampaignPhase098.Lost,Request:{} request}}||
+            Events.Snapshot.ExecutionId!=executionId||request.ExecutionId!=executionId)return false;
         return BeginWhiteout(executionId,()=>Events.ReleaseTrainerForWhiteout098(executionId));
     }
     private bool BeginWhiteout(string owner,Action releaseOwner)
@@ -29,15 +30,19 @@ public sealed partial class TraversalSession
         if(Party.UsableSlots().Count!=0)throw new InvalidOperationException("Whiteout requires every party member fainted.");
         if(Events is null||_warpResources is null)throw new NotSupportedException("Whiteout requires source scene and map resource services.");
         var destination=SourceWhiteoutRules067.Destination(_world.Respawn??throw new NotSupportedException("Original heal location not set."));
-        if(destination.Healer!="LOCALID_PLAYERS_HOUSE_1F_MOM")throw new NotSupportedException("Recovery healer scene is not yet executable: "+destination.Healer);
-        Events.ValidateProgram("EventScript_WhiteOut");Events.ValidateProgram("EventScript_AfterWhiteOutMomHeal");Events.ValidateProgram("FieldCB_WhiteoutHomeArrival067");
+        bool oldaleCenter = destination.Id == "HEAL_LOCATION_OLDALE_TOWN" && destination.Healer == "LOCALID_OLDALE_NURSE";
+        if (destination.Healer != "LOCALID_PLAYERS_HOUSE_1F_MOM" && !oldaleCenter)
+            throw new NotSupportedException("Recovery healer scene is not yet executable: " + destination.Healer);
+        Events.ValidateProgram("EventScript_WhiteOut");
+        Events.ValidateProgram(oldaleCenter ? "EventScript_AfterWhiteOutHeal" : "EventScript_AfterWhiteOutMomHeal");
+        Events.ValidateProgram(oldaleCenter ? "FieldCB_WhiteoutCenterArrival005" : "FieldCB_WhiteoutHomeArrival067");
         var arrival=destination.Arrival;
         var resolution=WorldWarpResolver.ResolveScripted(Catalogue,_world.Position,arrival.Map,arrival.X,arrival.Y);
         if(!resolution.Accepted)throw new NotSupportedException("Whiteout destination: "+resolution.Reason);
         var target=Catalogue.Find(arrival.Map)!;
         _lifecycle?.ValidateEntry(target.Id);
         if(!_warpResources(target).Ready)throw new NotSupportedException("Whiteout map resources unavailable.");
-        if(target.Objects.SingleOrDefault(o=>o.LocalId==destination.Healer) is not{} mother||mother.Flag!="0"&&_world.HasFlag(mother.Flag))throw new NotSupportedException("Recovery mother unavailable.");
+        if(target.Objects.SingleOrDefault(o=>o.LocalId==destination.Healer) is not{} healer||healer.Flag!="0"&&_world.HasFlag(healer.Flag))throw new NotSupportedException("Recovery healer unavailable.");
         NativeObjectRegistry.ValidateDefinitions(target.Objects.Select(o=>new SourceObjectEvent(target.Id,o.LocalId,o.GraphicsId,o.X,o.Y,Facing.Down,o.MovementType,ScriptFor(o),"","",o.Flag)));
         if(target.Objects.Any(o=>o.X==arrival.X&&o.Y==arrival.Y&&(o.Flag=="0"||!_world.HasFlag(o.Flag))))throw new NotSupportedException("Whiteout arrival occupied.");
         uint penalty=SourceWhiteoutRules067.MoneyLoss(Party,_world.Flags,GameState.Wallet.Money);
@@ -47,7 +52,8 @@ public sealed partial class TraversalSession
         GameState.Wallet.RemoveCapped(penalty);
         var reset=Events.RunMapCallback(_world.CurrentMap,"EventScript_WhiteOut");
         if(!reset.Accepted||Events.IsActive)throw new InvalidOperationException("Original whiteout reset failed to finish synchronously.");
-        Party.HealAll();
+        Events.HoldWhiteoutBlack();
+        GameState.HealPlayerParty005();
         foreach(string flag in WhiteoutReset.ClearFlags)_world.ClearFlag(flag);
         foreach(string variable in WhiteoutReset.ZeroVariables)_world.SetVar(variable,0);
         if(_world.GetVar("VAR_SHOULD_END_ABNORMAL_WEATHER")==1)
@@ -71,15 +77,20 @@ public sealed partial class TraversalSession
                 if(_lifecycle.Snapshot.Phase=="Blocked")Whiteout=recovery with{Phase="Blocked",Failure=_lifecycle.Snapshot.BlockReason};
                 return;
             }
-            var scene=Events!.RunMapCallback(_world.CurrentMap,"FieldCB_WhiteoutHomeArrival067");
+            string arrival = recovery.Destination == "HEAL_LOCATION_OLDALE_TOWN"
+                ? "FieldCB_WhiteoutCenterArrival005" : "FieldCB_WhiteoutHomeArrival067";
+            var scene=Events!.RunMapCallback(_world.CurrentMap,arrival);
             Whiteout=recovery with{Phase=scene.Accepted?"Arrival":"Blocked",Failure=scene.Accepted?null:scene.Reason};
             WarpSignal("WhiteoutSceneStarted",scene.Reason);return;
         }
         if(recovery.Phase=="Arrival"&&!Events!.IsActive)
         {
             if(Events.Snapshot.LastResult!="EventCompleted"){Whiteout=recovery with{Phase="Blocked",Failure=Events.Snapshot.LastResult};return;}
-            _world.SetTextVariable("STR_VAR_1",WhiteoutReset.ProfessorName);
-            var scene=Events.RunMapCallback(_world.CurrentMap,"EventScript_AfterWhiteOutMomHeal");
+            bool oldaleCenter = recovery.Destination == "HEAL_LOCATION_OLDALE_TOWN";
+            if (!oldaleCenter) _world.SetTextVariable("STR_VAR_1", WhiteoutReset.ProfessorName);
+            var scene = oldaleCenter
+                ? Events.RunMapCallback(_world.CurrentMap, "EventScript_AfterWhiteOutHeal", "LOCALID_OLDALE_NURSE")
+                : Events.RunMapCallback(_world.CurrentMap, "EventScript_AfterWhiteOutMomHeal");
             Whiteout=recovery with{Phase=scene.Accepted?"Scene":"Blocked",Failure=scene.Accepted?null:scene.Reason};return;
         }
         if(recovery.Phase=="Scene"&&!Events!.IsActive)

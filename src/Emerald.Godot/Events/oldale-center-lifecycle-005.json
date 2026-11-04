@@ -1,0 +1,1 @@
+[{"Map":"MAP_OLDALE_TOWN_POKEMON_CENTER_1F","SourcePath":"data/maps/OldaleTown_PokemonCenter_1F/scripts.inc","SourceSha256":"3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638","Callbacks":[{"Kind":"MAP_SCRIPT_ON_TRANSITION","Label":"OldaleTown_PokemonCenter_1F_OnTransition"},{"Kind":"MAP_SCRIPT_ON_RESUME","Label":"CableClub_OnResume"}],"Conditions":[]}]

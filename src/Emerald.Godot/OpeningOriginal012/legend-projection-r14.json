@@ -1,0 +1,109 @@
+{
+  "ForgePlanSha256": "0a982f9ba1d02a9210949ce90d79754014079f70460eed90906fd07ac517c7de",
+  "Textures": [
+    {
+      "File": "legend-ray-mask-left-r14.png",
+      "Sha256": "d468c46df5d0fa337d2219d54a96f13e8e3a6b45bf97dc3ca1cbffaaf92aaed1",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "rayquaza.png",
+        "rayquaza.bin",
+        "bg.pal"
+      ]
+    },
+    {
+      "File": "legend-ray-mask-mouth-r14.png",
+      "Sha256": "3a9771576c26c49841e102d53e5e9057c726ba6930bc1a9231407709671afaf0",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "rayquaza.png",
+        "rayquaza.bin",
+        "bg.pal"
+      ]
+    },
+    {
+      "File": "legend-ray-mask-sky-r14.png",
+      "Sha256": "cfbdf06cb050607ab0238b723428dda6aa8e2c06d1eee95a1f0c940e8b0bdac2",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "rayquaza.png",
+        "rayquaza.bin",
+        "bg.pal"
+      ]
+    },
+    {
+      "File": "legend-ray-mask-right-r14.png",
+      "Sha256": "07784cb966d725ee94418f06d43c929d3b535fef2ecc4c4eb749eab7dec80200",
+      "Size": [
+        256,
+        256
+      ],
+      "Sources": [
+        "rayquaza.png",
+        "rayquaza.bin",
+        "bg.pal"
+      ]
+    },
+    {
+      "File": "legend-groudon-outline-r14.png",
+      "Sha256": "7a9e3299390662e517f7edbf3b1fff55c1a060bc2e5abd40d9f30ca75f7c7bef",
+      "Size": [
+        512,
+        512
+      ],
+      "Sources": [
+        "groudon.png",
+        "groudon.bin",
+        "bg.pal"
+      ]
+    },
+    {
+      "File": "legend-kyogre-outline-r14.png",
+      "Sha256": "0123051baef06c60855de50f9b8f03048b5f6762d0fde4b4d1007951fc107d08",
+      "Size": [
+        512,
+        512
+      ],
+      "Sources": [
+        "kyogre.png",
+        "kyogre.bin",
+        "bg.pal"
+      ]
+    }
+  ],
+  "Palette": {
+    "193": "#4a5252",
+    "194": "#5a4a4a",
+    "195": "#6b4242",
+    "196": "#7b4239",
+    "197": "#8c3931",
+    "198": "#a53931",
+    "209": "#4a5252",
+    "210": "#6b735a",
+    "211": "#8c9463",
+    "212": "#b5b56b",
+    "213": "#d6d673",
+    "214": "#fff77b",
+    "225": "#4a5252",
+    "226": "#6b7373",
+    "227": "#8c9494",
+    "228": "#b5b5b5",
+    "229": "#d6d6d6",
+    "230": "#ffffff",
+    "241": "#0021ce",
+    "242": "#2118a5",
+    "243": "#42107b",
+    "244": "#6b0852",
+    "245": "#8c0029",
+    "246": "#b50000"
+  }
+}

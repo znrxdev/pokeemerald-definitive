@@ -4,7 +4,11 @@ namespace Emerald.World;
 
 public sealed record WorldCell(int X, int Y, ushort Raw, int MetatileId, byte Collision, byte Elevation, int Behavior, ushort RawAttributes);
 public sealed record WorldConnection(string DestinationMap, Facing Direction, int Offset);
-public sealed record WorldObject(string LocalId, string GraphicsId, ushort X, ushort Y, byte Elevation, string MovementType, string Flag, string RawJson);
+public sealed record WorldObject(string LocalId, string GraphicsId, ushort X, ushort Y, byte Elevation, string MovementType, string Flag, string RawJson)
+{
+    public byte MovementRangeX { get; init; }
+    public byte MovementRangeY { get; init; }
+}
 public sealed record WorldWarp(int X,int Y,string DestinationMap,int DestinationWarpId,string RawJson);
 public sealed record WorldCoordEvent(int Index,int X,int Y,int Elevation,string Variable,int Value,string Script,string RawJson);
 public sealed record WorldMetatile(int Behavior,ushort RawAttributes);
@@ -39,7 +43,16 @@ public static class TerrainRules
         if (!SupportedWalkBehavior(source.Behavior) || !SupportedWalkBehavior(target.Behavior)) return WorldMovementBlockReason.UnsupportedMode;
         return WorldMovementBlockReason.None;
     }
-    // Defined MB_* enum values; ledge jumps, currents, Surf, bikes, ice and scripted floors deliberately unsupported.
+    public static bool IsLedge(int behavior, Facing facing) => facing switch
+    {
+        Facing.Right => behavior == 0x38,
+        Facing.Left => behavior == 0x39,
+        Facing.Up => behavior == 0x3A,
+        Facing.Down => behavior == 0x3B,
+        _ => false
+    };
+
+    // Defined MB_* enum values for walking. Ledges are handled separately.
     public static bool SupportedWalkBehavior(int b) => b is 0x00 or 0x02 or 0x03 or 0x07 or 0x08 or 0x09 or 0x0A or 0x0B or 0x16 or 0x17 or 0x1D or 0x1E or 0x1F or 0x21 or 0x24 or 0x25 or 0x60 or 0x69
         || b is >= 0x30 and <= 0x37 || b is 0xC0 or 0xC1 or 0xB5 or 0xC3;
     // B5/C3 indican suelo para decoración; no alteran la colisión ni la elevación originales.

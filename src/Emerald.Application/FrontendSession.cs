@@ -49,6 +49,17 @@ public sealed class FrontendSession
         foreach(string id in _speech.Concat(["gText_Birch_WhatsYourName","gText_Birch_SoItsPlayer","gText_Birch_YourePlayer","gText_Birch_AreYouReady"]))
             if(!content.Texts.ContainsKey(id))throw new InvalidDataException("Original intro text unavailable: "+id);
     }
+    // A field caller borrows the same editor and rules; it does not enter or
+    // restart the introduction, create identity, or construct a campaign owner.
+    public static FrontendSession ForFieldOptions008(FrontendContent content,GameOptions options)
+        =>new(content,options){_phase=FrontendPhase.Options};
+    public void ReplayOpeningFromTitle()
+    {
+        if (_phase != FrontendPhase.Title)
+            throw new InvalidOperationException("Only the title can replay the opening.");
+        Opening.Reset();
+        _phase = FrontendPhase.Opening;
+    }
     private string[] Pages(string id)=>_content.Texts[id].Replace("{PLAYER}",_name,StringComparison.Ordinal).Replace("{KUN}","",StringComparison.Ordinal)
         .Replace("\\l","\\n",StringComparison.Ordinal).Replace("\\n","\n",StringComparison.Ordinal).TrimEnd('$').Split("\\p",StringSplitOptions.RemoveEmptyEntries);
     private void LoadPage()=>_playback.Load(Pages(_message!)[_page]);
@@ -70,7 +81,14 @@ public sealed class FrontendSession
     {
         if(_phase==FrontendPhase.Options)_phase=FrontendPhase.MainMenu;
         else if(_phase==FrontendPhase.MainMenu)_phase=FrontendPhase.Title;
-        else if(_phase==FrontendPhase.NameConfirmation){_phase=FrontendPhase.NameEntry;_message=null;}
+        else if(_phase==FrontendPhase.NameConfirmation)RejectName();
+    }
+    private void RejectName()
+    {
+        _speechIndex=4;
+        _name="";
+        _message=null;
+        _phase=FrontendPhase.Gender;
     }
     public bool SubmitName(string name)
     {
@@ -92,7 +110,7 @@ public sealed class FrontendSession
             case FrontendPhase.Options:_phase=FrontendPhase.MainMenu;return;
             case FrontendPhase.Gender:Message("gText_Birch_WhatsYourName");return;
             case FrontendPhase.NameConfirmation:
-                if(!_yes){_speechIndex=4;_name="";_phase=FrontendPhase.Gender;return;}
+                if(!_yes){RejectName();return;}
                 Message("gText_Birch_YourePlayer");return;
             case FrontendPhase.Dialogue:
                 if(!_playback.Complete){_playback.RevealToNextPause();return;}

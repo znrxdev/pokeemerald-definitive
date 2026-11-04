@@ -1,0 +1,995 @@
+{
+  "Schema": 1,
+  "Actors": [
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_AQUA_MEMBER_M",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/team_aqua/aqua_member_m.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_AquaMemberM",
+      "Palette": "graphics/object_events/palettes/npc_4.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc4",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_4",
+      "PicTable": "sPicTable_AquaMemberM",
+      "Width": 16,
+      "Texture": "res://ActorsRustboro005/obj_event_gfx_aqua_member_m.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "3c646f39667a2c616c4e1d4ec19731bb1828260a56655b5b757859e70a8b9fc9"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_DEVON_EMPLOYEE",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/devon_employee.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_DevonEmployee",
+      "Palette": "graphics/object_events/palettes/npc_2.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc2",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_2",
+      "PicTable": "sPicTable_DevonEmployee",
+      "Width": 16,
+      "Texture": "res://ActorsRustboro005/obj_event_gfx_devon_employee.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "ead0a56648e7a2042fd46cbcbbf751dd7aa13dabe4a3f696af3850b1df051a60"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 4,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 4,
+            "Ticks": 6
+          },
+          {
+            "FlipH": true,
+            "Frame": 5,
+            "Ticks": 6
+          },
+          {
+            "FlipH": true,
+            "Frame": 5,
+            "Ticks": 6
+          },
+          {
+            "FlipH": true,
+            "Frame": 4,
+            "Ticks": 6
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 6
+          },
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 6
+          },
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 6
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 6
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 6
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 6
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 6
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 6
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 6
+          },
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 6
+          },
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 6
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 6
+          }
+        ]
+      },
+      "FrameIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        0
+      ],
+      "GraphicsId": "OBJ_EVENT_GFX_ITEM_BALL",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/misc/ball_poke.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_PokeBall",
+      "Palette": "graphics/object_events/palettes/npc_3.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc3",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_3",
+      "PicTable": "sPicTable_PokeBall",
+      "Width": 16,
+      "Texture": "res://ActorsRustboro005/obj_event_gfx_item_ball.png",
+      "FrameCount": 6,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "cbcd77f73f2400abf19f5478f91c9046e514d4f49cd5b1c5e43aa0ac992d8d92"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_LITTLE_GIRL",
+      "Height": 16,
+      "Images": [
+        "graphics/object_events/pics/people/little_girl.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_LittleGirl",
+      "Palette": "graphics/object_events/palettes/npc_2.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc2",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_2",
+      "PicTable": "sPicTable_LittleGirl",
+      "Width": 16,
+      "Texture": "res://ActorsRustboro005/obj_event_gfx_little_girl.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -8.0,
+      "OutputSha256": "d3113a7757b513d4dca8ac7f65a99706442d546c3e011779b8763a6accdb661a"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_MAN_2",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/man_2.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_Man2",
+      "Palette": "graphics/object_events/palettes/npc_3.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc3",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_3",
+      "PicTable": "sPicTable_Man2",
+      "Width": 16,
+      "Texture": "res://ActorsRustboro005/obj_event_gfx_man_2.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "ee4972953fb413474d92efe41878369f4d58c32cbf30c619748f8e6019d8ebfb"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_MAN_4",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/man_4.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_Man4",
+      "Palette": "graphics/object_events/palettes/npc_4.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc4",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_4",
+      "PicTable": "sPicTable_Man4",
+      "Width": 16,
+      "Texture": "res://ActorsRustboro005/obj_event_gfx_man_4.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "0e90537e5ea2755f31e21fe0a0eb595106252a673015541d14a1b06cb89b92f4"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_NINJA_BOY",
+      "Height": 16,
+      "Images": [
+        "graphics/object_events/pics/people/ninja_boy.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_NinjaBoy",
+      "Palette": "graphics/object_events/palettes/npc_1.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc1",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_1",
+      "PicTable": "sPicTable_NinjaBoy",
+      "Width": 16,
+      "Texture": "res://ActorsRustboro005/obj_event_gfx_ninja_boy.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -8.0,
+      "OutputSha256": "e715a0979788035522b4404703e60b6ebe20bc82ecf9aa803ea0327df99c0b6d"
+    }
+  ],
+  "PlanSha256": "78bc3a6f1fd5530b81faf7ab04a8b924c8b4d5ecc2abd9251f1bbd6f0233d338",
+  "SourceHashes": {
+    "graphics/object_events/palettes/npc_1.pal": "0599afcc1e0957bceed1c24a84e17af5dbc61e244060b3bed78129a0f7b39bec",
+    "graphics/object_events/palettes/npc_2.pal": "b47f2d2f26fbd42f1dc7375f56714765305c854b994f8046fb35d699220e1f9f",
+    "graphics/object_events/palettes/npc_3.pal": "04419ac012eb1819202520bb910f9c04451f3e144210bd4bfb5c2f2c4f378767",
+    "graphics/object_events/palettes/npc_4.pal": "8a32a165b3cded4f5a928e7cec7684b80a91bc9d53be71fe6e4aa49674225ffa",
+    "graphics/object_events/pics/misc/ball_poke.png": "dce66f7670d5cb701816d2171ce8398306ef0dc6530bfda0315b6989e343c136",
+    "graphics/object_events/pics/people/devon_employee.png": "02d411e5afe1c7b8bf9434d7312c4dc1d3a67bacf6fd5fb769e0dcdc5a329d81",
+    "graphics/object_events/pics/people/little_girl.png": "e7b81a71e97f284d04e0b1fa4546e7d4137364c52e0b091c215c17fca3d716dc",
+    "graphics/object_events/pics/people/man_2.png": "88208c294cc984565870f770855448e4019b24288e44cd060bc56c9e37d06e07",
+    "graphics/object_events/pics/people/man_4.png": "264a7e6d2916f397c592aed0f663350612908b0da2bc8fe3e77410a6c525ab32",
+    "graphics/object_events/pics/people/ninja_boy.png": "fb0c566dfb757429a7474b97cb4b5f25f5072ea3c50cb0f2243f2fa05d38aedb",
+    "graphics/object_events/pics/people/team_aqua/aqua_member_m.png": "f1ef008cc8627ab0839ea8e6c9c10dd1c1e0df728005c91b7cc03c743365c961",
+    "include/sprite.h": "0f6d0be20990c060cee94e5c1ea2220115f2d374d6150f1f163e4f8350558b58",
+    "spritesheet_rules.mk": "e4c75038e7899cb0bb38b1046c2591db5508958076299333afabf49f1466f6e1",
+    "src/data/object_events/object_event_anims.h": "ce0c726165d9f3e36cbc04df76e93c9e54e8e08f84c555f1593440d564d7e445",
+    "src/data/object_events/object_event_graphics.h": "8c5c1865aaeb536b8f927c7f54863b8deca2234e33b8f066dc6a60a3c8879178",
+    "src/data/object_events/object_event_graphics_info.h": "7ead2d5678bc3213c1135edd01e808d4e7419621e0f9a6937ecd3a5c8eed6953",
+    "src/data/object_events/object_event_graphics_info_pointers.h": "94cecd3180a2790b9227d003cd596b3831c62859936c52da9f88a61cebd1ef72",
+    "src/data/object_events/object_event_pic_tables.h": "253a3f580af02ccaccc59bcbaf0aab60c81f7b52aa1ba03e92c884ef85a5bb07",
+    "src/event_object_movement.c": "31f141c5471d30553890e3473558a625a7bdd7abf65030e2e5948d1c8c6f5b09"
+  },
+  "PixelRule": "Existing066 original indices, source frame aliases/order and RGB5 palettes; independent new8NPC sheets, not altered art."
+}

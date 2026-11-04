@@ -8,7 +8,7 @@ public sealed partial class TraversalSession
     private EventContentCatalog? _persistentContent;
     private TrainerCampaignConfiguration098? _persistentTrainers;
 
-    public string? SaveBlockedReason => RecoveryOwnsInput ? "Original whiteout recovery is unsettled." : WildOwnsInput||_wildNeutral ? "A wild battle or its input return boundary is unsettled." : Events?.Fanfare?.Snapshot?.TaskActive==true ? "A source fanfare task is still active." : _lifecycle?.Snapshot.InputLocked==true||Truck?.Snapshot.InputLocked==true
+    public string? SaveBlockedReason => Events?.Menus001?.IsOpen==true ? "A campaign menu owns the controls." : RecoveryOwnsInput ? "Original whiteout recovery is unsettled." : WildOwnsInput||_wildNeutral ? "A wild battle or its input return boundary is unsettled." : Events?.Fanfare?.Snapshot?.TaskActive==true ? "A source fanfare task is still active." : _lifecycle?.Snapshot.InputLocked==true||Truck?.Snapshot.InputLocked==true
         ? "A campaign entry callback or truck scene is unsettled."
         : _objects.ActiveObjects.Any(a=>a.IsInvisible) ? "A source actor is hidden by an unfinished scene."
         : !IsCampaign&&Party.Slots.Any(p=>p?.OriginalTrainerId is not null)?"Per-mon ownership requires the explicit campaign save contract."
@@ -32,21 +32,29 @@ public sealed partial class TraversalSession
                 bag.Items.OrderBy(p => p.Key).Select(p => new SavedItemV1((ushort)p.Key, p.Value)).ToArray()),
             GameState.Wallet.Money, new(rng.A, rng.B, rng.C, rng.Counter, rng.Stream),
             _world.CapturePersistentState(), _objects.CapturePersistentState());
-        GameSaveValidation.Validate(state, Catalogue);
+        GameSaveValidation.Validate(state, Catalogue, bag.SourceStacks008);
         return state;
     }
 
     public TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state)
         => CreateGameSaveCandidate(state, null);
 
-    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null)
+    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null, CampaignServicesState005? services=null, CampaignAcquisitionCheckpoint006? acquisition=null, InventoryStack008[]? stacks008=null)
     {
         if (SaveBlockedReason is { } reason) throw new InvalidOperationException("Load unavailable: " + reason);
-        GameSaveValidation.Validate(state, Catalogue);
+        GameSaveValidation.Validate(state, Catalogue, stacks008);
         if(campaign is not null&&identity is null)throw new InvalidDataException("Campaign identity absent.");
         var party = PartyState.FromPersistentState(state.Party.Select(FromSaved).ToArray(), state.ActiveSlot);
-        var bag = InventoryState.FromCheckpoint104(new(state.Inventory.DistinctItemCapacity,
-            state.Inventory.Items.ToDictionary(i => (ItemId)i.Id, i => i.Count)) { SourcePocketProfile133 = state.Inventory.SourcePocketProfile });
+        var items = state.Inventory.Items.ToDictionary(i => (ItemId)i.Id, i => i.Count);
+        if (services is not null)
+        {
+            if (campaign is null || services.BagOrder is not { } order || order.Length != items.Count ||
+                !items.Keys.Select(id => (ushort)id).ToHashSet().SetEquals(order))
+                throw new InvalidDataException("Campaign bag order must contain each saved item exactly once.");
+            items = order.ToDictionary(id => (ItemId)id, id => items[(ItemId)id]);
+        }
+        var bag = InventoryState.FromCheckpoint104(new(state.Inventory.DistinctItemCapacity, items)
+            { SourcePocketProfile133 = state.Inventory.SourcePocketProfile, SourceStacks008 = stacks008 });
         var r = state.WorldRandom;
         var owned = new ApplicationGameState(party, new(r.A, r.B, r.C, r.Counter, r.Stream), new(state.Money), bag);
         owned.RestorePlayerIdentity(identity);
@@ -56,7 +64,15 @@ public sealed partial class TraversalSession
         // Todos los pasos afectan solo al candidato; el host cambia el owner al final.
         candidate._world.RestorePersistentState(world);
         if(campaign is not null)candidate.RestoreCampaignState(campaign,state);
-        candidate.EnterMap();
+        if (services is not null) candidate.RestoreCampaignServices005(services);
+        if (acquisition is not null)
+        {
+            if (owned.CampaignServices005 is not { } owner)
+                throw new InvalidDataException("Acquisition requires campaign services.");
+            owner.Acquisition006 = CampaignAcquisitionState006.FromCheckpoint(acquisition,
+                world.Flags.Contains("FLAG_SYS_POKEDEX_GET"));
+        }
+        candidate.EnterMap(restoreStable:true);
         candidate._objects.RestorePersistentState(state.Actors);
         candidate._world.RestorePersistentState(world);
         if(campaign is not null)candidate._world.RestoreSceneState(campaign.Scene);

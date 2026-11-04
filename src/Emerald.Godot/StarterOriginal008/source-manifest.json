@@ -1,0 +1,67 @@
+{
+  "Status": "SOURCE_ASSETS_PROJECTED_RUNTIME_PENDING",
+  "Sources": [
+    {
+      "Path": "src/starter_choose.c",
+      "Bytes": 19240,
+      "Sha256": "5ceb3e65187d9c00de5738c2ada9a73f23bd6cf982e21227067d057358d09c16"
+    },
+    {
+      "Path": "src/strings.c",
+      "Bytes": 75619,
+      "Sha256": "81d68e1abd6436210af309bcbfc89f01d8e857e4237d74a90d8e02e949b679de"
+    },
+    {
+      "Path": "graphics/starter_choose/tiles.png",
+      "Bytes": 1928,
+      "Sha256": "3af3b0b42d9bb7fd1da0a252ff1cf411edaa1da912e1cc0abbff16a638871510"
+    },
+    {
+      "Path": "graphics/starter_choose/birch_grass.bin",
+      "Bytes": 2048,
+      "Sha256": "2a56dc285465249ff659211de8f553fbcbcd7d9b064f1c9e58b7f00cb302667b"
+    },
+    {
+      "Path": "graphics/starter_choose/birch_bag.bin",
+      "Bytes": 1280,
+      "Sha256": "334892b2b29c5adcfc5e6bab2483b53ab706d6ddd59182530bcedcdddd274559"
+    },
+    {
+      "Path": "graphics/starter_choose/pokeball_selection.png",
+      "Bytes": 635,
+      "Sha256": "d1bcce939752ae20128d6b4c95011ce3c0f47d1b57c7e941d028d2b4c1635222"
+    },
+    {
+      "Path": "graphics/starter_choose/starter_circle.png",
+      "Bytes": 349,
+      "Sha256": "7dda1bbbc0def72ade4b1f1c53bea1a87ad796b47167868ab8d7c77fc768b208"
+    }
+  ],
+  "Outputs": [
+    {
+      "Path": "background.png",
+      "Bytes": 4588,
+      "Sha256": "fc030fefe1022f026c8a879bb9edfc3bee5ae4558833dfde5caf97bf1d6f2291"
+    },
+    {
+      "Path": "pokeball_selection.png",
+      "Bytes": 1333,
+      "Sha256": "1ceeca346be1ad31b50b27f96788404471a34b52f1d98835e17c6b42120e88f1"
+    },
+    {
+      "Path": "starter_circle.png",
+      "Bytes": 623,
+      "Sha256": "5e7d04fa6187d6137bbccd4ff3ed7a0aacbfa9f7f783904fd26fb34a4d4ef213"
+    },
+    {
+      "Path": "text.json",
+      "Bytes": 309,
+      "Sha256": "0630c3a7749d958e5e4b674b06101cfa003a754492ad8974c15eb89c0b8be91f"
+    }
+  ],
+  "ReusedDexMetadata": {
+    "Path": "C:\\Users\\PC\\Documents\\Codex\\opening-route103-full-campaign-001\\game\\src\\Emerald.Godot\\CaptureOriginal006\\dex.json",
+    "Sha256": "0c979c9a7948f0976cae17603a94c033365b1e2b620627f3615b538d917fe626"
+  },
+  "Policy": "Original indexed PNG and 32-column uncompressed source tilemaps, RGB5 expansion, palette bank and flips. No C execution."
+}

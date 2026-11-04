@@ -1,0 +1,48 @@
+{
+  "Schema": 1,
+  "Strings": {
+    "gText_TeachWhichMoveToPkmn": "Teach which {STR_VAR_3} to\n{STR_VAR_1}?",
+    "gText_MoveRelearnerTeachMoveConfirm": "Teach {STR_VAR_2}?",
+    "gText_PkmnNeedsToReplaceMove": "{STR_VAR_1} wants to learn the\nmove {STR_VAR_2}.\fHowever, {STR_VAR_1} already\nknows four moves.\fShould a move be deleted and\nreplaced with {STR_VAR_2}?",
+    "gText_StopLearningMove2": "Stop trying to teach\n{STR_VAR_2}?",
+    "gText_WhichMoveToForget": "Which move should be forgotten?{PAUSE_UNTIL_PRESS}",
+    "gText_PkmnLearnedMove4": "{STR_VAR_1} learned\n{STR_VAR_2}!{PAUSE_UNTIL_PRESS}",
+    "gText_12PoofForgotMove": "1, {PAUSE 15}2, and{PAUSE 15}\u2026 {PAUSE 15}\u2026 {PAUSE 15}\u2026 {PAUSE 15}{PLAY_SE SE_BALL_BOUNCE_1}Poof!\f{STR_VAR_1} forgot how to\nuse {STR_VAR_2}.\fAnd\u2026{PAUSE_UNTIL_PRESS}",
+    "gText_MoveNotLearned": "{STR_VAR_1} did not learn the\nmove {STR_VAR_2}.{PAUSE_UNTIL_PRESS}",
+    "gText_MoveRelearnerStop": "Stop trying to learn new\nmoves for {STR_VAR_1}?",
+    "gText_MoveRelearnerBattleMoves": "BATTLE MOVES",
+    "gText_MoveRelearnerContestMovesTitle": "CONTEST MOVES",
+    "gText_MoveRelearnerPP": "PP/",
+    "gText_MoveRelearnerPower": "POWER/",
+    "gText_MoveRelearnerAccuracy": "ACCURACY/",
+    "gText_MoveRelearnerAppeal": "APPEAL",
+    "gText_MoveRelearnerJam": "JAM",
+    "gText_HMMovesCantBeForgotten2": "HM moves can't be\nforgotten now."
+  },
+  "Flags": {
+    "P_ENABLE_MOVE_RELEARNERS": false,
+    "P_PRE_EVO_MOVES": false,
+    "P_ENABLE_ALL_LEVEL_UP_MOVES": false,
+    "P_TM_MOVES_RELEARNER": false,
+    "P_SUMMARY_MOVE_RELEARNER_FULL_PP": true,
+    "P_SORT_MOVES": false
+  },
+  "SourceHashes": {
+    "include/config/pokemon.h": "e476277d082276ac078452c44482cf9b3b6fb076159fe4745f0774bc276b85ba",
+    "include/constants/tms_hms.h": "649802a5a5fa8ce042d748e14770007a29f6a4fadc626f2bf8f2101436b0cb4a",
+    "src/pokemon.c": "238b9b33710afd09aa66d85119a57f9bbe1d45ea83fadf64254ccb3dffb92d09",
+    "src/pokemon_summary_screen.c": "4b4af387643ea27f07fa39b0aa0ad81581bce584dfed8c56d48b7899efb587c9",
+    "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+    "src/evolution_scene.c": "a3e06b638814cacba3965c7ab242e50e90c486d5c4ab9c212c8a3bcd9f6d57c0",
+    "src/chooseboxmon.c": "3f72b0ccec6a727ebfd11c67f4790621283582f1e7ff790e109c74d71c03e57f",
+    "src/move_relearner.c": "4b2a328fcb08b8c7390c2073cbf8a09f1d8d304e82039a86ed8f47323116c4f8",
+    "src/menu_specialized.c": "a46460ce3f2ee21abde89c5bf65d11e292b09d6dac7bcc3a52c95ad71bb6dd15",
+    "src/strings.c": "81d68e1abd6436210af309bcbfc89f01d8e857e4237d74a90d8e02e949b679de",
+    "include/config/summary_screen.h": "ddaef0f2a089d9e09b053d7df3d123c524bdd862c866a9c3eb0cf38a7e4f6849"
+  },
+  "SourceClock": {
+    "FreeSlotFanfare": "MUS_LEVEL_UP",
+    "ReplacementFanfare": null,
+    "ReplacementPoofCue": "SE_BALL_BOUNCE_1"
+  }
+}

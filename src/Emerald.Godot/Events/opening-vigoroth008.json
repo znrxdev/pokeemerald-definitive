@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "PlayersHouse_1F_EventScript_Vigoroth1",
+      "program": {
+        "schemaVersion": 1,
+        "label": "PlayersHouse_1F_EventScript_Vigoroth1",
+        "backend": "linear-event",
+        "sourcePath": "data/scripts/players_house.inc",
+        "sourceLine": 368,
+        "sourceSha256": "69FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitSe",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playMonCry",
+            "argument": "SPECIES_VIGOROTH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "CRY_MODE_NORMAL"
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_Vigoroth1",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMonCry",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "PlayersHouse_1F_EventScript_Vigoroth2",
+      "program": {
+        "schemaVersion": 1,
+        "label": "PlayersHouse_1F_EventScript_Vigoroth2",
+        "backend": "linear-event",
+        "sourcePath": "data/scripts/players_house.inc",
+        "sourceLine": 378,
+        "sourceSha256": "69FED923B9CA7FF72659650263E1F58534CD1103C7BBFDB76E47ABC177B5E33D",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitSe",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playMonCry",
+            "argument": "SPECIES_VIGOROTH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "CRY_MODE_NORMAL"
+          },
+          {
+            "code": "message",
+            "argument": "PlayersHouse_1F_Text_Vigoroth2",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMonCry",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_1F_Text_Vigoroth1",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+      "sourceLine": 364,
+      "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+      "rawText": "Fugiiiiih!",
+      "displayText": "Fugiiiiih!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PlayersHouse_1F_Text_Vigoroth2",
+      "sourcePath": "data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc",
+      "sourceLine": 367,
+      "sourceSha256": "1725BC3302A5207F8B4103212DDB91453D4B3C1DC7D73F5621F8FCABABE4E3E4",
+      "rawText": "Huggoh, uggo uggo\u2026",
+      "displayText": "Huggoh, uggo uggo\u2026",
+      "controls": []
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

@@ -1,0 +1,79 @@
+{
+  "Schema": 1,
+  "PcBehavior": 131,
+  "CancelResult": 127,
+  "Strings": {
+    "gText_SomeonesPC": "SOMEONE'S PC",
+    "gText_LanettesPC": "LANETTE'S PC",
+    "gText_PlayersPC": "{PLAYER}'s PC",
+    "gText_LogOff": "LOG OFF",
+    "gText_WhatWouldYouLike": "What would you like to do?",
+    "gText_NoMailHere": "There's no MAIL here.{PAUSE_UNTIL_PRESS}",
+    "gText_GoBackPrevMenu": "Go back to the\nprevious menu.",
+    "gText_PartyFull": "Your party is full!",
+    "gText_JustOnePkmn": "There is just one POKéMON with you.",
+    "sText_WithdrawHowManyItems": "Withdraw how many\n{STR_VAR_1}?",
+    "sText_WithdrawXItems": "Withdrew {STR_VAR_2}\n{STR_VAR_1}.",
+    "sText_NoRoomInBag": "There is no more\nroom in the BAG.",
+    "sText_TooImportantToToss": "That's much too\nimportant to toss\nout!",
+    "gText_Decorate": "DECORATE",
+    "gText_PutAway": "PUT AWAY",
+    "gText_Toss2": "TOSS",
+    "gText_Cancel": "CANCEL",
+    "gText_PutOutSelectedDecorItem": "Put out the selected decoration item.",
+    "gText_StoreChosenDecorInPC": "Store the chosen decoration in the PC.",
+    "gText_ThrowAwayUnwantedDecors": "Throw away unwanted decorations.",
+    "gText_NoDecorations": "There are no decorations.{PAUSE_UNTIL_PRESS}",
+    "gText_NoDecorationsInUse": "There are no decorations in use.{PAUSE_UNTIL_PRESS}"
+  },
+  "ItemDescriptions": [
+    "Take out items from the PC.",
+    "Store items in the PC.",
+    "Throw away items stored in the PC.",
+    "Go back to the\nprevious menu."
+  ],
+  "StorageMenu": [
+    {
+      "Id": "OPTION_MOVE_MONS",
+      "Label": "MOVE POKéMON",
+      "Description": "Organize the POKéMON in BOXES and\nin your party."
+    },
+    {
+      "Id": "OPTION_DEPOSIT",
+      "Label": "DEPOSIT POKéMON",
+      "Description": "Store POKéMON in your party in BOXES."
+    },
+    {
+      "Id": "OPTION_WITHDRAW",
+      "Label": "WITHDRAW POKéMON",
+      "Description": "Move POKéMON stored in BOXES to\nyour party."
+    },
+    {
+      "Id": "OPTION_MOVE_ITEMS",
+      "Label": "MOVE ITEMS",
+      "Description": "Move items held by any POKéMON\nin a BOX or your party."
+    },
+    {
+      "Id": "OPTION_EXIT",
+      "Label": "SEE YA!",
+      "Description": "Return to the previous menu."
+    }
+  ],
+  "SourceHashes": {
+    "src/strings.c": "81d68e1abd6436210af309bcbfc89f01d8e857e4237d74a90d8e02e949b679de",
+    "src/player_pc.c": "b28ac4aff87c54bbef59a0a578e8cc4ba63b09204663bc4588b2093a798f76a1",
+    "src/pokemon_storage_system.c": "669df6b3ed00181f42bb93838b6f2261ed9fa4631dfcd5c9daa47a58fbd8a076",
+    "include/config/overworld.h": "85d30914688cbc1c24226568977333fc3656befc558f3840d8b1c2c3671cb2fd",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "data/scripts/pc.inc": "511ef15afa174099711c1716eecbfd4532b5178862f56dc4bc6afa2e7e741f23",
+    "src/script_menu.c": "155ea1f262932b95f82ea0445661f36c19d8e2292330982b573f18477871d1d1",
+    "src/field_control_avatar.c": "57b0d66868c3c574f798956871914a819a7ccafd4c9f1acee6900f5477d0251a",
+    "src/field_specials.c": "2e339c26eff16861888faeb20d4360bd848f85878e8ccd3a3d032eda4f86e3f5",
+    "include/constants/script_menu.h": "f5dc5a92358778074d1f875f5dd0a74ea7448fa400dd84029c9af16548e283b9",
+    "include/constants/metatile_behaviors.h": "ccb946b19de04c6bd7f4c5a36fd25fae09623a07ea9e3cf36a63a62c2a63b5c2"
+  },
+  "EntryConditions": {
+    "FLAG_SYS_PC_LANETTE": 0,
+    "FLAG_SYS_GAME_CLEAR": 0
+  }
+}

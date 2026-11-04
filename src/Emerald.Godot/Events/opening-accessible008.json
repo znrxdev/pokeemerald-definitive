@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "Route103_EventScript_Boy",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route103_EventScript_Boy",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route103/scripts.inc",
+        "sourceLine": 190,
+        "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route103_Text_ShouldHaveBroughtPotion",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route103_EventScript_RouteSign",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route103_EventScript_RouteSign",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route103/scripts.inc",
+        "sourceLine": 198,
+        "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route103_Text_RouteSign",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "Route103_Text_ShouldHaveBroughtPotion",
+      "sourcePath": "data/maps/Route103/scripts.inc",
+      "sourceLine": 341,
+      "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+      "rawText": "My POK\u00E9MON is staggeringly tired\u2026\\nI should have brought a POTION\u2026",
+      "displayText": "My POK\u00E9MON is staggeringly tired\u2026\nI should have brought a POTION\u2026",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route103_Text_RouteSign",
+      "sourcePath": "data/maps/Route103/scripts.inc",
+      "sourceLine": 350,
+      "sourceSha256": "FEEEF10AEA0673DF7D1A6DD9D3040EDB230A0814F4474D37E29C4A2C469DB2BC",
+      "rawText": "ROUTE 103\\n{DOWN_ARROW} OLDALE TOWN",
+      "displayText": "ROUTE 103\n{DOWN_ARROW} OLDALE TOWN",
+      "controls": [
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

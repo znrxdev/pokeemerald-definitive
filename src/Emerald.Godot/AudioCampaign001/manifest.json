@@ -1,0 +1,138 @@
+{
+  "Schema": 1,
+  "Scope": "SIX_SOURCE_NORMAL_CRIES_ONLY",
+  "Assets": [
+    {
+      "Species": "TREECKO",
+      "Source": "sound/direct_sound_samples/cries/treecko.wav",
+      "Output": "treecko.wav",
+      "Bytes": 5800,
+      "Sha256": "4b766322bca88c8d7400fd54bbbd1d7002a30e290ab049b8d273773862fdfd16",
+      "SampleRate": 10512,
+      "Channels": 1,
+      "SampleWidthBytes": 1,
+      "Frames": 5756,
+      "Seconds": 0.5475646879756468,
+      "Kind": "ORIGINAL_SOURCE_PCM_COPY",
+      "SourceExecuted": false
+    },
+    {
+      "Species": "TORCHIC",
+      "Source": "sound/direct_sound_samples/cries/torchic.wav",
+      "Output": "torchic.wav",
+      "Bytes": 4804,
+      "Sha256": "8a519f27f1c8b8e2c18b83ab49819153f1f40525baa62f66e204ccbd4e5e8f71",
+      "SampleRate": 10512,
+      "Channels": 1,
+      "SampleWidthBytes": 1,
+      "Frames": 4760,
+      "Seconds": 0.4528158295281583,
+      "Kind": "ORIGINAL_SOURCE_PCM_COPY",
+      "SourceExecuted": false
+    },
+    {
+      "Species": "MUDKIP",
+      "Source": "sound/direct_sound_samples/cries/mudkip.wav",
+      "Output": "mudkip.wav",
+      "Bytes": 3740,
+      "Sha256": "ad6fd9a43be67271f3004f84e7ff092c43b374075df1429b45da48e7fb7a0872",
+      "SampleRate": 10512,
+      "Channels": 1,
+      "SampleWidthBytes": 1,
+      "Frames": 3696,
+      "Seconds": 0.3515981735159817,
+      "Kind": "ORIGINAL_SOURCE_PCM_COPY",
+      "SourceExecuted": false
+    },
+    {
+      "Species": "POOCHYENA",
+      "Source": "sound/direct_sound_samples/cries/poochyena.wav",
+      "Output": "poochyena.wav",
+      "Bytes": 4620,
+      "Sha256": "77e9b53bc6dd18a28b7512bb78a405fe49eac7df43e37e37dfe0c0164440c8cf",
+      "SampleRate": 10512,
+      "Channels": 1,
+      "SampleWidthBytes": 1,
+      "Frames": 4576,
+      "Seconds": 0.4353120243531202,
+      "Kind": "ORIGINAL_SOURCE_PCM_COPY",
+      "SourceExecuted": false
+    },
+    {
+      "Species": "ZIGZAGOON",
+      "Source": "sound/direct_sound_samples/cries/zigzagoon.wav",
+      "Output": "zigzagoon.wav",
+      "Bytes": 5748,
+      "Sha256": "27d23d447768c973538a29d482295a49e0ea3c7e91e1623fd7cb5eaad282d832",
+      "SampleRate": 10512,
+      "Channels": 1,
+      "SampleWidthBytes": 1,
+      "Frames": 5704,
+      "Seconds": 0.5426179604261796,
+      "Kind": "ORIGINAL_SOURCE_PCM_COPY",
+      "SourceExecuted": false
+    },
+    {
+      "Species": "WURMPLE",
+      "Source": "sound/direct_sound_samples/cries/wurmple.wav",
+      "Output": "wurmple.wav",
+      "Bytes": 4376,
+      "Sha256": "d5a4ad46f3c6125f6d4791145d34e4f8b002c217a1518e1a48c7f6b519a2344f",
+      "SampleRate": 10512,
+      "Channels": 1,
+      "SampleWidthBytes": 1,
+      "Frames": 4332,
+      "Seconds": 0.4121004566210046,
+      "Kind": "ORIGINAL_SOURCE_PCM_COPY",
+      "SourceExecuted": false
+    }
+  ],
+  "SourceRoot": "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+  "SourceAnchors": [
+    {
+      "Path": "src/starter_choose.c",
+      "Sha256": "5ceb3e65187d9c00de5738c2ada9a73f23bd6cf982e21227067d057358d09c16"
+    },
+    {
+      "Path": "src/pokeball.c",
+      "Sha256": "660689d249e70ccd972abad3cbb20e80364d60289b2462895bc9211088e822c2"
+    },
+    {
+      "Path": "src/battle_main.c",
+      "Sha256": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d"
+    },
+    {
+      "Path": "src/battle_gfx_sfx_util.c",
+      "Sha256": "afe5bc764192b49af844b7c6bdcee3d97581a029b1d0eee2ff6dfa6f9c4fda32"
+    },
+    {
+      "Path": "src/battle_interface.c",
+      "Sha256": "c5bdfd432712ef5b9e28ffffa5fce7744a77cd279a1b1d1da69d30554df1ed70"
+    },
+    {
+      "Path": "src/sound.c",
+      "Sha256": "a00e1fa37926e37af99b11604758c2d2aad4b9ae9bc01fefe4851858318ddd91"
+    },
+    {
+      "Path": "include/config/battle.h",
+      "Sha256": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a"
+    },
+    {
+      "Path": "include/constants/sound.h",
+      "Sha256": "f304f178686da44755cf7f11a45f9fc69265318019141e2cd54e85ca73de6de0"
+    },
+    {
+      "Path": "sound/cry_tables.inc",
+      "Sha256": "fee2ac6ded2a9bc1ec7c70871e6dd6a5f6e35c62ebb68165ca34e74982f1db29"
+    },
+    {
+      "Path": "sound/direct_sound_data.inc",
+      "Sha256": "cf953a4d730f0ed5321c9d839ec222f6116586ba9543fdbc7d443a53d8dffecd"
+    },
+    {
+      "Path": "asm/macros/music_voice.inc",
+      "Sha256": "d3bf52d2d0a27561011698626a01b13e4e16c4ba6a2e718259d1b98c0a915f6b"
+    }
+  ],
+  "Boundary": "No MPlay/ADPCM mixer equivalence, BGM, weak/KO modes, sound effects or audible acceptance claimed"
+}

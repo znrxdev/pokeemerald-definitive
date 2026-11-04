@@ -7,7 +7,7 @@ namespace Emerald.Application;
 internal static class GameSaveValidation
 {
     private static readonly IReadOnlyDictionary<int, ValidatedMoveMetadata> KnownMoves = MoveParityCatalog.Entries.ToDictionary(p => (int)p.Metadata.Id, p => p.Metadata);
-    public static void Validate(GameSaveStateV1 state, WorldMapCatalogue maps)
+    public static void Validate(GameSaveStateV1 state, WorldMapCatalogue maps, InventoryStack008[]? stacks008=null)
     {
         if (state.Party is null || state.Party.Length != PartyState.MaxPartySize || state.ActiveSlot is < -1 or >= PartyState.MaxPartySize
             || state.ActiveSlot >= 0 && state.Party[state.ActiveSlot] is null)
@@ -18,17 +18,19 @@ internal static class GameSaveValidation
         if (state.Money > WalletState.MaxMoney) throw new InvalidDataException("Money exceeds the source cap.");
         if (state.WorldRandom is not { Stream: 1 }) throw new InvalidDataException("Missing or incompatible world STREAM1 state.");
         var bag = state.Inventory ?? throw new InvalidDataException("Missing inventory.");
+        if (stacks008 is not null && bag.SourcePocketProfile is null)
+            throw new InvalidDataException("Physical BAG data cannot be assigned to a legacy inventory.");
         if (bag.Items is null || bag.Items.Length > 4096 || bag.DistinctItemCapacity is < 1 or > 4096
             || bag.Items.Any(i => i is null || i.Count == 0 || i.Id == 0 || (bag.SourcePocketProfile is null && !KnownItem(i.Id)))
             || bag.Items.Select(i => i.Id).Distinct().Count() != bag.Items.Length)
             throw new InvalidDataException("Invalid inventory items, quantities or capacity.");
         _ = InventoryState.FromCheckpoint104(new(bag.DistinctItemCapacity, bag.Items.ToDictionary(i => (ItemId)i.Id, i => i.Count))
-            { SourcePocketProfile133 = bag.SourcePocketProfile });
+            { SourcePocketProfile133 = bag.SourcePocketProfile, SourceStacks008 = stacks008 });
         ValidateWorld(state.World ?? throw new InvalidDataException("Missing world."), maps);
         ValidateActors(state.Actors ?? throw new InvalidDataException("Missing source actors."), state.World, maps);
     }
 
-    private static void ValidatePokemon(SavedPokemonV1 m)
+    internal static void ValidatePokemon(SavedPokemonV1 m)
     {
         if (m.IVs is not { Length: 6 } || m.EVs is not { Length: 6 } || m.Moves is null || m.Moves.Length > 4
             || !Enum.IsDefined(m.Nature) || !Enum.IsDefined(m.Status) || m.Level is < 1 or > 100)

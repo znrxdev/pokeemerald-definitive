@@ -23,10 +23,8 @@ public static class CampaignBattleRules066
     public static EffortValues EnemyEvYield=>new(0,0,0,(ushort)Data.ZigzagoonSpeedEv,0,0);
     public static IReadOnlyList<MoveId> InitialMoves(SpeciesId species,int level)
     {
-        if(level>5||!Data.InitialMoves.TryGetValue(species.ToString(),out var rows))throw new NotSupportedException("Unreviewed campaign learnset/level.");
-        var moves=rows.Where(m=>m.Level<=level).Select(m=>(MoveId)m.Id).Distinct().TakeLast(4).ToArray();
-        foreach(var move in moves){_=MoveCatalog.Get(move);_=BattleSourceRules.Priority(move);_=SourceCriticalRules.Move(move);}
-        if(moves.Length==0)throw new NotSupportedException("No executable initial source moves.");return moves;
+        if(level is <1 or >5||!Data.InitialMoves.ContainsKey(species.ToString()))throw new NotSupportedException("Unreviewed campaign learnset/level.");
+        return SourceProgressionRules067.InitialMoves(species,(byte)level);
     }
     public static PartyPokemon Create(SpeciesId species,byte level,ref Sfc32Random random)
     {

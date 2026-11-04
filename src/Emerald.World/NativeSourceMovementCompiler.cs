@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Emerald.World;
 
-public enum SourceMovementKind : byte { Directional, InPlace, Delay, OriginalDirection, Visibility, FacePlayer, Facing, FacingLock, Jump, Emote, JumpFar }
+public enum SourceMovementKind : byte { Directional, InPlace, Delay, OriginalDirection, Visibility, FacePlayer, Facing, FacingLock, Jump, Emote, JumpFar, JumpInPlace, LandingEffect }
 public readonly record struct SourceMovementInstruction(string Command, Facing? Direction, bool Supported, SourceMovementKind Kind = SourceMovementKind.Directional, int DurationTicks = 1);
 public sealed record SourceMovementProgram(string Label, string SourcePath,
     IReadOnlyList<SourceMovementInstruction> Instructions, IReadOnlyList<string> UnsupportedCommands)
@@ -110,6 +110,14 @@ public static class NativeSourceMovementCompiler
 
     public static SourceMovementInstruction DecodeTimed(string command)
     {
+        if(command is "disable_jump_landing_ground_effect" or "enable_jump_landing_ground_effect")
+            return new(command,null,true,SourceMovementKind.LandingEffect,1);
+        if(command is "jump_in_place_down" or "jump_in_place_up" or "jump_in_place_left" or "jump_in_place_right")
+        {
+            var facing=command.EndsWith("up",StringComparison.Ordinal)?Facing.Up:command.EndsWith("down",StringComparison.Ordinal)?Facing.Down:command.EndsWith("left",StringComparison.Ordinal)?Facing.Left:Facing.Right;
+            return new(command,facing,true,SourceMovementKind.JumpInPlace,16);
+        }
+        if (command == "nurse_joy_bow") return new(command, Facing.Down, true, SourceMovementKind.InPlace, 50);
         if(command=="emote_exclamation_mark")return new(command,null,true,SourceMovementKind.Emote,1);
         if(command is "set_invisible" or "set_visible")return new(command,null,true,SourceMovementKind.Visibility,1);
         if(command is "jump_2_up" or "jump_2_down" or "jump_2_left" or "jump_2_right")

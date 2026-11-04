@@ -4,6 +4,18 @@ using System.Text.Json;
 
 public static class ProductControls001
 {
+    public static bool HandleWindowShortcut(InputEventKey key)
+    {
+        var physical = key.PhysicalKeycode != Key.None ? key.PhysicalKeycode : key.Keycode;
+        if (physical != Key.F11 || !key.AltPressed) return false;
+        if (key.Pressed && !key.Echo)
+        {
+            bool fullscreen = DisplayServer.WindowGetMode() is DisplayServer.WindowMode.Fullscreen
+                or DisplayServer.WindowMode.ExclusiveFullscreen;
+            DisplayServer.WindowSetMode(fullscreen ? DisplayServer.WindowMode.Windowed : DisplayServer.WindowMode.Fullscreen);
+        }
+        return true;
+    }
     public static GameKeyBindings001 Load(string[] args)
     {
         string? saves=args.FirstOrDefault(a=>a.StartsWith("--save-dir="))?.Split('=',2)[1];

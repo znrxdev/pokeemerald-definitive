@@ -11,6 +11,16 @@ public static class SourceObjectVisibilityPolicy
 {
     public static SourceObjectVisibility EvaluateVisibility(SourceObjectEvent definition, WorldState world)
     {
+        // Owner-approved edition choice: keep the rival's decorative ball after
+        // the meeting. The native scene still owns its flags and progression;
+        // the player's bedroom and collectible item balls retain their rules.
+        bool rivalBedroom = world.PlayerGender == 0
+            ? definition.Map == "MAP_LITTLEROOT_TOWN_MAYS_HOUSE_2F"
+            : definition.Map == "MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F";
+        if (rivalBedroom && definition.ScriptSymbol.EndsWith("_EventScript_RivalsPokeBall", StringComparison.Ordinal)
+            && definition.VisibilityFlag.EndsWith("_2F_POKE_BALL", StringComparison.Ordinal)
+            && world.GetVar("VAR_LITTLEROOT_RIVAL_STATE") >= 3)
+            return new(SourceObjectVisibilityKind.AlwaysVisible, true, true, "edition: rival's decorative ball remains after meeting");
         if (string.IsNullOrWhiteSpace(definition.VisibilityFlag) || definition.VisibilityFlag == "0")
             return new(SourceObjectVisibilityKind.AlwaysVisible, true, true, "source flag 0");
         if (definition.VisibilityFlag.StartsWith("FLAG_", StringComparison.Ordinal))
@@ -250,6 +260,16 @@ public sealed partial class NativeNpcState
     }
     public void SetMovementLocked(bool locked) => MovementLocked = locked;
     public void SetFacing(Facing direction) => Facing = direction;
+    // MovementAction_FaceOriginalDirection indexes the current movement type,
+    // including setobjectmovementtype changes made by a map/event callback.
+    public Facing OriginalFacing => MovementType switch
+    {
+        "MOVEMENT_TYPE_FACE_UP" => Facing.Up,
+        "MOVEMENT_TYPE_FACE_DOWN" or "MOVEMENT_TYPE_LOOK_AROUND" or "MOVEMENT_TYPE_WANDER_AROUND" => Facing.Down,
+        "MOVEMENT_TYPE_FACE_LEFT" => Facing.Left,
+        "MOVEMENT_TYPE_FACE_RIGHT" => Facing.Right,
+        _ => Definition.Facing
+    };
     public void SetPosition(ushort x, ushort y) { X = x; Y = y; }
     public void SetMovementType(string movementType)
     {
@@ -278,7 +298,7 @@ public sealed partial class NativeNpcState
         world.SetDynamicObjectPosition($"{Definition.Map}:{Definition.LocalId}", Definition.Map, X, Y);
         return true;
     }
-    public bool Tick(WorldState world)
+    public bool Tick(WorldState world, MapPosition? playerFrom = null)
     {
         if (MovementLocked || MovementType != "MOVEMENT_TYPE_WANDER_AROUND") return false;
         var direction = WanderCycle[_cycleIndex++ % WanderCycle.Length];
@@ -289,9 +309,13 @@ public sealed partial class NativeNpcState
         var maxX = Definition.X + Definition.MovementRangeX;
         var minY = Definition.Y - Definition.MovementRangeY;
         var maxY = Definition.Y + Definition.MovementRangeY;
-        if (nx < minX || nx > maxX || ny < minY || ny > maxY || (nx, ny) == (world.Position.X, world.Position.Y) ||
-            !world.CanMoveObject(Definition.Map, X, Y, nx, ny, direction)) return false;
-        X = (ushort)nx; Y = (ushort)ny; AcceptedMoves++; return true;
+        if (nx < minX || nx > maxX || ny < minY || ny > maxY || nx < 0 || ny < 0 ||
+            (nx, ny) == (world.Position.X, world.Position.Y) ||
+            (playerFrom is {} from && (nx, ny) == (from.X, from.Y)) ||
+            world.IsDynamicObjectBlocked(Definition.Map,(ushort)nx,(ushort)ny) ||
+            !TryMove(world,direction)) return false;
+        AcceptedMoves++;
+        return true;
     }
     public MapPosition Position => new(Definition.Map, X, Y);
 }

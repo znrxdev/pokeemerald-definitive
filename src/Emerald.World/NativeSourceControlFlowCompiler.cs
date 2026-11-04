@@ -28,7 +28,17 @@ public static class NativeSourceControlFlowCompiler
         var entryLine = 0;
         foreach (var path in NativeSourceMovementCompiler.EnumerateSourceScriptFiles(root))
         {
-            var blocks = ParseBlocks(File.ReadAllLines(path));
+            var lines = File.ReadAllLines(path);
+            string relative = Path.GetRelativePath(root, path).Replace('\\', '/');
+            bool importsNurse = label == "OldaleTown_PokemonCenter_1F_EventScript_Nurse" ||
+                label == "EventScript_AfterWhiteOutHeal" ||
+                label.StartsWith("Common_EventScript_PkmnCenterNurse", StringComparison.Ordinal) ||
+                label.StartsWith("EventScript_PkmnCenterNurse_", StringComparison.Ordinal);
+            if (importsNurse && relative == "data/scripts/pkmn_center_nurse.inc")
+                SourceCampaignServiceLowering001.ProjectNurseConditions(root, lines);
+            bool sourceMessageTiming = relative is "data/scripts/pkmn_center_nurse.inc" or
+                "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc" or "data/scripts/pc.inc";
+            var blocks = ParseBlocks(lines, sourceMessageTiming);
             foreach (var pair in blocks)
             {
                 if (allBlocks.ContainsKey(pair.Key))
@@ -60,7 +70,9 @@ public static class NativeSourceControlFlowCompiler
                 if (!allBlocks.TryGetValue(current, out var body)) { unsupported.Add($"missing-label:{current}"); continue; }
                 foreach (var line in body)
                 {
-                    if(entryConditions is{Count:>0}&&(line.Command is "special" or "specialvar" or "trainerbattle_single" or "trainerbattle_no_intro")&&!(line.Command=="special"&&line.Args=="HealPlayerParty"))throw new NotSupportedException("Cannot prove constrained vars unchanged across an implicit source service.");
+                    if(line.Command=="giveitem"&&entryConditions?.Keys.Any(key=>key is "VAR_0x8000" or "VAR_0x8001" or "VAR_0x8006" or "VAR_0x8007" or "VAR_RESULT")==true)
+                        throw new NotSupportedException("A constrained gift scratch variable is written implicitly.");
+                    if(entryConditions is{Count:>0}&&(line.Command is "special" or "specialvar" or "trainerbattle_single" or "trainerbattle_no_intro")&&!(line.Command=="special"&&line.Args=="HealPlayerParty")&&!SourceCampaignServiceLowering001.PcSpecialPreservesEntry(line.Command,line.Args,entryConditions))throw new NotSupportedException("Cannot prove constrained vars unchanged across an implicit source service.");
                     if(entryConditions?.ContainsKey("VAR_0x8000")==true&&line.Command=="switch")throw new NotSupportedException("Source switch modifies constrained scratch variable.");
                     if(entryConditions?.ContainsKey("VAR_RESULT")==true&&(line.Command=="checkplayergender"||line.Command=="msgbox"&&line.Args.Contains("MSGBOX_YESNO",StringComparison.Ordinal)))throw new NotSupportedException("Constrained result is modified implicitly.");
                     if(entryConditions is{Count:>0}&&(line.Command is "setflag" or "clearflag")&&entryConditions.ContainsKey(line.Args))throw new NotSupportedException("A constrained source flag is written by a reachable block.");
@@ -122,18 +134,36 @@ public static class NativeSourceControlFlowCompiler
         }
         return result;
     }
-    private static Dictionary<string, List<SourceLine>> ParseBlocks(string[] lines)
+    private static Dictionary<string, List<SourceLine>> ParseBlocks(string[] lines, bool sourceMessageTiming)
     {
         var result = new Dictionary<string, List<SourceLine>>(StringComparer.Ordinal);
         string? current = null;
+        int conditionDepth = 0;
         for (var i = 0; i < lines.Length; i++)
         {
+            if (SourceCampaignServiceLowering001.IsConditionalDirective(lines[i]))
+            {
+                conditionDepth = Math.Max(0, conditionDepth + SourceCampaignServiceLowering001.ConditionalDepthDelta(lines[i]));
+                if (current is not null) result[current].Add(new("unresolved_source_condition", lines[i].Trim(), i + 1));
+                continue;
+            }
             var lm = Label.Match(lines[i]);
-            if (lm.Success) { current = lm.Groups["name"].Value; result[current] = []; continue; }
+            if (lm.Success)
+            {
+                current = lm.Groups["name"].Value; result[current] = [];
+                if (conditionDepth > 0) result[current].Add(new("unresolved_source_condition", "conditional source label", i + 1));
+                continue;
+            }
             if (current is null) continue;
+            // Conditional assembly/C preprocessing is not ordinary script
+            // whitespace. Refuse a reachable unresolved branch instead of
+            // executing both sides. Existing imported programs are unchanged.
             var cm = Command.Match(lines[i]);
-            if (cm.Success && !cm.Groups["name"].Value.StartsWith(".", StringComparison.Ordinal))
-                result[current].Add(new(cm.Groups["name"].Value, cm.Groups["args"].Value.Trim(), i + 1));
+            if (!cm.Success) continue;
+            string command = cm.Groups["name"].Value;
+            if (sourceMessageTiming && command is "message" or "waitmessage" or "waitbuttonpress")
+                command = "source_" + command;
+            result[current].Add(new(command, cm.Groups["args"].Value.Trim(), i + 1));
         }
         return result;
     }
@@ -152,8 +182,8 @@ public static class NativeSourceControlFlowCompiler
 
     private static bool IsSupportedCommand(string command) => command switch
     {
-        "faceplayer" or "lock" or "lockall" or "release" or "releaseall" or "msgbox" or "message" or "closemessage" or
-        "bufferleadmonspeciesname" or "turnobject" or "savebgm" or "fadedefaultbgm" or "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "fadescreen" or "checkplayergender" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
+        "giveitem" or "faceplayer" or "lock" or "lockall" or "release" or "releaseall" or "msgbox" or "message" or "closemessage" or "source_message" or "source_waitmessage" or "source_waitbuttonpress" or
+        "bufferleadmonspeciesname" or "turnobject" or "savebgm" or "fadedefaultbgm" or "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "pokemart" or "fadescreen" or "checkplayergender" or "hidefollower" or "dofieldeffect" or "waitfieldeffect" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
         "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" or "waitmessage" or "waitbuttonpress" or "applymovement" or "waitmovement" or "delay" or "trainerbattle_single" or "trainerbattle_no_intro" or "fadescreenswapbuffers" or "callnative" or "textcolor" or "switch" or "case" or
         "setmetatile" or "setberrytree" or "setrespawn" or "setdynamicwarp" or "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "setobjectmovementtype" => true,
         _ => false
@@ -166,24 +196,46 @@ public static class NativeSourceControlFlowCompiler
         bool Literal(string token,out int value)
         {
             if(ResolveLiteral(token,out value))return true;
+            if(SourceCampaignServiceLowering001.TryPcLocation(root,token,out value))return true;
+            if(SourceCampaignServiceLowering001.TryMenuInput(root,token,out value))return true;
             if(!token.StartsWith("DIR_",StringComparison.Ordinal))return false;
             value=SourceSceneRules066.ResolveDirection(root,token);return true;
         }
         switch (line.Command)
         {
+            case "giveitem": SourceGiftItemLowering006.Lower(root, line.Args, ops); break;
             case "lock" or "lockall": ops.Add(new(EventOpCode.LockAll)); break;
             case "release" or "releaseall": ops.Add(new(EventOpCode.ReleaseAll)); break;
             case "msgbox": SourceMessageLowering.Lower(line.Args,ops,unsupported); break;
             case "message": if (a.Length > 0) ops.Add(new(EventOpCode.Message,a[0])); break;
+            case "source_message" when a.Length == 1:
+                ops.Add(new(EventOpCode.Message, a[0], Value: 1)); break;
+            case "source_waitmessage":
+                ops.Add(new(EventOpCode.WaitMessagePrinted)); break;
+            case "source_waitbuttonpress":
+                ops.Add(new(EventOpCode.WaitMessageButton)); break;
             case "faceplayer": ops.Add(new(EventOpCode.FacePlayer,Target:"SELECTED")); break;
             case "closemessage": ops.Add(new(EventOpCode.CloseMessage)); break;
             case "playse": ops.Add(new(EventOpCode.PlaySe, a.FirstOrDefault() ?? "")); break;
+            case "waitse" when line.Args.Length == 0: ops.Add(new(EventOpCode.WaitSe)); break;
+            case "waitmoncry" when line.Args.Length == 0: ops.Add(new(EventOpCode.WaitMonCry)); break;
+            case "playmoncry" when a.Length == 2 && SourceSoundService.SupportsCry(a[0], a[1]):
+                ops.Add(new(EventOpCode.PlayMonCry, a[0], Argument2: a[1])); break;
             case "playbgm": ops.Add(new(EventOpCode.PlayBgm, a.FirstOrDefault() ?? "",a.Length>1&&a[1]=="TRUE"?1:0)); break;
             case "savebgm":ops.Add(new(EventOpCode.SaveBgm,a[0]));break;
             case "fadedefaultbgm":ops.Add(new(EventOpCode.FadeDefaultBgm));break;
             case "playfanfare": ops.Add(new(EventOpCode.PlayFanfare, a.FirstOrDefault() ?? "")); break;
             case "waitfanfare": ops.Add(new(EventOpCode.WaitFanfare)); break;
+            case "special" when a.Length == 1 && a[0] == "DoWaldaNamingScreen":
+                ops.Add(new(EventOpCode.Special, a[0], Argument2: "VAR_0x8004")); break;
             case "special": ops.Add(new(EventOpCode.Special, a.FirstOrDefault() ?? "")); break;
+            case "hidefollower" when a.Length == 1 && a[0] == "0":
+                ops.Add(new(EventOpCode.SourceNoOp, "FollowingPokemonDisabled")); break;
+            case "dofieldeffect" when a.Length == 1 && a[0] == "FLDEFF_POKECENTER_HEAL":
+                ops.Add(new(EventOpCode.Special, "StartPokemonCenterHeal")); break;
+            case "waitfieldeffect" when a.Length == 1 && a[0] == "FLDEFF_POKECENTER_HEAL":
+                ops.Add(new(EventOpCode.Special, "WaitPokemonCenterHeal")); break;
+            case "pokemart": ops.Add(SourceCampaignServiceLowering001.Pokemart(root,line.Args)); break;
             case "specialvar" when a.Length == 2 && !string.IsNullOrWhiteSpace(a[0]) && a[0].StartsWith("VAR_", StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(a[1]):
                 ops.Add(new(EventOpCode.SpecialVar, a[1], Target: a[0])); break;
             case "trainerbattle_no_intro" when a.Length==2&&a.All(value=>!string.IsNullOrWhiteSpace(value)):

@@ -1,0 +1,772 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedexEvent",
+      "program": {
+        "schemaVersion": 1,
+        "label": "LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedexEvent",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+        "sourceLine": 145,
+        "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Movement_PlayerEnterLabForPokedex",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_ProfessorBirchsLab_Movement_PlayerEnterLabForPokedex\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00228C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "5",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "25",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Movement_RivalApproachPlayer",
+            "value": 0,
+            "target": "LOCALID_BIRCHS_LAB_RIVAL",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022LittlerootTown_ProfessorBirchsLab_Movement_RivalApproachPlayer\u0022,\u0022SourcePath\u0022:\u0022data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00228C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CheckPlayerGender",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "MALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "33",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "FEMALE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "53",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_BIRCH_LAB_STATE",
+            "value": 5,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_ADVENTURE_STARTED",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_OLDALE_TOWN_STATE",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_RIVAL_STATE",
+            "value": 4,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_LITTLEROOT_TOWN_STATE",
+            "value": 3,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playFanfare",
+            "argument": "MUS_OBTAIN_ITEM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitFanfare",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SYS_POKEDEX_GET",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "SetUnlockedPokedexFlags",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_CABLE_CLUB_TUTORIAL_STATE",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8000",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8001",
+            "value": 5,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8006",
+            "value": 0,
+            "target": "VAR_0x8000",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "AddSourcePokeBalls006",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8007",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_0x8007",
+            "value": 0,
+            "target": "47",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playFanfare",
+            "argument": "MUS_OBTAIN_ITEM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_ObtainedTheItems",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 10,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitFanfare",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PutItemInPocket",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "48",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "FALSE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "73",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_CatchCutePokemonWithPokeBalls",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_BrendanGotPokedexTooTakeThese",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8000",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8001",
+            "value": 5,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8006",
+            "value": 0,
+            "target": "VAR_0x8000",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "AddSourcePokeBalls006",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8007",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_0x8007",
+            "value": 0,
+            "target": "67",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playFanfare",
+            "argument": "MUS_OBTAIN_ITEM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_ObtainedTheItems",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 10,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitFanfare",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PutItemInPocket",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "68",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "FALSE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "75",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_CatchCoolPokemonWithPokeBalls",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "LittlerootTown_ProfessorBirchsLab_Text_HeyYourBagsFull",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 730,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "PROF. BIRCH: Oh, hi, {PLAYER}{KUN}!\\pI heard you beat {RIVAL} on\\nyour first try. That\u0027s excellent!\\p{RIVAL}\u0027s been helping with my research\\nfor a long time.\\p{RIVAL} has an extensive history as\\na TRAINER already.\\pHere, {PLAYER}{KUN}, I ordered this for my\\nresearch, but I think you should have\\lthis POK\u00E9DEX.",
+      "displayText": "PROF. BIRCH: Oh, hi, {PLAYER}{KUN}!\fI heard you beat {RIVAL} on\nyour first try. That\u0027s excellent!\f{RIVAL}\u0027s been helping with my research\nfor a long time.\f{RIVAL} has an extensive history as\na TRAINER already.\fHere, {PLAYER}{KUN}, I ordered this for my\nresearch, but I think you should have\u001Bthis POK\u00E9DEX.",
+      "controls": [
+        "\\p",
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 745,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "PROF. BIRCH: The POK\u00E9DEX is a high-tech\\ntool that automatically makes a record\\lof any POK\u00E9MON you meet or catch.\\pMy kid, {RIVAL}, goes everywhere\\nwith it.\\pWhenever my kid catches a rare POK\u00E9MON\\nand records its data in the POK\u00E9DEX,\\lwhy, {RIVAL} looks for me while I\u0027m out\\ldoing fieldwork, and shows me.",
+      "displayText": "PROF. BIRCH: The POK\u00E9DEX is a high-tech\ntool that automatically makes a record\u001Bof any POK\u00E9MON you meet or catch.\fMy kid, {RIVAL}, goes everywhere\nwith it.\fWhenever my kid catches a rare POK\u00E9MON\nand records its data in the POK\u00E9DEX,\u001Bwhy, {RIVAL} looks for me while I\u0027m out\u001Bdoing fieldwork, and shows me.",
+      "controls": [
+        "\\n",
+        "\\l",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 742,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "{PLAYER} received the POK\u00E9DEX!",
+      "displayText": "{PLAYER} received the POK\u00E9DEX!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 762,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "MAY: Oh, wow, {PLAYER}{KUN}!\\nYou got a POK\u00E9DEX, too!\\pThat\u0027s great! Just like me!\\nI\u0027ve got something for you, too!",
+      "displayText": "MAY: Oh, wow, {PLAYER}{KUN}!\nYou got a POK\u00E9DEX, too!\fThat\u0027s great! Just like me!\nI\u0027ve got something for you, too!",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_ObtainedTheItems",
+      "sourcePath": "data/text/obtain_item.inc",
+      "sourceLine": 33,
+      "sourceSha256": "24C734D68B3A3A91275362B158FBD56548F18914D29DADECA86F74DC58167A6B",
+      "rawText": "Obtained {STR_VAR_1} {STR_VAR_2}!",
+      "displayText": "Obtained {STR_VAR_1} {STR_VAR_2}!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_PutItemInPocket",
+      "sourcePath": "data/text/obtain_item.inc",
+      "sourceLine": 7,
+      "sourceSha256": "24C734D68B3A3A91275362B158FBD56548F18914D29DADECA86F74DC58167A6B",
+      "rawText": "{PLAYER} put away the {STR_VAR_2}\\nin the {STR_VAR_3} POCKET.",
+      "displayText": "{PLAYER} put away the {STR_VAR_2}\nin the {STR_VAR_3} POCKET.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_CatchCutePokemonWithPokeBalls",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 768,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "MAY: It\u0027s fun if you can get a lot of\\nPOK\u00E9MON!\\pI\u0027m going to look all over the place\\nbecause I want different POK\u00E9MON.\\pIf I find any cute POK\u00E9MON, I\u0027ll catch\\nthem with POK\u00E9 BALLS!",
+      "displayText": "MAY: It\u0027s fun if you can get a lot of\nPOK\u00E9MON!\fI\u0027m going to look all over the place\nbecause I want different POK\u00E9MON.\fIf I find any cute POK\u00E9MON, I\u0027ll catch\nthem with POK\u00E9 BALLS!",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_BrendanGotPokedexTooTakeThese",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 783,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "BRENDAN: Huh\u2026\\nSo you got a POK\u00E9DEX, too.\\pWell then, here.\\nI\u0027ll give you these.",
+      "displayText": "BRENDAN: Huh\u2026\nSo you got a POK\u00E9DEX, too.\fWell then, here.\nI\u0027ll give you these.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_CatchCoolPokemonWithPokeBalls",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 789,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "BRENDAN: You know it\u0027s more fun to\\nhave a whole bunch of POK\u00E9MON.\\pI\u0027m going to explore all over the place\\nto find different POK\u00E9MON.\\pIf I find any cool POK\u00E9MON, you bet\\nI\u0027ll try to get them with POK\u00E9 BALLS.",
+      "displayText": "BRENDAN: You know it\u0027s more fun to\nhave a whole bunch of POK\u00E9MON.\fI\u0027m going to explore all over the place\nto find different POK\u00E9MON.\fIf I find any cool POK\u00E9MON, you bet\nI\u0027ll try to get them with POK\u00E9 BALLS.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 776,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "Oh? Your BAG\u0027s full.",
+      "displayText": "Oh? Your BAG\u0027s full.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "LittlerootTown_ProfessorBirchsLab_Text_HeyYourBagsFull",
+      "sourcePath": "data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc",
+      "sourceLine": 797,
+      "sourceSha256": "8C7E305189F7EF21E76BDE9008F0A134A36F95EC7F9A7A2610837D24CCD080F4",
+      "rawText": "Hey, your BAG\u0027s full.",
+      "displayText": "Hey, your BAG\u0027s full.",
+      "controls": []
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

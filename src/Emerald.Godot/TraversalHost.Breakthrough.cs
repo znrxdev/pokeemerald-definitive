@@ -104,7 +104,7 @@ public partial class TraversalHost
             if(view.Phase=="Moves")
             {
                 bool confuse=view.Moves[0].Id==MoveId.FocusEnergy?!active.Battle.PlayerVolatile.FocusEnergy:!_breakthroughConfused.Contains(member);int desired=confuse?0:1;
-                if(view.MoveSelection!=desired){TrainerProofKey(Key.Right);return;}
+                if(view.MoveSelection!=desired){TrainerProofKey(BattleMenuGrid001.Toward(view.MoveSelection,desired) switch{CampaignBattleCommand.Left=>Key.Left,CampaignBattleCommand.Right=>Key.Right,CampaignBattleCommand.Up=>Key.Up,_=>Key.Down});return;}
                 var before=_session.GameState.RandomState;
                 var actorBefore=_session.Party.Snapshot();
                 var enemyBefore=active.TrainerParty.Snapshot();

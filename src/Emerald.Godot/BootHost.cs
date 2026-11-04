@@ -13,7 +13,7 @@ public partial class BootHost : Control
     private GameKeyBindings001 _bindings=new();
     private bool _preferencesBlocked,_ready,_replay,_female,_genderSelected,_nameSent,_finishing,_capturePending;
     private bool _controls,_bindingCapture;private int _controlSelection;
-    private string _notice="",_saveDirectory="";private bool _continue;
+    private string _notice="",_saveDirectory="";
     private FrontendPhase? _previous;
     private string? _evidence;
     private readonly List<object> _trace=[];
@@ -29,20 +29,22 @@ public partial class BootHost : Control
             _replay=args.Any(a=>a.StartsWith("--new-game-validation=")||a.StartsWith("--wild-campaign-validation=")||a.StartsWith("--startup-world-validation=")||a.StartsWith("--world-fixes-validation="));_female=args.Contains("--new-game-may");
             _evidence=args.FirstOrDefault(a=>a.StartsWith("--evidence-dir="))?[15..];
             _saveDirectory=Path.GetFullPath(args.FirstOrDefault(a=>a.StartsWith("--save-dir="))?.Split('=',2)[1]??ProjectSettings.GlobalizePath("user://saves"));
-            _continue=File.Exists(Path.Combine(_saveDirectory,"gamesave-v1.json"));
+            string slot=args.FirstOrDefault(a=>a.StartsWith("--save-slot=",StringComparison.Ordinal))?.Split('=',2)[1]??"gamesave-v1.json";
+            var summary=new GameSaveStore(_saveDirectory).ReadSummary(slot);
             string config=args.FirstOrDefault(a=>a.StartsWith("--preferences-dir="))?.Split('=',2)[1]??(args.Any(a=>a.StartsWith("--save-dir="))?Path.Combine(_saveDirectory,"config"):ProjectSettings.GlobalizePath("user://config"));
             _preferencesStore=new(config);FrontendPreferences001 preferences;
             try{preferences=_preferencesStore.Load();}catch(Exception ex)when(ex is IOException or InvalidDataException or JsonException or NotSupportedException){preferences=new();_preferencesBlocked=true;_notice="CONFIG INVALID; KEPT";GD.Print("FRONTEND_CONFIG_REJECTED "+ex.Message);}
             _bindings=preferences.EffectiveBindings;
-            _session=new(JsonSerializer.Deserialize<FrontendContent>(Godot.FileAccess.GetFileAsString("res://Frontend/content.json"))!,preferences.EffectiveOptions,_continue,playOpening:true);
-            _canvas=new(){Session=_session,Naming=_naming,Bindings=_bindings};AddChild(_canvas);Resized+=Layout;Layout();
+            _session=new(JsonSerializer.Deserialize<FrontendContent>(Godot.FileAccess.GetFileAsString("res://Frontend/content.json"))!,preferences.EffectiveOptions,summary is not null,playOpening:true);
+            _canvas=new(){Session=_session,Naming=_naming,Bindings=_bindings,SaveSummary=summary};AddChild(_canvas);Resized+=Layout;Layout();
             InitializeStartupValidation(args);
+            InitializeOriginalOpening012();
             DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus,_replay||_startupValidation is not null);
             _ready=true;Render();GD.Print("FRONTEND_READY native pixel UI; source text; independent configuration; fixed60Hz");
         }
         catch(Exception ex){Fail(ex);}
     }
-    private void Layout(){if(_canvas is null)return;var logical=_canvas.Size;float scale=Math.Min(Size.X/logical.X,Size.Y/logical.Y);_canvas.Scale=new(scale,scale);_canvas.Position=(Size-logical*scale)/2;}
+    private void Layout(){_originalOpening012?.Resize(Size);if(_canvas is null)return;var logical=FrontendCanvas001.LogicalSize;_canvas.Scale=Size/logical;_canvas.Position=Vector2.Zero;}
     private void SavePreferences()
     {
         if(_preferencesBlocked)return;
@@ -50,11 +52,21 @@ public partial class BootHost : Control
     }
     public override void _Input(InputEvent input)
     {
-        if(!_ready||input is not InputEventKey key||!key.Pressed||key.Echo)return;
+        if(!_ready||input is not InputEventKey key)return;
+        if(ProductControls001.HandleWindowShortcut(key)){GetViewport().SetInputAsHandled();return;}
+        if(!key.Pressed||key.Echo&&_session.Snapshot.Phase!=FrontendPhase.NameEntry)return;
         try
         {
             Key code=key.PhysicalKeycode!=Key.None?key.PhysicalKeycode:key.Keycode;
             _keys.Add(new{tick=_session.Snapshot.Tick,key=code.ToString(),unicode=key.Unicode,origin=_replay||_startupValidation is not null?"Godot Input.ParseInputEvent":"keyboard"});
+            if(_session.Snapshot.Phase==FrontendPhase.NameEntry)
+            {
+                if(code==Key.Backspace)_naming.Backspace();
+                else if(code==Key.Enter){if(_naming.Submit())_session.SubmitName(_naming.Name);else _notice="PLEASE TYPE YOUR NAME";}
+                else if(!key.CtrlPressed&&!key.AltPressed&&!key.MetaPressed&&key.Unicode<=char.MaxValue&&char.IsLetterOrDigit((char)key.Unicode))
+                {if(!_naming.Type((char)key.Unicode))_notice="MAXIMUM 7 CHARACTERS";else _notice="";}
+                Render();GetViewport().SetInputAsHandled();return;
+            }
             if(_bindingCapture)
             {
                 if(code==Key.Escape){_bindingCapture=false;_notice="CANCELLED";}
@@ -65,6 +77,7 @@ public partial class BootHost : Control
             if(action==GameAction001.L&&_session.Options.ButtonMode==ButtonMode001.LEqualsA)action=GameAction001.A;
             else if(_session.Options.ButtonMode==ButtonMode001.LR&&_session.Snapshot.Phase is FrontendPhase.Options or FrontendPhase.NameEntry)
             {if(action==GameAction001.L)action=GameAction001.Left;else if(action==GameAction001.R)action=GameAction001.Right;}
+            if(HandleOriginalOpeningInput012(action)){GetViewport().SetInputAsHandled();Render();return;}
             if(_controls)
             {
                 if(action==GameAction001.Up)_controlSelection=(_controlSelection+9)%10;
@@ -86,18 +99,6 @@ public partial class BootHost : Control
                 }
                 else if(action==GameAction001.B){_session.Cancel();SavePreferences();}
             }
-            else if(_session.Snapshot.Phase==FrontendPhase.NameEntry)
-            {
-                if(code==Key.Backspace||action==GameAction001.B)_naming.Backspace();
-                else if(code==Key.Enter||action==GameAction001.Start){if(_naming.Submit())_session.SubmitName(_naming.Name);}
-                else if(action==GameAction001.Up)_naming.Move(0,-1);
-                else if(action==GameAction001.Down)_naming.Move(0,1);
-                else if(action==GameAction001.Left)_naming.Move(-1,0);
-                else if(action==GameAction001.Right)_naming.Move(1,0);
-                else if(action==GameAction001.Select)_naming.TogglePage();
-                else if(action==GameAction001.A){_naming.Confirm();if(_naming.CompleteRequested)_session.SubmitName(_naming.Name);}
-                else if(key.Unicode<=char.MaxValue&&char.IsLetterOrDigit((char)key.Unicode))_naming.Type((char)key.Unicode);
-            }
             else
             {
                 if(action is GameAction001.Up or GameAction001.Left)_session.Navigate(-1);
@@ -114,12 +115,18 @@ public partial class BootHost : Control
         if(!_ready||_finishing||_capturePending)return;
         try
         {
+            if(ProcessOriginalOpening012())return;
             if(_startupValidation is not null){DriveStartupValidation();if(_finishing)return;}
             else if(_replay&&_session.Snapshot.Tick%2==0)ReplayInput();
             _session.Tick();Render();
             if(_replay&&_session.Snapshot.Tick>6000)throw new InvalidOperationException("Frontend replay exceeded budget.");
-            if(_session.Snapshot.Phase==FrontendPhase.ContinueRequested){_finishing=true;StartContinue();return;}
+            if(_session.Snapshot.Phase==FrontendPhase.ContinueRequested)
+            {
+                if(_capturePending)return;
+                _finishing=true;StartContinue();return;
+            }
             if(_session.Snapshot.Phase!=FrontendPhase.ReadyForTruck)return;
+            if(_canvas.BirchInputLocked012)return;
             if(_startupValidation is not null)FinishStartupProof("READY_FOR_EXISTING_TRUCK",exit:false);
             _finishing=true;SavePreferences();
             if(_replay)
@@ -145,19 +152,22 @@ public partial class BootHost : Control
         if(phase==FrontendPhase.NameEntry)
         {
             if(!_nameSent){_nameSent=true;foreach(char c in "HOENN")Send((Key)char.ToUpperInvariant(c),c);}
-            Send(Enum.Parse<Key>(_bindings.Start));return;
+            Send(Key.Enter);return;
         }
         Send(Enum.Parse<Key>(_bindings.Start));
     }
     private void Render()
     {
         var s=_session.Snapshot;
+        bool phaseChanged=_previous!=s.Phase;
         if(_previous!=s.Phase)
         {
-            if(s.Phase==FrontendPhase.NameEntry)_naming.Reset(s.Name);
+            if(s.Phase==FrontendPhase.NameEntry){_naming.Reset(s.Name);_notice="";}
             _trace.Add(s);_previous=s.Phase;
         }
         _canvas.Controls=_controls;_canvas.ControlSelection=_controlSelection;_canvas.CapturingBinding=_bindingCapture;_canvas.Bindings=_bindings;_canvas.Notice=_notice;_canvas.QueueRedraw();
+        _canvas.Visible=s.Phase is not(FrontendPhase.Opening or FrontendPhase.Title);
+        RenderOriginalOpening012(s,phaseChanged);
     }
     private OverworldSessionOwner SessionOwner()
     {

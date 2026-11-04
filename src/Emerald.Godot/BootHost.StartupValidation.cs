@@ -38,7 +38,7 @@ public partial class BootHost
         switch(_proofStep)
         {
             case 0:
-                if(CaptureBeforeInput("main-menu"))return;if(s.MenuSelection!=(_continue?2:1)){ProofAction(GameAction001.Down);return;}ProofAction(GameAction001.A);_proofStep++;return;
+                if(CaptureBeforeInput("main-menu"))return;if(s.MenuSelection!=(_session.CanContinue?2:1)){ProofAction(GameAction001.Down);return;}ProofAction(GameAction001.A);_proofStep++;return;
             case 1:
                 _session.Options.Validate();ProofAction(GameAction001.Right);_proofStep++;return;
             case 2:
@@ -60,7 +60,7 @@ public partial class BootHost
                 ProofAction(GameAction001.A);Send(Key.I);_proofStep++;return;
             case 7:ProofAction(GameAction001.B);if(!_controls&&_session.Snapshot.Phase==FrontendPhase.MainMenu)_proofStep++;return;
             case 8:
-                if(s.MenuSelection!=(_continue?1:0)){ProofAction(GameAction001.Up);return;}ProofAction(GameAction001.A);_proofStep++;return;
+                if(s.MenuSelection!=(_session.CanContinue?1:0)){ProofAction(GameAction001.Up);return;}ProofAction(GameAction001.A);_proofStep++;return;
         }
         if(s.Phase==FrontendPhase.Gender)
         {if(CaptureBeforeInput("character-select"))return;if(_female&&!_proofGender){_proofGender=true;ProofAction(GameAction001.Down);return;}if(_female&&CaptureBeforeInput("character-select-may"))return;ProofAction(GameAction001.A);return;}

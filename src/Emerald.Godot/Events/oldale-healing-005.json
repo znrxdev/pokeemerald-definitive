@@ -1,0 +1,1452 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "EventScript_AfterWhiteOutHeal",
+      "program": {
+        "schemaVersion": 1,
+        "label": "EventScript_AfterWhiteOutHeal",
+        "backend": "control-flow",
+        "sourcePath": "data/event_scripts.s",
+        "sourceLine": 1067,
+        "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_FirstShouldRestoreMonsHealth",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "10",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfFlagUnset",
+            "argument": "FLAG_DEFEATED_RUSTBORO_GYM",
+            "value": 0,
+            "target": "20",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfFlagSet",
+            "argument": "FLAG_DEFEATED_RUSTBORO_GYM",
+            "value": 0,
+            "target": "22",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Movement_PkmnCenterNurse_Bow",
+            "value": 0,
+            "target": "VAR_LAST_TALKED",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Movement_PkmnCenterNurse_Bow\",\"SourcePath\":\"data/scripts/pkmn_center_nurse.inc\",\"SourceSha256\":\"0F0210BDA7596C733CA44EA0A0D12A58B87E0BBC3607812F88C6679CE2259968\",\"Instructions\":[{\"Command\":\"nurse_joy_bow\",\"Direction\":0,\"Supported\":true,\"Kind\":1,\"DurationTicks\":50},{\"Command\":\"delay_4\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeDefaultBgm",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "sourceNoOp",
+            "argument": "FollowingPokemonDisabled",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Movement_PkmnCenterNurse_Turn",
+            "value": 0,
+            "target": "VAR_0x800B",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Movement_PkmnCenterNurse_Turn\",\"SourcePath\":\"data/scripts/pkmn_center_nurse.inc\",\"SourceSha256\":\"0F0210BDA7596C733CA44EA0A0D12A58B87E0BBC3607812F88C6679CE2259968\",\"Instructions\":[{\"Command\":\"walk_in_place_faster_left\",\"Direction\":2,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "StartPokemonCenterHeal",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "WaitPokemonCenterHeal",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterDown",
+            "value": 0,
+            "target": "VAR_0x800B",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_WalkInPlaceFasterDown\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"walk_in_place_faster_down\",\"Direction\":0,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "HealPlayerParty",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "sourceNoOp",
+            "argument": "FollowingPokemonDisabled",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_MonsHealedShouldBuyPotions",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_MonsHealed",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_PokemonCenter_1F_EventScript_Nurse",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_PokemonCenter_1F_EventScript_Nurse",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+        "sourceLine": 12,
+        "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setVar",
+            "argument": "VAR_0x800B",
+            "value": 0,
+            "target": "LOCALID_OLDALE_NURSE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "6",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "CountPlayerTrainerStars",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 4,
+            "target": "16",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_WouldYouLikeToRestYourPkmn",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "choice",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "29",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "39",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_NURSE_MENTIONS_GOLD_CARD",
+            "value": 0,
+            "target": "41",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_NURSE_MENTIONS_GOLD_CARD",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_WelcomeCutShort",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_PIN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_ExclamationMark",
+            "value": 0,
+            "target": "VAR_0x800B",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_ExclamationMark\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"emote_exclamation_mark\",\"Direction\":null,\"Supported\":true,\"Kind\":9,\"DurationTicks\":1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_Delay48",
+            "value": 0,
+            "target": "VAR_0x800B",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_Delay48\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16},{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16},{\"Command\":\"delay_16\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_NoticesGoldCard",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "choice",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "46",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_WeHopeToSeeYouAgain2",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "addVar",
+            "argument": "GAME_STAT_GAME_STAT_USED_POKECENTER",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "49",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "51",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "53",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagUnset",
+            "argument": "FLAG_POKERUS_EXPLAINED",
+            "value": 0,
+            "target": "63",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "67",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_WeHopeToSeeYouAgain",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_YouWantTheUsual",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "choice",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "46",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_WeHopeToSeeYouAgain2",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "29",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_IllTakeYourPkmn",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_IllTakeYourPkmn2",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "sourceNoOp",
+            "argument": "FollowingPokemonDisabled",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Movement_PkmnCenterNurse_Turn",
+            "value": 0,
+            "target": "VAR_0x800B",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Movement_PkmnCenterNurse_Turn\",\"SourcePath\":\"data/scripts/pkmn_center_nurse.inc\",\"SourceSha256\":\"0F0210BDA7596C733CA44EA0A0D12A58B87E0BBC3607812F88C6679CE2259968\",\"Instructions\":[{\"Command\":\"walk_in_place_faster_left\",\"Direction\":2,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "StartPokemonCenterHeal",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "WaitPokemonCenterHeal",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterDown",
+            "value": 0,
+            "target": "VAR_0x800B",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Common_Movement_WalkInPlaceFasterDown\",\"SourcePath\":\"data/scripts/movement.inc\",\"SourceSha256\":\"A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\",\"Instructions\":[{\"Command\":\"walk_in_place_faster_down\",\"Direction\":0,\"Supported\":true,\"Kind\":1,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "HealPlayerParty",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "sourceNoOp",
+            "argument": "FollowingPokemonDisabled",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "IsPokerusInParty",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "74",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "67",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "PlayerNotAtTrainerHillEntrance",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "77",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "BufferUnionRoomPlayerName",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "77",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_0x8008",
+            "value": 1,
+            "target": "84",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PokerusExplanation",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_POKERUS_EXPLAINED",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_0x8004",
+            "value": 1,
+            "target": "93",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_RestoredPkmnToFullHealth",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Movement_PkmnCenterNurse_Bow",
+            "value": 0,
+            "target": "VAR_0x800B",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Movement_PkmnCenterNurse_Bow\",\"SourcePath\":\"data/scripts/pkmn_center_nurse.inc\",\"SourceSha256\":\"0F0210BDA7596C733CA44EA0A0D12A58B87E0BBC3607812F88C6679CE2259968\",\"Instructions\":[{\"Command\":\"nurse_joy_bow\",\"Direction\":0,\"Supported\":true,\"Kind\":1,\"DurationTicks\":50},{\"Command\":\"delay_4\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_WeHopeToSeeYouAgain",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_NURSE_UNION_ROOM_REMINDER",
+            "value": 0,
+            "target": "77",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_RestoredPkmnToFullHealth",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_NURSE_UNION_ROOM_REMINDER",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "CableClub_Text_PlayerIsWaiting",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Movement_PkmnCenterNurse_Bow",
+            "value": 0,
+            "target": "VAR_0x800B",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Movement_PkmnCenterNurse_Bow\",\"SourcePath\":\"data/scripts/pkmn_center_nurse.inc\",\"SourceSha256\":\"0F0210BDA7596C733CA44EA0A0D12A58B87E0BBC3607812F88C6679CE2259968\",\"Instructions\":[{\"Command\":\"nurse_joy_bow\",\"Direction\":0,\"Supported\":true,\"Kind\":1,\"DurationTicks\":50},{\"Command\":\"delay_4\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_WeHopeToSeeYouAgain",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_ThankYouForWaiting",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Movement_PkmnCenterNurse_Bow",
+            "value": 0,
+            "target": "VAR_0x800B",
+            "value2": 0,
+            "argument2": "{\"Label\":\"Movement_PkmnCenterNurse_Bow\",\"SourcePath\":\"data/scripts/pkmn_center_nurse.inc\",\"SourceSha256\":\"0F0210BDA7596C733CA44EA0A0D12A58B87E0BBC3607812F88C6679CE2259968\",\"Instructions\":[{\"Command\":\"nurse_joy_bow\",\"Direction\":0,\"Supported\":true,\"Kind\":1,\"DurationTicks\":50},{\"Command\":\"delay_4\",\"Direction\":null,\"Supported\":true,\"Kind\":2,\"DurationTicks\":4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_WeHopeToSeeYouAgain2",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "OldaleTown_PokemonCenter_1F_OnTransition",
+      "program": {
+        "schemaVersion": 1,
+        "label": "OldaleTown_PokemonCenter_1F_OnTransition",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc",
+        "sourceLine": 7,
+        "sourceSha256": "3ADE7C7CFDF2DD312677E3396DA5937D813A870727769BA3B38D228FA5569638",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setRespawn",
+            "argument": "HEAL_LOCATION_OLDALE_TOWN",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "3",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagUnset",
+            "argument": "FLAG_RECEIVED_POKENAV",
+            "value": 0,
+            "target": "9",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_DEFEATED_PETALBURG_GYM",
+            "value": 0,
+            "target": "9",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagUnset",
+            "argument": "FLAG_HIDE_ROUTE_104_MR_BRINEY_BOAT",
+            "value": 0,
+            "target": "10",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagUnset",
+            "argument": "FLAG_HIDE_MR_BRINEY_DEWFORD_TOWN",
+            "value": 0,
+            "target": "12",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagUnset",
+            "argument": "FLAG_HIDE_ROUTE_109_MR_BRINEY",
+            "value": 0,
+            "target": "14",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_BRINEY_LOCATION",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_BRINEY_LOCATION",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_BRINEY_LOCATION",
+            "value": 3,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "FieldCB_WhiteoutCenterArrival005",
+      "blockReason": null,
+      "program": {
+        "schemaVersion": 1,
+        "label": "FieldCB_WhiteoutCenterArrival005",
+        "backend": "source-field-callback-projection",
+        "sourcePath": "src/field_screen_effect.c",
+        "sourceLine": 1487,
+        "sourceSha256": "E269275FF957AFD64D2FC561FFCA20056E8858AC807049FD450DED7665E0F036",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "HardwareFade:FADE_TO_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "sText_PlayerScurriedToCenter",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "face",
+            "argument": "UP",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "HardwareFade:FADE_FROM_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ]
+      }
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "gText_FirstShouldRestoreMonsHealth",
+      "sourcePath": "data/event_scripts.s",
+      "sourceLine": 1409,
+      "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+      "rawText": "First, you should restore your\\nPOKéMON to full health.",
+      "displayText": "First, you should restore your\nPOKéMON to full health.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_MonsHealedShouldBuyPotions",
+      "sourcePath": "data/event_scripts.s",
+      "sourceLine": 1413,
+      "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+      "rawText": "Your POKéMON have been healed\\nto perfect health.\\pIf your POKéMON's energy, HP,\\nis down, please come see us.\\pIf you're planning to go far in the\\nfield, you should buy some POTIONS\\lat the POKéMON MART.\\pWe hope you excel!",
+      "displayText": "Your POKéMON have been healed\nto perfect health.\fIf your POKéMON's energy, HP,\nis down, please come see us.\fIf you're planning to go far in the\nfield, you should buy some POTIONS\u001bat the POKéMON MART.\fWe hope you excel!",
+      "controls": [
+        "\\n",
+        "\\p",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_MonsHealed",
+      "sourcePath": "data/event_scripts.s",
+      "sourceLine": 1423,
+      "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+      "rawText": "Your POKéMON have been healed\\nto perfect health.\\pWe hope you excel!",
+      "displayText": "Your POKéMON have been healed\nto perfect health.\fWe hope you excel!",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_WouldYouLikeToRestYourPkmn",
+      "sourcePath": "data/text/pkmn_center_nurse.inc",
+      "sourceLine": 1,
+      "sourceSha256": "368B98EA7DDA29533E965AC0E76EEAD56BC76B4F83B479BBFB7DCE2D6F6387AC",
+      "rawText": "Hello, and welcome to\\nthe POKéMON CENTER.\\pWe restore your tired POKéMON\\nto full health.\\pWould you like to rest your POKéMON?",
+      "displayText": "Hello, and welcome to\nthe POKéMON CENTER.\fWe restore your tired POKéMON\nto full health.\fWould you like to rest your POKéMON?",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_WelcomeCutShort",
+      "sourcePath": "data/text/pkmn_center_nurse.inc",
+      "sourceLine": 20,
+      "sourceSha256": "368B98EA7DDA29533E965AC0E76EEAD56BC76B4F83B479BBFB7DCE2D6F6387AC",
+      "rawText": "Hello, and welcome to\\nthe POKéMON CENTER.\\pWe restore your tired POKéMON\\nto full health.\\pWould you like to…",
+      "displayText": "Hello, and welcome to\nthe POKéMON CENTER.\fWe restore your tired POKéMON\nto full health.\fWould you like to…",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_NoticesGoldCard",
+      "sourcePath": "data/text/pkmn_center_nurse.inc",
+      "sourceLine": 27,
+      "sourceSha256": "368B98EA7DDA29533E965AC0E76EEAD56BC76B4F83B479BBFB7DCE2D6F6387AC",
+      "rawText": "Th-that card…\\nCould it be… The GOLD CARD?!\\pOh, the gold color is brilliant!\\nThe four stars seem to sparkle!\\pI've seen several TRAINERS with\\na SILVER CARD before, but, {PLAYER},\\lyou're the first TRAINER I've ever\\lseen with a GOLD CARD!\\pOkay, {PLAYER}, please allow me\\nthe honor of resting your POKéMON!",
+      "displayText": "Th-that card…\nCould it be… The GOLD CARD?!\fOh, the gold color is brilliant!\nThe four stars seem to sparkle!\fI've seen several TRAINERS with\na SILVER CARD before, but, {PLAYER},\u001byou're the first TRAINER I've ever\u001bseen with a GOLD CARD!\fOkay, {PLAYER}, please allow me\nthe honor of resting your POKéMON!",
+      "controls": [
+        "\\n",
+        "\\p",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_WeHopeToSeeYouAgain2",
+      "sourcePath": "data/text/pkmn_center_nurse.inc",
+      "sourceLine": 50,
+      "sourceSha256": "368B98EA7DDA29533E965AC0E76EEAD56BC76B4F83B479BBFB7DCE2D6F6387AC",
+      "rawText": "We hope to see you again!",
+      "displayText": "We hope to see you again!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_WeHopeToSeeYouAgain",
+      "sourcePath": "data/text/pkmn_center_nurse.inc",
+      "sourceLine": 17,
+      "sourceSha256": "368B98EA7DDA29533E965AC0E76EEAD56BC76B4F83B479BBFB7DCE2D6F6387AC",
+      "rawText": "We hope to see you again!",
+      "displayText": "We hope to see you again!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_YouWantTheUsual",
+      "sourcePath": "data/text/pkmn_center_nurse.inc",
+      "sourceLine": 39,
+      "sourceSha256": "368B98EA7DDA29533E965AC0E76EEAD56BC76B4F83B479BBFB7DCE2D6F6387AC",
+      "rawText": "I'm delighted to see you, {PLAYER}!\\nYou want the usual, am I right?",
+      "displayText": "I'm delighted to see you, {PLAYER}!\nYou want the usual, am I right?",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_IllTakeYourPkmn",
+      "sourcePath": "data/text/pkmn_center_nurse.inc",
+      "sourceLine": 8,
+      "sourceSha256": "368B98EA7DDA29533E965AC0E76EEAD56BC76B4F83B479BBFB7DCE2D6F6387AC",
+      "rawText": "Okay, I'll take your POKéMON\\nfor a few seconds.",
+      "displayText": "Okay, I'll take your POKéMON\nfor a few seconds.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_IllTakeYourPkmn2",
+      "sourcePath": "data/text/pkmn_center_nurse.inc",
+      "sourceLine": 43,
+      "sourceSha256": "368B98EA7DDA29533E965AC0E76EEAD56BC76B4F83B479BBFB7DCE2D6F6387AC",
+      "rawText": "Okay, I'll take your POKéMON\\nfor a few seconds.",
+      "displayText": "Okay, I'll take your POKéMON\nfor a few seconds.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_PokerusExplanation",
+      "sourcePath": "data/event_scripts.s",
+      "sourceLine": 1464,
+      "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+      "rawText": "Your POKéMON may be infected with\\nPOKéRUS.\\pLittle is known about the POKéRUS\\nexcept that they are microscopic life-\\lforms that attach to POKéMON.\\pWhile infected, POKéMON are said to\\ngrow exceptionally well.",
+      "displayText": "Your POKéMON may be infected with\nPOKéRUS.\fLittle is known about the POKéRUS\nexcept that they are microscopic life-\u001bforms that attach to POKéMON.\fWhile infected, POKéMON are said to\ngrow exceptionally well.",
+      "controls": [
+        "\\n",
+        "\\p",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_RestoredPkmnToFullHealth",
+      "sourcePath": "data/text/pkmn_center_nurse.inc",
+      "sourceLine": 12,
+      "sourceSha256": "368B98EA7DDA29533E965AC0E76EEAD56BC76B4F83B479BBFB7DCE2D6F6387AC",
+      "rawText": "Thank you for waiting.\\pWe've restored your POKéMON\\nto full health.",
+      "displayText": "Thank you for waiting.\fWe've restored your POKéMON\nto full health.",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "CableClub_Text_PlayerIsWaiting",
+      "sourcePath": "data/text/cable_club.inc",
+      "sourceLine": 244,
+      "sourceSha256": "E15318FB1AE82289CA71E951D63C8236960BF031D20F4B439A574BCAA0DA1F35",
+      "rawText": "It appears as if {STR_VAR_1} is playing\\nright now.\\lGo for it!",
+      "displayText": "It appears as if {STR_VAR_1} is playing\nright now.\u001bGo for it!",
+      "controls": [
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_ThankYouForWaiting",
+      "sourcePath": "data/text/pkmn_center_nurse.inc",
+      "sourceLine": 47,
+      "sourceSha256": "368B98EA7DDA29533E965AC0E76EEAD56BC76B4F83B479BBFB7DCE2D6F6387AC",
+      "rawText": "Thank you for waiting.",
+      "displayText": "Thank you for waiting.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "sText_PlayerScurriedToCenter",
+      "sourcePath": "src/field_screen_effect.c",
+      "sourceLine": 64,
+      "sourceSha256": "E269275FF957AFD64D2FC561FFCA20056E8858AC807049FD450DED7665E0F036",
+      "rawText": "{PLAYER} scurried to a POKéMON CENTER,\\nprotecting the exhausted and fainted\\nPOKéMON from further harm…",
+      "displayText": "{PLAYER} scurried to a POKéMON CENTER,\nprotecting the exhausted and fainted\nPOKéMON from further harm…",
+      "controls": [
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

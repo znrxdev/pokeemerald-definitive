@@ -26,7 +26,7 @@ public sealed class SourceWorldStateService
     }
     public static void ValidateVariable(string identifier)
     {
-        if (string.IsNullOrWhiteSpace(identifier) || !identifier.StartsWith("VAR_", StringComparison.Ordinal)&&identifier is not("GAME_STAT_GAME_STAT_RESTED_AT_HOME" or "GAME_STAT_GAME_STAT_USED_CLOCK"))
+        if (string.IsNullOrWhiteSpace(identifier) || !identifier.StartsWith("VAR_", StringComparison.Ordinal)&&identifier is not("GAME_STAT_GAME_STAT_RESTED_AT_HOME" or "GAME_STAT_GAME_STAT_USED_CLOCK" or "GAME_STAT_GAME_STAT_USED_POKECENTER"))
             throw new InvalidOperationException($"Unsupported source variable identifier '{identifier}'.");
     }
 }

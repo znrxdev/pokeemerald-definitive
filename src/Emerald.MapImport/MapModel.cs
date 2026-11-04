@@ -10,7 +10,9 @@ public sealed record DrawCell(int X, int Y, int Background, ushort RawTile, int 
 public sealed record AtlasEntry(int Index, int TileId, int Palette, string Source, int LocalTile);
 public sealed record SourceGap(int AtlasIndex, int TileId, int Palette, string Reason);
 public sealed record AnimationTrack(string Callback, string Name, int DestinationTile, int TileCount,
-    int PeriodTicks, int PhaseTick, string[] Frames, string Policy);
+    int PeriodTicks, int PhaseTick, string[] Frames, string Policy, AnimationProgram? Program = null);
+public sealed record AnimationUpload(int Tick, int Frame, int DestinationTile);
+public sealed record AnimationProgram(int CounterMax, AnimationUpload[] Uploads, byte[][] IndexedFrames);
 public sealed record TilesetInfo(string Id, bool IsSecondary, string TilesPath, int TileCount, string MetatilesPath, string AttributesPath, string Callback);
 
 /// <summary>Contrato neutral v1. La colisión/elevación son datos, no física Godot ni reglas nuevas de World.</summary>

@@ -7,26 +7,33 @@ using System.Text.Json;
 public partial class TraversalHost
 {
     private Label? _campaignSaveStatus;
-    private LineEdit? _campaignNicknameInput;
-    private string? _nicknameOwner;
     private SourceActorCatalog? _campaignActors;
+    private OriginalCryAudio001? _cries001;
+    private OriginalCampaignSound005? _sourceSounds005;
+    private PokemonCenterHealOverlay005? _centerHeal005;
+    private SourceActorCatalog? _campaignAdditionalActors001;
+    private SourceActorCatalog? _campaignWaldaActors005;
+    private SourceActorCatalog? _campaignRustboroActors005;
+    private SourceActorCatalog? _campaignRivalMom008;
+    private SourceActorCatalog? _campaignTruck008;
     private readonly Dictionary<Sprite2D,SourceActorDefinition> _campaignActorDefinitions=[];
     private readonly Dictionary<Sprite2D,SourceActorAnimationClock> _campaignActorClocks=[];
     private readonly DoorPresenter066 _campaignDoors=new();
     private readonly Dictionary<string,Sprite2D> _campaignEmotes=[];
     private readonly HashSet<SourceMetatileChange> _drawnCampaignMetatiles=[];
     private static readonly string[] CampaignBundles=["source-events.json","interior-events-054.json","movement-events-057.json",
-        "new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json","whiteout-events-067.json","route103-events-001.json","mom-heal-001.json"];
+        "new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json","post-rival-lab-006-r2.json","whiteout-events-067.json","route103-events-001.json","mom-heal-001.json","campaign-services-001.json","oldale-healing-005.json","pc-opening-005-r3.json","opening-accessible008.json","oldale-employee008.json","opening-source-npcs008.json","opening-boundaries008.json","opening-furniture008.json","opening-region-map008.json",
+        "walda-events-005.json","rustboro-center-pc-events-005.json","opening-vigoroth008.json"];
     private static SourceEventBundle[] ReadCampaignBundles()=>CampaignBundles.Select(f=>JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/"+f),EventContentCatalog.JsonOptions)!).ToArray();
     private static EventContentCatalog ReadCampaignContent()
     {
-        var bundles=ReadCampaignBundles();
+        var bundles=ReadCampaignBundles().Append(PokemonCenterMaintenance001.Content()).ToArray();
         return new(new(1,bundles.SelectMany(b=>b.Events).GroupBy(e=>e.Id).Select(g=>g.Last()).ToArray(),
             bundles.SelectMany(b=>b.Dialogues).GroupBy(d=>d.Id).Select(g=>g.Last()).ToArray(),bundles[0].MacroSourceSha256),
             movementEnabled:true,trainerBattlesEnabled:true,sourceObjectsEnabled:true,sceneServicesEnabled:true);
     }
     private static DataDrivenEventProgram ReadCampaignReset()=>ReadCampaignBundles().SelectMany(b=>b.Events).Last(e=>e.Id=="EventScript_ResetAllMapFlags").Program!;
-    private static SourceMapScriptDefinition[] ReadCampaignScripts()=>JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(Godot.FileAccess.GetFileAsString("res://Events/lifecycle-066.json"))!.Concat(JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(Godot.FileAccess.GetFileAsString("res://Events/lab-lifecycle-001.json"))!).Concat(JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(Godot.FileAccess.GetFileAsString("res://Events/route103-lifecycle-001.json"))!).ToArray();
+    private static SourceMapScriptDefinition[] ReadCampaignScripts()=>JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(Godot.FileAccess.GetFileAsString("res://Events/lifecycle-066.json"))!.Concat(JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(Godot.FileAccess.GetFileAsString("res://Events/lab-lifecycle-001.json"))!).Concat(JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(Godot.FileAccess.GetFileAsString("res://Events/route103-lifecycle-001.json"))!).Concat(JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(Godot.FileAccess.GetFileAsString("res://Events/oldale-center-lifecycle-005.json"))!).ToArray();
     private static SourceDoorCatalog ReadCampaignDoors()=>JsonSerializer.Deserialize<SourceDoorCatalog>(Godot.FileAccess.GetFileAsString("res://Doors066/door-assets.json"))!;
     private void SetupCampaignPresentation()
     {
@@ -36,23 +43,32 @@ public partial class TraversalHost
         void CenterWorld()
         {
             var nativeDisplay=new Vector2(720,480);
-            float scale=Math.Min(Size.X/nativeDisplay.X,Size.Y/nativeDisplay.Y);
-            _picture.Size=nativeDisplay;_picture.Scale=new(scale,scale);
-            _picture.Position=(Size-nativeDisplay*scale)/2;
+            // Owner-selected fill mode: keep logical gameplay/UI coordinates
+            // intact and fill the complete window, including widescreen.
+            _picture.Size=nativeDisplay;_picture.Scale=Size/nativeDisplay;
+            _picture.Position=Vector2.Zero;
             if(_campaignSaveStatus is not null)
             {_campaignSaveStatus.Position=new(24,Size.Y-25);_campaignSaveStatus.Size=new(Size.X-48,20);}
         }
         CenterWorld();Resized+=CenterWorld;
         _dialogueSpeaker.Visible=false;
-        _campaignSaveStatus=Text($"F5: guardar · F9: cargar · {_productBindings.Start}: menú · {_productBindings.A}: interactuar",15);
+        _campaignSaveStatus=Text("",15);
+        _campaignSaveStatus.Visible=false;
         _campaignSaveStatus.Position=new(24,Size.Y-42);AddChild(_campaignSaveStatus);
         _campaignSaveStatus.AutowrapMode=TextServer.AutowrapMode.Off;CenterWorld();
         _campaignActors=new(Godot.FileAccess.GetFileAsString("res://Actors066/catalog.json"));
+        _campaignAdditionalActors001=new(Godot.FileAccess.GetFileAsString("res://ActorsCampaign001/catalog.json"));
+        _campaignWaldaActors005=new(Godot.FileAccess.GetFileAsString("res://ActorsWalda005/catalog.json"));
+        _campaignRustboroActors005=new(Godot.FileAccess.GetFileAsString("res://ActorsRustboro005/catalog.json"));
+        _campaignRivalMom008=new(Godot.FileAccess.GetFileAsString("res://ActorsRivalMom008/catalog.json"));
+        _campaignTruck008=new(Godot.FileAccess.GetFileAsString("res://ActorsTruck008/catalog.json"));
         BindCampaignActor(_avatar,_campaignActors.Find(_session.PlayerGender==0?"OBJ_EVENT_GFX_BRENDAN_NORMAL":"OBJ_EVENT_GFX_MAY_NORMAL")!);
         SetupProductUi();
-        _campaignNicknameInput=new(){Position=new(180,270),Size=new(340,40),MaxLength=12,PlaceholderText="Apodo (Enter confirma, Escape conserva)"};
-        _campaignNicknameInput.TextSubmitted+=name=>{if(_session.Events?.Nickname is {} request&&_session.Events.SubmitNickname(request.ExecutionId,string.IsNullOrWhiteSpace(name)?null:name)){_campaignNicknameInput.ReleaseFocus();_campaignNicknameInput.Visible=false;}};
-        _picture.AddChild(_campaignNicknameInput);_campaignNicknameInput.Visible=false;
+        _cries001=new();AddChild(_cries001);
+        _sourceSounds005 = new();
+        AddChild(_sourceSounds005);
+        _centerHeal005 = new() { ZIndex = 14, Visible = false };
+        _viewport.AddChild(_centerHeal005);
         _clockOverlay=new(){Size=new(240,160),Visible=false};var layer=new CanvasLayer{Layer=101};_viewport.AddChild(layer);layer.AddChild(_clockOverlay);
     }
     private bool HandleCampaignSceneKey(Key code)
@@ -64,7 +80,7 @@ public partial class TraversalHost
             else if(code is Key.X or Key.Escape)_session.Events.SelectChoice(choice.ExecutionId,choice.Revision,false);return true;
         }
         if(_session.Events?.Nickname is {} request)
-        {if(code is Key.X or Key.Escape){_session.Events.SubmitNickname(request.ExecutionId,null);_campaignNicknameInput?.ReleaseFocus();}return true;}
+        {if(code is Key.X or Key.Escape)_session.Events.SubmitNickname(request.ExecutionId,null);return true;}
         if(_session.Events?.Clock.Snapshot is {} clock)
         {
             if(code is Key.Z or Key.Enter or Key.Space)_session.Events.Clock.Confirm();
@@ -81,17 +97,11 @@ public partial class TraversalHost
     private void UpdateCampaignPresentation()
     {
         if(!_normalCampaign)return;
-        _campaignSaveStatus!.Visible=_session.Events?.Clock.Snapshot is null&&RawBattle003() is null;
+        _campaignSaveStatus!.Visible=false;
         if(_session.WildFailure is not null)_campaignSaveStatus!.Text="Este contexto de encuentro todavía no está disponible.";
         _avatar.Visible=!_session.IsPlayerHidden;
         if(_session.Events?.Choice is {} choice)
         {_dialoguePanel.Visible=true;_dialogueSpeaker.Text="";_dialogueText.Text=choice.Prompt.Replace("\f","\n");_dialogueHint.Text=(choice.Yes?"> SÍ     NO":"  SÍ   > NO")+"    Z / Enter: aceptar";}
-        if(_session.Events?.Nickname is {} nickname)
-        {
-            _campaignNicknameInput!.Visible=true;
-            if(_nicknameOwner!=nickname.ExecutionId){_nicknameOwner=nickname.ExecutionId;_campaignNicknameInput.Text=nickname.Current;_campaignNicknameInput.CallDeferred(Control.MethodName.GrabFocus);}
-        }
-        else if(_campaignNicknameInput is not null){_campaignNicknameInput.Visible=false;_nicknameOwner=null;}
         var world=_session.Snapshot;
         var moving=_session.Events?.MovementPoses.FirstOrDefault(p=>p.ObjectId=="PLAYER");
         bool playerWalking=moving?.Command.StartsWith("walk",StringComparison.Ordinal)==true||world.Phase is "Walking" or "Transition";
@@ -100,30 +110,46 @@ public partial class TraversalHost
         PoseCampaignActor(_avatar,_campaignActorDefinitions[_avatar],playerFacing,playerWalking,playerElapsed);
         foreach(var pair in _npcs)
         {
-            var map=_session.Catalogue.Maps.FirstOrDefault(m=>pair.Key.StartsWith(m.Id+":",StringComparison.Ordinal));
-            var definition=map?.Objects.FirstOrDefault(o=>pair.Key==map.Id+":"+o.LocalId);if(definition is null)continue;
-            string symbol=_session.SourceGraphics.GetValueOrDefault(definition.GraphicsId)??definition.GraphicsId;
-            if(_campaignActors!.Find(symbol) is not {} asset)continue;
-            if(!_campaignActorDefinitions.TryGetValue(pair.Value,out var prior)||prior.GraphicsId!=symbol)BindCampaignActor(pair.Value,asset);
+            if(!pair.Value.Visible||_departingActorSprites008.Contains(pair.Key))continue;
             var actor=_session.Actors.FirstOrDefault(a=>pair.Key==a.Map+":"+a.LocalId);
             if(actor is null)continue;
-            var pose=_session.Events?.MovementPoses.FirstOrDefault(p=>p.ObjectId==actor.LocalId);
+            var map=_session.Catalogue.Find(actor.Map)!;
+            var definition=map.Objects.Single(o=>o.LocalId==actor.LocalId);
+            string symbol=_session.ResolveSourceGraphics(definition.GraphicsId);
+            var asset=_campaignActors!.Find(symbol)??_campaignAdditionalActors001?.Find(symbol)
+                ??_campaignWaldaActors005?.Find(symbol)??_campaignRustboroActors005?.Find(symbol)
+                ??_campaignRivalMom008?.Find(symbol)??_campaignTruck008?.Find(symbol);
+            if(asset is null){pair.Value.Hide();continue;}
+            if(!_campaignActorDefinitions.TryGetValue(pair.Value,out var prior)||prior.GraphicsId!=symbol)BindCampaignActor(pair.Value,asset);
+            if(definition.LocalId==PokemonCenterMaintenance001.LocalId)
+                pair.Value.ZIndex=(2-PokemonCenterMaintenance001.SourceVisualPriority(map,definition))*10;
+            var pose=ActorMovementPose008(actor.LocalId);
             bool idle=definition.MovementType.StartsWith("MOVEMENT_TYPE_WALK_IN_PLACE",StringComparison.Ordinal);
             var facing=pose?.Facing??actor.Facing;
             bool walking=pose?.Command.StartsWith("walk",StringComparison.Ordinal)==true||idle;
             int elapsed=_campaignActorClocks[pair.Value].Sample(world.Tick,facing,walking);
             PoseCampaignActor(pair.Value,asset,facing,walking,elapsed);
+            if (pose?.Command == "nurse_joy_bow" && asset.GraphicsId == "OBJ_EVENT_GFX_NURSE")
+            {
+                int frame = PokemonCenterHealEffect005.NurseBowSourceFrame(pose.ElapsedTicks - 1);
+                pair.Value.RegionRect = new(frame * asset.Width, 0, asset.Width, asset.Height);
+                pair.Value.FlipH = false;
+            }
             if(world.Map=="MAP_INSIDE_OF_TRUCK"&&_session.Truck is {} truck)
             {
                 var t=truck.Snapshot;var offset=actor.LocalId=="LOCALID_TRUCK_BOX_TOP"?new Vector2(3-t.CameraX,t.BoxTopY):actor.LocalId=="LOCALID_TRUCK_BOX_BOTTOM_L"?new Vector2(-t.CameraX,t.BoxLeftY):new Vector2(-3-t.CameraX,t.BoxRightY);
                 pair.Value.Position=Pixel(new(actor.Map,actor.X,actor.Y))+offset;
             }
         }
+        var openingTruck = FindOpeningTruck008(world);
+        PresentTruckStep008(world,moving,openingTruck);
         if(world.Map=="MAP_INSIDE_OF_TRUCK"&&_session.Truck is {} sequence)_camera.Offset=new(sequence.Snapshot.CameraX,sequence.Snapshot.CameraY);else _camera.Offset=Vector2.Zero;
         _campaignDoors.Update(_session.Events?.Doors?.Poses??[],_nodes,_maps);
         _clockOverlay?.Present(_session.Events?.Clock.Snapshot,_session.PlayerGender);
         if(_session.Snapshot.Map=="MAP_INSIDE_OF_TRUCK")UpdateTruckDoor();
-        _warpShade.Color=new(0,0,0,Math.Max(_session.Events?.SceneDarkness??0,_session.Truck?.Snapshot.Darkness??0));
+        float darkness = PendingCampaignTrainerWhiteout008() && !_battleVisual003.Busy
+            ? 1 : _session.Events?.SceneDarkness ?? 0;
+        _warpShade.Color=new(0,0,0,Math.Max(darkness,_session.Truck?.Snapshot.Darkness??0));
         foreach(var old in _drawnCampaignMetatiles.Where(m=>!_session.MetatileChanges.Contains(m)).ToArray())
         {
             var m=_maps[old.Position.Map];var node=_nodes[old.Position.Map];
@@ -140,8 +166,51 @@ public partial class TraversalHost
             var effect=pair.Value;var actor=effect.ObjectId=="PLAYER"?_avatar:_npcs[effect.Map+":"+effect.ObjectId];
             int height=_campaignActorDefinitions.TryGetValue(actor,out var d)?d.Height:32;icon.Position=actor.Position+new Vector2(0,-height/2f-16+effect.OffsetY);
         }
+        var healing = _session.Events?.PokemonCenterHeal005;
+        if (_centerHeal005 is not null)
+        {
+            // Source effect coordinates use the nurse-counter view, with the
+            // player's feet at 120,88. The Godot camera may clamp and center
+            // a narrow map differently, so anchor to the original map cell.
+            Vector2 origin = healing is null ? Vector2.Zero
+                : Pixel(new(healing.Map, 7, 4)) - new Vector2(120, 88);
+            _centerHeal005.Present(healing, origin);
+        }
+        string? battleMusic=CampaignBattleMusic005();
+        _sourceSounds005?.Observe(_session,battleMusic);
         UpdateNativeCampaignDialogue();
+        UpdateGrassFieldEffects001();
+        UpdateLocationTitle008();
     }
+    private bool PendingCampaignTrainerWhiteout008() =>
+        _session.IsCampaign &&
+        _session.Events is { IsActive:true, TrainerBattles:{ Phase:TrainerCampaignPhase098.Lost, Request:{} request } } &&
+        _session.Whiteout?.Owner != request.ExecutionId;
+
+    private string? CampaignBattleMusic005()
+    {
+        var presentation = _battleVisual003.Sample;
+        string? trainerId=CurrentTrainerSymbol003() ?? (presentation.Busy ? presentation.TrainerSymbol : null);
+        bool trainer = trainerId is not null &&
+            (trainerId.StartsWith("TRAINER_MAY_ROUTE_103_", StringComparison.Ordinal) ||
+             trainerId.StartsWith("TRAINER_BRENDAN_ROUTE_103_", StringComparison.Ordinal));
+        var trainerPhase = _session.Events?.TrainerBattles?.Phase;
+        if (PendingCampaignTrainerWhiteout008())
+            return presentation.Busy && trainer ? "MUS_VS_RIVAL" : "MUS_DUMMY";
+        if (_session.Whiteout is { Phase: "Warping" or "Arrival" } &&
+            presentation.Event?.Kind is not BattleVisualKind003.Return)
+            return "MUS_DUMMY";
+        if (trainer && trainerPhase == TrainerCampaignPhase098.DefeatText)
+            return _battleVisual003.Busy ? "MUS_VS_RIVAL" : "MUS_VICTORY_TRAINER";
+        var raw=RawBattle003();
+        if ((raw ?? presentation.Snapshot) is not { Player: not null, Opponent: not null } battle) return null;
+        if (battle.Outcome == "Won" && (!presentation.Busy ||
+            raw is null && presentation.Event?.Kind is BattleVisualKind003.Outcome or BattleVisualKind003.Return))
+            return trainer ? "MUS_VICTORY_TRAINER" : "MUS_VICTORY_WILD";
+        if (trainerId is not null && !trainer) return null;
+        return trainer ? "MUS_VS_RIVAL" : "MUS_VS_WILD";
+    }
+
     private void BindCampaignActor(Sprite2D sprite,SourceActorDefinition definition)
     {
         foreach(var marker in sprite.GetChildren())marker.QueueFree();
@@ -154,6 +223,53 @@ public partial class TraversalHost
     {
         int state=_session.Truck?.Snapshot.DoorOpen==false?0:1;if(state==_truckDoorState)return;_truckDoorState=state;
         for(int y=1;y<=3;y++)ApplySourceMetatile("MAP_INSIDE_OF_TRUCK",4,y,(state==1?520:525)+(y-1)*8);
+    }
+    private Sprite2D? FindOpeningTruck008(TraversalSnapshot world)
+    {
+        if (world.Map != "MAP_LITTLEROOT_TOWN" || _session.Events?.Snapshot is not
+            { Active: true, EventId: "LittlerootTown_EventScript_StepOffTruckMale" or "LittlerootTown_EventScript_StepOffTruckFemale" })
+            return null;
+
+        return _npcs.Values.FirstOrDefault(sprite => sprite.Visible &&
+            _campaignActorDefinitions.GetValueOrDefault(sprite)?.GraphicsId == "OBJ_EVENT_GFX_TRUCK");
+    }
+
+    private void PresentTruckStep008(TraversalSnapshot world,TimedMovementPose? motion,Sprite2D? truck)
+    {
+        _avatar.Offset = new Vector2(0,-_campaignActorDefinitions[_avatar].Height / 2f);
+        _avatar.ZIndex = 0;
+        if (truck is null) return;
+
+        int doorX = _session.PlayerGender == 0 ? 3 : 12;
+        float remaining;
+        if (motion is { Command: "jump_right" } jump && jump.From.X == doorX && jump.From.Y == 10)
+            remaining = Math.Clamp(1 - (float)jump.ElapsedTicks / jump.DurationTicks, 0, 1);
+        else if (world.X == doorX && world.Y == 10)
+            remaining = 1;
+        else
+            return;
+
+        _avatar.Offset = new Vector2(-5 * remaining,
+            _avatar.Offset.Y - 8 * remaining).Round();
+
+        // The opaque cargo side covers the avatar until it clears the rear edge.
+        // Clip only the screen-left part of this pose, keeping its ground anchor.
+        Rect2 pose = _avatar.RegionRect;
+        float rearX = truck.Position.X + truck.GetRect().End.X;
+        float avatarLeft = _avatar.Position.X + _avatar.GetRect().Position.X;
+        int covered = Mathf.Clamp(Mathf.CeilToInt(rearX - avatarLeft),0,(int)pose.Size.X);
+        if (covered == (int)pose.Size.X)
+        {
+            _avatar.Hide();
+            return;
+        }
+
+        _avatar.ZIndex = 1;
+        if (covered == 0) return;
+        if (!_avatar.FlipH) pose.Position += new Vector2(covered,0);
+        pose.Size -= new Vector2(covered,0);
+        _avatar.RegionRect = pose;
+        _avatar.Offset += new Vector2(covered / 2f,0);
     }
     private void ApplySourceMetatile(string mapId,int x,int y,int id)
     {
