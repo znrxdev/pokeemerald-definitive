@@ -3,32 +3,8 @@
     {
       "Path": "lab-background.png",
       "Tool": "image_gen built-in",
-      "Original": "C:\\Users\\PC\\.codex\\generated_images\\01a17433-7bf1-7441-a293-a24487c93e58\\exec-757d2f59-fdb7-4b72-982b-caeffe0f0b88.png",
       "Bytes": 1717165,
       "Sha256": "e35bc86d35247aa1cd28f69609d1ec5f1628998d031486d69358b8e42c861a7b"
-    },
-    {
-      "Path": "brendan-portrait-source.png",
-      "Tool": "image_gen built-in",
-      "Original": "C:\\Users\\PC\\.codex\\generated_images\\01a17433-7bf1-7441-a293-a24487c93e58\\exec-07ca6e56-6e4f-4169-96c2-798a5b2aaf2e.png",
-      "Bytes": 587399,
-      "Sha256": "e768c9fe050503898c08c4da9123bd0bd27518ec6d79b6cc4103249c63230c5d"
-    },
-    {
-      "Path": "brendan-walk-source.png",
-      "Tool": "image_gen built-in",
-      "Original": "C:\\Users\\PC\\.codex\\generated_images\\01a17433-7bf1-7441-a293-a24487c93e58\\exec-876fc6c3-f67b-4345-8683-2f00985e43d2.png",
-      "Bytes": 1406616,
-      "Sha256": "129486d5b032c791004517c0278cf814d4727df9627cbd18081de5d3853b04d2"
-    },
-    {
-      "Path": "may-walk-source.png",
-      "Tool": "image_gen built-in",
-      "Original": "C:\\Users\\PC\\.codex\\generated_images\\01a17433-7bf1-7441-a293-a24487c93e58\\exec-1344d45f-2e97-484c-a860-8c2e88c2bdf9.png",
-      "Bytes": 769704,
-      "Sha256": "5fea43220ad0a6b98d2367a0b9766995bc3f11ee3054037d9dd1891c7c7ca2d8"
     }
-  ],
-  "MayTrainerPortrait": "Generation rejected by service; no result; original preserved; no retry or alternate model",
-  "WalkContract": "Native9frames/4directions, east mirrored according to original catalog; source animation timing and collision footprint unchanged"
+  ]
 }
