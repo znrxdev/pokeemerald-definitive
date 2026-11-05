@@ -1,38 +1,41 @@
-# Movimiento narrativo 057
+# Pokémon Esmeralda Edición Definitiva
 
-El host canónico incorpora ejecución temporizada de un evento original por coordenadas: OldaleTown_EventScript_BlockedPath, en Pueblo Escaso(0,10). El jugador y el hombre de las huellas se mueven en paralelo, el diálogo original mantiene sus tres páginas y el NPC regresa antes de devolver el control. Se reutilizan executor, scheduler, importadores y WorldState.
+Proyecto nativo para Windows x64 basado en los datos y recursos de Pokémon Emerald Expansion. El juego vigente utiliza Godot .NET y un motor compartido en C#. La rama histórica `phase2/native-runtime` conserva el trabajo anterior de C/SDL.
 
-Estado del slice: RUNTIME_VERIFIED en Godot30/60 y portable x64. El NPC conserva un marcador diagnóstico; no se acredita animación gráfica completa ni campaña. Los modos049/052/054 mantienen sus perfiles y fixtures. Ver BUILD-AND-RUN y development/EMERALD-GODOT-COORDINATE-EVENT-MOVEMENT-CONTINUATION-057.
+## Estado funcional
 
-# Interiores y warps054
+La beta permite empezar desde el menú, crear la identidad del jugador y recorrer la apertura de Villa Raíz, conseguir el inicial, combatir, visitar Pueblo Escaso y continuar hasta el primer rival de Ruta 103.
 
-El proyecto canónico incorpora siete interiores originales: laboratorio, ambas casas y plantas superiores de Villa Raíz, Centro Pokémon1F y tienda de Pueblo Escaso. Se entra caminando por sus puertas; flechas/WASD mueven, Z/Enter/Espacio interactúan. Soltar la dirección después del warp restaura el siguiente comando. El producto usa un perfil diagnóstico de visibilidad fuente (Bruno), sin simular campaña.
+El código incluye encuentros salvajes desde el movimiento, combates de entrenador y salvajes, persistencia versionada, mochila, Party y Summary, Centro Pokémon, PC, tienda y sus transacciones. Las interfaces y el contenido del tramo reutilizan los recursos de Expansion. La intro original, las opciones, el mapeo de teclas y Continue forman parte del mismo host.
 
-Estado del slice: RUNTIME_VERIFIED. Fondos estáticos de los siete interiores verificados por oráculo independiente. NPC sin sprite siguen como marcadores; callbacks narrativos y animación de puertas completa pendientes. Documentación/evidencia en csharp/development y csharp/evidence/EMERALD-HOENN-INTERIORS-WARP-IMPLEMENTATION-054. Ver BUILD-AND-RUN para repetir controles sin sobrescribir outputs.
+Battle conserva las capacidades compartidas integradas de 067, con mecánicas de individuales y dobles. La cobertura de toda Expansion sigue parcial. Los recorridos de validación de campaña son dirigidos. El gameplay autónomo sigue pendiente.
 
-# Estado vigente — eventos052
+## Compilar y ejecutar
 
-El proyecto activo sigue en esta carpeta. Ya ejecuta los diálogos originales del niño de Villa Raíz y carteles mediante el EventScriptExecutor recuperado. Z/Enter/Espacio: interactuar o continuar. X/Escape solicita cancelación, rechazada en estos mensajes. La continuación conserva el control hasta finalizar; las teclas direccionales retenidas requieren neutral antes de volver a caminar.
+El SDK fijado en `global.json` es .NET 10.0.402. Los proyectos producen ensamblados `net8.0`, x64, y utilizan C# 14. El host requiere la edición .NET de Godot 4.7.2.
 
-Ver ../development/EMERALD-GODOT-EVENT-LIFECYCLE-INTEGRATION-052/12_CODEX-HANDOFF.md. El juego completo sigue PARTIAL; los triggers con servicios ausentes se diagnostican sin simular efectos. El replay049/051 se ejecuta en perfil narrativo desactivado y sus fixtures no cambian.
+El feed relativo de Godot de `NuGet.Config` corresponde a una instalación local. Para restaurar desde otro directorio, suministrar explícitamente la carpeta que contiene los paquetes NuGet de esa misma edición de Godot y el feed público.
 
-## Documentación previa051 conservada
+```powershell
+dotnet restore src/Emerald.Godot/Emerald.Godot.csproj --source "RUTA_A_PAQUETES_GODOT_4.7.2" --source "https://api.nuget.org/v3/index.json"
+dotnet build src/Emerald.Godot/Emerald.Godot.csproj --no-restore
+& "RUTA_A_GODOT_MONO.exe" --path src/Emerald.Godot
+```
 
-# Pokémon Esmeralda Edición Definitiva — proyecto principal
+La entrada normal es `BootHost.tscn`, ya configurada en `project.godot`. La partida comienza en New Game o se recupera mediante Continue. Enter abre el menú del mundo, Z confirma e interactúa, X cancela y flechas/WASD mueven. Las opciones permiten reasignar controles. Alt+F11 alterna el modo de ventana.
 
-Proyecto activo Godot .NET + C#, promovido desde049 y validado por051 el 2026-10-26T16:43:08.269100+00:00. La promoción está completa; el juego global continúa PARTIAL y conserva los límites049.
+La exportación Windows requiere las plantillas .NET de la misma versión de Godot y las licencias correspondientes. El preset de `src/Emerald.Godot/export_presets.cfg` conserva el formato x64 con PCK separado.
 
-- Solución principal: [PokemonEmeraldDefinitive.slnx](PokemonEmeraldDefinitive.slnx), diez proyectos existentes, sin assemblies duplicados.
-- Godot: [src/Emerald.Godot/project.godot](src/Emerald.Godot/project.godot).
-- Solución efectiva del editor: [src/Emerald.Godot/Emerald.Godot.sln](src/Emerald.Godot/Emerald.Godot.sln), cinco proyectos fuente y referencias transitivas explícitas.
-- Guía completa: [BUILD-AND-RUN.md](BUILD-AND-RUN.md).
-- Ownership: [../README.md](../README.md).
-- Resultado051: [../documentation/EMERALD-GODOT-CANONICAL-PROMOTION-051/11_FINAL-REPORT.json](../documentation/EMERALD-GODOT-CANONICAL-PROMOTION-051/11_FINAL-REPORT.json).
+## Código y recursos
 
-Código real en src; tests, datos embebidos Core, fixtures y herramientas residen aquí. No es un índice hacia049. La solución histórica Emerald.Godot.Poc.slnx se conserva como entrada compatible; la principal es PokemonEmeraldDefinitive.slnx. Namespaces y assemblies permanecen intactos. Las etiquetas043/044/049 dentro de la UI indican el origen de funciones conservadas, no dependencias de código externas.
+- `src/Emerald.Core` contiene modelos, inventario, party y RNG.
+- `src/Emerald.Battle` contiene las reglas compartidas de combate.
+- `src/Emerald.World` contiene mapas, movimiento y eventos.
+- `src/Emerald.Application` contiene sesiones, servicios, progresión y guardado.
+- `src/Emerald.MapImport` contiene el importador reutilizable.
+- `src/Emerald.Godot` contiene la presentación y la entrada normal del juego.
+- `data/generated` y `content/original` conservan datos y procedencia utilizados por el producto.
 
-Build habitual: `python tools/project.py build --run-id <id-nuevo>` y `python tools/project.py test --run-id <mismo-id>`. No se regenera el juego para compilar. Se excluyeron bootstrap049/port_world/prepare_traversal: pertenecen a recuperación histórica, no al flujo diario. Consultar BUILD-AND-RUN para export y replays.
+Las builds, cachés, partidas personales y evidencias voluminosas se almacenan fuera del control de versiones. Los avisos y la procedencia de los recursos se encuentran en `docs/licenses` y `content/provenance`. Cada recurso conserva sus condiciones originales.
 
-El producto conserva tres mapas, avatar y cámara, colisión/elevación y conexiones originales; flechas/WASD, F2 visor y F3 estadísticas. Sin historia/combate/persistencia completa/interiores; ocho SourceGaps de Villa Raíz, animación ambiental estática y NPC diagnósticos. No hay prueba manual física del propietario ni campaña autónoma acreditada.
-
-No escribir en C congelado, C# histórico ni043/044/049. Las nuevas tareas parten de esta carpeta. NEXT_EXACT_TASK: EMERALD-GODOT-EVENT-LIFECYCLE-INTEGRATION-052, sin ejecutarla como parte de051.
+La publicación integra el canónico local `221622f106c667b2dcd901c6a4514b1e3cdb05eb`, cuyo contenido aprobado procede del staging R14 `a0cc37c09c2b87efef0e5bb8e0668953be121ee6`.
