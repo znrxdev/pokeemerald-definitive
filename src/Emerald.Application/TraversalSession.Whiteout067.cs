@@ -30,12 +30,12 @@ public sealed partial class TraversalSession
         if(Party.UsableSlots().Count!=0)throw new InvalidOperationException("Whiteout requires every party member fainted.");
         if(Events is null||_warpResources is null)throw new NotSupportedException("Whiteout requires source scene and map resource services.");
         var destination=SourceWhiteoutRules067.Destination(_world.Respawn??throw new NotSupportedException("Original heal location not set."));
-        bool oldaleCenter = destination.Id == "HEAL_LOCATION_OLDALE_TOWN" && destination.Healer == "LOCALID_OLDALE_NURSE";
-        if (destination.Healer != "LOCALID_PLAYERS_HOUSE_1F_MOM" && !oldaleCenter)
+        bool center = destination.IsPokemonCenter;
+        if (destination.Healer != "LOCALID_PLAYERS_HOUSE_1F_MOM" && !center)
             throw new NotSupportedException("Recovery healer scene is not yet executable: " + destination.Healer);
         Events.ValidateProgram("EventScript_WhiteOut");
-        Events.ValidateProgram(oldaleCenter ? "EventScript_AfterWhiteOutHeal" : "EventScript_AfterWhiteOutMomHeal");
-        Events.ValidateProgram(oldaleCenter ? "FieldCB_WhiteoutCenterArrival005" : "FieldCB_WhiteoutHomeArrival067");
+        Events.ValidateProgram(center ? "EventScript_AfterWhiteOutHeal" : "EventScript_AfterWhiteOutMomHeal");
+        Events.ValidateProgram(center ? "FieldCB_WhiteoutCenterArrival005" : "FieldCB_WhiteoutHomeArrival067");
         var arrival=destination.Arrival;
         var resolution=WorldWarpResolver.ResolveScripted(Catalogue,_world.Position,arrival.Map,arrival.X,arrival.Y);
         if(!resolution.Accepted)throw new NotSupportedException("Whiteout destination: "+resolution.Reason);
@@ -43,6 +43,8 @@ public sealed partial class TraversalSession
         _lifecycle?.ValidateEntry(target.Id);
         if(!_warpResources(target).Ready)throw new NotSupportedException("Whiteout map resources unavailable.");
         if(target.Objects.SingleOrDefault(o=>o.LocalId==destination.Healer) is not{} healer||healer.Flag!="0"&&_world.HasFlag(healer.Flag))throw new NotSupportedException("Recovery healer unavailable.");
+        if (center && (!SourceWhiteoutRules067.IsStandardCenter(target) || healer.GraphicsId != "OBJ_EVENT_GFX_NURSE"))
+            throw new NotSupportedException("Recovery requires the source standard Center layout and nurse.");
         NativeObjectRegistry.ValidateDefinitions(target.Objects.Select(o=>new SourceObjectEvent(target.Id,o.LocalId,o.GraphicsId,o.X,o.Y,Facing.Down,o.MovementType,ScriptFor(o),"","",o.Flag)));
         if(target.Objects.Any(o=>o.X==arrival.X&&o.Y==arrival.Y&&(o.Flag=="0"||!_world.HasFlag(o.Flag))))throw new NotSupportedException("Whiteout arrival occupied.");
         uint penalty=SourceWhiteoutRules067.MoneyLoss(Party,_world.Flags,GameState.Wallet.Money);
@@ -77,7 +79,7 @@ public sealed partial class TraversalSession
                 if(_lifecycle.Snapshot.Phase=="Blocked")Whiteout=recovery with{Phase="Blocked",Failure=_lifecycle.Snapshot.BlockReason};
                 return;
             }
-            string arrival = recovery.Destination == "HEAL_LOCATION_OLDALE_TOWN"
+            string arrival = SourceWhiteoutRules067.Destination(recovery.Destination).IsPokemonCenter
                 ? "FieldCB_WhiteoutCenterArrival005" : "FieldCB_WhiteoutHomeArrival067";
             var scene=Events!.RunMapCallback(_world.CurrentMap,arrival);
             Whiteout=recovery with{Phase=scene.Accepted?"Arrival":"Blocked",Failure=scene.Accepted?null:scene.Reason};
@@ -86,10 +88,10 @@ public sealed partial class TraversalSession
         if(recovery.Phase=="Arrival"&&!Events!.IsActive)
         {
             if(Events.Snapshot.LastResult!="EventCompleted"){Whiteout=recovery with{Phase="Blocked",Failure=Events.Snapshot.LastResult};return;}
-            bool oldaleCenter = recovery.Destination == "HEAL_LOCATION_OLDALE_TOWN";
-            if (!oldaleCenter) _world.SetTextVariable("STR_VAR_1", WhiteoutReset.ProfessorName);
-            var scene = oldaleCenter
-                ? Events.RunMapCallback(_world.CurrentMap, "EventScript_AfterWhiteOutHeal", "LOCALID_OLDALE_NURSE")
+            var destination = SourceWhiteoutRules067.Destination(recovery.Destination);
+            if (!destination.IsPokemonCenter) _world.SetTextVariable("STR_VAR_1", WhiteoutReset.ProfessorName);
+            var scene = destination.IsPokemonCenter
+                ? Events.RunMapCallback(_world.CurrentMap, "EventScript_AfterWhiteOutHeal", destination.Healer)
                 : Events.RunMapCallback(_world.CurrentMap, "EventScript_AfterWhiteOutMomHeal");
             Whiteout=recovery with{Phase=scene.Accepted?"Scene":"Blocked",Failure=scene.Accepted?null:scene.Reason};return;
         }

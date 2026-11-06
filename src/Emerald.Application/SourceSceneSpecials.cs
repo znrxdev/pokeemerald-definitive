@@ -49,7 +49,6 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
     private string? _fadeOwner;private string? _fade;private int _fadeTick;private float _fadeStart;
     public float Darkness{get;private set;}
     public void HoldWhiteoutBlack() => Darkness = 1;
-    private const string OldaleCenter = "MAP_OLDALE_TOWN_POKEMON_CENTER_1F";
     private PokemonCenterHealEffect005? _healing;
     private int _healingCues;
     public PokemonCenterHealSnapshot005? HealingSnapshot005 => _healing?.Snapshot;
@@ -77,12 +76,12 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
     public void ValidateOpeningNurse()
     {
-        if (world.CurrentMap != OldaleCenter || !world.IsFreshNewGame ||
+        if (!SourceWhiteoutRules067.IsStandardCenter(world.Maps.Find(world.CurrentMap)!) || !world.IsFreshNewGame ||
             world.HasFlag("FLAG_SYS_POKEDEX_GET") && !(world.GetVar("VAR_BIRCH_LAB_STATE") == 5 &&
                 world.HasFlag("FLAG_ADVENTURE_STARTED") && state.CampaignServices005?.Acquisition006?.GcnLinkFlags == 0x803F) ||
             world.GetVar("GAME_STAT_GAME_STAT_ENTERED_HOF") != 0 ||
             state.Party.Count == 0)
-            throw new NotSupportedException("Oldale nurse requires a represented early-campaign party.");
+            throw new NotSupportedException("The standard Center nurse requires a represented early-campaign party.");
     }
 
     public int Query(string execution, string special)
@@ -93,6 +92,8 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             "PlayerNotAtTrainerHillEntrance" => world.CurrentMap == "MAP_TRAINER_HILL_ENTRANCE" ? 0 : 1,
             // Effective PORTABLE link.c disables the wireless discovery backend.
             "BufferUnionRoomPlayerName" => 0,
+            "IsStarterInParty" => state.Party.Slots.Any(mon => mon?.Pokemon.Species ==
+                StarterRescueSession.SpeciesForChoice(world.GetVar("VAR_STARTER_MON"))) ? 1 : 0,
             "IsPokerusInParty" => state.Party.Slots.Any(mon => (mon?.Pokerus.GetValueOrDefault() & 0xF) > 0) ? 1 : 0,
             "TryBufferWaldaPhrase" => BufferWaldaPhrase(),
             "TryGetWallpaperWithWaldaPhrase" => ResolveWaldaPhrase(),

@@ -30,14 +30,14 @@ public static class NativeSourceControlFlowCompiler
         {
             var lines = File.ReadAllLines(path);
             string relative = Path.GetRelativePath(root, path).Replace('\\', '/');
-            bool importsNurse = label == "OldaleTown_PokemonCenter_1F_EventScript_Nurse" ||
+            bool importsNurse = label.EndsWith("_PokemonCenter_1F_EventScript_Nurse", StringComparison.Ordinal) ||
                 label == "EventScript_AfterWhiteOutHeal" ||
                 label.StartsWith("Common_EventScript_PkmnCenterNurse", StringComparison.Ordinal) ||
                 label.StartsWith("EventScript_PkmnCenterNurse_", StringComparison.Ordinal);
             if (importsNurse && relative == "data/scripts/pkmn_center_nurse.inc")
                 SourceCampaignServiceLowering001.ProjectNurseConditions(root, lines);
-            bool sourceMessageTiming = relative is "data/scripts/pkmn_center_nurse.inc" or
-                "data/maps/OldaleTown_PokemonCenter_1F/scripts.inc" or "data/scripts/pc.inc";
+            bool sourceMessageTiming = relative is "data/scripts/pkmn_center_nurse.inc" or "data/scripts/pc.inc" ||
+                relative.EndsWith("_PokemonCenter_1F/scripts.inc", StringComparison.Ordinal);
             var blocks = ParseBlocks(lines, sourceMessageTiming);
             foreach (var pair in blocks)
             {

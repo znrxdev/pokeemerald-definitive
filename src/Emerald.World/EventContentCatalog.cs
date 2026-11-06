@@ -48,7 +48,7 @@ public sealed class EventContentCatalog
             if (SceneServicesEnabled &&
                 (op.Code == EventOpCode.Special && op.Argument is "StartPokemonCenterHeal" or "WaitPokemonCenterHeal" ||
                  op.Code == EventOpCode.SpecialVar && op.Argument is "CountPlayerTrainerStars" or
-                     "PlayerNotAtTrainerHillEntrance" or "BufferUnionRoomPlayerName" or "IsPokerusInParty" or
+                     "PlayerNotAtTrainerHillEntrance" or "BufferUnionRoomPlayerName" or "IsPokerusInParty" or "IsStarterInParty" or
                      "TryBufferWaldaPhrase" or "TryGetWallpaperWithWaldaPhrase" ||
                  op.Code == EventOpCode.Special && op.Argument is "DoWaldaNamingScreen" or "SetUnlockedPokedexFlags" or "AddSourcePokeBalls006" or "AddSourceGift008" or "FieldShowRegionMap"))
                 continue;

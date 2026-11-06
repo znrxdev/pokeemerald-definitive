@@ -197,7 +197,9 @@ public sealed partial class WorldEventSession
         try
         {
             var program=_content.GetExecutable(id,_world);
-            if (id == "OldaleTown_PokemonCenter_1F_EventScript_Nurse") _specials?.ValidateOpeningNurse();
+            if (selected?.GraphicsId == "OBJ_EVENT_GFX_NURSE" &&
+                program.Operations.Any(operation => operation is { Code: EventOpCode.Special, Argument: "StartPokemonCenterHeal" }))
+                _specials?.ValidateOpeningNurse();
             // Append the approach and enter there so source jump targets keep
             // their original program counters.
             var operations = prelude is null ? program.Operations : program.Operations.Concat(prelude).ToArray();

@@ -6,6 +6,8 @@ namespace Emerald.Application;
 public sealed class StarterRescueSession(WorldState world,ApplicationGameState state)
 {
     private static readonly SpeciesId[] Starters=[SpeciesId.Treecko,SpeciesId.Torchic,SpeciesId.Mudkip];
+    internal static SpeciesId SpeciesForChoice(int choice) => (uint)choice < Starters.Length
+        ? Starters[choice] : throw new NotSupportedException("Invalid source starter choice.");
     private ref Sfc32Random Random => ref state.Random;
     private string? _owner;private string _phase="Idle",_message="";private int _starter=1,_action,_move;private bool _yes=true;private long _revision;
     private PartyBattleSession? _battle;
@@ -79,7 +81,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
     private void BeginBattle()
     {
         // Validate the whole supported content slice before acquiring a Pokémon or consuming RNG.
-        var species=Starters[_starter];_=CampaignBattleRules066.InitialMoves(species,5);_=CampaignBattleRules066.InitialMoves(SpeciesId.Zigzagoon,2);
+        var species=SpeciesForChoice(_starter);_=CampaignBattleRules066.InitialMoves(species,5);_=CampaignBattleRules066.InitialMoves(SpeciesId.Zigzagoon,2);
         var pending=Random;
         var player=CampaignBattleRules066.Create(species,5,ref pending) with {OriginalTrainerId=state.PlayerIdentity!.OriginalTrainerId};
         if (state.CampaignServices005 is not null)
