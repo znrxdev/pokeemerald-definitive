@@ -9249,6 +9249,26 @@
       "PrimaryEffect": "EFFECT_HIT"
     },
     {
+      "Id": 574,
+      "Identifier": "MOVE_DISARMING_VOICE",
+      "Name": "Disarming Voice",
+      "Power": 40,
+      "Accuracy": 0,
+      "Pp": 15,
+      "Type": "TYPE_FAIRY",
+      "Category": "DAMAGE_CATEGORY_SPECIAL",
+      "Priority": 0,
+      "Target": "TARGET_BOTH",
+      "CriticalStage": 0,
+      "AlwaysCritical": false,
+      "InteractionFlags": [
+        "ignoresSubstitute",
+        "soundMove"
+      ],
+      "SecondaryEffects": null,
+      "PrimaryEffect": "EFFECT_HIT"
+    },
+    {
       "Accuracy": 100,
       "AlwaysCritical": false,
       "AlwaysHitsOnSameType": false,
@@ -15785,15 +15805,6 @@
         "additional:MOVE_EFFECT_FREEZE_OR_FROSTBITE",
         "target:TARGET_SELECTED",
         "argument:{ .type = TYPE_WATER }"
-      ],
-      "AlreadyExecutable": false
-    },
-    {
-      "Identifier": "MOVE_DISARMING_VOICE",
-      "Reason": "Requires additional move behavior: ignoresSubstitute",
-      "Dependencies": [
-        "primary:EFFECT_HIT",
-        "target:TARGET_BOTH"
       ],
       "AlreadyExecutable": false
     },

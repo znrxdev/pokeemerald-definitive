@@ -1,8 +1,14 @@
 using Emerald.Core;
+using System.Text.Json.Serialization;
 namespace Emerald.Battle;
 
 public sealed record EntryTarget067(int Target,SecondaryStatResult Change,IReadOnlyList<StatReaction067>? Reactions=null);
-public sealed record EntryAbility067(int Actor,ushort Ability,IReadOnlyList<EntryTarget067> Targets);
+public sealed record TracedAbility067(int Target,ushort Ability);
+public sealed record EntryAbility067(int Actor,ushort Ability,IReadOnlyList<EntryTarget067> Targets)
+{
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+    public TracedAbility067? Trace { get; init; }
+}
 public sealed record EntryPhase067(IReadOnlyList<int> Entrants,IReadOnlyList<int> SpeedOrder,IReadOnlyList<int> RawSpeedOrder,IReadOnlyList<EntryAbility067> Events,Sfc32State Before,Sfc32State After,IReadOnlyList<StatItemEvent067>? Items=null,IReadOnlyList<EntryHazard067>? Hazards=null);
 
 public sealed partial class BattleState
@@ -13,6 +19,7 @@ public sealed partial class BattleState
     /// no-op entries remain harmless; effective entries need the controller boundary.</summary>
     public bool HasPendingEntryEffects109=>RequiresEntryEvents067&&(
         _pendingEntries.Any(id=>_participants[id].Hp>0&&(_participants[id].Pokemon.AbilityId==SourceEntryRules067.IntimidateAbility||_entryHazards067[id&1].Count>0))
+        ||_participants.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceEntryRules067.TraceAbility)
         ||Enumerable.Range(0,_participants.Length).Any(id=>ActivatableHpItem097(id) is not null)
         ||_participants.Any(p=>p.Hp>0&&p.HeldItem==ItemId.WhiteHerb));
     public EntryPhase067? LastEntryPhase067 {get;private set;}
@@ -21,6 +28,14 @@ public sealed partial class BattleState
         PreflightHpItems097(members);
         PreflightAccuracyContext067(members);
         PreflightHazardEntry067(members,entrants);
+        for (int actor = 0; actor < members.Count; actor++)
+        {
+            if (members[actor].Hp == 0 || members[actor].Pokemon.AbilityId != SourceEntryRules067.TraceAbility)
+                continue;
+            if (members.Count != 2 || _entryHazards067.Any(side => side.Count > 0) ||
+                (members[actor ^ 1].Hp > 0 && !SourceEntryRules067.SupportsTraceTarget(members[actor ^ 1].Pokemon.AbilityId)))
+                throw new NotSupportedException("Trace requires a reviewed singles target and entry context; no entry committed.");
+        }
         if(entrants.Any(id=>members[id].Hp>0&&members[id].Pokemon.AbilityId==SourceEntryRules067.IntimidateAbility)
             &&members.Any(p=>p.Hp>0&&SourceEntryRules067.HasUnsupportedReaction(p.Pokemon.AbilityId,p.HeldItem)))
             throw new NotSupportedException("Intimidate entry reaction/suppression context is not yet implemented; no entry state was committed.");
@@ -45,6 +60,18 @@ public sealed partial class BattleState
         bool orbActivated=false;var hazards=new List<EntryHazard067>();
         foreach(int actor in speed)
         {
+            var entrant=_participants[actor];
+            if (entrant.Hp > 0 && entrant.Pokemon.AbilityId == SourceEntryRules067.TraceAbility)
+            {
+                int foe = actor ^ 1;
+                var target = _participants[foe];
+                ushort copied = target.Pokemon.AbilityId;
+                if (target.Hp > 0 && copied is not (0 or SourceEntryRules067.TraceAbility))
+                {
+                    entrant.Pokemon = entrant.Pokemon with { AbilityId = copied };
+                    events.Add(new(actor, SourceEntryRules067.TraceAbility, []) { Trace = new(foe, copied) });
+                }
+            }
             if(!_pendingEntries.Contains(actor)||_participants[actor].Hp==0)continue;
             hazards.AddRange(ApplyEntryHazards067(actor,_participants[actor]));
             if(_participants[actor].Hp==0||_participants[actor].Pokemon.AbilityId!=SourceEntryRules067.IntimidateAbility)continue;

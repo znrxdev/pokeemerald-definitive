@@ -1797,6 +1797,12 @@
       "EncoreBanned": false
     },
     {
+      "Id": 574,
+      "Target": "TARGET_BOTH",
+      "ForcePressure": false,
+      "EncoreBanned": false
+    },
+    {
       "Id": 577,
       "Target": "TARGET_SELECTED",
       "ForcePressure": false,

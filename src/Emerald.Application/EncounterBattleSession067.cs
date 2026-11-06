@@ -179,7 +179,7 @@ public sealed class EncounterBattleSession067
                     var prepared=Battle.PrepareCaptureTurn(action.Item,context,_random);
                     capture=prepared.Capture;
                     if(!capture.Value.Eligible)return Reject(capture.Value.Reason);
-                    var captured=_opponent with{Pokemon=Battle.Opponent,CurrentHp=Battle.OpponentHp,HeldItem=Battle.OpponentHeldItem,Status=Battle.OpponentPersistentStatus,
+                    var captured=_opponent with{CurrentHp=Battle.OpponentHp,HeldItem=Battle.OpponentHeldItem,Status=Battle.OpponentPersistentStatus,
                         Moves=Battle.OpponentPp.Select(pair=>new MoveState((int)pair.Key,pair.Value,_opponent.Moves.First(m=>m.MoveId==(int)pair.Key).MaxPp)).ToArray(),
                         Origin005=_opponent.Origin005! with { BallId=checked((byte)action.Item) }};
                     captured.Validate();

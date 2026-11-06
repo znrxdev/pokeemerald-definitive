@@ -11,6 +11,8 @@ public sealed partial class BattleState
         var members=participants??_participants;
         if(members[actor].Hp==0)return;
         var data=MoveCatalog.Get(move);
+        if(data.SoundBased&&members[actor].Pokemon.AbilityId is 204 or 244)
+            throw new NotSupportedException("Liquid Voice or Punk Rock attack modifiers require source review; no command committed.");
         if(data.Category==MoveCategory.Physical&&data.FixedHpDamage==0
             &&members[actor].Pokemon.AbilityId is 37 or 74 or 62
             &&members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceRecoilRules067.Gas))
@@ -31,9 +33,13 @@ public sealed partial class BattleState
         foreach(int id in targets)
         {
             if(id==actor||members[id].Hp==0)continue;
+            if (members[id].HeldItem == ItemId.MentalHerb && move is MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore)
+                throw new NotSupportedException("Mental Herb volatile cure timing requires its source callback; no command committed.");
             if(members[id].HeldItem==ItemId.PechaBerry&&(data.Effect is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison||data.SecondaryEffects?.Any(e=>e.Kind is SecondaryEffectKind.Poison or SecondaryEffectKind.Toxic)==true))
                 throw new NotSupportedException("Pecha status-cure timing requires its source callback; no command committed.");
             ushort ability=members[id].Pokemon.AbilityId;
+            if(data.SoundBased&&data.Category!=MoveCategory.Status&&ability==244)
+                throw new NotSupportedException("Punk Rock damage reduction requires source review; no command committed.");
             var user=members[actor];
             if(ability==SourceContactRules067.EffectSpore&&data.Category!=MoveCategory.Status&&SourceContactRules067.MoveFlags(move).MakesContact
                 &&user.Pokemon.AbilityId!=SourceContactRules067.Ability("ABILITY_LONG_REACH")

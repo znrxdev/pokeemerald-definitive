@@ -1804,6 +1804,12 @@
       "Always": false
     },
     {
+      "Id": 574,
+      "Identifier": "MOVE_DISARMING_VOICE",
+      "Stage": 0,
+      "Always": false
+    },
+    {
       "Id": 577,
       "Identifier": "MOVE_DRAINING_KISS",
       "Stage": 0,

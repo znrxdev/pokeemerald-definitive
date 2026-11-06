@@ -106,10 +106,10 @@ public sealed class PartyBattleSession
         var slot = Party.ActiveSlot;
         var current=Party.Slots[slot]!;
         var moves=MovePpPersistence.Update(current.Moves,Battle.PlayerPp,Battle.PlayerMoves);
-        if(current.Pokemon==Battle.Player&&current.CurrentHp==Battle.PlayerHp&&current.HeldItem==Battle.PlayerHeldItem&&current.Status==Battle.PlayerPersistentStatus&&current.Moves.SequenceEqual(moves))return;
+        if(current.Pokemon==Battle.OwnedPlayer&&current.CurrentHp==Battle.PlayerHp&&current.HeldItem==Battle.PlayerHeldItem&&current.Status==Battle.PlayerPersistentStatus&&current.Moves.SequenceEqual(moves))return;
         Party.UpdateSlot(slot, member => member with
         {
-            Pokemon = Battle.Player,
+            Pokemon = Battle.OwnedPlayer,
             CurrentHp = Battle.PlayerHp,
             HeldItem = Battle.PlayerHeldItem,
             Moves = moves,

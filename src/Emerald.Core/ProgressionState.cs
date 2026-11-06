@@ -5,6 +5,8 @@ public enum ItemId : ushort
 {
     PrettyFeather = 156,
     BrightPowder = 459,
+    MentalHerb = 464,
+    PowerHerb = 480,
     PechaBerry = 516,
     LoadedDice = 762,
     SafetyGoggles = 504,

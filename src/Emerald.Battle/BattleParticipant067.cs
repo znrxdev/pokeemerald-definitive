@@ -23,10 +23,14 @@ internal sealed class BattleParticipant067
         Status.RestoreOnEntry002(member.Status);
     }
     internal void UpdateOriginal(PartyPokemon member)=>_original=member;
+    // Ability changes during battle are local. Retain owned stat/EXP changes
+    // while exporting the original ability to Party, capture and save.
+    public PersistentPokemon OwnedPokemon => Pokemon.AbilityId == _original.Pokemon.AbilityId
+        ? Pokemon : Pokemon with { AbilityId = _original.Pokemon.AbilityId };
     // Native cleareffectsonfaint writes status1=0 to the owned party after
     // move-end callbacks. Keep HP assignment separate from this boundary.
     public void ClearPrimaryStatusOnFaint(){if(Hp==0)Status.Clear();}
-    public PartyPokemon Export()=>_original with{Pokemon=Pokemon,CurrentHp=Hp,HeldItem=HeldItem,Status=Status.Persistent,
+    public PartyPokemon Export()=>_original with{Pokemon=OwnedPokemon,CurrentHp=Hp,HeldItem=HeldItem,Status=Status.Persistent,
         Moves=Array.AsReadOnly(Moves.Select(m=>new MoveState((int)m,Pp[m],_original.Moves.Single(s=>s.MoveId==(int)m).MaxPp)).ToArray())};
 }
 

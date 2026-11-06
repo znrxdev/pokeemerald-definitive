@@ -258,6 +258,7 @@ public partial class TraversalHost : Control
 #if DEBUG
         DrivePokedexProof002();
         DriveRunningProof002();
+        DriveRoute102Proof002();
         if(_finishing)return;
 #endif
         DriveStartupWorldValidation();

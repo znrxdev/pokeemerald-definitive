@@ -294,7 +294,7 @@ public sealed partial class TrainerBattleSession
         if (slot < 0) return;
         PlayerParty.UpdateSlot(slot, member => member with
         {
-            Pokemon = Battle.Player,
+            Pokemon = Battle.OwnedPlayer,
             CurrentHp = Battle.PlayerHp,
             HeldItem = Battle.PlayerHeldItem,
             Moves = MovePpPersistence.Update(member.Moves,Battle.PlayerPp,Battle.PlayerMoves),
@@ -308,7 +308,7 @@ public sealed partial class TrainerBattleSession
         if (slot < 0) return;
         TrainerParty.UpdateSlot(slot, member => member with
         {
-            Pokemon = Battle.Opponent,
+            Pokemon = Battle.OwnedOpponent,
             CurrentHp = Battle.OpponentHp,
             HeldItem = Battle.OpponentHeldItem,
             Moves = MovePpPersistence.Update(member.Moves,Battle.OpponentPp),

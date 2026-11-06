@@ -121,6 +121,16 @@
       "Parameter": 20
     },
     {
+      "Id": 464,
+      "Symbol": "ITEM_MENTAL_HERB",
+      "Parameter": 0
+    },
+    {
+      "Id": 480,
+      "Symbol": "ITEM_POWER_HERB",
+      "Parameter": 0
+    },
+    {
       "Id": 491,
       "Symbol": "ITEM_BIG_ROOT",
       "Parameter": 30

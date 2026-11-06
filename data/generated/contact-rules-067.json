@@ -2409,6 +2409,14 @@
       "Identifier": "MOVE_PETAL_BLIZZARD"
     },
     {
+      "Flags": {
+        "makesContact": false,
+        "punchingMove": false
+      },
+      "Id": 574,
+      "Identifier": "MOVE_DISARMING_VOICE"
+    },
+    {
       "Id": 577,
       "Identifier": "MOVE_DRAINING_KISS",
       "Flags": {

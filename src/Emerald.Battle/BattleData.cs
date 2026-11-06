@@ -8,7 +8,7 @@ public enum MoveId : ushort
     Pound = 1, Scratch = 10, SandAttack = 28, Headbutt = 29, Tackle = 33, TailWhip = 39, Growl = 45, Leer = 43,
     IceBeam = 58, PoisonPowder = 77, SleepPowder = 79, ThunderWave = 86, Toxic = 92,
     Thunderbolt = 85, Meditate = 96, ConfuseRay = 109, Bide = 117, Sludge = 124, Amnesia = 133, Detect = 197, Charm = 204, Yawn = 281,
-    Confusion = 93, Teleport = 100, DoubleTeam = 104, QuickAttack = 98, Screech = 103,
+    Confusion = 93, Teleport = 100, DoubleTeam = 104, QuickAttack = 98, Screech = 103, DisarmingVoice = 574,
     WaterGun = 55, Ember = 52, FirePunch = 7, ThunderPunch = 9, Absorb = 71, Peck = 64,
     PoisonSting = 40, StringShot = 81, Howl = 336, WingAttack = 17,
     MudSlap = 189, Waterfall = 127, ShadowBall = 247,
@@ -116,7 +116,8 @@ public sealed record MoveData(
     PrimaryStatusCondition? Effect = null,
     IReadOnlyList<SecondaryEffectData>? SecondaryEffects = null,
     byte DrainPercent = 0,
-    ushort FixedHpDamage = 0);
+    ushort FixedHpDamage = 0,
+    bool SoundBased = false);
 
 public static class MoveCatalog
 {

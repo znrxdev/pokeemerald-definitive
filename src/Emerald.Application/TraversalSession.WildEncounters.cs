@@ -25,15 +25,16 @@ public sealed partial class TraversalSession
         try
         {
             int behavior=_world.EffectiveCell(_world.CurrentMap,_world.Position.X,_world.Position.Y)!.Behavior;
-            var result=_wildEncounters.Step(_world.CurrentMap,behavior,Party.Active!);
+            // Overworld abilities are read from the first party slot, including
+            // a fainted lead. Battle still uses the first usable participant.
+            var result=_wildEncounters.Step(_world.CurrentMap,behavior,Party.Slots[0] ?? Party.Active!);
             _wildObservations.Add(new(_tick,_step,_world.CurrentMap,_world.Position.X,_world.Position.Y,behavior,result));
             if(result.Status==WildStepStatus.Unsupported){WildFailure=result.Reason;return;}
             if(result.Opponent is null)return;
             var opponent=result.Opponent;
             if(GameState.PlayerIdentity is not null && GameState.CampaignServices005 is not null)
             {
-                ushort section=_world.CurrentMap switch{"MAP_ROUTE101"=>16,"MAP_ROUTE103"=>18,
-                    _=>throw new NotSupportedException("Unreviewed wild acquisition location.")};
+                ushort section=LandWildEncounter067.RegionMapSection(_world.CurrentMap);
                 opponent=opponent with{Pokerus=0,Origin005=new(PlayerName,checked((byte)PlayerGender),opponent.Pokemon.Level,
                     section,3,1,SpeciesCatalog.Get(opponent.Pokemon.Species).Friendship,0,0,false,false)};
             }

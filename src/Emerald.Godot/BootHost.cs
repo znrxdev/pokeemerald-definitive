@@ -28,7 +28,9 @@ public partial class BootHost : Control
             if(args.Any(Legacy)){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://TraversalHost.tscn");return;}
             _replay=args.Any(a=>a.StartsWith("--new-game-validation=")||a.StartsWith("--wild-campaign-validation=")||a.StartsWith("--startup-world-validation=")||a.StartsWith("--world-fixes-validation="));_female=args.Contains("--new-game-may");
 #if DEBUG
-            if (args.Contains("--pokedex-proof002") || args.Any(a => a.StartsWith("--running-proof002=", StringComparison.Ordinal)))
+            if (args.Contains("--pokedex-proof002") || args.Any(a =>
+                a.StartsWith("--running-proof002=", StringComparison.Ordinal) ||
+                a.StartsWith("--route102-proof002=", StringComparison.Ordinal)))
             {
                 if (!args.Any(a => a.StartsWith("--save-dir=", StringComparison.Ordinal)) ||
                     !args.Any(a => a.StartsWith("--evidence-dir=", StringComparison.Ordinal)))

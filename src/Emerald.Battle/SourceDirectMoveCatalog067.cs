@@ -31,5 +31,5 @@ public static class SourceDirectMoveCatalog067
         if(doc.Schema!=1||doc.Generation!=9||doc.SourcePlanSha256.Length!=64||doc.SourceHashes.Values.Any(h=>h.Length!=64))throw new InvalidDataException("Invalid direct move provenance.");
         return doc;
     }
-    internal static MoveData Definition(Row row)=>new((MoveId)row.Id,row.Name,row.Power,row.Accuracy,row.Pp,SourcePokemonData.ParseType(row.Type),row.Category switch{"DAMAGE_CATEGORY_PHYSICAL"=>MoveCategory.Physical,"DAMAGE_CATEGORY_SPECIAL"=>MoveCategory.Special,"DAMAGE_CATEGORY_STATUS"=>MoveCategory.Status,_=>throw new NotSupportedException("Unimported move category.")},DrainPercent:row.DrainPercent,SecondaryEffects:row.SecondaryEffects);
+    internal static MoveData Definition(Row row)=>new((MoveId)row.Id,row.Name,row.Power,row.Accuracy,row.Pp,SourcePokemonData.ParseType(row.Type),row.Category switch{"DAMAGE_CATEGORY_PHYSICAL"=>MoveCategory.Physical,"DAMAGE_CATEGORY_SPECIAL"=>MoveCategory.Special,"DAMAGE_CATEGORY_STATUS"=>MoveCategory.Status,_=>throw new NotSupportedException("Unimported move category.")},DrainPercent:row.DrainPercent,SecondaryEffects:row.SecondaryEffects,SoundBased:row.InteractionFlags.Contains("soundMove"));
 }

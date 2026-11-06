@@ -68,6 +68,8 @@ public sealed partial class BattleState
     public bool IsDoubleBattle=>_participants.Length==4;
     public PersistentPokemon Player {get=>Acting.Pokemon;private set=>Acting.Pokemon=value;}
     public PersistentPokemon Opponent {get=>Target.Pokemon;private set=>Target.Pokemon=value;}
+    internal PersistentPokemon OwnedPlayer => Acting.OwnedPokemon;
+    internal PersistentPokemon OwnedOpponent => Target.OwnedPokemon;
     public ItemId? PlayerHeldItem {get=>Acting.HeldItem;private set=>Acting.HeldItem=value;}
     public ItemId? OpponentHeldItem {get=>Target.HeldItem;private set=>Target.HeldItem=value;}
     public ushort PlayerHp {get=>Acting.Hp;private set=>Acting.Hp=value;}
@@ -372,7 +374,13 @@ public sealed partial class BattleState
         OpponentHeldItem = member.HeldItem;
         OpponentHp = member.CurrentHp;
         OpponentPp.Clear();
-        foreach (var move in member.Moves) OpponentPp[(MoveId)move.MoveId] = move.CurrentPp;
+        Target.Moves.Clear();
+        foreach (var move in member.Moves)
+        {
+            var moveId = (MoveId)move.MoveId;
+            OpponentPp[moveId] = move.CurrentPp;
+            Target.Moves.Add(moveId);
+        }
         OpponentStatus.RestoreOnEntry002(member.Status);
         ResetOpponentBattleLocalState();
         CurrentOpponentRewarded = false;

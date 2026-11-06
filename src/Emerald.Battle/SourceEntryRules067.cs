@@ -16,6 +16,12 @@ public static class SourceEntryRules067
     }
     public static ushort IntimidateAbility=>Data.Abilities["ABILITY_INTIMIDATE"];
     public static ushort GuardDogAbility=>Data.Abilities["ABILITY_GUARD_DOG"];
+    public const ushort TraceAbility = 36;
+    // Early Hoenn singles with no field effects. These copied abilities do
+    // not require a second switch-in callback in the reviewed context.
+    internal static bool SupportsTraceTarget(ushort ability)
+        => ability is 0 or 10 or 11 or 19 or 26 or 27 or 28 or 33 or 34 or TraceAbility or 43
+            or 44 or 48 or 50 or 51 or 53 or 62 or 65 or 66 or 67 or 82 or 90 or 93 or 95 or 155;
     // Reviewed ordinary switch/entry profile shared by suspended replacements.
     // No trapping, suppression, switch-out callbacks or unreviewed entry abilities.
     public static bool SupportsOrdinarySwitchAbility067(ushort ability)

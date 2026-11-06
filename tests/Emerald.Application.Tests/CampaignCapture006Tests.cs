@@ -60,6 +60,30 @@ public sealed class CampaignCapture006Tests
         Assert.Equal(expected,state.RandomState);Assert.Equal(1,state.Inventory.Count(ball));Assert.Equal(2,state.Party.Count);
     }
 
+    [Fact]
+    public void CapturedRaltsKeepsItsOriginalTraceAbility()
+    {
+        var (state, specimen) = Fixture();
+        var random = new Sfc32Random(11);
+        var generated = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Ralts, 4, ref random);
+        var wild = generated with
+        {
+            Pokemon = generated.Pokemon with { AbilityId = 36 },
+            OriginalTrainerId = specimen.OriginalTrainerId,
+            Origin005 = specimen.Origin005! with { MetLevel = 4, MetLocationId = 17 },
+        };
+        state.Inventory.TryAdd(ItemId.MasterBall, 1);
+        var before = state.RandomState;
+        var session = new EncounterBattleSession067("trace-capture", state, wild, new(0, 1), captureAllowed: true);
+        Assert.Equal(67, session.Battle.Opponent.AbilityId);
+        Assert.Equal(before, state.RandomState);
+        var capture = session.Submit(new(session.Id, session.Revision, EncounterActionKind.Item, Item: ItemId.MasterBall));
+        Assert.True(capture.Capture!.Value.Success);
+        Assert.Equal(wild.Pokemon, state.Party.Slots[1]!.Pokemon);
+        Assert.Equal(wild.Personality, state.Party.Slots[1]!.Personality);
+        Assert.Contains(SpeciesId.Ralts, session.Pokedex.Caught);
+    }
+
     [Theory][InlineData(false)][InlineData(true)]
     public void FullPartyWaitsForARealSharedPcPlacementAndRestoresOnlyDepositedPp(bool swap)
     {

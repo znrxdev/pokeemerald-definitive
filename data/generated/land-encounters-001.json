@@ -1,5 +1,5 @@
 {
-  "Schema": 2,
+  "Schema": 3,
   "RateMultiplier": 16,
   "RateMax": 2880,
   "ImmunitySteps": 4,
@@ -51,10 +51,11 @@
     "include/constants/items.h": "2d37d71fd294fbfc148cace384c08cecd23d81c21300d28862176bf9bf75cb56",
     "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
     "include/random.h": "fb4f0f9e9e288001c33c1c40c720eb98d0f91df7a89e5eec7852deefd23a964a",
-    "src/event_object_movement.c": "31f141c5471d30553890e3473558a625a7bdd7abf65030e2e5948d1c8c6f5b09"
+    "src/event_object_movement.c": "31f141c5471d30553890e3473558a625a7bdd7abf65030e2e5948d1c8c6f5b09",
+    "include/constants/region_map_sections.h": "3214e94b51671225329951661df5c11a28d6a76f11d92222e0fda741c7c2e531"
   },
   "SourcePlanSha256": "a368b8bfe5aa3269903a204aed81b3902dad004b2638bf8a6d714c63dd32b765",
-  "Scope": "Original walking Route101/103 early campaign. No repel/lure/surf/outbreak/roamer. Source-held item draw and table at ordinary battle entry; Application owns RNG. Transient immunity reset on map load/connection/battle.",
+  "Scope": "Ordinary Expansion land checks for Route101, Route102 and Route103 in the campaign owner",
   "Maps": [
     {
       "Map": "MAP_ROUTE101",
@@ -132,7 +133,87 @@
           "MinLevel": 3,
           "MaxLevel": 3
         }
-      ]
+      ],
+      "RegionMapSection": 16
+    },
+    {
+      "Map": "MAP_ROUTE102",
+      "EncounterRate": 20,
+      "Slots": [
+        {
+          "SpeciesId": 261,
+          "Symbol": "SPECIES_POOCHYENA",
+          "MinLevel": 3,
+          "MaxLevel": 3
+        },
+        {
+          "SpeciesId": 265,
+          "Symbol": "SPECIES_WURMPLE",
+          "MinLevel": 3,
+          "MaxLevel": 3
+        },
+        {
+          "SpeciesId": 261,
+          "Symbol": "SPECIES_POOCHYENA",
+          "MinLevel": 4,
+          "MaxLevel": 4
+        },
+        {
+          "SpeciesId": 265,
+          "Symbol": "SPECIES_WURMPLE",
+          "MinLevel": 4,
+          "MaxLevel": 4
+        },
+        {
+          "SpeciesId": 270,
+          "Symbol": "SPECIES_LOTAD",
+          "MinLevel": 3,
+          "MaxLevel": 3
+        },
+        {
+          "SpeciesId": 270,
+          "Symbol": "SPECIES_LOTAD",
+          "MinLevel": 4,
+          "MaxLevel": 4
+        },
+        {
+          "SpeciesId": 263,
+          "Symbol": "SPECIES_ZIGZAGOON",
+          "MinLevel": 3,
+          "MaxLevel": 3
+        },
+        {
+          "SpeciesId": 263,
+          "Symbol": "SPECIES_ZIGZAGOON",
+          "MinLevel": 3,
+          "MaxLevel": 3
+        },
+        {
+          "SpeciesId": 263,
+          "Symbol": "SPECIES_ZIGZAGOON",
+          "MinLevel": 4,
+          "MaxLevel": 4
+        },
+        {
+          "SpeciesId": 280,
+          "Symbol": "SPECIES_RALTS",
+          "MinLevel": 4,
+          "MaxLevel": 4
+        },
+        {
+          "SpeciesId": 263,
+          "Symbol": "SPECIES_ZIGZAGOON",
+          "MinLevel": 4,
+          "MaxLevel": 4
+        },
+        {
+          "SpeciesId": 273,
+          "Symbol": "SPECIES_SEEDOT",
+          "MinLevel": 3,
+          "MaxLevel": 3
+        }
+      ],
+      "RegionMapSection": 17
     },
     {
       "Map": "MAP_ROUTE103",
@@ -210,7 +291,8 @@
           "MinLevel": 4,
           "MaxLevel": 4
         }
-      ]
+      ],
+      "RegionMapSection": 18
     }
   ],
   "HeldItems": [
@@ -233,7 +315,23 @@
       "Species": 278,
       "Common": 156,
       "Rare": 0
+    },
+    {
+      "Species": 270,
+      "Common": 0,
+      "Rare": 464
+    },
+    {
+      "Species": 280,
+      "Common": 0,
+      "Rare": 0
+    },
+    {
+      "Species": 273,
+      "Common": 0,
+      "Rare": 480
     }
   ],
-  "ParentSourcePlanSha256": "41cb3589704aa55cf01ededde8fa747bd2ee1ed6eab5e849b07c9bec201ea8e1"
+  "ParentSourcePlanSha256": "41cb3589704aa55cf01ededde8fa747bd2ee1ed6eab5e849b07c9bec201ea8e1",
+  "Route102SourcePlanSha256": "2a2b08a2f2b8d8c4543b4c38276a8050b3dbb066ba46a7ac727ee29e20274d92"
 }
