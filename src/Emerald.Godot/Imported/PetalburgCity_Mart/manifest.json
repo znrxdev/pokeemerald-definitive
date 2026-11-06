@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "PetalburgCity_Mart",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "A7312FCFFC988CB9794DF26632FE7B096C5430EE1A656C2799298A0995588ECF"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "8034B2A4CDCA2C58D24077701E21D07D700B140A8BB16769F2B1BE6FC6F71EC2"
+    }
+  ]
+}

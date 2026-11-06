@@ -23,12 +23,13 @@ public sealed record CampaignMenuView001(string Page,string Title,IReadOnlyList<
     public int? PcBackgroundSelection008 {get;init;}
     public StorageView005? Storage { get; init; }
     public CampaignCommerceView005? Commerce { get; init; }
+    public PokedexView002? Pokedex { get; init; }
 }
 public sealed record CampaignMenuItemView001(ItemId Id,string Name,ushort Quantity,string Description);
 
 /// <summary>Transient menus borrow Application's actual party, bag, wallet and PC.
 /// There is no simulation clock, random stream, copied party or save owner here.</summary>
-public sealed partial class CampaignMenuSession001(ApplicationGameState state,Func<bool> adventureStarted,PlayerAvatar avatar=PlayerAvatar.Brendan,Func<string,bool>? hasFlag=null,Func<string>? playerName=null,Func<PlayerAvatar>? currentAvatar=null,Func<string>? currentMap=null)
+public sealed partial class CampaignMenuSession001(ApplicationGameState state,Func<bool> adventureStarted,PlayerAvatar avatar=PlayerAvatar.Brendan,Func<string,bool>? hasFlag=null,Func<string>? playerName=null,Func<PlayerAvatar>? currentAvatar=null,Func<string>? currentMap=null,Func<string,int>? worldVar=null)
 {
     private PlayerAvatar CurrentAvatar005 => currentAvatar?.Invoke() ?? avatar;
     private string _page="Closed",_return="Pause",_origin="Pause",_transaction="",_notice="";
@@ -111,7 +112,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     private void Close(){_page="Closed";_revision++;if(_eventOwner is not null)_eventDone=true;}
     private string[] Entries=>_page switch
     {
-        "Pause"=>state.Party.Count==0?["BAG","SAVE","OPTION","EXIT"]:["POKéMON","BAG","SAVE","OPTION","EXIT"],
+        "Pause"=>FieldEntries002(),
         "Party" or "Swap" or "ItemTarget" or "GiveTarget" or "MoveHeld"=>Slots.Select(i=>$"{Name(state.Party.Slots[i]!)} Lv{state.Party.Slots[i]!.Pokemon.Level}  {state.Party.Slots[i]!.CurrentHp}/{state.Party.Slots[i]!.MaxHp}").Append("CANCEL").ToArray(),
         "PartyAction"=>PartyActions(),
         "HeldItem"=>state.Party.Slots[_partySlot]!.HeldItem is null?["GIVE","CANCEL"]:["GIVE","TAKE","MOVE","CANCEL"],
@@ -182,6 +183,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 PcBackgroundSelection008=_page=="PcNotice"&&_return=="Decoration"?_decorationSelection008:null,
                 Storage = _page is "Storage" or "StorageSummary" ? StorageView005() : null,
                 Commerce = CommerceView005(),
+                Pokedex = _page == "Pokedex" ? _pokedex002?.Snapshot : null,
                 Nickname = _page == "SummaryRename" ? NicknameEditor005?.Snapshot(state.Party.Slots[_partySlot]!) :
                     _page == "Storage" ? BoxNameEditor005?.BoxSnapshot005() : null
             };
@@ -198,6 +200,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     public bool Handle(long revision,CampaignMenuCommand001 command)
     {
         if(!IsOpen||revision!=_revision)return false;
+        if (_page == "Pokedex") return HandlePokedex002(command);
         if (HandlePcMenus005(command)) return true;
         if (HandleCommerceList005(command)) return true;
         if (HandleRelearner005(command)) return true;
@@ -312,7 +315,8 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         switch(_page)
         {
             case "Pause":
-                if(label=="POKéMON")Set("Party");else if(label=="BAG")Set("Bag");
+                if(label==PokedexEntry002)OpenPokedex002();
+                else if(label=="POKéMON")Set("Party");else if(label=="BAG")Set("Bag");
                 else if(label=="SAVE"){SaveRequested=true;Close();}else if(label=="OPTION"){OptionsRequested008=true;Close();}else Close();break;
             case "Party":_partySlot=Slots[_selected];Set("PartyAction");break;
             case "PartyAction":

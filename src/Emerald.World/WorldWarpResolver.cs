@@ -13,17 +13,30 @@ public sealed record WarpResolution(ResolvedWorldWarp? Warp, string Reason)
 
 public static class WorldWarpResolver
 {
-    public static WarpResolution ResolveScripted(IWorldMapData maps,MapPosition source,string destinationMap,ushort x,ushort y)
+    public static WarpResolution ResolveScripted(IWorldMapData maps,MapPosition source,string destinationMap,ushort x,ushort y,
+        bool allowDoorExit = true)
     {
-        if(maps.Find(source.Map)?.Cell(source.X,source.Y) is null)return new(null,"ScriptWarpSourceInvalid");
+        var origin = maps.Find(source.Map);
+        if (origin?.Cell(source.X, source.Y) is not { } originCell) return new(null,"ScriptWarpSourceInvalid");
         var destination=maps.Find(destinationMap);
         if(destination?.Cell(x,y) is not {} cell)return new(null,"ScriptWarpDestinationInvalid");
         using var layout=JsonDocument.Parse(destination.OriginalLayoutJson);
         using var header=JsonDocument.Parse(destination.OriginalHeaderJson);
         if(layout.RootElement.GetProperty("id").GetString()!=header.RootElement.GetProperty("layout").GetString()||layout.RootElement.GetProperty("width").GetInt32()!=destination.Width||layout.RootElement.GetProperty("height").GetInt32()!=destination.Height)return new(null,"DestinationLayoutMismatch");
-        if(cell.Collision!=0||!(TerrainRules.SupportedWalkBehavior(cell.Behavior)||IsSupported(cell.Behavior)))return new(null,"ScriptWarpArrivalTerrainBlocked");
         var point=new MapPosition(destinationMap,x,y);
-        return new(new(source,Find(maps.Find(source.Map)!,source.X,source.Y,maps.Find(source.Map)!.Cell(source.X,source.Y)!.Elevation),destinationMap,-1,point,point,Facing.Down,cell.Elevation,"OriginalScriptCoordinates"),"Resolved");
+        var arrival = point;
+        string policy = "OriginalScriptCoordinates";
+        if (allowDoorExit && cell.Behavior is 0x60 or 0x69)
+        {
+            var exit = DoorExit(destination, cell);
+            if (exit.Error is { } error) return new(null, error);
+            arrival = exit.Arrival;
+            policy = "OriginalScriptDoorForcedStepDown";
+        }
+        else if (cell.Collision != 0 || !(TerrainRules.SupportedWalkBehavior(cell.Behavior) || IsSupported(cell.Behavior)))
+            return new(null, "ScriptWarpArrivalTerrainBlocked");
+        return new(new(source, Find(origin, source.X, source.Y, originCell.Elevation), destinationMap, -1,
+            point, arrival, Facing.Down, destination.Cell(arrival.X, arrival.Y)!.Elevation, policy), "Resolved");
     }
     public static bool IsSupported(int behavior) => behavior is >= 0x60 and <= 0x65 or 0x69;
     public static Facing? ArrowDirection(int behavior) => behavior switch
@@ -88,13 +101,20 @@ public static class WorldWarpResolver
         // Las puertas originales fuerzan un paso de salida; las flechas y escaleras conservan la celda del warp.
         if (cell.Behavior is 0x60 or 0x69)
         {
-            if (destination.Cell(target.X, target.Y + 1) is not {} exit) return Reject("DoorExitCoordinatesInvalid");
-            var check = TerrainRules.Check(cell, exit, Facing.Down, cell.Elevation);
-            if (check != WorldMovementBlockReason.None) return Reject("DoorExitBlocked:" + check);
-            arrival = new(destination.Id, checked((ushort)target.X), checked((ushort)(target.Y + 1)));
+            var exit = DoorExit(destination, cell);
+            if (exit.Error is { } error) return Reject(error);
+            arrival = exit.Arrival;
             policy = "OriginalDoorForcedStepDown";
         }
         byte arrivalElevation = destination.Cell(arrival.X, arrival.Y)!.Elevation;
         return new(new(source, index, destination.Id, id, warpPosition, arrival, facing, arrivalElevation, policy), "Resolved");
+    }
+
+    private static (MapPosition Arrival, string? Error) DoorExit(WorldMap destination, WorldCell door)
+    {
+        if (destination.Cell(door.X, door.Y + 1) is not { } exit) return (default, "DoorExitCoordinatesInvalid");
+        var check = TerrainRules.Check(door, exit, Facing.Down, door.Elevation);
+        if (check != WorldMovementBlockReason.None) return (default, "DoorExitBlocked:" + check);
+        return (new(destination.Id, checked((ushort)exit.X), checked((ushort)exit.Y)), null);
     }
 }

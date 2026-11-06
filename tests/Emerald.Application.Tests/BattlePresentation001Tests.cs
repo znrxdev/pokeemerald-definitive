@@ -13,7 +13,7 @@ public sealed class BattlePresentation001Tests
     [Fact]
     public void RegionsReserveBattlersHudAndCommandsAtTheExistingResolution()
     {
-        Assert.Equal(new BattleRect(0,118,240,42),BattleLayout001.Commands);
+        Assert.Equal(new BattleRect(0,112,240,48),BattleLayout001.Commands);
         foreach(var r in new[]{BattleLayout001.PlayerArea,BattleLayout001.OpponentArea,BattleLayout001.PlayerHud,BattleLayout001.OpponentHud})
         {Assert.True(BattleLayout001.Screen.Contains(r));Assert.False(r.Intersects(BattleLayout001.Commands));}
         Assert.False(BattleLayout001.PlayerArea.Intersects(BattleLayout001.PlayerHud));
@@ -24,23 +24,23 @@ public sealed class BattlePresentation001Tests
         Assert.True(BattleLayout001.OpponentPlatform.Contains(new(182,66,1,1)));
     }
     [Theory]
-    [InlineData(9,11,48,45,true,48,75)] // original Treecko back, lower edge hidden by foreground
-    [InlineData(13,12,36,40,false,166,26)] // original Wurmple front, platform center184
-    [InlineData(2,3,58,58,true,43,62)] // tallest original back: Marshtomp
-    [InlineData(1,9,62,45,true,41,75)] // widest original back: Carvanha
-    [InlineData(2,12,58,41,false,155,25)] // wider opponent: Wingull
-    [InlineData(11,11,41,45,false,164,21)] // original Treecko front
-    [InlineData(6,17,53,38,true,46,82)] // unusually large transparent upper margin
+    [InlineData(9,11,48,45,true,48,69)] // original Treecko back; foreground is now native y112
+    [InlineData(13,12,36,40,false,158,24)] // native grass platform center176,64
+    [InlineData(2,3,58,58,true,43,56)] // tallest original back: Marshtomp
+    [InlineData(1,9,62,45,true,41,69)] // widest original back: Carvanha
+    [InlineData(2,12,58,41,false,147,23)] // wider opponent: Wingull
+    [InlineData(11,11,41,45,false,156,19)] // original Treecko front
+    [InlineData(6,17,53,38,true,46,76)] // unusually large transparent upper margin
     public void IndependentlyMeasuredInkHasExpectedPlacementAndNativeDimensions(int x,int y,int width,int height,bool player,int expectedX,int expectedY)
     {
         var p=BattleLayout001.Place(new(x,y,width,height),player);
         Assert.Equal(new BattleRect(expectedX,expectedY,width,height-(player?2:0)),p.Visible);
         Assert.Equal(new BattleRect(expectedX,expectedY,width,height),p.FullInk);
         Assert.Equal(expectedX-x,p.DrawX);Assert.Equal(expectedY-y,p.DrawY);
-        Assert.Equal(player?120:66,p.SupportY);
+        Assert.Equal(player?114:64,p.SupportY);
         if(!player)Assert.Equal(BattleLayout001.OpponentPlatform.X+BattleLayout001.OpponentPlatform.Width/2,p.SupportX);
         Assert.Equal(player?2:0,p.HiddenBottomPixels);
-        if(player)Assert.Equal(118,p.Visible.Bottom);
+        if(player)Assert.Equal(112,p.Visible.Bottom);
         Assert.False(p.Visible.Intersects(BattleLayout001.Commands));
     }
     [Fact]
@@ -90,10 +90,11 @@ public sealed class BattlePresentation001Tests
         Assert.Equal(new[]{PokemonType.Normal,PokemonType.Normal,PokemonType.Normal,PokemonType.Grass},snapshot.Moves.Select(m=>m.Type!.Value));
         Assert.Equal(new byte[]{35,30,30,25},snapshot.Moves.Select(m=>m.Pp));
         Assert.True(menu.Handle(snapshot.ExecutionId,snapshot.Revision,CampaignBattleCommand.Confirm));
+        int[] order=[0,1,3,2];CampaignBattleCommand[] directions=[CampaignBattleCommand.Right,CampaignBattleCommand.Down,CampaignBattleCommand.Left,CampaignBattleCommand.Up];
         for(int i=0;i<4;i++)
         {
-            snapshot=menu.Snapshot!;Assert.Equal("Moves",snapshot.Phase);Assert.Equal(i,snapshot.MoveSelection);
-            Assert.True(menu.Handle(snapshot.ExecutionId,snapshot.Revision,CampaignBattleCommand.Right));
+            snapshot=menu.Snapshot!;Assert.Equal("Moves",snapshot.Phase);Assert.Equal(order[i],snapshot.MoveSelection);
+            Assert.True(menu.Handle(snapshot.ExecutionId,snapshot.Revision,directions[i]));
         }
         snapshot=menu.Snapshot!;Assert.True(menu.Handle(snapshot.ExecutionId,snapshot.Revision,CampaignBattleCommand.Cancel));
         Assert.Equal("Actions",menu.Snapshot!.Phase);
@@ -102,7 +103,7 @@ public sealed class BattlePresentation001Tests
     [Fact]public void ActionsHaveOriginalRightWindowAndStableTwoByTwoOrder()
     {
         var cells=Enumerable.Range(0,4).Select(BattleLayout001.ActionLabel).ToArray();
-        Assert.All(cells,c=>Assert.True(BattleLayout001.ActionMenu.Contains(c)));Assert.Equal(cells[0].Y,cells[1].Y);Assert.Equal(cells[2].Y,cells[3].Y);Assert.Equal(cells[0].X,cells[2].X);Assert.Equal(cells[1].X,cells[3].X);Assert.True(cells[0].Right<=cells[1].X);Assert.Equal(118,BattleLayout001.Commands.Y);
+        Assert.All(cells,c=>Assert.True(BattleLayout001.ActionMenu.Contains(c)));Assert.Equal(cells[0].Y,cells[1].Y);Assert.Equal(cells[2].Y,cells[3].Y);Assert.Equal(cells[0].X,cells[2].X);Assert.Equal(cells[1].X,cells[3].X);Assert.True(cells[0].Right<=cells[1].X);Assert.Equal(112,BattleLayout001.Commands.Y);
     }
 
 }

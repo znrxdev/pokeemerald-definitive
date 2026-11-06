@@ -1,4 +1,5 @@
 using Emerald.Application;
+using Emerald.Core;
 using Godot;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -14,6 +15,9 @@ public partial class OriginalCryAudio001 : Node
     private AudioEffectPanner? _panner;
     private AudioEffectRecord? _recorder;
     private string? _bus;
+    private byte[] _pokedexPcm002 = [];
+    private int _pokedexRate002;
+    private ulong _pokedexStarted002;
     public IReadOnlyList<object> Receipts001 => _receipts.ToArray();
 
     public override void _Ready()
@@ -36,7 +40,36 @@ public partial class OriginalCryAudio001 : Node
     public void ObserveRegistration008(BattleVisualSample003 sample, GameOptions? options=null)
     { Play(_boundary.ObserveRegistration008(sample), options??new()); }
 
-    private void Play(SourceCryAttempt001? attempt, GameOptions options)
+    internal void PlayPokedex002(SpeciesId species, int national, long sequence, int sampleRate, bool cryPage, GameOptions options)
+    {
+        string resource = $"res://PokedexOriginal002/cries/{national}.wav";
+        var cue = new SourceCryCue001("pokedex", "POKEDEX_CRY", sequence, species, resource, 0,
+            cryPage ? (byte)125 : (byte)120, cryPage ? "CRY_MODE_NORMAL_NO_DUCKING" : "CRY_MODE_NORMAL");
+        Play(new("pokedex", cue.Boundary, sequence, species, "REQUESTED", cue), options, sampleRate);
+        if (!cryPage || !_resources.TryGetValue(resource, out var stream) || stream.Format != AudioStreamWav.FormatEnum.Format8Bits)
+            return;
+        _pokedexPcm002 = stream.Data;
+        _pokedexRate002 = sampleRate;
+        _pokedexStarted002 = Engine.GetPhysicsFrames();
+    }
+
+    internal float[] PokedexWaveform002(int width)
+    {
+        if (_pokedexPcm002.Length == 0) return [];
+        int elapsedTicks = (int)Math.Min(600, Engine.GetPhysicsFrames() - _pokedexStarted002);
+        var waveform = new float[width];
+        for (int x = 0; x < width; x++)
+        {
+            int offset = (elapsedTicks * 2 + x - width) * _pokedexRate002 / 120;
+            if ((uint)offset < (uint)_pokedexPcm002.Length)
+                waveform[x] = (sbyte)_pokedexPcm002[offset] / 128f;
+        }
+        return waveform;
+    }
+
+    internal void ClearPokedexWaveform002() => _pokedexPcm002 = [];
+
+    private void Play(SourceCryAttempt001? attempt, GameOptions options, int sampleRate = 10512)
     {
         if (attempt is null) return;
         if (attempt.Cue is not { } cue)
@@ -47,7 +80,7 @@ public partial class OriginalCryAudio001 : Node
             stream = GD.Load<AudioStreamWav>(cue.Resource);
             if (stream is null)
             { _receipts.Add(new { cue.Owner, cue.Boundary, cue.Sequence, cue.Species, Status = "RESOURCE_LOAD_FAILED", cue.Resource }); return; }
-            if (stream.MixRate != 10512 || stream.Stereo || stream.LoopMode != AudioStreamWav.LoopModeEnum.Disabled)
+            if (stream.MixRate != sampleRate || stream.Stereo || stream.LoopMode != AudioStreamWav.LoopModeEnum.Disabled)
                 throw new InvalidDataException("Original cry resource import changed sample rate, channels or looping.");
             _resources.Add(cue.Resource, stream);
         }

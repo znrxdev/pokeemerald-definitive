@@ -185,7 +185,7 @@ public static class NativeSourceControlFlowCompiler
         "giveitem" or "faceplayer" or "lock" or "lockall" or "release" or "releaseall" or "msgbox" or "message" or "closemessage" or "source_message" or "source_waitmessage" or "source_waitbuttonpress" or
         "bufferleadmonspeciesname" or "turnobject" or "savebgm" or "fadedefaultbgm" or "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "pokemart" or "fadescreen" or "checkplayergender" or "hidefollower" or "dofieldeffect" or "waitfieldeffect" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
         "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" or "waitmessage" or "waitbuttonpress" or "applymovement" or "waitmovement" or "delay" or "trainerbattle_single" or "trainerbattle_no_intro" or "fadescreenswapbuffers" or "callnative" or "textcolor" or "switch" or "case" or
-        "setmetatile" or "setberrytree" or "setrespawn" or "setdynamicwarp" or "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "setobjectmovementtype" => true,
+        "setmetatile" or "setberrytree" or "setrespawn" or "setdynamicwarp" or "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "setobjectmovementtype" or "hideobjectat" or "showobjectat" => true,
         _ => false
     };
 
@@ -268,8 +268,7 @@ public static class NativeSourceControlFlowCompiler
             case "incrementgamestat" when a.Length >= 1: ops.Add(new(EventOpCode.AddVar, $"GAME_STAT_{a[0]}", 1)); break;
             case "delay" when a.Length >= 1 && int.TryParse(a[0], out var delay): ops.Add(new(EventOpCode.Delay, Value: delay)); break;
             case "waitmovement" when timedMovements:
-                if(a.Length>1)throw new NotSupportedException("Cross-map waitmovement is unavailable.");
-                ops.Add(new(EventOpCode.WaitMovement,Target:a.Length==0 || a[0] is "0" or "LOCALID_NONE"?"LAST_MOVED":a[0]=="LOCALID_PLAYER"?"PLAYER":a[0]));break;
+                ops.Add(TimedMovementProgramCodec.LowerWait(a));break;
             case "waitmovementall" when timedMovements:ops.Add(new(EventOpCode.WaitMovementAll));break;
             case "waitmovement": ops.Add(string.Equals(a.FirstOrDefault(), "0", StringComparison.Ordinal)
                 ? new(EventOpCode.WaitMovementAll) : new(EventOpCode.WaitMovement, Target: "PLAYER")); break;
@@ -281,6 +280,9 @@ public static class NativeSourceControlFlowCompiler
             case "showplayer": ops.Add(new(EventOpCode.ShowPlayer)); break;
             case "addobject" when a.Length >= 1: ops.Add(new(EventOpCode.AddObject, a[0])); break;
             case "removeobject" when a.Length >= 1: ops.Add(new(EventOpCode.RemoveObject, Target: a[0])); break;
+            case "hideobjectat" or "showobjectat" when a.Length == 2 && a[1].StartsWith("MAP_", StringComparison.Ordinal):
+                ops.Add(new(EventOpCode.SetObjectHidden, a[1], line.Command == "hideobjectat" ? 1 : 0, a[0]));
+                break;
             case "setobjectxy" or "setobjectxyperm" when a.Length >= 3 && ushort.TryParse(a[1], out var objectX) && ushort.TryParse(a[2], out var objectY):
                 ops.Add(new(line.Command=="setobjectxy"?EventOpCode.SetObjectPosition:EventOpCode.SetObjectPermanentPosition, Target: a[0]=="LOCALID_PLAYER"?"PLAYER":a[0], Value: objectX, Value2: objectY)); break;
             case "setobjectmovementtype" when a.Length >= 2:
@@ -290,8 +292,7 @@ public static class NativeSourceControlFlowCompiler
             case "applymovement" when a.Length >= 2:
                 if(timedMovements)
                 {
-                    if(a.Length!=2)throw new NotSupportedException("Cross-map applymovement is unavailable.");
-                    ops.Add(new(EventOpCode.ApplyMovement,a[1],Target:a[0]=="LOCALID_PLAYER"?"PLAYER":a[0],Argument2:TimedMovementProgramCodec.Compile(a[1],root)));
+                    ops.Add(TimedMovementProgramCodec.LowerApply(a, root));
                     break;
                 }
                 var movement = NativeSourceMovementCompiler.Compile(a[1], root);

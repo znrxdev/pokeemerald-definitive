@@ -28,6 +28,23 @@ public sealed class TrainerProgression098Tests
         session.ResolveTurn(MoveId.QuickAttack,ref random);session.ResolveTurn(MoveId.QuickAttack,ref random);
         Assert.Equal(TrainerBattlePhase.Won,session.Phase);Assert.Equal(exp,party.Active!.Pokemon.Experience);Assert.Equal((ushort)2,party.Active.Pokemon.EVs.Hp);Assert.All(session.ExperienceAwards098,a=>Assert.Equal(0u,a.Experience));Assert.False(session.HasPendingMoveLearning);
     }
+    [Fact]public void Gen9HeldShareAwardsAnUnsentMemberOnlyOncePerDefeat()
+    {
+        var reserve=Member(101,30) with{HeldItem=ItemId.ExpShare};
+        var fainted=Member(102,30) with{HeldItem=ItemId.ExpShare,CurrentHp=0};
+        var party=new PartyState([Member(100,30) with{HeldItem=ItemId.ExpShare},reserve,fainted,Member(103,30)]);
+        party.SelectActive(0);
+        var session=Rick(party);var random=new Sfc32Random(1);
+        session.ResolveTurn(MoveId.QuickAttack,ref random);session.ResolveTurn(MoveId.QuickAttack,ref random);
+        // Wurmple's base 44 is halved before the unevolved and level factors.
+        // floor(floor(22*4915/4096)*343/3210)+1 = 3.
+        Assert.Equal(new[]{(0,6u),(1,3u),(0,6u),(1,3u)},
+            session.ExperienceAwards098.Select(a=>(a.PlayerSlot,a.Experience)));
+        Assert.Equal(reserve.Pokemon.Experience+6,party.Slots[1]!.Pokemon.Experience);
+        Assert.Equal(reserve.HeldItem,party.Slots[1]!.HeldItem);
+        Assert.Equal(fainted,party.Slots[2]);
+        Assert.Equal(Member(103,30).Pokemon,party.Slots[3]!.Pokemon);
+    }
     [Theory][InlineData(false)][InlineData(true)]
     public void UnavailableInactiveLearnMoveBlocksAllRecipientRewardsBeforeCommittingAnyExpOrEv(bool fullMoves)
     {

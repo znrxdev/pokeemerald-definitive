@@ -285,7 +285,10 @@ public sealed partial class WorldState
 
     public bool TryCommitWarp(ResolvedWorldWarp warp, out string reason)
     {
-        var resolved = warp.SpawnPolicy=="OriginalScriptCoordinates"?WorldWarpResolver.ResolveScripted(Maps,Position,warp.DestinationMap,warp.ArrivalPosition.X,warp.ArrivalPosition.Y):WorldWarpResolver.Resolve(Maps, Position, Elevation, Facing, DynamicWarp);
+        var resolved = warp.SpawnPolicy is "OriginalScriptCoordinates" or "OriginalScriptDoorForcedStepDown"
+            ? WorldWarpResolver.ResolveScripted(Maps, Position, warp.DestinationMap, warp.WarpPosition.X,
+                warp.WarpPosition.Y, allowDoorExit: warp.SpawnPolicy == "OriginalScriptDoorForcedStepDown")
+            : WorldWarpResolver.Resolve(Maps, Position, Elevation, Facing, DynamicWarp);
         if (resolved.Warp != warp) { reason = "StaleOrInvalidWarp"; return false; }
         var target = Maps.Find(warp.DestinationMap)!;
         var arrival = warp.ArrivalPosition;

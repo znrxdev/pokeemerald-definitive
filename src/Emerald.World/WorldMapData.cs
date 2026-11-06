@@ -32,6 +32,11 @@ public sealed class WorldMapCatalogue : IWorldMapData
 public static class TerrainRules
 {
     public static bool ElevationsMeet(byte current,byte target) => current == 0 || target is 0 or 15 || current == target;
+    // OW_RUNNING_INDOORS is GEN_LATEST in the effective Expansion configuration.
+    // Use the current metatile's exclusions from bike.c / metatile_behavior.c.
+    public static bool AllowsRunning002(int behavior, byte elevation) =>
+        behavior is not (0x03 or 0x0A or 0x28 or >= 0x74 and <= 0x77) &&
+        (behavior != 0x78 || (elevation & 1) != 0);
     public static WorldMovementBlockReason Check(WorldCell source,WorldCell target,Facing direction,byte currentElevation)
     {
         if (!Enum.IsDefined(direction)) return WorldMovementBlockReason.InvalidCommand;

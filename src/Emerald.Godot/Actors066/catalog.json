@@ -275,6 +275,94 @@
             "Frame": 2,
             "Ticks": 8
           }
+        ],
+        "ANIM_RUN_SOUTH": [
+          {
+            "Frame": 12,
+            "Ticks": 5,
+            "FlipH": false
+          },
+          {
+            "Frame": 9,
+            "Ticks": 3,
+            "FlipH": false
+          },
+          {
+            "Frame": 13,
+            "Ticks": 5,
+            "FlipH": false
+          },
+          {
+            "Frame": 9,
+            "Ticks": 3,
+            "FlipH": false
+          }
+        ],
+        "ANIM_RUN_NORTH": [
+          {
+            "Frame": 14,
+            "Ticks": 5,
+            "FlipH": false
+          },
+          {
+            "Frame": 10,
+            "Ticks": 3,
+            "FlipH": false
+          },
+          {
+            "Frame": 15,
+            "Ticks": 5,
+            "FlipH": false
+          },
+          {
+            "Frame": 10,
+            "Ticks": 3,
+            "FlipH": false
+          }
+        ],
+        "ANIM_RUN_WEST": [
+          {
+            "Frame": 16,
+            "Ticks": 5,
+            "FlipH": false
+          },
+          {
+            "Frame": 11,
+            "Ticks": 3,
+            "FlipH": false
+          },
+          {
+            "Frame": 17,
+            "Ticks": 5,
+            "FlipH": false
+          },
+          {
+            "Frame": 11,
+            "Ticks": 3,
+            "FlipH": false
+          }
+        ],
+        "ANIM_RUN_EAST": [
+          {
+            "Frame": 16,
+            "Ticks": 5,
+            "FlipH": true
+          },
+          {
+            "Frame": 11,
+            "Ticks": 3,
+            "FlipH": true
+          },
+          {
+            "Frame": 17,
+            "Ticks": 5,
+            "FlipH": true
+          },
+          {
+            "Frame": 11,
+            "Ticks": 3,
+            "FlipH": true
+          }
         ]
       },
       "GraphicsId": "OBJ_EVENT_GFX_BRENDAN_NORMAL",
@@ -960,6 +1048,94 @@
             "FlipH": false,
             "Frame": 2,
             "Ticks": 8
+          }
+        ],
+        "ANIM_RUN_SOUTH": [
+          {
+            "Frame": 12,
+            "Ticks": 5,
+            "FlipH": false
+          },
+          {
+            "Frame": 9,
+            "Ticks": 3,
+            "FlipH": false
+          },
+          {
+            "Frame": 13,
+            "Ticks": 5,
+            "FlipH": false
+          },
+          {
+            "Frame": 9,
+            "Ticks": 3,
+            "FlipH": false
+          }
+        ],
+        "ANIM_RUN_NORTH": [
+          {
+            "Frame": 14,
+            "Ticks": 5,
+            "FlipH": false
+          },
+          {
+            "Frame": 10,
+            "Ticks": 3,
+            "FlipH": false
+          },
+          {
+            "Frame": 15,
+            "Ticks": 5,
+            "FlipH": false
+          },
+          {
+            "Frame": 10,
+            "Ticks": 3,
+            "FlipH": false
+          }
+        ],
+        "ANIM_RUN_WEST": [
+          {
+            "Frame": 16,
+            "Ticks": 5,
+            "FlipH": false
+          },
+          {
+            "Frame": 11,
+            "Ticks": 3,
+            "FlipH": false
+          },
+          {
+            "Frame": 17,
+            "Ticks": 5,
+            "FlipH": false
+          },
+          {
+            "Frame": 11,
+            "Ticks": 3,
+            "FlipH": false
+          }
+        ],
+        "ANIM_RUN_EAST": [
+          {
+            "Frame": 16,
+            "Ticks": 5,
+            "FlipH": true
+          },
+          {
+            "Frame": 11,
+            "Ticks": 3,
+            "FlipH": true
+          },
+          {
+            "Frame": 17,
+            "Ticks": 5,
+            "FlipH": true
+          },
+          {
+            "Frame": 11,
+            "Ticks": 3,
+            "FlipH": true
           }
         ]
       },

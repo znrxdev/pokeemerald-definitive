@@ -35,6 +35,7 @@ public partial class CampaignServicesOverlay001 : Control
     {
         if(DrawSourceNickname005(nickname))return;
         if(view is not{} v)return;
+        if(v.Pokedex is { } pokedex){DrawPokedex002(v.Avatar,pokedex);return;}
         if(v.Page=="StorageGiveBag"){DrawSourceBag001(v with{Page="GiveBag"});return;}
         if(DrawSourceFieldPause008(v)||DrawSourceCommerce005(v)||DrawSourceBag001(v)||DrawSourceParty001(v)||DrawSourcePc005(v)||DrawSourceRelearner005(v)||DrawSourceSummary005(v))return;
         DrawRect(new(0,0,240,160),new Color("d8e8d0"));

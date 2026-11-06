@@ -274,8 +274,12 @@ public sealed class EventScriptExecutor
                     _pc++;
                     break;
                 case EventOpCode.SetObjectHidden:
-                    if (services?.Objects is not null && world is not null)
-                        world.HideDynamicObject($"{world.CurrentMap}:{ResolveObjectTarget(op.Target)}");
+                    if (services?.Objects is { } objects && world is not null)
+                    {
+                        string visibleObject = ResolveObjectTarget(op.Target);
+                        if (op.Argument.Length == 0) world.HideDynamicObject($"{world.CurrentMap}:{visibleObject}");
+                        else if (op.Argument == world.CurrentMap) objects.Find(visibleObject)?.SetInvisible(op.Value != 0);
+                    }
                     _pc++;
                     break;
                 case EventOpCode.AddObject:
@@ -457,10 +461,11 @@ public sealed class EventScriptExecutor
                     if (waitState is not null && waitState(op.Argument)) { _pc++; break; }
                     Context.Phase = WorldEventPhase.SuspendedForChoice; return;
                 case EventOpCode.WaitMovement:
-                    var waitsForLastMoved = string.Equals(op.Target, "LAST_MOVED", StringComparison.Ordinal);
+                    var requestedTarget = ResolveMovementTarget(op.Target, world);
+                    var waitsForLastMoved = string.Equals(requestedTarget, "LAST_MOVED", StringComparison.Ordinal);
                     var movementTarget = waitsForLastMoved
                         ? _externalMovementClock?Context.LastMovementObjectId??"PLAYER":Context.MovementTokens.FirstOrDefault(pair => pair.Value == Context.MovementToken).Key ?? "PLAYER"
-                        : (string.IsNullOrWhiteSpace(op.Target) ? "PLAYER" : ResolveObjectTarget(op.Target));
+                        : (string.IsNullOrWhiteSpace(requestedTarget) ? "PLAYER" : requestedTarget);
                     var movementToken = waitsForLastMoved ? Context.MovementToken :
                         Context.MovementTokens.TryGetValue(movementTarget, out var targetToken) ? targetToken : (_externalMovementClock?null:Context.MovementToken);
                     if (services?.Movement is null || movementToken is null)
@@ -522,7 +527,7 @@ public sealed class EventScriptExecutor
                     break;
                 case EventOpCode.ApplyMovement when services?.Movement is not null && !string.IsNullOrEmpty(op.Argument2):
                     var program=TimedMovementProgramCodec.Read(op.Argument2);
-                    var target=ResolveObjectTarget(op.Target);
+                    var target=ResolveMovementTarget(op.Target, world);
                     var request=services.Movement.ApplyScriptedProgram(ExecutionId,target,program);
                     Context.MovementToken=request.Token;Context.LastMovementObjectId=target;Context.MovementTokens[target]=request.Token;_pc++;break;
                 case EventOpCode.ApplyMovement when services?.Movement is not null:
@@ -703,6 +708,16 @@ public sealed class EventScriptExecutor
     private string ResolveObjectTarget(string token)
         => token=="SELECTED" ? Context.SelectedObject?.LocalId ?? throw new InvalidOperationException("No selected source object.")
             : Context.ObjectVars.TryGetValue(token, out var resolved) ? resolved : token;
+
+    private string ResolveMovementTarget(string token, WorldState? world)
+    {
+        int separator = token.IndexOf(':');
+        if (separator < 0) return ResolveObjectTarget(token);
+        string expected = token[..separator];
+        if (world?.CurrentMap != expected)
+            throw new NotSupportedException($"Source movement requires loaded map {expected}.");
+        return ResolveObjectTarget(token[(separator + 1)..]);
+    }
 
     private void ApplyVariableArithmetic(string variable, int value, WorldState? world, NativeEventServices? services)
     {

@@ -23,7 +23,7 @@ public partial class TraversalHost
     private readonly HashSet<SourceMetatileChange> _drawnCampaignMetatiles=[];
     private static readonly string[] CampaignBundles=["source-events.json","interior-events-054.json","movement-events-057.json",
         "new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json","post-rival-lab-006-r2.json","whiteout-events-067.json","route103-events-001.json","mom-heal-001.json","campaign-services-001.json","oldale-healing-005.json","pc-opening-005-r3.json","opening-accessible008.json","oldale-employee008.json","opening-source-npcs008.json","opening-boundaries008.json","opening-furniture008.json","opening-region-map008.json",
-        "walda-events-005.json","rustboro-center-pc-events-005.json","opening-vigoroth008.json"];
+        "walda-events-005.json","rustboro-center-pc-events-005.json","opening-vigoroth008.json","running-shoes-002.json"];
     private static SourceEventBundle[] ReadCampaignBundles()=>CampaignBundles.Select(f=>JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/"+f),EventContentCatalog.JsonOptions)!).ToArray();
     private static EventContentCatalog ReadCampaignContent()
     {
@@ -106,8 +106,11 @@ public partial class TraversalHost
         var moving=_session.Events?.MovementPoses.FirstOrDefault(p=>p.ObjectId=="PLAYER");
         bool playerWalking=moving?.Command.StartsWith("walk",StringComparison.Ordinal)==true||world.Phase is "Walking" or "Transition";
         var playerFacing=moving?.Facing??world.Facing;
-        int playerElapsed=_campaignActorClocks[_avatar].Sample(world.Tick,playerFacing,playerWalking,moving is null&&world.Phase=="Idle"&&HeldDirection()==playerFacing);
-        PoseCampaignActor(_avatar,_campaignActorDefinitions[_avatar],playerFacing,playerWalking,playerElapsed);
+        bool continuingStep=moving is null&&world.Phase=="Idle"&&HeldDirection()==playerFacing;
+        bool running=moving is null&&(_session.IsRunningStep002||
+            continuingStep&&_held.Contains(Key.X)&&world.DurationTicks==TraversalSession.RunTicks002);
+        int playerElapsed=_campaignActorClocks[_avatar].Sample(world.Tick,playerFacing,playerWalking,continuingStep,running);
+        PoseCampaignActor(_avatar,_campaignActorDefinitions[_avatar],playerFacing,playerWalking,playerElapsed,running&&playerWalking);
         foreach(var pair in _npcs)
         {
             if(!pair.Value.Visible||_departingActorSprites008.Contains(pair.Key))continue;
@@ -217,8 +220,8 @@ public partial class TraversalHost
         sprite.Texture=GD.Load<Texture2D>(definition.Texture)??throw new InvalidDataException("Original actor texture missing.");sprite.Scale=Vector2.One;sprite.Offset=new(0,-definition.Height/2f);sprite.RegionEnabled=true;sprite.RegionRect=new(0,0,definition.Width,definition.Height);_campaignActorDefinitions[sprite]=definition;
         _campaignActorClocks[sprite]=new();
     }
-    private static void PoseCampaignActor(Sprite2D sprite,SourceActorDefinition definition,Facing facing,bool walk,int elapsed)
-    {var frame=SourceActorCatalog.Pose(definition,facing,walk,elapsed);sprite.RegionRect=new(frame.Frame*definition.Width,0,definition.Width,definition.Height);sprite.FlipH=frame.FlipH;}
+    private static void PoseCampaignActor(Sprite2D sprite,SourceActorDefinition definition,Facing facing,bool walk,int elapsed,bool run=false)
+    {var frame=SourceActorCatalog.Pose(definition,facing,walk,elapsed,run);sprite.RegionRect=new(frame.Frame*definition.Width,0,definition.Width,definition.Height);sprite.FlipH=frame.FlipH;}
     private void UpdateTruckDoor()
     {
         int state=_session.Truck?.Snapshot.DoorOpen==false?0:1;if(state==_truckDoorState)return;_truckDoorState=state;

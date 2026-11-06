@@ -50,6 +50,30 @@ public sealed class GameSaveV1Tests
     }
     private static JsonObject ValidState(TraversalSession s) => JsonNode.Parse(GameSaveJson.Encode(s.CaptureGameSave()))!["state"]!.AsObject();
 
+    [Fact]
+    public void FrontendSummaryReadsTheSelectedSlotWithoutAWorldSessionOrChangesOnDisk()
+    {
+        string dir = FreshDirectory();
+        var store = new GameSaveStore(dir);
+        Assert.Null(store.ReadSummary("private.json"));
+        Assert.Null(store.ReadSummary("../private.json"));
+
+        string path = Path.Combine(dir, "private.json");
+        var state = ValidState(Create());
+        state["world"]!["playerName"] = "HOENN";
+        WriteIndependentEnvelope(path, state);
+        byte[] bytes = File.ReadAllBytes(path);
+        var timestamp = new DateTime(2026, 11, 4, 12, 34, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(path, timestamp);
+        Assert.Equal(new SavedAdventureSummary("HOENN", "MAP_ROUTE102", timestamp), store.ReadSummary("private.json"));
+        Assert.Null(store.ReadSummary("gamesave-v1.json"));
+        Assert.Equal(bytes, File.ReadAllBytes(path));
+        Assert.Equal(timestamp, File.GetLastWriteTimeUtc(path));
+
+        File.WriteAllText(path, File.ReadAllText(path).Replace("HOENN", "TAMPERED", StringComparison.Ordinal));
+        Assert.Null(store.ReadSummary("private.json"));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

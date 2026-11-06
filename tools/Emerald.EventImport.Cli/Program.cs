@@ -42,7 +42,7 @@ foreach(string id in ids)
     {entries.Add(new(id,null,e.GetType().Name+": "+e.Message));}
 }
 string macro=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(root,"data/scripts/std_msgbox.inc"))));
-var bundle=new SourceEventBundle(1,entries.ToArray(),dialogues.Values.ToArray(),macro);var catalogue=new EventContentCatalog(bundle,movementEnabled:timed,trainerBattlesEnabled:args.Contains("--trainer-battles"),sceneServicesEnabled:args.Contains("--scene-services"));
+var bundle=new SourceEventBundle(1,entries.ToArray(),dialogues.Values.ToArray(),macro);var catalogue=new EventContentCatalog(bundle,movementEnabled:timed,trainerBattlesEnabled:args.Contains("--trainer-battles"),sourceObjectsEnabled:args.Contains("--source-objects"),sceneServicesEnabled:args.Contains("--scene-services"));
 int supported=0;
 foreach(var entry in entries){try{catalogue.GetExecutable(entry.Id);supported++;}catch(NotSupportedException){}}
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);File.WriteAllText(output,JsonSerializer.Serialize(bundle,EventContentCatalog.JsonOptions));

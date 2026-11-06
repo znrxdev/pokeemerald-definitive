@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "PetalburgCity",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "9C5693B87F7384EFD5B43EC9D4BAEDD20B13571FD4E17A1D5B01C0684AF8B5B6"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "EE4E94BDA34DB182B281A599EFD4ADC9F93592AB4CDF9212527CCF1C4782542C"
+    }
+  ]
+}

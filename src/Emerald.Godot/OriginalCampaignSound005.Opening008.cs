@@ -57,6 +57,7 @@ public partial class OriginalCampaignSound005
     private void ApplyMusicGain008()
     {
         float duck = (_fieldCry008 is null ? _moveCry008.Playing : _fieldCryBusy008) ? 85f / 256 : 1;
+        if (PokedexOpen002) duck *= 0.5f;
         float fade = _outgoingTrack008 is null ? 1 : MusicFadeWeight008;
         _music.VolumeLinear = IncomingMusicGain012 * duck;
         if (_outgoingTrack008 is not null)

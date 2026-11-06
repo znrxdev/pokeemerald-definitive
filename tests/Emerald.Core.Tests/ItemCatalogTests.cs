@@ -19,6 +19,8 @@ public sealed class ItemCatalogTests
     [InlineData("POKE_BALL", ItemId.PokeBall)]
     [InlineData("ITEM_ORAN_BERRY", ItemId.OranBerry)]
     [InlineData("sitrus-berry", ItemId.SitrusBerry)]
+    [InlineData("ANTIDOTE", ItemId.Antidote)]
+    [InlineData("AWAKENING", ItemId.Awakening)]
     public void RuntimeItemResolverAcceptsSourceIdentifierForms(string identifier, ItemId expected)
     {
         Assert.True(ItemCatalog.TryResolveRuntimeId(identifier, out var actual));
@@ -29,8 +31,9 @@ public sealed class ItemCatalogTests
     [Fact]
     public void RuntimeItemResolverRejectsValidatedMetadataWithoutAnExecutableIdentity()
     {
-        Assert.False(ItemCatalog.TryResolveRuntimeId("ANTIDOTE", out _));
-        Assert.Throws<NotSupportedException>(() => ItemCatalog.ResolveRuntimeId("ANTIDOTE"));
+        Assert.Contains(ItemCatalog.ValidatedMetadata.Values,item=>item.Identifier=="HEAL_BALL");
+        Assert.False(ItemCatalog.TryResolveRuntimeId("HEAL_BALL", out _));
+        Assert.Throws<NotSupportedException>(() => ItemCatalog.ResolveRuntimeId("HEAL_BALL"));
     }
 
     [Fact]

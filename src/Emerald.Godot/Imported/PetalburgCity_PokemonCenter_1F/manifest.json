@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "PetalburgCity_PokemonCenter_1F",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "D85DD6D1F11306F922EE1A3967D99E7276F7DD513AFB91542683FE858A30DB33"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "4DE7C94D9099D09908C437716010A7057177AEF6A7E869E14948BE5034B78C6C"
+    }
+  ]
+}

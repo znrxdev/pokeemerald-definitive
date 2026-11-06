@@ -1,0 +1,30 @@
+{
+  "Schema": 1,
+  "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+  "Cues": [
+    {
+      "Id": "SE_DEX_PAGE",
+      "File": "se_dex_page.wav",
+      "Frames": 18860,
+      "Sha256": "c1259fc23dcdd93363b37f270b6fd6836104a7f3a4fb861d482d7738bf8ff4a5",
+      "Source": "sound/songs/midi/se_dex_page.s",
+      "SourceSha256": "133ebd054ec60539a97cd9f333c7e625e2e91085aaae6bfd79f00b6d39792b8b"
+    },
+    {
+      "Id": "SE_DEX_SCROLL",
+      "File": "se_dex_scroll.wav",
+      "Frames": 12204,
+      "Sha256": "8b0bd3c94093395436a18bb341f9c81deb1742cf0cc5cc83fbf0144d8e23db4e",
+      "Source": "sound/songs/midi/se_dex_scroll.s",
+      "SourceSha256": "c08fb38f61d14243094f5bb37d65e41393cb4670ea608cf75edf1924d39c70ac"
+    },
+    {
+      "Id": "SE_DEX_SEARCH",
+      "File": "se_dex_search.wav",
+      "Frames": 64684,
+      "Sha256": "22816d4421d6aacac6cc89ffcb3b559272025ba137add39ac32c20a7acc6ecfa",
+      "Source": "sound/songs/midi/se_dex_search.s",
+      "SourceSha256": "8d3c91d46784111e5fa04eecdc7ecdc19a54a212590348d753a8d45db48b9303"
+    }
+  ]
+}

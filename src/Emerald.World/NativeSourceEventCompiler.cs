@@ -77,9 +77,9 @@ public static class NativeSourceEventCompiler
                     case "faceplayer": operations.Add(new(EventOpCode.FacePlayer,Target:"SELECTED")); break;
                     case "msgbox": SourceMessageLowering.Lower(args,operations,unsupported); break;
                     case "waitmovement" when timedMovements:
-                        var waitArgs=args.Split(',',StringSplitOptions.TrimEntries);
-                        if(waitArgs.Length>1)throw new NotSupportedException("Cross-map waitmovement is unavailable.");
-                        operations.Add(new(EventOpCode.WaitMovement,Target:args is "" or "0" or "LOCALID_NONE"?"LAST_MOVED":NormalizeObjectId(args)));break;
+                        operations.Add(TimedMovementProgramCodec.LowerWait(args.Split(',', StringSplitOptions.TrimEntries)));break;
+                    case "delay" when timedMovements && int.TryParse(args, out int ticks) && ticks >= 0:
+                        operations.Add(new(EventOpCode.Delay, Value: ticks));break;
                     case "waitmovementall" when timedMovements:operations.Add(new(EventOpCode.WaitMovementAll));break;
                     case "waitmovement":
                         // In Expansion, waitmovement 0 waits for every object
@@ -226,8 +226,7 @@ public static class NativeSourceEventCompiler
                         }
                         if(timedMovements)
                         {
-                            if(movementArgs.Length!=2)throw new NotSupportedException("Cross-map applymovement is unavailable.");
-                            operations.Add(new(EventOpCode.ApplyMovement,movementArgs[1],Target:NormalizeObjectId(movementArgs[0]),Argument2:TimedMovementProgramCodec.Compile(movementArgs[1],root)));
+                            operations.Add(TimedMovementProgramCodec.LowerApply(movementArgs, root));
                             break;
                         }
                         var movement = NativeSourceMovementCompiler.Compile(movementArgs[1], root);

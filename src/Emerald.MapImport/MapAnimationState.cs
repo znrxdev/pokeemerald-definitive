@@ -43,7 +43,13 @@ public sealed class MapAnimationState
                         : u.Tick % 8 != 0 || u.DestinationTile != 960 || u.Frame != u.Tick / 8 % 2))
                     throw new InvalidDataException("Incomplete or inconsistent Rustboro source schedule.");
             }
-            if (track.Callback is not ("TilesetAnim_General" or "TilesetAnim_Rustboro"))throw new InvalidDataException("Unsupported executable animation callback.");
+            if (track.Callback == "TilesetAnim_Building" &&
+                (track.Name != "QueueAnimTiles_Building_TVTurnedOn" || track.TileCount != 4 ||
+                 program.Uploads.Length != 32 || program.Uploads.Any(upload => upload.DestinationTile != 496 ||
+                     upload.Tick % 8 != 0 || upload.Frame != upload.Tick / 8 % track.Frames.Length)))
+                throw new InvalidDataException("Building TV does not match the source upload program.");
+            if (track.Callback is not ("TilesetAnim_General" or "TilesetAnim_Rustboro" or "TilesetAnim_Building"))
+                throw new InvalidDataException("Unsupported executable animation callback.");
         }
         for (int tick = 0; tick < 256; tick++)
             if (active.Sum(t => t.Program!.Uploads.Count(u => u.Tick == tick)) > 20)throw new InvalidDataException("Source animation queue capacity exceeded.");

@@ -50,7 +50,8 @@ public static class MapImporter
     }
     public static byte Expand5(int value) => (byte)((value << 3) | (value >> 2));
 
-    public static ImportResult Import(SourceBundle source, string mapName, bool allowSourceGaps = false,IReadOnlyList<int>? extraMetatiles=null)
+    public static ImportResult Import(SourceBundle source, string mapName, bool allowSourceGaps = false,
+        IReadOnlyList<int>? extraMetatiles = null, bool timedSourceAnimations = false)
     {
         string headerText = source.Text($"data/maps/{mapName}/map.json");
         var header = JsonDocument.Parse(headerText).RootElement.Clone();
@@ -71,7 +72,7 @@ public static class MapImporter
         var primary = ReadTileset(source, layout.GetProperty("primary_tileset").GetString()!, headers, graphics, metaHeaders);
         var secondary = ReadTileset(source, layout.GetProperty("secondary_tileset").GetString()!, headers, graphics, metaHeaders);
         if (primary.Info.IsSecondary || !secondary.Info.IsSecondary)throw new InvalidDataException("Primary/secondary identity mismatch.");
-        bool timed = secondary.Info.Callback == "InitTilesetAnim_Rustboro";
+        bool timed = timedSourceAnimations || secondary.Info.Callback == "InitTilesetAnim_Rustboro";
         var tracks = ReadAnimations(source, animationSource, primary.Info.Callback, timed).Concat(ReadAnimations(source, animationSource, secondary.Info.Callback, timed)).ToArray();
         MapAnimationState.Validate(tracks);
         ushort[][] palettes = Enumerable.Range(0, paletteTotal).Select(bank => ReadPalette(source.Text(bank < primaryPalettes ? primary.Palettes[bank] : secondary.Palettes[bank]))).ToArray();

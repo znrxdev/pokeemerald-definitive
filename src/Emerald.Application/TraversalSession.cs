@@ -22,7 +22,7 @@ public sealed partial class TraversalSession : IEventWarpService
     private MapPosition _warpRollback;
     private string? _warpDoorOwner;
     public WarpTransitionSnapshot WarpSnapshot => new(_warpPhase, _warpTicks > 0, _warpNeutral, _warpSequence, _warpResult, _pendingWarp);
-    public const int WalkTicks=16, TurnTicks=4, LedgeJumpTicks=32;
+    public const int WalkTicks=16, TurnTicks=4, LedgeJumpTicks=32, RunTicks002=8;
     private readonly WorldState _world;
     private readonly NativeObjectRegistry _objects=new();
     private int _remaining,_duration,_completed;
@@ -32,6 +32,7 @@ public sealed partial class TraversalSession : IEventWarpService
     private readonly List<TraversalSignal> _signals=[];
     private readonly List<TraversalSnapshot> _checkpoints=[];
     public TraversalSnapshot Snapshot => new(_tick,_world.CurrentMap,_world.Position.X,_world.Position.Y,_world.Facing,_world.Elevation,_phase,_remaining,_step,_completed,_world.WarpCount,_outcome,_from,_to,_duration);
+    public bool IsRunningStep002 => _duration == RunTicks002 && _phase is "Walking" or "Transition";
     public IReadOnlyList<TraversalSignal> Signals => _signals.AsReadOnly();
     public IReadOnlyList<TraversalSnapshot> Checkpoints => _checkpoints.AsReadOnly();
     public IReadOnlyList<DynamicObjectSnapshot> Occupants => _world.DynamicObjects;
@@ -137,7 +138,7 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         _lifecycle?.EnterMap();
     }
-    public bool TryCommand(Facing direction)
+    public bool TryCommand(Facing direction, bool runHeld = false)
     {
         if (RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _lifecycle?.Snapshot.InputLocked==true || Truck?.Snapshot.InputLocked==true || !Enum.IsDefined(direction) || _remaining>0 || _warpTicks>0 || _warpNeutral || Events is{IsActive:true} || Events is{RequiresNeutralInput:true})return false;
         _from=_world.Position;_to=_from;_fromBeforeStep=_from;
@@ -153,6 +154,9 @@ public sealed partial class TraversalSession : IEventWarpService
             BeginWarp();
             return true;
         }
+        bool running = runHeld && _world.HasFlag("FLAG_SYS_B_DASH") &&
+            _world.EffectiveCell(_world.CurrentMap, _from.X, _from.Y) is { } current &&
+            TerrainRules.AllowsRunning002(current.Behavior, _world.Elevation);
         var result=_world.Move(direction);_outcome=result==WorldMovementResult.BlockedByBoundary ? _world.LastMovementBlockReason.ToString() : result.ToString();
         if (result==WorldMovementResult.BlockedByBoundary)
         {
@@ -165,13 +169,13 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         _to=_world.Position;_step++;
         _phase=result switch { WorldMovementResult.Warped=>"Transition",WorldMovementResult.JumpedLedge=>"LedgeJump",_=>"Walking" };
-        _remaining=_duration=result==WorldMovementResult.JumpedLedge?LedgeJumpTicks:WalkTicks;
+        _remaining=_duration=result==WorldMovementResult.JumpedLedge?LedgeJumpTicks:running?RunTicks002:WalkTicks;
         if(result==WorldMovementResult.JumpedLedge)Events?.Sounds?.Play("ledge-"+_step,"SE_LEDGE");
         _signals.Add(new(_tick,_step,"StepStarted",_to.Map,_to.X,_to.Y,_outcome));
         if(result==WorldMovementResult.Warped)EnterMap();
         return true;
     }
-    public TraversalSnapshot Tick(Facing? held)
+    public TraversalSnapshot Tick(Facing? held, bool runHeld = false)
     {
         _tick++;
         if(_wildNeutral&&held is null)_wildNeutral=false;
@@ -199,7 +203,7 @@ public sealed partial class TraversalSession : IEventWarpService
         if(scriptedOwner && _remaining==0){_from=_to=_world.Position;return Snapshot;}
         if(RecoveryOwnsInput)return Snapshot;
         AdvanceAmbientWalks008();
-        if (_remaining==0 && held.HasValue)TryCommand(held.Value);
+        if (_remaining==0 && held.HasValue)TryCommand(held.Value, runHeld);
         if (_remaining>0 && --_remaining==0)
         {
             if (_phase is "Walking" or "Transition" or "LedgeJump")
@@ -292,7 +296,7 @@ public sealed partial class TraversalSession : IEventWarpService
                 EnterMap();_from=_to=_world.Position;
                 _warpResult="Committed";_warpPhase="Revealing";
                 WarpSignal("WarpCommitted",System.Text.Json.JsonSerializer.Serialize(_pendingWarp));
-                if(_scriptWarpOwner is null&&CanAnimateWarpDoor(_pendingWarp!.WarpPosition))
+                if((_scriptWarpOwner is null||_pendingWarp!.SpawnPolicy=="OriginalScriptDoorForcedStepDown")&&CanAnimateWarpDoor(_pendingWarp!.WarpPosition))
                 {
                     var door=_pendingWarp.WarpPosition;_warpDoorOwner="warp-door-"+_warpSequence;
                     Events!.Doors!.Start(_warpDoorOwner,door.X,door.Y,false);
@@ -322,7 +326,7 @@ public sealed partial class TraversalSession : IEventWarpService
     {
         if(_warpTicks>0||_scriptWarpOwner is not null||_scriptWarpCompleted is not null||_scriptWarpFailure is not null)throw new InvalidOperationException("Warp request already owned.");
         if(Events?.Snapshot.ExecutionId!=execution||!Events.IsActive||Events.MovementPoses.Any(p=>p.ElapsedTicks<p.DurationTicks))throw new InvalidOperationException("Stale or moving event warp owner.");
-        var resolution=WorldWarpResolver.ResolveScripted(Catalogue,_world.Position,destination,x,y);
+        var resolution=WorldWarpResolver.ResolveScripted(Catalogue,_world.Position,destination,x,y,allowDoorExit:!silent);
         if(!resolution.Accepted)throw new InvalidOperationException(resolution.Reason);
         _scriptWarpOwner=execution;_pendingWarp=resolution.Warp;_warpRollback=_world.Position;_warpSequence++;
         _warpPhase="Preparing";_warpResult=resolution.Reason;_warpTicks=6;

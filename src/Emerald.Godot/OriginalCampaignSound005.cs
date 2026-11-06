@@ -31,6 +31,8 @@ public partial class OriginalCampaignSound005 : Node
     private bool _captureMusicStopped006;
     private bool _captureMusicReady006;
     private bool _levelFanfare013;
+    internal bool PokedexOpen002 { get; set; }
+    internal bool PokedexCryPage002 { get; set; }
     public bool CuesBusy005=>_se1.Playing||_se2.Playing||_se3Opening008.Playing||_moveCry008.Playing||_fanfare.Playing;
     internal bool CaptureMusicPlaying006 => _activeMusic == "MUS_CAUGHT" && _music.Playing && !_music.StreamPaused;
 
@@ -70,6 +72,8 @@ public partial class OriginalCampaignSound005 : Node
         AddCue("SE_WIN_OPEN", _se1);
         AddCue("SE_SAVE", _se1, "BetaFeedback013");
         AddCue("SE_BOO", _se1, "BetaFeedback013");
+        foreach (string cue in new[] { "SE_DEX_PAGE", "SE_DEX_SCROLL", "SE_DEX_SEARCH" })
+            AddCue(cue, _se1, "PokedexOriginal002");
         AddCue("MUS_HEAL", _fanfare);
         AddCue("MUS_OBTAIN_ITEM", _fanfare, "AudioMusicOriginal005");
         AddCue("MUS_LEVEL_UP", _fanfare, "AudioMusicOriginal005");
@@ -167,7 +171,7 @@ public partial class OriginalCampaignSound005 : Node
             immediate: _captureMusicReady006, mapTransition: changedMap && battleMusic is null);
         var snapshot = fanfare?.Snapshot;
         _outgoingMusic008.StreamPaused = _music.StreamPaused =
-            snapshot?.TaskActive == true || _levelFanfare013 || _captureMusicStopped006 && !_captureMusicReady006;
+            PokedexCryPage002 || snapshot?.TaskActive == true || _levelFanfare013 || _captureMusicStopped006 && !_captureMusicReady006;
         if (snapshot is null) return;
         if (snapshot.Sequence != _seenFanfare)
         {

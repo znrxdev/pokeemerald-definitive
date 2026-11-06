@@ -33,11 +33,32 @@ public sealed class TrainerSwitchUi002Tests
         Send(CampaignBattleCommand.Down);Send(CampaignBattleCommand.Confirm);
         Assert.Equal("Party",menu.Snapshot!.Phase);
         var rng=session.GameState.RandomState;string party=JsonSerializer.Serialize(session.Party.Snapshot());
-        Send(CampaignBattleCommand.Confirm);
+        // Native party opens on the active row; select the reserve, then SHIFT.
+        Send(CampaignBattleCommand.Down);Send(CampaignBattleCommand.Confirm);Send(CampaignBattleCommand.Confirm);
         Assert.Equal("The party change was rejected.",menu.Snapshot!.Message);
+        Assert.Equal("PartyNotice",menu.Snapshot.Party005!.Page);
         Assert.True(events.IsActive);Assert.Equal(TrainerCampaignPhase098.Active,campaign.Phase);
         Assert.Equal(party,JsonSerializer.Serialize(session.Party.Snapshot()));Assert.Equal(rng,session.GameState.RandomState);
     }
+    [Fact]
+    public void NativeShiftCommitsOneTrainerResponseAndReopensInBattleOrderWithoutReorderingTheOwner()
+    {
+        var session=Session();var events=session.Events!;var menu=new TrainerBattleMenu098(events);
+        void Send(CampaignBattleCommand command){var snapshot=menu.Snapshot!;Assert.True(menu.Handle(snapshot.ExecutionId,snapshot.Revision,command));}
+        Send(CampaignBattleCommand.Down);Send(CampaignBattleCommand.Confirm);
+        var before=session.GameState.RandomState;
+        Send(CampaignBattleCommand.Down);Send(CampaignBattleCommand.Confirm);
+        Assert.Equal(before,session.GameState.RandomState);Assert.Equal(0,session.Party.ActiveSlot);
+        Send(CampaignBattleCommand.Confirm);
+        Assert.Equal(1,session.Party.ActiveSlot);Assert.Equal(101u,session.Party.Active!.Personality);
+        Assert.NotNull(events.TrainerBattles!.ActiveSession!.LastResolvedTurn);
+        Assert.Equal(new uint[]{100,101},session.Party.Slots.OfType<PartyPokemon>().Select(mon=>mon.Personality));
+        var after=session.GameState.RandomState;
+        Send(CampaignBattleCommand.Confirm);Send(CampaignBattleCommand.Confirm);
+        Assert.Equal(new uint[]{101,100},menu.Snapshot!.Party005!.Party.Select(mon=>mon.Personality));
+        Assert.Equal(after,session.GameState.RandomState);
+    }
+
     [Fact]
     public void CampaignCheckBadMoveConsumesTheNewExplicitScoringProfile()
     {

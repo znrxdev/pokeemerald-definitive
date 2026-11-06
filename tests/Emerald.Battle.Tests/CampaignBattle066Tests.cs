@@ -3,11 +3,11 @@ using Emerald.Core;
 namespace Emerald.Battle.Tests;
 public sealed class CampaignBattle066Tests
 {
-    [Fact] public void ActiveGen9InitialMovesIncludeLevelThreeElementalMove()
+    [Fact] public void HoennStartersUseTheEmeraldLevelFiveMoves()
     {
-        Assert.Equal([MoveId.Pound,MoveId.Leer,MoveId.Leafage],CampaignBattleRules066.InitialMoves(SpeciesId.Treecko,5));
-        Assert.Equal([MoveId.Scratch,MoveId.Growl,MoveId.Ember],CampaignBattleRules066.InitialMoves(SpeciesId.Torchic,5));
-        Assert.Equal([MoveId.Tackle,MoveId.Growl,MoveId.WaterGun],CampaignBattleRules066.InitialMoves(SpeciesId.Mudkip,5));
+        Assert.Equal([MoveId.Pound,MoveId.Leer],CampaignBattleRules066.InitialMoves(SpeciesId.Treecko,5));
+        Assert.Equal([MoveId.Scratch,MoveId.Growl],CampaignBattleRules066.InitialMoves(SpeciesId.Torchic,5));
+        Assert.Equal([MoveId.Tackle,MoveId.Growl],CampaignBattleRules066.InitialMoves(SpeciesId.Mudkip,5));
         Assert.Equal([MoveId.Tackle,MoveId.Growl],CampaignBattleRules066.InitialMoves(SpeciesId.Zigzagoon,2));
     }
     [Fact] public void CreationOwnsTwoSourceRandom32DrawsAndRejectsUnknownContentBeforeRng()

@@ -13,7 +13,7 @@ public sealed class StartupFrontend001Tests
         Assert.Equal("Z",original.A);Assert.Equal(GameAction001.A,next.Resolve("K"));Assert.Null(next.Resolve("Z"));Assert.Equal(GameAction001.B,next.Resolve("Escape"));
         Assert.Throws<InvalidDataException>(()=>next.Rebind(GameAction001.Start,"K"));
         foreach(string key in new[]{"Escape","F5","F9","None","","Alt"})Assert.Throws<InvalidDataException>(()=>next.Rebind(GameAction001.A,key));
-        Assert.Equal("K",next.A);Assert.Equal("M",next.Start);Assert.Equal(GameAction001.A,original.Resolve("Enter"));Assert.Equal(GameAction001.Start,original.Resolve("M"));
+        Assert.Equal("K",next.A);Assert.Equal("Enter",next.Start);Assert.Equal(GameAction001.Start,original.Resolve("Enter"));Assert.Null(original.Resolve("M"));
         var movement=next.Rebind(GameAction001.Up,"I");Assert.Equal(GameAction001.Up,movement.Resolve("I"));Assert.Null(movement.Resolve("Up"));Assert.Null(movement.Resolve("W"));
     }
     [Fact]public void ConfigurationRoundTripHasItsOwnExplicitSchemaAndNoCampaignFields()

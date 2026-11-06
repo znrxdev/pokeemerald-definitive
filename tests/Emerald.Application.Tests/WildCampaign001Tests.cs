@@ -42,7 +42,7 @@ public sealed class WildCampaign001Tests
     }
     [Theory][InlineData(false)][InlineData(true)]public void FullNormalStoryThenWalkingStartsAndResolvesWildBattleWithoutTrainerRewards(bool lose)
     {
-        var s=LegalNewGameTests.New();var plan=new StoryReplay066(PlayerAvatar.Brendan,true,true,2);
+        var s=LegalNewGameTests.New();var plan=new OpeningStoryAcceptanceReplay002(PlayerAvatar.Brendan,true,true,2);
         for(int tick=0;tick<18000&&!plan.Complete(s);tick++)
         {
             var d=plan.Decide(s);var e=s.Events!;
@@ -52,13 +52,18 @@ public sealed class WildCampaign001Tests
             else if(d.Confirm&&e.Clock.Snapshot is not null)e.Clock.Confirm();else if(d.Confirm||d.Interact)EventProductCommands.Activate(s);
             s.Tick(d.Direction);
         }
-        Assert.True(plan.Complete(s));uint money=s.GameState.Wallet.Money,otid=s.GameState.PlayerIdentity!.OriginalTrainerId;var original=s.Party.Active!;bool right=false,seen=false;string? encounter=null;
+        Assert.True(plan.Complete(s));uint money=s.GameState.Wallet.Money,otid=s.GameState.PlayerIdentity!.OriginalTrainerId;var original=s.Party.Active!;bool right=false,seen=false,homeCovered=false;string? encounter=null;
         for(int tick=0;tick<12000;tick++)
         {
+            if(s.Whiteout is {Phase:"Warping"} && s.Snapshot.Map=="MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F")
+            {
+                Assert.Equal(1,s.Events!.SceneDarkness);
+                homeCovered=true;
+            }
             if(s.WildMenu is {} menu)
             {
                 seen=true;var b=s.WildBattle!;encounter=b.Id;Assert.False(b.CaptureAllowed);Assert.NotNull(s.SaveBlockedReason);Assert.False(s.TryCommand(Facing.Up));var v=menu.Snapshot;
-                var cmd=CampaignBattleCommand.Confirm;if(v.Phase=="Moves"&&v.MoveSelection!=(lose?1:2))cmd=CampaignBattleCommand.Down;
+                var cmd=CampaignBattleCommand.Confirm;if(v.Phase=="Moves"&&v.MoveSelection!=(lose?1:0))cmd=BattleMenuGrid001.Toward(v.MoveSelection,lose?1:0);
                 Assert.True(s.SubmitWildCommand(v.ExecutionId,v.Revision,cmd));s.Tick(null);continue;
             }
             if(seen&&s.SaveBlockedReason is null)break;
@@ -74,7 +79,7 @@ public sealed class WildCampaign001Tests
             s.Tick(direction);
         }
         Assert.True(seen,s.WildFailure);Assert.Null(s.WildBattle);Assert.Null(s.SaveBlockedReason);Assert.Equal(lose?money-40:money,s.GameState.Wallet.Money);Assert.Equal(otid,s.Party.Active!.OriginalTrainerId);Assert.Equal(original.Personality,s.Party.Active.Personality);Assert.Contains(s.LastWildResults,r=>r.Outcome==(lose?EncounterOutcome.Lost:EncounterOutcome.Won));
-        if(lose){Assert.Equal("Completed",s.Whiteout?.Phase);Assert.Equal(s.Party.Active.MaxHp,s.Party.Active.CurrentHp);Assert.All(s.Party.Active.Moves,m=>Assert.Equal(m.MaxPp,m.CurrentPp));Assert.Equal("MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F",s.Snapshot.Map);}
+        if(lose){Assert.True(homeCovered);Assert.Equal("Completed",s.Whiteout?.Phase);Assert.Equal(s.Party.Active.MaxHp,s.Party.Active.CurrentHp);Assert.All(s.Party.Active.Moves,m=>Assert.Equal(m.MaxPp,m.CurrentPp));Assert.Equal("MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F",s.Snapshot.Map);}
         else Assert.True(s.Party.Active.Pokemon.Experience>original.Pokemon.Experience);
         Assert.Contains(s.Signals,x=>x.Kind=="WildBattleStarted");Assert.NotEmpty(s.WildObservations);Assert.All(s.WildObservations.GroupBy(o=>o.Step),group=>Assert.Single(group));
         string dir=Path.Combine(Path.GetTempPath(),"Wild001",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(dir);var saved=store.Save("a.json",s);Assert.True(saved.Success,saved.Reason);var loaded=store.Load("a.json",s);Assert.True(loaded.Success,loaded.Reason);Assert.Equal(s.GameState.RandomState,loaded.Candidate!.GameState.RandomState);Assert.Equal(JsonSerializer.Serialize(s.Party.Active),JsonSerializer.Serialize(loaded.Candidate.Party.Active));

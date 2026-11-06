@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "PetalburgCity_Gym",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "722827FF5E3030DB0A24B3B66031483A013CA56AB4026D570EC4670AAD99B14B"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "00CBECD49FA7548AF02D74E1BD126B3989ABC9C1152C0EC161AA2DD462C73848"
+    }
+  ]
+}

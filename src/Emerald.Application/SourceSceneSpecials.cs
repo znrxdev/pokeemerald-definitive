@@ -8,7 +8,7 @@ public sealed record NicknameRequest(string ExecutionId,int Slot,string Current)
 internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSession clock,WorldClock clockState,StarterRescueSession battle,ApplicationGameState state, SourceSoundService sounds, SourceFanfareService067 fanfare,GameOptions options):ISourceSpecialService
 {
     public NicknameRequest? Nickname {get;private set;}
-    public CampaignMenuSession001 Menus001 {get;}=new(state,()=>world.HasFlag("FLAG_ADVENTURE_STARTED"),(PlayerAvatar)world.PlayerGender,world.HasFlag,()=>world.PlayerName,()=>(PlayerAvatar)world.PlayerGender,()=>world.CurrentMap)
+    public CampaignMenuSession001 Menus001 {get;}=new(state,()=>world.HasFlag("FLAG_ADVENTURE_STARTED"),(PlayerAvatar)world.PlayerGender,world.HasFlag,()=>world.PlayerName,()=>(PlayerAvatar)world.PlayerGender,()=>world.CurrentMap,world.GetVar)
     { SourceFanfare005=fanfare,SourceSounds005=sounds,SourceOptions005=options };
     private readonly SourcePcScreen001 _pcScreen001=new(world);
     private bool _nicknameDone;

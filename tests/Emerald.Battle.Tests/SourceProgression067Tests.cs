@@ -7,10 +7,12 @@ public sealed class SourceProgression067Tests
         =>new(species,level,experience??ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate,level),NatureId.Hardy,IndividualValues.Max,new(),0);
 
     [Fact]
-    public void ActiveGen9LearnsetsAndYieldAreNotTheHistoricalGen3Defaults()
+    public void HoennStarterLearnsetsUseEmeraldAndRetainTheExpansionYield()
     {
-        Assert.Contains(new LevelUpMove(3,MoveId.Leafage),SourceProgressionRules067.Learnset(SpeciesId.Treecko));
-        Assert.Contains(new LevelUpMove(6,(MoveId)249),SourceProgressionRules067.Learnset(SpeciesId.Mudkip));
+        Assert.Equal(new LevelUpMove(6,MoveId.Absorb),SourceProgressionRules067.Learnset(SpeciesId.Treecko)[2]);
+        Assert.Equal(new LevelUpMove(6,MoveId.MudSlap),SourceProgressionRules067.Learnset(SpeciesId.Mudkip)[2]);
+        Assert.Equal(new LevelUpMove(10,MoveId.Ember),Assert.Single(SourceProgressionRules067.Learnset(SpeciesId.Torchic),m=>m.Move==MoveId.Ember));
+        Assert.Equal(new LevelUpMove(10,MoveId.WaterGun),Assert.Single(SourceProgressionRules067.Learnset(SpeciesId.Mudkip),m=>m.Move==MoveId.WaterGun));
         Assert.Equal(new EffortValues(0,0,0,1,0,0),SourceProgressionRules067.Yield(SpeciesId.Zigzagoon));
         foreach(var species in Enum.GetValues<SpeciesId>())Assert.NotEmpty(SourceProgressionRules067.Learnset(species));
     }
@@ -43,7 +45,7 @@ public sealed class SourceProgression067Tests
         var preview=SourceProgressionRules067.Preview(member,Mon(SpeciesId.Zigzagoon,2));
         Assert.Equal((byte)6,preview.Member.Pokemon.Level);Assert.Equal(member.Personality,preview.Member.Personality);
         Assert.Equal(7,preview.Member.Moves[0].CurrentPp);Assert.Equal(64,preview.Member.Moves[0].MaxPp);
-        Assert.Contains(preview.Member.Moves,move=>move.MoveId==(int)MoveId.QuickAttack);
+        Assert.Contains(preview.Member.Moves,move=>move.MoveId==(int)MoveId.Absorb);
         Assert.Equal(10+preview.Member.MaxHp-member.MaxHp,preview.Member.CurrentHp);
         Assert.Equal(1,preview.Member.Pokemon.EVs.Speed);
     }

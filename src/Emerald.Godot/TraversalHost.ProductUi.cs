@@ -29,13 +29,14 @@ public partial class TraversalHost
             }
             else if(pressed)
             {
-                CampaignMenuCommand001? command=key switch{Key.Up=>CampaignMenuCommand001.Up,Key.Down=>CampaignMenuCommand001.Down,Key.Left=>CampaignMenuCommand001.Left,Key.Right=>CampaignMenuCommand001.Right,Key.Z=>CampaignMenuCommand001.Confirm,Key.X=>CampaignMenuCommand001.Cancel,Key.Enter when menus.Page is "Bag" or "Summary" or "Storage"=>CampaignMenuCommand001.Start,Key.Enter=>CampaignMenuCommand001.Cancel,Key.Shift=>CampaignMenuCommand001.Select,_=>null};
+                CampaignMenuCommand001? command=key switch{Key.Up=>CampaignMenuCommand001.Up,Key.Down=>CampaignMenuCommand001.Down,Key.Left=>CampaignMenuCommand001.Left,Key.Right=>CampaignMenuCommand001.Right,Key.Z=>CampaignMenuCommand001.Confirm,Key.X=>CampaignMenuCommand001.Cancel,Key.Enter when menus.Page is "Bag" or "Summary" or "Storage" or "Pokedex"=>CampaignMenuCommand001.Start,Key.Enter=>CampaignMenuCommand001.Cancel,Key.Shift=>CampaignMenuCommand001.Select,_=>null};
                 if(command is{} c)
                 {
                     bool fieldMenu=!menus.EventOwned;
                     long revision=menus.Snapshot.Revision;
                     int cues=_session.Events.Sounds?.Requests.Count??0;
-                    if(menus.Handle(revision,c) && fieldMenu && menus.Snapshot.Revision!=revision &&
+                    bool nativeDex = menus.Page == "Pokedex";
+                    if(menus.Handle(revision,c) && fieldMenu && !nativeDex && menus.Snapshot.Revision!=revision &&
                         cues==(_session.Events.Sounds?.Requests.Count??0) &&
                         c is not CampaignMenuCommand001.ConfirmReleased)
                         _sourceSounds005?.PlayUiCue013("SE_SELECT");
@@ -93,7 +94,9 @@ public partial class TraversalHost
         var nickname=_session.Events?.Nickname;
         var nicknameView=nickname is null?null:nickname.Editor005.IsWaldaPhrase
             ?nickname.Editor005.WaldaSnapshot005():nickname.Editor005.Snapshot(_session.Party.Slots[nickname.Slot]!);
-        _servicesOverlay001.Present(menu?.IsOpen==true?menu.Snapshot:null,nicknameView);
+        var view=menu?.IsOpen==true?menu.Snapshot:null;
+        PresentPokedex002(menu,view?.Pokedex);
+        _servicesOverlay001.Present(view,nicknameView);
         if(menu?.IsOpen==true||nicknameView is not null)_campaignOverlay!.DialogueVisible=false;
     }
 }

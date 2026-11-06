@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "PetalburgCity_WallysHouse",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "739E66210395F89A1B004506C09C270ABA8B3554F7A143C6D500D0EF28481018"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "2E7D629D9C7FEDCF65AC1172F62407FA3AFC1A14646990EDFDE9E995220ABCB6"
+    }
+  ]
+}

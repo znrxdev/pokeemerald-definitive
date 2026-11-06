@@ -18,11 +18,12 @@ public sealed class SourceActorCatalog
         _actors=doc.Actors.ToDictionary(a=>a.GraphicsId,StringComparer.Ordinal);
     }
     public SourceActorDefinition? Find(string id)=>_actors.GetValueOrDefault(id);
-    public static SourceActorFrame Pose(SourceActorDefinition actor,Facing facing,bool walking,int elapsed)
+    public static SourceActorFrame Pose(SourceActorDefinition actor,Facing facing,bool walking,int elapsed,bool running=false)
     {
         if(actor.Inanimate)return new(0,1,false);
         string direction=facing switch{Facing.Down=>"SOUTH",Facing.Up=>"NORTH",Facing.Left=>"WEST",Facing.Right=>"EAST",_=>throw new ArgumentOutOfRangeException(nameof(facing))};
-        var frames=actor.Animations.GetValueOrDefault("ANIM_STD_"+(walking?"GO_":"FACE_")+direction)??throw new InvalidDataException("Unavailable original actor animation.");
+        string animation = (running ? "ANIM_RUN_" : walking ? "ANIM_STD_GO_" : "ANIM_STD_FACE_") + direction;
+        var frames=actor.Animations.GetValueOrDefault(animation)??throw new InvalidDataException("Unavailable original actor animation: "+animation);
         int cursor=Math.Max(0,elapsed)%frames.Sum(f=>f.Ticks);
         foreach(var frame in frames){if(cursor<frame.Ticks)return frame;cursor-=frame.Ticks;}
         throw new InvalidDataException("Animation timeline invalid.");

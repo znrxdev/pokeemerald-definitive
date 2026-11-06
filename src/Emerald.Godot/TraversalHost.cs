@@ -255,6 +255,11 @@ public partial class TraversalHost : Control
         if(!_ready||_finishing)return;
         if(_worldFixCapturePending)return;
         CompletePcMosaicConfirmation005();
+#if DEBUG
+        DrivePokedexProof002();
+        DriveRunningProof002();
+        if(_finishing)return;
+#endif
         DriveStartupWorldValidation();
         if(_finishing)return;
         if(_productPause)
@@ -280,7 +285,7 @@ public partial class TraversalHost : Control
             {var code=Enum.Parse<Key>(i.Key);Input.ParseInputEvent(new InputEventKey{PhysicalKeycode=code,Keycode=code,Pressed=i.Pressed});Input.FlushBufferedEvents();}
             if(_interiorReplay is not null)foreach(var i in _interiorReplay.Inputs.Where(i=>i.Tick==next))
             {var code=Enum.Parse<Key>(i.Key);Input.ParseInputEvent(new InputEventKey{PhysicalKeycode=code,Keycode=code,Pressed=i.Pressed});Input.FlushBufferedEvents();}
-            var snapshot=_session.Tick(HeldDirection());if(_replay is not null)_frames.Add(snapshot);
+            var snapshot=_session.Tick(HeldDirection(),_normalCampaign&&_held.Contains(Key.X));if(_replay is not null)_frames.Add(snapshot);
             if (_nodes[snapshot.Map].GetNodeOrNull<AmbientMapAnimation136>("AmbientAnimation136") is { } ambient)
                 ambient.AdvanceTick();
             if(_eventReplay is not null)

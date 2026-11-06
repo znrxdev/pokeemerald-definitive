@@ -13,11 +13,12 @@ public sealed class LegalNewGameTests
     internal static (WorldMapCatalogue Maps,EventContentCatalog Events,DataDrivenEventProgram Reset,SourceMapScriptDefinition[] Scripts,SourceDoorCatalog Doors) Content()
     {
         var maps=new WorldMapCatalogue(Directory.GetFiles(Path.Combine(Root,"Maps"),"*.json").Select(f=>ImportedWorldAdapter.Adapt(JsonSerializer.Deserialize<ImportedMap>(File.ReadAllText(f))!)));
-        string[] names=["source-events.json","interior-events-054.json","movement-events-057.json","new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json","whiteout-events-067.json","route103-events-001.json","mom-heal-001.json"];
-        var bundles=names.Select(n=>JsonSerializer.Deserialize<SourceEventBundle>(File.ReadAllText(Path.Combine(Root,"Events",n)),EventContentCatalog.JsonOptions)!).ToArray();
+        string[] names=["source-events.json","interior-events-054.json","movement-events-057.json","new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json","post-rival-lab-006-r2.json","whiteout-events-067.json","route103-events-001.json","mom-heal-001.json","oldale-healing-005.json","pc-opening-005-r3.json","opening-accessible008.json","oldale-employee008.json","opening-source-npcs008.json","opening-boundaries008.json","opening-furniture008.json","opening-region-map008.json"];
+        var bundles=names.Append("running-shoes-002.json")
+            .Select(n=>JsonSerializer.Deserialize<SourceEventBundle>(File.ReadAllText(Path.Combine(Root,"Events",n)),EventContentCatalog.JsonOptions)!).ToArray();
         var entries=bundles.SelectMany(b=>b.Events).GroupBy(e=>e.Id).Select(g=>g.Last()).ToArray();
         var content=new EventContentCatalog(new(1,entries,bundles.SelectMany(b=>b.Dialogues).GroupBy(d=>d.Id).Select(g=>g.Last()).ToArray(),bundles[0].MacroSourceSha256),movementEnabled:true,trainerBattlesEnabled:true,sourceObjectsEnabled:true,sceneServicesEnabled:true);
-        return(maps,content,entries.Single(e=>e.Id=="EventScript_ResetAllMapFlags").Program!,JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(File.ReadAllText(Path.Combine(Root,"Events/lifecycle-066.json")))!.Concat(JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(File.ReadAllText(Path.Combine(Root,"Events/lab-lifecycle-001.json")))!).Concat(JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(File.ReadAllText(Path.Combine(Root,"Events/route103-lifecycle-001.json")))!).ToArray(),JsonSerializer.Deserialize<SourceDoorCatalog>(File.ReadAllText(Path.Combine(Root,"doors.json")))!);
+        return(maps,content,entries.Single(e=>e.Id=="EventScript_ResetAllMapFlags").Program!,JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(File.ReadAllText(Path.Combine(Root,"Events/lifecycle-066.json")))!.Concat(JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(File.ReadAllText(Path.Combine(Root,"Events/lab-lifecycle-001.json")))!).Concat(JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(File.ReadAllText(Path.Combine(Root,"Events/route103-lifecycle-001.json")))!).Concat(JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(File.ReadAllText(Path.Combine(Root,"Events/oldale-center-lifecycle-005.json")))!).ToArray(),JsonSerializer.Deserialize<SourceDoorCatalog>(File.ReadAllText(Path.Combine(Root,"doors.json")))!);
     }
     internal static TraversalSession New(PlayerAvatar avatar=PlayerAvatar.Brendan,uint seed=1)
     {
@@ -42,11 +43,11 @@ public sealed class LegalNewGameTests
         Assert.Throws<ArgumentException>(()=>NewGameSessionFactory.Create(c.Maps,c.Events,new("TOOLONGNAME",0),c.Reset,c.Scripts,c.Doors,_=>new(true,"test"),testEntropySeed:2));
         Assert.Equal(random,s.GameState.RandomState);Assert.Empty(s.Party.Slots.OfType<PartyPokemon>());
     }
-    [Fact]public void EmptyNewGameSaveUsesExplicitV2CampaignAndReloadDoesNotInventPokemonOrConsumeRng()
+    [Fact]public void EmptyNewGameSaveUsesExplicitV4Acquisition()
     {
         var s=New();SettleTruck(s);string path=Path.Combine(Path.GetTempPath(),"NewGame001",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(path);
         Assert.True(store.Save("campaign.json",s).Success);var bytes=File.ReadAllBytes(Path.Combine(path,"campaign.json"));using var json=JsonDocument.Parse(bytes);
-        Assert.Equal(2,json.RootElement.GetProperty("schemaVersion").GetInt32());Assert.Equal("canonical-domain-v2-campaign-start-v1",json.RootElement.GetProperty("compatibility").GetString());
+        Assert.Equal(4,json.RootElement.GetProperty("schemaVersion").GetInt32());Assert.Equal("canonical-domain-v4-campaign-acquisition-v1",json.RootElement.GetProperty("compatibility").GetString());
         Assert.Throws<InvalidDataException>(()=>GameSaveJson.Decode(bytes));
     }
     [Fact]public void DiskLoadRestoresSettledTruckExactDomainIdentityAndSceneState()
@@ -61,6 +62,11 @@ public sealed class LegalNewGameTests
     {
         var content=JsonSerializer.Deserialize<FrontendContent>(File.ReadAllText(Path.Combine(Root,"frontend.json")))!;var f=new FrontendSession(content,new(TextSpeed.Instant));f.Confirm();f.Confirm();
         Assert.Throws<InvalidOperationException>(()=>f.Profile);for(int i=0;i<2000&&f.Snapshot.Phase!=FrontendPhase.NameEntry;i++){f.Tick();f.Confirm();}
+        Assert.True(f.SubmitName("OLD"));for(int i=0;i<2000&&f.Snapshot.Phase!=FrontendPhase.NameConfirmation;i++){f.Tick();if(f.Snapshot.Phase!=FrontendPhase.NameConfirmation)f.Confirm();}
+        Assert.Equal(FrontendPhase.NameConfirmation,f.Snapshot.Phase);
+        f.Cancel();
+        Assert.Equal(FrontendPhase.Gender,f.Snapshot.Phase);Assert.Empty(f.Snapshot.Name);
+        for(int i=0;i<2000&&f.Snapshot.Phase!=FrontendPhase.NameEntry;i++){f.Tick();f.Confirm();}
         Assert.True(f.SubmitName("HOENN"));for(int i=0;i<2000&&f.Snapshot.Phase!=FrontendPhase.ReadyForTruck;i++){f.Tick();f.Confirm();}Assert.Equal(new("HOENN",PlayerAvatar.Brendan),f.Profile);
         var load=new FrontendSession(content,canContinue:true);load.Confirm();load.Confirm();Assert.Equal(FrontendPhase.ContinueRequested,load.Snapshot.Phase);Assert.Throws<InvalidOperationException>(()=>load.Profile);
     }
@@ -70,15 +76,28 @@ public sealed class LegalNewGameTests
     [InlineData(PlayerAvatar.May,0)][InlineData(PlayerAvatar.May,1)][InlineData(PlayerAvatar.May,2)]
     public void SourceStoryControlsReachOwnClockRivalRescueAndActualFirstBattle(PlayerAvatar avatar,int starter)
     {
-        var s=New(avatar);var plan=new StoryReplay066(avatar,rescue:true,battle:true,starter:starter,nickname:starter==0);var observations=new List<object>();bool reloadedDuringStory=false;
+        var s=New(avatar);var plan=new OpeningStoryAcceptanceReplay002(avatar,rescue:true,battle:true,starter:starter,nickname:starter==0);var observations=new List<object>();bool reloadedDuringStory=false;
         try
         {
             for(int tick=0;tick<18000&&!plan.Complete(s);tick++)
             {
                 var d=plan.Decide(s);var events=s.Events!;
                 if(d.SourceAnswer is {} answer&&events.Choice is {} choice)events.SelectChoice(choice.ExecutionId,choice.Revision,answer);
-                else if(d.CancelNickname&&events.Nickname is {} nick)events.SubmitNickname(nick.ExecutionId,avatar==PlayerAvatar.May&&starter==0?"HOJA":null);
-                else if(d.BattleCommand is {} action&&events.StarterBattle?.Snapshot is {} view)Assert.True(events.SubmitStarterCommand(view.ExecutionId,view.Revision,action));
+                else if(d.CancelNickname&&events.Nickname is {} nick)
+                {
+                    if(avatar==PlayerAvatar.May&&starter==0)
+                    {
+                        foreach(char character in "HOJA")Assert.True(nick.Editor005.Type(character));
+                        nick.Editor005.Submit();
+                    }
+                    else nick.Editor005.Abandon();
+                    Assert.True(events.SubmitNickname(nick.ExecutionId,nick.Editor005.Result));
+                }
+                else if(d.BattleCommand is {} action&&events.StarterBattle?.Snapshot is {} view)
+                {
+                    if(view.Player is not null)Assert.Equal(new[]{PokemonType.Normal,PokemonType.Normal},view.Moves.Select(m=>m.Type!.Value));
+                    Assert.True(events.SubmitStarterCommand(view.ExecutionId,view.Revision,action));
+                }
                 else if(d.Confirm&&events.Clock.Snapshot is not null)events.Clock.Confirm();
                 else if(d.Confirm||d.Interact)EventProductCommands.Activate(s);
                 s.Tick(d.Direction);
@@ -106,6 +125,8 @@ public sealed class LegalNewGameTests
             var store=new GameSaveStore(Path.Combine(Path.GetTempPath(),"NewGame001-story",Guid.NewGuid().ToString("N")));s.Tick(null);
             Assert.True(store.Save("story.json",s).Success);var reloaded=store.Load("story.json",s);Assert.True(reloaded.Success,reloaded.Reason);
             Assert.Equal(JsonSerializer.Serialize(s.CaptureGameSave()),JsonSerializer.Serialize(reloaded.Candidate!.CaptureGameSave()));Assert.Equal(s.Party.Active.OriginalTrainerId,reloaded.Candidate.Party.Active!.OriginalTrainerId);
+            Assert.Equal(new PokemonOrigin005("HOENN", (byte)avatar, 5, 16, 3, 1, 50, 0, 0, false, false), s.Party.Active.Origin005);
+            Assert.Equal(s.Party.Active.Origin005, reloaded.Candidate.Party.Active.Origin005);
             Assert.Equal(s.GameState.RandomState,reloaded.Candidate.GameState.RandomState);
         }
         catch(Exception error)

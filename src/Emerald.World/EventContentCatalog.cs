@@ -39,6 +39,12 @@ public sealed class EventContentCatalog
             if (SceneServicesEnabled && op.Code is EventOpCode.WaitMessagePrinted or EventOpCode.WaitMessageButton or
                 EventOpCode.WaitSe or EventOpCode.PlayMonCry or EventOpCode.WaitMonCry)
                 continue;
+            if (SourceObjectsEnabled && op.Code == EventOpCode.SetObjectHidden)
+            {
+                if (op.Argument.Length != 0 && (!op.Argument.StartsWith("MAP_", StringComparison.Ordinal) || op.Value is not (0 or 1)))
+                    throw new InvalidDataException("Invalid source object visibility operation.");
+                continue;
+            }
             if (SceneServicesEnabled &&
                 (op.Code == EventOpCode.Special && op.Argument is "StartPokemonCenterHeal" or "WaitPokemonCenterHeal" ||
                  op.Code == EventOpCode.SpecialVar && op.Argument is "CountPlayerTrainerStars" or

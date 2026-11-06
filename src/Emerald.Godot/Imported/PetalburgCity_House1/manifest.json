@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "PetalburgCity_House1",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "AC4D1ACC9BF84125EE5B9BB218478629948D530B448472D85F0D38B643166C46"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "E268646A629C51E62C5D6D8406073B03F5381DBC6D3EDE772B0C2E12C0D1190C"
+    }
+  ]
+}
