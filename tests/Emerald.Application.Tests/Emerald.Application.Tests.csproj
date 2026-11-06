@@ -15,6 +15,7 @@
     <None Include="../../src/Emerald.Godot/Events/walda-events-005.json" Link="WaldaCorpus/Events.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Actors066/catalog.json" Link="NewGameCorpus/actor-catalog.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Events/running-shoes-002.json" Link="NewGameCorpus/Events/running-shoes-002.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Events/route102-trainers-002.json" Link="Corpus/route102-trainers002.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Imported/PetalburgCity/map.json" Link="Petalburg002/City.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Imported/PetalburgCity_Gym/map.json" Link="Petalburg002/Gym.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

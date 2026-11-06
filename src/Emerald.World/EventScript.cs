@@ -56,8 +56,11 @@ public sealed class EventScriptExecutor
     private readonly Stack<int> _callStack = new();
     private const int MaxCallDepth = 32;
     private (string Map,bool Hidden)? _visibilityBefore;
-    public EventScriptExecutor(IReadOnlyList<EventOperation> operations, string? executionId = null, bool externalMovementClock = false)
+    public EventScriptExecutor(IReadOnlyList<EventOperation> operations, string? executionId = null, bool externalMovementClock = false, int entryPoint = 0)
     {
+        if (entryPoint < 0 || entryPoint > 0 && entryPoint >= operations.Count)
+            throw new ArgumentOutOfRangeException(nameof(entryPoint));
+        _pc = entryPoint;
         _externalMovementClock=externalMovementClock;
         _operations = operations;
         ExecutionId = string.IsNullOrWhiteSpace(executionId) ? $"event-{Guid.NewGuid():N}" : executionId;

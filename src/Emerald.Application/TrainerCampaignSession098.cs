@@ -39,6 +39,8 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
     public TrainerBattleSession? ActiveSession { get; private set; }
     public NativeTrainerBattleRequest098? Request => _request;
     public TrainerCampaignPhase098 Phase { get; private set; }
+    internal bool HasAutomaticEntryOwner => Party.Active is { IsFainted: false } &&
+        (!_configuration.EditionSemanticV1 || _state.PlayerIdentity is not null);
     public static string DefeatFlagKey(ushort index) => $"FLAG_NATIVE_BIT_{index}";
 
     public bool Update(NativeTrainerBattleRequest098 request)

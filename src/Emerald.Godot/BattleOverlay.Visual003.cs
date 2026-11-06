@@ -90,7 +90,7 @@ public partial class BattleOverlay066
         Vector2 user=Anchor003(Math.Max(0,actor)),target=Anchor003(Math.Max(0,actor)^1);
         if(e.Kind is BattleVisualKind003.TrainerEntrance or BattleVisualKind003.TrainerExit || e.MessageTag008=="TrainerChallenge")
         {
-            string? name=Visual003.TrainerSymbol switch{"TRAINER_RICK"=>"trainer-rick","TRAINER_ALLEN"=>"trainer-allen","TRAINER_TIANA"=>"trainer-tiana",{} symbol when symbol.Contains("BRENDAN")=>"player-brendan-front",{} symbol when symbol.Contains("MAY")=>"player-may-front",_=>null};
+            string? name=Visual003.TrainerSymbol switch{"TRAINER_RICK"=>"trainer-rick","TRAINER_ALLEN" or "TRAINER_CALVIN_1"=>"trainer-allen","TRAINER_TIANA"=>"trainer-tiana",{} symbol when symbol.Contains("BRENDAN")=>"player-brendan-front",{} symbol when symbol.Contains("MAY")=>"player-may-front",_=>null};
             float elapsed = e.RequiresConfirmation?0:t / (float)(e.Duration - 1);
             float offscreen = e.Kind == BattleVisualKind003.TrainerEntrance ? 1 - elapsed : elapsed;
             if(name is not null)DrawTexture(Effect003(name),new(Mathf.Round(151+97*offscreen),8));

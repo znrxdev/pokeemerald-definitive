@@ -12,6 +12,7 @@ public partial class TraversalHost
     private OriginalCampaignSound005? _sourceSounds005;
     private PokemonCenterHealOverlay005? _centerHeal005;
     private SourceActorCatalog? _campaignAdditionalActors001;
+    private SourceActorCatalog? _campaignActors002;
     private SourceActorCatalog? _campaignWaldaActors005;
     private SourceActorCatalog? _campaignRustboroActors005;
     private SourceActorCatalog? _campaignRivalMom008;
@@ -23,7 +24,7 @@ public partial class TraversalHost
     private readonly HashSet<SourceMetatileChange> _drawnCampaignMetatiles=[];
     private static readonly string[] CampaignBundles=["source-events.json","interior-events-054.json","movement-events-057.json",
         "new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json","post-rival-lab-006-r2.json","whiteout-events-067.json","route103-events-001.json","mom-heal-001.json","campaign-services-001.json","oldale-healing-005.json","pc-opening-005-r3.json","opening-accessible008.json","oldale-employee008.json","opening-source-npcs008.json","opening-boundaries008.json","opening-furniture008.json","opening-region-map008.json",
-        "walda-events-005.json","rustboro-center-pc-events-005.json","opening-vigoroth008.json","running-shoes-002.json"];
+        "walda-events-005.json","rustboro-center-pc-events-005.json","opening-vigoroth008.json","running-shoes-002.json","route102-trainers-002.json"];
     private static SourceEventBundle[] ReadCampaignBundles()=>CampaignBundles.Select(f=>JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/"+f),EventContentCatalog.JsonOptions)!).ToArray();
     private static EventContentCatalog ReadCampaignContent()
     {
@@ -58,6 +59,7 @@ public partial class TraversalHost
         _campaignSaveStatus.AutowrapMode=TextServer.AutowrapMode.Off;CenterWorld();
         _campaignActors=new(Godot.FileAccess.GetFileAsString("res://Actors066/catalog.json"));
         _campaignAdditionalActors001=new(Godot.FileAccess.GetFileAsString("res://ActorsCampaign001/catalog.json"));
+        _campaignActors002=new(Godot.FileAccess.GetFileAsString("res://ActorsCampaign002/catalog.json"));
         _campaignWaldaActors005=new(Godot.FileAccess.GetFileAsString("res://ActorsWalda005/catalog.json"));
         _campaignRustboroActors005=new(Godot.FileAccess.GetFileAsString("res://ActorsRustboro005/catalog.json"));
         _campaignRivalMom008=new(Godot.FileAccess.GetFileAsString("res://ActorsRivalMom008/catalog.json"));
@@ -119,7 +121,7 @@ public partial class TraversalHost
             var map=_session.Catalogue.Find(actor.Map)!;
             var definition=map.Objects.Single(o=>o.LocalId==actor.LocalId);
             string symbol=_session.ResolveSourceGraphics(definition.GraphicsId);
-            var asset=_campaignActors!.Find(symbol)??_campaignAdditionalActors001?.Find(symbol)
+            var asset=_campaignActors!.Find(symbol)??_campaignAdditionalActors001?.Find(symbol)??_campaignActors002?.Find(symbol)
                 ??_campaignWaldaActors005?.Find(symbol)??_campaignRustboroActors005?.Find(symbol)
                 ??_campaignRivalMom008?.Find(symbol)??_campaignTruck008?.Find(symbol);
             if(asset is null){pair.Value.Hide();continue;}
@@ -194,24 +196,27 @@ public partial class TraversalHost
     {
         var presentation = _battleVisual003.Sample;
         string? trainerId=CurrentTrainerSymbol003() ?? (presentation.Busy ? presentation.TrainerSymbol : null);
-        bool trainer = trainerId is not null &&
+        bool rival = trainerId is not null &&
             (trainerId.StartsWith("TRAINER_MAY_ROUTE_103_", StringComparison.Ordinal) ||
              trainerId.StartsWith("TRAINER_BRENDAN_ROUTE_103_", StringComparison.Ordinal));
+        bool ordinaryTrainer = trainerId is not null &&
+            Emerald.Battle.TrainerCatalog.ValidatedMetadata.TryGetValue(trainerId, out var profile) &&
+            profile.ClassName is "Youngster" or "Bug Catcher" or "Lass";
+        string? trainerMusic = rival ? "MUS_VS_RIVAL" : ordinaryTrainer ? "MUS_VS_TRAINER" : null;
         var trainerPhase = _session.Events?.TrainerBattles?.Phase;
         if (PendingCampaignTrainerWhiteout008())
-            return presentation.Busy && trainer ? "MUS_VS_RIVAL" : "MUS_DUMMY";
+            return presentation.Busy && trainerMusic is not null ? trainerMusic : "MUS_DUMMY";
         if (_session.Whiteout is { Phase: "Warping" or "Arrival" } &&
             presentation.Event?.Kind is not BattleVisualKind003.Return)
             return "MUS_DUMMY";
-        if (trainer && trainerPhase == TrainerCampaignPhase098.DefeatText)
-            return _battleVisual003.Busy ? "MUS_VS_RIVAL" : "MUS_VICTORY_TRAINER";
+        if (trainerMusic is not null && trainerPhase == TrainerCampaignPhase098.DefeatText)
+            return _battleVisual003.Busy ? trainerMusic : "MUS_VICTORY_TRAINER";
         var raw=RawBattle003();
         if ((raw ?? presentation.Snapshot) is not { Player: not null, Opponent: not null } battle) return null;
         if (battle.Outcome == "Won" && (!presentation.Busy ||
             raw is null && presentation.Event?.Kind is BattleVisualKind003.Outcome or BattleVisualKind003.Return))
-            return trainer ? "MUS_VICTORY_TRAINER" : "MUS_VICTORY_WILD";
-        if (trainerId is not null && !trainer) return null;
-        return trainer ? "MUS_VS_RIVAL" : "MUS_VS_WILD";
+            return trainerId is not null ? (trainerMusic is null ? null : "MUS_VICTORY_TRAINER") : "MUS_VICTORY_WILD";
+        return trainerId is not null ? trainerMusic : "MUS_VS_WILD";
     }
 
     private void BindCampaignActor(Sprite2D sprite,SourceActorDefinition definition)

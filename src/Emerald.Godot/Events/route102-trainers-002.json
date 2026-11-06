@@ -1,0 +1,632 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "Route102_EventScript_Allen",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route102_EventScript_Allen",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route102/scripts.inc",
+        "sourceLine": 71,
+        "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_NATIVE_BIT_1613",
+            "value": 0,
+            "target": "8",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playBgm",
+            "argument": "MUS_ENCOUNTER_MALE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_ALLEN",
+            "value": 0,
+            "target": "Route102_Text_AllenIntro",
+            "value2": 0,
+            "argument2": "Route102_Text_AllenDefeated"
+          },
+          {
+            "code": "fadeDefaultBgm",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route102_Text_AllenPostBattle",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route102_EventScript_Rick",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route102_EventScript_Rick",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route102/scripts.inc",
+        "sourceLine": 61,
+        "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_NATIVE_BIT_1895",
+            "value": 0,
+            "target": "8",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playBgm",
+            "argument": "MUS_ENCOUNTER_MALE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_RICK",
+            "value": 0,
+            "target": "Route102_Text_RickIntro",
+            "value2": 0,
+            "argument2": "Route102_Text_RickDefeated"
+          },
+          {
+            "code": "fadeDefaultBgm",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route102_Text_RickPostBattle",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route102_EventScript_Tiana",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route102_EventScript_Tiana",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route102/scripts.inc",
+        "sourceLine": 66,
+        "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_NATIVE_BIT_1883",
+            "value": 0,
+            "target": "8",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playBgm",
+            "argument": "MUS_ENCOUNTER_FEMALE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_TIANA",
+            "value": 0,
+            "target": "Route102_Text_TianaIntro",
+            "value2": 0,
+            "argument2": "Route102_Text_TianaDefeated"
+          },
+          {
+            "code": "fadeDefaultBgm",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route102_Text_TianaPostBattle",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route102_EventScript_Calvin",
+      "program": {
+        "schemaVersion": 3,
+        "label": "Route102_EventScript_Calvin",
+        "backend": "control-flow-constraints-v2",
+        "entryConditions": {
+          "FLAG_HAS_MATCH_CALL": 0
+        },
+        "sourcePath": "data/maps/Route102/scripts.inc",
+        "sourceLine": 20,
+        "sourceSha256": "efe5a40f52569ff61f91c2b2827694c941b50738aff45f6954b17d1307305aef",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_NATIVE_BIT_1598",
+            "value": 0,
+            "target": "8",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playBgm",
+            "argument": "MUS_ENCOUNTER_MALE",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_CALVIN_1",
+            "value": 0,
+            "target": "Route102_Text_CalvinIntro",
+            "value2": 0,
+            "argument2": "Route102_Text_CalvinDefeated"
+          },
+          {
+            "code": "fadeDefaultBgm",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route102_Text_CalvinPostBattle",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ]
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_AllenPostBattle",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 45,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "I haven't won once yet…\\nI wish I would win soon…",
+      "displayText": "I haven't won once yet…\nI wish I would win soon…",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_AllenIntro",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 37,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "Did you just become a TRAINER?\\nWe're both beginners!",
+      "displayText": "Did you just become a TRAINER?\nWe're both beginners!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_AllenDefeated",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 41,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "I called you because I thought\\nI could beat you…",
+      "displayText": "I called you because I thought\nI could beat you…",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_RickPostBattle",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 56,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "If you lock eyes with a TRAINER,\\nyou have to challenge! It's a rule!",
+      "displayText": "If you lock eyes with a TRAINER,\nyou have to challenge! It's a rule!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_RickIntro",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 49,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "Hahah! Our eyes met!\\nI'll take you on with my BUG POKéMON!",
+      "displayText": "Hahah! Our eyes met!\nI'll take you on with my BUG POKéMON!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_RickDefeated",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 53,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "Ow! Down and out!",
+      "displayText": "Ow! Down and out!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_TianaPostBattle",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 68,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "To keep winning my way up, I see that\\nI have to catch more POKéMON.",
+      "displayText": "To keep winning my way up, I see that\nI have to catch more POKéMON.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_TianaIntro",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 60,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "I'm going to keep winning and aim\\nto be the best TRAINER.\\pHelp me further my career!",
+      "displayText": "I'm going to keep winning and aim\nto be the best TRAINER.\fHelp me further my career!",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_TianaDefeated",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 65,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "I ended up furthering your career…",
+      "displayText": "I ended up furthering your career…",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_CalvinIntro",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 1,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "If you have POKéMON with you, then\\nyou're an official POKéMON TRAINER!\\lYou can't say no to my challenge!",
+      "displayText": "If you have POKéMON with you, then\nyou're an official POKéMON TRAINER!\u001bYou can't say no to my challenge!",
+      "controls": [
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_CalvinDefeated",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 6,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "Arrgh, I lost…\\nI should have trained mine more…",
+      "displayText": "Arrgh, I lost…\nI should have trained mine more…",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_CalvinPostBattle",
+      "sourcePath": "data/text/trainers.inc",
+      "sourceLine": 10,
+      "sourceSha256": "4037FD0E26FBE6B197F5F0C63C871687D9D8989333C842D2C8D1AC8E4A34E124",
+      "rawText": "Listen, you. If you're strong,\\nyou should have told me before!",
+      "displayText": "Listen, you. If you're strong,\nyou should have told me before!",
+      "controls": [
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

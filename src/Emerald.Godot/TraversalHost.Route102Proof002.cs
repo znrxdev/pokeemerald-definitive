@@ -2,6 +2,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Emerald.Application;
+using Emerald.Battle;
 using Emerald.World;
 using Godot;
 
@@ -10,6 +11,7 @@ public partial class TraversalHost
     private string? _route102ProofMode;
     private int _route102ProofFrames;
     private bool _route102Captured, _route102GrassTarget;
+    private bool _route102ApproachCaptured, _route102TrainerCaptured;
 
     private void DriveRoute102Proof002()
     {
@@ -39,12 +41,52 @@ public partial class TraversalHost
                 if (_battleVisual003.WaitingForConfirmation) TrainerProofKey(Key.Z);
                 return;
             }
+            bool trainerProof = _route102ProofMode == "trainer";
+            if (trainerProof && events.Emotes.Count > 0 && !_route102ApproachCaptured)
+            {
+                _route102ApproachCaptured = true;
+                Capture("route102-trainer-alert");
+            }
+            if (trainerProof && _trainerMenu?.Snapshot is {} trainer)
+            {
+                Inject(null);
+                if (_route102ProofFrames % 8 != 0) return;
+                if (!_route102TrainerCaptured && trainer.Phase == "Actions")
+                {
+                    _route102TrainerCaptured = true;
+                    Capture("route102-trainer-battle");
+                }
+                if (trainer.Phase == "ProgressionGap")
+                    throw new InvalidOperationException(trainer.Message);
+                if (trainer.Phase == "Moves")
+                {
+                    int selected = Enumerable.Range(0, trainer.Moves.Count).OrderByDescending(index =>
+                    {
+                        var move = MoveCatalog.Get(trainer.Moves[index].Id);
+                        if (trainer.Moves[index].Pp == 0 || move.Category == MoveCategory.Status) return 0;
+                        return move.Power * TypeEffectiveness.Multiplier(move.Type,
+                            Emerald.Core.SpeciesCatalog.Get(trainer.Opponent!.Value).Types);
+                    }).First();
+                    var command = Enumerable.Range(0, 4)
+                        .Select(index => (Key: new[] { Key.Up, Key.Down, Key.Left, Key.Right }[index],
+                            Command: new[] { CampaignBattleCommand.Up, CampaignBattleCommand.Down,
+                                CampaignBattleCommand.Left, CampaignBattleCommand.Right }[index]))
+                        .FirstOrDefault(option => BattleMenuGrid001.Navigate(trainer.MoveSelection, trainer.Moves.Count, option.Command) == selected);
+                    if (trainer.MoveSelection != selected)
+                    {
+                        TrainerProofKey(command.Key == Key.None ? Key.Right : command.Key);
+                        return;
+                    }
+                }
+                TrainerProofKey(Key.Z);
+                return;
+            }
             if (_session.WildMenu is { } menu)
             {
                 Inject(null);
                 if (_route102ProofFrames % 8 != 0) return;
                 var battle = menu.Snapshot;
-                bool flee = view.Map != "MAP_ROUTE102" || menu.Results.Any(result => result.Turn is not null);
+                bool flee = trainerProof || view.Map != "MAP_ROUTE102" || menu.Results.Any(result => result.Turn is not null);
                 if (view.Map == "MAP_ROUTE102" && !_route102Captured)
                 {
                     _route102Captured = true;
@@ -69,7 +111,20 @@ public partial class TraversalHost
                 return;
             }
             if (view.Phase != "Idle") return;
-            if (_session.Signals.Any(signal => signal.Kind == "WildBattleReturned" && signal.Map == "MAP_ROUTE102"))
+            if (trainerProof && events.TrainerBattles?.Phase == TrainerCampaignPhase098.Completed)
+            {
+                Inject(null);
+                if (_session.SaveBlockedReason is not null) return;
+                if (events.TrainerBattles.Request?.TrainerSymbol != "TRAINER_CALVIN_1" ||
+                    !events.Signals.Any(signal => signal.Kind == "TrainerSight") ||
+                    !_session.WorldSnapshot.Flags.Contains("FLAG_NATIVE_BIT_1598") ||
+                    events.TrainerBattles.ActiveSession?.LastResolvedTurn is null)
+                    throw new InvalidOperationException("Expected a real Calvin victory after the source sight event.");
+                TrainerProofKey(Key.F5);
+                FinishRoute102Proof002();
+                return;
+            }
+            if (!trainerProof && _session.Signals.Any(signal => signal.Kind == "WildBattleReturned" && signal.Map == "MAP_ROUTE102"))
             {
                 Inject(null);
                 if (_session.SaveBlockedReason is not null) return;
@@ -86,7 +141,8 @@ public partial class TraversalHost
                 "MAP_LITTLEROOT_TOWN" => view is { X: 11, Y: 0 } ? Facing.Up : StoryReplay066.Toward(_session, 11, 0),
                 "MAP_ROUTE101" => view is { X: 10, Y: 0 } ? Facing.Up : StoryReplay066.Toward(_session, 10, 0),
                 "MAP_OLDALE_TOWN" => view is { X: 0, Y: 10 } ? Facing.Left : StoryReplay066.Toward(_session, 0, 10),
-                "MAP_ROUTE102" => StoryReplay066.Toward(_session, _route102GrassTarget ? 39 : 38, 4),
+                "MAP_ROUTE102" => trainerProof ? StoryReplay066.Toward(_session, 33, 17)
+                    : StoryReplay066.Toward(_session, _route102GrassTarget ? 39 : 38, 4),
                 _ => throw new InvalidOperationException("Unexpected campaign map " + view.Map)
             };
             Inject(direction?.ToString());
@@ -110,7 +166,12 @@ public partial class TraversalHost
             SaveSha256 = Convert.ToHexString(SHA256.HashData(System.IO.File.ReadAllBytes(SaveFile))),
             Fingerprint = PersistentFingerprint(_session), world.Position, _session.GameState.PlayerIdentity,
             _session.GameState.RandomState, CappedFps = Engine.MaxFps, Encounter = encounter,
-            Actions = _session.LastWildResults, Process = System.Environment.ProcessId
+            Actions = _session.LastWildResults, Process = System.Environment.ProcessId,
+            Trainer = _session.Events?.TrainerBattles?.Request?.TrainerSymbol,
+            TrainerPhase = _session.Events?.TrainerBattles?.Phase.ToString(),
+            TrainerTurn = _session.Events?.TrainerBattles?.ActiveSession?.LastResolvedTurn,
+            TrainerSignals = _session.Events?.Signals.Where(signal => signal.Kind == "TrainerSight"),
+            _session.GameState.Wallet.Money
         }, new JsonSerializerOptions { WriteIndented = true });
         GD.Print("ROUTE102 PASS " + _route102ProofMode);
         _finishing = true;

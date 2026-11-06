@@ -41,6 +41,11 @@ foreach(string id in ids)
     catch(Exception e)when(e is InvalidDataException or NotSupportedException or IOException or KeyNotFoundException)
     {entries.Add(new(id,null,e.GetType().Name+": "+e.Message));}
 }
+foreach (var argument in args.Where(argument => argument.StartsWith("--dialogue=", StringComparison.Ordinal)))
+{
+    string id = argument[11..];
+    if (!dialogues.ContainsKey(id)) dialogues.Add(id, SourceDialogueImporter.Import(id, root));
+}
 string macro=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(root,"data/scripts/std_msgbox.inc"))));
 var bundle=new SourceEventBundle(1,entries.ToArray(),dialogues.Values.ToArray(),macro);var catalogue=new EventContentCatalog(bundle,movementEnabled:timed,trainerBattlesEnabled:args.Contains("--trainer-battles"),sourceObjectsEnabled:args.Contains("--source-objects"),sceneServicesEnabled:args.Contains("--scene-services"));
 int supported=0;

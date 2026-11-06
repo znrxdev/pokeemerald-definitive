@@ -28,7 +28,9 @@ public static class ImportedWorldAdapter
             Str(o,"graphics_id"),checked((ushort)Int(o,"x")),checked((ushort)Int(o,"y")),checked((byte)Int(o,"elevation")),Str(o,"movement_type"),Str(o,"flag"),o.GetRawText())
         {
             MovementRangeX=o.TryGetProperty("movement_range_x",out var rangeX)?rangeX.GetByte():(byte)0,
-            MovementRangeY=o.TryGetProperty("movement_range_y",out var rangeY)?rangeY.GetByte():(byte)0
+            MovementRangeY=o.TryGetProperty("movement_range_y",out var rangeY)?rangeY.GetByte():(byte)0,
+            NormalTrainerSightRange=o.TryGetProperty("trainer_type",out var trainer) && trainer.GetString()=="TRAINER_TYPE_NORMAL"
+                ? checked((byte)Int(o,"trainer_sight_or_berry_tree_id")) : (byte)0
         }).ToArray();
         if (objects.Select(o=>o.LocalId).Distinct().Count()!=objects.Length)throw new InvalidDataException("Duplicate object identities.");
         foreach (var o in objects)if (o.Flag!="0" && !o.Flag.StartsWith("FLAG_",StringComparison.Ordinal))throw new InvalidDataException("Unknown object visibility predicate.");

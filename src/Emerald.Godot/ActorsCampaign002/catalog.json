@@ -1,0 +1,986 @@
+{
+  "Schema": 1,
+  "Actors": [
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_BUG_CATCHER",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/bug_catcher.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_BugCatcher",
+      "Palette": "graphics/object_events/palettes/npc_1.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc1",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_1",
+      "PicTable": "sPicTable_BugCatcher",
+      "Width": 16,
+      "Texture": "res://ActorsCampaign002/obj_event_gfx_bug_catcher.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "d7db0ac6a4badc4a1a00c2ccfe18a6b3a21134e612ba341e2e2858188bc04939"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_EXPERT_M",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/expert_m.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_ExpertM",
+      "Palette": "graphics/object_events/palettes/npc_4.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc4",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_4",
+      "PicTable": "sPicTable_ExpertM",
+      "Width": 16,
+      "Texture": "res://ActorsCampaign002/obj_event_gfx_expert_m.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "a86359f444702b69a60aac504eaa1466167424a13e34bb819ec3869774df6005"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_GIRL_1",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/girl_1.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_Girl1",
+      "Palette": "graphics/object_events/palettes/npc_2.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc2",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_2",
+      "PicTable": "sPicTable_Girl1",
+      "Width": 16,
+      "Texture": "res://ActorsCampaign002/obj_event_gfx_girl_1.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "da10888c90535e7f5036bc62a1e5e9ec599d00793996d86ab362f5f7e54ea984"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_LASS",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/lass.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_Lass",
+      "Palette": "graphics/object_events/palettes/npc_4.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc4",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_4",
+      "PicTable": "sPicTable_Lass",
+      "Width": 16,
+      "Texture": "res://ActorsCampaign002/obj_event_gfx_lass.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "fa60402c3ea09621871299c58267777891b681f98da20d3a65bb4d08c92f6d93"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_POKEFAN_M",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/pokefan_m.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_PokefanM",
+      "Palette": "graphics/object_events/palettes/npc_2.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc2",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_2",
+      "PicTable": "sPicTable_PokefanM",
+      "Width": 16,
+      "Texture": "res://ActorsCampaign002/obj_event_gfx_pokefan_m.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "81e2946ac8414f77f50ac4b9289c41a4b5baf5f080e26c4338aa1e19186c5bb6"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_SCOTT",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/scott.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_Scott",
+      "Palette": "graphics/object_events/palettes/npc_1.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc1",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_1",
+      "PicTable": "sPicTable_Scott",
+      "Width": 16,
+      "Texture": "res://ActorsCampaign002/obj_event_gfx_scott.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "2321228ee4f3a0bf63b8d0331e59209eb33571c39dfcc36fa4a679485647f2a3"
+    },
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_WALLY",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/wally.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_Wally",
+      "Palette": "graphics/object_events/palettes/npc_1.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc1",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_1",
+      "PicTable": "sPicTable_Wally",
+      "Width": 16,
+      "Texture": "res://ActorsCampaign002/obj_event_gfx_wally.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "ab3f4727f294d49783c80d585a32e610f986def7dffa63faa4f6d440bdec3d5e"
+    }
+  ],
+  "PlanSha256": "ac92f290f370291183c3e598c53129b5292433c60854aa9438ba5c8406898c57",
+  "SourceHashes": {
+    "graphics/object_events/palettes/npc_1.pal": "0599afcc1e0957bceed1c24a84e17af5dbc61e244060b3bed78129a0f7b39bec",
+    "graphics/object_events/palettes/npc_2.pal": "b47f2d2f26fbd42f1dc7375f56714765305c854b994f8046fb35d699220e1f9f",
+    "graphics/object_events/palettes/npc_4.pal": "8a32a165b3cded4f5a928e7cec7684b80a91bc9d53be71fe6e4aa49674225ffa",
+    "graphics/object_events/pics/people/bug_catcher.png": "31d75283f046c64b4dacc59c23ea0824646b954bf03321ae1100f07449a8f2e2",
+    "graphics/object_events/pics/people/expert_m.png": "b6cfbb12a64c5dbbc67e478d4ead063f90a9817dbd2fdb11cc9e77aac196b280",
+    "graphics/object_events/pics/people/girl_1.png": "247406e1ceca2bd953b50858c655dec50acfb16b1c2fceb449d58876880d22ca",
+    "graphics/object_events/pics/people/lass.png": "7f6afec38a5375394fa91e28d5a4beb4e0f4f7128fefc0a307a9d703867e99a8",
+    "graphics/object_events/pics/people/pokefan_m.png": "1442e2fcbc158b2dc1ca96b5a35629453b9eefad566569dbda1f2b6391b65676",
+    "graphics/object_events/pics/people/scott.png": "a865a19f852fa4372759e636e2cfa36cd68eab6229c4783195b4ee7925943972",
+    "graphics/object_events/pics/people/wally.png": "13e4c15ed996858feea6ebff6d858c26fcb54415933a2f57ae6488c76612f111",
+    "include/sprite.h": "0f6d0be20990c060cee94e5c1ea2220115f2d374d6150f1f163e4f8350558b58",
+    "spritesheet_rules.mk": "e4c75038e7899cb0bb38b1046c2591db5508958076299333afabf49f1466f6e1",
+    "src/data/object_events/object_event_anims.h": "ce0c726165d9f3e36cbc04df76e93c9e54e8e08f84c555f1593440d564d7e445",
+    "src/data/object_events/object_event_graphics.h": "8c5c1865aaeb536b8f927c7f54863b8deca2234e33b8f066dc6a60a3c8879178",
+    "src/data/object_events/object_event_graphics_info.h": "7ead2d5678bc3213c1135edd01e808d4e7419621e0f9a6937ecd3a5c8eed6953",
+    "src/data/object_events/object_event_graphics_info_pointers.h": "94cecd3180a2790b9227d003cd596b3831c62859936c52da9f88a61cebd1ef72",
+    "src/data/object_events/object_event_pic_tables.h": "253a3f580af02ccaccc59bcbaf0aab60c81f7b52aa1ba03e92c884ef85a5bb07",
+    "src/event_object_movement.c": "31f141c5471d30553890e3473558a625a7bdd7abf65030e2e5948d1c8c6f5b09"
+  },
+  "PixelRule": "Existing066 original indices, source frame aliases/order and RGB5 palettes; independent new8NPC sheets, not altered art."
+}

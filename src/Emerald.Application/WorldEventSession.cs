@@ -190,14 +190,19 @@ public sealed partial class WorldEventSession
         if(!IsActive||_executor?.ExecutionId!=owner||StarterBattle?.Submit(owner,revision,command)!=true)return false;
         if(StarterBattle.Snapshot?.Phase=="Returning")Resume(false);return true;
     }
-    private EventCommandResult Begin(string id,SourceObjectEvent? selected,string speaker,string? healer=null)
+    private EventCommandResult Begin(string id,SourceObjectEvent? selected,string speaker,string? healer=null,
+        IReadOnlyList<EventOperation>? prelude=null)
     {
         if(IsActive)return Result(false,"EventAlreadyActive");
         try
         {
             var program=_content.GetExecutable(id,_world);
             if (id == "OldaleTown_PokemonCenter_1F_EventScript_Nurse") _specials?.ValidateOpeningNurse();
-            _eventId=id;_executor=new(program.Operations,$"event-{++_sequence:D4}",externalMovementClock:_content.MovementEnabled);
+            // Append the approach and enter there so source jump targets keep
+            // their original program counters.
+            var operations = prelude is null ? program.Operations : program.Operations.Concat(prelude).ToArray();
+            _eventId=id;_executor=new(operations,$"event-{++_sequence:D4}",externalMovementClock:_content.MovementEnabled,
+                entryPoint:prelude is null ? 0 : program.Operations.Count);
             if(selected.HasValue){_executor.Context.SelectObject(selected.Value);if(program.Operations.Any(o=>o.Code==EventOpCode.CopyVar&&o.Target=="VAR_FACING"||o.Argument=="VAR_FACING"))_world.SetVar("VAR_FACING",_world.Facing switch{Facing.Down=>1,Facing.Up=>2,Facing.Left=>3,_=>4});}
             foreach(var pair in _world.Vars)_executor.Context.Vars[pair.Key]=pair.Value;
             if (healer is not null)

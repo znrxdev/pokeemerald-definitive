@@ -203,6 +203,7 @@ public sealed partial class TraversalSession : IEventWarpService
         if(scriptedOwner && _remaining==0){_from=_to=_world.Position;return Snapshot;}
         if(RecoveryOwnsInput)return Snapshot;
         AdvanceAmbientWalks008();
+        if (_remaining == 0 && TryTrainerSight002()) return Snapshot;
         if (_remaining==0 && held.HasValue)TryCommand(held.Value, runHeld);
         if (_remaining>0 && --_remaining==0)
         {
@@ -218,6 +219,7 @@ public sealed partial class TraversalSession : IEventWarpService
             _phase="Idle";_from=_to=_world.Position;_checkpoints.Add(Snapshot);
             if(entered)
             {
+                if (TryTrainerSight002()) return Snapshot;
                 Events?.PositionEntered(_step);
                 // La fuente prueba primero el evento por coordenadas; un candidato bloqueado no permite saltarlo con un warp.
                 bool coordinateCandidate=Catalogue.Find(_world.CurrentMap)!.CoordEvents.Any(e=>e.X==_world.Position.X && e.Y==_world.Position.Y
@@ -231,7 +233,11 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         return Snapshot;
     }
-    public EventCommandResult Interact()=>Events?.Interact(RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining>0 || _warpTicks>0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked==true || Truck?.Snapshot.InputLocked==true)??new(false,"NarrativeDisabledRegressionProfile");
+    private bool FieldInputBlocked() => RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining > 0 ||
+        _warpTicks > 0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true;
+    private bool TryTrainerSight002() => IsCampaign && !FieldInputBlocked() && Events?.TryTrainerSight002() == true;
+    public EventCommandResult Interact() => TryTrainerSight002() ? new(true, "TrainerSight")
+        : Events?.Interact(FieldInputBlocked()) ?? new(false, "NarrativeDisabledRegressionProfile");
     private bool HasCoordinateCandidate()=>Catalogue.Find(_world.CurrentMap)!.CoordEvents.Any(e=>e.X==_world.Position.X && e.Y==_world.Position.Y
         && (e.Elevation==0 || e.Elevation==_world.Elevation) && _world.GetVar(e.Variable)==e.Value);
     private void WarpSignal(string kind,string detail) => _signals.Add(new(_tick,_step,kind,_world.CurrentMap,_world.Position.X,_world.Position.Y,detail));

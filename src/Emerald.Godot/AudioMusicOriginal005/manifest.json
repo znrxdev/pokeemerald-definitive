@@ -1838,6 +1838,100 @@
       "Frames": 5391565,
       "SampleRate": 44100,
       "WavSha256": "8b505c7cc4f11312ef52ae592ae3cd1dafcffbfcda7b90e864091165dfd3ece7"
+    },
+    {
+      "Id": "MUS_ENCOUNTER_MALE",
+      "Source": "sound/songs/midi/mus_encounter_male.s",
+      "SourceSha256": "95b7725dce8aa6fbe09915b2c4cd3bbc6cbb0b0ce5ca287d6e071f3d040c9b78",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 17,
+        "space64": 1
+      },
+      "LoopBeginFrame": 696374,
+      "LoopEndFrame": 1312159,
+      "LoopMarkers": [
+        [
+          1,
+          696374,
+          864
+        ],
+        [
+          2,
+          1312159,
+          1632
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 1312159,
+      "SampleRate": 44100,
+      "WavSha256": "90ed7ed13301974acb5adeaa84f1ef3d7bae72da1c8c577e9eb2136ce15cb706",
+      "RendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8"
+    },
+    {
+      "Id": "MUS_ENCOUNTER_FEMALE",
+      "Source": "sound/songs/midi/mus_encounter_female.s",
+      "SourceSha256": "5e9a4f6111338fda27d68433326d495f933cda0303ea8458059cf9b3e65b15e5",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 21,
+        "space64": 1
+      },
+      "LoopBeginFrame": 593003,
+      "LoopEndFrame": 1065550,
+      "LoopMarkers": [
+        [
+          1,
+          593003,
+          480
+        ],
+        [
+          2,
+          1065550,
+          864
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 1065550,
+      "SampleRate": 44100,
+      "WavSha256": "53e733ca55f3f4245dda30d5c0b934b78b85e3c319938f124dcc97b52d40732a",
+      "RendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8"
+    },
+    {
+      "Id": "MUS_VS_TRAINER",
+      "Source": "sound/songs/midi/mus_vs_trainer.s",
+      "SourceSha256": "d948570cd877a0eb884e6d008e74de6c1ae438d1c8a62bd919e74e1c5913500c",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 192,
+        "space64": 1,
+        "clockOnlyNonBranchingMemSet": 1
+      },
+      "LoopBeginFrame": 3976139,
+      "LoopEndFrame": 7413177,
+      "LoopMarkers": [
+        [
+          1,
+          3976139,
+          7104
+        ],
+        [
+          2,
+          7413177,
+          13248
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 7413177,
+      "SampleRate": 44100,
+      "WavSha256": "3b82de648b8aa4fb4f6fea0fe3c88fe4f76683b98c8aa41aeb99c708fdf84c5a",
+      "RendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8"
     }
   ],
   "SchemaVersion": 1
