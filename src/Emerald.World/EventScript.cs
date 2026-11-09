@@ -170,7 +170,7 @@ public sealed class EventScriptExecutor
                     if(world is null)throw new InvalidOperationException("Source gender query requires world identity.");
                     Context.Vars["VAR_RESULT"]=world.PlayerGender;world.SetVar("VAR_RESULT",world.PlayerGender);_pc++;break;
                 case EventOpCode.Special when services?.Specials is not null:
-                    if(!services.Specials.Execute(ExecutionId,op.Argument)){Context.Phase=WorldEventPhase.SuspendedForSpecial;return;}
+                    if(!services.Specials.Execute(ExecutionId,op.Argument,op.Argument2)){Context.Phase=WorldEventPhase.SuspendedForSpecial;return;}
                     if(services.Specials.TakeCompletedResult(ExecutionId,op.Argument) is {} specialResult)
                         ApplyVariableArithmetic(string.IsNullOrEmpty(op.Argument2) ? "VAR_RESULT" : op.Argument2,
                             specialResult,world,services);

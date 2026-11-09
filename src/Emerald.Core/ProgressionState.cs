@@ -46,6 +46,12 @@ public enum ItemId : ushort
     // Mirrors include/constants/items.h (ITEM_POTION = 28).  This is used
     // only by the isolated Wally tutorial bag; it never touches the player bag.
     Potion = 28,
+    SuperPotion = 29,
+    Repel = 114,
+    XAttack = 121,
+    XDefense = 122,
+    XSpeed = 125,
+    OrangeMail = 199,
     // Mirrors include/constants/items.h (ITEM_REVIVE = 33).
     Revive = 33,
     // Mirrors include/constants/items.h (ITEM_ORAN_BERRY = 520).

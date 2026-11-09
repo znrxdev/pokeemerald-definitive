@@ -77,18 +77,21 @@ public partial class CampaignServicesOverlay001
     {
         DrawTexture(ShopArt005("menu"),Vector2.Zero);
         DrawShopMoney005(commerce.Money);
-        for (int i=0;i<=commerce.Stock.Count;i++)
+        for (int i=commerce.Scroll;i<=commerce.Stock.Count && i<commerce.Scroll+8;i++)
         {
-            int y=17+i*16;
+            int y=17+(i-commerce.Scroll)*16;
             if (i==commerce.Stock.Count) SourceText("CANCEL",120,y,"narrow",standard:true);
             else
             {
                 var item=commerce.Stock[i];
                 SourceText(item.Name,120,y,"narrow",standard:true);
-                RightShopText005("¥"+item.Price,232,y,"narrow");
+                RightShopText005(item.SoldOut?"SOLD OUT":"¥"+item.Price,232,y,"narrow");
             }
         }
-        SourceCursor(112,17+commerce.Selection*16,true,gray:view.Page!="Buy");
+        SourceCursor(112,17+(commerce.Selection-commerce.Scroll)*16,true,gray:view.Page!="Buy");
+        int offset=_source.ScrollOffset(_sourceTicks);
+        if(commerce.Scroll>0)DrawObjTexture005(_source.Texture("source-scroll-up"),new(172,12-offset));
+        if(commerce.Scroll+8<commerce.Stock.Count+1)DrawObjTexture005(_source.Texture("source-scroll-down"),new(172,148+offset));
         var selected=commerce.Item;
         if (selected is not null)
         {

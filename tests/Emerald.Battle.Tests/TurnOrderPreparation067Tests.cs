@@ -10,9 +10,16 @@ public sealed class TurnOrderPreparation067Tests
     [InlineData(ItemId.QuickClaw,20,2)]
     [InlineData(ItemId.OranBerry,10,2)]
     [InlineData(ItemId.SitrusBerry,25,2)]
+    [InlineData(ItemId.SuperPotion,60,2)]
+    [InlineData(ItemId.Repel,100,1)]
+    [InlineData(ItemId.XAttack,2,2)]
+    [InlineData(ItemId.XDefense,2,2)]
+    [InlineData(ItemId.XSpeed,2,2)]
+    [InlineData(ItemId.OrangeMail,0,1)]
     public void PreparationConsumesSourceItemThenAbilityDrawEvenWhenNeitherEffectActivates(ItemId? item,byte parameter,int count)
     {
-        var random=new Sfc32Random(36);var oracle=random;byte itemRoll=parameter==0?(byte)0:(byte)(100u*oracle.Next16()>>16);byte abilityRoll=(byte)(100u*oracle.Next16()>>16);
+        // include/random.h short-circuits both 0% and 100%.
+        var random=new Sfc32Random(36);var oracle=random;byte itemRoll=parameter is 0 or 100?(byte)0:(byte)(100u*oracle.Next16()>>16);byte abilityRoll=(byte)(100u*oracle.Next16()>>16);
         var prepared=SourceTurnOrderRules067.Prepare(0,0,item,MoveId.Tackle,ref random);
         Assert.Equal(parameter,prepared.ItemParameter);Assert.Equal(itemRoll,prepared.ItemRoll);Assert.Equal(abilityRoll,prepared.AbilityRoll);
         Assert.Equal(parameter>0&&itemRoll>=100-parameter,prepared.ItemRollPassed);Assert.Equal(abilityRoll>=70,prepared.AbilityRollPassed);

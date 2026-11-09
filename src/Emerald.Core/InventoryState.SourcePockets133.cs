@@ -8,18 +8,37 @@ internal static class SourceBagPocketRules133
 {
     private sealed record Row(ushort Id,string Pocket);
     private sealed record Profile(int Schema,ushort Maximum,Dictionary<string,int> Capacities,string[] SingleStackPockets,Row[] Items,Dictionary<string,string> SourceHashes);
+    private sealed record Extension(int Schema,string BaseSha256,Row[] Items,Dictionary<string,string> SourceHashes);
     private static readonly byte[] Bytes=Read();
     private static readonly Profile Data=Load();
-    private static readonly IReadOnlyDictionary<ushort,string> Pockets=Data.Items.ToDictionary(r=>r.Id,r=>r.Pocket);
-    public static string Fingerprint=>Convert.ToHexString(SHA256.HashData(Bytes));
+    private static readonly byte[] ExtensionBytes=Read("bag-pockets-campaign-002.json");
+    private static readonly Extension Additional=LoadExtension();
+    private static readonly IReadOnlyDictionary<ushort,string> Pockets=Data.Items.Concat(Additional.Items).ToDictionary(r=>r.Id,r=>r.Pocket);
+    private static readonly string BaseFingerprint=Convert.ToHexString(SHA256.HashData(Bytes));
+    public static string Fingerprint {get;}=Convert.ToHexString(SHA256.HashData([..Bytes,..ExtensionBytes]));
+    public static bool Accepts(InventoryCheckpoint104 checkpoint) =>
+        checkpoint.SourcePocketProfile133==Fingerprint ||
+        checkpoint.SourcePocketProfile133==BaseFingerprint && checkpoint.Items is not null &&
+        checkpoint.Items.Keys.Concat(checkpoint.SourceStacks008?.Select(row=>row.Item) ?? [])
+            .All(item=>Data.Items.Any(row=>row.Id==(ushort)item));
     public static ushort Maximum=>Data.Maximum;
     public static int Capacity(string pocket)=>Data.Capacities[pocket];
     public static bool SingleStack(string pocket)=>Data.SingleStackPockets.Contains(pocket,StringComparer.Ordinal);
     public static string Pocket(ItemId item)=>Pockets.TryGetValue((ushort)item,out var pocket)?pocket:throw new NotSupportedException("Source item pocket is not projected: "+(ushort)item);
-    private static byte[] Read()
+    private static byte[] Read(string name="bag-pockets-133.json")
     {
-        using var stream=typeof(InventoryState).Assembly.GetManifestResourceStream("Emerald.Core.Data.bag-pockets-133.json")??throw new InvalidDataException("Missing source bag profile.");
+        using var stream=typeof(InventoryState).Assembly.GetManifestResourceStream("Emerald.Core.Data."+name)??throw new InvalidDataException("Missing source bag profile.");
         using var memory=new MemoryStream();stream.CopyTo(memory);return memory.ToArray();
+    }
+    private static Extension LoadExtension()
+    {
+        var extension=JsonSerializer.Deserialize<Extension>(ExtensionBytes)??throw new InvalidDataException("Missing campaign bag extension.");
+        if(extension.Schema!=1 || extension.BaseSha256!=Convert.ToHexString(SHA256.HashData(Bytes)) ||
+            extension.Items.Length!=2 || extension.Items.Any(row=>Data.Items.Any(original=>original.Id==row.Id)) ||
+            !extension.Items.SequenceEqual(new[]{new Row(120,"POCKET_KEY_ITEMS"),new Row(199,"POCKET_ITEMS")}) ||
+            extension.SourceHashes.Count!=4 || extension.SourceHashes.Values.Any(hash=>hash.Length!=64))
+            throw new InvalidDataException("Unreviewed campaign bag extension.");
+        return extension;
     }
     private static Profile Load()
     {
@@ -82,7 +101,7 @@ public sealed partial class InventoryState
     }
     private static InventoryState RestoreSource133(InventoryCheckpoint104 checkpoint)
     {
-        if(checkpoint.SourcePocketProfile133!=SourceBagPocketRules133.Fingerprint||checkpoint.DistinctItemCapacity!=DefaultDistinctItemCapacity||checkpoint.Items is null)
+        if(!SourceBagPocketRules133.Accepts(checkpoint)||checkpoint.DistinctItemCapacity!=DefaultDistinctItemCapacity||checkpoint.Items is null)
             throw new InvalidDataException("Source bag checkpoint profile is missing or differs.");
         var inventory=CreateSourcePockets133();
         if (checkpoint.SourceStacks008 is {} physical)

@@ -234,6 +234,36 @@
       "Id": 762,
       "Symbol": "ITEM_LOADED_DICE",
       "Parameter": 0
+    },
+    {
+      "Id": 29,
+      "Symbol": "ITEM_SUPER_POTION",
+      "Parameter": 60
+    },
+    {
+      "Id": 114,
+      "Symbol": "ITEM_REPEL",
+      "Parameter": 100
+    },
+    {
+      "Id": 121,
+      "Symbol": "ITEM_X_ATTACK",
+      "Parameter": 2
+    },
+    {
+      "Id": 122,
+      "Symbol": "ITEM_X_DEFENSE",
+      "Parameter": 2
+    },
+    {
+      "Id": 125,
+      "Symbol": "ITEM_X_SPEED",
+      "Parameter": 2
+    },
+    {
+      "Id": 199,
+      "Symbol": "ITEM_ORANGE_MAIL",
+      "Parameter": 0
     }
   ],
   "SourceHashes": {

@@ -120,6 +120,7 @@ public interface IEventWarpService
 public interface ISourceSpecialService
 {
     bool Execute(string execution,string special);
+    bool Execute(string execution,string special,string argument) => Execute(execution,special);
     int? TakeCompletedResult(string execution,string special) => null;
     int Query(string execution, string special) => throw new NotSupportedException("Unavailable source query: " + special);
     void Cancel(string execution);

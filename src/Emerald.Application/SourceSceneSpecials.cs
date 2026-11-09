@@ -131,6 +131,9 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         return 0;
     }
     public bool Execute(string execution,string special)
+        => Execute(execution,special,"");
+
+    public bool Execute(string execution,string special,string argument)
     {
         if(special=="FieldShowRegionMap")return ExecuteFieldRegionMap008(execution);
         if (special is "AddSourcePokeBalls006" or "AddSourceGift008")
@@ -160,9 +163,15 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         if(special=="DoPCTurnOffEffect"){_pcScreen001.TurnOff();return true;}
         if(special.StartsWith("Pokemart:",StringComparison.Ordinal))
         {
-            string expected=world.HasFlag("FLAG_ADVENTURE_STARTED")?"OldaleTown_Mart_Pokemart_Expanded":"OldaleTown_Mart_Pokemart_Basic";
+            string expected=world.CurrentMap switch
+            {
+                "MAP_OLDALE_TOWN_MART"=>"OldaleTown_Mart_Pokemart_"+(world.HasFlag("FLAG_ADVENTURE_STARTED")?"Expanded":"Basic"),
+                "MAP_PETALBURG_CITY_MART"=>"PetalburgCity_Mart_Pokemart_"+(world.HasFlag("FLAG_PETALBURG_MART_EXPANDED_ITEMS")?"Expanded":"Basic"),
+                _=>throw new NotSupportedException("No reviewed shop in the current map.")
+            };
             if(special[9..]!=expected)throw new NotSupportedException("The shop list does not match the current source story condition.");
-            return Menus001.Execute(execution,"Mart");
+            var items=SourceCampaignServiceLowering001.ReadPublishedPokemart(new(EventOpCode.Special,special,Argument2:argument));
+            return Menus001.Execute(execution,"Mart",items.Select(ItemCatalog.ResolveRuntimeId).ToArray());
         }
         if(special.StartsWith("HardwareFade:",StringComparison.Ordinal))special="Fade:"+special[13..];
         if(special=="BufferLeadSpeciesName")

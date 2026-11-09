@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "PetalburgCity_Mart_EventScript_Boy",
+      "program": {
+        "schemaVersion": 1,
+        "label": "PetalburgCity_Mart_EventScript_Boy",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/PetalburgCity_Mart/scripts.inc",
+        "sourceLine": 57,
+        "sourceSha256": "0EFF1F794DCBCC91106C2BD326DEED39A828883E981CFC015DBB88F34EC43011",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Mart_Text_RepelIsUseful",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "PetalburgCity_Mart_EventScript_Clerk",
+      "program": {
+        "schemaVersion": 1,
+        "label": "PetalburgCity_Mart_EventScript_Clerk",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/PetalburgCity_Mart/scripts.inc",
+        "sourceLine": 5,
+        "sourceSha256": "0EFF1F794DCBCC91106C2BD326DEED39A828883E981CFC015DBB88F34EC43011",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_HowMayIServeYou",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_PETALBURG_MART_EXPANDED_ITEMS",
+            "value": 0,
+            "target": "9",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "Pokemart:PetalburgCity_Mart_Pokemart_Basic",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "[\u0022ITEM_POKE_BALL\u0022,\u0022ITEM_POTION\u0022,\u0022ITEM_ANTIDOTE\u0022,\u0022ITEM_PARALYZE_HEAL\u0022,\u0022ITEM_AWAKENING\u0022,\u0022ITEM_ESCAPE_ROPE\u0022,\u0022ITEM_REPEL\u0022,\u0022ITEM_X_SPEED\u0022,\u0022ITEM_X_ATTACK\u0022,\u0022ITEM_X_DEFENSE\u0022,\u0022ITEM_ORANGE_MAIL\u0022]"
+          },
+          {
+            "code": "message",
+            "argument": "gText_PleaseComeAgain",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "Pokemart:PetalburgCity_Mart_Pokemart_Expanded",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "[\u0022ITEM_POKE_BALL\u0022,\u0022ITEM_GREAT_BALL\u0022,\u0022ITEM_POTION\u0022,\u0022ITEM_SUPER_POTION\u0022,\u0022ITEM_ANTIDOTE\u0022,\u0022ITEM_PARALYZE_HEAL\u0022,\u0022ITEM_AWAKENING\u0022,\u0022ITEM_ESCAPE_ROPE\u0022,\u0022ITEM_REPEL\u0022,\u0022ITEM_X_SPEED\u0022,\u0022ITEM_X_ATTACK\u0022,\u0022ITEM_X_DEFENSE\u0022,\u0022ITEM_ORANGE_MAIL\u0022]"
+          },
+          {
+            "code": "message",
+            "argument": "gText_PleaseComeAgain",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "PetalburgCity_Mart_EventScript_Man",
+      "program": {
+        "schemaVersion": 1,
+        "label": "PetalburgCity_Mart_EventScript_Man",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/PetalburgCity_Mart/scripts.inc",
+        "sourceLine": 61,
+        "sourceSha256": "0EFF1F794DCBCC91106C2BD326DEED39A828883E981CFC015DBB88F34EC43011",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Mart_Text_TakeSomeAntidotesWithYou",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "PetalburgCity_Mart_EventScript_Woman",
+      "program": {
+        "schemaVersion": 1,
+        "label": "PetalburgCity_Mart_EventScript_Woman",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/PetalburgCity_Mart/scripts.inc",
+        "sourceLine": 53,
+        "sourceSha256": "0EFF1F794DCBCC91106C2BD326DEED39A828883E981CFC015DBB88F34EC43011",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Mart_Text_WeakWillGrowStronger",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Mart_Text_RepelIsUseful",
+      "sourcePath": "data/maps/PetalburgCity_Mart/scripts.inc",
+      "sourceLine": 71,
+      "sourceSha256": "0EFF1F794DCBCC91106C2BD326DEED39A828883E981CFC015DBB88F34EC43011",
+      "rawText": "Do you use REPEL?\\nIt keeps POK\u00E9MON away, so it\u0027s\\luseful when you\u0027re in a hurry.",
+      "displayText": "Do you use REPEL?\nIt keeps POK\u00E9MON away, so it\u0027s\u001Buseful when you\u0027re in a hurry.",
+      "controls": [
+        "\\n",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_HowMayIServeYou",
+      "sourcePath": "data/scripts/mart_clerk.inc",
+      "sourceLine": 1,
+      "sourceSha256": "E365467A4CE28D5228AEDEDFE9F5C4F782D031B159E6256ABBE0A5A265A8E1F4",
+      "rawText": "Welcome!\\pHow may I serve you?",
+      "displayText": "Welcome!\fHow may I serve you?",
+      "controls": [
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_PleaseComeAgain",
+      "sourcePath": "data/scripts/mart_clerk.inc",
+      "sourceLine": 5,
+      "sourceSha256": "E365467A4CE28D5228AEDEDFE9F5C4F782D031B159E6256ABBE0A5A265A8E1F4",
+      "rawText": "Please come again!",
+      "displayText": "Please come again!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Mart_Text_TakeSomeAntidotesWithYou",
+      "sourcePath": "data/maps/PetalburgCity_Mart/scripts.inc",
+      "sourceLine": 76,
+      "sourceSha256": "0EFF1F794DCBCC91106C2BD326DEED39A828883E981CFC015DBB88F34EC43011",
+      "rawText": "Do you have any ANTIDOTES with\\nyou?\\pIf you walk around with a poisoned\\nPOK\u00E9MON, it will lose HP until it faints.\\lTake some ANTIDOTES with you.",
+      "displayText": "Do you have any ANTIDOTES with\nyou?\fIf you walk around with a poisoned\nPOK\u00E9MON, it will lose HP until it faints.\u001BTake some ANTIDOTES with you.",
+      "controls": [
+        "\\n",
+        "\\p",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Mart_Text_WeakWillGrowStronger",
+      "sourcePath": "data/maps/PetalburgCity_Mart/scripts.inc",
+      "sourceLine": 65,
+      "sourceSha256": "0EFF1F794DCBCC91106C2BD326DEED39A828883E981CFC015DBB88F34EC43011",
+      "rawText": "Even if a POK\u00E9MON is weak now,\\nit will grow stronger.\\pThe most important thing is love!\\nLove for your POK\u00E9MON!",
+      "displayText": "Even if a POK\u00E9MON is weak now,\nit will grow stronger.\fThe most important thing is love!\nLove for your POK\u00E9MON!",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

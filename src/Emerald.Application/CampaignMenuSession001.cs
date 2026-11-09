@@ -85,17 +85,27 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         if(IsOpen||!OptionsRequested008)throw new InvalidOperationException("No completed field-options handoff.");
         OpenField();_selected=Array.IndexOf(Entries,"OPTION");_revision++;
     }
-    public bool Execute(string owner,string service)
+    public bool Execute(string owner,string service,IReadOnlyList<ItemId>? stock=null)
     {
         if(_eventOwner is null)
         {
             if(IsOpen)throw new InvalidOperationException("A field menu already owns controls.");
+            if(service=="Mart")
+            {
+                var items=stock?.ToArray() ?? CampaignItemServices001.StockOldale(adventureStarted()).Select(row=>row.Item).ToArray();
+                if(items.Length==0 || items.Distinct().Count()!=items.Length)
+                    throw new InvalidDataException("The source shop has empty or duplicate stock.");
+                foreach(var item in items)_=Definition(item);
+                _martStock002=items;
+            }
             SaveRequested=ControlsRequested=OptionsRequested008=false;
             _eventOwner=owner;_eventDone=false;_origin=service;Set(service);return false;
         }
         if(owner!=_eventOwner||service!=_origin)throw new InvalidOperationException("Source menu continuation changed owner.");
+        if(service=="Mart" && stock is not null && !_martStock002!.SequenceEqual(stock))
+            throw new InvalidOperationException("The source shop stock changed during its continuation.");
         if(!_eventDone)return false;
-        _eventOwner=null;_eventDone=false;return true;
+        _eventOwner=null;_eventDone=false;_martStock002=null;return true;
     }
     private void Set(string page)
     {
@@ -103,6 +113,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
             page is "Buy" or "Withdraw" or "TossPc";
         if (IsBagList) _bagSelections[_pocket] = _selected;
         _page = page;
+        if(page=="Buy" && !returnToCommerce)_martScroll002=0;
         if (page is not ("Withdraw" or "TossPc")) _pcItemMoveFrom005=null;
         _selected = IsBagList ? Math.Min(_bagSelections[_pocket], Bag.Length) : 0;
         if (returnToCommerce) _selected = Math.Min(_commerceListSelection005,Entries.Length-1);
@@ -129,7 +140,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         "StorageMenu"=>SourcePcUi005.StorageMenu.Select(option=>option.Label).ToArray(),
         "Withdraw" or "TossPc"=>state.PcItems001.Snapshot().Select(i=>$"{Definition(i.Item).Name} x{i.Quantity}").Append("CANCEL").ToArray(),
         "Mart"=>["BUY","SELL","QUIT"],
-        "Buy"=>CampaignItemServices001.StockOldale(adventureStarted()).Select(i=>$"{i.Name}  ${i.Price}").Append("CANCEL").ToArray(),
+        "Buy"=>CurrentStock002.Select(i=>$"{i.Name}  "+(i.SoldOut?"SOLD OUT":$"${i.Price}")).Append("CANCEL").ToArray(),
         "Confirm" or "ReplaceHeld"=>["YES","NO"],
         _=>[]
     };
@@ -195,7 +206,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         CompletePremierBonus();
         EndRelearner005();
         BoxNameEditor005=null;
-        _page="Closed";_eventOwner=null;_eventDone=false;_revision++;
+        _page="Closed";_eventOwner=null;_eventDone=false;_martStock002=null;_revision++;
     }
     public bool Handle(long revision,CampaignMenuCommand001 command)
     {
@@ -384,10 +395,17 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 break;
             case "Mart":if(label=="BUY")Set("Buy");else if(label=="SELL")Set("Sell");else Close();break;
             case "Buy":
-                _item=CampaignItemServices001.StockOldale(adventureStarted())[_selected].Item;
-                uint price=Definition(_item).Price;int max=(int)Math.Min(999,price==0?0:state.Wallet.Money/price);
+                _item=CurrentStock002[_selected].Item;
+                if(_items.SoldOut(_item)){_commerceListSelection005=_selected;Notice("I'm sorry, but that item is sold out.","Buy");break;}
+                var definition=Definition(_item);
+                uint price=definition.Price;int max=(int)Math.Min(999,price==0?999:state.Wallet.Money/price);
                 if(max==0){_commerceListSelection005=_selected;Notice("You don't have enough money.","Buy");}
-                else Quantity("Buy",max,"Buy");break;
+                else
+                {
+                    Quantity("Buy",definition.Important?1:max,"Buy");
+                    if(definition.Important)Set("Confirm");
+                }
+                break;
             case "Confirm":
                 if(label=="NO"){Set(_return);break;}CommitQuantity();break;
         }
@@ -399,7 +417,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         CampaignItemResult001 result=_transaction switch
         {
             "Withdraw"=>_items.Withdraw(_pcSlot,(ushort)_quantity),"Deposit"=>_items.Deposit(_item,(ushort)_quantity,_bagItemSlot008),
-            "TossPc"=>_items.Toss(_pcSlot,(ushort)_quantity,true),"Buy"=>_items.BuyOldale(_item,(ushort)_quantity,adventureStarted()),
+            "TossPc"=>_items.Toss(_pcSlot,(ushort)_quantity,true),"Buy"=>_items.Buy(_martStock002!,_item,(ushort)_quantity),
             "Sell"=>_items.Sell(_item,(ushort)_quantity,_bagItemSlot008),"TossBag"=>Definition(_item).OrdinaryTransferReviewed&&state.Inventory.TryRemovePocketStack008(Pockets[_pocket],_bagItemSlot008,(ushort)_quantity)?new(true,"Items discarded."):new(false,"This item cannot be discarded."),
             _=>new(false,"Unreviewed transaction.")
         };

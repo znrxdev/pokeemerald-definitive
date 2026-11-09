@@ -1,14 +1,24 @@
+using Emerald.Core;
+
 namespace Emerald.Application;
 
 public sealed record CampaignCommerceView005(string List, int Selection, uint Money,
     IReadOnlyList<CampaignItemDefinition001> Stock, CampaignItemDefinition001? Item,
-    int BagCount, uint Total, string? Message, int? PcMoveFrom);
+    int BagCount, uint Total, string? Message, int? PcMoveFrom)
+{
+    public int Scroll { get; init; }
+}
 
 public sealed partial class CampaignMenuSession001
 {
     private int _commerceListSelection005;
     private int? _pcItemMoveFrom005;
     private ushort _pendingPremierBonus;
+    private ItemId[]? _martStock002;
+    private int _martScroll002;
+    private IReadOnlyList<CampaignItemDefinition001> CurrentStock002 =>
+        (_martStock002 ?? throw new InvalidOperationException("No source shop owns this purchase menu."))
+        .Select(item=>Definition(item) with {SoldOut=_items.SoldOut(item)}).ToArray();
 
     private ushort CompletePremierBonus()
     {
@@ -34,7 +44,9 @@ public sealed partial class CampaignMenuSession001
         }
         if (command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down)
         {
-            _selected=Math.Clamp(_selected+(command==CampaignMenuCommand001.Down?1:-1),0,count-1);
+            if(_page=="Buy")
+                (_selected,_martScroll002)=CampaignSourceUi001.ListStep(_selected,_martScroll002,count,command==CampaignMenuCommand001.Down,8);
+            else _selected=Math.Clamp(_selected+(command==CampaignMenuCommand001.Down?1:-1),0,count-1);
             _revision++;
             return true;
         }
@@ -56,7 +68,7 @@ public sealed partial class CampaignMenuSession001
         if (list is not ("Mart" or "Buy" or "Sell" or "Deposit" or "Withdraw" or "TossPc")) return null;
         bool child = list != _page;
         int selection = child ? _commerceListSelection005 : _selected;
-        var stock = list == "Buy" ? CampaignItemServices001.StockOldale(adventureStarted()) : [];
+        var stock = list == "Buy" ? CurrentStock002 : [];
         var item = child && _item != 0 ? Definition(_item) :
             list == "Buy" && selection < stock.Count ? stock[selection] : null;
         uint total = item is null ? 0 : list == "Sell" ? item.Price / 4 * (uint)_quantity : item.Price * (uint)_quantity;
@@ -75,6 +87,7 @@ public sealed partial class CampaignMenuSession001
             },
             "Confirm" => list switch
             {
+                "Buy" when item?.Important==true => $"You wanted {name}?\nThat'll be ¥{total}. Will that be okay?",
                 "Buy" => $"{name}? And you wanted {_quantity}?\nThat will be ¥{total}.",
                 "Sell" => $"I can pay ¥{total}.\nWould that be okay?",
                 "TossPc" => $"Is it okay to\nthrow away {_quantity}\n{PluralItem005(name,_quantity)}?",
@@ -88,7 +101,8 @@ public sealed partial class CampaignMenuSession001
             message=$"Move the\n{item.Name}\nwhere?";
         }
         return new(list,selection,state.Wallet.Money,stock,item,
-            item is null ? 0 : state.Inventory.Count(item.Item),total,message,_pcItemMoveFrom005);
+            item is null ? 0 : state.Inventory.Count(item.Item),total,message,_pcItemMoveFrom005)
+            {Scroll=list=="Buy"?_martScroll002:0};
     }
 
     private static string PluralItem005(string name,int quantity) => quantity == 1 ? name : name + "s";

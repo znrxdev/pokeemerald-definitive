@@ -11,7 +11,11 @@ public sealed partial class ApplicationGameState
 }
 
 public sealed record CampaignItemDefinition001(ItemId Item, string Name, uint Price,
-    string Pocket, string Description, bool OrdinaryTransferReviewed, string Source);
+    string Pocket, string Description, bool OrdinaryTransferReviewed, string Source)
+{
+    public bool Important { get; init; }
+    public bool SoldOut { get; init; }
+}
 public readonly record struct CampaignItemResult001(bool Accepted, string Reason, uint MoneyChanged = 0)
 {
     public ushort PendingPremierBonus { get; init; }
@@ -34,6 +38,20 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
         new((ItemId)47, "Awakening", 200, "POCKET_ITEMS", "Awakens a sleeping\nPokémon.", true, "src/data/items.h:908; I_PRICE=GEN9")
     ];
 
+    // Effective Expansion configuration is GEN9. The source clerk retains its
+    // original ordered list even when Escape Rope is a free, unique Key Item.
+    private static readonly CampaignItemDefinition001[] CampaignShopItems002 =
+    [
+        new(ItemId.GreatBall,"Great Ball",600,"POCKET_POKE_BALLS","A good Ball with a\nhigher catch rate\nthan a Poké Ball.",true,"src/data/items.h:71"),
+        new(ItemId.SuperPotion,"Super Potion",700,"POCKET_ITEMS","Restores the HP of\na Pokémon by\n60 points.",true,"src/data/items.h:518; I_HEALTH_RECOVERY=GEN9"),
+        new(ItemId.EscapeRope,"Escape Rope",0,"POCKET_KEY_ITEMS","Use to escape\ninstantly from a\ncave or a dungeon.",false,"src/data/items.h:2304; I_KEY_ESCAPE_ROPE=GEN9"){Important=true},
+        new(ItemId.Repel,"Repel",400,"POCKET_ITEMS","Repels weak wild\nPokémon for 100\nsteps.",true,"src/data/items.h:2193; I_PRICE=GEN9"),
+        new(ItemId.XSpeed,"X Speed",1000,"POCKET_ITEMS","Sharply raises the\nSpeed stat\nduring one battle.",true,"src/data/items.h:2433; B_X_ITEMS_BUFF=GEN9"),
+        new(ItemId.XAttack,"X Attack",1000,"POCKET_ITEMS","Sharply raises the\nAttack stat\nduring one battle.",true,"src/data/items.h:2329; B_X_ITEMS_BUFF=GEN9"),
+        new(ItemId.XDefense,"X Defense",2000,"POCKET_ITEMS","Sharply raises the\nDefense stat\nduring one battle.",true,"src/data/items.h:2355; B_X_ITEMS_BUFF=GEN9"),
+        new(ItemId.OrangeMail,"Orange Mail",50,"POCKET_ITEMS","A Zigzagoon-print\nMail to be held by\na Pokémon.",false,"src/data/items.h:3876; Mail ownership requires its editor")
+    ];
+
     public static CampaignItemDefinition001 Describe(ItemId item)
     {
         if (item == ItemId.PokeBall)
@@ -44,6 +62,8 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
                 "A rare Ball made\nin commemoration\nof some event.", true, "src/data/items.h:119; I_PRICE=GEN9");
         var early = EarlyMedicine.FirstOrDefault(row => row.Item == item);
         if (early is not null) return early;
+        var shop = CampaignShopItems002.FirstOrDefault(row => row.Item == item);
+        if (shop is not null) return shop;
         var metadata = ItemCatalog.Get((ushort)item);
         // Metadata has no importance bit. Ordinary transfer operations are
         // currently reviewed only for the explicit source entries above; the
@@ -100,9 +120,17 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
     }
 
     public CampaignItemResult001 BuyOldale(ItemId item, ushort quantity, bool adventureStarted)
+        => Buy(StockOldale(adventureStarted).Select(row=>row.Item).ToArray(),item,quantity);
+
+    public bool SoldOut(ItemId item) => Describe(item).Important &&
+        (state.Inventory.Count(item)>0 || state.PcItems001.Count(item)>0);
+
+    public CampaignItemResult001 Buy(IReadOnlyList<ItemId> stock, ItemId item, ushort quantity)
     {
-        var definition = StockOldale(adventureStarted).FirstOrDefault(row => row.Item == item);
-        if (definition is null || quantity == 0) return Rejected("The item is not in this shop's current stock.");
+        if (!stock.Contains(item) || quantity == 0 || quantity > 999) return Rejected("The item is not in this shop's current stock.");
+        var definition = Describe(item);
+        if (SoldOut(item)) return Rejected("I'm sorry, but that item is sold out.");
+        if (definition.Important && quantity != 1) return Rejected("An important item is sold one at a time.");
         uint price = definition.Price * quantity;
         if (price > state.Wallet.Money) return Rejected("You don't have enough money.");
         bool fits;

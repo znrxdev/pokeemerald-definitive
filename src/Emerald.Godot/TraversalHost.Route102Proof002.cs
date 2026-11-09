@@ -30,6 +30,11 @@ public partial class TraversalHost
                 throw new InvalidOperationException(events.Snapshot.LastResult);
             if (!_session.WorldSnapshot.Flags.Contains("FLAG_SYS_B_DASH"))
                 throw new InvalidOperationException("Expected the legal post-shoes campaign.");
+            if(_route102ProofMode is "mart" or "mart-read")
+            {
+                DriveOldaleMartProof002();
+                return;
+            }
             if (_route102ProofMode == "read")
             {
                 if (_session.SaveBlockedReason is null) FinishRoute102Proof002();

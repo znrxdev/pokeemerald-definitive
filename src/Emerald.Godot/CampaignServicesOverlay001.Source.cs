@@ -28,7 +28,9 @@ public partial class CampaignServicesOverlay001
     private static string? ItemIcon001(ItemId id)=>id switch
     {
         ItemId.Potion=>"potion",ItemId.Antidote=>"antidote",ItemId.ParalyzeHeal=>"paralyze_heal",ItemId.Awakening=>"awakening",
-        ItemId.PremierBall=>"premier_ball",_=>null
+        ItemId.PremierBall=>"premier_ball",ItemId.GreatBall=>"great_ball",ItemId.SuperPotion=>"super_potion",
+        ItemId.EscapeRope=>"escape_rope",ItemId.Repel=>"repel",ItemId.XSpeed=>"x_speed",
+        ItemId.XAttack=>"x_attack",ItemId.XDefense=>"x_defense",ItemId.OrangeMail=>"orange_mail",_=>null
     };
     private bool DrawSourceBag001(CampaignMenuView001 view,string? descriptionOverride=null)
     {

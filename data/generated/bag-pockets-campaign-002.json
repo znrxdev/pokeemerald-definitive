@@ -1,0 +1,21 @@
+{
+  "Schema": 1,
+  "BaseSha256": "54079739468A444165C0C949067B0680740845415B7CABAE98D609AAB404AB80",
+  "Items": [
+    {
+      "Id": 120,
+      "Pocket": "POCKET_KEY_ITEMS"
+    },
+    {
+      "Id": 199,
+      "Pocket": "POCKET_ITEMS"
+    }
+  ],
+  "SourceHashes": {
+    "src/data/items.h": "107f1b78a457f3a9c48749f325d674b62fe559b0ebfc365db13e82b00b19ecd3",
+    "include/config/item.h": "ce169ff6908456b6d337dc207328b5a3bfb41a3e7b46e79cbffd70fdcf6c747f",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5"
+  },
+  "Compatibility": "Only adds two identities. Base fingerprints accept base identities only; capacities and quantities are unchanged."
+}
