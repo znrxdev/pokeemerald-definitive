@@ -11,6 +11,46 @@ namespace Emerald.Application.Tests;
 /// </summary>
 public sealed class BattleVisualPlayback003Tests
 {
+    [Theory]
+    [InlineData(true,55)][InlineData(false,15)]
+    public void ItemHealingPrecedesTheOpponentResponseAndReserveHealingDoesNotChangeTheActiveHud(bool active,ushort hpAfter)
+    {
+        var before=Snapshot(hp:20);
+        var after=before with{PlayerHp=hpAfter};
+        var visual=Ready(before);
+        var turn=Turn(NoAction,Damage(MoveId.Tackle,5),hpAfter,60,order:[false]) with
+        {
+            PlayerItem002=new(ItemId.SuperPotion,active?0:1,active,10,60,
+                PrimaryStatusCondition.None,PrimaryStatusCondition.None,null)
+        };
+        visual.Commit(before,after,turn);
+        var hp=visual.Pending.Where(clip=>clip.Kind==BattleVisualKind003.Hp && clip.Actor==0).ToArray();
+        Assert.Equal(active?2:1,hp.Length);
+        if(active)
+        {
+            Assert.Equal((ushort)20,hp[0].Before.PlayerHp);
+            Assert.Equal((ushort)60,hp[0].After.PlayerHp);
+            Assert.True(hp[0].Id<visual.Pending.Single(clip=>clip.Kind==BattleVisualKind003.Move).Id);
+        }
+        Assert.Equal(hpAfter,hp[^1].After.PlayerHp);
+    }
+
+    [Fact]
+    public void StatItemMessageAndEffectPrecedeTheOpponentMoveWithoutInventingAPlayerMove()
+    {
+        var before=Snapshot();
+        var visual=Ready(before);
+        var turn=Turn(NoAction,new(true,true,MoveId.Withdraw,null,null),60,60,order:[false]) with
+        {
+            PlayerItem002=new(ItemId.XAttack,0,true,60,60,PrimaryStatusCondition.None,
+                PrimaryStatusCondition.None,new(Stat.Attack,null,2,6,8))
+        };
+        visual.Commit(before,before,turn);
+        var stat=Assert.Single(visual.Pending,clip=>clip.Kind==BattleVisualKind003.Status && clip.Actor==0);
+        Assert.Equal("Mudkip's ATTACK sharply rose!",stat.After.Message);
+        Assert.True(stat.Id<visual.Pending.Single(clip=>clip.Kind==BattleVisualKind003.Move).Id);
+        Assert.DoesNotContain(visual.Pending,clip=>clip.Kind==BattleVisualKind003.Move && clip.Actor==0);
+    }
     private static readonly Sfc32State Rng = new(11,22,33,44,1);
     private static readonly ActionResult NoAction = new(false,false,null,null,null);
 

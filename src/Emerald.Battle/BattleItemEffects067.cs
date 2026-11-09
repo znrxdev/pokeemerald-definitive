@@ -2,7 +2,12 @@ using Emerald.Core;
 namespace Emerald.Battle;
 
 public readonly record struct BattleItemEffect(bool Applied,PartyPokemon Pokemon,string Reason);
-public readonly record struct BattleItemCommit103(bool Applied,string Reason,MoveId? OpponentMove=null);
+public sealed record PlayerBagItem002(ItemId Item,int PartySlot,bool Active,ushort HpBefore,ushort HpAfter,
+    PrimaryStatusCondition StatusBefore,PrimaryStatusCondition StatusAfter,SecondaryStatResult? StatChange);
+public readonly record struct BattleItemCommit103(bool Applied,string Reason,MoveId? OpponentMove=null)
+{
+    public PlayerBagItem002? Presentation { get; init; }
+}
 public static class BattleItemEffects
 {
     /// <summary>Shared player bag transaction. The caller owns its session/revision
@@ -11,18 +16,39 @@ public static class BattleItemEffects
     {
         if(inventory.Count(item)==0)return new(false,"Item is not in the owned inventory");
         if(slot<0||slot>=PartyState.MaxPartySize||party.Slots[slot] is not{} member)return new(false,"Invalid item target");
-        var effect=Apply(item,member,moveSlot);if(!effect.Applied)return new(false,effect.Reason);
+        SecondaryStatResult? stat=null;
+        var effect=new BattleItemEffect(false,member,"Item effect is unavailable.");
+        if(StatBoost(item) is not null)
+        {
+            if(slot!=party.ActiveSlot || member.IsFainted)return new(false,"This item can only target an active Pokémon.");
+            stat=battle.PreparePlayerStatItem002(item);
+            if(stat.Failure!=SecondaryEffectFailure.None)return new(false,"It won't have any effect.");
+        }
+        else
+        {
+            effect=Apply(item,member,moveSlot);
+            if(!effect.Applied)return new(false,effect.Reason);
+        }
         // The response preflight must precede inventory/HP/PP/status mutation.
         var response=prepareResponse();
         if(!inventory.TryRemove(item,1))return new(false,"Item became unavailable before confirmation");
-        party.UpdateSlot(slot,_=>effect.Pokemon);
-        if(slot==party.ActiveSlot)
+        if(stat is not null)battle.ApplyPlayerStatItem002(stat);
+        else party.UpdateSlot(slot,_=>effect.Pokemon);
+        if(stat is null && slot==party.ActiveSlot)
         {
             if(RestoresPp(item))battle.ApplyPlayerPpRecovery(effect.Pokemon.Moves);
             else battle.ApplyPlayerRecovery(effect.Pokemon.CurrentHp,effect.Pokemon.Status);
         }
-        return new(true,effect.Reason,response);
+        return new(true,stat is null?effect.Reason:"Stat changed.",response)
+        {
+            Presentation=new(item,slot,slot==party.ActiveSlot,member.CurrentHp,stat is null?effect.Pokemon.CurrentHp:member.CurrentHp,
+                member.Status.Condition,stat is null?effect.Pokemon.Status.Condition:member.Status.Condition,stat)
+        };
     }
+    public static Stat? StatBoost(ItemId item)=>item switch
+    {
+        ItemId.XAttack=>Stat.Attack,ItemId.XDefense=>Stat.Defense,ItemId.XSpeed=>Stat.Speed,_=>null
+    };
     public static bool RestoresPp(ItemId item)=>item is ItemId.Ether or ItemId.MaxEther or ItemId.Elixir or ItemId.MaxElixir;
     public static bool NeedsMoveTarget(ItemId item)=>item is ItemId.Ether or ItemId.MaxEther;
     public static BattleItemEffect Apply(ItemId item,PartyPokemon member,int moveSlot=-1)
@@ -38,8 +64,11 @@ public static class BattleItemEffects
         if(item==ItemId.Revive)
             return member.IsFainted?new(true,member with{CurrentHp=(ushort)(member.MaxHp/2)},"Revived"):new(false,member,"Target is not fainted");
         if(member.IsFainted)return new(false,member,"Target is fainted");
-        if(item==ItemId.Potion)
-            return member.CurrentHp<member.MaxHp?new(true,member with{CurrentHp=(ushort)Math.Min(member.MaxHp,member.CurrentHp+BattleConfiguration067.PotionHp)},"HP restored"):new(false,member,"HP already full");
+        if(item is ItemId.Potion or ItemId.SuperPotion)
+        {
+            int hp=item==ItemId.Potion?BattleConfiguration067.PotionHp:SourceTurnOrderRules067.Parameter(item);
+            return member.CurrentHp<member.MaxHp?new(true,member with{CurrentHp=(ushort)Math.Min(member.MaxHp,member.CurrentHp+hp)},"HP restored"):new(false,member,"HP already full");
+        }
         if(item==ItemId.FullHeal||item==ItemId.ParalyzeHeal&&member.Status.Condition==PrimaryStatusCondition.Paralysis
             ||item==ItemId.Antidote&&member.Status.Condition is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison
             ||item==ItemId.Awakening&&member.Status.Condition==PrimaryStatusCondition.Sleep)

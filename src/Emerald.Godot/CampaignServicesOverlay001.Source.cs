@@ -36,7 +36,7 @@ public partial class CampaignServicesOverlay001
     {
         bool sorting = view.Page == "SortBag";
         bool moving = view.Page == "MoveBag";
-        bool notice = view.Page == "BagSortNotice";
+        bool notice = view.Page == "BagSortNotice" || view.Page=="Notice" && view.ParentPage=="Bag";
         bool battleContext=view.Page=="BattleBagAction";
         bool context = view.Page == "BagAction" || battleContext || sorting;
         if(view.Page is not("Bag"or"GiveBag"or"Deposit"or"Sell") && !context && !moving && !notice) return false;

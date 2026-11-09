@@ -27,6 +27,89 @@ public sealed class TrainerBag103Tests
         var (s,_)=Session();var inventory=new InventoryState();inventory.TryAdd(item,1);var random=new Sfc32Random(1);
         Assert.True(s.UsePlayerItem(inventory,item,0,0,ref random).Accepted);Assert.Equal(first,s.PlayerParty.Active!.Moves[0].CurrentPp);Assert.Equal(second,s.PlayerParty.Active.Moves[1].CurrentPp);Assert.Equal(64,s.PlayerParty.Active.Moves[0].MaxPp);Assert.Equal(first,s.Battle.PlayerPp[MoveId.Growl]);Assert.Equal(0,inventory.Count(item));Assert.Equal(20u,random.Capture().Counter);
     }
+    [Theory]
+    [InlineData(ItemId.SuperPotion,79)]
+    [InlineData(ItemId.Potion,40)]
+    public void SharedMedicineRecordsHealingBeforeTheSingleOpponentResponse(ItemId item,ushort hp)
+    {
+        var (session,policy)=Session(Member(1,20));
+        var inventory=InventoryState.CreateSourcePockets133();
+        inventory.TryAdd(item,2);
+        var random=new Sfc32Random(1);
+        var result=session.UsePlayerItem(inventory,item,0,-1,ref random);
+        Assert.True(result.Accepted);
+        Assert.Equal(hp,session.Battle.PlayerHp);
+        Assert.Equal(hp,session.PlayerParty.Active!.CurrentHp);
+        var trace=result.Turn!.Value.PlayerItem002!;
+        Assert.True(trace.Active);
+        Assert.Equal((ushort)20,trace.HpBefore);
+        Assert.Equal(hp,trace.HpAfter);
+        Assert.Equal(1,inventory.Count(item));
+        Assert.Equal(1,policy.Selections);
+        Assert.Equal(20u,random.Capture().Counter);
+        Assert.Equal(result.Turn,session.LastResolvedTurn);
+    }
+
+    [Theory]
+    [InlineData(ItemId.XAttack,Stat.Attack,0,8)]
+    [InlineData(ItemId.XDefense,Stat.Defense,0,8)]
+    [InlineData(ItemId.XSpeed,Stat.Speed,0,8)]
+    [InlineData(ItemId.XAttack,Stat.Attack,86,10)]
+    [InlineData(ItemId.XDefense,Stat.Defense,126,4)]
+    public void XItemsUseSharedStatRulesSpendOneAndLeaveMovePpIntact(ItemId item,Stat stat,ushort ability,byte expected)
+    {
+        var (session,policy)=Session(Member(1,ability:ability));
+        var before=session.PlayerParty.Active!;
+        var inventory=InventoryState.CreateSourcePockets133();
+        inventory.TryAdd(item,2);
+        var random=new Sfc32Random(1);
+        var result=session.UsePlayerItem(inventory,item,0,-1,ref random);
+        Assert.True(result.Accepted);
+        Assert.Equal(expected,session.Battle.PlayerStages[stat]);
+        Assert.Equal(1,inventory.Count(item));
+        Assert.Equal(JsonSerializer.Serialize(before),JsonSerializer.Serialize(session.PlayerParty.Active));
+        Assert.Equal(1,policy.Selections);
+        Assert.Equal(39,session.TrainerParty.Active!.Moves[0].CurrentPp);
+        Assert.Equal(20u,random.Capture().Counter);
+        var trace=result.Turn!.Value.PlayerItem002!;
+        Assert.Equal(stat,trace.StatChange!.Stat);
+        Assert.Equal(expected,trace.StatChange.After);
+        Assert.Equal((byte)6,trace.StatChange.Before);
+        Assert.False(result.Turn.Value.Player.Executed);
+    }
+
+    [Fact]
+    public void CappedOrInactiveStatTargetsRejectBeforeInventoryOpponentChoiceAndRng()
+    {
+        var (session,policy)=Session(reserve:Member(3));
+        var inventory=InventoryState.CreateSourcePockets133();
+        inventory.TryAdd(ItemId.XSpeed,2);
+        var random=new Sfc32Random(1);
+        var rng=random.Capture();
+        session.Battle.PlayerStages[Stat.Speed]=12;
+        Assert.False(session.UsePlayerItem(inventory,ItemId.XSpeed,0,-1,ref random).Accepted);
+        Assert.False(session.UsePlayerItem(inventory,ItemId.XSpeed,1,-1,ref random).Accepted);
+        Assert.Equal(2,inventory.Count(ItemId.XSpeed));
+        Assert.Equal(rng,random.Capture());
+        Assert.Equal(0,policy.Selections);
+        Assert.Equal((byte)12,session.Battle.PlayerStages[Stat.Speed]);
+    }
+
+    [Fact]
+    public void ContraryWhiteHerbPairFailsAtomicallyUntilItsSourceItemContinuationIsVerified()
+    {
+        var (session,policy)=Session(Member(1,ability:126) with{HeldItem=ItemId.WhiteHerb});
+        var inventory=InventoryState.CreateSourcePockets133();
+        inventory.TryAdd(ItemId.XAttack,1);
+        var random=new Sfc32Random(1);
+        var before=random;
+        Assert.Throws<NotSupportedException>(()=>session.UsePlayerItem(inventory,ItemId.XAttack,0,-1,ref random));
+        Assert.Equal(1,inventory.Count(ItemId.XAttack));
+        Assert.Equal(ItemId.WhiteHerb,session.PlayerParty.Active!.HeldItem);
+        Assert.Equal((byte)6,session.Battle.PlayerStages[Stat.Attack]);
+        Assert.Equal(0,policy.Selections);
+        Assert.Equal(before.Capture(),random.Capture());
+    }
     [Theory][InlineData(ItemId.FullHeal,PrimaryStatusCondition.Poison)][InlineData(ItemId.ParalyzeHeal,PrimaryStatusCondition.Paralysis)]
     public void CuredActiveStatusCannotDealResidualOrBlockAnAlreadyCommittedBagAction(ItemId item,PrimaryStatusCondition condition)
     {

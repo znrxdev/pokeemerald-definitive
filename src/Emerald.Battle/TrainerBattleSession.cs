@@ -121,7 +121,8 @@ public sealed partial class TrainerBattleSession
         });
         if(!committed.Applied)return new(false,committed.Reason);
         LastTrainerDecision=decision;
-        var turn=Battle.ResolveOpponentResponse(committed.OpponentMove!.Value,ref actionRandom);random=actionRandom;CompleteTurn(turn);
+        var turn=Battle.ResolveOpponentResponse(committed.OpponentMove!.Value,ref actionRandom) with {PlayerItem002=committed.Presentation};
+        random=actionRandom;LastResolvedTurn=turn;CompleteTurn(turn);
         return new(true,committed.Reason,turn);
     }
 

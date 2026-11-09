@@ -296,6 +296,26 @@ public sealed class BattleVisualPlayback003
         }
         if(turn is{} resolved)
         {
+            if(resolved.PlayerItem002 is {} item)
+            {
+                string name=Name(current,0);
+                current=Visual(current,"You used "+CampaignItemServices001.Describe(item.Item).Name+"!");
+                Add(BattleVisualKind003.Outcome,0,30,current);
+                if(item.Active && item.HpBefore!=item.HpAfter)
+                {
+                    current=current with{PlayerHp=item.HpAfter};
+                    Add(BattleVisualKind003.Hp,0,20,current);
+                }
+                if(item.Active && item.StatusBefore!=item.StatusAfter)
+                    current=current with{PlayerStatus=item.StatusAfter};
+                if(item.StatChange is {} change)
+                {
+                    string stat=change.Stat!.Value.ToString().ToUpperInvariant();
+                    string verb=change.Delta>=2?"sharply rose!":change.Delta>0?"rose!":change.Delta<=-2?"harshly fell!":"fell!";
+                    current=Visual(current,name+"'s "+stat+" "+verb);
+                    Add(BattleVisualKind003.Status,0,20,current);
+                }
+            }
             foreach(bool player in resolved.PlayerActionOrder003??new[]{true,false})
             {
                 var action=player?resolved.Player:resolved.Opponent;int actor=player?0:1;

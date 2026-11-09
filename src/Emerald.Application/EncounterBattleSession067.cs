@@ -214,7 +214,8 @@ public sealed class EncounterBattleSession067
                 {
                     var committed=BattleItemEffects.CommitPlayerItem(action.Item,action.Slot,action.MoveSlot,Party,Inventory,Battle,()=>Battle.PrepareOpponentMove());
                     if(!committed.Applied)return Reject(committed.Reason);
-                    turn=Session.ResolveOpponentResponse(committed.OpponentMove!.Value,ref _random);reason=committed.Reason;
+                    turn=Session.ResolveOpponentResponse(committed.OpponentMove!.Value,ref _random) with {PlayerItem002=committed.Presentation};
+                    reason=committed.Reason;
                 }
                 break;
             case EncounterActionKind.Run:
