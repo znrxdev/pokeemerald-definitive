@@ -1,0 +1,422 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "BaseSha256": "df4045904983dd01af57372aa8a2db2f8282f7877ceec9466be2d8bc74e7d497",
+  "Items": [
+    {
+      "Id": 514,
+      "Symbol": "ITEM_CHERI_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 515,
+      "Symbol": "ITEM_CHESTO_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 516,
+      "Symbol": "ITEM_PECHA_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 517,
+      "Symbol": "ITEM_RAWST_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 518,
+      "Symbol": "ITEM_ASPEAR_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 519,
+      "Symbol": "ITEM_LEPPA_BERRY",
+      "Parameter": 10,
+      "Expression": "10"
+    },
+    {
+      "Id": 520,
+      "Symbol": "ITEM_ORAN_BERRY",
+      "Parameter": 10,
+      "Expression": "10"
+    },
+    {
+      "Id": 521,
+      "Symbol": "ITEM_PERSIM_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 522,
+      "Symbol": "ITEM_LUM_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 523,
+      "Symbol": "ITEM_SITRUS_BERRY",
+      "Parameter": 25,
+      "Expression": "25"
+    },
+    {
+      "Id": 524,
+      "Symbol": "ITEM_FIGY_BERRY",
+      "Parameter": 3,
+      "Expression": "CONFUSE_BERRY_HEAL_FRACTION"
+    },
+    {
+      "Id": 525,
+      "Symbol": "ITEM_WIKI_BERRY",
+      "Parameter": 3,
+      "Expression": "CONFUSE_BERRY_HEAL_FRACTION"
+    },
+    {
+      "Id": 526,
+      "Symbol": "ITEM_MAGO_BERRY",
+      "Parameter": 3,
+      "Expression": "CONFUSE_BERRY_HEAL_FRACTION"
+    },
+    {
+      "Id": 527,
+      "Symbol": "ITEM_AGUAV_BERRY",
+      "Parameter": 3,
+      "Expression": "CONFUSE_BERRY_HEAL_FRACTION"
+    },
+    {
+      "Id": 528,
+      "Symbol": "ITEM_IAPAPA_BERRY",
+      "Parameter": 3,
+      "Expression": "CONFUSE_BERRY_HEAL_FRACTION"
+    },
+    {
+      "Id": 529,
+      "Symbol": "ITEM_RAZZ_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 530,
+      "Symbol": "ITEM_BLUK_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 531,
+      "Symbol": "ITEM_NANAB_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 532,
+      "Symbol": "ITEM_WEPEAR_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 533,
+      "Symbol": "ITEM_PINAP_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 534,
+      "Symbol": "ITEM_POMEG_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 535,
+      "Symbol": "ITEM_KELPSY_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 536,
+      "Symbol": "ITEM_QUALOT_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 537,
+      "Symbol": "ITEM_HONDEW_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 538,
+      "Symbol": "ITEM_GREPA_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 539,
+      "Symbol": "ITEM_TAMATO_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 540,
+      "Symbol": "ITEM_CORNN_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 541,
+      "Symbol": "ITEM_MAGOST_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 542,
+      "Symbol": "ITEM_RABUTA_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 543,
+      "Symbol": "ITEM_NOMEL_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 544,
+      "Symbol": "ITEM_SPELON_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 545,
+      "Symbol": "ITEM_PAMTRE_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 546,
+      "Symbol": "ITEM_WATMEL_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 547,
+      "Symbol": "ITEM_DURIN_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 548,
+      "Symbol": "ITEM_BELUE_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 549,
+      "Symbol": "ITEM_CHILAN_BERRY",
+      "Parameter": 1,
+      "Expression": "TYPE_NORMAL"
+    },
+    {
+      "Id": 550,
+      "Symbol": "ITEM_OCCA_BERRY",
+      "Parameter": 11,
+      "Expression": "TYPE_FIRE"
+    },
+    {
+      "Id": 551,
+      "Symbol": "ITEM_PASSHO_BERRY",
+      "Parameter": 12,
+      "Expression": "TYPE_WATER"
+    },
+    {
+      "Id": 552,
+      "Symbol": "ITEM_WACAN_BERRY",
+      "Parameter": 14,
+      "Expression": "TYPE_ELECTRIC"
+    },
+    {
+      "Id": 553,
+      "Symbol": "ITEM_RINDO_BERRY",
+      "Parameter": 13,
+      "Expression": "TYPE_GRASS"
+    },
+    {
+      "Id": 554,
+      "Symbol": "ITEM_YACHE_BERRY",
+      "Parameter": 16,
+      "Expression": "TYPE_ICE"
+    },
+    {
+      "Id": 555,
+      "Symbol": "ITEM_CHOPLE_BERRY",
+      "Parameter": 2,
+      "Expression": "TYPE_FIGHTING"
+    },
+    {
+      "Id": 556,
+      "Symbol": "ITEM_KEBIA_BERRY",
+      "Parameter": 4,
+      "Expression": "TYPE_POISON"
+    },
+    {
+      "Id": 557,
+      "Symbol": "ITEM_SHUCA_BERRY",
+      "Parameter": 5,
+      "Expression": "TYPE_GROUND"
+    },
+    {
+      "Id": 558,
+      "Symbol": "ITEM_COBA_BERRY",
+      "Parameter": 3,
+      "Expression": "TYPE_FLYING"
+    },
+    {
+      "Id": 559,
+      "Symbol": "ITEM_PAYAPA_BERRY",
+      "Parameter": 15,
+      "Expression": "TYPE_PSYCHIC"
+    },
+    {
+      "Id": 560,
+      "Symbol": "ITEM_TANGA_BERRY",
+      "Parameter": 7,
+      "Expression": "TYPE_BUG"
+    },
+    {
+      "Id": 561,
+      "Symbol": "ITEM_CHARTI_BERRY",
+      "Parameter": 6,
+      "Expression": "TYPE_ROCK"
+    },
+    {
+      "Id": 562,
+      "Symbol": "ITEM_KASIB_BERRY",
+      "Parameter": 8,
+      "Expression": "TYPE_GHOST"
+    },
+    {
+      "Id": 563,
+      "Symbol": "ITEM_HABAN_BERRY",
+      "Parameter": 17,
+      "Expression": "TYPE_DRAGON"
+    },
+    {
+      "Id": 564,
+      "Symbol": "ITEM_COLBUR_BERRY",
+      "Parameter": 18,
+      "Expression": "TYPE_DARK"
+    },
+    {
+      "Id": 565,
+      "Symbol": "ITEM_BABIRI_BERRY",
+      "Parameter": 9,
+      "Expression": "TYPE_STEEL"
+    },
+    {
+      "Id": 566,
+      "Symbol": "ITEM_ROSELI_BERRY",
+      "Parameter": 19,
+      "Expression": "TYPE_FAIRY"
+    },
+    {
+      "Id": 567,
+      "Symbol": "ITEM_LIECHI_BERRY",
+      "Parameter": 4,
+      "Expression": "4"
+    },
+    {
+      "Id": 568,
+      "Symbol": "ITEM_GANLON_BERRY",
+      "Parameter": 4,
+      "Expression": "4"
+    },
+    {
+      "Id": 569,
+      "Symbol": "ITEM_SALAC_BERRY",
+      "Parameter": 4,
+      "Expression": "4"
+    },
+    {
+      "Id": 570,
+      "Symbol": "ITEM_PETAYA_BERRY",
+      "Parameter": 4,
+      "Expression": "4"
+    },
+    {
+      "Id": 571,
+      "Symbol": "ITEM_APICOT_BERRY",
+      "Parameter": 4,
+      "Expression": "4"
+    },
+    {
+      "Id": 572,
+      "Symbol": "ITEM_LANSAT_BERRY",
+      "Parameter": 4,
+      "Expression": "4"
+    },
+    {
+      "Id": 573,
+      "Symbol": "ITEM_STARF_BERRY",
+      "Parameter": 4,
+      "Expression": "4"
+    },
+    {
+      "Id": 574,
+      "Symbol": "ITEM_ENIGMA_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 575,
+      "Symbol": "ITEM_MICLE_BERRY",
+      "Parameter": 4,
+      "Expression": "4"
+    },
+    {
+      "Id": 576,
+      "Symbol": "ITEM_CUSTAP_BERRY",
+      "Parameter": 4,
+      "Expression": "4"
+    },
+    {
+      "Id": 577,
+      "Symbol": "ITEM_JABOCA_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 578,
+      "Symbol": "ITEM_ROWAP_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 579,
+      "Symbol": "ITEM_KEE_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 580,
+      "Symbol": "ITEM_MARANGA_BERRY",
+      "Parameter": 0,
+      "Expression": "0"
+    },
+    {
+      "Id": 720,
+      "Symbol": "ITEM_WAILMER_PAIL",
+      "Parameter": 0,
+      "Expression": "0"
+    }
+  ],
+  "SourceHashes": {
+    "src/data/items.h": "107f1b78a457f3a9c48749f325d674b62fe559b0ebfc365db13e82b00b19ecd3",
+    "include/constants/items.h": "2d37d71fd294fbfc148cace384c08cecd23d81c21300d28862176bf9bf75cb56",
+    "include/constants/pokemon.h": "9718b67e727a1ff1882f2ffb0239fe57705aa9d11adf9c8769440cb503b6eb2f",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a"
+  }
+}

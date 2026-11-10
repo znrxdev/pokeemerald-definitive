@@ -36,6 +36,9 @@ public static class SourceDialogueImporter
         foreach (var sourcePath in EnumerateDialogueFiles(root))
         {
             var lines = File.ReadAllLines(sourcePath);
+            if (id.StartsWith("BerryTree_Text_", StringComparison.Ordinal) &&
+                Path.GetRelativePath(root,sourcePath).Replace(Path.DirectorySeparatorChar,'/')==SourceBerryLowering002.PathInSource)
+                SourceBerryLowering002.Project(root, lines);
             for (var index = 0; index < lines.Length; index++)
             {
                 if (labelPattern.IsMatch(lines[index]))
@@ -61,6 +64,7 @@ public static class SourceDialogueImporter
                 for (; line < lines.Length; line++)
                 {
                     var trimmed = lines[line].Trim();
+                    if (trimmed.Length==0 && id.StartsWith("BerryTree_Text_",StringComparison.Ordinal)) continue;
                     if (!trimmed.StartsWith(".string ", StringComparison.Ordinal)) break;
                     var literal = ParseStringLiteral(trimmed, sourcePath, line + 1);
                     raw.Append(literal);

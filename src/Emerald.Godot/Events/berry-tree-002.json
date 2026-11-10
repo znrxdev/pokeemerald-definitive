@@ -1,0 +1,1566 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "BerryTreeScript",
+      "program": {
+        "schemaVersion": 1,
+        "label": "BerryTreeScript",
+        "backend": "control-flow",
+        "sourcePath": "data/scripts/berry_tree.inc",
+        "sourceLine": 2,
+        "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionGetBerryTreeData",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "VAR_0x8004",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "255",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "21",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "27",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "38",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "44",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "50",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "56",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "7",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "62",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "68",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "5",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "75",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_ExclamationPoint",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "PlayerHasBerries",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "84",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "PlayerHasMulch",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "91",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_ItsSoftLoamySoil",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionGetBerryCountString",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_BerryGrowthStage1",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "92",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionGetBerryName",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_BerryGrowthStage2",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "92",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionGetBerryName",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_BerryGrowthStage3",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "92",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionGetBerryName",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_BerryGrowthStageTrunk",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "92",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionGetBerryName",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_BerryGrowthStageBudding",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "92",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "102",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionGetBerryName",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_BerryGrowthStage4",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "92",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "BufferBerryYield002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionGetBerryCountString",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_WantToPick",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "choice",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "106",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "123",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "106",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "PlayerHasMulch",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "128",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_WantToPlant",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "choice",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "129",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "137",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "CheckSourceItem002:ITEM_WAILMER_PAIL:1",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "139",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "CanWaterBerryPlot",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "139",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionGetBerryName",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_WantToWater",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "choice",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "141",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "139",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "139",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_0x8005",
+            "value": 0,
+            "target": "151",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_0x8005",
+            "value": 4,
+            "target": "153",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "BufferBerryCare002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "prettily"
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionPickBerryTree",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "155",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "IncrementDailyPickedBerries",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionRemoveBerryTree",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_PickedTheBerry",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 10,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "sourceNoOp",
+            "argument": "SourceItemDescriptionsDisabled002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playFanfare",
+            "argument": "MUS_OBTAIN_BERRY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitFanfare",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_PutAwayBerry",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "sourceNoOp",
+            "argument": "SourceItemDescriptionsDisabled002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_BerryLeftUnpicked",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "129",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeScreen",
+            "argument": "FADE_TO_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "Bag_ChooseBerry",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "VAR_ITEM_ID"
+          },
+          {
+            "code": "fadeScreen",
+            "argument": "FADE_FROM_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_ITEM_ID",
+            "value": 0,
+            "target": "137",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "PrepareBerryPlant002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "160",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "137",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionGetBerryName",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_WateredTheBerry",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionWaterBerryTree",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "DoWateringBerryTreeAnim",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_PlantIsDelighted",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "BufferBerryCare002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "cutely"
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "BufferBerryCare002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "very beautifully"
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_BerryPocketFull",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionPlantBerryTree",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "addVar",
+            "argument": "GAME_STAT_GAME_STAT_PLANTED_BERRIES",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "IncrementDailyPlantedBerries",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionGetBerryCountString",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_PlantedOneBerry",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_ExclamationPoint",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 344,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "!",
+      "displayText": "!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_ItsSoftLoamySoil",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 257,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "It\u0027s soft, loamy soil.",
+      "displayText": "It\u0027s soft, loamy soil.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_BerryGrowthStage1",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 268,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "One {STR_VAR_1} was planted here.",
+      "displayText": "One {STR_VAR_1} was planted here.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_BerryGrowthStage2",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 275,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "{STR_VAR_1} has sprouted.",
+      "displayText": "{STR_VAR_1} has sprouted.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_BerryGrowthStage3",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 282,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "This {STR_VAR_1} plant is growing taller.",
+      "displayText": "This {STR_VAR_1} plant is growing taller.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_BerryGrowthStageTrunk",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 289,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "The {STR_VAR_1}\u0027s trunk is getting bigger!",
+      "displayText": "The {STR_VAR_1}\u0027s trunk is getting bigger!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_BerryGrowthStageBudding",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 292,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "The {STR_VAR_1} tree has buds!",
+      "displayText": "The {STR_VAR_1} tree has buds!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_BerryGrowthStage4",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 295,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "These {STR_VAR_1} flowers are blooming\\n{STR_VAR_2}.",
+      "displayText": "These {STR_VAR_1} flowers are blooming\n{STR_VAR_2}.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_WantToPick",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 312,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "You found {STR_VAR_2} {STR_VAR_1}!\\pDo you want to pick the\\n{STR_VAR_1}?",
+      "displayText": "You found {STR_VAR_2} {STR_VAR_1}!\fDo you want to pick the\n{STR_VAR_1}?",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_WantToPlant",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 260,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "It\u0027s soft, loamy soil.\\nWant to plant a BERRY?",
+      "displayText": "It\u0027s soft, loamy soil.\nWant to plant a BERRY?",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_WantToWater",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 334,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "Want to water the {STR_VAR_1} with the\\nWAILMER PAIL?",
+      "displayText": "Want to water the {STR_VAR_1} with the\nWAILMER PAIL?",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_PickedTheBerry",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 317,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "{PLAYER} picked the {STR_VAR_2} {STR_VAR_1}.",
+      "displayText": "{PLAYER} picked the {STR_VAR_2} {STR_VAR_1}.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_PutAwayBerry",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 320,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "{PLAYER} put away the {STR_VAR_1}\\nin the BAG\u0027s BERRIES POCKET.\\pThe soil returned to its soft and\\nloamy state.",
+      "displayText": "{PLAYER} put away the {STR_VAR_1}\nin the BAG\u0027s BERRIES POCKET.\fThe soil returned to its soft and\nloamy state.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_BerryLeftUnpicked",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 330,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "{PLAYER} left the {STR_VAR_1}\\nunpicked.",
+      "displayText": "{PLAYER} left the {STR_VAR_1}\nunpicked.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_WateredTheBerry",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 338,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "{PLAYER} watered the {STR_VAR_1}.",
+      "displayText": "{PLAYER} watered the {STR_VAR_1}.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_PlantIsDelighted",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 341,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "The plant seems to be delighted.",
+      "displayText": "The plant seems to be delighted.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_BerryPocketFull",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 326,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "The BAG\u0027s BERRIES POCKET is full.\\pThe {STR_VAR_1} couldn\u0027t be taken.",
+      "displayText": "The BAG\u0027s BERRIES POCKET is full.\fThe {STR_VAR_1} couldn\u0027t be taken.",
+      "controls": [
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_PlantedOneBerry",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 264,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "{PLAYER} planted one {STR_VAR_1} in\\nthe soft, loamy soil.",
+      "displayText": "{PLAYER} planted one {STR_VAR_1} in\nthe soft, loamy soil.",
+      "controls": [
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

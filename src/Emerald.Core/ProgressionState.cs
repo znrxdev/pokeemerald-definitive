@@ -55,8 +55,10 @@ public enum ItemId : ushort
     // Mirrors include/constants/items.h (ITEM_REVIVE = 33).
     Revive = 33,
     // Mirrors include/constants/items.h (ITEM_ORAN_BERRY = 520).
+    CheriBerry = 514,
     OranBerry = 520,
     SitrusBerry = 523,
+    WailmerPail = 720,
     // Mirrors ITEM_BIG_ROOT; affects health restored by drain moves.
     BigRoot = 491,
     // Mirrors include/constants/items.h (ITEM_TM39 / ITEM_TM_ROCK_TOMB = 620).

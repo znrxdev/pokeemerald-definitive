@@ -64,6 +64,9 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
         if (early is not null) return early;
         var shop = CampaignShopItems002.FirstOrDefault(row => row.Item == item);
         if (shop is not null) return shop;
+        if (SourceBerryItemCatalog002.TryGet(item,out var berry))
+            return new(item,berry.Name,berry.Price,berry.Pocket,berry.Description,!berry.Important,$"src/data/items.h:{berry.SourceLine}")
+            {Important=berry.Important};
         var metadata = ItemCatalog.Get((ushort)item);
         // Metadata has no importance bit. Ordinary transfer operations are
         // currently reviewed only for the explicit source entries above; the

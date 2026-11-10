@@ -111,7 +111,7 @@ public static class DataDrivenEventProgramCodec
     {
         if (operation.Code == EventOpCode.PlayMonCry && !SourceSoundService.SupportsCry(operation.Argument, operation.Argument2))
             throw new NotSupportedException("Unprojected source cry or mode.");
-        if(operation.Code==EventOpCode.SourceNoOp&&operation.Argument is not("TextColorUnused" or "FollowingPokemonDisabled" or "NormalContextRematchScanInactive002"))throw new InvalidDataException("Unreviewed source no-op.");
+        if(operation.Code==EventOpCode.SourceNoOp&&operation.Argument is not("TextColorUnused" or "FollowingPokemonDisabled" or "NormalContextRematchScanInactive002" or "SourceItemDescriptionsDisabled002"))throw new InvalidDataException("Unreviewed source no-op.");
         if(operation.Code==EventOpCode.SourceNoOp&&operation.Argument=="NormalContextRematchScanInactive002"&&
             (operation.Value is <0 or >65535||!Regex.IsMatch(operation.Argument2,@"^TRAINER_[A-Z0-9_]+$")))
             throw new InvalidDataException("Invalid normal-context rematch source operand.");

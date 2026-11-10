@@ -5,7 +5,7 @@ public sealed record NicknameRequest(string ExecutionId,int Slot,string Current)
 {
     public PokemonNicknameEditor005 Editor005 { get; init; } = new();
 }
-internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSession clock,WorldClock clockState,StarterRescueSession battle,ApplicationGameState state, SourceSoundService sounds, SourceFanfareService067 fanfare,GameOptions options):ISourceSpecialService
+internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSession clock,WorldClock clockState,StarterRescueSession battle,ApplicationGameState state, SourceSoundService sounds, SourceFanfareService067 fanfare,GameOptions options,NativeMovementScheduler? movement=null):ISourceSpecialService
 {
     public NicknameRequest? Nickname {get;private set;}
     public CampaignMenuSession001 Menus001 {get;}=new(state,()=>world.HasFlag("FLAG_ADVENTURE_STARTED"),(PlayerAvatar)world.PlayerGender,world.HasFlag,()=>world.PlayerName,()=>(PlayerAvatar)world.PlayerGender,()=>world.CurrentMap,world.GetVar)
@@ -91,6 +91,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             special.StartsWith("RemoveSourceItem002:",StringComparison.Ordinal))return SourceBagQuery002(special);
         return special switch
         {
+            "PlayerHasBerries" or "PlayerHasMulch" or "CanWaterBerryPlot"=>QueryBerryPlot002(execution,special),
             "GetLastUsedSprayType"=>world.GetVar("VAR_REPEL_STEP_COUNT")<0x8000?114:
                 throw new NotSupportedException("Lures require their verified field encounter contract."),
             "GetNumberSprayStrength"=>AvailableSprays002().Length,
@@ -142,6 +143,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
     public bool Execute(string execution,string special,string argument)
     {
+        if(IsBerryPlotSpecial002(special)) return ExecuteBerryPlot002(execution,special,argument);
         if(special is "SavePlayerParty" or "LoadWallyZigzagoon" or "StartWallyTutorialBattle" or "LoadPlayerParty")
             return ExecuteWally002(execution,special);
         if(special=="InitBirchState"){world.SetVar("VAR_BIRCH_STATE",0);return true;}

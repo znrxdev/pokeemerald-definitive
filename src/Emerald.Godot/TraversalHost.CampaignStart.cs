@@ -26,7 +26,7 @@ public partial class TraversalHost
     private static readonly string[] CampaignBundles=["source-events.json","interior-events-054.json","movement-events-057.json",
         "new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json","post-rival-lab-006-r2.json","whiteout-events-067.json","route103-events-001.json","mom-heal-001.json","campaign-services-001.json","oldale-healing-005.json","pc-opening-005-r3.json","opening-accessible008.json","oldale-employee008.json","opening-source-npcs008.json","opening-boundaries008.json","opening-furniture008.json","opening-region-map008.json",
         "walda-events-005.json","rustboro-center-pc-events-005.json","opening-vigoroth008.json","running-shoes-002.json","route102-trainers-002.json","petalburg-center-002.json","petalburg-mart-002.json","repel-events-002.json","center-resume-002.json","petalburg-world-002.json",
-        "norman-early-002.json","petalburg-gym-entry-002.json","wally-tutorial-002.json"];
+        "norman-early-002.json","petalburg-gym-entry-002.json","wally-tutorial-002.json","berry-tree-002.json"];
     private static SourceEventBundle[] ReadCampaignBundles()=>CampaignBundles.Select(f=>JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/"+f),EventContentCatalog.JsonOptions)!).ToArray();
     private static EventContentCatalog ReadCampaignContent()
     {
@@ -72,6 +72,7 @@ public partial class TraversalHost
         _campaignRustboroActors005=new(Godot.FileAccess.GetFileAsString("res://ActorsRustboro005/catalog.json"));
         _campaignRivalMom008=new(Godot.FileAccess.GetFileAsString("res://ActorsRivalMom008/catalog.json"));
         _campaignTruck008=new(Godot.FileAccess.GetFileAsString("res://ActorsTruck008/catalog.json"));
+        _campaignWateringActors002=new(Godot.FileAccess.GetFileAsString("res://ActorsBerryWatering002/catalog.json"));
         BindCampaignActor(_avatar,_campaignActors.Find(_session.PlayerGender==0?"OBJ_EVENT_GFX_BRENDAN_NORMAL":"OBJ_EVENT_GFX_MAY_NORMAL")!);
         SetupProductUi();
         _cries001=new();AddChild(_cries001);
@@ -119,6 +120,7 @@ public partial class TraversalHost
         bool continuingStep=moving is null&&world.Phase=="Idle"&&HeldDirection()==playerFacing;
         bool running=moving is null&&(_session.IsRunningStep002||
             continuingStep&&_held.Contains(Key.X)&&world.DurationTicks==TraversalSession.RunTicks002);
+        BindWateringAvatar002();
         int playerElapsed=_campaignActorClocks[_avatar].Sample(world.Tick,playerFacing,playerWalking,continuingStep,running);
         PoseCampaignActor(_avatar,_campaignActorDefinitions[_avatar],playerFacing,playerWalking,playerElapsed,running&&playerWalking);
         foreach(var pair in _npcs)
@@ -128,6 +130,7 @@ public partial class TraversalHost
             if(actor is null)continue;
             var map=_session.Catalogue.Find(actor.Map)!;
             var definition=map.Objects.Single(o=>o.LocalId==actor.LocalId);
+            if(definition.BerryPlotId002.HasValue) continue;
             string symbol=_session.ResolveSourceGraphics(definition.GraphicsId);
             var asset=_campaignActors!.Find(symbol)??_campaignAdditionalActors001?.Find(symbol)??_campaignActors002?.Find(symbol)??_campaignNorman002?.Find(symbol)
                 ??_campaignWaldaActors005?.Find(symbol)??_campaignRustboroActors005?.Find(symbol)
@@ -154,6 +157,7 @@ public partial class TraversalHost
                 pair.Value.Position=Pixel(new(actor.Map,actor.X,actor.Y))+offset;
             }
         }
+        PresentBerryPlots002();
         var openingTruck = FindOpeningTruck008(world);
         PresentTruckStep008(world,moving,openingTruck);
         if(world.Map=="MAP_INSIDE_OF_TRUCK"&&_session.Truck is {} sequence)_camera.Offset=new(sequence.Snapshot.CameraX,sequence.Snapshot.CameraY);else _camera.Offset=Vector2.Zero;

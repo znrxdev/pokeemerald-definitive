@@ -13,7 +13,7 @@ public partial class CampaignServicesOverlay001 : Control
     {
         ObservePcFade005(view,nickname??view?.Nickname);
         ObservePcPresentation005(view);
-        if(view?.Page is "Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"&&View?.Page is not("Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"))_bagEpoch001=_sourceTicks;
+        if(view?.Page is "Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"or"BerryPlantBag002"&&View?.Page is not("Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"or"BerryPlantBag002"))_bagEpoch001=_sourceTicks;
         if (IsSourcePartyPage001(view?.Page) && !IsSourcePartyPage001(View?.Page)) _partyEpoch001 = _sourceTicks;
         View=view;_nicknameView005=nickname??view?.Nickname;Visible=view is not null||_nicknameView005 is not null;QueueRedraw();
     }

@@ -39,7 +39,8 @@ public partial class CampaignServicesOverlay001
         bool notice = view.Page == "BagSortNotice" || view.Page=="Notice" && view.ParentPage=="Bag";
         bool battleContext=view.Page=="BattleBagAction";
         bool context = view.Page == "BagAction" || battleContext || sorting;
-        if(view.Page is not("Bag"or"GiveBag"or"Deposit"or"Sell") && !context && !moving && !notice) return false;
+        bool planting = view.Page=="BerryPlantBag002";
+        if(view.Page is not("Bag"or"GiveBag"or"Deposit"or"Sell") && !planting && !context && !moving && !notice) return false;
         string gender=view.Avatar==PlayerAvatar.May?"female":"male";
         DrawTexture(_source.Texture($"source-bg-{gender}-p{view.Pocket}"),Vector2.Zero);
         DrawObjRegion005(_source.Texture($"source-bag-{gender}-rgba"),new(36,34,64,64),new(0,BagFrames001[view.Pocket]*64,64,64));
@@ -66,13 +67,19 @@ public partial class CampaignServicesOverlay001
             description = moving ? "Move the\n" + item.Name + "\nwhere?"
                 : sorting ? "Sort items how?"
                 : context ? item.Name+"\nis selected." : item.Description;
-            if(ItemIcon001(item.Id) is{} icon)DrawObjTexture005(_source.Texture("source-icon-"+icon),new(8,72));
+            if(SourceBerryItemCatalog002.TryGet(item.Id,out var berry))
+            {
+                int columns=SourceBerryItemCatalog002.AtlasColumns;
+                DrawObjRegion005(_source.Texture("source-berry-icons-002"),new(8,72,32,32),
+                    new(berry.AtlasIndex%columns*32,berry.AtlasIndex/columns*32,32,32));
+            }
+            else if(ItemIcon001(item.Id) is{} icon)DrawObjTexture005(_source.Texture("source-icon-"+icon),new(8,72));
             else if(item.Id==ItemId.PokeBall)DrawObjTexture005(ShopArt005("poke-ball"),new(8,72));
         }
         else DrawObjTexture005(_source.Texture("source-icon-return_to_field_arrow"),new(8,72));
         SourceText(descriptionOverride??description,3,105);
         int offset=_source.ScrollOffset(_sourceTicks-_bagEpoch001);
-        if (!moving && !sorting)
+        if (!moving && !sorting && !planting)
         {
             DrawObjTexture005(_source.Texture("source-scroll-left"),new(20-offset,8));
             DrawObjTexture005(_source.Texture("source-scroll-right"),new(92+offset,8));

@@ -41,9 +41,11 @@ public static partial class NativeSourceControlFlowCompiler
                 SourceSprayCompiler002.Project(root,lines);
             if(label=="CableClub_OnResume" && relative=="data/scripts/cable_club.inc")
                 SourceCampaignServiceLowering001.ProjectCenterResume002(root,lines);
+            bool berryScript = SourceBerryLowering002.IsEntry(label) && relative == SourceBerryLowering002.PathInSource;
+            if (berryScript) SourceBerryLowering002.Project(root, lines);
             bool sourceMessageTiming = relative is "data/scripts/pkmn_center_nurse.inc" or "data/scripts/pc.inc" ||
                 label=="EventScript_SprayWoreOff" && relative=="data/scripts/repel.inc" ||
-                relative.EndsWith("_PokemonCenter_1F/scripts.inc", StringComparison.Ordinal);
+                relative.EndsWith("_PokemonCenter_1F/scripts.inc", StringComparison.Ordinal) || berryScript;
             var blocks = ParseBlocks(lines, sourceMessageTiming);
             foreach (var pair in blocks)
             {
@@ -207,6 +209,7 @@ public static partial class NativeSourceControlFlowCompiler
         "bufferleadmonspeciesname" or "bufferitemname" or "checkitem" or "removeitem" or "waitse" or "turnobject" or "savebgm" or "fadedefaultbgm" or "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "pokemart" or "fadescreen" or "checkplayergender" or "hidefollower" or "dofieldeffect" or "waitfieldeffect" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
         "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" or "waitmessage" or "waitbuttonpress" or "applymovement" or "waitmovement" or "delay" or "trainerbattle_single" or "trainerbattle_no_intro" or "fadescreenswapbuffers" or "callnative" or "textcolor" or "switch" or "case" or
         "setmetatile" or "setberrytree" or "setrespawn" or "setdynamicwarp" or "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "setobjectmovementtype" or "hideobjectat" or "showobjectat" => true,
+        "bufferstring" or "buffernumberstring" or "showberrydescription" or "hideitemdescription" => true,
         _ => false
     };
 
@@ -219,6 +222,7 @@ public static partial class NativeSourceControlFlowCompiler
             if(ResolveLiteral(token,out value))return true;
             if(SourceCampaignServiceLowering001.TryPcLocation(root,token,out value))return true;
             if(SourceCampaignServiceLowering001.TryMenuInput(root,token,out value))return true;
+            if(SourceBerryLowering002.TryLiteral(root,token,out value))return true;
             if(!token.StartsWith("DIR_",StringComparison.Ordinal))return false;
             value=SourceSceneRules066.ResolveDirection(root,token);return true;
         }
@@ -246,6 +250,16 @@ public static partial class NativeSourceControlFlowCompiler
                 ops.Add(new(EventOpCode.SpecialVar,(line.Command=="checkitem"?"CheckSourceItem002:":"RemoveSourceItem002:")+a[0]+":"+a[1],Target:"VAR_RESULT"));break;
             case "callnative" when a.Length==1 && a[0] is "DrawSprayMenu" or "HandleSprayMenuChoice":
                 ops.Add(new(EventOpCode.Special,a[0]+"002"));break;
+            case "checkitem" when a.Length==1 && a[0]=="ITEM_WAILMER_PAIL":
+                ops.Add(new(EventOpCode.SpecialVar,"CheckSourceItem002:ITEM_WAILMER_PAIL:1",Target:"VAR_RESULT"));break;
+            case "bufferstring" when a.Length==2 && a[0]=="STR_VAR_2" && a[1].StartsWith("BerryTree_Text_CareAdverb",StringComparison.Ordinal):
+                var care=new SourceTextResolver(root).Resolve(SourceBerryLowering002.PathInSource,a[1]);
+                ops.Add(new(EventOpCode.Special,"BufferBerryCare002",Argument2:care.Text));break;
+            case "buffernumberstring" when a.Length==2 && a[0]=="STR_VAR_2" && a[1]=="VAR_0x8006":
+                ops.Add(new(EventOpCode.Special,"BufferBerryYield002"));break;
+            case "showberrydescription" or "hideitemdescription" when line.Args.Length==0:
+                SourceBerryLowering002.VerifyDescriptionsOff(root);
+                ops.Add(new(EventOpCode.SourceNoOp,"SourceItemDescriptionsDisabled002"));break;
             case "waitstate" when ops.LastOrDefault() is {Code:EventOpCode.Special,Argument:"DrawSprayMenu002"}:
                 // The menu service owns the native waitstate until its answer.
                 break;
@@ -274,6 +288,9 @@ public static partial class NativeSourceControlFlowCompiler
             case "waitfanfare": ops.Add(new(EventOpCode.WaitFanfare)); break;
             case "special" when a.Length == 1 && a[0] == "DoWaldaNamingScreen":
                 ops.Add(new(EventOpCode.Special, a[0], Argument2: "VAR_0x8004")); break;
+            case "special" when a.Length==1 && a[0]=="Bag_ChooseBerry":
+                ops.Add(new(EventOpCode.Special,a[0],Argument2:"VAR_ITEM_ID"));
+                ops.Add(new(EventOpCode.FadeScreen,"FADE_FROM_BLACK"));break;
             case "special": ops.Add(new(EventOpCode.Special, a.FirstOrDefault() ?? "")); break;
             case "hidefollower" when a.Length == 1 && a[0] == "0":
                 ops.Add(new(EventOpCode.SourceNoOp, "FollowingPokemonDisabled")); break;

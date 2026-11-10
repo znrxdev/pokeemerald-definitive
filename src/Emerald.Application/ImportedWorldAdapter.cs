@@ -1,4 +1,5 @@
 using Emerald.MapImport;
+using Emerald.Core;
 using Emerald.World;
 using System.Text.Json;
 
@@ -30,9 +31,12 @@ public static class ImportedWorldAdapter
             MovementRangeX=o.TryGetProperty("movement_range_x",out var rangeX)?rangeX.GetByte():(byte)0,
             MovementRangeY=o.TryGetProperty("movement_range_y",out var rangeY)?rangeY.GetByte():(byte)0,
             NormalTrainerSightRange=o.TryGetProperty("trainer_type",out var trainer) && trainer.GetString()=="TRAINER_TYPE_NORMAL"
-                ? checked((byte)Int(o,"trainer_sight_or_berry_tree_id")) : (byte)0
+                ? checked((byte)Int(o,"trainer_sight_or_berry_tree_id")) : (byte)0,
+            BerryPlotId002=BerryPlotId(o)
         }).ToArray();
         if (objects.Select(o=>o.LocalId).Distinct().Count()!=objects.Length)throw new InvalidDataException("Duplicate object identities.");
+        var plotIds=objects.Where(o=>o.BerryPlotId002.HasValue).Select(o=>o.BerryPlotId002!.Value).ToArray();
+        if(plotIds.Distinct().Count()!=plotIds.Length) throw new InvalidDataException("Duplicate berry plots in the same map.");
         foreach (var o in objects)if (o.Flag!="0" && !o.Flag.StartsWith("FLAG_",StringComparison.Ordinal))throw new InvalidDataException("Unknown object visibility predicate.");
         var warps = Items(header,"warp_events").Select(w=>new WorldWarp(Int(w,"x"),Int(w,"y"),Str(w,"dest_map"),WarpId(w),w.GetRawText())).ToArray();
         var coords = Items(header,"coord_events").Select((e,i)=>new WorldCoordEvent(i,Int(e,"x"),Int(e,"y"),Int(e,"elevation"),Str(e,"var"),Int(e,"var_value"),Str(e,"script"),e.GetRawText())).ToArray();
@@ -41,6 +45,18 @@ public static class ImportedWorldAdapter
     }
     private static IEnumerable<JsonElement> Items(JsonElement root,string key) => root.TryGetProperty(key,out var e) && e.ValueKind==JsonValueKind.Array ? e.EnumerateArray() : [];
     private static string Str(JsonElement e,string key) => e.GetProperty(key).GetString() ?? throw new InvalidDataException(key);
+    private static int? BerryPlotId(JsonElement row)
+    {
+        if(Str(row,"movement_type")!="MOVEMENT_TYPE_BERRY_TREE_GROWTH") return null;
+        if(Str(row,"graphics_id")!="OBJ_EVENT_GFX_BERRY_TREE" || Str(row,"script")!="BerryTreeScript")
+            throw new InvalidDataException("Unreviewed source berry plot actor.");
+        var value=row.GetProperty("trainer_sight_or_berry_tree_id");
+        if(value.ValueKind==JsonValueKind.String && SourceBerryCatalog002.Plots.TryGetValue(value.GetString()!,out var named))
+            return named;
+        int id=Int(row,"trainer_sight_or_berry_tree_id");
+        return id is >=0 and <SourceBerryCatalog002.PlotCount ? id :
+            throw new InvalidDataException("Berry plot ID is out of source range.");
+    }
     private static int WarpId(JsonElement w) => w.GetProperty("dest_warp_id").ValueKind==JsonValueKind.String && w.GetProperty("dest_warp_id").GetString()=="WARP_ID_DYNAMIC" ? 0x7F : Int(w,"dest_warp_id");
     private static int Int(JsonElement e,string key) {var v=e.GetProperty(key);return v.ValueKind==JsonValueKind.Number ? v.GetInt32() : int.Parse(v.GetString()!,System.Globalization.CultureInfo.InvariantCulture);}
     public static Facing Direction(string d) => d.ToLowerInvariant() switch {"up"=>Facing.Up,"down"=>Facing.Down,"left"=>Facing.Left,"right"=>Facing.Right,_=>throw new InvalidDataException("Unknown direction "+d)};

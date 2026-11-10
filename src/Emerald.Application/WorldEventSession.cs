@@ -36,6 +36,13 @@ public sealed partial class WorldEventSession
     public WallClockSession Clock {get;}
     public StarterRescueSession? StarterBattle {get;}
     public WallyTutorialSession002? WallyTutorial002=>_specials?.WallyTutorial002;
+    public bool BerryWateringActive002=>_specials?.BerryWateringActive002==true;
+    internal void BindBerryVisuals002(Func<int,bool> sparkling,Action<int> picked)
+    {
+        if(_specials is null) return;
+        _specials.BerryIsSparkling002=sparkling;
+        _specials.BerryJustPicked002=picked;
+    }
     private readonly SourceSceneSpecials? _specials;
     private readonly SourceFieldEffectSession _effects=new();
     public IReadOnlyList<SourceEmotePose> Emotes=>_effects.Poses.ToArray();
@@ -85,7 +92,7 @@ public sealed partial class WorldEventSession
         {
             StarterBattle = new(world, state ?? throw new InvalidOperationException("Campaign requires the Application owner."));
             Fanfare = new();
-            _specials = new(world, Clock, ClockState, StarterBattle, state, Sounds!, Fanfare,options);
+            _specials = new(world, Clock, ClockState, StarterBattle, state, Sounds!, Fanfare,options,_movement);
         }
         _services=new(_dialogue,_host,_movement,new SourceWorldStateService(world),objects,TrainerBattles,Doors,Sounds,warps,_specials,Fanfare);
     }
@@ -216,6 +223,9 @@ public sealed partial class WorldEventSession
             var operations = prelude is null ? program.Operations : program.Operations.Concat(prelude).ToArray();
             _eventId=id;_executor=new(operations,$"event-{++_sequence:D4}",externalMovementClock:_content.MovementEnabled,
                 entryPoint:prelude is null ? 0 : program.Operations.Count);
+            if(program.SourcePath=="data/scripts/berry_tree.inc")
+                (_specials??throw new InvalidOperationException("Berry plot service unavailable."))
+                    .BindBerryPlot002(_executor.ExecutionId,selected??throw new InvalidOperationException("No selected source berry plot."));
             if(selected.HasValue){_executor.Context.SelectObject(selected.Value);if(program.Operations.Any(o=>o.Code==EventOpCode.CopyVar&&o.Target=="VAR_FACING"||o.Argument=="VAR_FACING"))_world.SetVar("VAR_FACING",_world.Facing switch{Facing.Down=>1,Facing.Up=>2,Facing.Left=>3,_=>4});}
             foreach(var pair in _world.Vars)_executor.Context.Vars[pair.Key]=pair.Value;
             if (healer is not null)
@@ -319,6 +329,7 @@ public sealed partial class WorldEventSession
         if(_host.InputLocked)_host.ReleaseAll();
         if(_executor!.Context.Phase==WorldEventPhase.Completed)_movement.FinishExecution(_executor.ExecutionId);else _movement.CancelExecution(_executor.ExecutionId);
         Doors?.ClearExecution(_executor.ExecutionId);
+        _specials?.ReleaseBerryPlot002(_executor.ExecutionId);
         if(_executor.Context.Phase!=WorldEventPhase.Completed)_effects.Cancel(_executor.ExecutionId);
         _executor.Context.ClearSelectedObject();IsActive=false;RequiresNeutralInput=true;
         _signals.Add(new(_tick,result,_eventId!,_executor.ExecutionId,"Control returned once; callbacks invalidated"));

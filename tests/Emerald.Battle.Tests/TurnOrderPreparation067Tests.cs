@@ -16,6 +16,12 @@ public sealed class TurnOrderPreparation067Tests
     [InlineData(ItemId.XDefense,2,2)]
     [InlineData(ItemId.XSpeed,2,2)]
     [InlineData(ItemId.OrangeMail,0,1)]
+    [InlineData(ItemId.CheriBerry,0,1)]
+    [InlineData((ItemId)516,0,1)] // Pecha Berry
+    [InlineData((ItemId)519,10,2)] // Leppa Berry
+    [InlineData((ItemId)524,3,2)] // Figy Berry, effective GEN9 healing fraction
+    [InlineData((ItemId)550,11,2)] // Occa Berry, TYPE_FIRE
+    [InlineData(ItemId.WailmerPail,0,1)]
     public void PreparationConsumesSourceItemThenAbilityDrawEvenWhenNeitherEffectActivates(ItemId? item,byte parameter,int count)
     {
         // include/random.h short-circuits both 0% and 100%.

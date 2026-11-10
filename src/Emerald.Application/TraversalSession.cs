@@ -113,6 +113,7 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         // Diagnostic traversal starts with clear flags/zero vars; it is not a NewGame/save/story reconstruction.
         EnterMap();if(eventContent is not null)Events=new(_world,_objects,eventContent,GameState,_persistentTrainers,doors,eventContent.SceneServicesEnabled?this:null,options,clockState);
+        Events?.BindBerryVisuals002(IsBerrySparkling002,MarkBerryPicked002);
         if(mapScripts is not null){_lifecycle=new(_world,Events??throw new InvalidOperationException("Callbacks require event content."),mapScripts,eventContent?.SceneServicesEnabled==true);if(!deferLifecycle)_lifecycle.EnterMap();}
         _checkpoints.Add(Snapshot);
     }
@@ -204,6 +205,7 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         Events?.Tick(_tick,held);_lifecycle?.Tick();
         TickBerryTime002();
+        TickBerryVisuals002();
         if(IsCampaign&&!RecoveryOwnsInput&&Events is{IsActive:true,TrainerBattles.Phase:TrainerCampaignPhase098.Lost})
         {
             try{ReturnFromTrainerLoss098(Events.Snapshot.ExecutionId!);}catch(NotSupportedException ex){WildFailure=ex.Message;}

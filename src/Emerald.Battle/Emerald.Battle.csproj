@@ -20,6 +20,7 @@
     <EmbeddedResource Include="../../data/generated/entry-rules-067.json" LogicalName="Emerald.Battle.Data.entry-rules-067.json" />
     <EmbeddedResource Include="../../data/generated/damage-phases-067.json" LogicalName="Emerald.Battle.Data.damage-phases-067.json" />
     <EmbeddedResource Include="../../data/generated/turn-order-067.json" LogicalName="Emerald.Battle.Data.turn-order-067.json" />
+    <EmbeddedResource Include="../../data/generated/berry-turn-order-002.json" LogicalName="Emerald.Battle.Data.berry-turn-order-002.json" />
     <ProjectReference Include="../Emerald.Core/Emerald.Core.csproj" />
     <EmbeddedResource Include="../../data/generated/battle-context-067.json" LogicalName="Emerald.Battle.Data.battle-context-067.json" />
     <EmbeddedResource Include="../../data/generated/progression-067.json" LogicalName="Emerald.Battle.Data.progression-067.json" />

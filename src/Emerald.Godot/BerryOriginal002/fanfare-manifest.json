@@ -1,0 +1,13 @@
+{
+  "Id": "MUS_OBTAIN_BERRY",
+  "SourceHashes": {
+    "sound/songs/midi/mus_obtain_berry.mid": "f4771c9204a4f1a3bbe57202b20e1af2ce53eeaa8fafb302188ae5c2793c48da",
+    "sound/song_table.inc": "52b8fcce75712ab50632f9b51ad4197efc52e5cf6882735746ca989e891159c5",
+    "sound/songs/midi/midi.cfg": "2a8258360375a167c0f4c231b14d15e601d28afa79b145938bf37efd4e6eb2fa"
+  },
+  "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+  "OutputSha256": "e93d0df295ee09422c9d812f09e574520b68c322bc4375f2bc7e0b194b3e4f46",
+  "Frames": 82921,
+  "SampleRate": 44100,
+  "LogicalTicks": 120
+}

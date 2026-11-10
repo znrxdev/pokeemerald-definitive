@@ -62,6 +62,8 @@ public sealed class EventContentCatalog
                 continue;
             // No comenzar una escena cuyo siguiente servicio no puede completarse en este host.
             if(SceneServicesEnabled&&op.Code==EventOpCode.SourceNoOp&&op.Argument=="NormalContextRematchScanInactive002")continue;
+            if(SceneServicesEnabled && SourceBerryLowering002.AllowsOperation(op) &&
+                (op.Code==EventOpCode.SourceNoOp || result.SourcePath==SourceBerryLowering002.PathInSource)) continue;
             if(SceneServicesEnabled && op.Code==EventOpCode.Special &&
                 op.Argument is "SavePlayerParty" or "LoadWallyZigzagoon" or "StartWallyTutorialBattle" or "LoadPlayerParty" or "InitBirchState")
                 continue;

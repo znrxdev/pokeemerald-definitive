@@ -1,0 +1,5699 @@
+{
+  "Schema": 1,
+  "Atlas": {
+    "Path": "berry-atlas.png",
+    "Width": 512,
+    "Height": 288,
+    "Sha256": "e58beaad13668032140bc6273ca9176e24d26657b2290f0779a42b086eef9b44"
+  },
+  "SourcePlanSha256": "a5787c831710cdec8208b337237b6222302324dac357e52b71500b83d427966c",
+  "OriginalBundleManifestSha256": "a91b980bf1497ca7919a113b040ebedf6ecaac88dc389ad16f51f12a002ba83a",
+  "BerryRulesSha256": "8ec7985ac267e0a0b2de114c5e9391a3d7d3ac4364878b7c3b5fa0be80195427",
+  "ForgeModuleSha256": {
+    "__init__.py": "886d4dc3d1ce2293f021d03cd51edb706006f0b503eb3ad0919970de2311ec0c",
+    "core.py": "df1fae4e973f980fdddccca66e56ad8054779fccd0a9ac9036d70d448ea4172a",
+    "source_assets.py": "4bc754bd08bf4352290568d286c2345daf39762643d17720823363b3f819d692",
+    "publication.py": "eaed305d31da18ecb93318b6e9a4035390abac4d619a5f020b9efd7fcdfb09c2",
+    "pilot_policy.py": "f6510eef8f6e0e5403a8a2bab2ad39f457d75db45d7a7f111501102f9400c87c"
+  },
+  "SourceHashes": {
+    "graphics/field_effects/pics/sparkle.png": "f59dd2d325647fc1cd3ad80fdc91eab73e884302c236ffcae3e99ee52afd0970",
+    "graphics/object_events/palettes/npc_1.pal": "0599afcc1e0957bceed1c24a84e17af5dbc61e244060b3bed78129a0f7b39bec",
+    "graphics/object_events/palettes/npc_2.pal": "b47f2d2f26fbd42f1dc7375f56714765305c854b994f8046fb35d699220e1f9f",
+    "graphics/object_events/palettes/npc_3.pal": "04419ac012eb1819202520bb910f9c04451f3e144210bd4bfb5c2f2c4f378767",
+    "graphics/object_events/palettes/npc_4.pal": "8a32a165b3cded4f5a928e7cec7684b80a91bc9d53be71fe6e4aa49674225ffa",
+    "graphics/object_events/pics/berry_trees/aguav.png": "c7560194e0954e2322d64c3d371257dda297590298470d1042feb7c8a00ba0a2",
+    "graphics/object_events/pics/berry_trees/aspear.png": "02ee36399ae6ede91cebb1d23729ef80204bd4eea24ed325b25d201d216f5d79",
+    "graphics/object_events/pics/berry_trees/cheri.png": "aeafcb5529de017e61914e5690fe2befe5ef7e9e7d1609147837220e93c10ab5",
+    "graphics/object_events/pics/berry_trees/chesto.png": "2808fcbb595048a239528a1d0fa6bb0d6322acb41a7fda0ca62b52793d4a23d3",
+    "graphics/object_events/pics/berry_trees/chople.png": "14fa00cb373df994b6669405a0b58fa08232b3a114587010c7016fa8e0c71253",
+    "graphics/object_events/pics/berry_trees/colbur.png": "1ad5b1a53a4e9ccf6738bec6da4b8a2de8233a685db00253ebc7f09363508297",
+    "graphics/object_events/pics/berry_trees/cornn.png": "a850f6d9484d062b7e6759154ebd6640bfa152125389eb66a0a5a4a146a5a9ed",
+    "graphics/object_events/pics/berry_trees/custap.png": "c99036f0584d71dd6d24bfb1e494a8e7bf30d0c57ff1c5f784735438b1d2525a",
+    "graphics/object_events/pics/berry_trees/dirt_pile.png": "be8f5568ba11abc8e0ba2d04326fa3283a03e2bc1e89e71baf7920eef053aafa",
+    "graphics/object_events/pics/berry_trees/durin.png": "bb96a7c8b7d836c20e8c62c9dbe6ded73c70bec1c5d753bc6af852436e0a7af8",
+    "graphics/object_events/pics/berry_trees/figy.png": "5c70b45340eef30b47dfbb43f8ca0cca96242b314d3f08970cd478a1b52cceb7",
+    "graphics/object_events/pics/berry_trees/grepa.png": "ee1e4ce4a14424aeff96a6a419f14b1ad0b7ac95bd3b281bf143343e9ce85a09",
+    "graphics/object_events/pics/berry_trees/haban.png": "3f9577018f05c1377f4e2f8447d1e9a9da31a59688cdd395558d211cea68a15c",
+    "graphics/object_events/pics/berry_trees/hondew.png": "87f05d7496345442cd1b15022106b9491d58b8338cd85b03ebcb16acd281e72b",
+    "graphics/object_events/pics/berry_trees/iapapa.png": "354be774895574e331a81ab11caebe817187032beeabd17843d93ad218d41d3d",
+    "graphics/object_events/pics/berry_trees/jaboca.png": "5ee4ff8a2bf28b84fdd4050e26e4cfd56c29f6de0dd53acce7c6babb1f0c77f6",
+    "graphics/object_events/pics/berry_trees/kasib.png": "fff2c5830d08071272e2c9f78837f323816b4ea881efcbd656a9b8656d5683c2",
+    "graphics/object_events/pics/berry_trees/kebia.png": "4cebf3b52f93eb86ca99ba4a8cc05210572a403c14e4d64dfebfc2cddebf0a6c",
+    "graphics/object_events/pics/berry_trees/kelpsy.png": "de0e6cad943084b8cdcfc6998a73c7d1b248f3a8c68a54816ffc8fad620f3484",
+    "graphics/object_events/pics/berry_trees/lansat.png": "da8925d62395f9c280e6608ad781a45ec60c8275517720144e1f304f5879cc8c",
+    "graphics/object_events/pics/berry_trees/leppa.png": "e71b565755ab27d05e9754fcddbc4c39b039b86dcd83b03fce5f28c2a299ff07",
+    "graphics/object_events/pics/berry_trees/liechi.png": "e06e2e936f0cc2c97392813fda86ac0d45f4c56ea4e0e795176f1cd5fa7a34d0",
+    "graphics/object_events/pics/berry_trees/lum.png": "ed6db1956ed5d383b678261dc808e382c1f46c1cf02470e67e2da609f84734c6",
+    "graphics/object_events/pics/berry_trees/mago.png": "f2bdd2c084493bbfa717f36358002ac3e61d67e326bb21c44bf652380f030551",
+    "graphics/object_events/pics/berry_trees/micle.png": "9dc128bfb8fbe7a25ff15954bb61a6e86af6681dc43f4cda3311546e4ee3fba3",
+    "graphics/object_events/pics/berry_trees/nomel.png": "e92be8a2ccde498cd25614779ad685370e09ab38902329983eb841830551e61c",
+    "graphics/object_events/pics/berry_trees/occa.png": "1a2cb43bd2b318fac90a80af43abd001658a6d3697ca719df55c2d2ac4b88195",
+    "graphics/object_events/pics/berry_trees/oran.png": "6dc6ea6107cd01797c8658ab2b40a1b360165a773c4bdff267fc6c37e304a47c",
+    "graphics/object_events/pics/berry_trees/pamtre.png": "df8a33ffb5e81dcc85e38364863129e8978f0438a5eb49cf60cc9c62bc82e6fa",
+    "graphics/object_events/pics/berry_trees/payapa.png": "395c569cbed98930e25cca700c418215ac1d456be276c979c8704186072d5006",
+    "graphics/object_events/pics/berry_trees/pecha.png": "b080050241ff213fb80708f0e9e7bd25e695000c7a3fca568bda3b4b87ca9fac",
+    "graphics/object_events/pics/berry_trees/persim.png": "34589bb865f2eaf282db21adf8f0df523221b6839be3f4a6d45a8975da62a815",
+    "graphics/object_events/pics/berry_trees/pomeg.png": "7ff6c13373cb586b14f2201fc67e1dca7986b811c07fad0f78c7f878ecf6faba",
+    "graphics/object_events/pics/berry_trees/rabuta.png": "e93c36fc602f285c95def2b583ebc117395ffee52dc07dfd48cb5b76e0566de6",
+    "graphics/object_events/pics/berry_trees/rawst.png": "77823eb7796c11e70ba4f6c464f642c0a133dc27bb78f757e8654290e6c88c3f",
+    "graphics/object_events/pics/berry_trees/razz.png": "302f6e6b7e5924a2ad826d9e65a41971200c87625a48402a049dcb845c225c8f",
+    "graphics/object_events/pics/berry_trees/roseli.png": "9423f7fff05c322a931bf1d2185d53c4986e5c00d95dfbfc435ad3ad96942b0e",
+    "graphics/object_events/pics/berry_trees/rowap.png": "5438b81e40091207241618427e7d768018775f20a275bd82f6aeb32ebbb85bc6",
+    "graphics/object_events/pics/berry_trees/shuca.png": "7929d43c35dc1c7dc100fe301dd045d852edf09c1470f98f0944d138adaa8ed2",
+    "graphics/object_events/pics/berry_trees/sitrus.png": "3622dd7533020ff93648fb397a988d3db299adc4d5e5fdb110500718aca258df",
+    "graphics/object_events/pics/berry_trees/spelon.png": "7b1ba2ac4423972838f8a1e35476ad3ee1dbca7efe33abd5ee96af4497aa42ef",
+    "graphics/object_events/pics/berry_trees/sprout.png": "3a9e13fbb1a77a474a192436077f1ff219d83e4e42c180bc91f6b2a539ba4786",
+    "graphics/object_events/pics/berry_trees/tamato.png": "4c6201b0977c2cb07b9c4b68a3d1a5dccf413e8d9642cf689c975fd73efc29b6",
+    "graphics/object_events/pics/berry_trees/tanga.png": "f36e757b0a2f1457edcfab11e12e97dbf2a786176c38d36f179a1518a2b57419",
+    "graphics/object_events/pics/berry_trees/wepear.png": "be118cd9f1eac930d6dbd8f15a7638c62c98380e5ba30102fde96487f327a2b5",
+    "graphics/object_events/pics/berry_trees/wiki.png": "adda045c4c8639216698d4b7dd01a92526724ff7de6ca483d6d575e1af9b5aa9",
+    "graphics/object_events/pics/berry_trees/yache.png": "a0c17c6ea6f8e0b0f74f7e27232c848dad8c54e975a66bb78a66db1b2657319f",
+    "src/data/field_effects/field_effect_objects.h": "725d19b494778797b24b32881fd8c89479af3949606991700193b3879610136c",
+    "src/data/object_events/berry_tree_graphics_tables.h": "fe949ad7c0bb308d5e5b422485fd3e08a8d116d4a1820ffd7bc4b8de20648975",
+    "src/data/object_events/object_event_anims.h": "ce0c726165d9f3e36cbc04df76e93c9e54e8e08f84c555f1593440d564d7e445",
+    "src/data/object_events/object_event_graphics.h": "8c5c1865aaeb536b8f927c7f54863b8deca2234e33b8f066dc6a60a3c8879178",
+    "src/data/object_events/object_event_graphics_info.h": "7ead2d5678bc3213c1135edd01e808d4e7419621e0f9a6937ecd3a5c8eed6953",
+    "src/event_object_movement.c": "31f141c5471d30553890e3473558a625a7bdd7abf65030e2e5948d1c8c6f5b09",
+    "src/field_effect_helpers.c": "de2e10a75036d1599149ebb539d5c7bc8bc6d533125579e0325adbb9d22a971e",
+    "src/sprite.c": "d0f247ae8465ad2b61e7fbcdcda418533f9e824431588feb4217124e48a8a82c"
+  },
+  "Frames": [
+    {
+      "Id": 0,
+      "Rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/dirt_pile.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 1,
+      "Rect": [
+        16,
+        0,
+        16,
+        16
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/sprout.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 2,
+      "Rect": [
+        32,
+        0,
+        16,
+        16
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/sprout.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 3,
+      "Rect": [
+        48,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/cheri.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 4,
+      "Rect": [
+        64,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/cheri.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 5,
+      "Rect": [
+        80,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/cheri.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 6,
+      "Rect": [
+        96,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/cheri.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 7,
+      "Rect": [
+        112,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/cheri.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 8,
+      "Rect": [
+        128,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/cheri.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 9,
+      "Rect": [
+        144,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/chesto.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 10,
+      "Rect": [
+        160,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/chesto.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 11,
+      "Rect": [
+        176,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/chesto.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 12,
+      "Rect": [
+        192,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/chesto.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 13,
+      "Rect": [
+        208,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/chesto.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 14,
+      "Rect": [
+        224,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/chesto.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 15,
+      "Rect": [
+        240,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pecha.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 16,
+      "Rect": [
+        256,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pecha.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 17,
+      "Rect": [
+        272,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pecha.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 18,
+      "Rect": [
+        288,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pecha.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 19,
+      "Rect": [
+        304,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pecha.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 20,
+      "Rect": [
+        320,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pecha.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 21,
+      "Rect": [
+        336,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rawst.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 22,
+      "Rect": [
+        352,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rawst.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 23,
+      "Rect": [
+        368,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rawst.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 24,
+      "Rect": [
+        384,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rawst.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 25,
+      "Rect": [
+        400,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rawst.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 26,
+      "Rect": [
+        416,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rawst.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 27,
+      "Rect": [
+        432,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/aspear.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 28,
+      "Rect": [
+        448,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/aspear.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 29,
+      "Rect": [
+        464,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/aspear.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 30,
+      "Rect": [
+        480,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/aspear.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 31,
+      "Rect": [
+        496,
+        0,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/aspear.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 32,
+      "Rect": [
+        0,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/aspear.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 33,
+      "Rect": [
+        16,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/leppa.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 34,
+      "Rect": [
+        32,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/leppa.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 35,
+      "Rect": [
+        48,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/leppa.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 36,
+      "Rect": [
+        64,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/leppa.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 37,
+      "Rect": [
+        80,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/leppa.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 38,
+      "Rect": [
+        96,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/leppa.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 39,
+      "Rect": [
+        112,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/oran.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 40,
+      "Rect": [
+        128,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/oran.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 41,
+      "Rect": [
+        144,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/oran.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 42,
+      "Rect": [
+        160,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/oran.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 43,
+      "Rect": [
+        176,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/oran.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 44,
+      "Rect": [
+        192,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/oran.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 45,
+      "Rect": [
+        208,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/persim.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 46,
+      "Rect": [
+        224,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/persim.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 47,
+      "Rect": [
+        240,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/persim.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 48,
+      "Rect": [
+        256,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/persim.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 49,
+      "Rect": [
+        272,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/persim.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 50,
+      "Rect": [
+        288,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/persim.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 51,
+      "Rect": [
+        304,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/lum.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 52,
+      "Rect": [
+        320,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/lum.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 53,
+      "Rect": [
+        336,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/lum.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 54,
+      "Rect": [
+        352,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/lum.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 55,
+      "Rect": [
+        368,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/lum.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 56,
+      "Rect": [
+        384,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/lum.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 57,
+      "Rect": [
+        400,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/sitrus.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 58,
+      "Rect": [
+        416,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/sitrus.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 59,
+      "Rect": [
+        432,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/sitrus.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 60,
+      "Rect": [
+        448,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/sitrus.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 61,
+      "Rect": [
+        464,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/sitrus.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 62,
+      "Rect": [
+        480,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/sitrus.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 63,
+      "Rect": [
+        496,
+        32,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/figy.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 64,
+      "Rect": [
+        0,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/figy.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 65,
+      "Rect": [
+        16,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/figy.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 66,
+      "Rect": [
+        32,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/figy.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 67,
+      "Rect": [
+        48,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/figy.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 68,
+      "Rect": [
+        64,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/figy.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 69,
+      "Rect": [
+        80,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/wiki.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 70,
+      "Rect": [
+        96,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/wiki.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 71,
+      "Rect": [
+        112,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/wiki.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 72,
+      "Rect": [
+        128,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/wiki.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 73,
+      "Rect": [
+        144,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/wiki.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 74,
+      "Rect": [
+        160,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/wiki.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 75,
+      "Rect": [
+        176,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/mago.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 76,
+      "Rect": [
+        192,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/mago.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 77,
+      "Rect": [
+        208,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/mago.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 78,
+      "Rect": [
+        224,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/mago.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 79,
+      "Rect": [
+        240,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/mago.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 80,
+      "Rect": [
+        256,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/mago.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 81,
+      "Rect": [
+        272,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/aguav.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 82,
+      "Rect": [
+        288,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/aguav.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 83,
+      "Rect": [
+        304,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/aguav.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 84,
+      "Rect": [
+        320,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/aguav.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 85,
+      "Rect": [
+        336,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/aguav.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 86,
+      "Rect": [
+        352,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/aguav.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 87,
+      "Rect": [
+        368,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/iapapa.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 88,
+      "Rect": [
+        384,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/iapapa.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 89,
+      "Rect": [
+        400,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/iapapa.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 90,
+      "Rect": [
+        416,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/iapapa.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 91,
+      "Rect": [
+        432,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/iapapa.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 92,
+      "Rect": [
+        448,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/iapapa.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 93,
+      "Rect": [
+        464,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/razz.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 94,
+      "Rect": [
+        480,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/razz.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 95,
+      "Rect": [
+        496,
+        64,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/razz.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 96,
+      "Rect": [
+        0,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/razz.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 97,
+      "Rect": [
+        16,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/razz.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 98,
+      "Rect": [
+        32,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/razz.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 99,
+      "Rect": [
+        48,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/wepear.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 100,
+      "Rect": [
+        64,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/wepear.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 101,
+      "Rect": [
+        80,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/wepear.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 102,
+      "Rect": [
+        96,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/wepear.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 103,
+      "Rect": [
+        112,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/wepear.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 104,
+      "Rect": [
+        128,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/wepear.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 105,
+      "Rect": [
+        144,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pomeg.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 106,
+      "Rect": [
+        160,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pomeg.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 107,
+      "Rect": [
+        176,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pomeg.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 108,
+      "Rect": [
+        192,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pomeg.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 109,
+      "Rect": [
+        208,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pomeg.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 110,
+      "Rect": [
+        224,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pomeg.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 111,
+      "Rect": [
+        240,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kelpsy.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 112,
+      "Rect": [
+        256,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kelpsy.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 113,
+      "Rect": [
+        272,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kelpsy.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 114,
+      "Rect": [
+        288,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kelpsy.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 115,
+      "Rect": [
+        304,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kelpsy.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 116,
+      "Rect": [
+        320,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kelpsy.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 117,
+      "Rect": [
+        336,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/hondew.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 118,
+      "Rect": [
+        352,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/hondew.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 119,
+      "Rect": [
+        368,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/hondew.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 120,
+      "Rect": [
+        384,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/hondew.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 121,
+      "Rect": [
+        400,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/hondew.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 122,
+      "Rect": [
+        416,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/hondew.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 123,
+      "Rect": [
+        432,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/grepa.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 124,
+      "Rect": [
+        448,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/grepa.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 125,
+      "Rect": [
+        464,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/grepa.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 126,
+      "Rect": [
+        480,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/grepa.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 127,
+      "Rect": [
+        496,
+        96,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/grepa.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 128,
+      "Rect": [
+        0,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/grepa.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 129,
+      "Rect": [
+        16,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/tamato.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 130,
+      "Rect": [
+        32,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/tamato.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 131,
+      "Rect": [
+        48,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/tamato.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 132,
+      "Rect": [
+        64,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/tamato.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 133,
+      "Rect": [
+        80,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/tamato.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 134,
+      "Rect": [
+        96,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/tamato.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 135,
+      "Rect": [
+        112,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/cornn.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 136,
+      "Rect": [
+        128,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/cornn.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 137,
+      "Rect": [
+        144,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/cornn.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 138,
+      "Rect": [
+        160,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/cornn.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 139,
+      "Rect": [
+        176,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/cornn.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 140,
+      "Rect": [
+        192,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/cornn.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 141,
+      "Rect": [
+        208,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rabuta.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 142,
+      "Rect": [
+        224,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rabuta.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 143,
+      "Rect": [
+        240,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rabuta.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 144,
+      "Rect": [
+        256,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rabuta.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 145,
+      "Rect": [
+        272,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rabuta.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 146,
+      "Rect": [
+        288,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rabuta.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 147,
+      "Rect": [
+        304,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/nomel.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 148,
+      "Rect": [
+        320,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/nomel.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 149,
+      "Rect": [
+        336,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/nomel.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 150,
+      "Rect": [
+        352,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/nomel.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 151,
+      "Rect": [
+        368,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/nomel.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 152,
+      "Rect": [
+        384,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/nomel.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 153,
+      "Rect": [
+        400,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/spelon.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 154,
+      "Rect": [
+        416,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/spelon.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 155,
+      "Rect": [
+        432,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/spelon.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 156,
+      "Rect": [
+        448,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/spelon.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 157,
+      "Rect": [
+        464,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/spelon.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 158,
+      "Rect": [
+        480,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/spelon.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 159,
+      "Rect": [
+        496,
+        128,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pamtre.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 160,
+      "Rect": [
+        0,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pamtre.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 161,
+      "Rect": [
+        16,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pamtre.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 162,
+      "Rect": [
+        32,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pamtre.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 163,
+      "Rect": [
+        48,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pamtre.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 164,
+      "Rect": [
+        64,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/pamtre.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 165,
+      "Rect": [
+        80,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/durin.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 166,
+      "Rect": [
+        96,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/durin.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 167,
+      "Rect": [
+        112,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/durin.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 168,
+      "Rect": [
+        128,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/durin.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 169,
+      "Rect": [
+        144,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/durin.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 170,
+      "Rect": [
+        160,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/durin.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 171,
+      "Rect": [
+        176,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/occa.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 172,
+      "Rect": [
+        192,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/occa.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 173,
+      "Rect": [
+        208,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/occa.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 174,
+      "Rect": [
+        224,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/occa.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 175,
+      "Rect": [
+        240,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/occa.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 176,
+      "Rect": [
+        256,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/occa.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 177,
+      "Rect": [
+        272,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/yache.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 178,
+      "Rect": [
+        288,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/yache.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 179,
+      "Rect": [
+        304,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/yache.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 180,
+      "Rect": [
+        320,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/yache.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 181,
+      "Rect": [
+        336,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/yache.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 182,
+      "Rect": [
+        352,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/yache.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 183,
+      "Rect": [
+        368,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/chople.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 184,
+      "Rect": [
+        384,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/chople.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 185,
+      "Rect": [
+        400,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/chople.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 186,
+      "Rect": [
+        416,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/chople.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 187,
+      "Rect": [
+        432,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/chople.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 188,
+      "Rect": [
+        448,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/chople.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 189,
+      "Rect": [
+        464,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kebia.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 190,
+      "Rect": [
+        480,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kebia.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 191,
+      "Rect": [
+        496,
+        160,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kebia.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 192,
+      "Rect": [
+        0,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kebia.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 193,
+      "Rect": [
+        16,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kebia.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 194,
+      "Rect": [
+        32,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kebia.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 195,
+      "Rect": [
+        48,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/shuca.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 196,
+      "Rect": [
+        64,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/shuca.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 197,
+      "Rect": [
+        80,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/shuca.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 198,
+      "Rect": [
+        96,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/shuca.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 199,
+      "Rect": [
+        112,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/shuca.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 200,
+      "Rect": [
+        128,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/shuca.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 201,
+      "Rect": [
+        144,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/payapa.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 202,
+      "Rect": [
+        160,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/payapa.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 203,
+      "Rect": [
+        176,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/payapa.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 204,
+      "Rect": [
+        192,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/payapa.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 205,
+      "Rect": [
+        208,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/payapa.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 206,
+      "Rect": [
+        224,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/payapa.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 207,
+      "Rect": [
+        240,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/tanga.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 208,
+      "Rect": [
+        256,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/tanga.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 209,
+      "Rect": [
+        272,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/tanga.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 210,
+      "Rect": [
+        288,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/tanga.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 211,
+      "Rect": [
+        304,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/tanga.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 212,
+      "Rect": [
+        320,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/tanga.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 213,
+      "Rect": [
+        336,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/lansat.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 214,
+      "Rect": [
+        352,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/lansat.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 215,
+      "Rect": [
+        368,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/lansat.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 216,
+      "Rect": [
+        384,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/lansat.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 217,
+      "Rect": [
+        400,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/lansat.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 218,
+      "Rect": [
+        416,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/lansat.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 2,
+      "PalettePath": "graphics/object_events/palettes/npc_1.pal"
+    },
+    {
+      "Id": 219,
+      "Rect": [
+        432,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kasib.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 220,
+      "Rect": [
+        448,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kasib.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 221,
+      "Rect": [
+        464,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kasib.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 222,
+      "Rect": [
+        480,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kasib.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 223,
+      "Rect": [
+        496,
+        192,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kasib.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 224,
+      "Rect": [
+        0,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/kasib.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 225,
+      "Rect": [
+        16,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/haban.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 226,
+      "Rect": [
+        32,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/haban.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 227,
+      "Rect": [
+        48,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/haban.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 228,
+      "Rect": [
+        64,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/haban.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 229,
+      "Rect": [
+        80,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/haban.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 230,
+      "Rect": [
+        96,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/haban.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 231,
+      "Rect": [
+        112,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/colbur.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 232,
+      "Rect": [
+        128,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/colbur.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 233,
+      "Rect": [
+        144,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/colbur.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 234,
+      "Rect": [
+        160,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/colbur.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 235,
+      "Rect": [
+        176,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/colbur.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 236,
+      "Rect": [
+        192,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/colbur.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 237,
+      "Rect": [
+        208,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/liechi.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 238,
+      "Rect": [
+        224,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/liechi.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 239,
+      "Rect": [
+        240,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/liechi.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 240,
+      "Rect": [
+        256,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/liechi.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 241,
+      "Rect": [
+        272,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/liechi.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 242,
+      "Rect": [
+        288,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/liechi.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 243,
+      "Rect": [
+        304,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/micle.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 244,
+      "Rect": [
+        320,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/micle.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 245,
+      "Rect": [
+        336,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/micle.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 246,
+      "Rect": [
+        352,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/micle.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 247,
+      "Rect": [
+        368,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/micle.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 248,
+      "Rect": [
+        384,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/micle.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 249,
+      "Rect": [
+        400,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/custap.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 250,
+      "Rect": [
+        416,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/custap.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 251,
+      "Rect": [
+        432,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/custap.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 252,
+      "Rect": [
+        448,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/custap.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 253,
+      "Rect": [
+        464,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/custap.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 254,
+      "Rect": [
+        480,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/custap.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 255,
+      "Rect": [
+        496,
+        224,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/jaboca.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 256,
+      "Rect": [
+        0,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/jaboca.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 257,
+      "Rect": [
+        16,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/jaboca.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 258,
+      "Rect": [
+        32,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/jaboca.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 259,
+      "Rect": [
+        48,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/jaboca.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 260,
+      "Rect": [
+        64,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/jaboca.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 261,
+      "Rect": [
+        80,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rowap.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 262,
+      "Rect": [
+        96,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rowap.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 263,
+      "Rect": [
+        112,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rowap.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 264,
+      "Rect": [
+        128,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rowap.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 265,
+      "Rect": [
+        144,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rowap.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 266,
+      "Rect": [
+        160,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/rowap.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 5,
+      "PalettePath": "graphics/object_events/palettes/npc_4.pal"
+    },
+    {
+      "Id": 267,
+      "Rect": [
+        176,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/roseli.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 268,
+      "Rect": [
+        192,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/roseli.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 269,
+      "Rect": [
+        208,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/roseli.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 270,
+      "Rect": [
+        224,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/roseli.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 271,
+      "Rect": [
+        240,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/roseli.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 272,
+      "Rect": [
+        256,
+        256,
+        16,
+        32
+      ],
+      "SourcePath": "graphics/object_events/pics/berry_trees/roseli.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 4,
+      "PalettePath": "graphics/object_events/palettes/npc_3.pal"
+    },
+    {
+      "Id": 273,
+      "Rect": [
+        272,
+        256,
+        16,
+        16
+      ],
+      "SourcePath": "graphics/field_effects/pics/sparkle.png",
+      "SourceFrame": 0,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 274,
+      "Rect": [
+        288,
+        256,
+        16,
+        16
+      ],
+      "SourcePath": "graphics/field_effects/pics/sparkle.png",
+      "SourceFrame": 1,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 275,
+      "Rect": [
+        304,
+        256,
+        16,
+        16
+      ],
+      "SourcePath": "graphics/field_effects/pics/sparkle.png",
+      "SourceFrame": 2,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 276,
+      "Rect": [
+        320,
+        256,
+        16,
+        16
+      ],
+      "SourcePath": "graphics/field_effects/pics/sparkle.png",
+      "SourceFrame": 3,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 277,
+      "Rect": [
+        336,
+        256,
+        16,
+        16
+      ],
+      "SourcePath": "graphics/field_effects/pics/sparkle.png",
+      "SourceFrame": 4,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    },
+    {
+      "Id": 278,
+      "Rect": [
+        352,
+        256,
+        16,
+        16
+      ],
+      "SourcePath": "graphics/field_effects/pics/sparkle.png",
+      "SourceFrame": 5,
+      "PaletteSlot": 3,
+      "PalettePath": "graphics/object_events/palettes/npc_2.pal"
+    }
+  ],
+  "Stages": [
+    {
+      "Stage": 1,
+      "Animation": [
+        {
+          "Frame": 0,
+          "DurationTicks": 32
+        }
+      ]
+    },
+    {
+      "Stage": 2,
+      "Animation": [
+        {
+          "Frame": 1,
+          "DurationTicks": 32
+        },
+        {
+          "Frame": 2,
+          "DurationTicks": 32
+        }
+      ]
+    },
+    {
+      "Stage": 3,
+      "Animation": [
+        {
+          "Frame": 3,
+          "DurationTicks": 48
+        },
+        {
+          "Frame": 4,
+          "DurationTicks": 48
+        }
+      ]
+    },
+    {
+      "Stage": 4,
+      "Animation": [
+        {
+          "Frame": 5,
+          "DurationTicks": 32
+        },
+        {
+          "Frame": 5,
+          "DurationTicks": 32
+        },
+        {
+          "Frame": 6,
+          "DurationTicks": 32
+        },
+        {
+          "Frame": 6,
+          "DurationTicks": 32
+        }
+      ]
+    },
+    {
+      "Stage": 5,
+      "Animation": [
+        {
+          "Frame": 7,
+          "DurationTicks": 48
+        },
+        {
+          "Frame": 7,
+          "DurationTicks": 48
+        },
+        {
+          "Frame": 8,
+          "DurationTicks": 48
+        },
+        {
+          "Frame": 8,
+          "DurationTicks": 48
+        }
+      ]
+    }
+  ],
+  "Berries": [
+    {
+      "Id": 1,
+      "Symbol": "BERRY_ID_CHERI",
+      "TreePicTable": "gPicTable_CheriBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Cheri",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "Id": 2,
+      "Symbol": "BERRY_ID_CHESTO",
+      "TreePicTable": "gPicTable_ChestoBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Chesto",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "Id": 3,
+      "Symbol": "BERRY_ID_PECHA",
+      "TreePicTable": "gPicTable_PechaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Pecha",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    {
+      "Id": 4,
+      "Symbol": "BERRY_ID_RAWST",
+      "TreePicTable": "gPicTable_RawstBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Rawst",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ]
+    },
+    {
+      "Id": 5,
+      "Symbol": "BERRY_ID_ASPEAR",
+      "TreePicTable": "gPicTable_AspearBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Aspear",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ]
+    },
+    {
+      "Id": 6,
+      "Symbol": "BERRY_ID_LEPPA",
+      "TreePicTable": "gPicTable_LeppaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Leppa",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38
+      ]
+    },
+    {
+      "Id": 7,
+      "Symbol": "BERRY_ID_ORAN",
+      "TreePicTable": "gPicTable_OranBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Oran",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "Id": 8,
+      "Symbol": "BERRY_ID_PERSIM",
+      "TreePicTable": "gPicTable_PersimBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Persim",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50
+      ]
+    },
+    {
+      "Id": 9,
+      "Symbol": "BERRY_ID_LUM",
+      "TreePicTable": "gPicTable_LumBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Lum",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56
+      ]
+    },
+    {
+      "Id": 10,
+      "Symbol": "BERRY_ID_SITRUS",
+      "TreePicTable": "gPicTable_SitrusBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Sitrus",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62
+      ]
+    },
+    {
+      "Id": 11,
+      "Symbol": "BERRY_ID_FIGY",
+      "TreePicTable": "gPicTable_FigyBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Figy",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68
+      ]
+    },
+    {
+      "Id": 12,
+      "Symbol": "BERRY_ID_WIKI",
+      "TreePicTable": "gPicTable_WikiBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Wiki",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74
+      ]
+    },
+    {
+      "Id": 13,
+      "Symbol": "BERRY_ID_MAGO",
+      "TreePicTable": "gPicTable_MagoBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Mago",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80
+      ]
+    },
+    {
+      "Id": 14,
+      "Symbol": "BERRY_ID_AGUAV",
+      "TreePicTable": "gPicTable_AguavBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Aguav",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86
+      ]
+    },
+    {
+      "Id": 15,
+      "Symbol": "BERRY_ID_IAPAPA",
+      "TreePicTable": "gPicTable_IapapaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Iapapa",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92
+      ]
+    },
+    {
+      "Id": 16,
+      "Symbol": "BERRY_ID_RAZZ",
+      "TreePicTable": "gPicTable_RazzBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Razz",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98
+      ]
+    },
+    {
+      "Id": 17,
+      "Symbol": "BERRY_ID_BLUK",
+      "TreePicTable": "gPicTable_RazzBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Razz",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98
+      ]
+    },
+    {
+      "Id": 18,
+      "Symbol": "BERRY_ID_NANAB",
+      "TreePicTable": "gPicTable_MagoBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Mago",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80
+      ]
+    },
+    {
+      "Id": 19,
+      "Symbol": "BERRY_ID_WEPEAR",
+      "TreePicTable": "gPicTable_WepearBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Wepear",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104
+      ]
+    },
+    {
+      "Id": 20,
+      "Symbol": "BERRY_ID_PINAP",
+      "TreePicTable": "gPicTable_IapapaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Iapapa",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92
+      ]
+    },
+    {
+      "Id": 21,
+      "Symbol": "BERRY_ID_POMEG",
+      "TreePicTable": "gPicTable_PomegBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Pomeg",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ]
+    },
+    {
+      "Id": 22,
+      "Symbol": "BERRY_ID_KELPSY",
+      "TreePicTable": "gPicTable_KelpsyBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Kelpsy",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116
+      ]
+    },
+    {
+      "Id": 23,
+      "Symbol": "BERRY_ID_QUALOT",
+      "TreePicTable": "gPicTable_WepearBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Wepear",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104
+      ]
+    },
+    {
+      "Id": 24,
+      "Symbol": "BERRY_ID_HONDEW",
+      "TreePicTable": "gPicTable_HondewBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Hondew",
+      "PaletteSlots": [
+        3,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122
+      ]
+    },
+    {
+      "Id": 25,
+      "Symbol": "BERRY_ID_GREPA",
+      "TreePicTable": "gPicTable_GrepaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Grepa",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128
+      ]
+    },
+    {
+      "Id": 26,
+      "Symbol": "BERRY_ID_TAMATO",
+      "TreePicTable": "gPicTable_TamatoBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Tamato",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134
+      ]
+    },
+    {
+      "Id": 27,
+      "Symbol": "BERRY_ID_CORNN",
+      "TreePicTable": "gPicTable_CornnBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Cornn",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140
+      ]
+    },
+    {
+      "Id": 28,
+      "Symbol": "BERRY_ID_MAGOST",
+      "TreePicTable": "gPicTable_PomegBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Pomeg",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ]
+    },
+    {
+      "Id": 29,
+      "Symbol": "BERRY_ID_RABUTA",
+      "TreePicTable": "gPicTable_RabutaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Rabuta",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146
+      ]
+    },
+    {
+      "Id": 30,
+      "Symbol": "BERRY_ID_NOMEL",
+      "TreePicTable": "gPicTable_NomelBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Nomel",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152
+      ]
+    },
+    {
+      "Id": 31,
+      "Symbol": "BERRY_ID_SPELON",
+      "TreePicTable": "gPicTable_SpelonBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Spelon",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158
+      ]
+    },
+    {
+      "Id": 32,
+      "Symbol": "BERRY_ID_PAMTRE",
+      "TreePicTable": "gPicTable_PamtreBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Pamtre",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164
+      ]
+    },
+    {
+      "Id": 33,
+      "Symbol": "BERRY_ID_WATMEL",
+      "TreePicTable": "gPicTable_RabutaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Rabuta",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146
+      ]
+    },
+    {
+      "Id": 34,
+      "Symbol": "BERRY_ID_DURIN",
+      "TreePicTable": "gPicTable_DurinBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Durin",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170
+      ]
+    },
+    {
+      "Id": 35,
+      "Symbol": "BERRY_ID_BELUE",
+      "TreePicTable": "gPicTable_HondewBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Hondew",
+      "PaletteSlots": [
+        3,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122
+      ]
+    },
+    {
+      "Id": 36,
+      "Symbol": "BERRY_ID_OCCA",
+      "TreePicTable": "gPicTable_OccaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Occa",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176
+      ]
+    },
+    {
+      "Id": 37,
+      "Symbol": "BERRY_ID_PASSHO",
+      "TreePicTable": "gPicTable_CornnBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Cornn",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140
+      ]
+    },
+    {
+      "Id": 38,
+      "Symbol": "BERRY_ID_WACAN",
+      "TreePicTable": "gPicTable_RazzBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Razz",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98
+      ]
+    },
+    {
+      "Id": 39,
+      "Symbol": "BERRY_ID_RINDO",
+      "TreePicTable": "gPicTable_TamatoBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Tamato",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134
+      ]
+    },
+    {
+      "Id": 40,
+      "Symbol": "BERRY_ID_YACHE",
+      "TreePicTable": "gPicTable_YacheBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Yache",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        177,
+        178,
+        179,
+        180,
+        181,
+        182
+      ]
+    },
+    {
+      "Id": 41,
+      "Symbol": "BERRY_ID_CHOPLE",
+      "TreePicTable": "gPicTable_ChopleBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Chople",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188
+      ]
+    },
+    {
+      "Id": 42,
+      "Symbol": "BERRY_ID_KEBIA",
+      "TreePicTable": "gPicTable_KebiaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Kebia",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194
+      ]
+    },
+    {
+      "Id": 43,
+      "Symbol": "BERRY_ID_SHUCA",
+      "TreePicTable": "gPicTable_ShucaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Shuca",
+      "PaletteSlots": [
+        3,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200
+      ]
+    },
+    {
+      "Id": 44,
+      "Symbol": "BERRY_ID_COBA",
+      "TreePicTable": "gPicTable_RawstBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Rawst",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ]
+    },
+    {
+      "Id": 45,
+      "Symbol": "BERRY_ID_PAYAPA",
+      "TreePicTable": "gPicTable_PayapaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Payapa",
+      "PaletteSlots": [
+        3,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206
+      ]
+    },
+    {
+      "Id": 46,
+      "Symbol": "BERRY_ID_TANGA",
+      "TreePicTable": "gPicTable_TangaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Tanga",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212
+      ]
+    },
+    {
+      "Id": 47,
+      "Symbol": "BERRY_ID_CHARTI",
+      "TreePicTable": "gPicTable_LansatBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Lansat",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218
+      ]
+    },
+    {
+      "Id": 48,
+      "Symbol": "BERRY_ID_KASIB",
+      "TreePicTable": "gPicTable_KasibBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Kasib",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224
+      ]
+    },
+    {
+      "Id": 49,
+      "Symbol": "BERRY_ID_HABAN",
+      "TreePicTable": "gPicTable_HabanBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Haban",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230
+      ]
+    },
+    {
+      "Id": 50,
+      "Symbol": "BERRY_ID_COLBUR",
+      "TreePicTable": "gPicTable_ColburBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Colbur",
+      "PaletteSlots": [
+        3,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236
+      ]
+    },
+    {
+      "Id": 51,
+      "Symbol": "BERRY_ID_BABIRI",
+      "TreePicTable": "gPicTable_LiechiBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Liechi",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        237,
+        238,
+        239,
+        240,
+        241,
+        242
+      ]
+    },
+    {
+      "Id": 52,
+      "Symbol": "BERRY_ID_CHILAN",
+      "TreePicTable": "gPicTable_GrepaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Grepa",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128
+      ]
+    },
+    {
+      "Id": 53,
+      "Symbol": "BERRY_ID_LIECHI",
+      "TreePicTable": "gPicTable_LiechiBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Liechi",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        237,
+        238,
+        239,
+        240,
+        241,
+        242
+      ]
+    },
+    {
+      "Id": 54,
+      "Symbol": "BERRY_ID_GANLON",
+      "TreePicTable": "gPicTable_HondewBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Hondew",
+      "PaletteSlots": [
+        3,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122
+      ]
+    },
+    {
+      "Id": 55,
+      "Symbol": "BERRY_ID_SALAC",
+      "TreePicTable": "gPicTable_AguavBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Aguav",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86
+      ]
+    },
+    {
+      "Id": 56,
+      "Symbol": "BERRY_ID_PETAYA",
+      "TreePicTable": "gPicTable_PomegBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Pomeg",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ]
+    },
+    {
+      "Id": 57,
+      "Symbol": "BERRY_ID_APICOT",
+      "TreePicTable": "gPicTable_GrepaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Grepa",
+      "PaletteSlots": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128
+      ]
+    },
+    {
+      "Id": 58,
+      "Symbol": "BERRY_ID_LANSAT",
+      "TreePicTable": "gPicTable_LansatBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Lansat",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218
+      ]
+    },
+    {
+      "Id": 59,
+      "Symbol": "BERRY_ID_STARF",
+      "TreePicTable": "gPicTable_CornnBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Cornn",
+      "PaletteSlots": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140
+      ]
+    },
+    {
+      "Id": 60,
+      "Symbol": "BERRY_ID_ENIGMA",
+      "TreePicTable": "gPicTable_DurinBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Durin",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170
+      ]
+    },
+    {
+      "Id": 61,
+      "Symbol": "BERRY_ID_MICLE",
+      "TreePicTable": "gPicTable_MicleBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Micle",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248
+      ]
+    },
+    {
+      "Id": 62,
+      "Symbol": "BERRY_ID_CUSTAP",
+      "TreePicTable": "gPicTable_CustapBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Custap",
+      "PaletteSlots": [
+        3,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        249,
+        250,
+        251,
+        252,
+        253,
+        254
+      ]
+    },
+    {
+      "Id": 63,
+      "Symbol": "BERRY_ID_JABOCA",
+      "TreePicTable": "gPicTable_JabocaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Jaboca",
+      "PaletteSlots": [
+        3,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        255,
+        256,
+        257,
+        258,
+        259,
+        260
+      ]
+    },
+    {
+      "Id": 64,
+      "Symbol": "BERRY_ID_ROWAP",
+      "TreePicTable": "gPicTable_RowapBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Rowap",
+      "PaletteSlots": [
+        3,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        261,
+        262,
+        263,
+        264,
+        265,
+        266
+      ]
+    },
+    {
+      "Id": 65,
+      "Symbol": "BERRY_ID_ROSELI",
+      "TreePicTable": "gPicTable_RoseliBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Roseli",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        267,
+        268,
+        269,
+        270,
+        271,
+        272
+      ]
+    },
+    {
+      "Id": 66,
+      "Symbol": "BERRY_ID_KEE",
+      "TreePicTable": "gPicTable_PechaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Pecha",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    {
+      "Id": 67,
+      "Symbol": "BERRY_ID_MARANGA",
+      "TreePicTable": "gPicTable_OccaBerryTree",
+      "TreePaletteTable": "gBerryTreePaletteSlotTable_Occa",
+      "PaletteSlots": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "FrameIds": [
+        0,
+        1,
+        2,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176
+      ]
+    }
+  ],
+  "Sparkle": {
+    "FrameIds": [
+      273,
+      274,
+      275,
+      276,
+      277,
+      278
+    ],
+    "Animation": [
+      {
+        "Frame": 0,
+        "DurationTicks": 8
+      },
+      {
+        "Frame": 1,
+        "DurationTicks": 8
+      },
+      {
+        "Frame": 2,
+        "DurationTicks": 8
+      },
+      {
+        "Frame": 3,
+        "DurationTicks": 8
+      },
+      {
+        "Frame": 4,
+        "DurationTicks": 8
+      },
+      {
+        "Frame": 5,
+        "DurationTicks": 8
+      },
+      {
+        "Frame": 0,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 1,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 2,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 3,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 4,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 5,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 0,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 1,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 2,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 3,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 4,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 5,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 0,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 1,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 2,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 3,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 4,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 5,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 0,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 1,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 2,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 3,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 4,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 5,
+        "DurationTicks": 4
+      },
+      {
+        "Frame": 0,
+        "DurationTicks": 8
+      },
+      {
+        "Frame": 1,
+        "DurationTicks": 8
+      },
+      {
+        "Frame": 2,
+        "DurationTicks": 8
+      },
+      {
+        "Frame": 3,
+        "DurationTicks": 8
+      },
+      {
+        "Frame": 4,
+        "DurationTicks": 8
+      },
+      {
+        "Frame": 5,
+        "DurationTicks": 8
+      }
+    ],
+    "PaletteSlot": 3,
+    "CenterOffsetX": 0,
+    "CenterOffsetY": -12,
+    "DurationTicks": 192
+  },
+  "Verification": {
+    "IndexedSourceSheets": 48,
+    "SpeciesSheets": 45,
+    "RgbaFrames": 279,
+    "ComparedRgbaPixels": 140544
+  }
+}

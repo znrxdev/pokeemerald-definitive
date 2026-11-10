@@ -1,9 +1,63 @@
 using Emerald.Core;
+using Emerald.World;
+using MapPosition=Emerald.World.MapPosition;
 
 namespace Emerald.Application;
 
+public sealed record BerryPlotView002(string Map,string LocalId,int PlotId,ushort X,ushort Y,BerryTreeState002 Tree)
+{
+    public BerryVisualState002 Visual {get;init;}=new(Tree.Berry,Tree.Stage,0,Tree.Stage!=BerryStage002.Empty,false,null);
+}
+
 public sealed partial class TraversalSession
 {
+    private MapPosition? _berryCameraFocus002;
+    private string? _berryVisualMap002;
+    private readonly Dictionary<int,BerryPlotAnimation002> _berryAnimations002=[];
+    public IReadOnlyList<BerryPlotView002> ActiveBerryPlots002()
+    {
+        var plots=_world.Maps.Find(_world.CurrentMap)!.Objects.Where(o=>o.BerryPlotId002.HasValue);
+        var views=new List<BerryPlotView002>();
+        foreach(var plot in plots)
+        {
+            if(_objects.Find(plot.LocalId) is not {IsInvisible:false} actor) continue;
+            int id=plot.BerryPlotId002!.Value;
+            var view=new BerryPlotView002(_world.CurrentMap,plot.LocalId,id,actor.X,actor.Y,_world.BerryPlot002(id));
+            if(_berryVisualMap002==view.Map && _berryAnimations002.TryGetValue(id,out var animation))
+                view=view with{Visual=animation.Snapshot};
+            views.Add(view);
+        }
+        return views;
+    }
+    private bool IsBerrySparkling002(int plotId)=>_berryVisualMap002==_world.CurrentMap &&
+        _berryAnimations002.TryGetValue(plotId,out var animation) && animation.Snapshot.Sparkling;
+    private void MarkBerryPicked002(int plotId)
+    {
+        if(_berryVisualMap002==_world.CurrentMap && _berryAnimations002.TryGetValue(plotId,out var animation))
+            animation.JustPicked();
+    }
+    private void TickBerryVisuals002()
+    {
+        if(!IsCampaign || Events?.WallyTutorial002?.IsActive==true || Events?.TrainerBattles?.Phase==TrainerCampaignPhase098.Active) return;
+        if(_berryVisualMap002!=_world.CurrentMap)
+        {
+            _berryVisualMap002=_world.CurrentMap;
+            _berryAnimations002.Clear();
+        }
+        foreach(var plot in ActiveBerryPlots002())
+        {
+            if(_berryAnimations002.TryGetValue(plot.PlotId,out var animation)) animation.Tick(plot.Tree);
+            else _berryAnimations002.Add(plot.PlotId,new(plot.Tree));
+        }
+    }
+    private void ObserveBerryCamera002()
+    {
+        if(!IsCampaign || _berryCameraFocus002==_world.Position) return;
+        _berryCameraFocus002=_world.Position;
+        foreach(var plot in ActiveBerryPlots002())
+            if(plot.Tree.StopGrowth && Math.Abs(plot.X-_world.Position.X)<=7 && Math.Abs(plot.Y-_world.Position.Y)<=4)
+                _world.SetBerryPlot002(plot.PlotId,BerryGrowthRules002.Seen(plot.Tree));
+    }
     private int _berryFieldFrames002;
     private bool _berryTimeDeferred002;
     private bool BerryFieldOwnsTime002=>Events?.IsActive!=true && !WildOwnsInput && !RecoveryOwnsInput && Truck?.Snapshot.InputLocked!=true;
@@ -14,6 +68,7 @@ public sealed partial class TraversalSession
         if(!IsCampaign || !BerryFieldOwnsTime002) return;
         if(_berryTimeDeferred002 || ++_berryFieldFrames002>=8192)
         { _berryFieldFrames002=0; _berryTimeDeferred002=false; ProcessBerryTime002(); }
+        if(_remaining==0) ObserveBerryCamera002();
     }
     // field_specials.c InPokemonCenter uses this exact list, not an indoor
     // suffix heuristic (the League and communication rooms are included).

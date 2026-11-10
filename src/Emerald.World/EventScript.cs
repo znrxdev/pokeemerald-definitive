@@ -98,7 +98,7 @@ public sealed class EventScriptExecutor
             switch (op.Code)
             {
                 case EventOpCode.SourceNoOp:
-                    if(op.Argument is not("TextColorUnused" or "FollowingPokemonDisabled" or "NormalContextRematchScanInactive002"))throw new NotSupportedException("Unreviewed source no-op.");_pc++;break;
+                    if(op.Argument is not("TextColorUnused" or "FollowingPokemonDisabled" or "NormalContextRematchScanInactive002" or "SourceItemDescriptionsDisabled002"))throw new NotSupportedException("Unreviewed source no-op.");_pc++;break;
                 case EventOpCode.StartTrainerBattle:
                     var trainerService=services?.TrainerBattles??throw new NotSupportedException("Verified trainer battle context/service unavailable; no battle committed.");
                     if(op.Value is not(0 or 1)||op.Value==1&&!string.IsNullOrEmpty(op.Target))throw new NotSupportedException("Unreviewed trainer entry profile.");
@@ -200,7 +200,7 @@ public sealed class EventScriptExecutor
                     _pc++;
                     break;
                 case EventOpCode.CopyVar:
-                    var copiedValue = Context.Vars.GetValueOrDefault(op.Target);
+                    var copiedValue = services?.State?.ReadVariable(op.Target) ?? Context.Vars.GetValueOrDefault(op.Target);
                     Context.Vars[op.Argument] = copiedValue;
                     if (services?.State is { } copyState) copyState.SetVariable(op.Argument, copiedValue);
                     else world?.SetVar(op.Argument, copiedValue);
@@ -311,7 +311,7 @@ public sealed class EventScriptExecutor
                     _pc++;
                     break;
                 case EventOpCode.BranchIf:
-                    if (Context.Vars.GetValueOrDefault(op.Argument) == op.Value)
+                    if ((services?.State?.ReadVariable(op.Argument) ?? Context.Vars.GetValueOrDefault(op.Argument)) == op.Value)
                     {
                         if (!int.TryParse(op.Target, out var branchPc) || branchPc < 0 || branchPc >= _operations.Count)
                             throw new InvalidOperationException($"Branch target '{op.Target}' is invalid.");
@@ -320,7 +320,7 @@ public sealed class EventScriptExecutor
                     else _pc++;
                     break;
                 case EventOpCode.BranchIfNot:
-                    if (Context.Vars.GetValueOrDefault(op.Argument) != op.Value)
+                    if ((services?.State?.ReadVariable(op.Argument) ?? Context.Vars.GetValueOrDefault(op.Argument)) != op.Value)
                     {
                         if (!int.TryParse(op.Target, out var notBranchPc) || notBranchPc < 0 || notBranchPc >= _operations.Count)
                             throw new InvalidOperationException($"Branch target '{op.Target}' is invalid.");

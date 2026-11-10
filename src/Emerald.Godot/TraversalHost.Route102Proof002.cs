@@ -48,6 +48,8 @@ public partial class TraversalHost
             {DriveWallyProof002();return;}
             if(_route102ProofMode is "berry-save" or "berry-read")
             {DriveBerryPersistenceProof002();return;}
+            if(_route102ProofMode is "berry-plots" or "berry-plots-read" or "berry-water")
+            {DriveBerryPlotsProof002();return;}
             if (_route102ProofMode == "read")
             {
                 if (_session.SaveBlockedReason is null) FinishRoute102Proof002();
