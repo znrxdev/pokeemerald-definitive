@@ -1,5 +1,6 @@
 using Emerald.Core;
 using Emerald.World;
+using System.Text.Json;
 
 namespace Emerald.Application;
 
@@ -9,6 +10,21 @@ internal sealed class SourceFieldItemUse002(WorldState world,ApplicationGameStat
     private int _ticks;
     private bool _sounded;
     public bool Pending {get;private set;}
+
+    public string RejectUnavailableFieldUse(ItemId item)
+    {
+        if(Pending || state.Inventory.Count(item)==0)
+            throw new InvalidOperationException("The field item no longer owns a valid bag selection.");
+        if(item==ItemId.EscapeRope)
+        {
+            using var header=JsonDocument.Parse(world.Maps.Find(world.CurrentMap)!.OriginalHeaderJson);
+            if(header.RootElement.GetProperty("allow_escaping").GetBoolean())
+                throw new NotSupportedException("Escape-enabled maps require the source Dig/Escape destination and animation contract; no item or World state changed.");
+        }
+        else if(!SourceFieldItemText002.IsBattleOnly(item))
+            throw new ArgumentOutOfRangeException(nameof(item));
+        return SourceFieldItemText002.DadsAdvice(world.PlayerName);
+    }
 
     public string? BeginRepel()
     {

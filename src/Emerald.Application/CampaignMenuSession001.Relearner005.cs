@@ -65,6 +65,8 @@ public sealed partial class CampaignMenuSession001
 
     public void TickSourceUi005()
     {
+        if(_page=="Notice" && _fieldNoticeText002 is {} text)
+        {text.Tick(SourceOptions005);_revision++;return;}
         if(FieldItems002?.Pending==true)
         {
             if(FieldItems002.Tick() is {} message)Notice(message,"Bag");

@@ -40,6 +40,8 @@ public partial class TraversalHost
                 DriveRepelProof002();
                 return;
             }
+            if(_route102ProofMode=="field-items")
+            {DriveFieldItemsProof002();return;}
             if (_route102ProofMode == "read")
             {
                 if (_session.SaveBlockedReason is null) FinishRoute102Proof002();

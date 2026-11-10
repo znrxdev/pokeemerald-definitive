@@ -24,6 +24,7 @@ public sealed record CampaignMenuView001(string Page,string Title,IReadOnlyList<
     public StorageView005? Storage { get; init; }
     public CampaignCommerceView005? Commerce { get; init; }
     public PokedexView002? Pokedex { get; init; }
+    public string? FullFieldNotice002 {get;init;}
 }
 public sealed record CampaignMenuItemView001(ItemId Id,string Name,ushort Quantity,string Description);
 
@@ -120,7 +121,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         if (returnToCommerce) _selected = Math.Min(_commerceListSelection005,Entries.Length-1);
         _revision++;
     }
-    private void Notice(string text,string destination){_notice=text;_return=destination;Set("Notice");}
+    private void Notice(string text,string destination){_fieldNoticeText002=null;_notice=text;_return=destination;Set("Notice");}
     private void Close(){_page="Closed";_revision++;if(_eventOwner is not null)_eventDone=true;}
     private string[] Entries=>_page switch
     {
@@ -159,7 +160,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         {
             string title=_page switch{"Pause"=>"MENU","Bag" or "GiveBag" or "Deposit" or "Sell"=>Pockets[_pocket].Replace("POCKET_","").Replace('_',' '),"Mart" or "Buy"=>"POKéMON MART",_=>_page.ToUpperInvariant()};
             var details=new List<string>();
-            if(_page is "Notice" or "PartyNotice" or "ReplaceHeldIntro" or "ReplaceHeld" or "BagSortNotice")details.Add(_notice);
+            if(_page is "Notice" or "PartyNotice" or "ReplaceHeldIntro" or "ReplaceHeld" or "BagSortNotice")details.Add(VisibleNotice002());
             if(_page is "Mart" or "Buy" or "Sell" or "Quantity" or "Confirm")details.Add("MONEY $"+state.Wallet.Money);
             if(_page=="Quantity")details.Add($"How many? x{_quantity} / {_quantityMax}");
             if(_page=="Confirm")details.Add($"{_transaction.ToUpperInvariant()} x{_quantity} {Definition(_item).Name}?");
@@ -188,6 +189,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 BagScroll=Math.Min(_bagScrolls[_pocket],Math.Max(0,Bag.Length+1-8)),
                 PartySelection=IsPartyPicker?(_selected<Slots.Length?Slots[_selected]:6):_partySlot,
                 ParentPage=_return,
+                FullFieldNotice002=_page=="Notice"&&_fieldNoticeText002 is not null?_notice:null,
                 BagMoveFrom = _page == "MoveBag" ? _bagMoveFrom005 : null,
                 Summary = _page is "Summary" or "SummaryRelearnPick" ? SummaryView005() : null,
                 Relearner = _page is "Relearn" or "SummaryRelearnPick" ? RelearnerView005() : null,
@@ -224,6 +226,8 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         if (_page is "Notice" or "PartyNotice")
         {
             if (command is not (CampaignMenuCommand001.Confirm or CampaignMenuCommand001.Cancel)) return false;
+            if(_page=="Notice" && _fieldNoticeText002 is {Complete:false} text)
+            {text.RevealToNextPause();_revision++;return true;}
             if (_page == "Notice" && _return == "Buy" && _pendingPremierBonus > 0)
             {
                 ushort amount = CompletePremierBonus();
@@ -372,6 +376,8 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                     Set("Bag");
                     if(message is not null)Notice(message,"Bag");
                 }
+                else if(label=="USE" && (_item==ItemId.EscapeRope || SourceFieldItemText002.IsBattleOnly(_item)))
+                    FieldItemNotice002((FieldItems002??throw new NotSupportedException("Field items require the World owner.")).RejectUnavailableFieldUse(_item));
                 else if(label is "USE" or "GIVE"&&state.Party.Count==0)Notice("There is no\nPOKéMON.","Bag");
                 else if(label=="USE")Set("ItemTarget");else if(label=="GIVE")Set("GiveTarget");else if(label=="TOSS")Quantity("TossBag",SelectedBagQuantity008,"Bag");break;
             case "ItemTarget":

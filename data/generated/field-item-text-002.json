@@ -1,0 +1,20 @@
+{
+  "Schema": 1,
+  "SourceHashes": {
+    "src/strings.c": "81d68e1abd6436210af309bcbfc89f01d8e857e4237d74a90d8e02e949b679de",
+    "src/item_use.c": "10118cee1840bf8a93484088357e55ae0c6b8a3a84d4fcff994ca965961fed8b",
+    "src/data/items.h": "107f1b78a457f3a9c48749f325d674b62fe559b0ebfc365db13e82b00b19ecd3"
+  },
+  "Messages": {
+    "gText_DadsAdvice": "DAD's advice…\n{PLAYER}, there's a time and place for\neverything!"
+  },
+  "Raw": {
+    "gText_DadsAdvice": "DAD's advice…\\n{PLAYER}, there's a time and place for\\leverything!{PAUSE_UNTIL_PRESS}"
+  },
+  "FieldUnavailableItems": [
+    121,
+    122,
+    125
+  ],
+  "EscapeRequires": "CheckFollowerNPCFlag(CAN_LEAVE_ROUTE) && gMapHeader.allowEscaping"
+}
