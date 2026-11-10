@@ -47,10 +47,19 @@ public static class SourceProgressionRules067
         return moves;
     }
     public static PartyPokemon CreateOrdinaryWild(SpeciesId species,byte level,ref Sfc32Random random)
+        =>CreateSourceRandom002(species,level,ref random,false);
+    /// <summary>CreateMaleMon source route: filter personality before the IV
+    /// draw. This is generation only, with no encounter or acquisition effects.</summary>
+    public static PartyPokemon CreateMaleRandom002(SpeciesId species,byte level,ref Sfc32Random random)
+        =>CreateSourceRandom002(species,level,ref random,true);
+    private static PartyPokemon CreateSourceRandom002(SpeciesId species,byte level,ref Sfc32Random random,bool maleOnly)
     {
         var data=SpeciesCatalog.Get(species);var moves=InitialMoves(species,level);
         if(data.PerfectIVCount!=0)throw new NotSupportedException("Guaranteed perfect wild IVs are not supported.");
-        uint personality=random.Next32(),ivs=random.Next32();
+        if(maleOnly && data.GenderRatio>=254)throw new NotSupportedException("The species cannot satisfy the source male personality requirement.");
+        uint personality;
+        do{personality=random.Next32();}while(maleOnly&&(personality&255)<data.GenderRatio);
+        uint ivs=random.Next32();
         var values=new IndividualValues((byte)(ivs&31),(byte)(ivs>>5&31),(byte)(ivs>>10&31),(byte)(ivs>>16&31),(byte)(ivs>>21&31),(byte)(ivs>>26&31));
         int abilityIndex=data.Abilities[1]!=0?(int)(personality&1):0;
         var pokemon=new PersistentPokemon(species,level,ExperienceTables.For(data.GrowthRate,level),(NatureId)(personality%25),values,new(),checked((ushort)data.Abilities[abilityIndex]));

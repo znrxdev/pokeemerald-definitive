@@ -63,6 +63,16 @@ public sealed partial class BattleState
     public int? CurrentTurnTieIndex { get; private set; }
     public int? NextTurnTieIndex=>_nextTieIndex;
     public IReadOnlyList<OrderPreparation067> LastOrderPreparation {get;private set;}=[];
+    /// <summary>Source FIRST_TURN_EVENTS_GET_DATA prepares the initial tie
+    /// order before controllers choose moves. Subsequent turns already retain
+    /// their next tie index from the shared end-of-turn boundary.</summary>
+    public int PrepareInitialActionOrder002(ref Sfc32Random random)
+    {
+        RequireSingles();
+        if(Status!=BattleStatus.AwaitingAction||CurrentTurnTieIndex is not null||RequiresEntryEvents067)
+            throw new InvalidOperationException("Initial order preparation requires settled entries before the first action.");
+        return _nextTieIndex??=ActionOrderResolver.DrawTieIndex(ref random);
+    }
     private readonly BattleParticipant067[] _participants;
     private int _attackerIndex,_defenderIndex=1;
     private BattleParticipant067 Acting=>_participants[_attackerIndex];

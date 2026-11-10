@@ -55,6 +55,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
     public void Tick(long tick)
     {
+        WallyTutorial002.Tick(tick);
         RegionMap008?.Tick();
         _pcScreen001.Tick();
         if (_fadeOwner is not null)
@@ -141,6 +142,9 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
     public bool Execute(string execution,string special,string argument)
     {
+        if(special is "SavePlayerParty" or "LoadWallyZigzagoon" or "StartWallyTutorialBattle" or "LoadPlayerParty")
+            return ExecuteWally002(execution,special);
+        if(special=="InitBirchState"){world.SetVar("VAR_BIRCH_STATE",0);return true;}
         if(special=="InitUnionRoom")
         {
             if(!SourceWhiteoutRules067.IsStandardCenter(world.Maps.Find(world.CurrentMap)!))
@@ -280,6 +284,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
     }
     public void Cancel(string execution)
     {
+        WallyTutorial002.Cancel(execution);
         if (_completedMenu005?.Owner == execution) _completedMenu005 = null;
         if (_healing?.ExecutionId == execution)
         {

@@ -35,6 +35,7 @@ public sealed partial class WorldEventSession
     public WorldClock ClockState {get;}
     public WallClockSession Clock {get;}
     public StarterRescueSession? StarterBattle {get;}
+    public WallyTutorialSession002? WallyTutorial002=>_specials?.WallyTutorial002;
     private readonly SourceSceneSpecials? _specials;
     private readonly SourceFieldEffectSession _effects=new();
     public IReadOnlyList<SourceEmotePose> Emotes=>_effects.Poses.ToArray();
@@ -90,7 +91,10 @@ public sealed partial class WorldEventSession
     public void Tick(long tick,Facing? held)
     {
         if(tick<=_tick)return;
-        _tick=tick;_movement.ObserveTick(tick);_dialogue.Tick();Clock.Tick(held);Fanfare?.Tick(tick);_specials?.Tick(tick);_effects.Tick(tick,_world.CurrentMap,_objects,_movement.Signals);
+        _tick=tick;_movement.ObserveTick(tick);_dialogue.Tick();Clock.Tick(held);Fanfare?.Tick(tick);
+        try{_specials?.Tick(tick);}
+        catch(Exception ex){Recover(ex);return;}
+        _effects.Tick(tick,_world.CurrentMap,_objects,_movement.Signals);
         if(Menus001 is { EventOwned:true } eventMenu)eventMenu.TickSourceUi005();
         if(!IsActive && held is null)RequiresNeutralInput=false;
         if(!IsActive || !_content.MovementEnabled)return;
