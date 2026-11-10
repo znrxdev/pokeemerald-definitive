@@ -17,6 +17,7 @@ public sealed class CampaignRoute103Replay001(PlayerAvatar avatar,int starter=2)
         var events=s.Events!;var state=s.Snapshot;bool won=s.WorldSnapshot.Flags.Contains("FLAG_DEFEATED_RIVAL_ROUTE103");
         if(events.Choice is {} choice)return new(SourceAnswer:true,Stage:"Source yes/no");
         if(events.Nickname is not null)return new(CancelNickname:true);
+        if(events.Snapshot.Dialogue is not null && !events.CanConfirmDialogue)return new();
         if(events.Snapshot.Dialogue is not null)return new(Confirm:true,Stage:"Source dialogue");
         if(trainer is {} rival)return new(BattleCommand:Fight(rival),Stage:"Real source rival battle");
         if(s.WildMenu is {} wild)
@@ -26,7 +27,7 @@ public sealed class CampaignRoute103Replay001(PlayerAvatar avatar,int starter=2)
         }
         if(s.RecoveryOwnsInput){_healedForRival=false;_needHeal=false;if(s.Whiteout?.Destination is not null&&s.Snapshot.Map.Contains("HOUSE",StringComparison.Ordinal))_targetLevel=Math.Max(_targetLevel,s.Party.Active!.Pokemon.Level+1);return new(Stage:"Original home whiteout");}
         if(events.IsActive&&events.TrainerBattles?.Phase==TrainerCampaignPhase098.Lost)return new(Stage:"Await trainer loss recovery");
-        if(events.IsActive||events.RequiresNeutralInput||state.Phase!="Idle"||s.WarpSnapshot.InputLocked||s.WarpSnapshot.RequiresNeutralInput||s.Lifecycle?.InputLocked==true)return new();
+        if(events.IsActive||events.RequiresNeutralInput||s.WildRequiresNeutralInput||state.Phase!="Idle"||s.WarpSnapshot.InputLocked||s.WarpSnapshot.RequiresNeutralInput||s.Lifecycle?.InputLocked==true)return new();
         if(won)return new(Stage:"Rival complete");
         if(s.Party.Active!.CurrentHp<s.Party.Active.MaxHp/2||s.Party.Active.Moves.Where(m=>MoveCatalog.Get((MoveId)m.MoveId).Category!=MoveCategory.Status).All(m=>m.CurrentPp==0))_needHeal=true;
         if(s.Party.Active.Pokemon.Level>=_targetLevel&&!_healedForRival)_needHeal=true;

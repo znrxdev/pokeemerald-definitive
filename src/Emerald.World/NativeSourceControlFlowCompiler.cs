@@ -38,6 +38,8 @@ public static class NativeSourceControlFlowCompiler
                 SourceCampaignServiceLowering001.ProjectNurseConditions(root, lines);
             if(label=="EventScript_SprayWoreOff" && relative=="data/scripts/repel.inc")
                 SourceSprayCompiler002.Project(root,lines);
+            if(label=="CableClub_OnResume" && relative=="data/scripts/cable_club.inc")
+                SourceCampaignServiceLowering001.ProjectCenterResume002(root,lines);
             bool sourceMessageTiming = relative is "data/scripts/pkmn_center_nurse.inc" or "data/scripts/pc.inc" ||
                 label=="EventScript_SprayWoreOff" && relative=="data/scripts/repel.inc" ||
                 relative.EndsWith("_PokemonCenter_1F/scripts.inc", StringComparison.Ordinal);

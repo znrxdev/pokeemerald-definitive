@@ -58,8 +58,9 @@ public sealed class OpeningAcceptanceReplay001(PlayerAvatar avatar,int starter=2
             throw new InvalidOperationException("Unexpected menu owner during "+_phase);
         }
         if(e.Choice is {} choice)return Input(new(SourceAnswer:true));
+        if(e.Snapshot.Dialogue is not null && !e.CanConfirmDialogue)return Input(new());
         if(e.Snapshot.Dialogue is not null)return Input(new(Confirm:true));
-        if(e.IsActive||e.RequiresNeutralInput||s.Snapshot.Phase!="Idle"||s.WarpSnapshot.InputLocked||s.WarpSnapshot.RequiresNeutralInput||s.Lifecycle?.InputLocked==true)return Input(new());
+        if(e.IsActive||e.RequiresNeutralInput||s.WildRequiresNeutralInput||s.Snapshot.Phase!="Idle"||s.WarpSnapshot.InputLocked||s.WarpSnapshot.RequiresNeutralInput||s.Lifecycle?.InputLocked==true)return Input(new());
         string map=s.Snapshot.Map;
         if(_phase=="HomePC")
         {

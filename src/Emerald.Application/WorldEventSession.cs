@@ -53,6 +53,9 @@ public sealed partial class WorldEventSession
     private string _lastResult="Ready";
     public bool IsActive { get; private set; }
     public bool RequiresNeutralInput { get; private set; }
+    public bool CanConfirmDialogue=>IsActive && _dialogue.Snapshot is not null &&
+        (_executor?.Context.Phase is WorldEventPhase.SuspendedForChoice or WorldEventPhase.SuspendedForText ||
+         TrainerBattles?.Phase is TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.DefeatText);
     internal void ApplyFieldOptions008(GameOptions options)
     {
         options.Validate();
@@ -233,6 +236,9 @@ public sealed partial class WorldEventSession
         if(!IsActive || _executor?.ExecutionId!=executionId || _dialogue.Snapshot?.Revision!=revision)return Result(false,"StaleDialogueAcknowledgement");
         if (_executor.Context.Phase == WorldEventPhase.SuspendedForSound)
             return Result(false, "SoundWaitOwnsInput");
+        if(_executor.Context.Phase is not(WorldEventPhase.SuspendedForChoice or WorldEventPhase.SuspendedForText) &&
+            TrainerBattles?.Phase is not(TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.DefeatText))
+            return Result(false,"SourceWaitOwnsInput");
         try
         {
             if(_dialogue.Reveal())return Result(true,"TextRevealed");

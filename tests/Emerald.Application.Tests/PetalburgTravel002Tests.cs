@@ -7,6 +7,31 @@ namespace Emerald.Application.Tests;
 
 public sealed class PetalburgTravel002Tests
 {
+    [Fact]
+    public void SourceApplyMovementKeepsTheUnfinishedActorScriptAndItsWaitToken()
+    {
+        var map=ImportedWorldAdapter.Adapt(Imported("City"));
+        var world=new WorldState(map.Id,29,16,Facing.Left,new WorldMapCatalogue([map]));
+        var objects=new NativeObjectRegistry();
+        objects.EnterMap(map.Id,world,[new(map.Id,"ACTOR","OBJ_EVENT_GFX_BOY_2",28,16,Facing.Left,
+            "MOVEMENT_TYPE_FACE_LEFT","","","test/independent-movement","")]);
+        var scheduler=new NativeMovementScheduler(world,objects);
+        var first=new TimedMovementProgram("First","test/independent-movement",new('a',64),
+            [new("walk_in_place_faster_left",Facing.Left,true,SourceMovementKind.InPlace,4)]);
+        var second=new TimedMovementProgram("Second","test/independent-movement",new('a',64),
+            [new("walk_in_place_faster_right",Facing.Right,true,SourceMovementKind.InPlace,4)]);
+        var original=scheduler.ApplyScriptedProgram("owner","ACTOR",first);
+        Assert.Equal(original.Token,scheduler.ApplyScriptedProgram("owner","ACTOR",second).Token);
+        Assert.Throws<InvalidOperationException>(()=>scheduler.ApplyScriptedProgram("other-owner","ACTOR",second));
+        Assert.Throws<InvalidOperationException>(()=>scheduler.ApplyProgram("owner","ACTOR",second));
+        for(int tick=1;tick<=4;tick++)scheduler.AdvanceClock("owner",tick);
+        Assert.True(scheduler.IsComplete("owner",original.Token));
+        Assert.Equal(Facing.Left,objects.Find("ACTOR")!.Facing);
+        Assert.Single(scheduler.Signals,s=>s.Kind=="ProgramAlreadyActive");
+        Assert.DoesNotContain(scheduler.Signals,s=>s.Kind=="StepStarted"&&s.Command=="walk_in_place_faster_right");
+        Assert.NotEqual(original.Token,scheduler.ApplyScriptedProgram("owner","ACTOR",second).Token);
+    }
+
     private static ImportedMap Imported(string name) => JsonSerializer.Deserialize<ImportedMap>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Petalburg002", name + ".json")))!;
 

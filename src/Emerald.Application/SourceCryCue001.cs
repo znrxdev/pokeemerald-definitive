@@ -25,7 +25,7 @@ public sealed class SourceCryBoundary001
         SpeciesId.Poochyena => "res://AudioCampaign001/poochyena.wav",
         SpeciesId.Zigzagoon => "res://AudioCampaign001/zigzagoon.wav",
         SpeciesId.Wurmple => "res://AudioCampaign001/wurmple.wav",
-        _ => null
+        _ => SourceBattleSpecies002.Find(species)?.CryResource
     };
 
     // Task_AskConfirmStarter calls PlayCry_Normal once when entering the

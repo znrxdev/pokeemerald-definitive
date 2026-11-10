@@ -24,5 +24,8 @@
     <None Include="../../src/Emerald.Godot/Imported/PetalburgCity_Mart/map.json" Link="Petalburg002/Mart.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Events/petalburg-mart-002.json" Link="Petalburg002/MartEvents.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Events/repel-events-002.json" Link="NewGameCorpus/Events/repel-events-002.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Events/center-resume-002.json" Link="NewGameCorpus/Events/center-resume-002.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Events/petalburg-world-002.json" Link="Petalburg002/WorldEvents.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Events/petalburg-lifecycle-002.json" Link="Petalburg002/CityLifecycle.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 <ItemGroup><None Include="../../src/Emerald.Godot/Events/post-rival-lab-006-r2.json" Link="NewGameCorpus/Events/post-rival-lab-006-r2.json" CopyToOutputDirectory="PreserveNewest"/></ItemGroup></Project>

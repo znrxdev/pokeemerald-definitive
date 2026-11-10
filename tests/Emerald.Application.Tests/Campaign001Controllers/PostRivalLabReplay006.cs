@@ -15,8 +15,9 @@ public sealed class PostRivalLabReplay006
         if (s.WildMenu?.Snapshot is { } wild)
             return new(BattleCommand: wild.Phase == "Actions"
                 ? BattleMenuGrid001.Toward(wild.ActionSelection, 3) : CampaignBattleCommand.Confirm);
+        if(e.Snapshot.Dialogue is not null && !e.CanConfirmDialogue)return new();
         if (e.Snapshot.Dialogue is not null) return new(Confirm: true);
-        if (e.IsActive || e.RequiresNeutralInput || s.Snapshot.Phase != "Idle" ||
+        if (e.IsActive || e.RequiresNeutralInput || s.WildRequiresNeutralInput || s.Snapshot.Phase != "Idle" ||
             s.WarpSnapshot.InputLocked || s.WarpSnapshot.RequiresNeutralInput || s.Lifecycle?.InputLocked == true)
             return new();
         var p = s.Snapshot;

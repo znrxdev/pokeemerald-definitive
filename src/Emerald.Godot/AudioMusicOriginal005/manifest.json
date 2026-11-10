@@ -1932,6 +1932,37 @@
       "SampleRate": 44100,
       "WavSha256": "3b82de648b8aa4fb4f6fea0fe3c88fe4f76683b98c8aa41aeb99c708fdf84c5a",
       "RendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8"
+    },
+    {
+      "Id": "MUS_PETALBURG",
+      "Source": "sound/songs/midi/mus_petalburg.s",
+      "SourceSha256": "492073192af936181af571dcfdb454e6a46b6bedc1a3899969398fe2540cb748",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 35,
+        "space64": 1
+      },
+      "LoopBeginFrame": 1436943,
+      "LoopEndFrame": 2787393,
+      "LoopMarkers": [
+        [
+          1,
+          1436943,
+          1632
+        ],
+        [
+          2,
+          2787393,
+          3168
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 2787393,
+      "SampleRate": 44100,
+      "WavSha256": "47481f0a6e38da44b493301611adef9489024aafb6b6716ec7d3a52150db9c97",
+      "RendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8"
     }
   ],
   "SchemaVersion": 1

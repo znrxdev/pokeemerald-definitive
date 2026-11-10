@@ -141,6 +141,14 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
     public bool Execute(string execution,string special,string argument)
     {
+        if(special=="InitUnionRoom")
+        {
+            if(!SourceWhiteoutRules067.IsStandardCenter(world.Maps.Find(world.CurrentMap)!))
+                throw new NotSupportedException("Portable Union Room resume is represented only in standard Centers.");
+            // src/link.c ShouldCheckForUnionRoom returns FALSE for PORTABLE.
+            // Communication is additionally excluded by the approved maintenance gate.
+            return true;
+        }
         if(special.StartsWith("BufferSourceItem002:",StringComparison.Ordinal))
         {
             var args=special.Split(':');

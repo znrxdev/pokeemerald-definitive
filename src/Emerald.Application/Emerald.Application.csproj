@@ -8,5 +8,6 @@
   <ItemGroup><EmbeddedResource Include="../../data/generated/storage-release-005.json" LogicalName="Emerald.Application.Data.storage-release-005.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/region-map-opening-008.json" LogicalName="Emerald.Application.Data.region-map-opening-008.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/field-item-text-002.json" LogicalName="Emerald.Application.Data.field-item-text-002.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../data/generated/battle-species-002.json" LogicalName="Emerald.Application.Data.battle-species-002.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/whiteout-rules-067.json" LogicalName="Emerald.Application.Data.whiteout-rules-067.json" /><EmbeddedResource Include="../../data/generated/whiteout-reset-067.json" LogicalName="Emerald.Application.Data.whiteout-reset-067.json" /></ItemGroup>
 </Project>

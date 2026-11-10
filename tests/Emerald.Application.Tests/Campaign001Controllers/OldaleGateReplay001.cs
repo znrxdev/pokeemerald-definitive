@@ -25,6 +25,7 @@ public sealed class OldaleGateReplay001
         _stableTownState??=current;
         if(current!=_stableTownState)throw new InvalidOperationException("The source town gate changed RNG, party, inventory or money.");
         if(e.Snapshot.EventId=="OldaleTown_EventScript_BlockedPath"&&e.IsActive)_blockedEventSeen=true;
+        if(e.Snapshot.Dialogue is not null && !e.CanConfirmDialogue)return new();
         if(e.Snapshot.Dialogue is not null)return new(Confirm:true);
         if(e.IsActive||e.RequiresNeutralInput||p.Phase!="Idle"||s.WarpSnapshot.InputLocked||s.Lifecycle?.InputLocked==true)return new();
         var npc=s.Actors.Single(a=>a.LocalId=="LOCALID_FOOTPRINTS_MAN");

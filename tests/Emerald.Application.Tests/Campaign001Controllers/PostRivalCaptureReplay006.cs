@@ -30,8 +30,9 @@ public sealed class PostRivalCaptureReplay006
             return new(BattleCommand:CampaignBattleCommand.Confirm);
         }
         if(e.Choice is not null)return new(SourceAnswer:true);
+        if(e.Snapshot.Dialogue is not null && !e.CanConfirmDialogue)return new();
         if(e.Snapshot.Dialogue is not null)return new(Confirm:true);
-        if(e.IsActive || e.RequiresNeutralInput || s.Snapshot.Phase!="Idle" || s.WarpSnapshot.InputLocked ||
+        if(e.IsActive || e.RequiresNeutralInput || s.WildRequiresNeutralInput || s.Snapshot.Phase!="Idle" || s.WarpSnapshot.InputLocked ||
             s.WarpSnapshot.RequiresNeutralInput || s.Lifecycle?.InputLocked==true)return new();
         var p=s.Snapshot;
         if(p.Map=="MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB")return OpeningAcceptanceReplay001.ToWarp(s,"MAP_LITTLEROOT_TOWN");

@@ -16,6 +16,7 @@ public sealed partial class TraversalSession
     public IReadOnlyList<WildEncounterObservation001> WildObservations=>_wildObservations.AsReadOnly();
     public IReadOnlyList<EncounterActionResult> LastWildResults {get;private set;}=[];
     public bool WildOwnsInput=>WildBattle is not null;
+    public bool WildRequiresNeutralInput=>_wildNeutral;
     private void ResetWildOnMapEntry()=>_wildEncounters?.ResetOnEntry();
     private void TryWildOnCompletedStep(bool coordinateCandidate)
     {

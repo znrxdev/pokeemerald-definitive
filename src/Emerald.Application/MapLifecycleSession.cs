@@ -20,12 +20,13 @@ internal sealed class MapLifecycleSession
     {
         _entry++;_entryCallbacks.Clear();_callback=_reason=null;
         if(!_maps.TryGetValue(_world.CurrentMap,out var map)){_phase="NotRegistered";return;}
-        // This increment integrates transition callbacks. Load/resume adapters remain explicit capabilities.
+        // Existing reduced hosts retain their transition-only contract.
         foreach(var callback in map.Callbacks.Where(c=>c.Kind=="MAP_SCRIPT_ON_TRANSITION"))_entryCallbacks.Enqueue(callback.Label);
         if(_full)
         {
             foreach(var callback in map.Callbacks.Where(c=>c.Kind=="MAP_SCRIPT_ON_LOAD"))_entryCallbacks.Enqueue(callback.Label);
-            // Evaluate the source table after transition/load callbacks, not against stale entry vars.
+            foreach(var callback in map.Callbacks.Where(c=>c.Kind=="MAP_SCRIPT_ON_RESUME"))_entryCallbacks.Enqueue(callback.Label);
+            // Evaluate the source table after transition/load/resume callbacks, not against stale entry vars.
             _entryCallbacks.Enqueue("@ON_WARP_TABLE");
         }
         _phase=_entryCallbacks.Count>0?"EntryPending":"Ready";
@@ -34,7 +35,7 @@ internal sealed class MapLifecycleSession
     public void ValidateEntry(string id)
     {
         if(!_maps.TryGetValue(id,out var map))return;
-        foreach(var callback in map.Callbacks.Where(c=>c.Kind=="MAP_SCRIPT_ON_TRANSITION"||_full&&c.Kind=="MAP_SCRIPT_ON_LOAD"))_events.ValidateProgram(callback.Label);
+        foreach(var callback in map.Callbacks.Where(c=>c.Kind=="MAP_SCRIPT_ON_TRANSITION"||_full&&c.Kind is "MAP_SCRIPT_ON_LOAD" or "MAP_SCRIPT_ON_RESUME"))_events.ValidateProgram(callback.Label);
         foreach(var condition in map.Conditions.Where(c=>(c.Kind=="MAP_SCRIPT_ON_FRAME_TABLE"||_full&&c.Kind=="MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE")&&_world.GetVar(c.Variable)==c.Value))_events.ValidateProgram(condition.Label);
     }
     public void Tick()

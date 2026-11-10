@@ -15,10 +15,13 @@ public sealed class StoryReplay066(PlayerAvatar avatar,bool rescue=false,bool ba
         {
             var command=CampaignBattleCommand.Confirm;
             if(encounter.Phase=="SelectingStarter"&&encounter.StarterSelection!=starter)command=encounter.StarterSelection<starter?CampaignBattleCommand.Right:CampaignBattleCommand.Left;
-            if(encounter.Phase=="Moves"&&encounter.MoveSelection!=2)command=CampaignBattleCommand.Down;
+            // The legal source-level starter begins with its first ordinary
+            // damaging move. Slot 2 belonged to an older diagnostic party.
+            if(encounter.Phase=="Moves"&&encounter.MoveSelection!=0)command=CampaignBattleCommand.Up;
             return new(Stage:"Actual battle controls",BattleCommand:command);
         }
         if(e.Clock.Snapshot is not null){_clockTicks++;return new(_clockTicks<=12?Facing.Right:null,_clockTicks>20,Stage:"Clock controls");}
+        if(e.Snapshot.Dialogue is not null && !e.CanConfirmDialogue)return new();
         if(e.Snapshot.Dialogue is not null)return new(Confirm:true,Stage:"Source dialogue");
         if(e.IsActive||e.RequiresNeutralInput||s.WarpSnapshot.InputLocked||s.WarpSnapshot.RequiresNeutralInput||s.Lifecycle?.InputLocked==true||state.Phase!="Idle")return new();
         if(battle&&state.Map=="MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB")return new(Stage:"Await original lab callback");

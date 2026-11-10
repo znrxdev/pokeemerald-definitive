@@ -46,6 +46,16 @@ public partial class BattleOverlay066 : Control
             var texture = GD.Load<Texture2D>("res://Battle066/" + file); var ink = texture.GetImage().GetUsedRect();
             _sprites.Add((id, player), new(texture, new(ink.Position.X, ink.Position.Y, ink.Size.X, ink.Size.Y)));
         }
+        foreach(var asset in SourceBattleSpecies002.Original.Values)
+            foreach(bool player in new[]{false,true})
+            {
+                var id=(SpeciesId)asset.Species;
+                if(_sprites.ContainsKey((id,player)))continue;
+                var texture=GD.Load<Texture2D>(player?asset.BackResource:asset.FrontResource)
+                    ??throw new InvalidDataException("Missing verified original battle resource for "+id);
+                var ink=texture.GetImage().GetUsedRect();
+                _sprites.Add((id,player),new(texture,new(ink.Position.X,ink.Position.Y,ink.Size.X,ink.Size.Y)));
+            }
     }
     public void Present(CampaignBattleSnapshot? snapshot)
     {

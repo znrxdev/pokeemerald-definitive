@@ -8,6 +8,21 @@ namespace Emerald.World;
 /// from a map name, and rejects unresolved directives inside a stock list.</summary>
 public static class SourceCampaignServiceLowering001
 {
+    internal static void ProjectCenterResume002(string root,string[] lines)
+    {
+        string config=File.ReadAllText(Path.Combine(root,"include/config/overworld.h"));
+        string link=File.ReadAllText(Path.Combine(root,"src/link.c"));
+        if(!Regex.IsMatch(config,@"(?m)^#define\s+OW_FLAG_MOVE_UNION_ROOM_CHECK\s+0\s*(?://.*)?$") ||
+            !Regex.IsMatch(link,@"bool32 ShouldCheckForUnionRoom\(void\)\s*\{\s*#ifdef PORTABLE\s*(?://[^\r\n]*\r?\n\s*)*return FALSE;\s*#endif"))
+            throw new NotSupportedException("Unreviewed portable Union Room resume configuration.");
+        int start=Array.FindIndex(lines,line=>line.Trim()=="CableClub_OnResume:");
+        string[] expected=["special InitUnionRoom",".if OW_FLAG_MOVE_UNION_ROOM_CHECK != 0","return",".else","end",".endif"];
+        if(start<0 || start+expected.Length>=lines.Length ||
+            !lines.Skip(start+1).Take(expected.Length).Select(line=>line.Trim()).SequenceEqual(expected))
+            throw new NotSupportedException("The source Center resume script changed.");
+        foreach(int offset in new[]{2,3,4,6})lines[start+offset]="";
+    }
+
     internal static bool PcSpecialPreservesEntry(string command,string argument,IReadOnlyDictionary<string,int> conditions)
         =>command=="special"&&conditions.Keys.All(key=>key is "FLAG_SYS_PC_LANETTE" or "FLAG_SYS_GAME_CLEAR")&&
             argument is "DoPCTurnOnEffect" or "DoPCTurnOffEffect" or "ScriptMenu_CreatePCMultichoice" or

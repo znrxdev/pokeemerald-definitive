@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "CableClub_OnResume",
+      "program": {
+        "schemaVersion": 1,
+        "label": "CableClub_OnResume",
+        "backend": "control-flow",
+        "sourcePath": "data/scripts/cable_club.inc",
+        "sourceLine": 1227,
+        "sourceSha256": "5E35C1EE7E783614C93DB80596F0565DE2A147B65AEDBC78543C202A79BA3FC0",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "special",
+            "argument": "InitUnionRoom",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

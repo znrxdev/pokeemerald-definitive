@@ -39,6 +39,15 @@ public sealed partial class NativeMovementScheduler
     private NativeMovementRequest RegisterProgram(string executionId,string objectId,TimedMovementProgram program,bool allowScriptedOverlap)
     {
         _=TimedMovementProgramCodec.Read(System.Text.Json.JsonSerializer.Serialize(program));
+        if(allowScriptedOverlap && _active.Values.FirstOrDefault(r=>r.ObjectId==objectId) is {Token:not null} existing)
+        {
+            if(existing.ExecutionId!=executionId)throw new InvalidOperationException("Another execution owns this actor's source movement.");
+            // script_movement.c TryAddNewMovement rejects a second script while
+            // this object's prior script is unfinished; ScrCmd_applymovement
+            // ignores that return and waitmovement keeps following the actor.
+            AddSignal(existing,"ProgramAlreadyActive",program.Label,PositionFor(objectId));
+            return existing;
+        }
         var request=ApplyCore(executionId,objectId,Facing.Down,program.Instructions.Length,allowScriptedOverlap);
         _programs.Add(request.Token,new(program,_world.CurrentMap));
         AddSignal(request,"ProgramRegistered",program.Label,PositionFor(objectId));

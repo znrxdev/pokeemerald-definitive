@@ -40,6 +40,8 @@ public sealed class PokemonCenterNurse005Tests
                     .Select(group => group.Last()).ToArray()
             };
         }
+        var resume = ReadBundle(Path.Combine(LegalNewGameTests.Root,"Events","center-resume-002.json"));
+        bundle = bundle with { Events = [..bundle.Events,..resume.Events] };
         var content = new EventContentCatalog(bundle, movementEnabled: true, sourceObjectsEnabled: true,
             sceneServicesEnabled: true);
         var world = new WorldState(map, 7, 4, Facing.Up, maps);
@@ -81,9 +83,10 @@ public sealed class PokemonCenterNurse005Tests
             var mapScripts = JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(File.ReadAllText(Corpus("CenterLifecycle.json")))!;
             var lifecycle = new MapLifecycleSession(world, events, mapScripts, full: true);
             lifecycle.EnterMap();
-            lifecycle.Tick();
-            lifecycle.Tick();
+            for(int tick=0;tick<6;tick++)lifecycle.Tick();
             Assert.Equal("Ready", lifecycle.Snapshot.Phase);
+            Assert.Equal("CableClub_OnResume",events.Snapshot.EventId);
+            Assert.Equal("EventCompleted",events.Snapshot.LastResult);
             Assert.Equal("HEAL_LOCATION_PETALBURG_CITY", world.Respawn);
             var destination = SourceWhiteoutRules067.Destination(world.Respawn!);
             Assert.Equal(new HealPosition067(map, 7, 4), destination.Arrival);
@@ -205,6 +208,7 @@ public sealed class PokemonCenterNurse005Tests
         {
             ReadBundle(Path.Combine(LegalNewGameTests.Root, "Events", "whiteout-events-067.json")),
             ReadBundle(Path.Combine(LegalNewGameTests.Root, "Events", "oldale-healing-005.json")),
+            ReadBundle(Path.Combine(LegalNewGameTests.Root, "Events", "center-resume-002.json")),
             ReadBundle(Corpus("CenterEvents.json"))
         };
         var content = new EventContentCatalog(new(1,

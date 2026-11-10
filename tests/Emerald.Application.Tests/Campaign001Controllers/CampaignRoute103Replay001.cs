@@ -26,6 +26,7 @@ public sealed class CampaignRoute103AcceptanceReplay002(PlayerAvatar avatar,int 
         ObserveOpeningEvents008(s);
         if(events.Choice is {} choice)return new(SourceAnswer:true,Stage:"Source yes/no");
         if(events.Nickname is not null)return new(CancelNickname:true);
+        if(events.Snapshot.Dialogue is not null && !events.CanConfirmDialogue)return new();
         if(events.Snapshot.Dialogue is not null)return new(Confirm:true,Stage:"Source dialogue");
         if(trainer is {} rival)return new(BattleCommand:ControlTrainer(s,rival),Stage:"Real source rival battle");
         if(s.WildMenu is {} wild)
@@ -43,7 +44,7 @@ public sealed class CampaignRoute103AcceptanceReplay002(PlayerAvatar avatar,int 
             return new(Stage:"Original whiteout");
         }
         if(events.IsActive&&events.TrainerBattles?.Phase==TrainerCampaignPhase098.Lost)return new(Stage:"Await trainer loss recovery");
-        if(events.IsActive||events.RequiresNeutralInput||state.Phase!="Idle"||s.WarpSnapshot.InputLocked||s.WarpSnapshot.RequiresNeutralInput||s.Lifecycle?.InputLocked==true)return new();
+        if(events.IsActive||events.RequiresNeutralInput||s.WildRequiresNeutralInput||state.Phase!="Idle"||s.WarpSnapshot.InputLocked||s.WarpSnapshot.RequiresNeutralInput||s.Lifecycle?.InputLocked==true)return new();
         if(won)return new(Stage:"Rival complete");
         if(state.Map=="MAP_OLDALE_TOWN_POKEMON_CENTER_1F")
             return OpeningAcceptanceReplay001.ToWarp(s,"MAP_OLDALE_TOWN") with {Stage="Leave the source healing center"};

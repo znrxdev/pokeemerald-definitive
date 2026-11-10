@@ -36,7 +36,7 @@ public sealed class OldaleEmployee008Tests
             if(s.Events.Snapshot.Dialogue is {} d)
             {
                 if(messages.Count==0||messages[^1]!=d.MessageId)messages.Add(d.MessageId);
-                Assert.True(EventProductCommands.Activate(s).Accepted);
+                if(s.Events.CanConfirmDialogue)Assert.True(EventProductCommands.Activate(s).Accepted);
             }
             s.Tick(null);
         }
