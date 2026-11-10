@@ -23,6 +23,7 @@ public sealed class EventContext
     public string? MovementToken { get; internal set; }
     internal string? LastMovementObjectId { get; set; }
     internal Dictionary<string, string> MovementTokens { get; } = new(StringComparer.Ordinal);
+    public IReadOnlyList<string> MovementActors002 => MovementTokens.Keys.ToArray();
     public int DelayRemaining { get; internal set; }
     public string? DelayKind { get; internal set; }
     public string? PendingTrainerBattleIntro { get; internal set; }
@@ -464,7 +465,7 @@ public sealed class EventScriptExecutor
                     if (waitState is not null && waitState(op.Argument)) { _pc++; break; }
                     Context.Phase = WorldEventPhase.SuspendedForChoice; return;
                 case EventOpCode.WaitMovement:
-                    var requestedTarget = ResolveMovementTarget(op.Target, world);
+                    var requestedTarget = ResolveMovementTarget(op.Target, world, services?.Objects);
                     var waitsForLastMoved = string.Equals(requestedTarget, "LAST_MOVED", StringComparison.Ordinal);
                     var movementTarget = waitsForLastMoved
                         ? _externalMovementClock?Context.LastMovementObjectId??"PLAYER":Context.MovementTokens.FirstOrDefault(pair => pair.Value == Context.MovementToken).Key ?? "PLAYER"
@@ -530,7 +531,7 @@ public sealed class EventScriptExecutor
                     break;
                 case EventOpCode.ApplyMovement when services?.Movement is not null && !string.IsNullOrEmpty(op.Argument2):
                     var program=TimedMovementProgramCodec.Read(op.Argument2);
-                    var target=ResolveMovementTarget(op.Target, world);
+                    var target=ResolveMovementTarget(op.Target, world, services.Objects);
                     var request=services.Movement.ApplyScriptedProgram(ExecutionId,target,program);
                     Context.MovementToken=request.Token;Context.LastMovementObjectId=target;Context.MovementTokens[target]=request.Token;_pc++;break;
                 case EventOpCode.ApplyMovement when services?.Movement is not null:
@@ -712,14 +713,19 @@ public sealed class EventScriptExecutor
         => token=="SELECTED" ? Context.SelectedObject?.LocalId ?? throw new InvalidOperationException("No selected source object.")
             : Context.ObjectVars.TryGetValue(token, out var resolved) ? resolved : token;
 
-    private string ResolveMovementTarget(string token, WorldState? world)
+    private string ResolveMovementTarget(string token, WorldState? world, NativeObjectRegistry? objects)
     {
         int separator = token.IndexOf(':');
         if (separator < 0) return ResolveObjectTarget(token);
         string expected = token[..separator];
-        if (world?.CurrentMap != expected)
+        string localId=ResolveObjectTarget(token[(separator + 1)..]);
+        bool retained=objects?.RetainedConnectedActors002.Contains(expected+":"+localId)==true &&
+            objects.FindScoped002(expected,localId) is not null;
+        if (world?.CurrentMap != expected && !retained)
             throw new NotSupportedException($"Source movement requires loaded map {expected}.");
-        return ResolveObjectTarget(token[(separator + 1)..]);
+        if(objects is not null && localId!="PLAYER" && objects.FindScoped002(expected,localId) is null)
+            throw new NotSupportedException($"Source movement identity {expected}:{localId} is unavailable.");
+        return localId;
     }
 
     private void ApplyVariableArithmetic(string variable, int value, WorldState? world, NativeEventServices? services)

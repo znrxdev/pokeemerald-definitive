@@ -116,19 +116,24 @@ public sealed partial class TraversalSession : IEventWarpService
         if(mapScripts is not null){_lifecycle=new(_world,Events??throw new InvalidOperationException("Callbacks require event content."),mapScripts,eventContent?.SceneServicesEnabled==true);if(!deferLifecycle)_lifecycle.EnterMap();}
         _checkpoints.Add(Snapshot);
     }
-    private void EnterMap(bool restoreStable=false)
+    private SourceObjectEvent[] ObjectDefinitions002(WorldMap map) => map.Objects.Select(o=>new SourceObjectEvent(map.Id,o.LocalId,o.GraphicsId,o.X,o.Y,
+        o.MovementType.EndsWith("_UP",StringComparison.Ordinal)?Facing.Up:o.MovementType.EndsWith("_LEFT",StringComparison.Ordinal)?Facing.Left:o.MovementType.EndsWith("_RIGHT",StringComparison.Ordinal)?Facing.Right:Facing.Down,
+        o.MovementType,ScriptFor(o),"",$"data/maps/{map.Name}/map.json",o.Flag,o.MovementRangeX,o.MovementRangeY)).ToArray();
+    private void EnterMap(bool restoreStable=false,bool preserveSourceMovement002=false)
     {
-        if(!restoreStable&&_persistentContent?.SceneServicesEnabled==true)_world.ClearTemporaryFieldEventData008();
-        _world.ResetTransientActorFlags008();
+        if(!preserveSourceMovement002)
+        {
+            if(!restoreStable&&_persistentContent?.SceneServicesEnabled==true)_world.ClearTemporaryFieldEventData008();
+            _world.ResetTransientActorFlags008();
+        }
         ResetWildOnMapEntry();
         _ambientWalks008.Clear();
         _ambientEntry008 = _tick;
         _world.ResetMapMetatiles(_world.CurrentMap);
         var map=Catalogue.Find(_world.CurrentMap)!;
-        var definitions=map.Objects.Select(o=>new SourceObjectEvent(map.Id,o.LocalId,o.GraphicsId,o.X,o.Y,
-            o.MovementType.EndsWith("_UP",StringComparison.Ordinal)?Facing.Up:o.MovementType.EndsWith("_LEFT",StringComparison.Ordinal)?Facing.Left:o.MovementType.EndsWith("_RIGHT",StringComparison.Ordinal)?Facing.Right:Facing.Down,
-            o.MovementType,ScriptFor(o),"",$"data/maps/{map.Name}/map.json",o.Flag,o.MovementRangeX,o.MovementRangeY));
-        _objects.EnterMap(map.Id,_world,definitions);
+        var definitions=ObjectDefinitions002(map);
+        if(preserveSourceMovement002)_objects.EnterConnectedMap002(map.Id,_world,definitions,Events!.ReferencedMovementActors002);
+        else _objects.EnterMap(map.Id,_world,definitions);
         if(!restoreStable && _world.IsFreshNewGame && map.Id=="MAP_LITTLEROOT_TOWN"
             && _world.HasFlag("FLAG_RESCUED_BIRCH") && _objects.Find("LOCALID_LITTLEROOT_TWIN") is {} twin)
         {

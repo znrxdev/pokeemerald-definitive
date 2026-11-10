@@ -44,6 +44,8 @@ public sealed partial class WorldEventSession
     public bool CloseFieldRegionMap008()=>_specials?.RegionMap008?.Close()==true;
     public void SetRegionMapHeld008(Facing facing,bool held)=>_specials?.RegionMap008?.SetHeld(facing,held);
     public IReadOnlyList<TimedMovementPose> MovementPoses=>_movement.Poses;
+    internal IReadOnlyList<string> ReferencedMovementActors002=>_executor?.Context.MovementActors002??[];
+    public IReadOnlyCollection<string> RetainedConnectedActors002=>_objects.RetainedConnectedActors002;
     public IReadOnlyList<ScheduledMovementSignal> MovementSignals=>_movement.Signals;
     public int ProgramCounter=>_executor?.ProgramCounter??0;
     private EventScriptExecutor? _executor;
@@ -73,6 +75,7 @@ public sealed partial class WorldEventSession
         options??=new();
         _world=world;_objects=objects;_content=content;_dialogue=new(content,world,options);
         _movement=new(world,objects);
+        _movement.ConnectedMapOwner002=warps;
         if(state is not null && trainers is not null)TrainerBattles=new(state,world,_dialogue,trainers);
         Doors=doors is null?null:new(world,doors);_movement.Doors=Doors;Sounds=content.SceneServicesEnabled?new():null;
         ClockState=new();Clock=new(ClockState);

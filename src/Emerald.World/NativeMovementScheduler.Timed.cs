@@ -3,6 +3,7 @@ namespace Emerald.World;
 public sealed partial class NativeMovementScheduler
 {
     public SourceDoorService? Doors {get;set;}
+    public IEventWarpService? ConnectedMapOwner002 {get;set;}
     private bool AtOpenDoor(MapPosition p)=>Doors?.AllowsPassage(p)==true;
     private bool HeldWarpCell(MapPosition p)=>Doors is not null&&_world.EffectiveCell(p.Map,p.X,p.Y) is{Collision:0,Behavior:>=0x60 and <=0x65} c&&WorldWarpResolver.Find(_world.Maps.Find(p.Map)!,p.X,p.Y,c.Elevation)>=0;
     private bool Vacating(string objectId,MapPosition position)
@@ -49,13 +50,20 @@ public sealed partial class NativeMovementScheduler
             return existing;
         }
         var request=ApplyCore(executionId,objectId,Facing.Down,program.Instructions.Length,allowScriptedOverlap);
-        _programs.Add(request.Token,new(program,_world.CurrentMap));
+        _programs.Add(request.Token,new(program,PositionFor(objectId).Map));
         AddSignal(request,"ProgramRegistered",program.Label,PositionFor(objectId));
         return request;
     }
-    private MapPosition PositionFor(string objectId)
+    private MapPosition PositionFor(string objectId,string? frame=null)
     {
-        if(objectId=="PLAYER")return _world.Position;
+        if(objectId=="PLAYER")
+        {
+            if(frame is null||frame==_world.CurrentMap)return _world.Position;
+            var point=WorldConnectionCoordinates002.InFrame(_world.Maps,_world.Position,frame);
+            if(point.X<0||point.Y<0||point.X>ushort.MaxValue||point.Y>ushort.MaxValue)
+                throw new NotSupportedException("This source movement needs a signed source-frame pose; no coordinate was truncated.");
+            return new(frame,(ushort)point.X,(ushort)point.Y);
+        }
         if(_registry?.CurrentMap!=_world.CurrentMap || _registry.Find(objectId) is not {} actor)throw new InvalidOperationException("Movement actor missing: "+objectId);
         return actor.Position;
     }
@@ -82,10 +90,11 @@ public sealed partial class NativeMovementScheduler
     {
         var map=_world.Maps.Find(from.Map)!;
         bool connectedNpc = objectId != "PLAYER" && allowScriptedOverlap;
-        if(to.Map!=from.Map || ScriptCell006(to, connectedNpc) is not {} target)throw new InvalidOperationException("Scripted cross-map movement unsupported.");
+        bool connectedSource=allowScriptedOverlap && (connectedNpc||ConnectedMapOwner002 is not null);
+        if(to.Map!=from.Map || ScriptCell006(to, connectedSource) is not {} target)throw new InvalidOperationException("Scripted cross-map movement unsupported.");
         bool door=AtOpenDoor(to),fromDoor=AtOpenDoor(from);
         if(map.Warps.Any(w=>w.X==to.X&&w.Y==to.Y)&&!door&&!HeldWarpCell(to))throw new NotSupportedException("Scripted warp entry requires Application ownership.");
-        var source=ScriptCell006(from, connectedNpc) ?? throw new InvalidOperationException("Scripted source cell unavailable.");
+        var source=ScriptCell006(from, connectedSource) ?? throw new InvalidOperationException("Scripted source cell unavailable.");
         if(WorldWarpResolver.IsSupported(source.Behavior)&&WorldWarpResolver.Find(map,from.X,from.Y,source.Elevation)>=0)source=source with{Behavior=0};
         if(door||HeldWarpCell(to))target=target with{Collision=0,Behavior=0};
         if(fromDoor)source=source with{Collision=0,Behavior=0};
@@ -120,8 +129,10 @@ public sealed partial class NativeMovementScheduler
     }
     private void AdvanceProgram(NativeMovementRequest request,ProgramState state)
     {
-        if(_world.CurrentMap!=state.Map)throw new InvalidOperationException("Movement map context invalidated.");
-        var current=PositionFor(request.ObjectId);
+        if(_world.CurrentMap!=state.Map &&
+            (ConnectedMapOwner002 is null || _world.Maps.Find(state.Map)?.Connections.Any(c=>c.DestinationMap==_world.CurrentMap)!=true))
+            throw new InvalidOperationException("Movement map context invalidated.");
+        var current=PositionFor(request.ObjectId,state.Map);
         var instruction=state.Program.Instructions[state.Index];
         if(state.Elapsed==0)
         {
@@ -147,7 +158,8 @@ public sealed partial class NativeMovementScheduler
             if(instruction.Kind==SourceMovementKind.FacePlayer)
             {
                 if(request.ObjectId=="PLAYER")throw new NotSupportedException("Player cannot face itself.");
-                int dx=_world.Position.X-current.X,dy=_world.Position.Y-current.Y;
+                var player=WorldConnectionCoordinates002.InFrame(_world.Maps,_world.Position,current.Map);
+                int dx=player.X-current.X,dy=player.Y-current.Y;
                 Face(request.ExecutionId,request.ObjectId,Math.Abs(dx)>=Math.Abs(dy)?dx<0?Facing.Left:Facing.Right:dy<0?Facing.Up:Facing.Down);
             }
             if(instruction.Kind==SourceMovementKind.FacingLock)
@@ -174,7 +186,7 @@ public sealed partial class NativeMovementScheduler
                 if(result!=WorldMovementResult.Moved)throw new InvalidOperationException("Scripted step failed; warp not committed.");
                 if(_facingLocks.TryGetValue(request.ObjectId,out var locked))Face(request.ExecutionId,request.ObjectId,locked.Facing);
             }
-            AddSignal(request,"StepCompleted",instruction.Command,PositionFor(request.ObjectId));
+            AddSignal(request,"StepCompleted",instruction.Command,PositionFor(request.ObjectId,state.Map));
         }
         _poses[request.ObjectId]=new(request.ExecutionId,request.Token,request.ObjectId,state.From,state.To,FacingFor(request.ObjectId),instruction.Command,state.Elapsed,instruction.DurationTicks,instruction.Kind==SourceMovementKind.Jump?SourceMovementRules.NormalJumpOffsetY(state.Elapsed):instruction.Kind==SourceMovementKind.JumpFar?SourceMovementRules.FarJumpOffsetY(state.Elapsed):instruction.Kind==SourceMovementKind.JumpInPlace?SourceMovementRules.InPlaceJumpOffsetY008(state.Elapsed):0)
         {LandingEffectDisabled008=request.ObjectId=="PLAYER"?_world.PlayerLandingEffectDisabled008:_registry!.Find(request.ObjectId)!.LandingEffectDisabled008};
@@ -183,7 +195,7 @@ public sealed partial class NativeMovementScheduler
         if(state.Index==state.Program.Instructions.Length)
         {
             _active.Remove(request.Token);_programs.Remove(request.Token);_completed.Add(request.Token);
-            AddSignal(request,"ProgramCompleted",state.Program.Label,PositionFor(request.ObjectId));
+            AddSignal(request,"ProgramCompleted",state.Program.Label,PositionFor(request.ObjectId,state.Map));
         }
         else _active[request.Token]=request with{CompletedSteps=state.Index};
     }
@@ -197,7 +209,13 @@ public sealed partial class NativeMovementScheduler
     {
         // Terrain and bounds were checked twice; only explicit source-held actions allow actor overlap.
         // Never auto-warp a held source action: Application owns the transition.
-        if(objectId=="PLAYER")_world.SetPosition(to.Map,to.X,to.Y);
+        if(objectId=="PLAYER")
+        {
+            if(to.Map!=_world.CurrentMap || _world.Maps.Find(to.Map)!.Cell(to.X,to.Y) is null)
+                (ConnectedMapOwner002??throw new NotSupportedException("Connected source map owner unavailable."))
+                    .CommitConnectedSourceStep002(_active.Values.Single(r=>r.ObjectId=="PLAYER").ExecutionId,to);
+            else _world.SetPosition(to.Map,to.X,to.Y);
+        }
         else{var actor=_registry!.Find(objectId)!;actor.SetPosition(to.X,to.Y);_world.SetDynamicObjectPosition($"{to.Map}:{objectId}",to.Map,to.X,to.Y);}
         return WorldMovementResult.Moved;
     }

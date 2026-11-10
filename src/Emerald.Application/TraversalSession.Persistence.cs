@@ -10,6 +10,7 @@ public sealed partial class TraversalSession
 
     public string? SaveBlockedReason => Events?.Menus001?.IsOpen==true ? "A campaign menu owns the controls." : RecoveryOwnsInput ? "Original whiteout recovery is unsettled." : WildOwnsInput||_wildNeutral ? "A wild battle or its input return boundary is unsettled." : Events?.Fanfare?.Snapshot?.TaskActive==true ? "A source fanfare task is still active." : _lifecycle?.Snapshot.InputLocked==true||Truck?.Snapshot.InputLocked==true
         ? "A campaign entry callback or truck scene is unsettled."
+        : _objects.RetainedConnectedActors002.Count!=0 ? "A connected source scene still owns actors from its original map."
         : _objects.ActiveObjects.Any(a=>a.IsInvisible) ? "A source actor is hidden by an unfinished scene."
         : !IsCampaign&&Party.Slots.Any(p=>p?.OriginalTrainerId is not null)?"Per-mon ownership requires the explicit campaign save contract."
         : GameState.IsPlayerIdentityInitializationPending

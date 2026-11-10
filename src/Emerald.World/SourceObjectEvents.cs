@@ -151,6 +151,7 @@ public sealed partial class NativeObjectRegistry
 
     public void ExitMap(WorldState world)
     {
+        _retainedConnected002.Clear();
         _explicitlyAdded.Clear();
         foreach (var key in _active.Keys.ToArray()) world.RemoveDynamicObject(key);
         _active.Clear();

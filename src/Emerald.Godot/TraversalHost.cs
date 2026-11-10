@@ -379,7 +379,8 @@ public partial class TraversalHost : Control
         foreach(var pair in _npcs)
         {
             if(_departingActorSprites008.Contains(pair.Key))continue;
-            bool activeMap=pair.Key.StartsWith(s.Map+":",StringComparison.Ordinal);
+            bool activeMap=pair.Key.StartsWith(s.Map+":",StringComparison.Ordinal) ||
+                _session.Events?.RetainedConnectedActors002.Contains(pair.Key)==true;
             pair.Value.Visible=activeMap && _session.Occupants.Any(o=>$"{o.Map}:{o.LocalId}"==pair.Key || o.LocalId==pair.Key);
             var actor=_session.Actors.FirstOrDefault(a=>$"{a.Map}:{a.LocalId}"==pair.Key);
             if(actor is not null)

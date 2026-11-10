@@ -231,8 +231,9 @@ public sealed partial class WorldState
                 return Block(WorldMovementBlockReason.StoryGate);
             target = Maps.Find(connection.DestinationMap);
             if (target is null) return Block(WorldMovementBlockReason.UnsupportedDestination);
-            x = direction is Facing.Up or Facing.Down ? Position.X - connection.Offset : direction == Facing.Left ? target.Width - 1 : 0;
-            y = direction is Facing.Left or Facing.Right ? Position.Y - connection.Offset : direction == Facing.Up ? target.Height - 1 : 0;
+            if(WorldConnectionCoordinates002.Resolve(Maps,source.Id,x,y) is not {} projected)
+                return Block(WorldMovementBlockReason.Boundary);
+            x=projected.X;y=projected.Y;
         }
         if (EffectiveCell(target.Id,x,y) is not {} destination) return Block(WorldMovementBlockReason.Boundary);
         bool jumping = !connected && TerrainRules.IsLedge(destination.Behavior,direction);
