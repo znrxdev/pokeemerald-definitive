@@ -15,8 +15,9 @@ public sealed partial class WorldState
     public IReadOnlyDictionary<string,string> TextVariables=>new Dictionary<string,string>(_textVariables,StringComparer.Ordinal){{"PLAYER",PlayerName},{"KUN",""},{"REGION","HOENN"},{"RIVAL",SourceSceneRules066.Text(GetVar("VAR_PLAYER_GENDER")==0?"May":"Brendan")}};
     public string? SavedMusic {get;private set;}
     public void SaveMusic(string id){if(!id.StartsWith("MUS_",StringComparison.Ordinal))throw new InvalidDataException("Unresolved music ID.");SavedMusic=id=="MUS_DUMMY"?null:id;}
-    public string DefaultMusic
-    {get{using var h=System.Text.Json.JsonDocument.Parse(Maps.Find(CurrentMap)!.OriginalHeaderJson);return SavedMusic??h.RootElement.GetProperty("music").GetString()!;}}
+    public string MapDefaultMusic002
+    {get{using var h=System.Text.Json.JsonDocument.Parse(Maps.Find(CurrentMap)!.OriginalHeaderJson);return h.RootElement.GetProperty("music").GetString()!;}}
+    public string DefaultMusic=>SavedMusic??MapDefaultMusic002;
     private readonly Dictionary<MapPosition,SourceMetatileChange> _sourceMetatiles=[];
     public IReadOnlyList<SourceMetatileChange> MetatileChanges=>_sourceMetatiles.Values.ToArray();
     public void ResetMapMetatiles(string map){foreach(var key in _sourceMetatiles.Keys.Where(k=>k.Map==map).ToArray())_sourceMetatiles.Remove(key);}
@@ -245,7 +246,12 @@ public sealed partial class WorldState
             destination = landing;
         }
         // La puerta animada es sólida para andar, pero admite la entrada norte original.
-        bool targetWarp = WorldWarpResolver.Find(target, x, y, Elevation) >= 0;
+        // Native arrow warps are tested after entering their tile, when the
+        // nonzero destination elevation has become the actor's effective one.
+        // This preflight must use that same prospective level; terrain still
+        // rejects a real layer mismatch before anything can be committed.
+        byte enteredElevation=destination.Elevation is 0 or 15 || origin.Elevation==15?Elevation:destination.Elevation;
+        bool targetWarp = WorldWarpResolver.Find(target, x, y, enteredElevation) >= 0;
         bool supportedWarp = EnableInteriorWarps && targetWarp && WorldWarpResolver.IsSupported(destination.Behavior);
         if (supportedWarp && destination.Behavior == 0x69 && direction != Facing.Up)
             return Block(WorldMovementBlockReason.Directional);
@@ -263,7 +269,9 @@ public sealed partial class WorldState
         var previous = Position;
         CurrentMap = target.Id;
         Position = new MapPosition(target.Id,(ushort)x,(ushort)y);
-        if (origin.Elevation != 15 && destination.Elevation != 15) Elevation = destination.Elevation;
+        // PlayerGetElevation reads previousElevation. Source object movement
+        // preserves it on ELEVATION_TRANSITION(0) and under bridges(15).
+        if (origin.Elevation != 15 && destination.Elevation is not (0 or 15)) Elevation = destination.Elevation;
         if (!connected) return jumping ? WorldMovementResult.JumpedLedge : WorldMovementResult.Moved;
         LastWarp = new WarpTransition(previous.Map,previous.X,previous.Y,target.Id,-1,(ushort)x,(ushort)y);
         _warpCount++;

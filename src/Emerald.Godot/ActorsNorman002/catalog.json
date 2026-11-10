@@ -1,0 +1,156 @@
+{
+  "Schema": 1,
+  "Actors": [
+    {
+      "Animations": {
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_NORMAN",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/gym_leaders/norman.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_Norman",
+      "Palette": "graphics/object_events/palettes/npc_4.pal",
+      "PaletteSymbol": "gObjectEventPal_Npc4",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_NPC_4",
+      "PicTable": "sPicTable_Norman",
+      "Width": 16,
+      "Texture": "res://ActorsNorman002/obj_event_gfx_norman.png",
+      "FrameCount": 9,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "e6a3fa278e315dc63dc852190b9e6665911501bdb3eaf3bec150ae908993b149"
+    }
+  ],
+  "PlanSha256": "66c9c92e488fb648865441ecf0fc91d1bd68ad569ef333bc9d4fe2885a96630f",
+  "SourceHashes": {
+    "graphics/object_events/palettes/npc_4.pal": "8a32a165b3cded4f5a928e7cec7684b80a91bc9d53be71fe6e4aa49674225ffa",
+    "graphics/object_events/pics/people/gym_leaders/norman.png": "6025231aee6d5bfafba8b72347cb9bbd8d64c69b2cdb395fb1670dfd94e889e3",
+    "include/sprite.h": "0f6d0be20990c060cee94e5c1ea2220115f2d374d6150f1f163e4f8350558b58",
+    "spritesheet_rules.mk": "e4c75038e7899cb0bb38b1046c2591db5508958076299333afabf49f1466f6e1",
+    "src/data/object_events/object_event_anims.h": "ce0c726165d9f3e36cbc04df76e93c9e54e8e08f84c555f1593440d564d7e445",
+    "src/data/object_events/object_event_graphics.h": "8c5c1865aaeb536b8f927c7f54863b8deca2234e33b8f066dc6a60a3c8879178",
+    "src/data/object_events/object_event_graphics_info.h": "7ead2d5678bc3213c1135edd01e808d4e7419621e0f9a6937ecd3a5c8eed6953",
+    "src/data/object_events/object_event_graphics_info_pointers.h": "94cecd3180a2790b9227d003cd596b3831c62859936c52da9f88a61cebd1ef72",
+    "src/data/object_events/object_event_pic_tables.h": "253a3f580af02ccaccc59bcbaf0aab60c81f7b52aa1ba03e92c884ef85a5bb07",
+    "src/event_object_movement.c": "31f141c5471d30553890e3473558a625a7bdd7abf65030e2e5948d1c8c6f5b09"
+  },
+  "PixelRule": "Existing066 original indices, source frame aliases/order and RGB5 palettes; independent new8NPC sheets, not altered art."
+}

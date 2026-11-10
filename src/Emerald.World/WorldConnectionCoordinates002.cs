@@ -2,7 +2,14 @@ namespace Emerald.World;
 
 /// <summary>A temporary coordinate frame, including the off-map start of a
 /// connected step. Source actor identity is independent of this projection.</summary>
-public readonly record struct MapFramePoint002(string Map,int X,int Y);
+public readonly record struct MapFramePoint002(string Map,int X,int Y)
+{
+    public static implicit operator MapFramePoint002(MapPosition value)=>new(value.Map,value.X,value.Y);
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool FitsPersistentCoordinates=>X is >=0 and <=ushort.MaxValue && Y is >=0 and <=ushort.MaxValue;
+    public MapPosition ToPersistentCoordinates()=>FitsPersistentCoordinates?new(Map,checked((ushort)X),checked((ushort)Y))
+        :throw new NotSupportedException("A signed source movement frame cannot be persisted as a map position.");
+}
 
 public static class WorldConnectionCoordinates002
 {

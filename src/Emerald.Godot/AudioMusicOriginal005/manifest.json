@@ -1963,6 +1963,37 @@
       "SampleRate": 44100,
       "WavSha256": "47481f0a6e38da44b493301611adef9489024aafb6b6716ec7d3a52150db9c97",
       "RendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8"
+    },
+    {
+      "Id": "MUS_GYM",
+      "Source": "sound/songs/midi/mus_gym.s",
+      "SourceSha256": "78b51543b283c2267bcc286329f327670095697484c3eb22a629e9db23597f59",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 37,
+        "space64": 1
+      },
+      "LoopBeginFrame": 1497489,
+      "LoopEndFrame": 2992653,
+      "LoopMarkers": [
+        [
+          1,
+          1497489,
+          1728
+        ],
+        [
+          2,
+          2992653,
+          3456
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 2992653,
+      "SampleRate": 44100,
+      "WavSha256": "39af609225c4c4ef38fb55d5196e2ea3381a29905626ef30800433db22ee6a96",
+      "RendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8"
     }
   ],
   "SchemaVersion": 1

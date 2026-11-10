@@ -76,6 +76,7 @@ public sealed partial class WorldEventSession
         options??=new();
         _world=world;_objects=objects;_content=content;_dialogue=new(content,world,options);
         _movement=new(world,objects);
+        _movement.SourceExitInputLocked002=()=>_host.InputLocked;
         _movement.ConnectedMapOwner002=warps;
         if(state is not null && trainers is not null)TrainerBattles=new(state,world,_dialogue,trainers);
         Doors=doors is null?null:new(world,doors);_movement.Doors=Doors;Sounds=content.SceneServicesEnabled?new():null;

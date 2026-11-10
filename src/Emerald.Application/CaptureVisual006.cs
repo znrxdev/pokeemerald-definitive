@@ -19,7 +19,11 @@ public static partial class CaptureVisual006
             throw new ArgumentException("Only confirmed eligible throws have a presentation.", nameof(capture));
         var frames = new List<CaptureVisualFrame006>();
         bool critical = capture.Result.CriticalAnimation || capture.Result.CriticalRoll;
-        int x = 32, y = 80;
+        var origin=capture.ThrowOrigin002;
+        if(origin is not null && (origin.X is <0 or >239 || origin.Y is <0 or >159 || origin.PreparationTicks is <0 or >600))
+            throw new ArgumentException("Invalid reviewed throw origin.",nameof(capture));
+        int startX=origin?.X??32,startY=origin?.Y??80;
+        int x = startX, y = startY;
         void Add(string phase, int frame = 0, int rotation = 0, int scale = 256, int monY = 0,
             bool visible = true, int alpha = 256, int darken = 0, int particles = -1,
             int stars = -1, string? cue = null) => frames.Add(new(phase, x, y, frame, rotation,
@@ -32,13 +36,14 @@ public static partial class CaptureVisual006
         int dy = Math.Abs(endY - y) * 256 / 34;
         dx = targetX < x ? dx | 1 : dx & ~1;
         dy = endY < y ? dy | 1 : dy & ~1;
+        for(int i=0;i<(origin?.PreparationTicks??0);i++)Add("TrainerPreparation",alpha:0);
         Add("ThrowInit", cue: critical ? "SE_FALL" : "SE_BALL_THROW");
         int ax = 0, ay = 0, phase = 0;
         for (int i = 0; i < 34; i++)
         {
             ax = (ax + dx) & 65535; ay = (ay + dy) & 65535; phase += 32768 / 34;
-            x = 32 + ((dx & 1) != 0 ? -(ax >> 8) : ax >> 8);
-            y = 80 + ((dy & 1) != 0 ? -(ay >> 8) : ay >> 8) + Sin(phase >> 8, -40);
+            x = startX + ((dx & 1) != 0 ? -(ax >> 8) : ax >> 8);
+            y = startY + ((dy & 1) != 0 ? -(ay >> 8) : ay >> 8) + Sin(phase >> 8, -40);
             Add("Throw");
         }
         int openX = x, openY = y;

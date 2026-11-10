@@ -79,4 +79,18 @@ public sealed class NormanSource002Tests
         Assert.Equal(TrainerCampaignPhase098.Idle,session.Events.TrainerBattles!.Phase);
         Assert.Null(session.Events.TrainerBattles.ActiveSession);Assert.Null(session.Events.TrainerBattles.GenerationTrace);
     }
+    [Theory][InlineData(4)][InlineData(5)]
+    public void OriginalGymExitArrowCanBeEnteredFromItsElevationZeroFloor(int column)
+    {
+        var session=Session((ushort)column,108,Facing.Down,2);SettleEntry(session);
+        Assert.Equal((byte)0,session.EffectiveCell(column,110)!.Elevation);
+        Assert.Equal((byte)3,session.EffectiveCell(column,111)!.Elevation);
+        Assert.Equal(0x65,session.EffectiveCell(column,111)!.Behavior);
+        Assert.Equal(Facing.Down,StoryReplay066.Toward(session,column,111));
+        var random=session.GameState.RandomState;
+        for(int tick=0;tick<220&&session.Snapshot.Map==Gym;tick++)session.Tick(Facing.Down);
+        for(int tick=0;tick<100&&session.WarpSnapshot.InputLocked;tick++)session.Tick(null);
+        Assert.Equal((City,15,9),(session.Snapshot.Map,session.Snapshot.X,session.Snapshot.Y));
+        Assert.Equal(random,session.GameState.RandomState);
+    }
 }

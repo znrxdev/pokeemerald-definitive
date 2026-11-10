@@ -14,6 +14,8 @@ public sealed record CampaignBattleSnapshot(string ExecutionId,long Revision,str
     public uint OpponentIdentity003 {get;init;}
     public string? PlayerTrainerSymbol002 {get;init;}
     public bool CatchTutorial002 {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool PlayerTrainerStanding002 {get;init;}
     public ushort? PlayerEntryHp003 {get;init;}
     public ushort? OpponentEntryHp003 {get;init;}
     public string? PlayerName {get;init;}

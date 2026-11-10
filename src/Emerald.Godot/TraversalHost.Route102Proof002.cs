@@ -44,6 +44,8 @@ public partial class TraversalHost
             {DriveFieldItemsProof002();return;}
             if(_route102ProofMode is "petalburg" or "petalburg-read")
             {DrivePetalburgProof002();return;}
+            if(_route102ProofMode is "wally" or "wally-read")
+            {DriveWallyProof002();return;}
             if (_route102ProofMode == "read")
             {
                 if (_session.SaveBlockedReason is null) FinishRoute102Proof002();

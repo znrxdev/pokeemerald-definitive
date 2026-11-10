@@ -1,0 +1,110 @@
+#if DEBUG
+using System.Security.Cryptography;
+using System.Text.Json;
+using Emerald.Application;
+using Emerald.Core;
+using Emerald.World;
+using Godot;
+
+public partial class TraversalHost
+{
+    private readonly List<object> _wallyProofSteps002=[];
+    private readonly HashSet<string> _wallyProofSeen002=[];
+    private string? _wallyPlayerResources002;
+    private bool _wallySeen002;
+    private int _wallyProofStage002;
+    private string PlayerResourcesWally002()=>JsonSerializer.Serialize(new{
+        Party=_session.Party.Snapshot(),Inventory=_session.GameState.Inventory.CaptureCheckpoint104(),
+        _session.GameState.PlayerIdentity,_session.GameState.Wallet.Money,
+        Storage=_session.GameState.CampaignServices005!.Storage.Snapshot(),
+        Acquisition=_session.GameState.CampaignServices005.Acquisition006!.Capture()});
+    private void DriveWallyProof002()
+    {
+        var events=_session.Events!;var world=_session.WorldSnapshot;var view=_session.Snapshot;
+        var tutorial=events.WallyTutorial002;
+        if(_route102ProofFrames%300==0)GD.Print($"WALLY002_PROGRESS {view.Map} {view.X},{view.Y} stage={_wallyProofStage002} event={events.Snapshot.EventId} phase={events.Snapshot.Phase}/{tutorial?.Phase} visual={_battleVisual003.Sample.Event?.Kind} blocked={_session.SaveBlockedReason}");
+        if(_route102ProofMode=="wally-read")
+        {if(_session.SaveBlockedReason is null)FinishWallyProof002();return;}
+        if(tutorial?.IsActive==true)
+        {
+            _wallySeen002=true;
+            _wallyPlayerResources002??=PlayerResourcesWally002();
+            if(_wallyPlayerResources002!=PlayerResourcesWally002())throw new InvalidOperationException("Tutorial changed player resources.");
+            string phase=tutorial.Phase+":"+tutorial.TurnsResolved;
+            if(_wallyProofSeen002.Add(phase))
+            {
+                _wallyProofSteps002.Add(new{Phase=phase,World=view,Tutorial=tutorial.Snapshot,Random=_session.GameState.RandomState});
+                Capture("wally-source-"+phase.Replace(':','-'));
+            }
+        }
+        if(_battleVisual003.Busy)
+        {
+            Inject(null);
+            if(_battleVisual003.WaitingForConfirmation)
+                throw new InvalidOperationException("Tutorial requested a battle confirmation absent from its source controls.");
+            return;
+        }
+        if(tutorial?.Snapshot is not null){Inject(null);return;}
+        if(events.Snapshot.Dialogue is {} d)
+        {
+            string id=d.MessageId+":"+d.Page;
+            if(_wallyProofSeen002.Add(id))
+            {
+                _wallyProofSteps002.Add(new{Dialogue=d,World=view,Random=_session.GameState.RandomState});
+                if(events.Snapshot.EventId?.Contains("Scott",StringComparison.Ordinal)==true)
+                    Capture("scott-original-"+d.MessageId+"-"+d.Page);
+            }
+            Inject(null);if(_route102ProofFrames%8==0&&events.CanConfirmDialogue)TrainerProofKey(Key.Z);return;
+        }
+        if(events.Choice is {} choice)
+        {Inject(null);if(_route102ProofFrames%8==0){if(!choice.Yes)TrainerProofKey(Key.Up);else TrainerProofKey(Key.Z);}return;}
+        if(events.IsActive || events.RequiresNeutralInput || _session.Lifecycle?.InputLocked==true ||
+            _session.WarpSnapshot.InputLocked || _session.WarpSnapshot.RequiresNeutralInput || _session.RecoveryOwnsInput || _session.WildRequiresNeutralInput)
+        {Inject(null);return;}
+        if(view.Phase!="Idle")return;
+        if(_wallySeen002&&world.Vars.GetValueOrDefault("VAR_PETALBURG_GYM_STATE")==2)
+        {
+            if(_wallyPlayerResources002!=PlayerResourcesWally002())throw new InvalidOperationException("Return changed player resources.");
+            if(_wallyProofStage002==0){Capture("wally-source-return-gym");_wallyProofStage002=1;}
+            if(_wallyProofStage002==1&&view.Map=="MAP_PETALBURG_CITY_GYM")
+            {Inject(StoryReplay066.Toward(_session,4,111)?.ToString());return;}
+            if(_wallyProofStage002==1&&view.Map=="MAP_PETALBURG_CITY")_wallyProofStage002=2;
+            if(_wallyProofStage002==2&&world.Vars.GetValueOrDefault("VAR_SCOTT_PETALBURG_ENCOUNTER")==1)
+            {
+                Inject(null);if(_session.SaveBlockedReason is not null)return;
+                TrainerProofKey(Key.F5);FinishWallyProof002();return;
+            }
+            if(_wallyProofStage002==2)
+            {Inject(StoryReplay066.Toward(_session,4,11)?.ToString());return;}
+        }
+        if(view.Map=="MAP_PETALBURG_CITY_MART")
+        {Inject(StoryReplay066.Toward(_session,3,7)?.ToString());return;}
+        if(view.Map=="MAP_PETALBURG_CITY")
+        {Inject(StoryReplay066.Toward(_session,15,8)?.ToString());return;}
+        if(view.Map=="MAP_PETALBURG_CITY_GYM")
+        {
+            if(view is {X:4,Y:108}){InteractPetalburgProof002(Facing.Up);return;}
+            Inject(StoryReplay066.Toward(_session,4,108)?.ToString());return;
+        }
+        throw new InvalidOperationException("Unexpected legal tutorial path: "+view);
+    }
+    private void FinishWallyProof002()
+    {
+        var world=_session.WorldSnapshot;
+        if(_session.SaveBlockedReason is not null || world.Position.Map!="MAP_PETALBURG_CITY" ||
+            world.Vars.GetValueOrDefault("VAR_PETALBURG_GYM_STATE")!=2 ||
+            world.Vars.GetValueOrDefault("VAR_SCOTT_PETALBURG_ENCOUNTER")!=1 ||
+            _session.Events?.WallyTutorial002?.IsActive==true)
+            throw new InvalidOperationException("The original tutorial and Scott have not both settled.");
+        Directory.CreateDirectory(_evidence!);
+        using var file=System.IO.File.Open(Path.Combine(_evidence!,"wally-result.json"),FileMode.CreateNew);
+        JsonSerializer.Serialize(file,new{Status="PASS_DIRECTED_LEGAL_CONTINUE_WALLY_AND_SCOTT",Mode=_route102ProofMode,
+            Setup="Private copy of the verified legal Petalburg Center/Mart save; normal keyboard/world flow. No injected party, position, flags, items, RNG or results.",
+            SaveSha256=Convert.ToHexString(SHA256.HashData(System.IO.File.ReadAllBytes(SaveFile))),
+            Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
+            world.Position,world.Vars,world.Flags,PlayerResources=PlayerResourcesWally002(),Steps=_wallyProofSteps002,
+            Visual=_visualReceipts003,CappedFps=Engine.MaxFps,Process=System.Environment.ProcessId},new JsonSerializerOptions{WriteIndented=true});
+        Capture("wally-source-final");_finishing=true;GD.Print("WALLY002 PASS "+_route102ProofMode);GetTree().Quit();
+    }
+}
+#endif

@@ -105,9 +105,14 @@ public partial class BattleOverlay066 : Control
         bool showOpponentHud=Visual003 is null||Visual003.OpponentVisible||
             Visual003.Event is{Actor:1,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=BattleEntranceTiming008.SendOutCryTick||
             Visual003.Event is{Actor:1,Kind:BattleVisualKind003.WildEntrance}&&Visual003.Tick>=BattleEntranceTiming008.WildCryTick;
-        bool showPlayerHud=Visual003 is null||Visual003.PlayerVisible||Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=BattleEntranceTiming008.SendOutCryTick;
+        int cryTick=s.CatchTutorial002?SourceWallyPresentation002.SendOutCryTick:BattleEntranceTiming008.SendOutCryTick;
+        bool showPlayerHud=Visual003 is null||Visual003.PlayerVisible||Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=cryTick;
         if(showOpponentHud)Hud(BattleLayout001.OpponentHud,s.OpponentName??DisplayName(s.Opponent),s.OpponentLevel,s.OpponentHp,s.OpponentMaxHp,s.OpponentStatus,false,s.OpponentGender,null);
-        if(showPlayerHud)Hud(BattleLayout001.PlayerHud,s.PlayerName??DisplayName(s.Player),s.PlayerLevel,s.PlayerHp,s.PlayerMaxHp,s.PlayerStatus,true,s.PlayerGender,s.PlayerExperience);
+        if(showPlayerHud)
+        {
+            var hud=BattleLayout001.PlayerHud;
+            Hud(hud with{X=hud.X+PlayerHudSlide002()},s.PlayerName??DisplayName(s.Player),s.PlayerLevel,s.PlayerHp,s.PlayerMaxHp,s.PlayerStatus,true,s.PlayerGender,s.PlayerExperience);
+        }
         DrawTexture(_commands,new(BattleLayout001.Commands.X,BattleLayout001.Commands.Y));Menu(s);
         DrawLevelProgression013();
         if(Visual003?.Event?.Kind==BattleVisualKind003.SceneReveal)

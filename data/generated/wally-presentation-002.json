@@ -1,0 +1,66 @@
+{
+  "Schema": 1,
+  "TrainerSymbol": "TRAINER_PIC_WALLY",
+  "Resource": "res://BattleTutorial002/wally-back.png",
+  "ResourceSha256": "33b8206445583ba4e47a269250162e3630a9bd7d913e97924c656ed92fc07768",
+  "Width": 64,
+  "Height": 64,
+  "Frames": 4,
+  "Idle": 3,
+  "ThrowFrames": [
+    0,
+    1,
+    2,
+    0,
+    3
+  ],
+  "ThrowTicks": [
+    24,
+    9,
+    24,
+    9,
+    50
+  ],
+  "TrainerCenter": [
+    80,
+    80
+  ],
+  "InitialSlideSteps": 120,
+  "SendOutTranslationSteps": 50,
+  "SendOutDelay": 31,
+  "ReturnSlideSteps": 48,
+  "HealthboxSlideSteps": 23,
+  "ThrowOrigin": [
+    64,
+    91
+  ],
+  "ThrowReleaseTick": 24,
+  "ActionWait": 64,
+  "MoveWait": 80,
+  "BagSteps": [
+    102,
+    204,
+    306
+  ],
+  "TextPause": 127,
+  "Text": {
+    "Wild": "You encountered a wild {B_OPPONENT_MON1_NAME}!{PAUSE 127}",
+    "Go": "Go! {B_PLAYER_MON1_NAME}!",
+    "Recall": "{B_BUFF1}, that's enough! Come back!",
+    "Throw": "You throw a Ball now, right? I… I'll do my best!",
+    "UseItem": "{B_ATK_TRAINER_NAME_WITH_CLASS} used {B_LAST_ITEM}!",
+    "Caught": "Gotcha! {B_DEF_NAME} was caught!{WAIT_SE}{PLAY_BGM MUS_CAUGHT}{PAUSE 127}"
+  },
+  "SourceHashes": {
+    "graphics/trainers/back_pics/wally.png": "519815e61ffdbdb01998861440740df1f7bcafb4a04a50441ff5cc5c78d35dd8",
+    "graphics/trainers/palettes/wally.pal": "88b8d0fe0a154515e7a5eed3e6c3822f5fb2e4bd819befbeb9680648f84fa08a",
+    "src/battle_message.c": "07642f3fea1b7bea564c801a8ef8ec4a03e49a925b537579af814782ffc916a9",
+    "src/data/trainers.h": "8d25aea99562eccee044c1430ac46e27a1f0689a48878ce4efc659f28f658b65",
+    "src/battle_controllers.c": "cc98d5d80bec2d02a1f74b21619cd5bf33e7c3974db3719f8d963f72572d8bd1",
+    "src/battle_controller_wally.c": "da36c49ed636f539df7676b3b0088774df6f04d52e4441a6bbb35f05d9edc97b",
+    "src/battle_anim_throw.c": "c97955ae4669ae71cce1aa9b87b983346b15aa6b17f4433758f5b7e49d813182",
+    "data/battle_scripts_2.s": "eb226224f08144e88a5cfefd4db796135bbf0e11bcf1679296f0dc79985b0dfc",
+    "include/config/text.h": "2c4f70e37f708c2d718a88331d3423e5c510805c0093213264a4788e88f91ee6"
+  },
+  "Scope": "Original back pixels, strings and local controller constants. Shared mon/recall/cry playback remains an explicitly bounded adaptation, not global frame parity."
+}

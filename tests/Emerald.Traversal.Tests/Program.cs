@@ -30,7 +30,10 @@ Check("Actual source solid blocks (Town12,8)",()=>{var w=new WorldState("MAP_LIT
 Check("TRV-002 source premise discrepancy: collision=0, youngster occupancy",()=>{var w=World(15,8,Facing.Right);return route.Cell(16,8)!.Collision==0 && w.Move(Facing.Right)==WorldMovementResult.BlockedByBoundary && w.LastMovementBlockReason==WorldMovementBlockReason.Object;});
 Check("Same elevation compatible",()=>TerrainRules.ElevationsMeet(3,3));
 Check("Elevation mismatch TRV-004 controlled fixture",()=>{var w=new WorldState(route.Id,6,10,Facing.Up,Alter(route.Id,6,9,c=>c with{Elevation=2}));return w.Move(Facing.Up)==WorldMovementResult.BlockedByBoundary && w.LastMovementBlockReason==WorldMovementBlockReason.Elevation && w.Position.Y==10;});
-Check("Transition zero elevation permits then updates",()=>{var w=new WorldState(route.Id,6,10,Facing.Up,Alter(route.Id,6,9,c=>c with{Elevation=0}));return w.Move(Facing.Up)==WorldMovementResult.Moved && w.Elevation==0;});
+// ObjectEventUpdateElevation preserves previousElevation on transition(0);
+// PlayerGetElevation returns that previous level, not currentElevation(0).
+// The former expectation of 0 encoded the old C# defect (R131 evidence).
+Check("Source transition zero preserves previous player elevation",()=>{var w=new WorldState(route.Id,6,10,Facing.Up,Alter(route.Id,6,9,c=>c with{Elevation=0}));return w.Move(Facing.Up)==WorldMovementResult.Moved && w.Elevation==3;});
 Check("Multi-level destination retains prior elevation",()=>{var w=new WorldState(route.Id,6,10,Facing.Up,Alter(route.Id,6,9,c=>c with{Elevation=15}));return w.Move(Facing.Up)==WorldMovementResult.Moved && w.Elevation==3;});
 Check("Directional source blocks leaving east",()=>{var w=new WorldState(route.Id,6,10,Facing.Right,Alter(route.Id,6,10,c=>c with{Behavior=0x30}));return w.Move(Facing.Right)==WorldMovementResult.BlockedByBoundary && w.LastMovementBlockReason==WorldMovementBlockReason.Directional;});
 Check("Directional destination west edge blocks east entry",()=>{var w=new WorldState(route.Id,6,10,Facing.Right,Alter(route.Id,7,10,c=>c with{Behavior=0x31}));return w.Move(Facing.Right)==WorldMovementResult.BlockedByBoundary && w.LastMovementBlockReason==WorldMovementBlockReason.Directional;});

@@ -18,13 +18,17 @@ public partial class TraversalHost
         var playerCell = motion?.To ?? new MapPosition(world.Map, (ushort)world.X, (ushort)world.Y);
         var samples = new List<GrassActorSample001>
         {
-            new("PLAYER", playerCell, !_session.IsPlayerHidden,
+            new("PLAYER", playerCell.ToPersistentCoordinates(), !_session.IsPlayerHidden,
                 motion?.Command.StartsWith("walk", StringComparison.Ordinal) == true || world.Phase is "Walking" or "Transition")
         };
         foreach (var actor in _session.Actors.Where(a => a.Map == world.Map))
         {
             var pose = _session.Events?.MovementPoses.FirstOrDefault(p => p.ObjectId == actor.LocalId);
-            samples.Add(new(actor.Map + ":" + actor.LocalId, pose?.To ?? new(actor.Map, actor.X, actor.Y), !actor.IsInvisible,
+            MapFramePoint002 position=pose?.To ?? new(actor.Map, actor.X, actor.Y);
+            // A held exit has a real signed render pose, but does not invent
+            // terrain/grass in an unimported neighboring map or padding cell.
+            if(!position.FitsPersistentCoordinates || _session.Catalogue.Find(position.Map)?.Cell(position.X,position.Y) is null)continue;
+            samples.Add(new(actor.Map + ":" + actor.LocalId, position.ToPersistentCoordinates(), !actor.IsInvisible,
                 pose?.Command.StartsWith("walk", StringComparison.Ordinal) == true));
         }
         GrassFieldPoses001 = _grassFieldClock001.Sample(world.Tick, samples, position =>

@@ -223,6 +223,7 @@ public partial class TraversalHost : Control
             }
             return;
         }
+        if(_session.Events?.WallyTutorial002 is {Snapshot:not null})return;
         if(HandleSourceSave008(code,key.Pressed))return;
         if(HandleProductPause(code,key.Pressed))return;
         if(key.Pressed)_held.Add(code);else _held.Remove(code);
@@ -325,7 +326,7 @@ public partial class TraversalHost : Control
         if(_movementReplay is not null)_movementVisualFrames.Add(new{tick=_session.Snapshot.Tick,fraction,avatar=new[]{_avatar.Position.X,_avatar.Position.Y},
             camera=new[]{_camera.GetScreenCenterPosition().X,_camera.GetScreenCenterPosition().Y},actors=_npcs.Where(p=>p.Value.Visible).Select(p=>new{id=p.Key,position=new[]{p.Value.Position.X,p.Value.Position.Y},diagnostic_marker=p.Value.Texture is null}).ToArray()});
     }
-    private Vector2 Pixel(MapPosition p){var place=_placements[p.Map];return new(place.X+p.X*16+8,place.Y+p.Y*16+16);}
+    private Vector2 Pixel(MapFramePoint002 p){var place=_placements[p.Map];return new(place.X+p.X*16+8,place.Y+p.Y*16+16);}
     private void UpdateVisual(float fraction)
     {
         var s=_session.Snapshot;

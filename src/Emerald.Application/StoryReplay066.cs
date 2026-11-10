@@ -67,7 +67,8 @@ public sealed class StoryReplay066(PlayerAvatar avatar,bool rescue=false,bool ba
             if(s.Actors.Any(a=>a.X==nx&&a.Y==ny))continue;
             var origin=s.EffectiveCell(node.X,node.Y)!;
             if(WorldWarpResolver.IsSupported(origin.Behavior)&&WorldWarpResolver.Find(map,node.X,node.Y,origin.Elevation)>=0)origin=origin with{Behavior=0};
-            bool warp=WorldWarpResolver.Find(map,nx,ny,origin.Elevation)>=0&&WorldWarpResolver.IsSupported(target.Behavior);
+            byte enteredElevation=target.Elevation is 0 or 15?origin.Elevation:target.Elevation;
+            bool warp=WorldWarpResolver.Find(map,nx,ny,enteredElevation)>=0&&WorldWarpResolver.IsSupported(target.Behavior);
             if(warp&&target.Behavior==0x69&&direction!=Facing.Up)continue;
             if(warp)target=target with{Behavior=0,Collision=target.Behavior==0x69?(byte)0:target.Collision};
             if(TerrainRules.Check(origin,target,direction,origin.Elevation)!=WorldMovementBlockReason.None)continue;

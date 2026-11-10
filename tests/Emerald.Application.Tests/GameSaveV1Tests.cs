@@ -13,6 +13,35 @@ namespace Emerald.Application.Tests;
 
 public sealed class GameSaveV1Tests
 {
+    [Fact]
+    public void TransitionFloorPreservesSourcePreviousElevationAndExistingSaveFieldWithoutMigration()
+    {
+        var session=Create();var state=session.CaptureGameSave();
+        var original=session.Catalogue.Find(state.World.Map)!;
+        var zero=original with{Cells=original.Cells.Select(c=>c.X==state.World.X&&c.Y==state.World.Y?c with{Elevation=0}:c).ToArray()};
+        var maps=new WorldMapCatalogue([zero]);
+        var retained=state with{World=state.World with{Elevation=3}};
+        GameSaveValidation.Validate(retained,maps);
+        var decoded=GameSaveJson.Decode(GameSaveJson.Encode(retained));
+        GameSaveValidation.Validate(decoded,maps);
+        Assert.Equal((byte)3,decoded.World.Elevation);
+        Assert.Equal(JsonSerializer.Serialize(retained),JsonSerializer.Serialize(decoded));
+        var ordinary=original with{Cells=original.Cells.Select(c=>c.X==state.World.X&&c.Y==state.World.Y?c with{Elevation=3}:c).ToArray()};
+        Assert.Throws<InvalidDataException>(()=>GameSaveValidation.Validate(retained with{World=retained.World with{Elevation=4}},new([ordinary])));
+    }
+    [Fact]
+    public void WalkingOverZeroElevationFloorKeepsPreviousNonzeroSourceLevel()
+    {
+        var original=Create().Catalogue.Find("MAP_ROUTE102")!;
+        var map=original with{Objects=[],CoordEvents=[],Warps=[],Connections=[],Cells=original.Cells.Select(c=>
+            c.X==1&&c.Y is 1 or 2?c with{Collision=0,Behavior=0,Elevation=c.Y==1?(byte)3:(byte)0}:c).ToArray()};
+        var world=new WorldState(map.Id,1,1,Facing.Down,new WorldMapCatalogue([map]));
+        Assert.Equal((byte)3,world.Elevation);
+        Assert.Equal(WorldMovementResult.Moved,world.Move(Facing.Down));
+        Assert.Equal((byte)3,world.Elevation);
+        Assert.Equal(WorldMovementResult.Moved,world.Move(Facing.Up));
+        Assert.Equal((byte)3,world.Elevation);
+    }
     private static string Corpus(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Corpus", name));
     private static string FreshDirectory()
     {

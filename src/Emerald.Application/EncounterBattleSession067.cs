@@ -11,7 +11,12 @@ public sealed record EncounterActionResult(bool Accepted,string Reason,long Revi
     public CapturePresentation006? Presentation006 { get; init; }
 }
 public sealed record CapturePresentation006(ItemId Ball, ActiveCaptureResult Result, SpeciesId Species,
-    uint Personality, bool PreviouslyCaught);
+    uint Personality, bool PreviouslyCaught)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CaptureThrowOrigin002? ThrowOrigin002 {get;init;}
+}
+public sealed record CaptureThrowOrigin002(int X,int Y,int PreparationTicks);
 
 /// <summary>Application transaction boundary for ordinary wild singles. The same BattleState resolves every move/response.
 /// It borrows the session's Party/Inventory/Pokedex and borrows Application's one SFC32 stream; rendering never advances it.</summary>

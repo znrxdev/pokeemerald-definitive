@@ -25,7 +25,8 @@ public partial class BattleOverlay066
         {
             if(e.Kind==BattleVisualKind003.SendOut)
             {
-                scale=Math.Clamp((t-BattleEntranceTiming008.ThrowTicks)/(float)BattleEntranceTiming008.OpenTicks,0,1);
+                int delay=actor==0&&e.Before.CatchTutorial002?SourceWallyPresentation002.SendOutDelay:0;
+                scale=Math.Clamp((t-delay-BattleEntranceTiming008.ThrowTicks)/(float)BattleEntranceTiming008.OpenTicks,0,1);
                 alpha=scale>0?1:0;
             }
             if(e.Kind==BattleVisualKind003.WildEntrance)
@@ -85,11 +86,13 @@ public partial class BattleOverlay066
     }
     private void DrawBattleEffects003()
     {
+        DrawTutorialTrainer002();
         if(Visual003?.Event is not{} e)return;
         int t=Visual003.Tick;float p=(float)t/e.Duration;int actor=e.Actor;
         Vector2 user=Anchor003(Math.Max(0,actor)),target=Anchor003(Math.Max(0,actor)^1);
         if(e.Kind is BattleVisualKind003.TrainerEntrance or BattleVisualKind003.TrainerExit || e.MessageTag008=="TrainerChallenge")
         {
+            if(e.Actor==0&&e.Before.CatchTutorial002)return;
             string? name=Visual003.TrainerSymbol switch{"TRAINER_RICK"=>"trainer-rick","TRAINER_ALLEN" or "TRAINER_CALVIN_1"=>"trainer-allen","TRAINER_TIANA"=>"trainer-tiana",{} symbol when symbol.Contains("BRENDAN")=>"player-brendan-front",{} symbol when symbol.Contains("MAY")=>"player-may-front",_=>null};
             float elapsed = e.RequiresConfirmation?0:t / (float)(e.Duration - 1);
             float offscreen = e.Kind == BattleVisualKind003.TrainerEntrance ? 1 - elapsed : elapsed;
@@ -98,12 +101,15 @@ public partial class BattleOverlay066
         }
         if(e.Kind==BattleVisualKind003.SendOut)
         {
+            bool tutorial=actor==0&&e.Before.CatchTutorial002;
+            if(tutorial)t-=SourceWallyPresentation002.SendOutDelay;
+            if(t<0)return;
             Vector2 start=actor==0?new(24,68):new(208,24);Vector2 end=Anchor003(actor)+new Vector2(0,16);
             int opened=t-BattleEntranceTiming008.ThrowTicks;
             float arc=Math.Clamp(t/(float)BattleEntranceTiming008.ThrowTicks,0,1);
             Vector2 ball=start.Lerp(end,arc)+new Vector2(0,-30*MathF.Sin(arc*MathF.PI));
             if(opened<12)Particle003(opened>=5?"ball-open":"poke-ball",ball,16,16,opened is >=0 and <5?1:0);
-            if(actor==0&&t<25){var back=Effect003(Visual003.PlayerGender==0?"player-brendan-back":"player-may-back");DrawTextureRectRegion(back,new(8,52,64,64),new(0,Math.Min(3,t/7)*64,64,64));}
+            if(actor==0&&!tutorial&&t<25){var back=Effect003(Visual003.PlayerGender==0?"player-brendan-back":"player-may-back");DrawTextureRectRegion(back,new(8,52,64,64),new(0,Math.Min(3,t/7)*64,64,64));}
             if(opened is >=0 and <20)for(int i=0;i<8;i++){float a=i*MathF.Tau/8;Vector2 point=end+new Vector2(MathF.Cos(a),MathF.Sin(a))*opened;DrawRect(new(point,new(2,2)),new Color(1,.75f,.85f,1-opened/20f));}
             return;
         }

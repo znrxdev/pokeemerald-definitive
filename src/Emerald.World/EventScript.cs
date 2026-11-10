@@ -142,7 +142,7 @@ public sealed class EventScriptExecutor
                 case EventOpCode.SaveBgm:
                     (world??throw new InvalidOperationException("Saved music requires world.")).SaveMusic(op.Argument);_pc++;break;
                 case EventOpCode.FadeDefaultBgm:
-                    (services?.Sounds??throw new NotSupportedException("Music request service unavailable.")).Music(ExecutionId,(world??throw new InvalidOperationException("Default music requires world.")).DefaultMusic,"BGM_FADE_TO_DEFAULT");_pc++;break;
+                    (services?.Sounds??throw new NotSupportedException("Music request service unavailable.")).Music(ExecutionId,(world??throw new InvalidOperationException("Default music requires world.")).MapDefaultMusic002,"BGM_FADE_TO_DEFAULT");_pc++;break;
                 case EventOpCode.HidePlayer:
                 case EventOpCode.ShowPlayer:
                     if(world is null)throw new InvalidOperationException("Player visibility requires world.");

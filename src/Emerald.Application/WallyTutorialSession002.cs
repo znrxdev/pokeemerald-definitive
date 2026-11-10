@@ -104,8 +104,8 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
             string phase=Phase==WallyTutorialPhase002.Moves?"Moves":
                 Phase is WallyTutorialPhase002.TurnPlayback or WallyTutorialPhase002.Recall or WallyTutorialPhase002.Capture?"Message":"Actions";
             string message=Phase switch{
-                WallyTutorialPhase002.Recall=>"So, this is how you catch a POKéMON, right?",
-                WallyTutorialPhase002.Capture=>"Gotcha! RALTS was caught!",
+                WallyTutorialPhase002.Recall=>SourceWallyPresentation002.Text("Throw"),
+                WallyTutorialPhase002.Capture=>SourceWallyPresentation002.Text("Caught"),
                 _=>"What will WALLY do?"};
             var moves=b.PlayerMoves.Select(m=>new CampaignMoveView(m,MoveCatalog.Get(m).Name,b.PlayerPp[m],MoveCatalog.Get(m).Pp){Type=MoveCatalog.Get(m).Type}).ToArray();
             return new(_owner!,_revision,phase,0,true,Phase==WallyTutorialPhase002.OpenBag||Phase==WallyTutorialPhase002.Bag?1:0,0,message,
@@ -113,6 +113,7 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
                 moves,Phase==WallyTutorialPhase002.Capture?"Captured":null,state.RandomState)
             { PlayerIdentity003=_zigzagoon!.Personality,OpponentIdentity003=_ralts!.Personality,
                 PlayerTrainerSymbol002="TRAINER_PIC_WALLY",CatchTutorial002=true,
+                PlayerTrainerStanding002=Phase is WallyTutorialPhase002.Recall or WallyTutorialPhase002.ChooseBag or WallyTutorialPhase002.OpenBag or WallyTutorialPhase002.Bag or WallyTutorialPhase002.Capture,
                 PlayerName="ZIGZAGOON",OpponentName="RALTS",PlayerStatus=b.PlayerPersistentStatus.Condition,OpponentStatus=b.OpponentPersistentStatus.Condition,
                 PlayerGender=BattleCardData001.Gender(_zigzagoon.Personality,SpeciesCatalog.Get(SpeciesId.Zigzagoon).GenderRatio),
                 OpponentGender=BattleDisplayGender001.Male,
@@ -167,7 +168,8 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
         // Cmd_handleballthrow's CATCH_TUTORIAL branch bypasses ordinary odds,
         // gives exactly BALL_3_SHAKES_SUCCESS, and never gives the mon to player.
         var result=new ActiveCaptureResult(true,true,4,0,0,false,false,random,random,"Source BATTLE_TYPE_CATCH_TUTORIAL: BALL_3_SHAKES_SUCCESS");
-        var capture=new CapturePresentation006(ItemId.PokeBall,result,SpeciesId.Ralts,_ralts!.Personality,false);
+        var capture=new CapturePresentation006(ItemId.PokeBall,result,SpeciesId.Ralts,_ralts!.Personality,false)
+            {ThrowOrigin002=new(64,91,SourceWallyPresentation002.ThrowReleaseTick)};
         _session!.Capture();Phase=WallyTutorialPhase002.Capture;_revision++;
         _trace.Add(new("TutorialCapture",random,state.RandomState));
         PendingPresentation=new(_revision,"Capture",before,Snapshot,Capture:capture);

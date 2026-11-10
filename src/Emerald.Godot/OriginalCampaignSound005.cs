@@ -117,7 +117,11 @@ public partial class OriginalCampaignSound005 : Node
         {
             _session = session;
             _map = map;
-            _fieldMusic = session.SourceMapMusic005;
+            // Source FLAG_DONT_TRANSITION_MUSIC keeps the current field tune
+            // across the scripted escort, while explicit script music still
+            // wins below. It does not suppress Battle or a new save session.
+            if(!changedMap || !session.WorldSnapshot.Flags.Contains("FLAG_DONT_TRANSITION_MUSIC"))
+                _fieldMusic = session.SourceMapMusic005;
         }
 
         var sounds = session.Events?.Sounds;

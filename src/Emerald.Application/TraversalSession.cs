@@ -121,6 +121,10 @@ public sealed partial class TraversalSession : IEventWarpService
         o.MovementType,ScriptFor(o),"",$"data/maps/{map.Name}/map.json",o.Flag,o.MovementRangeX,o.MovementRangeY)).ToArray();
     private void EnterMap(bool restoreStable=false,bool preserveSourceMovement002=false)
     {
+        // LoadMap/LoadMapFromCameraTransition clear savedMusic before running
+        // MAP_SCRIPT_ON_TRANSITION. A restored stable save keeps its explicit
+        // value; merely refreshing an actor pose never changes music state.
+        if(!restoreStable&&_persistentContent?.SceneServicesEnabled==true)_world.SaveMusic("MUS_DUMMY");
         if(!preserveSourceMovement002)
         {
             if(!restoreStable&&_persistentContent?.SceneServicesEnabled==true)_world.ClearTemporaryFieldEventData008();

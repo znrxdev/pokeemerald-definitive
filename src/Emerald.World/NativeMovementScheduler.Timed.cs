@@ -4,11 +4,12 @@ public sealed partial class NativeMovementScheduler
 {
     public SourceDoorService? Doors {get;set;}
     public IEventWarpService? ConnectedMapOwner002 {get;set;}
-    private bool AtOpenDoor(MapPosition p)=>Doors?.AllowsPassage(p)==true;
-    private bool HeldWarpCell(MapPosition p)=>Doors is not null&&_world.EffectiveCell(p.Map,p.X,p.Y) is{Collision:0,Behavior:>=0x60 and <=0x65} c&&WorldWarpResolver.Find(_world.Maps.Find(p.Map)!,p.X,p.Y,c.Elevation)>=0;
-    private bool Vacating(string objectId,MapPosition position)
+    public Func<bool>? SourceExitInputLocked002 {get;set;}
+    private bool AtOpenDoor(MapFramePoint002 p)=>p.FitsPersistentCoordinates&&Doors?.AllowsPassage(p.ToPersistentCoordinates())==true;
+    private bool HeldWarpCell(MapFramePoint002 p)=>Doors is not null&&_world.EffectiveCell(p.Map,p.X,p.Y) is{Collision:0,Behavior:>=0x60 and <=0x65} c&&WorldWarpResolver.Find(_world.Maps.Find(p.Map)!,p.X,p.Y,c.Elevation)>=0;
+    private bool Vacating(string objectId,MapFramePoint002 position)
         =>Doors is not null&&_active.Values.Any(r=>r.ObjectId==objectId&&_programs.TryGetValue(r.Token,out var s)&&s.Map==position.Map&&s.Program.Instructions[s.Index].Kind==SourceMovementKind.Directional);
-    private bool DestinationVacating(MapPosition position,string except)
+    private bool DestinationVacating(MapFramePoint002 position,string except)
         =>_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=except&&a.X==position.X&&a.Y==position.Y&&Vacating(a.Definition.LocalId,position))==true||except!="PLAYER"&&_world.Position==position&&Vacating("PLAYER",position);
     private bool BecomingInvisible(string objectId)=>_active.Values.Any(r=>r.ObjectId==objectId&&_programs.TryGetValue(r.Token,out var s)&&s.Program.Instructions[s.Index].Command=="set_invisible");
     private sealed class ProgramState(TimedMovementProgram program,string map)
@@ -16,13 +17,17 @@ public sealed partial class NativeMovementScheduler
         public TimedMovementProgram Program { get; }=program;
         public string Map { get; }=map;
         public int Index,Elapsed;
-        public MapPosition From,To;
+        public MapFramePoint002 From,To;
     }
     private readonly Dictionary<(string Execution,string Map,string Object),bool> _visibilityBefore=[];
     private readonly Dictionary<string,string> _invalidated=new(StringComparer.Ordinal);
     private readonly Dictionary<string,ProgramState> _programs=new(StringComparer.Ordinal);
     private readonly Dictionary<string,TimedMovementPose> _poses=new(StringComparer.Ordinal);
     private readonly Dictionary<string,(string Execution,Facing Facing)> _facingLocks=new(StringComparer.Ordinal);
+    // Only a locked source-held NPC may use signed map-padding coordinates.
+    // Its persistent registry cell remains at its last representable location;
+    // the scene owns the sole current movement frame until removeobject/reentry.
+    private readonly Dictionary<string,(string Execution,MapFramePoint002 Point)> _signedNpcFrames002=new(StringComparer.Ordinal);
     private readonly List<ScheduledMovementSignal> _signals=[];
     private long _clockTick,_lastAdvanceTick=-1;
     public IReadOnlyList<TimedMovementPose> Poses=>_poses.Values.OrderBy(p=>p.ObjectId,StringComparer.Ordinal).ToArray();
@@ -40,6 +45,8 @@ public sealed partial class NativeMovementScheduler
     private NativeMovementRequest RegisterProgram(string executionId,string objectId,TimedMovementProgram program,bool allowScriptedOverlap)
     {
         _=TimedMovementProgramCodec.Read(System.Text.Json.JsonSerializer.Serialize(program));
+        if(_signedNpcFrames002.TryGetValue(objectId,out var signed)&&signed.Execution!=executionId)
+            throw new InvalidOperationException("Another source scene owns the signed actor frame.");
         if(allowScriptedOverlap && _active.Values.FirstOrDefault(r=>r.ObjectId==objectId) is {Token:not null} existing)
         {
             if(existing.ExecutionId!=executionId)throw new InvalidOperationException("Another execution owns this actor's source movement.");
@@ -54,21 +61,19 @@ public sealed partial class NativeMovementScheduler
         AddSignal(request,"ProgramRegistered",program.Label,PositionFor(objectId));
         return request;
     }
-    private MapPosition PositionFor(string objectId,string? frame=null)
+    private MapFramePoint002 PositionFor(string objectId,string? frame=null)
     {
         if(objectId=="PLAYER")
         {
             if(frame is null||frame==_world.CurrentMap)return _world.Position;
             var point=WorldConnectionCoordinates002.InFrame(_world.Maps,_world.Position,frame);
-            if(point.X<0||point.Y<0||point.X>ushort.MaxValue||point.Y>ushort.MaxValue)
-                throw new NotSupportedException("This source movement needs a signed source-frame pose; no coordinate was truncated.");
-            return new(frame,(ushort)point.X,(ushort)point.Y);
+            return point;
         }
         if(_registry?.CurrentMap!=_world.CurrentMap || _registry.Find(objectId) is not {} actor)throw new InvalidOperationException("Movement actor missing: "+objectId);
-        return actor.Position;
+        return _signedNpcFrames002.TryGetValue(objectId,out var source)?source.Point:actor.Position;
     }
     private Facing FacingFor(string objectId)=>objectId=="PLAYER"?_world.Facing:_registry!.Find(objectId)!.Facing;
-    private void AddSignal(NativeMovementRequest request,string kind,string command,MapPosition position)
+    private void AddSignal(NativeMovementRequest request,string kind,string command,MapFramePoint002 position)
         =>_signals.Add(new(_clockTick,request.ExecutionId,request.Token,request.ObjectId,kind,command,position));
     public void AdvanceClock(string executionId,long tick)
     {
@@ -79,6 +84,8 @@ public sealed partial class NativeMovementScheduler
         // Ni una segunda espera ni otro render pueden avanzar de nuevo este tick.
         if(tick==_lastAdvanceTick)return;
         _lastAdvanceTick=tick;_poses.Clear();
+        foreach(var pair in _signedNpcFrames002.Where(p=>p.Value.Execution==executionId && _registry?.Find(p.Key) is not null))
+            _poses[pair.Key]=new(executionId,"signed-source-hold",pair.Key,pair.Value.Point,pair.Value.Point,FacingFor(pair.Key),"delay_1",1,1);
         foreach(string token in _active.Values.Where(r=>r.ExecutionId==executionId).Select(r=>r.Token).ToArray())
         {
             if(!_active.TryGetValue(token,out var request))continue;
@@ -86,9 +93,23 @@ public sealed partial class NativeMovementScheduler
             else Tick(executionId,token);
         }
     }
-    private void ValidateStep(string objectId,MapPosition from,MapPosition to,Facing direction,bool allowScriptedOverlap)
+    private void ValidateStep(string objectId,MapFramePoint002 from,MapFramePoint002 to,Facing direction,bool allowScriptedOverlap)
     {
         var map=_world.Maps.Find(from.Map)!;
+        bool representedExit=ScriptCell006(from,allowScriptedOverlap) is not null && ScriptCell006(to,allowScriptedOverlap) is not null;
+        if(objectId!="PLAYER" && allowScriptedOverlap && SourceExitInputLocked002?.Invoke()==true &&
+            !representedExit && (map.Cell(from.X,from.Y) is null || map.Cell(to.X,to.Y) is null))
+        {
+            // Native held InitMovementNormal bypasses the ordinary walk
+            // collision query. MAP_OFFSET is seven tiles. Keep this bounded
+            // to one padded edge; no player, diagonal or arbitrary teleport.
+            // Existing imported-neighbor strips retain their prior contract,
+            // including the longer accepted Oldale rival departure.
+            if(from.Map!=to.Map || !WithinSourcePadding002(map,from) || !WithinSourcePadding002(map,to) ||
+                Math.Abs(from.X-to.X)+Math.Abs(from.Y-to.Y)!=1)
+                throw new NotSupportedException("Held NPC exit exceeds the reviewed source padding.");
+            return;
+        }
         bool connectedNpc = objectId != "PLAYER" && allowScriptedOverlap;
         bool connectedSource=allowScriptedOverlap && (connectedNpc||ConnectedMapOwner002 is not null);
         if(to.Map!=from.Map || ScriptCell006(to, connectedSource) is not {} target)throw new InvalidOperationException("Scripted cross-map movement unsupported.");
@@ -107,7 +128,10 @@ public sealed partial class NativeMovementScheduler
         if(!allowScriptedOverlap&&(_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=objectId&&a.X==to.X&&a.Y==to.Y&&!(door&&(a.IsInvisible||BecomingInvisible(a.Definition.LocalId)))&&!Vacating(a.Definition.LocalId,to))==true || objectId!="PLAYER"&&_world.Position==to&&!Vacating("PLAYER",to)))
             throw new InvalidOperationException("Scripted destination occupied.");
     }
-    private WorldCell? ScriptCell006(MapPosition position, bool allowConnectedNpc)
+    private static bool WithinSourcePadding002(WorldMap map,MapFramePoint002 p)
+        =>p.X>=-7 && p.Y>=-7 && p.X<map.Width+7 && p.Y<map.Height+7 &&
+            !((p.X<0||p.X>=map.Width)&&(p.Y<0||p.Y>=map.Height));
+    private WorldCell? ScriptCell006(MapFramePoint002 position, bool allowConnectedNpc)
     {
         if (_world.EffectiveCell(position.Map, position.X, position.Y) is { } local) return local;
         if (!allowConnectedNpc) return null;
@@ -142,8 +166,9 @@ public sealed partial class NativeMovementScheduler
                 var direction=instruction.Direction!.Value;
                 int distance=instruction.Kind==SourceMovementKind.JumpFar?2:1;
                 int x=current.X+(direction==Facing.Left?-distance:direction==Facing.Right?distance:0),y=current.Y+(direction==Facing.Up?-distance:direction==Facing.Down?distance:0);
-                if(x<0||y<0||x>ushort.MaxValue||y>ushort.MaxValue)throw new InvalidOperationException("Scripted map boundary.");
-                state.To=new(current.Map,(ushort)x,(ushort)y);ValidateStep(request.ObjectId,current,state.To,direction,request.AllowScriptedOverlap);
+                if((request.ObjectId=="PLAYER"&&(x<0||y<0))||x>ushort.MaxValue||y>ushort.MaxValue)
+                    throw new InvalidOperationException("Scripted player/map boundary.");
+                state.To=new(current.Map,x,y);ValidateStep(request.ObjectId,current,state.To,direction,request.AllowScriptedOverlap);
             }
             if(instruction.Kind==SourceMovementKind.Visibility)
             {
@@ -205,7 +230,7 @@ public sealed partial class NativeMovementScheduler
         else if(_registry?.Find(objectId) is {} actor)actor.SetInvisible(invisible);
         else throw new InvalidOperationException("Visibility actor missing: "+objectId);
     }
-    private WorldMovementResult CommitDoorStep(string objectId,MapPosition to)
+    private WorldMovementResult CommitDoorStep(string objectId,MapFramePoint002 to)
     {
         // Terrain and bounds were checked twice; only explicit source-held actions allow actor overlap.
         // Never auto-warp a held source action: Application owns the transition.
@@ -213,16 +238,30 @@ public sealed partial class NativeMovementScheduler
         {
             if(to.Map!=_world.CurrentMap || _world.Maps.Find(to.Map)!.Cell(to.X,to.Y) is null)
                 (ConnectedMapOwner002??throw new NotSupportedException("Connected source map owner unavailable."))
-                    .CommitConnectedSourceStep002(_active.Values.Single(r=>r.ObjectId=="PLAYER").ExecutionId,to);
-            else _world.SetPosition(to.Map,to.X,to.Y);
+                    .CommitConnectedSourceStep002(_active.Values.Single(r=>r.ObjectId=="PLAYER").ExecutionId,to.ToPersistentCoordinates());
+            else _world.SetPosition(to.Map,checked((ushort)to.X),checked((ushort)to.Y));
         }
-        else{var actor=_registry!.Find(objectId)!;actor.SetPosition(to.X,to.Y);_world.SetDynamicObjectPosition($"{to.Map}:{objectId}",to.Map,to.X,to.Y);}
+        else
+        {
+            var actor=_registry!.Find(objectId)!;
+            if(!to.FitsPersistentCoordinates)
+                _signedNpcFrames002[objectId]=(_active.Values.Single(r=>r.ObjectId==objectId).ExecutionId,to);
+            else
+            {
+                _signedNpcFrames002.Remove(objectId);
+                actor.SetPosition(checked((ushort)to.X),checked((ushort)to.Y));
+                _world.SetDynamicObjectPosition($"{to.Map}:{objectId}",to.Map,checked((ushort)to.X),checked((ushort)to.Y));
+            }
+        }
         return WorldMovementResult.Moved;
     }
     public void CancelExecution(string executionId)=>EndExecution(executionId,true);
     public void FinishExecution(string executionId)=>EndExecution(executionId,false);
     private void EndExecution(string executionId,bool restoreVisibility)
     {
+        if(!restoreVisibility && _signedNpcFrames002.Any(p=>p.Value.Execution==executionId&&_registry?.Find(p.Key) is not null))
+            throw new NotSupportedException("A source actor outside the map must be removed or returned before the scene settles.");
+        foreach(string id in _signedNpcFrames002.Where(p=>p.Value.Execution==executionId).Select(p=>p.Key).ToArray())_signedNpcFrames002.Remove(id);
         foreach(var pair in _visibilityBefore.Where(p=>p.Key.Execution==executionId).ToArray())
         {
             if(restoreVisibility&&pair.Key.Map==_world.CurrentMap&&(pair.Key.Object=="PLAYER"||_registry?.Find(pair.Key.Object) is not null))SetInvisible(pair.Key.Object,pair.Value);

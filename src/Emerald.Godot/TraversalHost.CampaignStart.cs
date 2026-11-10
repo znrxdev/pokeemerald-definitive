@@ -13,6 +13,7 @@ public partial class TraversalHost
     private PokemonCenterHealOverlay005? _centerHeal005;
     private SourceActorCatalog? _campaignAdditionalActors001;
     private SourceActorCatalog? _campaignActors002;
+    private SourceActorCatalog? _campaignNorman002;
     private SourceActorCatalog? _campaignWaldaActors005;
     private SourceActorCatalog? _campaignRustboroActors005;
     private SourceActorCatalog? _campaignRivalMom008;
@@ -24,7 +25,8 @@ public partial class TraversalHost
     private readonly HashSet<SourceMetatileChange> _drawnCampaignMetatiles=[];
     private static readonly string[] CampaignBundles=["source-events.json","interior-events-054.json","movement-events-057.json",
         "new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json","post-rival-lab-006-r2.json","whiteout-events-067.json","route103-events-001.json","mom-heal-001.json","campaign-services-001.json","oldale-healing-005.json","pc-opening-005-r3.json","opening-accessible008.json","oldale-employee008.json","opening-source-npcs008.json","opening-boundaries008.json","opening-furniture008.json","opening-region-map008.json",
-        "walda-events-005.json","rustboro-center-pc-events-005.json","opening-vigoroth008.json","running-shoes-002.json","route102-trainers-002.json","petalburg-center-002.json","petalburg-mart-002.json","repel-events-002.json","center-resume-002.json","petalburg-world-002.json"];
+        "walda-events-005.json","rustboro-center-pc-events-005.json","opening-vigoroth008.json","running-shoes-002.json","route102-trainers-002.json","petalburg-center-002.json","petalburg-mart-002.json","repel-events-002.json","center-resume-002.json","petalburg-world-002.json",
+        "norman-early-002.json","petalburg-gym-entry-002.json","wally-tutorial-002.json"];
     private static SourceEventBundle[] ReadCampaignBundles()=>CampaignBundles.Select(f=>JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/"+f),EventContentCatalog.JsonOptions)!).ToArray();
     private static EventContentCatalog ReadCampaignContent()
     {
@@ -37,7 +39,7 @@ public partial class TraversalHost
     private static SourceMapScriptDefinition[] ReadCampaignScripts() => new[]
     {
         "lifecycle-066.json", "lab-lifecycle-001.json", "route103-lifecycle-001.json",
-        "oldale-center-lifecycle-005.json", "petalburg-center-lifecycle-002.json", "petalburg-lifecycle-002.json"
+        "oldale-center-lifecycle-005.json", "petalburg-center-lifecycle-002.json", "petalburg-lifecycle-002.json", "petalburg-gym-lifecycle-002.json"
     }.SelectMany(file => JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(
         Godot.FileAccess.GetFileAsString("res://Events/" + file))!).ToArray();
     private static SourceDoorCatalog ReadCampaignDoors()=>JsonSerializer.Deserialize<SourceDoorCatalog>(Godot.FileAccess.GetFileAsString("res://Doors066/door-assets.json"))!;
@@ -65,6 +67,7 @@ public partial class TraversalHost
         _campaignActors=new(Godot.FileAccess.GetFileAsString("res://Actors066/catalog.json"));
         _campaignAdditionalActors001=new(Godot.FileAccess.GetFileAsString("res://ActorsCampaign001/catalog.json"));
         _campaignActors002=new(Godot.FileAccess.GetFileAsString("res://ActorsCampaign002/catalog.json"));
+        _campaignNorman002=new(Godot.FileAccess.GetFileAsString("res://ActorsNorman002/catalog.json"));
         _campaignWaldaActors005=new(Godot.FileAccess.GetFileAsString("res://ActorsWalda005/catalog.json"));
         _campaignRustboroActors005=new(Godot.FileAccess.GetFileAsString("res://ActorsRustboro005/catalog.json"));
         _campaignRivalMom008=new(Godot.FileAccess.GetFileAsString("res://ActorsRivalMom008/catalog.json"));
@@ -126,7 +129,7 @@ public partial class TraversalHost
             var map=_session.Catalogue.Find(actor.Map)!;
             var definition=map.Objects.Single(o=>o.LocalId==actor.LocalId);
             string symbol=_session.ResolveSourceGraphics(definition.GraphicsId);
-            var asset=_campaignActors!.Find(symbol)??_campaignAdditionalActors001?.Find(symbol)??_campaignActors002?.Find(symbol)
+            var asset=_campaignActors!.Find(symbol)??_campaignAdditionalActors001?.Find(symbol)??_campaignActors002?.Find(symbol)??_campaignNorman002?.Find(symbol)
                 ??_campaignWaldaActors005?.Find(symbol)??_campaignRustboroActors005?.Find(symbol)
                 ??_campaignRivalMom008?.Find(symbol)??_campaignTruck008?.Find(symbol);
             if(asset is null){pair.Value.Hide();continue;}

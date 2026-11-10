@@ -6,6 +6,7 @@ using System.Text.Json;
 public partial class TraversalHost
 {
     private readonly BattleVisualPlayback003 _battleVisual003=new();
+    private readonly WallyTutorialPlayback002 _wallyPlayback002=new();
     private int _visualAdvance003=1;
     private long _visualObservedId003;
     private readonly HashSet<long> _visualCapture003=[];
@@ -13,7 +14,8 @@ public partial class TraversalHost
     private Emerald.Core.Sfc32State? _visualLockedRandom003;
     private long _visualTicks003;
     private string? _resolvedTurnMenu008;
-    private CampaignBattleSnapshot? RawBattle003()=>_session.WildMenu?.Snapshot??_session.Events?.StarterBattle?.Snapshot??_trainerMenu?.Snapshot;
+    private CampaignBattleSnapshot? RawBattle003()=>_session.Events?.WallyTutorial002 is {IsActive:true} tutorial
+        ?tutorial.Snapshot:_session.WildMenu?.Snapshot??_session.Events?.StarterBattle?.Snapshot??_trainerMenu?.Snapshot;
     private string? CurrentTrainerSymbol003()
     {
         var events=_session.Events;
@@ -39,10 +41,11 @@ public partial class TraversalHost
     private void PresentBattle003()
     {
         if(_trainerOverlay is null)return;
+        _wallyPlayback002.Synchronize(_session.Events?.WallyTutorial002,_battleVisual003);
         var raw=RawBattle003();
         if(_battleBagOverlay005 is {} menu)
         {
-            var view=raw?.Bag005??raw?.Party005;
+            var view=_battleVisual003.Busy?null:raw?.Bag005??raw?.Party005;
             if(raw?.ItemTargetSlot005 is {} slot)
             {
                 var party=_session.Party.Snapshot().Slots.OfType<Emerald.Core.PartyPokemonSnapshot>().ToArray();
@@ -50,7 +53,7 @@ public partial class TraversalHost
                     view=new("ItemTarget","PARTY",[],0,[],"",raw.Revision){Party=party,PartySelection=slot};
             }
             menu.WindowFrame=_productOptions?.WindowFrame??0;
-            menu.Present(view is null?null:view with {Avatar=(PlayerAvatar)_session.PlayerGender},raw?.CaptureNickname006);
+            menu.Present(view is null?null:raw?.CatchTutorial002==true?view:view with {Avatar=(PlayerAvatar)_session.PlayerGender},raw?.CaptureNickname006);
         }
         bool wasBusy=_battleVisual003.Busy;
         string? trainer=CurrentTrainerSymbol003();
@@ -80,6 +83,9 @@ public partial class TraversalHost
     }
     private bool AdvanceBattleVisual003()
     {
+        // An automatic tutorial result owns the same playback boundary as a
+        // normal command. Register it before allowing another World tick.
+        if(_session.Events?.WallyTutorial002?.PendingPresentation is not null)PresentBattle003();
         if(!_battleVisual003.Busy){_visualLockedRandom003=null;return false;}
         var random=_session.GameState.RandomState;
         if(_visualLockedRandom003 is{} locked&&locked!=random)throw new InvalidOperationException("Battle RNG changed during presentation-only time.");

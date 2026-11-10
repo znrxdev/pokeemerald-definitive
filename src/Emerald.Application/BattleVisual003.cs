@@ -29,7 +29,8 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     public BattleLevelView013? Level013 { get; init; }
     public bool StatTotals013 { get; init; }
     public string? ReserveExperience013 { get; init; }
-    public bool RequiresConfirmation => Kind is BattleVisualKind003.AppearanceMessage or BattleVisualKind003.Message or BattleVisualKind003.LevelStats;
+    public bool Automatic002 {get;init;}
+    public bool RequiresConfirmation => !Automatic002 && Kind is (BattleVisualKind003.AppearanceMessage or BattleVisualKind003.Message or BattleVisualKind003.LevelStats);
     // A cue shares the visual event boundary. No verified audio is shipped by
     // this increment, so consumers must not claim native audiovisual parity.
     public BattleSoundCue003 Sound => new(
@@ -109,7 +110,26 @@ public sealed class BattleVisualPlayback003
     private void Message(string tag,int actor,CampaignBattleSnapshot view,string text)
     {
         var before=_pending.Count==0?_shown!:_pending.Last().After;
-        _pending.Enqueue(new(++_nextId,BattleVisualKind003.Message,actor,1,before,Visual(view,text)){MessageTag008=tag});
+        _pending.Enqueue(new(++_nextId,BattleVisualKind003.Message,actor,view.CatchTutorial002?64:1,before,Visual(view,text))
+            {MessageTag008=tag,Automatic002=view.CatchTutorial002});
+    }
+    private void TutorialMessage002(string tag,CampaignBattleSnapshot view,string text,int ticks)
+    {
+        var before=_pending.Count==0?_shown!:_pending.Last().After;
+        _pending.Enqueue(new(++_nextId,BattleVisualKind003.Message,0,ticks,before,Visual(view,text))
+            {MessageTag008=tag,Automatic002=true});
+    }
+    public void CommitTutorialRecall002(CampaignBattleSnapshot before,CampaignBattleSnapshot after)
+    {
+        if(Busy || !before.CatchTutorial002 || !after.CatchTutorial002 || before.ExecutionId!=after.ExecutionId ||
+            before.PlayerIdentity003!=after.PlayerIdentity003 || before.OpponentIdentity003!=after.OpponentIdentity003)
+            throw new InvalidOperationException("Invalid source tutorial recall boundary.");
+        _shown=before;_latest=after;
+        TutorialMessage002("WallyRecall",before,SourceWallyPresentation002.Text("Recall"),64);
+        // Existing shared withdrawal effect remains a bounded visual adaptation.
+        Add(BattleVisualKind003.Recall,0,24,Visual(before,SourceWallyPresentation002.Text("Recall")));
+        Add(BattleVisualKind003.TrainerEntrance,0,SourceWallyPresentation002.ReturnSlideSteps,Visual(after,SourceWallyPresentation002.Text("Recall")));
+        TutorialMessage002("WallyThrow",after,SourceWallyPresentation002.Text("Throw"),64);
     }
     private static CampaignBattleSnapshot Participant(CampaignBattleSnapshot view,CampaignBattleSnapshot source,int actor)
         =>actor==0?view with{Player=source.Player,PlayerIdentity003=source.PlayerIdentity003,PlayerName=source.PlayerName,
@@ -213,10 +233,20 @@ public sealed class BattleVisualPlayback003
         {
             _owner=raw.ExecutionId;_returning=false;TrainerSymbol=trainerSymbol;PlayerGender=playerGender;
             _playerVisible=_opponentVisible=false;
-            Transition=BattleTransitionRules003.Select(trainer,raw.PlayerLevel,raw.OpponentLevel);
+            Transition=raw.CatchTutorial002?BattleTransition003.Slice:BattleTransitionRules003.Select(trainer,raw.PlayerLevel,raw.OpponentLevel);
             _shown=Visual(raw);
             int transitionTicks=Transition switch{BattleTransition003.Slice=>85,BattleTransition003.PokeballsTrail=>146,BattleTransition003.WhiteBars=>105,_=>100};
             Add(BattleVisualKind003.Transition,-1,transitionTicks,Visual(raw));
+            if(raw.CatchTutorial002)
+            {
+                if(trainer || raw.PlayerTrainerSymbol002!="TRAINER_PIC_WALLY")
+                    throw new InvalidOperationException("The source tutorial requires Wally and a wild opponent.");
+                Add(BattleVisualKind003.SceneReveal,-1,17,Visual(raw,""));
+                Add(BattleVisualKind003.WildEntrance,1,SourceWallyPresentation002.InitialSlideSteps,Visual(raw,""));
+                TutorialMessage002("WallyWild",raw,SourceWallyPresentation002.Text("Wild"),SourceWallyPresentation002.TextPause);
+                Add(BattleVisualKind003.SendOut,0,SourceWallyPresentation002.SendOutTicks,Visual(raw,SourceWallyPresentation002.Text("Go")));
+                return;
+            }
             const string trainerMessage = "A TRAINER challenges you!";
             string wildMessage = $"Wild {raw.OpponentName ?? SpeciesCatalog.Get(raw.Opponent.Value).Name} appeared!";
             // The field wipe ends at black. Load the actual battle layers under
@@ -242,7 +272,7 @@ public sealed class BattleVisualPlayback003
             if(last is not null)
             {
                 string message = last.Outcome == "Lost" ? "You are out of usable POKéMON!" : "The battle has ended.";
-                Add(BattleVisualKind003.Outcome,-1,25,Visual(last,message));
+                if(!last.CatchTutorial002)Add(BattleVisualKind003.Outcome,-1,25,Visual(last,message));
                 Add(BattleVisualKind003.Return,-1,24,last);
             }
         }
@@ -260,7 +290,7 @@ public sealed class BattleVisualPlayback003
         if (capture006 is {} capture)
         {
             var clip = CaptureVisual006.Build(capture);
-            var start = Visual(before, $"You used {CampaignItemServices001.Describe(capture.Ball).Name}!");
+            var start = Visual(before, before.CatchTutorial002?SourceWallyPresentation002.Text("UseItem"):$"You used {CampaignItemServices001.Describe(capture.Ball).Name}!");
             var end = capture.Result.Success ? Visual(final) : Visual(before, final.Message);
             _pending.Enqueue(new(++_nextId, BattleVisualKind003.Capture, 1, clip.Frames.Count, start, end)
             { Capture006 = clip });

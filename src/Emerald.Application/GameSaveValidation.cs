@@ -60,7 +60,7 @@ internal static class GameSaveValidation
     {
         var map = maps.Find(w.Map) ?? throw new InvalidDataException("Saved map is unavailable: " + w.Map);
         if (map.Cell(w.X, w.Y) is not { Collision: 0 } cell || !Enum.IsDefined(w.Facing) || w.Elevation > 15
-            || cell.Elevation != 15 && cell.Elevation != w.Elevation || w.PlayerHidden
+            || cell.Elevation is not (0 or 15) && cell.Elevation != w.Elevation || w.PlayerHidden
             || string.IsNullOrWhiteSpace(w.PlayerName) || w.PlayerName.Length > 12 || w.PlayerGender is < 0 or > 1)
             throw new InvalidDataException("Invalid or unstable world position/identity.");
         if (w.Variables is null || w.Variables.Keys.Any(k => !ValidKey(k))) throw new InvalidDataException("Invalid world variables.");

@@ -102,7 +102,12 @@ Check("Scheduler invalidation cannot strand a waiting event",()=>
 });
 Check("Failed coordinate execution is not permanently consumed",()=>
 {
- var h=Harness(0,10);var e=new WorldEventSession(h.World,h.Objects,content);h.Objects.SetObjectPermanentPosition(h.World,Actor,8,0);
+ // A locked held NPC may now enter the source's signed map-padding strip.
+ // Use an actual blocked interior destination to preserve this recovery test;
+ // leaving y=0 no longer represents a failure in the original controller.
+ var blocked=maps.Find(Map)!.Cells.First(c=>c.Collision!=0&&c.Y>0&&c.Y+1<maps.Find(Map)!.Height);
+ var h=Harness(0,10);var e=new WorldEventSession(h.World,h.Objects,content);
+ h.Objects.SetObjectPermanentPosition(h.World,Actor,(ushort)blocked.X,(ushort)(blocked.Y+1));
  e.PositionEntered(1);e.Tick(1,null);bool failed=e.Snapshot is{Active:false,Phase:"Failed",ReleaseCount:1};
  h.Objects.SetObjectPermanentPosition(h.World,Actor,8,9);e.Tick(2,null);e.PositionEntered(2);
  return failed&&e.IsActive&&e.Snapshot.ExecutionId=="event-0002"&&e.Snapshot.LockCount==2;
