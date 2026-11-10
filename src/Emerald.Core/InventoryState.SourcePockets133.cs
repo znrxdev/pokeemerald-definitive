@@ -9,15 +9,22 @@ internal static class SourceBagPocketRules133
     private sealed record Row(ushort Id,string Pocket);
     private sealed record Profile(int Schema,ushort Maximum,Dictionary<string,int> Capacities,string[] SingleStackPockets,Row[] Items,Dictionary<string,string> SourceHashes);
     private sealed record Extension(int Schema,string BaseSha256,Row[] Items,Dictionary<string,string> SourceHashes);
+    private sealed record BerryAlias(int Schema,string ParentFingerprint,Row[] Items,Dictionary<string,string> SourceHashes);
     private static readonly byte[] Bytes=Read();
     private static readonly Profile Data=Load();
     private static readonly byte[] ExtensionBytes=Read("bag-pockets-campaign-002.json");
     private static readonly Extension Additional=LoadExtension();
-    private static readonly IReadOnlyDictionary<ushort,string> Pockets=Data.Items.Concat(Additional.Items).ToDictionary(r=>r.Id,r=>r.Pocket);
     private static readonly string BaseFingerprint=Convert.ToHexString(SHA256.HashData(Bytes));
-    public static string Fingerprint {get;}=Convert.ToHexString(SHA256.HashData([..Bytes,..ExtensionBytes]));
+    private static readonly string PreviousFingerprint=Convert.ToHexString(SHA256.HashData([..Bytes,..ExtensionBytes]));
+    private static readonly byte[] BerryBytes=Read("bag-berry-alias-002.json");
+    private static readonly BerryAlias BerryAdditional=LoadBerryAlias();
+    private static readonly IReadOnlyDictionary<ushort,string> Pockets=Data.Items.Concat(Additional.Items).Concat(BerryAdditional.Items).ToDictionary(r=>r.Id,r=>r.Pocket);
+    public static string Fingerprint {get;}=Convert.ToHexString(SHA256.HashData([..Bytes,..ExtensionBytes,..BerryBytes]));
     public static bool Accepts(InventoryCheckpoint104 checkpoint) =>
         checkpoint.SourcePocketProfile133==Fingerprint ||
+        checkpoint.SourcePocketProfile133==PreviousFingerprint && checkpoint.Items is not null &&
+        checkpoint.Items.Keys.Concat(checkpoint.SourceStacks008?.Select(row=>row.Item) ?? [])
+            .All(item=>Data.Items.Concat(Additional.Items).Any(row=>row.Id==(ushort)item)) ||
         checkpoint.SourcePocketProfile133==BaseFingerprint && checkpoint.Items is not null &&
         checkpoint.Items.Keys.Concat(checkpoint.SourceStacks008?.Select(row=>row.Item) ?? [])
             .All(item=>Data.Items.Any(row=>row.Id==(ushort)item));
@@ -39,6 +46,16 @@ internal static class SourceBagPocketRules133
             extension.SourceHashes.Count!=4 || extension.SourceHashes.Values.Any(hash=>hash.Length!=64))
             throw new InvalidDataException("Unreviewed campaign bag extension.");
         return extension;
+    }
+    private static BerryAlias LoadBerryAlias()
+    {
+        var alias=JsonSerializer.Deserialize<BerryAlias>(BerryBytes)??throw new InvalidDataException("Missing berry item alias contract.");
+        if(alias.Schema!=1 || alias.ParentFingerprint!=PreviousFingerprint ||
+            !alias.Items.SequenceEqual(new[]{new Row(514,"POCKET_BERRIES")}) ||
+            alias.Items.Any(row=>Data.Items.Concat(Additional.Items).Any(original=>original.Id==row.Id)) ||
+            alias.SourceHashes.Count!=3 || alias.SourceHashes.Values.Any(h=>h.Length!=64))
+            throw new InvalidDataException("Unreviewed berry alias compatibility.");
+        return alias;
     }
     private static Profile Load()
     {

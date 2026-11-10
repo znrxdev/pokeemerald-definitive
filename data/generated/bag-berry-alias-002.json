@@ -1,0 +1,16 @@
+{
+  "Schema": 1,
+  "ParentFingerprint": "33CF600538A9D865733998345C912BDE9CCB30E8A06C9CCA814C95E4A5CCA030",
+  "Items": [
+    {
+      "Id": 514,
+      "Pocket": "POCKET_BERRIES"
+    }
+  ],
+  "SourceHashes": {
+    "include/constants/items.h": "2d37d71fd294fbfc148cace384c08cecd23d81c21300d28862176bf9bf75cb56",
+    "src/data/items.h": "107f1b78a457f3a9c48749f325d674b62fe559b0ebfc365db13e82b00b19ecd3",
+    "include/constants/berries.h": "d323fc5643968f4547e4f032239c53aaabd60cb2413a099f214eded6dbed83a6"
+  },
+  "Compatibility": "Add only source FIRST_BERRY_INDEX/ITEM_CHERI_BERRY alias. Prior profiles keep exact quantities, physical piles and order; old profiles may never claim this previously absent identity. No grants, no new save fields."
+}

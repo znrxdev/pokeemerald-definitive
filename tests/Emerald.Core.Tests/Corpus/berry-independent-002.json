@@ -1,0 +1,1543 @@
+{
+  "Schema": 1,
+  "Kind": "SOURCE_RECONSTRUCTED_INDEPENDENT_ARITHMETIC_NOT_RUNTIME_CONFORMANCE",
+  "EffectiveConfig": {
+    "OW_USE_FAKE_RTC": false,
+    "OW_RUNNING_INDOORS": "GEN_9 via GEN_LATEST",
+    "OW_BERRY_GROWTH_RATE": "GEN_3",
+    "OW_BERRY_YIELD_RATE": "GEN_3",
+    "OW_BERRY_MOISTURE": false,
+    "OW_BERRY_ALWAYS_WATERABLE": false,
+    "OW_BERRY_SIX_STAGES": false,
+    "OW_BERRY_IMMORTAL": false,
+    "OW_BERRY_MUTATIONS": false,
+    "OW_BERRY_MULCH_USAGE": false,
+    "OW_BERRY_WEEDS": false,
+    "OW_BERRY_PESTS": false
+  },
+  "Berries": [
+    {
+      "Berry": "PECHA",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthDuration": 12,
+      "StageMinutes": 180
+    },
+    {
+      "Berry": "ORAN",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthDuration": 12,
+      "StageMinutes": 180
+    },
+    {
+      "Berry": "LEPPA",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthDuration": 16,
+      "StageMinutes": 240
+    },
+    {
+      "Berry": "SITRUS",
+      "minYield": 2,
+      "maxYield": 3,
+      "growthDuration": 24,
+      "StageMinutes": 360
+    },
+    {
+      "Berry": "POMEG",
+      "minYield": 2,
+      "maxYield": 6,
+      "growthDuration": 12,
+      "StageMinutes": 180
+    },
+    {
+      "Berry": "NANAB",
+      "minYield": 3,
+      "maxYield": 6,
+      "growthDuration": 4,
+      "StageMinutes": 60
+    },
+    {
+      "Berry": "LIECHI",
+      "minYield": 1,
+      "maxYield": 2,
+      "growthDuration": 96,
+      "StageMinutes": 1440
+    }
+  ],
+  "YieldVectors": [
+    {
+      "Berry": "PECHA",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 1,
+      "Random16": 0,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 1,
+      "Random16": 1,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 1,
+      "Random16": 2,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 1,
+      "Random16": 3,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 1,
+      "Random16": 4,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 1,
+      "Random16": 65535,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 2,
+      "Random16": 0,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 2,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 2,
+      "Random16": 2,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 2,
+      "Random16": 3,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 2,
+      "Random16": 4,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 2,
+      "Random16": 65535,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 3,
+      "Random16": 0,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 3,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 3,
+      "Random16": 2,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 3,
+      "Random16": 3,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 3,
+      "Random16": 4,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 3,
+      "Random16": 65535,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 4,
+      "Random16": 0,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 4,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 4,
+      "Random16": 2,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 4,
+      "Random16": 3,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 4,
+      "Random16": 4,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "PECHA",
+      "WateredStages": 4,
+      "Random16": 65535,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 1,
+      "Random16": 0,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 1,
+      "Random16": 1,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 1,
+      "Random16": 2,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 1,
+      "Random16": 3,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 1,
+      "Random16": 4,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 1,
+      "Random16": 65535,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 2,
+      "Random16": 0,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 2,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 2,
+      "Random16": 2,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 2,
+      "Random16": 3,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 2,
+      "Random16": 4,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 2,
+      "Random16": 65535,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 3,
+      "Random16": 0,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 3,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 3,
+      "Random16": 2,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 3,
+      "Random16": 3,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 3,
+      "Random16": 4,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 3,
+      "Random16": 65535,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 4,
+      "Random16": 0,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 4,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 4,
+      "Random16": 2,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 4,
+      "Random16": 3,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 4,
+      "Random16": 4,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "ORAN",
+      "WateredStages": 4,
+      "Random16": 65535,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 1,
+      "Random16": 0,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 1,
+      "Random16": 1,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 1,
+      "Random16": 2,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 1,
+      "Random16": 3,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 1,
+      "Random16": 4,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 1,
+      "Random16": 65535,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 2,
+      "Random16": 0,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 2,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 2,
+      "Random16": 2,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 2,
+      "Random16": 3,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 2,
+      "Random16": 4,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 2,
+      "Random16": 65535,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 3,
+      "Random16": 0,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 3,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 3,
+      "Random16": 2,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 3,
+      "Random16": 3,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 3,
+      "Random16": 4,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 3,
+      "Random16": 65535,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 4,
+      "Random16": 0,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 4,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 4,
+      "Random16": 2,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 4,
+      "Random16": 3,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 4,
+      "Random16": 4,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LEPPA",
+      "WateredStages": 4,
+      "Random16": 65535,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 1,
+      "Random16": 0,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 1,
+      "Random16": 1,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 1,
+      "Random16": 2,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 1,
+      "Random16": 3,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 1,
+      "Random16": 4,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 1,
+      "Random16": 65535,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 2,
+      "Random16": 0,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 2,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 2,
+      "Random16": 2,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 2,
+      "Random16": 3,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 2,
+      "Random16": 4,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 2,
+      "Random16": 65535,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 3,
+      "Random16": 0,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 3,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 3,
+      "Random16": 2,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 3,
+      "Random16": 3,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 3,
+      "Random16": 4,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 3,
+      "Random16": 65535,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 4,
+      "Random16": 0,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 4,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 4,
+      "Random16": 2,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 4,
+      "Random16": 3,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 4,
+      "Random16": 4,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "SITRUS",
+      "WateredStages": 4,
+      "Random16": 65535,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 1,
+      "Random16": 0,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 1,
+      "Random16": 1,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 1,
+      "Random16": 2,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 1,
+      "Random16": 3,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 1,
+      "Random16": 4,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 1,
+      "Random16": 65535,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 2,
+      "Random16": 0,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 2,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 2,
+      "Random16": 2,
+      "ExpectedYield": 4,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 2,
+      "Random16": 3,
+      "ExpectedYield": 4,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 2,
+      "Random16": 4,
+      "ExpectedYield": 4,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 2,
+      "Random16": 65535,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 3,
+      "Random16": 0,
+      "ExpectedYield": 4,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 3,
+      "Random16": 1,
+      "ExpectedYield": 4,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 3,
+      "Random16": 2,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 3,
+      "Random16": 3,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 3,
+      "Random16": 4,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 3,
+      "Random16": 65535,
+      "ExpectedYield": 4,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 4,
+      "Random16": 0,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 4,
+      "Random16": 1,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 4,
+      "Random16": 2,
+      "ExpectedYield": 6,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 4,
+      "Random16": 3,
+      "ExpectedYield": 6,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 4,
+      "Random16": 4,
+      "ExpectedYield": 6,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "POMEG",
+      "WateredStages": 4,
+      "Random16": 65535,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 1,
+      "Random16": 0,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 1,
+      "Random16": 1,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 1,
+      "Random16": 2,
+      "ExpectedYield": 4,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 1,
+      "Random16": 3,
+      "ExpectedYield": 4,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 1,
+      "Random16": 4,
+      "ExpectedYield": 3,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 1,
+      "Random16": 65535,
+      "ExpectedYield": 4,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 2,
+      "Random16": 0,
+      "ExpectedYield": 4,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 2,
+      "Random16": 1,
+      "ExpectedYield": 4,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 2,
+      "Random16": 2,
+      "ExpectedYield": 4,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 2,
+      "Random16": 3,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 2,
+      "Random16": 4,
+      "ExpectedYield": 4,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 2,
+      "Random16": 65535,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 3,
+      "Random16": 0,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 3,
+      "Random16": 1,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 3,
+      "Random16": 2,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 3,
+      "Random16": 3,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 3,
+      "Random16": 4,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 3,
+      "Random16": 65535,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 4,
+      "Random16": 0,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 4,
+      "Random16": 1,
+      "ExpectedYield": 6,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 4,
+      "Random16": 2,
+      "ExpectedYield": 6,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 4,
+      "Random16": 3,
+      "ExpectedYield": 6,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 4,
+      "Random16": 4,
+      "ExpectedYield": 5,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "NANAB",
+      "WateredStages": 4,
+      "Random16": 65535,
+      "ExpectedYield": 6,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 0,
+      "Random16": null,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 0
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 1,
+      "Random16": 0,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 1,
+      "Random16": 1,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 1,
+      "Random16": 2,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 1,
+      "Random16": 3,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 1,
+      "Random16": 4,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 1,
+      "Random16": 65535,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 2,
+      "Random16": 0,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 2,
+      "Random16": 1,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 2,
+      "Random16": 2,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 2,
+      "Random16": 3,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 2,
+      "Random16": 4,
+      "ExpectedYield": 1,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 2,
+      "Random16": 65535,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 3,
+      "Random16": 0,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 3,
+      "Random16": 1,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 3,
+      "Random16": 2,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 3,
+      "Random16": 3,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 3,
+      "Random16": 4,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 3,
+      "Random16": 65535,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 4,
+      "Random16": 0,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 4,
+      "Random16": 1,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 4,
+      "Random16": 2,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 4,
+      "Random16": 3,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 4,
+      "Random16": 4,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    },
+    {
+      "Berry": "LIECHI",
+      "WateredStages": 4,
+      "Random16": 65535,
+      "ExpectedYield": 2,
+      "ExpectedRngDraws": 1
+    }
+  ],
+  "OriginalFileSha256": "078afd66ec1cb4bd107d182568f257f4834dc0d863c87fae2c00dfa9dd20b29a",
+  "OriginalEncoding": "cp1252"
+}
