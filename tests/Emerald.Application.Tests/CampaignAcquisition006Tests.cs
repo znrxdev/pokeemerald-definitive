@@ -21,14 +21,14 @@ public sealed class CampaignAcquisition006Tests
         Assert.False(a.Pokedex!.Obtained); Assert.Empty(a.Pokedex.Seen); Assert.Empty(a.Pokedex.Caught);
         Assert.Equal(0, a.GcnLinkFlags);
         var rng = s.GameState.RandomState;
-        var bytes = GameSaveIdentityCodec001.Encode(s);
+        var bytes = CampaignAcquisitionSaveCodec006.Encode(s);
         var decoded = GameSaveIdentityCodec001.Decode(bytes);
         Assert.Equal(4, decoded.SchemaVersion);
-        var copy = s.CreateGameSaveCandidate(decoded.Domain, decoded.PlayerIdentity, decoded.Campaign, decoded.Services, decoded.Acquisition);
+        var copy = s.CreateGameSaveCandidate(decoded);
         Assert.Equal(Json(a.Capture()), Json(copy.GameState.CampaignServices005!.Acquisition006!.Capture()));
         Assert.Equal(Json(s.CaptureGameSave()), Json(copy.CaptureGameSave()));
         Assert.Equal(rng, copy.GameState.RandomState);
-        Assert.Equal(bytes, GameSaveIdentityCodec001.Encode(copy));
+        Assert.Equal(bytes, CampaignAcquisitionSaveCodec006.Encode(copy));
     }
 
     [Theory]
@@ -40,7 +40,7 @@ public sealed class CampaignAcquisition006Tests
         var s = LegalNewGameTests.New(); LegalNewGameTests.SettleTruck(s);
         var before = Json(s.GameState.CampaignServices005!.Acquisition006!.Capture());
         var rng = s.GameState.RandomState;
-        var root = JsonNode.Parse(GameSaveIdentityCodec001.Encode(s))!.AsObject();
+        var root = JsonNode.Parse(CampaignAcquisitionSaveCodec006.Encode(s))!.AsObject();
         var acquisition = root["state"]!["acquisition"]!.AsObject();
         switch (mutation)
         {
@@ -66,12 +66,12 @@ public sealed class CampaignAcquisition006Tests
     {
         var s = LegalNewGameTests.New(); LegalNewGameTests.SettleTruck(s);
         s.GameState.CampaignServices005!.Acquisition006 = null;
-        byte[] bytes = GameSaveIdentityCodec001.Encode(s);
+        byte[] bytes = CampaignServicesSaveCodec.Encode(s,s.CaptureGameSave());
         var d = GameSaveIdentityCodec001.Decode(bytes);
         Assert.Equal(3, d.SchemaVersion); Assert.Null(d.Acquisition);
-        var copy = s.CreateGameSaveCandidate(d.Domain,d.PlayerIdentity,d.Campaign,d.Services,d.Acquisition);
+        var copy = s.CreateGameSaveCandidate(d);
         Assert.Null(copy.GameState.CampaignServices005!.Acquisition006);
-        Assert.Equal(bytes, GameSaveIdentityCodec001.Encode(copy));
+        Assert.Equal(bytes, CampaignServicesSaveCodec.Encode(copy,copy.CaptureGameSave()));
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public sealed class CampaignAcquisition006Tests
         Assert.Equal(1,s.WorldSnapshot.Vars["VAR_CABLE_CLUB_TUTORIAL_STATE"]);
         Assert.Contains(s.Events!.Snapshot.Trace, x => x.Argument == "AddSourcePokeBalls006");
         var bytes = GameSaveIdentityCodec001.Encode(s); var d = GameSaveIdentityCodec001.Decode(bytes);
-        var copy = s.CreateGameSaveCandidate(d.Domain,d.PlayerIdentity,d.Campaign,d.Services,d.Acquisition);
+        var copy = s.CreateGameSaveCandidate(d);
         Assert.Equal(bytes,GameSaveIdentityCodec001.Encode(copy));
         for (int i=0;i<240;i++) copy.Tick(null);
         Assert.Equal(5,copy.GameState.Inventory.Count(ItemId.PokeBall));
@@ -123,7 +123,7 @@ public sealed class CampaignAcquisition006Tests
         Assert.Equal("HOENN",acquired.Origin005.TrainerName);Assert.Equal((byte)avatar,acquired.Origin005.TrainerGender);
         Assert.Contains(acquired.Pokemon.Species,copy.GameState.CampaignServices005.Acquisition006!.Pokedex!.Caught);
         var acquiredBytes=GameSaveIdentityCodec001.Encode(copy);var saved=GameSaveIdentityCodec001.Decode(acquiredBytes);
-        var continued=copy.CreateGameSaveCandidate(saved.Domain,saved.PlayerIdentity,saved.Campaign,saved.Services,saved.Acquisition);
+        var continued=copy.CreateGameSaveCandidate(saved);
         Assert.Equal(acquiredBytes,GameSaveIdentityCodec001.Encode(continued));
     }
 

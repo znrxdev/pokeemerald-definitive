@@ -2,19 +2,6 @@ using Emerald.World;
 namespace Emerald.Application;
 
 public sealed record WallClockSnapshot(string ExecutionId,string Phase,int Hours,int Minutes,int MinuteAngle,int HourAngle,bool Yes,bool ViewOnly);
-/// <summary>Configured clock uses elapsed seconds, independent of script/render ticks. Inject a manual source in tests.</summary>
-public sealed class WorldClock
-{
-    private readonly Func<long> _seconds;
-    private long _origin;
-    private int _minutes;
-    public bool Configured{get;private set;}
-    public WorldClock(Func<long>? seconds=null){_seconds=seconds??(()=>Environment.TickCount64/1000);_origin=_seconds();}
-    public int MinutesOfDay=>(int)((_minutes+Math.Max(0,_seconds()-_origin)/60)%1440);
-    public void Restore(CampaignClockStateV1 state){if(state.MinutesOfDay is <0 or >=1440)throw new InvalidDataException("Invalid clock snapshot.");_minutes=state.MinutesOfDay;_origin=_seconds();Configured=state.Configured;}
-    public void Configure(int hours,int minutes){if(hours is <0 or >23||minutes is <0 or >59)throw new ArgumentOutOfRangeException(nameof(hours));_minutes=hours*60+minutes;_origin=_seconds();Configured=true;}
-}
-
 public sealed class WallClockSession(WorldClock clock)
 {
     private string? _owner;private string _phase="Idle";private int _minutes,_angle,_speed,_direction;private bool _yes=true,_view;

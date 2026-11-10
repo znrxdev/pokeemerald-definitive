@@ -11,6 +11,7 @@ public sealed record GameSaveV2Identity(string Format, int SchemaVersion, string
 internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerIdentity001? PlayerIdentity, int SchemaVersion,CampaignStateV1? Campaign=null, CampaignServicesState005? Services=null, CampaignAcquisitionCheckpoint006? Acquisition=null)
 {
     public Emerald.Core.InventoryStack008[]? BagStacks008 { get; init; }
+    public CampaignStateV2? CampaignBerries002 { get; init; }
 }
 
 internal static class GameSaveIdentityCodec001
@@ -19,6 +20,7 @@ internal static class GameSaveIdentityCodec001
 
     internal static byte[] Encode(TraversalSession session)
     {
+        if (session.IsCampaign) return CampaignBerrySaveCodec002.Encode(session);
         if (session.GameState.Inventory.RequiresStackSave008)
             return CampaignBagSaveCodec008.Encode(session);
         if (session.GameState.CampaignServices005?.Acquisition006 is not null)
@@ -42,6 +44,9 @@ internal static class GameSaveIdentityCodec001
         GameSaveJson.Shape(root, "format schemaVersion compatibility state integritySha256");
         int schema = root.GetProperty("schemaVersion").GetInt32();
         if (schema == 1) return new(GameSaveJson.Decode(bytes), null, 1);
+        if (schema == 6 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
+            root.GetProperty("compatibility").GetString() == CampaignBerrySaveCodec002.Compatibility)
+            return CampaignBerrySaveCodec002.Decode(bytes, root);
         if (schema == 5 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
             root.GetProperty("compatibility").GetString() == CampaignBagSaveCodec008.Compatibility)
             return CampaignBagSaveCodec008.Decode(bytes, root);

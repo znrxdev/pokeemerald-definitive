@@ -71,7 +71,7 @@ public sealed partial class WorldEventSession
         _dialogue.Snapshot,_lastResult,_host.LockCount,_host.ReleaseCount,Array.AsReadOnly(_world.Flags.Order(StringComparer.Ordinal).ToArray()),
         Array.AsReadOnly(_world.Vars.OrderBy(p=>p.Key,StringComparer.Ordinal).Select(p=>new WorldVariableSnapshot(p.Key,p.Value)).ToArray()),
         Array.AsReadOnly(_executor?.Context.Trace.ToArray()??[]));
-    public WorldEventSession(WorldState world,NativeObjectRegistry objects,EventContentCatalog content,ApplicationGameState? state=null,TrainerCampaignConfiguration098? trainers=null,SourceDoorCatalog? doors=null,IEventWarpService? warps=null,GameOptions? options=null)
+    public WorldEventSession(WorldState world,NativeObjectRegistry objects,EventContentCatalog content,ApplicationGameState? state=null,TrainerCampaignConfiguration098? trainers=null,SourceDoorCatalog? doors=null,IEventWarpService? warps=null,GameOptions? options=null,WorldClock? clockState=null)
     {
         options??=new();
         _world=world;_objects=objects;_content=content;_dialogue=new(content,world,options);
@@ -80,7 +80,7 @@ public sealed partial class WorldEventSession
         _movement.ConnectedMapOwner002=warps;
         if(state is not null && trainers is not null)TrainerBattles=new(state,world,_dialogue,trainers);
         Doors=doors is null?null:new(world,doors);_movement.Doors=Doors;Sounds=content.SceneServicesEnabled?new():null;
-        ClockState=new();Clock=new(ClockState);
+        ClockState=clockState??new();Clock=new(ClockState);
         if (content.SceneServicesEnabled)
         {
             StarterBattle = new(world, state ?? throw new InvalidOperationException("Campaign requires the Application owner."));

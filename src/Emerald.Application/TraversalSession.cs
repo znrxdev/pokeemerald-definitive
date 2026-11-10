@@ -84,7 +84,7 @@ public sealed partial class TraversalSession : IEventWarpService
     private MapLifecycleSession? _lifecycle;
     private string? _scriptWarpOwner,_scriptWarpCompleted,_scriptWarpFailure;
     public IReadOnlyList<ActorSnapshot> Actors=>Array.AsReadOnly(_objects.ActiveObjects.Select(o=>new ActorSnapshot(o.Definition.Map,o.Definition.LocalId,o.X,o.Y,o.Facing,o.IsInvisible)).ToArray());
-    public TraversalSession(WorldMapCatalogue catalogue,string map="MAP_LITTLEROOT_TOWN",ushort x=10,ushort y=10,Facing facing=Facing.Down,IReadOnlyDictionary<string,int>? diagnosticVariables=null,EventContentCatalog? eventContent=null,Func<WorldMap,WarpResourceStatus>? warpResources=null,InteriorStartupState? startup=null,ApplicationGameState? gameState=null,TrainerCampaignConfiguration098? trainers=null,NewGameInitialization? newGame=null,IReadOnlyList<SourceMapScriptDefinition>? mapScripts=null,SourceDoorCatalog? doors=null,GameOptions? options=null,bool deferLifecycle=false)
+    public TraversalSession(WorldMapCatalogue catalogue,string map="MAP_LITTLEROOT_TOWN",ushort x=10,ushort y=10,Facing facing=Facing.Down,IReadOnlyDictionary<string,int>? diagnosticVariables=null,EventContentCatalog? eventContent=null,Func<WorldMap,WarpResourceStatus>? warpResources=null,InteriorStartupState? startup=null,ApplicationGameState? gameState=null,TrainerCampaignConfiguration098? trainers=null,NewGameInitialization? newGame=null,IReadOnlyList<SourceMapScriptDefinition>? mapScripts=null,SourceDoorCatalog? doors=null,GameOptions? options=null,bool deferLifecycle=false,WorldClock? clockState=null)
     {
         _mapScripts=mapScripts;_doors=doors;_options=options;
         _persistentContent=eventContent;_persistentTrainers=trainers??new(_=>throw new NotSupportedException("No explicit source trainer identity input is available; no team or seed is invented."));
@@ -112,7 +112,7 @@ public sealed partial class TraversalSession : IEventWarpService
             if(executor.Context.Phase!=WorldEventPhase.Completed)throw new InvalidDataException("Map initialization did not complete.");
         }
         // Diagnostic traversal starts with clear flags/zero vars; it is not a NewGame/save/story reconstruction.
-        EnterMap();if(eventContent is not null)Events=new(_world,_objects,eventContent,GameState,_persistentTrainers,doors,eventContent.SceneServicesEnabled?this:null,options);
+        EnterMap();if(eventContent is not null)Events=new(_world,_objects,eventContent,GameState,_persistentTrainers,doors,eventContent.SceneServicesEnabled?this:null,options,clockState);
         if(mapScripts is not null){_lifecycle=new(_world,Events??throw new InvalidOperationException("Callbacks require event content."),mapScripts,eventContent?.SceneServicesEnabled==true);if(!deferLifecycle)_lifecycle.EnterMap();}
         _checkpoints.Add(Snapshot);
     }
@@ -145,6 +145,7 @@ public sealed partial class TraversalSession : IEventWarpService
             _objects.SetObjectPermanentPosition(_world,twin.Definition.LocalId,twin.Definition.X,twin.Definition.Y);
             _objects.SetObjectMovementType(_world,twin.Definition.LocalId,twin.Definition.MovementType);
         }
+        if(!restoreStable) ProcessBerryTime002();
         _lifecycle?.EnterMap();
     }
     public bool TryCommand(Facing direction, bool runHeld = false)
@@ -202,6 +203,7 @@ public sealed partial class TraversalSession : IEventWarpService
             return Snapshot;
         }
         Events?.Tick(_tick,held);_lifecycle?.Tick();
+        TickBerryTime002();
         if(IsCampaign&&!RecoveryOwnsInput&&Events is{IsActive:true,TrainerBattles.Phase:TrainerCampaignPhase098.Lost})
         {
             try{ReturnFromTrainerLoss098(Events.Snapshot.ExecutionId!);}catch(NotSupportedException ex){WildFailure=ex.Message;}

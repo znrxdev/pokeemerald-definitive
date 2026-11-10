@@ -258,7 +258,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             if(complete)
             {
                 Darkness=0;
-                if(special=="StartWallClock"){world.SetFlag("FLAG_SYS_CLOCK_SET");world.SetVar("VAR_DAYS",0);world.InitializeBerryTimeOrigin(clockState.MinutesOfDay);}
+                if(special=="StartWallClock"){world.SetFlag("FLAG_SYS_CLOCK_SET");world.SetVar("VAR_DAYS",0);world.InitializeBerryTimeOrigin(clockState.MinutesOfDay);clockState.InitializeBerryTime002();}
             }
             return complete;
         }

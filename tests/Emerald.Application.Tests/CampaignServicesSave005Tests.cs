@@ -87,6 +87,7 @@ public sealed class CampaignServicesSave005Tests
         Assert.Equal(session.GameState.RandomState, legacy.GameState.RandomState);
         var save = store.Save("roundtrip.json", legacy);
         Assert.True(save.Success, save.Reason);
-        Assert.Equal(2, GameSaveIdentityCodec001.Decode(File.ReadAllBytes(Path.Combine(dir, "roundtrip.json"))).SchemaVersion);
+        var resaved=GameSaveIdentityCodec001.Decode(File.ReadAllBytes(Path.Combine(dir,"roundtrip.json")));
+        Assert.Equal(6,resaved.SchemaVersion);Assert.Null(resaved.Services);Assert.Null(resaved.Acquisition);
     }
 }

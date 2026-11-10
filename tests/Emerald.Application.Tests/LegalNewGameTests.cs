@@ -22,7 +22,7 @@ public sealed class LegalNewGameTests
     }
     internal static TraversalSession New(PlayerAvatar avatar=PlayerAvatar.Brendan,uint seed=1)
     {
-        var c=Content();return NewGameSessionFactory.Create(c.Maps,c.Events,new("HOENN",avatar),c.Reset,c.Scripts,c.Doors,_=>new(true,"Test imported source resources"),new(TextSpeed.Instant),seed);
+        var c=Content();return NewGameSessionFactory.Create(c.Maps,c.Events,new("HOENN",avatar),c.Reset,c.Scripts,c.Doors,_=>new(true,"Test imported source resources"),new(TextSpeed.Instant),seed,new WorldClock(()=>0));
     }
     internal static void SettleTruck(TraversalSession s){for(int i=0;i<1000&&s.Truck!.Snapshot.InputLocked;i++)s.Tick(null);s.Tick(null);Assert.False(s.Truck!.Snapshot.InputLocked);}
     [Theory][InlineData(PlayerAvatar.Brendan)][InlineData(PlayerAvatar.May)]
@@ -43,11 +43,11 @@ public sealed class LegalNewGameTests
         Assert.Throws<ArgumentException>(()=>NewGameSessionFactory.Create(c.Maps,c.Events,new("TOOLONGNAME",0),c.Reset,c.Scripts,c.Doors,_=>new(true,"test"),testEntropySeed:2));
         Assert.Equal(random,s.GameState.RandomState);Assert.Empty(s.Party.Slots.OfType<PartyPokemon>());
     }
-    [Fact]public void EmptyNewGameSaveUsesExplicitV4Acquisition()
+    [Fact]public void EmptyNewGameSaveUsesExplicitV6WithKnownAcquisition()
     {
         var s=New();SettleTruck(s);string path=Path.Combine(Path.GetTempPath(),"NewGame001",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(path);
         Assert.True(store.Save("campaign.json",s).Success);var bytes=File.ReadAllBytes(Path.Combine(path,"campaign.json"));using var json=JsonDocument.Parse(bytes);
-        Assert.Equal(4,json.RootElement.GetProperty("schemaVersion").GetInt32());Assert.Equal("canonical-domain-v4-campaign-acquisition-v1",json.RootElement.GetProperty("compatibility").GetString());
+        Assert.Equal(6,json.RootElement.GetProperty("schemaVersion").GetInt32());Assert.Equal(CampaignBerrySaveCodec002.Compatibility,json.RootElement.GetProperty("compatibility").GetString());
         Assert.Throws<InvalidDataException>(()=>GameSaveJson.Decode(bytes));
     }
     [Fact]public void DiskLoadRestoresSettledTruckExactDomainIdentityAndSceneState()

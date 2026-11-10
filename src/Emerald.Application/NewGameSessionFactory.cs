@@ -13,7 +13,7 @@ public static class NewGameSessionFactory
     public const string RngContract="edition-new-game-stream1-v1";
     public static TraversalSession Create(WorldMapCatalogue maps,EventContentCatalog content,PlayerProfile profile,
         DataDrivenEventProgram reset,IReadOnlyList<SourceMapScriptDefinition> scripts,SourceDoorCatalog doors,
-        Func<WorldMap,WarpResourceStatus> resources,GameOptions? options=null,uint? testEntropySeed=null)
+        Func<WorldMap,WarpResourceStatus> resources,GameOptions? options=null,uint? testEntropySeed=null,WorldClock? clockState=null)
     {
         if(profile.Name.Length is <1 or >7||profile.Name.Any(c=>!char.IsLetterOrDigit(c))||!Enum.IsDefined(profile.Avatar))throw new ArgumentException("Use a supported 1..7 letter/digit source player name.");
         var map=maps.Find("MAP_INSIDE_OF_TRUCK")??throw new InvalidDataException("Original truck map unavailable.");
@@ -26,6 +26,6 @@ public static class NewGameSessionFactory
         state.BeginNewGamePlayerIdentity(seed);state.CompleteNewGamePlayerIdentity();
         state.NewGameTrace=new(seed,state.RandomState,state.PlayerIdentity!.OriginalTrainerId,RngContract);
         return new(maps,map.Id,2,2,Facing.Down,eventContent:content,warpResources:resources,gameState:state,
-            trainers:TrainerCampaignConfiguration098.SemanticV1(),newGame:new(profile,reset),mapScripts:scripts,doors:doors,options:options);
+            trainers:TrainerCampaignConfiguration098.SemanticV1(),newGame:new(profile,reset),mapScripts:scripts,doors:doors,options:options,clockState:clockState);
     }
 }

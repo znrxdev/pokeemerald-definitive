@@ -28,8 +28,8 @@ public sealed class CampaignBagStacks008Tests
         var history = JsonSerializer.Serialize(session.GameState.CampaignServices005!.Acquisition006!.Capture());
         var directory = Path.Combine(Path.GetTempPath(),"Consolidation008",Guid.NewGuid().ToString("N"));
         var store = new GameSaveStore(directory);
-        var save = store.Save("stacks.json",session);
-        Assert.True(save.Success,save.Reason);
+        Directory.CreateDirectory(directory);
+        File.WriteAllBytes(Path.Combine(directory,"stacks.json"),CampaignBagSaveCodec008.Encode(session));
         var bytes = File.ReadAllBytes(Path.Combine(directory,"stacks.json"));
         var decoded = GameSaveIdentityCodec001.Decode(bytes);
         Assert.Equal(5,decoded.SchemaVersion);
@@ -40,7 +40,7 @@ public sealed class CampaignBagStacks008Tests
         Assert.Equal(otid,load.Candidate.GameState.PlayerIdentity);
         Assert.Equal(history,JsonSerializer.Serialize(load.Candidate.GameState.CampaignServices005!.Acquisition006!.Capture()));
         Assert.Equal(bag.StackSnapshot008(),load.Candidate.GameState.Inventory.StackSnapshot008());
-        Assert.Equal(bytes,GameSaveIdentityCodec001.Encode(load.Candidate));
+        Assert.Equal(bytes,CampaignBagSaveCodec008.Encode(load.Candidate));
     }
 
     [Theory]
@@ -85,7 +85,7 @@ public sealed class CampaignBagStacks008Tests
     {
         var session = Session();
         session.GameState.Inventory.TryAdd(ItemId.PremierBall,1000);
-        var node = JsonNode.Parse(GameSaveIdentityCodec001.Encode(session))!;
+        var node = JsonNode.Parse(CampaignBagSaveCodec008.Encode(session))!;
         node["state"]!["bagStacks"]![1]!["quantity"] = 2;
         byte[] state = JsonSerializer.SerializeToUtf8Bytes(node["state"],GameSaveJson.Options);
         node["integritySha256"] = Convert.ToHexString(SHA256.HashData(state));
@@ -119,18 +119,17 @@ public sealed class CampaignBagStacks008Tests
     }
 
     [Fact]
-    public void V3UpgradeRecordsOnlyPhysicalPilesAndDoesNotInventAcquisitionHistory()
+    public void V3UpgradeToV6RecordsOnlyKnownPilesAndDoesNotInventAcquisitionHistory()
     {
         var session=Session();
         session.GameState.CampaignServices005!.Acquisition006=null;
-        var old=GameSaveIdentityCodec001.Encode(session);
+        var old=CampaignServicesSaveCodec.Encode(session,session.CaptureGameSave());
         Assert.Equal(3,GameSaveIdentityCodec001.Decode(old).SchemaVersion);
         session.GameState.Inventory.TryAdd(ItemId.Potion,1000);
         var next=GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session));
-        Assert.Equal(5,next.SchemaVersion);
+        Assert.Equal(6,next.SchemaVersion);
         Assert.Null(next.Acquisition);
-        var restored=session.CreateGameSaveCandidate(next.Domain,next.PlayerIdentity,next.Campaign,next.Services,
-            next.Acquisition,next.BagStacks008);
+        var restored=session.CreateGameSaveCandidate(next);
         Assert.Null(restored.GameState.CampaignServices005!.Acquisition006);
         Assert.Equal(1000,restored.GameState.Inventory.Count(ItemId.Potion));
     }

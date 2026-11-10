@@ -51,13 +51,6 @@ public sealed partial class WorldState
     private bool _sourceObjectsActive = true;
     public IWorldMapData Maps { get; }
     public byte Elevation { get; private set; }
-    private readonly Dictionary<string,InitialBerryTree> _initialBerryTrees=new(StringComparer.Ordinal);
-    public IReadOnlyList<InitialBerryTree> InitialBerryTrees=>_initialBerryTrees.Values.OrderBy(t=>t.TreeId,StringComparer.Ordinal).ToArray();
-    public void InitializeBerryTree(string tree,string berry,int yield,int minutes)
-    {
-        if(!tree.StartsWith("BERRY_TREE_",StringComparison.Ordinal)||!berry.StartsWith("BERRY_ID_",StringComparison.Ordinal)||yield<1||minutes<1)throw new InvalidDataException("Invalid original berry initialization.");
-        _initialBerryTrees[tree]=new(tree,berry,5,yield,minutes,100,true);
-    }
     private readonly Dictionary<string,string> _sourceGraphics=new(StringComparer.Ordinal);
     public IReadOnlyDictionary<string,string> SourceGraphics=>_sourceGraphics;
     public string ResolveSourceGraphics(string graphicsId)

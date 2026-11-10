@@ -41,16 +41,22 @@ public sealed partial class TraversalSession
     public TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state)
         => CreateGameSaveCandidate(state, null);
 
-    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null, CampaignServicesState005? services=null, CampaignAcquisitionCheckpoint006? acquisition=null, InventoryStack008[]? stacks008=null)
+    internal TraversalSession CreateGameSaveCandidate(DecodedGameSave001 saved,bool advanceBerryTime002=true)
+        => CreateGameSaveCandidate(saved.Domain,saved.PlayerIdentity,saved.Campaign,saved.Services,saved.Acquisition,
+            saved.BagStacks008,saved.CampaignBerries002,advanceBerryTime002);
+
+    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null, CampaignServicesState005? services=null, CampaignAcquisitionCheckpoint006? acquisition=null, InventoryStack008[]? stacks008=null,CampaignStateV2? campaignBerries002=null,bool advanceBerryTime002=true)
     {
         if (SaveBlockedReason is { } reason) throw new InvalidOperationException("Load unavailable: " + reason);
         GameSaveValidation.Validate(state, Catalogue, stacks008);
-        if(campaign is not null&&identity is null)throw new InvalidDataException("Campaign identity absent.");
+        bool isCampaign=campaign is not null || campaignBerries002 is not null;
+        if(campaign is not null && campaignBerries002 is not null) throw new InvalidDataException("Ambiguous campaign save versions.");
+        if(isCampaign&&identity is null)throw new InvalidDataException("Campaign identity absent.");
         var party = PartyState.FromPersistentState(state.Party.Select(FromSaved).ToArray(), state.ActiveSlot);
         var items = state.Inventory.Items.ToDictionary(i => (ItemId)i.Id, i => i.Count);
         if (services is not null)
         {
-            if (campaign is null || services.BagOrder is not { } order || order.Length != items.Count ||
+            if (!isCampaign || services.BagOrder is not { } order || order.Length != items.Count ||
                 !items.Keys.Select(id => (ushort)id).ToHashSet().SetEquals(order))
                 throw new InvalidDataException("Campaign bag order must contain each saved item exactly once.");
             items = order.ToDictionary(id => (ItemId)id, id => items[(ItemId)id]);
@@ -62,10 +68,11 @@ public sealed partial class TraversalSession
         owned.RestorePlayerIdentity(identity);
         var world = state.World;
         var candidate = new TraversalSession(Catalogue, world.Map, world.X, world.Y, world.Facing,
-            eventContent: _persistentContent, warpResources: _warpResources, gameState: owned, trainers: campaign is not null?TrainerCampaignConfiguration098.SemanticV1():_persistentTrainers,mapScripts:_mapScripts,doors:_doors,options:_options,deferLifecycle:true);
+            eventContent: _persistentContent, warpResources: _warpResources, gameState: owned, trainers: isCampaign?TrainerCampaignConfiguration098.SemanticV1():_persistentTrainers,mapScripts:_mapScripts,doors:_doors,options:_options,deferLifecycle:true,clockState:Events?.ClockState.Fork002());
         // Todos los pasos afectan solo al candidato; el host cambia el owner al final.
         candidate._world.RestorePersistentState(world);
         if(campaign is not null)candidate.RestoreCampaignState(campaign,state);
+        if(campaignBerries002 is not null)candidate.RestoreCampaignStateV2(campaignBerries002,state);
         if (services is not null) candidate.RestoreCampaignServices005(services);
         if (acquisition is not null)
         {
@@ -78,8 +85,15 @@ public sealed partial class TraversalSession
         candidate._objects.RestorePersistentState(state.Actors);
         candidate._world.RestorePersistentState(world);
         if(campaign is not null)candidate._world.RestoreSceneState(campaign.Scene);
+        if(campaignBerries002 is not null)
+        {
+            candidate._world.RestoreSceneStateV2(campaignBerries002.Scene);
+            // EnterMap restores actors and source scene metadata. Offline time
+            // runs only after that final restore, never before it can be erased.
+            if(advanceBerryTime002) candidate.ProcessBerryTime002();
+        }
         candidate._from = candidate._to = candidate._world.Position;
-        if(campaign is null)candidate._lifecycle=null;else candidate._lifecycle?.RestoreSettledEntry();
+        if(!isCampaign)candidate._lifecycle=null;else candidate._lifecycle?.RestoreSettledEntry();
         return candidate;
     }
 
