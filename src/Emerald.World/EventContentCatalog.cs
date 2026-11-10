@@ -28,7 +28,7 @@ public sealed class EventContentCatalog
         if(!_events.TryGetValue(id,out var entry))throw new NotSupportedException("Unimported source event: "+id);
         if(entry.BlockReason is not null || entry.Program is null)throw new NotSupportedException(entry.BlockReason??"No compiled program.");
         var result=DataDrivenEventProgramCodec.ToCompiled(entry.Program);
-        if(result.EntryConditions is{Count:>0} constraints&&(world is null||constraints.Any(p=>(p.Key.StartsWith("FLAG_",StringComparison.Ordinal)?world.HasFlag(p.Key)?1:0:world.GetVar(p.Key))!=p.Value)))throw new NotSupportedException("Source entry conditions not satisfied: "+id);
+        DataDrivenEventProgramCodec.VerifyEntry(result,world);
         foreach(var op in result.Operations)
         {
             if(SceneServicesEnabled&&op.Code==EventOpCode.Special&&(op.Argument is "BedroomPC" or "PlayerPC" or "DoPCTurnOnEffect" or "DoPCTurnOffEffect" or "ScriptMenu_CreatePCMultichoice" or "ShowPokemonStorageSystemPC"||op.Argument.StartsWith("Pokemart:",StringComparison.Ordinal)))
@@ -61,6 +61,7 @@ public sealed class EventContentCatalog
                  op.Code == EventOpCode.Special && op.Argument is "DoWaldaNamingScreen" or "SetUnlockedPokedexFlags" or "AddSourcePokeBalls006" or "AddSourceGift008" or "FieldShowRegionMap"))
                 continue;
             // No comenzar una escena cuyo siguiente servicio no puede completarse en este host.
+            if(SceneServicesEnabled&&op.Code==EventOpCode.SourceNoOp&&op.Argument=="NormalContextRematchScanInactive002")continue;
             if(SceneServicesEnabled && op.Code==EventOpCode.Special &&
                 op.Argument is "SavePlayerParty" or "LoadWallyZigzagoon" or "StartWallyTutorialBattle" or "LoadPlayerParty" or "InitBirchState")
                 continue;

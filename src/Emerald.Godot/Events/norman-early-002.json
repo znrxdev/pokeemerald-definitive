@@ -1,0 +1,1605 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "PetalburgCity_Gym_EventScript_Norman",
+      "program": {
+        "schemaVersion": 4,
+        "label": "PetalburgCity_Gym_EventScript_Norman",
+        "backend": "control-flow-entry-domains-v1",
+        "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+        "sourceLine": 103,
+        "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "sourceNoOp",
+            "argument": "NormalContextRematchScanInactive002",
+            "value": 269,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "TRAINER_NORMAN_1"
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "VAR_PETALBURG_GYM_STATE",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "24",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "5",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "7",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "8",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_DadYoureHereWithYourPokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "VAR_FACING",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "27",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "29",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "31",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "33",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_NormanGoToRustboro",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "35",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8008",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "35",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8008",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "35",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8008",
+            "value": 3,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "35",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "addObject",
+            "argument": "LOCALID_PETALBURG_GYM_WALLY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playSe",
+            "argument": "SE_DOOR",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "109",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "113",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "119",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "119",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_WallyIdLikeAPokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_DadOhYoureWallyRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_WallyIveNeverCaughtAPokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_DadHmISee",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "124",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "127",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "131",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "135",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_DadPlayerGoWithWally",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "139",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "142",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "145",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "148",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_IllLoanYouMyZigzagoon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_WallyThankYouAndDadGivesPokeBall",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_WallyOhWowThankYou",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "151",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "152",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "155",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "156",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "157",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "160",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "157",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "157",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_WouldYouReallyComeWithMe",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DONT_TRANSITION_MUSIC",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playBgm",
+            "argument": "MUS_FOLLOW_ME",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "163",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "168",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "172",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "3",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "callIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "176",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "removeObject",
+            "argument": "",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_WALLY",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_PETALBURG_CITY_WALLYS_MOM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_PETALBURG_GYM_STATE",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_PETALBURG_CITY_STATE",
+            "value": 2,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_PETALBURG_CITY_WALLY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_HIDE_PETALBURG_GYM_WALLY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_RIVAL",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "InitBirchState",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "warpToPosition",
+            "argument": "MAP_PETALBURG_CITY:15:8",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitState",
+            "argument": "MAP_TRANSITION",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterDown",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_NORMAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterDown\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PetalburgCity_Gym_Movement_WallyArrive",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_WALLY",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PetalburgCity_Gym_Movement_WallyArrive\u0022,\u0022SourcePath\u0022:\u0022data/maps/PetalburgCity_Gym/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00225BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PetalburgCity_Gym_Movement_WallyArriveNorth",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_WALLY",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PetalburgCity_Gym_Movement_WallyArriveNorth\u0022,\u0022SourcePath\u0022:\u0022data/maps/PetalburgCity_Gym/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00225BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_NORMAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterDown",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_NORMAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterDown\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterDown",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterDown\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PetalburgCity_Gym_Movement_WallyArrive",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_WALLY",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PetalburgCity_Gym_Movement_WallyArrive\u0022,\u0022SourcePath\u0022:\u0022data/maps/PetalburgCity_Gym/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00225BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterUp",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_NORMAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterUp\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterDown",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_NORMAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterDown\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterUp",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterUp\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_NORMAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterLeft",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterLeft\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterLeft",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_NORMAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterLeft\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_left\u0022,\u0022Direction\u0022:2,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterDown",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_NORMAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterDown\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterRight",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_NORMAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterRight\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterDown",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_NORMAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterDown\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterDown",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_NORMAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterDown\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterDown",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_NORMAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterDown\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_FacePlayer",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_WALLY",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_FacePlayer\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022face_player\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:5,\u0022DurationTicks\u0022:1}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterDown",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_WALLY",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterDown\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "Common_Movement_WalkInPlaceFasterDown",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_NORMAN",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022Common_Movement_WalkInPlaceFasterDown\u0022,\u0022SourcePath\u0022:\u0022data/scripts/movement.inc\u0022,\u0022SourceSha256\u0022:\u0022A2F2945392150CA11A68DEFACAB2FB1EF13786A0CD2DAB6C899C7536BEAD58D8\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PetalburgCity_Gym_Movement_WallyExitSouthWest",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_WALLY",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PetalburgCity_Gym_Movement_WallyExitSouthWest\u0022,\u0022SourcePath\u0022:\u0022data/maps/PetalburgCity_Gym/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00225BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PetalburgCity_Gym_Movement_PlayerExitWithWallySouth",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PetalburgCity_Gym_Movement_PlayerExitWithWallySouth\u0022,\u0022SourcePath\u0022:\u0022data/maps/PetalburgCity_Gym/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00225BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PetalburgCity_Gym_Movement_WallyExitNorth",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_WALLY",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PetalburgCity_Gym_Movement_WallyExitNorth\u0022,\u0022SourcePath\u0022:\u0022data/maps/PetalburgCity_Gym/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00225BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PetalburgCity_Gym_Movement_PlayerExitWithWallyNorth",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PetalburgCity_Gym_Movement_PlayerExitWithWallyNorth\u0022,\u0022SourcePath\u0022:\u0022data/maps/PetalburgCity_Gym/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00225BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PetalburgCity_Gym_Movement_WallyExitSouthWest",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_WALLY",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PetalburgCity_Gym_Movement_WallyExitSouthWest\u0022,\u0022SourcePath\u0022:\u0022data/maps/PetalburgCity_Gym/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00225BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PetalburgCity_Gym_Movement_PlayerExitWithWallyWest",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PetalburgCity_Gym_Movement_PlayerExitWithWallyWest\u0022,\u0022SourcePath\u0022:\u0022data/maps/PetalburgCity_Gym/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00225BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PetalburgCity_Gym_Movement_WallyExitEast",
+            "value": 0,
+            "target": "LOCALID_PETALBURG_GYM_WALLY",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PetalburgCity_Gym_Movement_WallyExitEast\u0022,\u0022SourcePath\u0022:\u0022data/maps/PetalburgCity_Gym/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00225BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_faster_up\u0022,\u0022Direction\u0022:1,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_in_place_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4}]}"
+          },
+          {
+            "code": "applyMovement",
+            "argument": "PetalburgCity_Gym_Movement_PlayerExitWithWallyEast",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": "{\u0022Label\u0022:\u0022PetalburgCity_Gym_Movement_PlayerExitWithWallyEast\u0022,\u0022SourcePath\u0022:\u0022data/maps/PetalburgCity_Gym/scripts.inc\u0022,\u0022SourceSha256\u0022:\u00225BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765\u0022,\u0022Instructions\u0022:[{\u0022Command\u0022:\u0022walk_in_place_faster_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:1,\u0022DurationTicks\u0022:4},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_16\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_right\u0022,\u0022Direction\u0022:3,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022walk_down\u0022,\u0022Direction\u0022:0,\u0022Supported\u0022:true,\u0022Kind\u0022:0,\u0022DurationTicks\u0022:16},{\u0022Command\u0022:\u0022delay_8\u0022,\u0022Direction\u0022:null,\u0022Supported\u0022:true,\u0022Kind\u0022:2,\u0022DurationTicks\u0022:8}]}"
+          },
+          {
+            "code": "waitMovement",
+            "argument": "",
+            "value": 0,
+            "target": "LAST_MOVED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "entryDomains": {
+          "VAR_PETALBURG_GYM_STATE": [
+            0,
+            2
+          ]
+        },
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_DadYoureHereWithYourPokemon",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1140,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "DAD: Hm?\\pWell, if it isn\u0027t {PLAYER}!\\nSo you\u0027re all finished moving in?\\pI\u0027m surprised that you managed to\\nget here by yourself.\\pOh, I see.\\nYou\u0027re with your POK\u00E9MON.\\pHm\u2026 Then I guess you\u0027re going to\\nbecome a TRAINER like me, {PLAYER}.\\pThat\u0027s great news!\\nI\u0027ll be looking forward to it!",
+      "displayText": "DAD: Hm?\fWell, if it isn\u0027t {PLAYER}!\nSo you\u0027re all finished moving in?\fI\u0027m surprised that you managed to\nget here by yourself.\fOh, I see.\nYou\u0027re with your POK\u00E9MON.\fHm\u2026 Then I guess you\u0027re going to\nbecome a TRAINER like me, {PLAYER}.\fThat\u0027s great news!\nI\u0027ll be looking forward to it!",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_NormanGoToRustboro",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1230,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "DAD: Hm? Aren\u0027t you going to the\\nPOK\u00E9MON GYM in RUSTBORO CITY?\\pThere\u0027s no challenge for me to\\nbattle a greenhorn TRAINER.\\p{PLAYER}, I want you to challenge me\\nwhen you become a lot stronger.\\pI\u0027ll battle you, {PLAYER}, when you\\ncan show me four GYM BADGES, okay?",
+      "displayText": "DAD: Hm? Aren\u0027t you going to the\nPOK\u00E9MON GYM in RUSTBORO CITY?\fThere\u0027s no challenge for me to\nbattle a greenhorn TRAINER.\f{PLAYER}, I want you to challenge me\nwhen you become a lot stronger.\fI\u0027ll battle you, {PLAYER}, when you\ncan show me four GYM BADGES, okay?",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_WallyIdLikeAPokemon",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1153,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "Um\u2026 I\u2026\\nI\u0027d like to get a POK\u00E9MON, please\u2026",
+      "displayText": "Um\u2026 I\u2026\nI\u0027d like to get a POK\u00E9MON, please\u2026",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_DadOhYoureWallyRight",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1157,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "DAD: Hm? You\u0027re\u2026 Uh\u2026 Oh, right.\\nYou\u0027re WALLY, right?",
+      "displayText": "DAD: Hm? You\u0027re\u2026 Uh\u2026 Oh, right.\nYou\u0027re WALLY, right?",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_WallyIveNeverCaughtAPokemon",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1161,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "WALLY: I\u0027m going to go stay with my\\nrelatives in VERDANTURF TOWN.\\pI thought I would be lonely by myself,\\nso I wanted to take a POK\u00E9MON along.\\pBut I\u0027ve never caught a POK\u00E9MON before.\\nI don\u0027t know how\u2026",
+      "displayText": "WALLY: I\u0027m going to go stay with my\nrelatives in VERDANTURF TOWN.\fI thought I would be lonely by myself,\nso I wanted to take a POK\u00E9MON along.\fBut I\u0027ve never caught a POK\u00E9MON before.\nI don\u0027t know how\u2026",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_DadHmISee",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1169,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "DAD: Hm. I see.",
+      "displayText": "DAD: Hm. I see.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_DadPlayerGoWithWally",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1172,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "DAD: {PLAYER}, you heard that,\\nright?\\pGo with WALLY and make sure that he\\nsafely catches a POK\u00E9MON.",
+      "displayText": "DAD: {PLAYER}, you heard that,\nright?\fGo with WALLY and make sure that he\nsafely catches a POK\u00E9MON.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_IllLoanYouMyZigzagoon",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1178,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "WALLY, here, I\u0027ll loan you my POK\u00E9MON.\\pWALLY received a ZIGZAGOON!",
+      "displayText": "WALLY, here, I\u0027ll loan you my POK\u00E9MON.\fWALLY received a ZIGZAGOON!",
+      "controls": [
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_WallyThankYouAndDadGivesPokeBall",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1182,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "WALLY: Oh, wow!\\nA POK\u00E9MON!\\pDAD: Hm. I\u0027ll give you a POK\u00E9 BALL, too.\\nGo for it!\\pWALLY received a POK\u00E9 BALL!",
+      "displayText": "WALLY: Oh, wow!\nA POK\u00E9MON!\fDAD: Hm. I\u0027ll give you a POK\u00E9 BALL, too.\nGo for it!\fWALLY received a POK\u00E9 BALL!",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_WallyOhWowThankYou",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1189,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "WALLY: Oh, wow!\\nThank you!",
+      "displayText": "WALLY: Oh, wow!\nThank you!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_WouldYouReallyComeWithMe",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1193,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "{PLAYER}\u2026 Would you really come\\nwith me?",
+      "displayText": "{PLAYER}\u2026 Would you really come\nwith me?",
+      "controls": [
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

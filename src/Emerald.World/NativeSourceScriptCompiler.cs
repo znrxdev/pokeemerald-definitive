@@ -4,6 +4,7 @@ public sealed record UnifiedSourceProgram(string Label, string Backend, string S
     string SourceSha256, IReadOnlyList<EventOperation> Operations, IReadOnlyList<string> UnsupportedCommands)
 {
     public IReadOnlyDictionary<string,int>? EntryConditions {get;init;}
+    public IReadOnlyDictionary<string,int[]>? EntryDomains {get;init;}
     public bool IsSupported => Operations.Count > 0 && UnsupportedCommands.Count == 0;
 }
 
@@ -16,15 +17,15 @@ public static class NativeSourceScriptCompiler
     private static readonly string[] FlowCommands = ["goto", "call", "return", "goto_if_", "switch ", "case ", "trainerbattle_no_intro ",
         "hideobjectat ", "showobjectat "];
 
-    public static UnifiedSourceProgram Compile(string label, string? repositoryRoot = null, bool timedMovements = false,IReadOnlyDictionary<string,int>? entryConditions=null)
+    public static UnifiedSourceProgram Compile(string label, string? repositoryRoot = null, bool timedMovements = false,IReadOnlyDictionary<string,int>? entryConditions=null,IReadOnlyDictionary<string,int[]>? entryDomains=null)
     {
         var root = SourceTextResolver.FindRepositoryRoot(repositoryRoot ?? Directory.GetCurrentDirectory());
-        var flow = entryConditions is{Count:>0}||HasControlFlow(label, root);
+        var flow = entryDomains is not null||entryConditions is{Count:>0}||HasControlFlow(label, root);
         if (flow)
         {
-            var program = NativeSourceControlFlowCompiler.Compile(label, root, timedMovements,entryConditions);
-            return new(program.Label, entryConditions is{Count:>0}?entryConditions.Keys.Any(k=>k.StartsWith("FLAG_",StringComparison.Ordinal))?"control-flow-constraints-v2":"control-flow-constraints-v1":"control-flow", program.SourcePath, program.SourceLine,
-                program.SourceSha256, program.Operations, program.UnsupportedCommands){EntryConditions=entryConditions};
+            var program = NativeSourceControlFlowCompiler.Compile(label, root, timedMovements,entryConditions,entryDomains);
+            return new(program.Label, entryDomains is not null?SourceEntryDomains002.Backend:entryConditions is{Count:>0}?entryConditions.Keys.Any(k=>k.StartsWith("FLAG_",StringComparison.Ordinal))?"control-flow-constraints-v2":"control-flow-constraints-v1":"control-flow", program.SourcePath, program.SourceLine,
+                program.SourceSha256, program.Operations, program.UnsupportedCommands){EntryConditions=entryConditions,EntryDomains=entryDomains};
         }
         var linear = NativeSourceEventCompiler.Compile(label, root, timedMovements);
         return new(linear.Label, "linear-event", linear.SourcePath, linear.SourceLine,

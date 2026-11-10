@@ -8,19 +8,20 @@ public sealed record SourceControlFlowProgram(string Label, string SourcePath, i
     IReadOnlyList<string> UnsupportedCommands, int EntryOperationPc)
 {
     public IReadOnlyDictionary<string,int>? EntryConditions {get;init;}
+    public IReadOnlyDictionary<string,int[]>? EntryDomains {get;init;}
     public bool IsSupported => Operations.Count > 0 && UnsupportedCommands.Count == 0;
 }
 
 /// <summary>Compiles a bounded, source-backed control-flow subset. Targets are
 /// resolved from real script labels and unresolved/unsupported commands fail closed.</summary>
-public static class NativeSourceControlFlowCompiler
+public static partial class NativeSourceControlFlowCompiler
 {
     private static readonly Regex Label = new("^\\s*(?<name>[A-Za-z0-9_]+):{1,2}", RegexOptions.Compiled);
     private static readonly Regex Command = new("^\\s*(?<name>[a-z_][a-z0-9_]*)\\b(?<args>.*)$", RegexOptions.Compiled);
 
     private sealed record SourceLine(string Command, string Args, int Line);
 
-    public static SourceControlFlowProgram Compile(string label, string? repositoryRoot = null, bool timedMovements = false,IReadOnlyDictionary<string,int>? entryConditions=null)
+    public static SourceControlFlowProgram Compile(string label, string? repositoryRoot = null, bool timedMovements = false,IReadOnlyDictionary<string,int>? entryConditions=null,IReadOnlyDictionary<string,int[]>? entryDomains=null)
     {
         var root = SourceTextResolver.FindRepositoryRoot(repositoryRoot ?? Directory.GetCurrentDirectory());
         var allBlocks = new Dictionary<string, List<SourceLine>>(StringComparer.Ordinal);
@@ -57,6 +58,13 @@ public static class NativeSourceControlFlowCompiler
             }
         }
         if (entryPath is null) throw new FileNotFoundException($"Source control-flow label '{label}' was not found.");
+        if(entryDomains is not null&&entryConditions is not null)throw new InvalidDataException("Entry domains cannot be mixed with legacy constraints.");
+        var rawBlocks=allBlocks;
+        if(entryDomains is not null)
+        {
+            SourceEntryDomains002.Validate(entryDomains);
+            allBlocks=allBlocks.ToDictionary(p=>p.Key,p=>ConstrainDomains002(p.Value,entryDomains),StringComparer.Ordinal);
+        }
         if(entryConditions is{Count:>0})
         {
             if(entryConditions.Any(p=>!Regex.IsMatch(p.Key,@"^(VAR|FLAG)_[A-Za-z0-9_]+$")||p.Value is <0 or >65535||p.Key.StartsWith("FLAG_",StringComparison.Ordinal)&&p.Value>1))throw new InvalidDataException("Invalid source entry constraints.");
@@ -75,6 +83,7 @@ public static class NativeSourceControlFlowCompiler
                 if (!allBlocks.TryGetValue(current, out var body)) { unsupported.Add($"missing-label:{current}"); continue; }
                 foreach (var line in body)
                 {
+                    if(entryDomains is not null)ValidateDomainFootprint002(rawBlocks[current],line,entryDomains,root);
                     if(line.Command=="giveitem"&&entryConditions?.Keys.Any(key=>key is "VAR_0x8000" or "VAR_0x8001" or "VAR_0x8006" or "VAR_0x8007" or "VAR_RESULT")==true)
                         throw new NotSupportedException("A constrained gift scratch variable is written implicitly.");
                     if(entryConditions is{Count:>0}&&(line.Command is "special" or "specialvar" or "trainerbattle_single" or "trainerbattle_no_intro")&&!(line.Command=="special"&&line.Args=="HealPlayerParty")&&!SourceCampaignServiceLowering001.PcSpecialPreservesEntry(line.Command,line.Args,entryConditions))throw new NotSupportedException("Cannot prove constrained vars unchanged across an implicit source service.");
@@ -111,7 +120,7 @@ public static class NativeSourceControlFlowCompiler
             }
             return new(label, Path.GetRelativePath(root, entryPath).Replace('\\', '/'), entryLine,
                 Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(entryPath))), operations,
-                unsupported.Distinct(StringComparer.Ordinal).ToArray(), starts[label]) {EntryConditions=entryConditions};
+                unsupported.Distinct(StringComparer.Ordinal).ToArray(), starts[label]) {EntryConditions=entryConditions,EntryDomains=entryDomains};
         }
     }
 
@@ -194,7 +203,7 @@ public static class NativeSourceControlFlowCompiler
 
     private static bool IsSupportedCommand(string command) => command switch
     {
-        "giveitem" or "faceplayer" or "lock" or "lockall" or "release" or "releaseall" or "compare" or "msgbox" or "message" or "closemessage" or "source_message" or "source_waitmessage" or "source_waitbuttonpress" or
+        "vsseeker_rematchid" or "checkflag" or "giveitem" or "faceplayer" or "lock" or "lockall" or "release" or "releaseall" or "compare" or "msgbox" or "message" or "closemessage" or "source_message" or "source_waitmessage" or "source_waitbuttonpress" or
         "bufferleadmonspeciesname" or "bufferitemname" or "checkitem" or "removeitem" or "waitse" or "turnobject" or "savebgm" or "fadedefaultbgm" or "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "pokemart" or "fadescreen" or "checkplayergender" or "hidefollower" or "dofieldeffect" or "waitfieldeffect" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
         "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" or "waitmessage" or "waitbuttonpress" or "applymovement" or "waitmovement" or "delay" or "trainerbattle_single" or "trainerbattle_no_intro" or "fadescreenswapbuffers" or "callnative" or "textcolor" or "switch" or "case" or
         "setmetatile" or "setberrytree" or "setrespawn" or "setdynamicwarp" or "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "setobjectmovementtype" or "hideobjectat" or "showobjectat" => true,
@@ -215,6 +224,9 @@ public static class NativeSourceControlFlowCompiler
         }
         switch (line.Command)
         {
+            case "vsseeker_rematchid":ops.Add(SourceNormalContext002.RematchNoOp(root,line.Args));break;
+            case "checkflag" when a.Length==1&&a[0].StartsWith("FLAG_",StringComparison.Ordinal):
+                ops.Add(new(EventOpCode.Compare,a[0],Target:"1"));break;
             case "compare" when a.Length==2 && a[0].StartsWith("VAR_",StringComparison.Ordinal):
                 if(a[1].StartsWith("VAR_",StringComparison.Ordinal))
                     ops.Add(new(EventOpCode.Compare,a[0],Target:a[1]));

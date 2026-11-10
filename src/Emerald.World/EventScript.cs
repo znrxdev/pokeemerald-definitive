@@ -98,7 +98,7 @@ public sealed class EventScriptExecutor
             switch (op.Code)
             {
                 case EventOpCode.SourceNoOp:
-                    if(op.Argument is not("TextColorUnused" or "FollowingPokemonDisabled"))throw new NotSupportedException("Unreviewed source no-op.");_pc++;break;
+                    if(op.Argument is not("TextColorUnused" or "FollowingPokemonDisabled" or "NormalContextRematchScanInactive002"))throw new NotSupportedException("Unreviewed source no-op.");_pc++;break;
                 case EventOpCode.StartTrainerBattle:
                     var trainerService=services?.TrainerBattles??throw new NotSupportedException("Verified trainer battle context/service unavailable; no battle committed.");
                     if(op.Value is not(0 or 1)||op.Value==1&&!string.IsNullOrEmpty(op.Target))throw new NotSupportedException("Unreviewed trainer entry profile.");
@@ -741,6 +741,9 @@ public sealed class EventScriptExecutor
         var normalized = token.Trim().ToUpperInvariant();
         if (normalized is "TRUE" or "YES" or "FEMALE") return 1;
         if (normalized is "FALSE" or "NO" or "MALE") return 0;
+        if(normalized.StartsWith("FLAG_",StringComparison.Ordinal))
+            return services?.State is {} flagState?flagState.ReadFlag(token.Trim())?1:0:world is not null?world.HasFlag(token.Trim())?1:0:
+                throw new InvalidOperationException("Comparison flag has no world owner.");
         if (!normalized.StartsWith("VAR_", StringComparison.Ordinal))
             throw new InvalidOperationException($"Unsupported source comparison value '{token}'.");
         if (services?.State is { } state) return state.ReadVariable(token.Trim());

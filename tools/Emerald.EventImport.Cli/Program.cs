@@ -30,7 +30,9 @@ foreach(string id in ids)
     {
         var guards=args.Where(a=>a.StartsWith("--entry-var=",StringComparison.Ordinal)).Select(a=>a[12..].Split('=',2)).ToDictionary(a=>a[0],a=>int.Parse(a[1]));
         foreach(var flag in args.Where(a=>a.StartsWith("--entry-flag=",StringComparison.Ordinal)).Select(a=>a[13..].Split('=',2)))guards.Add(flag[0],int.Parse(flag[1]));
-        var compiled=NativeSourceScriptCompiler.Compile(id,root,timedMovements:timed,entryConditions:guards.Count>0?guards:null);
+        var domains=args.Where(a=>a.StartsWith("--entry-domain=",StringComparison.Ordinal)).Select(a=>a[15..].Split('=',2))
+            .ToDictionary(a=>a[0],a=>a[1].Split(',').Select(int.Parse).ToArray());
+        var compiled=NativeSourceScriptCompiler.Compile(id,root,timedMovements:timed,entryConditions:guards.Count>0?guards:null,entryDomains:domains.Count>0?domains:null);
         foreach(var op in compiled.Operations.Where(o=>o.Code==EventOpCode.Message))
             if(!dialogues.ContainsKey(op.Argument))dialogues.Add(op.Argument,SourceDialogueImporter.Import(op.Argument,root));
         foreach(var op in compiled.Operations.Where(o=>o.Code==EventOpCode.StartTrainerBattle))
@@ -48,7 +50,24 @@ foreach (var argument in args.Where(argument => argument.StartsWith("--dialogue=
 }
 string macro=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(root,"data/scripts/std_msgbox.inc"))));
 var bundle=new SourceEventBundle(1,entries.ToArray(),dialogues.Values.ToArray(),macro);var catalogue=new EventContentCatalog(bundle,movementEnabled:timed,trainerBattlesEnabled:args.Contains("--trainer-battles"),sourceObjectsEnabled:args.Contains("--source-objects"),sceneServicesEnabled:args.Contains("--scene-services"));
-int supported=0;
-foreach(var entry in entries){try{catalogue.GetExecutable(entry.Id);supported++;}catch(NotSupportedException){}}
+int supported=0,guarded=0;
+foreach(var entry in entries)
+{
+    try
+    {
+        WorldState? declaredContext=null;
+        if(entry.Program is { } profile && (profile.EntryConditions is not null||profile.EntryDomains is not null))
+        {
+            // Capability validation only. This declared sample is not gameplay
+            // or proof that the campaign has legally reached these conditions.
+            declaredContext=new("SOURCE_CAPABILITY_VALIDATION",0,0);guarded++;
+            foreach(var pair in profile.EntryConditions??new Dictionary<string,int>())Set(pair.Key,pair.Value);
+            foreach(var pair in profile.EntryDomains??new Dictionary<string,int[]>())Set(pair.Key,pair.Value[0]);
+            void Set(string key,int value){if(key.StartsWith("FLAG_",StringComparison.Ordinal)){if(value==1)declaredContext.SetFlag(key);}else declaredContext.SetVar(key,value);}
+        }
+        catalogue.GetExecutable(entry.Id,declaredContext);supported++;
+    }
+    catch(NotSupportedException){}
+}
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);File.WriteAllText(output,JsonSerializer.Serialize(bundle,EventContentCatalog.JsonOptions));
-Console.WriteLine($"SOURCE_EVENTS events={entries.Count} executable={supported} dialogues={dialogues.Count} macro={macro}");
+Console.WriteLine($"SOURCE_EVENTS events={entries.Count} executable={supported} guarded={guarded} validation=HOST_CAPABILITIES_NOT_GAMEPLAY dialogues={dialogues.Count} macro={macro}");
