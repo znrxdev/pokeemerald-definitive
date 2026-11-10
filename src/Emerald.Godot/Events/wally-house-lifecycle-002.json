@@ -1,0 +1,22 @@
+[
+  {
+    "Map": "MAP_PETALBURG_CITY_WALLYS_HOUSE",
+    "SourcePath": "data/maps/PetalburgCity_WallysHouse/scripts.inc",
+    "SourceSha256": "00720505E83AEB13EC3F1D0AE7C2E0395A2DA8802DE6072A858DB95BAE09F79C",
+    "Callbacks": [],
+    "Conditions": [
+      {
+        "Kind": "MAP_SCRIPT_ON_FRAME_TABLE",
+        "Variable": "VAR_PETALBURG_CITY_STATE",
+        "Value": 4,
+        "Label": "PetalburgCity_WallysHouse_EventScript_GiveHMSurf"
+      },
+      {
+        "Kind": "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE",
+        "Variable": "VAR_PETALBURG_CITY_STATE",
+        "Value": 4,
+        "Label": "PetalburgCity_WallysHouse_EventScript_PlayerWallysDadFaceEachOther"
+      }
+    ]
+  }
+]

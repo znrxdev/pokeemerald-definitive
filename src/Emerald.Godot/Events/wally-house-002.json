@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "PetalburgCity_WallysHouse_EventScript_WallysDad",
+      "program": {
+        "schemaVersion": 3,
+        "label": "PetalburgCity_WallysHouse_EventScript_WallysDad",
+        "backend": "control-flow-constraints-v2",
+        "sourcePath": "data/maps/PetalburgCity_WallysHouse/scripts.inc",
+        "sourceLine": 30,
+        "sourceSha256": "00720505E83AEB13EC3F1D0AE7C2E0395A2DA8802DE6072A858DB95BAE09F79C",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_THANKED_FOR_PLAYING_WITH_WALLY",
+            "value": 0,
+            "target": "7",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_WallysHouse_Text_ThanksForPlayingWithWally",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_THANKED_FOR_PLAYING_WITH_WALLY",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_WallysHouse_Text_WonderHowWallyIsDoing",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "entryConditions": {
+          "FLAG_RECEIVED_HM_SURF": 0,
+          "FLAG_DEFEATED_WALLY_VICTORY_ROAD": 0
+        },
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "PetalburgCity_WallysHouse_EventScript_WallysMom",
+      "program": {
+        "schemaVersion": 3,
+        "label": "PetalburgCity_WallysHouse_EventScript_WallysMom",
+        "backend": "control-flow-constraints-v2",
+        "sourcePath": "data/maps/PetalburgCity_WallysHouse/scripts.inc",
+        "sourceLine": 56,
+        "sourceSha256": "00720505E83AEB13EC3F1D0AE7C2E0395A2DA8802DE6072A858DB95BAE09F79C",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_WallysHouse_Text_WallyWasReallyHappy",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "entryConditions": {
+          "FLAG_RECEIVED_HM_SURF": 0,
+          "FLAG_DEFEATED_WALLY_VICTORY_ROAD": 0
+        },
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "PetalburgCity_WallysHouse_EventScript_GiveHMSurf",
+      "program": null,
+      "blockReason": "The source post-Norman state4 HM delivery callback is outside Campaign002. Preserve it as explicitly unavailable."
+    },
+    {
+      "id": "PetalburgCity_WallysHouse_EventScript_PlayerWallysDadFaceEachOther",
+      "program": null,
+      "blockReason": "The source post-Norman state4 HM delivery callback is outside Campaign002. Preserve it as explicitly unavailable."
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_WallysHouse_Text_ThanksForPlayingWithWally",
+      "sourcePath": "data/maps/PetalburgCity_WallysHouse/scripts.inc",
+      "sourceLine": 68,
+      "sourceSha256": "00720505E83AEB13EC3F1D0AE7C2E0395A2DA8802DE6072A858DB95BAE09F79C",
+      "rawText": "You're…\\nAh, you must be {PLAYER}{KUN}, right?\\pThank you for playing with WALLY a\\nlittle while ago.\\pHe's been frail and sickly ever\\nsince he was a baby.\\pWe've sent him to stay with my relatives\\nin VERDANTURF TOWN for a while.\\pThe air is a lot cleaner there\\nthan it is here.\\pWhat's that? Where's WALLY?\\nHe's already left, our WALLY.\\pI wonder where he could have\\ngotten by now?",
+      "displayText": "You're…\nAh, you must be {PLAYER}{KUN}, right?\fThank you for playing with WALLY a\nlittle while ago.\fHe's been frail and sickly ever\nsince he was a baby.\fWe've sent him to stay with my relatives\nin VERDANTURF TOWN for a while.\fThe air is a lot cleaner there\nthan it is here.\fWhat's that? Where's WALLY?\nHe's already left, our WALLY.\fI wonder where he could have\ngotten by now?",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_WallysHouse_Text_WonderHowWallyIsDoing",
+      "sourcePath": "data/maps/PetalburgCity_WallysHouse/scripts.inc",
+      "sourceLine": 84,
+      "sourceSha256": "00720505E83AEB13EC3F1D0AE7C2E0395A2DA8802DE6072A858DB95BAE09F79C",
+      "rawText": "I wonder how our WALLY is doing?",
+      "displayText": "I wonder how our WALLY is doing?",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_WallysHouse_Text_WallyWasReallyHappy",
+      "sourcePath": "data/maps/PetalburgCity_WallysHouse/scripts.inc",
+      "sourceLine": 120,
+      "sourceSha256": "00720505E83AEB13EC3F1D0AE7C2E0395A2DA8802DE6072A858DB95BAE09F79C",
+      "rawText": "WALLY was really happy when he told\\nus that he caught a POKéMON.\\pIt's been ages since I've seen him\\nsmile like that.",
+      "displayText": "WALLY was really happy when he told\nus that he caught a POKéMON.\fIt's been ages since I've seen him\nsmile like that.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

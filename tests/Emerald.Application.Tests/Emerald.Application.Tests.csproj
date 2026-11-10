@@ -33,5 +33,8 @@
     <None Include="../../src/Emerald.Godot/Events/petalburg-gym-lifecycle-002.json" Link="Petalburg002/GymLifecycle.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Corpus/wally-tutorial-turns002.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Events/berry-tree-002.json" Link="Corpus/berry-tree-002.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Events/wally-house-002.json" Link="Petalburg002/WallyHouseEvents.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Events/wally-house-lifecycle-002.json" Link="Petalburg002/WallyHouseLifecycle.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/PetalburgCity_WallysHouse/map.json" Link="Petalburg002/WallyHouse.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 <ItemGroup><None Include="../../src/Emerald.Godot/Events/post-rival-lab-006-r2.json" Link="NewGameCorpus/Events/post-rival-lab-006-r2.json" CopyToOutputDirectory="PreserveNewest"/></ItemGroup></Project>

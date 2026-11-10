@@ -26,7 +26,7 @@ public partial class TraversalHost
     private static readonly string[] CampaignBundles=["source-events.json","interior-events-054.json","movement-events-057.json",
         "new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json","post-rival-lab-006-r2.json","whiteout-events-067.json","route103-events-001.json","mom-heal-001.json","campaign-services-001.json","oldale-healing-005.json","pc-opening-005-r3.json","opening-accessible008.json","oldale-employee008.json","opening-source-npcs008.json","opening-boundaries008.json","opening-furniture008.json","opening-region-map008.json",
         "walda-events-005.json","rustboro-center-pc-events-005.json","opening-vigoroth008.json","running-shoes-002.json","route102-trainers-002.json","petalburg-center-002.json","petalburg-mart-002.json","repel-events-002.json","center-resume-002.json","petalburg-world-002.json",
-        "norman-early-002.json","petalburg-gym-entry-002.json","wally-tutorial-002.json","berry-tree-002.json"];
+        "norman-early-002.json","petalburg-gym-entry-002.json","wally-tutorial-002.json","berry-tree-002.json","wally-house-002.json"];
     private static SourceEventBundle[] ReadCampaignBundles()=>CampaignBundles.Select(f=>JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/"+f),EventContentCatalog.JsonOptions)!).ToArray();
     private static EventContentCatalog ReadCampaignContent()
     {
@@ -39,7 +39,7 @@ public partial class TraversalHost
     private static SourceMapScriptDefinition[] ReadCampaignScripts() => new[]
     {
         "lifecycle-066.json", "lab-lifecycle-001.json", "route103-lifecycle-001.json",
-        "oldale-center-lifecycle-005.json", "petalburg-center-lifecycle-002.json", "petalburg-lifecycle-002.json", "petalburg-gym-lifecycle-002.json"
+        "oldale-center-lifecycle-005.json", "petalburg-center-lifecycle-002.json", "petalburg-lifecycle-002.json", "petalburg-gym-lifecycle-002.json", "wally-house-lifecycle-002.json"
     }.SelectMany(file => JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(
         Godot.FileAccess.GetFileAsString("res://Events/" + file))!).ToArray();
     private static SourceDoorCatalog ReadCampaignDoors()=>JsonSerializer.Deserialize<SourceDoorCatalog>(Godot.FileAccess.GetFileAsString("res://Doors066/door-assets.json"))!;
