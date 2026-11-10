@@ -35,6 +35,11 @@ public partial class TraversalHost
                 DriveOldaleMartProof002();
                 return;
             }
+            if(_route102ProofMode is "repel" or "repel-read")
+            {
+                DriveRepelProof002();
+                return;
+            }
             if (_route102ProofMode == "read")
             {
                 if (_session.SaveBlockedReason is null) FinishRoute102Proof002();

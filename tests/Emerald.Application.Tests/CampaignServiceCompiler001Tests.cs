@@ -7,6 +7,19 @@ namespace Emerald.Application.Tests;
 public sealed class CampaignServiceCompiler001Tests
 {
     [Theory]
+    [InlineData("Entry::\n call First\n end\nFirst::\n call Second\nTail:\n setvar VAR_RESULT, 42\n return\nSecond::\n return\n")]
+    [InlineData("Entry::\n call First\n end\nFirst::\nAlias:\n setvar VAR_RESULT, 42\n return\n")]
+    public void SourceFallthroughSurvivesReachabilityOrderAndEmptyAliases(string source)
+    {
+        var program=NativeSourceControlFlowCompiler.Compile("Entry",Fixture(source));
+        Assert.True(program.IsSupported,string.Join(",",program.UnsupportedCommands));
+        var executor=new EventScriptExecutor(program.Operations);
+        executor.RunUntilSuspendedOrComplete(()=>null);
+        Assert.Equal(WorldEventPhase.Completed,executor.Context.Phase);
+        Assert.Equal(42,executor.Context.Vars["VAR_RESULT"]);
+    }
+
+    [Theory]
     [InlineData("[]")]
     [InlineData("[\"ITEM_POTION\",\"ITEM_POTION\"]")]
     [InlineData("[\"ITEM_POTION\",\"ITEM_ANTIDOTE\",\"ITEM_AWAKENING\",\"ITEM_PARALYZE_HEAL\"]")]

@@ -27,7 +27,8 @@ public sealed partial class TraversalSession
             int behavior=_world.EffectiveCell(_world.CurrentMap,_world.Position.X,_world.Position.Y)!.Behavior;
             // Overworld abilities are read from the first party slot, including
             // a fainted lead. Battle still uses the first usable participant.
-            var result=_wildEncounters.Step(_world.CurrentMap,behavior,Party.Slots[0] ?? Party.Active!);
+            var result=_wildEncounters.Step(_world.CurrentMap,behavior,Party.Slots[0] ?? Party.Active!,
+                repelSteps:_world.GetVar("VAR_REPEL_STEP_COUNT"));
             _wildObservations.Add(new(_tick,_step,_world.CurrentMap,_world.Position.X,_world.Position.Y,behavior,result));
             if(result.Status==WildStepStatus.Unsupported){WildFailure=result.Reason;return;}
             if(result.Opponent is null)return;

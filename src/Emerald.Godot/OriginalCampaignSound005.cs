@@ -69,6 +69,7 @@ public partial class OriginalCampaignSound005 : Node
         AddCue("SE_SELECT", _se2);
         AddCue("SE_FAILURE", _se1);
         AddCue("SE_SHOP", _se1);
+        AddCue("SE_REPEL", _se1, "FieldItemsOriginal002");
         AddCue("SE_WIN_OPEN", _se1);
         AddCue("SE_SAVE", _se1, "BetaFeedback013");
         AddCue("SE_BOO", _se1, "BetaFeedback013");

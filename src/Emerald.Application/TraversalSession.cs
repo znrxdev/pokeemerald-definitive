@@ -228,6 +228,7 @@ public sealed partial class TraversalSession : IEventWarpService
                 if(_warpResources is not null && !coordinateCandidate && cell.Behavior is 0x60 or 0x61 or 0x69
                     && WorldWarpResolver.Find(Catalogue.Find(_world.CurrentMap)!,_world.Position.X,_world.Position.Y,_world.Elevation)>=0)
                 { _warpRollback=_fromBeforeStep;BeginWarp(); }
+                if(AdvanceRepelOnCompletedStep002(coordinateCandidate))return Snapshot;
                 TryWildOnCompletedStep(coordinateCandidate);
             }
         }

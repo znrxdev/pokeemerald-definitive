@@ -46,6 +46,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     private readonly int[] _bagScrolls=new int[5];
     private long _revision;
     private readonly CampaignItemServices001 _items=new(state);
+    internal SourceFieldItemUse002? FieldItems002 {get;init;}
     internal static readonly string[] Pockets=["POCKET_ITEMS","POCKET_POKE_BALLS","POCKET_TM_HM","POCKET_BERRIES","POCKET_KEY_ITEMS"];
     public bool IsOpen=>_page!="Closed";
     public bool SaveRequested {get;private set;}
@@ -90,9 +91,9 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         if(_eventOwner is null)
         {
             if(IsOpen)throw new InvalidOperationException("A field menu already owns controls.");
-            if(service=="Mart")
+            if(service is "Mart" or "Sprays")
             {
-                var items=stock?.ToArray() ?? CampaignItemServices001.StockOldale(adventureStarted()).Select(row=>row.Item).ToArray();
+                var items=stock?.ToArray() ?? (service=="Mart"?CampaignItemServices001.StockOldale(adventureStarted()).Select(row=>row.Item).ToArray():[]);
                 if(items.Length==0 || items.Distinct().Count()!=items.Length)
                     throw new InvalidDataException("The source shop has empty or duplicate stock.");
                 foreach(var item in items)_=Definition(item);
@@ -102,7 +103,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
             _eventOwner=owner;_eventDone=false;_origin=service;Set(service);return false;
         }
         if(owner!=_eventOwner||service!=_origin)throw new InvalidOperationException("Source menu continuation changed owner.");
-        if(service=="Mart" && stock is not null && !_martStock002!.SequenceEqual(stock))
+        if(service is "Mart" or "Sprays" && stock is not null && !_martStock002!.SequenceEqual(stock))
             throw new InvalidOperationException("The source shop stock changed during its continuation.");
         if(!_eventDone)return false;
         _eventOwner=null;_eventDone=false;_martStock002=null;return true;
@@ -140,6 +141,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         "StorageMenu"=>SourcePcUi005.StorageMenu.Select(option=>option.Label).ToArray(),
         "Withdraw" or "TossPc"=>state.PcItems001.Snapshot().Select(i=>$"{Definition(i.Item).Name} x{i.Quantity}").Append("CANCEL").ToArray(),
         "Mart"=>["BUY","SELL","QUIT"],
+        "Sprays"=>_martStock002!.Select(item=>Definition(item).Name).Append("CANCEL").ToArray(),
         "Buy"=>CurrentStock002.Select(i=>$"{i.Name}  "+(i.SoldOut?"SOLD OUT":$"${i.Price}")).Append("CANCEL").ToArray(),
         "Confirm" or "ReplaceHeld"=>["YES","NO"],
         _=>[]
@@ -211,6 +213,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     public bool Handle(long revision,CampaignMenuCommand001 command)
     {
         if(!IsOpen||revision!=_revision)return false;
+        if(FieldItems002?.Pending==true)return false;
         if (_page == "Pokedex") return HandlePokedex002(command);
         if (HandlePcMenus005(command)) return true;
         if (HandleCommerceList005(command)) return true;
@@ -301,6 +304,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     {
         switch(_page)
         {
+            case "Sprays":_sourceMenuResult005=127;Close();break;
             case "Pause":case "BedroomPC":case "PlayerPC":case "Mart":Close();break;
             case "Party":case "Bag":Set("Pause");break;
             case "Decoration":Set("BedroomPC");_selected=2;break;
@@ -325,6 +329,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         if(label=="CANCEL"){Back();return;}
         switch(_page)
         {
+            case "Sprays":_sourceMenuResult005=_selected;Close();break;
             case "Pause":
                 if(label==PokedexEntry002)OpenPokedex002();
                 else if(label=="POKéMON")Set("Party");else if(label=="BAG")Set("Bag");
@@ -361,7 +366,13 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
             case "Bag":_givingFromParty=false;SelectBagItem008();Set("BagAction");break;
             case "SortBag":ApplyBagSort005(label);break;
             case "BagAction":
-                if(label is "USE" or "GIVE"&&state.Party.Count==0)Notice("There is no\nPOKéMON.","Bag");
+                if(label=="USE" && _item==ItemId.Repel)
+                {
+                    string? message=(FieldItems002??throw new NotSupportedException("Field items require the World owner.")).BeginRepel();
+                    Set("Bag");
+                    if(message is not null)Notice(message,"Bag");
+                }
+                else if(label is "USE" or "GIVE"&&state.Party.Count==0)Notice("There is no\nPOKéMON.","Bag");
                 else if(label=="USE")Set("ItemTarget");else if(label=="GIVE")Set("GiveTarget");else if(label=="TOSS")Quantity("TossBag",SelectedBagQuantity008,"Bag");break;
             case "ItemTarget":
                 _partySlot=Slots[_selected];if(BattleItemEffects.NeedsMoveTarget(_item))Set("PpTarget");else UseMedicine();break;

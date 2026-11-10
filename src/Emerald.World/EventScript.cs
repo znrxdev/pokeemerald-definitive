@@ -634,11 +634,11 @@ public sealed class EventScriptExecutor
                     _pc++;
                     break;
                 case EventOpCode.LockAll:
-                    services?.Host.LockAll();
+                    if(services?.Host is {InputLocked:false} locking)locking.LockAll();
                     _pc++;
                     break;
                 case EventOpCode.ReleaseAll:
-                    services?.Host.ReleaseAll();
+                    if(services?.Host is {InputLocked:true} releasing)releasing.ReleaseAll();
                     _pc++;
                     break;
                 default: Context.Phase = WorldEventPhase.Failed; throw new NotSupportedException($"Unsupported event opcode {op.Code}.");

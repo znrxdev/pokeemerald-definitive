@@ -46,14 +46,15 @@ public sealed class LandWildEncounter067
 
     internal static ushort RegionMapSection(string map) => Data.Maps.Single(entry => entry.Map == map).RegionMapSection;
 
-    public WildStepResult Step(string map,int behavior,PartyPokemon lead,bool specialFieldState=false)
+    public WildStepResult Step(string map,int behavior,PartyPokemon lead,bool specialFieldState=false,int repelSteps=0)
     {
         var before=_random.Capture();int? tile=null,rate=null,slotRoll=null,slotIndex=null;
         WildStepResult Result(WildStepStatus status,string reason,PartyPokemon? opponent=null)=>new(status,reason,tile,rate,slotRoll,slotIndex,opponent,before,_random.Capture());
         var profile=Data.Maps.SingleOrDefault(m=>m.Map==map);
-        if(specialFieldState||!SupportedLeadAbilities.Contains(lead.Pokemon.AbilityId)||
+        if(repelSteps is <0 or >=0x8000 || specialFieldState||!SupportedLeadAbilities.Contains(lead.Pokemon.AbilityId)||
             lead.HeldItem is not (null or ItemId.BigRoot or ItemId.MentalHerb or ItemId.PowerHerb
-                or ItemId.PechaBerry or ItemId.BrightPowder or ItemId.Potion or ItemId.Revive or ItemId.PrettyFeather))
+                or ItemId.PechaBerry or ItemId.OranBerry or ItemId.BrightPowder or ItemId.Potion or ItemId.Revive or ItemId.PrettyFeather
+                or ItemId.GreatBall or ItemId.SuperPotion or ItemId.Repel or ItemId.XAttack or ItemId.XDefense or ItemId.XSpeed))
             return Result(WildStepStatus.Unsupported,"Encounter modifier requires a source-reviewed handler");
         if(_steps<Data.ImmunitySteps){_steps++;_previousBehavior=behavior;return Result(WildStepStatus.Immunity,"Source post-battle encounter immunity");}
         if(profile is null||!Data.LandBehaviors.Contains(behavior)){_previousBehavior=behavior;return Result(WildStepStatus.NoEncounter,"No source land encounter check");}
@@ -79,6 +80,11 @@ public sealed class LandWildEncounter067
         for(int i=0;i<Data.SlotWeights.Length;i++){sum+=Data.SlotWeights[i];if(slotRoll<sum){slotIndex=i;break;}}
         var chosen=profile.Slots[slotIndex!.Value];int range=chosen.MaxLevel-chosen.MinLevel+1;
         byte level=(byte)(chosen.MinLevel+random.Next16()%range); // source consumes a draw even for a one-level range
+        if(repelSteps>0 && level<lead.Pokemon.Level)
+        {
+            _random=random;_previousBehavior=behavior;
+            return Result(WildStepStatus.NoEncounter,"Repel prevented a lower-level encounter");
+        }
         // IsAbilityAllowingEncounter runs after the level roll and before PID/IV.
         if (lead.Pokemon.AbilityId is 22 or 51 && lead.Pokemon.Level > 5 && level <= lead.Pokemon.Level - 5 &&
             random.Next16() % 2 == 0)

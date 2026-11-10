@@ -39,6 +39,14 @@ public sealed class EventContentCatalog
             if (SceneServicesEnabled && op.Code is EventOpCode.WaitMessagePrinted or EventOpCode.WaitMessageButton or
                 EventOpCode.WaitSe or EventOpCode.PlayMonCry or EventOpCode.WaitMonCry)
                 continue;
+            if(SceneServicesEnabled && (op.Code==EventOpCode.Special &&
+                (op.Argument.StartsWith("BufferSourceItem002:",StringComparison.Ordinal) ||
+                    op.Argument is "DrawSprayMenu002" or "HandleSprayMenuChoice002") ||
+                op.Code==EventOpCode.SpecialVar &&
+                    (op.Argument.StartsWith("CheckSourceItem002:",StringComparison.Ordinal) ||
+                     op.Argument.StartsWith("RemoveSourceItem002:",StringComparison.Ordinal) ||
+                     op.Argument is "GetNumberSprayStrength" or "GetSprayId" or "GetLastUsedSprayType")))
+                continue;
             if (SourceObjectsEnabled && op.Code == EventOpCode.SetObjectHidden)
             {
                 if (op.Argument.Length != 0 && (!op.Argument.StartsWith("MAP_", StringComparison.Ordinal) || op.Value is not (0 or 1)))

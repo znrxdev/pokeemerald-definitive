@@ -65,6 +65,11 @@ public sealed partial class CampaignMenuSession001
 
     public void TickSourceUi005()
     {
+        if(FieldItems002?.Pending==true)
+        {
+            if(FieldItems002.Tick() is {} message)Notice(message,"Bag");
+            return;
+        }
         if (_page == "Pokedex") _pokedex002!.Tick();
         if(TickStorageRelease005()||TickBoxScroll005()||TickWallpaperChange005()||TickStorageItemInfo005()||TickStorageGroup005()||
             TickStorageWithdraw005()||TickStorageItemMotion005())return;

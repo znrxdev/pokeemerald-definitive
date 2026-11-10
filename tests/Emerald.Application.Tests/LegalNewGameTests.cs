@@ -14,7 +14,7 @@ public sealed class LegalNewGameTests
     {
         var maps=new WorldMapCatalogue(Directory.GetFiles(Path.Combine(Root,"Maps"),"*.json").Select(f=>ImportedWorldAdapter.Adapt(JsonSerializer.Deserialize<ImportedMap>(File.ReadAllText(f))!)));
         string[] names=["source-events.json","interior-events-054.json","movement-events-057.json","new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json","post-rival-lab-006-r2.json","whiteout-events-067.json","route103-events-001.json","mom-heal-001.json","oldale-healing-005.json","pc-opening-005-r3.json","opening-accessible008.json","oldale-employee008.json","opening-source-npcs008.json","opening-boundaries008.json","opening-furniture008.json","opening-region-map008.json"];
-        var bundles=names.Append("running-shoes-002.json")
+        var bundles=names.Append("running-shoes-002.json").Append("repel-events-002.json")
             .Select(n=>JsonSerializer.Deserialize<SourceEventBundle>(File.ReadAllText(Path.Combine(Root,"Events",n)),EventContentCatalog.JsonOptions)!).ToArray();
         var entries=bundles.SelectMany(b=>b.Events).GroupBy(e=>e.Id).Select(g=>g.Last()).ToArray();
         var content=new EventContentCatalog(new(1,entries,bundles.SelectMany(b=>b.Dialogues).GroupBy(d=>d.Id).Select(g=>g.Last()).ToArray(),bundles[0].MacroSourceSha256),movementEnabled:true,trainerBattlesEnabled:true,sourceObjectsEnabled:true,sceneServicesEnabled:true);

@@ -9,7 +9,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 {
     public NicknameRequest? Nickname {get;private set;}
     public CampaignMenuSession001 Menus001 {get;}=new(state,()=>world.HasFlag("FLAG_ADVENTURE_STARTED"),(PlayerAvatar)world.PlayerGender,world.HasFlag,()=>world.PlayerName,()=>(PlayerAvatar)world.PlayerGender,()=>world.CurrentMap,world.GetVar)
-    { SourceFanfare005=fanfare,SourceSounds005=sounds,SourceOptions005=options };
+    { SourceFanfare005=fanfare,SourceSounds005=sounds,SourceOptions005=options,FieldItems002=new(world,state,sounds) };
     private readonly SourcePcScreen001 _pcScreen001=new(world);
     private bool _nicknameDone;
     private (string Owner,string Special,int Result)? _completedMenu005;
@@ -86,8 +86,14 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
     public int Query(string execution, string special)
     {
+        if(special.StartsWith("CheckSourceItem002:",StringComparison.Ordinal) ||
+            special.StartsWith("RemoveSourceItem002:",StringComparison.Ordinal))return SourceBagQuery002(special);
         return special switch
         {
+            "GetLastUsedSprayType"=>world.GetVar("VAR_REPEL_STEP_COUNT")<0x8000?114:
+                throw new NotSupportedException("Lures require their verified field encounter contract."),
+            "GetNumberSprayStrength"=>AvailableSprays002().Length,
+            "GetSprayId"=>(ushort)AvailableSprays002().FirstOrDefault(),
             "CountPlayerTrainerStars" => OpeningTrainerStars(),
             "PlayerNotAtTrainerHillEntrance" => world.CurrentMap == "MAP_TRAINER_HILL_ENTRANCE" ? 0 : 1,
             // Effective PORTABLE link.c disables the wireless discovery backend.
@@ -135,6 +141,15 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
     public bool Execute(string execution,string special,string argument)
     {
+        if(special.StartsWith("BufferSourceItem002:",StringComparison.Ordinal))
+        {
+            var args=special.Split(':');
+            if(args.Length!=3 || args[1] is not("STR_VAR_1" or "STR_VAR_2" or "STR_VAR_3"))throw new InvalidDataException("Invalid source item-name buffer.");
+            world.SetTextVariable(args[1],CampaignItemServices001.Describe(ResolveSourceItem002(args[2])).Name);
+            return true;
+        }
+        if(special=="DrawSprayMenu002")return DrawSprayMenu002(execution);
+        if(special=="HandleSprayMenuChoice002"){HandleSprayMenuChoice002();return true;}
         if(special=="FieldShowRegionMap")return ExecuteFieldRegionMap008(execution);
         if (special is "AddSourcePokeBalls006" or "AddSourceGift008")
         {

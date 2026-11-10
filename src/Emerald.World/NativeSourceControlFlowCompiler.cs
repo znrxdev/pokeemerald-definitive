@@ -36,7 +36,10 @@ public static class NativeSourceControlFlowCompiler
                 label.StartsWith("EventScript_PkmnCenterNurse_", StringComparison.Ordinal);
             if (importsNurse && relative == "data/scripts/pkmn_center_nurse.inc")
                 SourceCampaignServiceLowering001.ProjectNurseConditions(root, lines);
+            if(label=="EventScript_SprayWoreOff" && relative=="data/scripts/repel.inc")
+                SourceSprayCompiler002.Project(root,lines);
             bool sourceMessageTiming = relative is "data/scripts/pkmn_center_nurse.inc" or "data/scripts/pc.inc" ||
+                label=="EventScript_SprayWoreOff" && relative=="data/scripts/repel.inc" ||
                 relative.EndsWith("_PokemonCenter_1F/scripts.inc", StringComparison.Ordinal);
             var blocks = ParseBlocks(lines, sourceMessageTiming);
             foreach (var pair in blocks)
@@ -150,7 +153,14 @@ public static class NativeSourceControlFlowCompiler
             var lm = Label.Match(lines[i]);
             if (lm.Success)
             {
-                current = lm.Groups["name"].Value; result[current] = [];
+                string next = lm.Groups["name"].Value;
+                // Labels do not terminate a script. Since reachable blocks are
+                // emitted in traversal order, preserve source fallthrough with
+                // an explicit edge, including aliases and calls before a label.
+                if (current is not null && (result[current].Count == 0 ||
+                    result[current][^1].Command is not ("goto" or "return" or "end")))
+                    result[current].Add(new("goto", next, i + 1));
+                current = next; result[current] = [];
                 if (conditionDepth > 0) result[current].Add(new("unresolved_source_condition", "conditional source label", i + 1));
                 continue;
             }
@@ -182,8 +192,8 @@ public static class NativeSourceControlFlowCompiler
 
     private static bool IsSupportedCommand(string command) => command switch
     {
-        "giveitem" or "faceplayer" or "lock" or "lockall" or "release" or "releaseall" or "msgbox" or "message" or "closemessage" or "source_message" or "source_waitmessage" or "source_waitbuttonpress" or
-        "bufferleadmonspeciesname" or "turnobject" or "savebgm" or "fadedefaultbgm" or "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "pokemart" or "fadescreen" or "checkplayergender" or "hidefollower" or "dofieldeffect" or "waitfieldeffect" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
+        "giveitem" or "faceplayer" or "lock" or "lockall" or "release" or "releaseall" or "compare" or "msgbox" or "message" or "closemessage" or "source_message" or "source_waitmessage" or "source_waitbuttonpress" or
+        "bufferleadmonspeciesname" or "bufferitemname" or "checkitem" or "removeitem" or "waitse" or "turnobject" or "savebgm" or "fadedefaultbgm" or "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "pokemart" or "fadescreen" or "checkplayergender" or "hidefollower" or "dofieldeffect" or "waitfieldeffect" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
         "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" or "waitmessage" or "waitbuttonpress" or "applymovement" or "waitmovement" or "delay" or "trainerbattle_single" or "trainerbattle_no_intro" or "fadescreenswapbuffers" or "callnative" or "textcolor" or "switch" or "case" or
         "setmetatile" or "setberrytree" or "setrespawn" or "setdynamicwarp" or "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "setobjectmovementtype" or "hideobjectat" or "showobjectat" => true,
         _ => false
@@ -203,6 +213,28 @@ public static class NativeSourceControlFlowCompiler
         }
         switch (line.Command)
         {
+            case "compare" when a.Length==2 && a[0].StartsWith("VAR_",StringComparison.Ordinal):
+                if(a[1].StartsWith("VAR_",StringComparison.Ordinal))
+                    ops.Add(new(EventOpCode.Compare,a[0],Target:a[1]));
+                else if(Literal(a[1],out var comparisonValue))
+                    ops.Add(new(EventOpCode.Compare,a[0],Target:comparisonValue.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                else unsupported.Add("literal:"+a[1]);
+                break;
+            case "goto_if_eq" or "goto_if_ne" when a.Length==1:
+                var comparison=line.Command=="goto_if_eq"?SourceComparisonOperator.Equal:SourceComparisonOperator.NotEqual;
+                fixups.Add((ops.Count,a[0],false,null,0,EventOpCode.BranchIfComparison));
+                ops.Add(new(EventOpCode.BranchIfComparison,Value:(int)comparison,Target:"0"));break;
+            case "bufferitemname" when a.Length==2 && a[0] is "STR_VAR_1" or "STR_VAR_2" or "STR_VAR_3" &&
+                Regex.IsMatch(a[1],@"^(ITEM_[A-Z0-9_]+|VAR_[A-Za-z0-9_]+|[0-9]+)$"):
+                ops.Add(new(EventOpCode.Special,"BufferSourceItem002:"+a[0]+":"+a[1]));break;
+            case "checkitem" or "removeitem" when a.Length==2 && ushort.TryParse(a[1],out var itemQuantity) && itemQuantity>0 &&
+                Regex.IsMatch(a[0],@"^(ITEM_[A-Z0-9_]+|VAR_[A-Za-z0-9_]+|[0-9]+)$"):
+                ops.Add(new(EventOpCode.SpecialVar,(line.Command=="checkitem"?"CheckSourceItem002:":"RemoveSourceItem002:")+a[0]+":"+a[1],Target:"VAR_RESULT"));break;
+            case "callnative" when a.Length==1 && a[0] is "DrawSprayMenu" or "HandleSprayMenuChoice":
+                ops.Add(new(EventOpCode.Special,a[0]+"002"));break;
+            case "waitstate" when ops.LastOrDefault() is {Code:EventOpCode.Special,Argument:"DrawSprayMenu002"}:
+                // The menu service owns the native waitstate until its answer.
+                break;
             case "giveitem": SourceGiftItemLowering006.Lower(root, line.Args, ops); break;
             case "lock" or "lockall": ops.Add(new(EventOpCode.LockAll)); break;
             case "release" or "releaseall": ops.Add(new(EventOpCode.ReleaseAll)); break;

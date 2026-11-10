@@ -16,6 +16,15 @@ public partial class CampaignServicesOverlay001
 
     private bool DrawSourceCommerce005(CampaignMenuView001 view)
     {
+        if(view.Page=="Sprays")
+        {
+            int top=64-(view.Entries.Count-2)*16;
+            _source.Window(this,new(144,top,80,view.Entries.Count*16),WindowFrame);
+            for(int index=0;index<view.Entries.Count;index++)
+                SourceText(view.Entries[index],152,top+1+index*16,"narrow",standard:true);
+            SourceCursor(144,top+1+view.Selection*16,true);
+            return true;
+        }
         if (view.Commerce is not { } commerce) return false;
         switch (commerce.List)
         {
