@@ -14,9 +14,10 @@ public sealed partial class BattleState
         if(_participants.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==256)||_participants.Any(p=>(ushort?)p.HeldItem==758))
             throw new NotSupportedException("Switch-out ability suppression/shield requires its reviewed phase; no command committed.");
         if((ushort?)actor.HeldItem is 484 or 497)throw new NotSupportedException("Item grounding in switch restrictions is not yet represented.");
+        if (BindingBlocksSwitch067(actor))
+            throw new InvalidOperationException("Binding prevents this voluntary switch.");
         var types=SpeciesCatalog.Get(actor.Pokemon.Species).Types;
-        // battle_main's player selector uses raw ShedShell for this ability
-        // check, including Klutz. No wrapped/root/FairyLock state is invented.
+        // The ability-trap check uses raw Shed Shell, including under Klutz.
         if(types.Contains(PokemonType.Ghost)||(ushort?)actor.HeldItem==490||foe.Hp==0)return;
         bool trapped=foe.Pokemon.AbilityId switch
         {

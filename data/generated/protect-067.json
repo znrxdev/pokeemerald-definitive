@@ -43,6 +43,10 @@
   ],
   "Flags": [
     {
+      "Id": 35,
+      "IgnoresProtect": false
+    },
+    {
       "Id": 71,
       "IgnoresProtect": false
     },
@@ -3997,6 +4001,25 @@
       "ProfileSha256": "ede4b253bf0f00504982021713d8090648fa39e292b78f41345deaab7b70a8ff",
       "SourceManifestSha256": "1e4ec5704b9642dbac1951c4e795b594c6fae31e158a62956f8f0fdbccfc5cf4",
       "Scope": "Existing Forge source flags refreshed before registration; methods/counter/capabilities preserved."
+    },
+    {
+      "Moves": [
+        "MOVE_BIND",
+        "MOVE_WRAP"
+      ],
+      "SourceHashes": {
+        "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+        "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+        "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+        "src/battle_set_effect.c": "ac04ef39a3d673b3c4fa691fca28f350e40d5fa99118e5f0f1bdbb2ee918194c",
+        "src/battle_end_turn.c": "778d7f53e39eccb885b838b74137f902154c20b0744ad76eed9b7e2320423dcb",
+        "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+        "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+        "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+        "include/battle.h": "b3b5ebfc50c037c4b5fab34d20cb0b6616c824efc7bbc2f319e53f6b77bdd1f9",
+        "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0"
+      },
+      "Scope": "Effective GEN9 Bind/Wrap, guaranteed ordinary binding, duration, end-turn damage, escape, switching and Rapid Spin. No native execution."
     }
   ]
 }

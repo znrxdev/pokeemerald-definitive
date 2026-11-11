@@ -12,7 +12,7 @@ public enum MoveId : ushort
     WaterGun = 55, Ember = 52, FirePunch = 7, ThunderPunch = 9, Absorb = 71, Peck = 64,
     PoisonSting = 40, StringShot = 81, Howl = 336, WingAttack = 17,
     MudSlap = 189, Waterfall = 127, ShadowBall = 247,
-    Bind = 20, DefenseCurl = 111, MudSport = 300, RockThrow = 88, Harden = 106, RockTomb = 317, Block = 335,
+    Bind = 20, Wrap = 35, DefenseCurl = 111, MudSport = 300, RockThrow = 88, Harden = 106, RockTomb = 317, Block = 335,
     Rage = 99, Bite = 44, FocusEnergy = 116, Supersonic = 48, Astonish = 310, LeechLife = 141,
     Rollout = 205, SelfDestruct = 120, SonicBoom = 49,
     Spark = 209, Charge = 268, ShockWave = 351, Leafage = 633, Struggle = 165, MegaDrain = 72, Taunt = 269, Disable = 50, Torment = 259, Encore = 227
@@ -96,7 +96,7 @@ public enum MoveId : ushort
     FoulPlay = 492, BodyPress = 704
 }
 public enum MoveCategory : byte { Physical, Special, Status }
-public enum SecondaryEffectKind : byte { Burn, Poison, Paralysis, StatStage, AccuracyStage, Flinch, Freeze, Toxic, StatGroup, Confusion }
+public enum SecondaryEffectKind : byte { Burn, Poison, Paralysis, StatStage, AccuracyStage, Flinch, Freeze, Toxic, StatGroup, Confusion, Binding }
 public sealed record SecondaryStatModifier(Stat? Stat,sbyte Delta,AccuracyStat? Accuracy=null);
 public sealed record SecondaryEffectData(
     SecondaryEffectKind Kind,
@@ -211,7 +211,6 @@ public static class MoveCatalog
             SecondaryEffects: [new(SecondaryEffectKind.Flinch, 20)]),
         [MoveId.ShadowBall] = new(MoveId.ShadowBall, "Shadow Ball", 80, 100, 15, PokemonType.Ghost, MoveCategory.Special,
             SecondaryEffects: [new(SecondaryEffectKind.StatStage, 20, Stat.SpecialDefense, -1)]),
-        [MoveId.Bind] = new(MoveId.Bind, "Bind", 15, 85, 20, PokemonType.Normal, MoveCategory.Physical),
         [MoveId.DefenseCurl] = new(MoveId.DefenseCurl, "Defense Curl", 0, 0, 40, PokemonType.Normal, MoveCategory.Status,SecondaryEffects:[new(SecondaryEffectKind.StatStage,100,Stat.Defense,1,true)]),
         [MoveId.MudSport] = new(MoveId.MudSport, "Mud Sport", 0, 0, 15, PokemonType.Ground, MoveCategory.Status),
         [MoveId.RockThrow] = new(MoveId.RockThrow, "Rock Throw", 50, 90, 15, PokemonType.Rock, MoveCategory.Physical),

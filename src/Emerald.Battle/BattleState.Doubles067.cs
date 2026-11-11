@@ -127,6 +127,7 @@ public sealed partial class BattleState
         {
             var outgoing=_participants[change.Actor].Export();
             _doublesReserves[change.Actor&1].Remove(change.Member);_doublesReserves[change.Actor&1].Add(outgoing);
+            ClearBindingOnExit067(change.Actor);
             _participants[change.Actor]=new(change.Member);_pendingEntries.Add(change.Actor);
             var entry=ResolveEntryEvents067(ref random);
             switchEvents.Add(new(change.Actor,outgoing,_participants[change.Actor].Export(),entry));acted.Add(change.Actor);state.Incoming.Remove(change);
@@ -161,6 +162,7 @@ public sealed partial class BattleState
                 acted.Add(choice.Actor);results.Add(new(choice.Actor,choice.Target,target,action,target==choice.Target?"Resolved":"Retargeted to surviving foe partner"));
             }
             IReadOnlyList<MoveRecovery067>? aquaRingRecovery = null;
+            IReadOnlyList<BindingTurn067>? bindingResiduals = null;
             if(DoublesHpOutcome()==BattleStatus.AwaitingAction)
             {
                 _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
@@ -173,10 +175,12 @@ public sealed partial class BattleState
                 {
                     var p=_participants[id];var condition=p.Status.Condition;
                     if(p.Hp==0||!(phase==0?condition is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison:condition==PrimaryStatusCondition.Burn))continue;
-                    ushort before=p.Hp;ApplyStatusResidual067(p);
+                    ushort before=p.Hp;ApplyStatusResidual067(id);
                     residuals.Add(new(id,condition,before,p.Hp));
                     if(DoublesHpOutcome()!=BattleStatus.AwaitingAction)break;
                 }
+                if (DoublesHpOutcome() == BattleStatus.AwaitingAction)
+                    bindingResiduals = ApplyEndTurnBinding067(order);
                 if(DoublesHpOutcome()==BattleStatus.AwaitingAction)
                 {
                     foreach(var p in _participants)p.Volatile.ClearTurnEnd(p.Moves,p.Pp);
@@ -184,7 +188,7 @@ public sealed partial class BattleState
                 }
             }
             Status=DoublesHpOutcome();
-            return new(results.AsReadOnly(),Status,ParticipantSnapshots(),random.Capture(),CurrentTurnTieIndex!.Value,_nextTieIndex,residuals.AsReadOnly(),switchEvents.Count>0?switchEvents.AsReadOnly():null) { AquaRingRecovery = aquaRingRecovery };
+            return new(results.AsReadOnly(),Status,ParticipantSnapshots(),random.Capture(),CurrentTurnTieIndex!.Value,_nextTieIndex,residuals.AsReadOnly(),switchEvents.Count>0?switchEvents.AsReadOnly():null) { AquaRingRecovery = aquaRingRecovery, BindingResiduals = bindingResiduals };
         }
         finally{_attackerIndex=0;_defenderIndex=1;}
     }

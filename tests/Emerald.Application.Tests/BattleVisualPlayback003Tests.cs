@@ -80,6 +80,33 @@ public sealed class BattleVisualPlayback003Tests
         Assert.Equal(after, visual.Sample.Snapshot);
     }
 
+    [Fact]
+    public void ConfirmedBindingMessagesSeparateHitResidualAndBerryHp()
+    {
+        var before = Snapshot(foeHp: 41);
+        var after = before with { OpponentHp = 35 };
+        var visual = Ready(before);
+        var hit = Damage(MoveId.Wrap, 8) with
+        {
+            SecondaryEffects = [new(SecondaryEffectKind.Binding, true, 0, 0, SecondaryEffectFailure.None, null, 0, 4)]
+        };
+        var turn = Turn(hit, NoAction, 60, 35) with
+        {
+            BindingResiduals = [new(1, MoveId.Wrap, 32, 25,
+                Item: new(1, ItemId.OranBerry, "BindingResidual", 25, 35))]
+        };
+
+        visual.Commit(before, after, turn);
+        var messages = visual.Pending.Where(e => e.RequiresConfirmation).ToArray();
+        Assert.Equal(new[] { "BindingStarted", "BindingDamage", "BindingHpItem" }, messages.Select(e => e.MessageTag008));
+        Assert.Equal(new[] { "Treecko was wrapped by Mudkip!", "Treecko is hurt by Wrap!",
+            "Treecko restored HP using its Oran Berry!" }, messages.Select(e => e.After.Message));
+        Assert.Equal(new ushort[] { 33, 32, 25, 35 }, visual.Pending
+            .Where(e => e.Kind == BattleVisualKind003.Hp && e.Actor == 1).Select(e => e.After.OpponentHp));
+        visual.CompleteForTest();
+        Assert.Equal(after, visual.Sample.Snapshot);
+    }
+
     private static readonly Sfc32State Rng = new(11,22,33,44,1);
     private static readonly ActionResult NoAction = new(false,false,null,null,null);
 

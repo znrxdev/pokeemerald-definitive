@@ -61,6 +61,7 @@ public sealed partial class BattleState
         foreach(var entry in prepared)
         {
             _doublesReserves[entry.Actor&1].Remove(entry.Member);
+            ClearBindingOnExit067(entry.Actor);
             _participants[entry.Actor]=entry.Participant;_pendingEntries.Add(entry.Actor);
         }
         _actionEpoch++;LastMessage="Forced doubles replacements committed";

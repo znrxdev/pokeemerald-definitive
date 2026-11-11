@@ -368,6 +368,32 @@
       "PrimaryEffect": "EFFECT_HIT"
     },
     {
+      "Id": 20,
+      "Identifier": "MOVE_BIND",
+      "Name": "Bind",
+      "Power": 15,
+      "Accuracy": 85,
+      "Pp": 20,
+      "Type": "TYPE_NORMAL",
+      "Category": "DAMAGE_CATEGORY_PHYSICAL",
+      "Priority": 0,
+      "Target": "TARGET_SELECTED",
+      "CriticalStage": 0,
+      "AlwaysCritical": false,
+      "InteractionFlags": [
+        "makesContact"
+      ],
+      "SecondaryEffects": [
+        {
+          "Kind": 10,
+          "Chance": 0,
+          "Stat": 1,
+          "Delta": 0,
+          "Self": false
+        }
+      ]
+    },
+    {
       "Id": 21,
       "Identifier": "MOVE_SLAM",
       "Name": "Slam",
@@ -704,6 +730,32 @@
       ],
       "SecondaryEffects": null,
       "PrimaryEffect": "EFFECT_HIT"
+    },
+    {
+      "Id": 35,
+      "Identifier": "MOVE_WRAP",
+      "Name": "Wrap",
+      "Power": 15,
+      "Accuracy": 90,
+      "Pp": 20,
+      "Type": "TYPE_NORMAL",
+      "Category": "DAMAGE_CATEGORY_PHYSICAL",
+      "Priority": 0,
+      "Target": "TARGET_SELECTED",
+      "CriticalStage": 0,
+      "AlwaysCritical": false,
+      "InteractionFlags": [
+        "makesContact"
+      ],
+      "SecondaryEffects": [
+        {
+          "Kind": 10,
+          "Chance": 0,
+          "Stat": 1,
+          "Delta": 0,
+          "Self": false
+        }
+      ]
     },
     {
       "Accuracy": 85,
@@ -12253,16 +12305,6 @@
       "AlreadyExecutable": false
     },
     {
-      "Identifier": "MOVE_BIND",
-      "Reason": "Unimplemented additional effect: MOVE_EFFECT_WRAP",
-      "Dependencies": [
-        "primary:EFFECT_HIT",
-        "additional:MOVE_EFFECT_WRAP",
-        "target:TARGET_SELECTED"
-      ],
-      "AlreadyExecutable": true
-    },
-    {
       "Identifier": "MOVE_STOMP",
       "Reason": "Requires additional move behavior: minimizeDoubleDamage",
       "Dependencies": [
@@ -12316,16 +12358,6 @@
       "Dependencies": [
         "primary:EFFECT_HIT",
         "additional:MOVE_EFFECT_PARALYSIS",
-        "target:TARGET_SELECTED"
-      ],
-      "AlreadyExecutable": false
-    },
-    {
-      "Identifier": "MOVE_WRAP",
-      "Reason": "Unimplemented additional effect: MOVE_EFFECT_WRAP",
-      "Dependencies": [
-        "primary:EFFECT_HIT",
-        "additional:MOVE_EFFECT_WRAP",
         "target:TARGET_SELECTED"
       ],
       "AlreadyExecutable": false
@@ -18600,6 +18632,25 @@
         "data/battle_anim_scripts.s": "99fb4f6ed6ad92a8d1eedb837cccf5d570116b38c408d5921d71b43522c2efb2"
       },
       "Scope": "Ordinary Aqua Ring activation and end-turn recovery; before poison/burn; GEN9, Big Root/Klutz, field presence and existing turn order. No native execution."
+    },
+    {
+      "Moves": [
+        "MOVE_BIND",
+        "MOVE_WRAP"
+      ],
+      "SourceHashes": {
+        "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+        "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+        "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+        "src/battle_set_effect.c": "ac04ef39a3d673b3c4fa691fca28f350e40d5fa99118e5f0f1bdbb2ee918194c",
+        "src/battle_end_turn.c": "778d7f53e39eccb885b838b74137f902154c20b0744ad76eed9b7e2320423dcb",
+        "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+        "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+        "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+        "include/battle.h": "b3b5ebfc50c037c4b5fab34d20cb0b6616c824efc7bbc2f319e53f6b77bdd1f9",
+        "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0"
+      },
+      "Scope": "Effective GEN9 Bind/Wrap, guaranteed ordinary binding, duration, end-turn damage, escape, switching and Rapid Spin. No native execution."
     }
   ],
   "NonlethalUnsupportedAbilities": {

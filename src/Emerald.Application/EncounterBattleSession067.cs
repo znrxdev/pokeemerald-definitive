@@ -228,8 +228,13 @@ public sealed class EncounterBattleSession067
                 break;
             case EncounterActionKind.Run:
                 if(!RunAllowed)return Reject("Escape prohibited by encounter");
-                var opponentMove=Battle.PrepareOpponentMove();
-                escape=EscapeMechanics.Attempt(Battle,EscapeAttempts,true,ref _random);EscapeAttempts=escape.Value.Attempts;
+                var pendingRandom = _random;
+                escape = EscapeMechanics.Attempt(Battle, EscapeAttempts, true, ref pendingRandom);
+                if (!escape.Value.ConsumedTurn)
+                    return new(false, escape.Value.Reason, Revision, Outcome, Escape: escape);
+                var opponentMove = Battle.PrepareOpponentMove();
+                _random = pendingRandom;
+                EscapeAttempts = escape.Value.Attempts;
                 if(escape.Value.Success)Session.Escape();else turn=Session.ResolveOpponentResponse(opponentMove,ref _random);
                 reason=escape.Value.Reason;break;
             case EncounterActionKind.Interrupt:

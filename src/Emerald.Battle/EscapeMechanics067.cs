@@ -10,8 +10,11 @@ public static class EscapeMechanics
         if(battle.Status!=BattleStatus.AwaitingAction)throw new InvalidOperationException("Battle is not awaiting an action.");
         var before=random.Capture();
         if(!allowed)return new(false,false,attempts,null,null,before,before,"Escape prohibited by encounter");
-        if(SpeciesCatalog.Get(battle.Player.Species).Types.Contains(PokemonType.Ghost)||battle.Player.AbilityId==BattleConfiguration067.Ability("ABILITY_RUN_AWAY"))
+        if(SpeciesCatalog.Get(battle.Player.Species).Types.Contains(PokemonType.Ghost)
+            ||battle.Player.AbilityId==BattleConfiguration067.Ability("ABILITY_RUN_AWAY"))
             return new(true,true,attempts,null,null,before,before,"Source type or Run Away ability");
+        if (battle.PlayerVolatile.Binding is not null)
+            return new(false,false,attempts,null,null,before,before,"Can't escape!");
         int player=battle.Player.CalculateStats().Speed,opponent=battle.Opponent.CalculateStats().Speed;
         if(player>=opponent)return new(true,true,unchecked((byte)(attempts+1)),null,null,before,before,"Equal or faster source speed");
         // Native speedVar is u8, so this cast intentionally retains modulo-256 overflow.

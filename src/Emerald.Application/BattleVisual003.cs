@@ -362,7 +362,10 @@ public sealed class BattleVisualPlayback003
                             Message("AquaRingFailed",actor,current,"But it failed!");
                         continue;
                     }
-                    Add(BattleVisualKind003.Move,actor,MoveVisualRules003.Duration(move),current,move,action.Hit);
+                    if (move is MoveId.Bind or MoveId.Wrap)
+                        Add(BattleVisualKind003.Outcome,actor,30,current);
+                    else
+                        Add(BattleVisualKind003.Move,actor,MoveVisualRules003.Duration(move),current,move,action.Hit);
                     if(action.FixedStrikes is {} strikes)
                     {
                         foreach(var strike in strikes.Strikes)
@@ -403,7 +406,14 @@ public sealed class BattleVisualPlayback003
                         current=player?current with{PlayerHp=(ushort)Math.Min(current.PlayerMaxHp,current.PlayerHp+heal)}:current with{OpponentHp=(ushort)Math.Min(current.OpponentMaxHp,current.OpponentHp+heal)};
                         Add(BattleVisualKind003.Recovery,actor,24,current,move);
                     }
-                    if(action.StatusEffect is{Applied:true}||action.SecondaryEffects?.Any(s=>s.Applied)==true)
+                    if (action.SecondaryEffects?.Any(effect => effect is { Applied:true, Kind:SecondaryEffectKind.Binding }) == true)
+                    {
+                        string verb = move == MoveId.Bind ? " was squeezed by " : " was wrapped by ";
+                        Message("BindingStarted",actor^1,current,Name(current,actor^1)+verb+name+"!");
+                    }
+                    if (action.BindingRemoved is { } removed)
+                        Message("BindingReleased",actor,current,name+" was freed from "+MoveCatalog.Get(removed).Name+"!");
+                    if(action.StatusEffect is{Applied:true}||action.SecondaryEffects?.Any(s=>s.Applied&&s.Kind!=SecondaryEffectKind.Binding)==true)
                     {
                         bool self=BattleSourceRules.Target(move) is "TARGET_USER" or "TARGET_USER_AND_ALLY";
                         Add(BattleVisualKind003.Status,self?actor:actor^1,20,current,move);
@@ -428,6 +438,36 @@ public sealed class BattleVisualPlayback003
                     current = heal.Actor == 0 ? current with { PlayerHp = heal.HpAfter }
                         : current with { OpponentHp = heal.HpAfter };
                     Add(BattleVisualKind003.Hp,heal.Actor,20,current);
+                }
+            }
+            if (resolved.BindingResiduals is { } binding)
+            {
+                foreach (var effect in binding)
+                {
+                    string name = Name(current,effect.Actor), moveName = MoveCatalog.Get(effect.Move).Name;
+                    if (effect.Released)
+                    {
+                        Message("BindingReleased",effect.Actor,current,name+" was freed from "+moveName+"!");
+                        continue;
+                    }
+                    ushort displayedHp = effect.Actor == 0 ? current.PlayerHp : current.OpponentHp;
+                    if (displayedHp != effect.HpBefore)
+                    {
+                        current = effect.Actor == 0 ? current with { PlayerHp = effect.HpBefore }
+                            : current with { OpponentHp = effect.HpBefore };
+                        Add(BattleVisualKind003.Hp,effect.Actor,20,current);
+                    }
+                    Message("BindingDamage",effect.Actor,current,name+" is hurt by "+moveName+"!");
+                    current = effect.Actor == 0 ? current with { PlayerHp = effect.HpAfter }
+                        : current with { OpponentHp = effect.HpAfter };
+                    Add(BattleVisualKind003.Hp,effect.Actor,20,current);
+                    if (effect.Item is { } berry)
+                    {
+                        Message("BindingHpItem",effect.Actor,current,name+" restored HP using its "+CampaignItemServices001.Describe(berry.Item).Name+"!");
+                        current = effect.Actor == 0 ? current with { PlayerHp = berry.HpAfter }
+                            : current with { OpponentHp = berry.HpAfter };
+                        Add(BattleVisualKind003.Hp,effect.Actor,20,current);
+                    }
                 }
             }
             // Residual/recoil and other confirmed phases settle to the actual
