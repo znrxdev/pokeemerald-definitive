@@ -11,6 +11,7 @@ public sealed partial class BattleState
         var members=participants??_participants;
         if(members[actor].Hp==0)return;
         var data=MoveCatalog.Get(move);
+        PreflightAquaRing067(actor,move,members);
         if(data.SoundBased&&members[actor].Pokemon.AbilityId is 204 or 244)
             throw new NotSupportedException("Liquid Voice or Punk Rock attack modifiers require source review; no command committed.");
         if(data.Category==MoveCategory.Physical&&data.FixedHpDamage==0

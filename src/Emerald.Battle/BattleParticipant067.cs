@@ -39,4 +39,8 @@ public sealed record DoublesMoveChoice067(int Actor,MoveId Move,int Target);
 public sealed record DoublesAction067(int Actor,int SelectedTarget,int ActualTarget,ActionResult Result,string Reason);
 public sealed record DoublesResidual067(int Actor,PrimaryStatusCondition Condition,ushort HpBefore,ushort HpAfter);
 public sealed record DoublesSwitchEvent067(int Actor,PartyPokemon Outgoing,PartyPokemon Incoming,EntryPhase067? Entry);
-public sealed record DoublesTurn067(IReadOnlyList<DoublesAction067> Actions,BattleStatus Status,IReadOnlyList<BattlerSnapshot067> Participants,Sfc32State RandomState,int TieIndex,int? NextTieIndex,IReadOnlyList<DoublesResidual067> Residuals,IReadOnlyList<DoublesSwitchEvent067>? Switches=null,bool AwaitingResume=false);
+public sealed record DoublesTurn067(IReadOnlyList<DoublesAction067> Actions,BattleStatus Status,IReadOnlyList<BattlerSnapshot067> Participants,Sfc32State RandomState,int TieIndex,int? NextTieIndex,IReadOnlyList<DoublesResidual067> Residuals,IReadOnlyList<DoublesSwitchEvent067>? Switches=null,bool AwaitingResume=false)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<MoveRecovery067>? AquaRingRecovery { get; init; }
+}

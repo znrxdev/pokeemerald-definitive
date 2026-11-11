@@ -5956,6 +5956,27 @@
       "Type": "TYPE_DARK"
     },
     {
+      "Id": 392,
+      "Identifier": "MOVE_AQUA_RING",
+      "Name": "Aqua Ring",
+      "Power": 0,
+      "Accuracy": 0,
+      "Pp": 20,
+      "Type": "TYPE_WATER",
+      "Category": "DAMAGE_CATEGORY_STATUS",
+      "Priority": 0,
+      "Target": "TARGET_USER",
+      "CriticalStage": 0,
+      "AlwaysCritical": false,
+      "InteractionFlags": [
+        "snatchAffected",
+        "ignoresProtect",
+        "mirrorMoveBanned"
+      ],
+      "SecondaryEffects": null,
+      "PrimaryEffect": "EFFECT_AQUA_RING"
+    },
+    {
       "Accuracy": 100,
       "AlwaysCritical": false,
       "AlwaysHitsOnSameType": false,
@@ -14737,16 +14758,6 @@
       "AlreadyExecutable": false
     },
     {
-      "Identifier": "MOVE_AQUA_RING",
-      "Reason": "Primary effect is outside reviewed damage/stat families",
-      "Dependencies": [
-        "primary:EFFECT_AQUA_RING",
-        "target:TARGET_USER",
-        "ignoresProtect:TRUE"
-      ],
-      "AlreadyExecutable": false
-    },
-    {
       "Identifier": "MOVE_MAGNET_RISE",
       "Reason": "Primary effect is outside reviewed damage/stat families",
       "Dependencies": [
@@ -18572,6 +18583,23 @@
         "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4"
       },
       "Scope": "Water Pulse direct damage and additional confusion; four other executable pulses retain native Mega Launcher eligibility. Context restrictions recorded in C002-R19."
+    },
+    {
+      "Label": "C002-R23",
+      "SourceHashes": {
+        "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+        "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+        "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0",
+        "src/battle_end_turn.c": "778d7f53e39eccb885b838b74137f902154c20b0744ad76eed9b7e2320423dcb",
+        "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+        "include/battle.h": "b3b5ebfc50c037c4b5fab34d20cb0b6616c824efc7bbc2f319e53f6b77bdd1f9",
+        "include/constants/battle.h": "56f3649dbd8bcae10cc2b43b868bc5a900e7a482ded422e7c0e26864cf00b0e8",
+        "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+        "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+        "test/battle/move_effect/aqua_ring.c": "7a1b063c608c76cb9fdf3e5556938857d8ce423e101ea449ccd8ad35e18e69cd",
+        "data/battle_anim_scripts.s": "99fb4f6ed6ad92a8d1eedb837cccf5d570116b38c408d5921d71b43522c2efb2"
+      },
+      "Scope": "Ordinary Aqua Ring activation and end-turn recovery; before poison/burn; GEN9, Big Root/Klutz, field presence and existing turn order. No native execution."
     }
   ],
   "NonlethalUnsupportedAbilities": {

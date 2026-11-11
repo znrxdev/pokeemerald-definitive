@@ -42,5 +42,25 @@
     "src/random.c": "2a8f7396c9d2479ba0b02c6b60b67557122d89679efd4491022de07bc5aac45f"
   },
   "SourceManifestSha256": "a5cbcd7953c04c628e74fbdc1ac2f7347c98bb64ccb6de1c7b9121c1818c51c7",
-  "Scope": "Ordinary half-max-HP USER recovery. Native cancelers/PP before heal, full-HP failure, minimum1. No HealBlock/Snatch/priority-ability/field or complete conformance claim."
+  "Scope": "Ordinary half-max-HP USER recovery. Native cancelers/PP before heal, full-HP failure, minimum1. No HealBlock/Snatch/priority-ability/field or complete conformance claim.",
+  "AquaRingDivisor": 16,
+  "SourceExtensions": [
+    {
+      "Label": "C002-R23",
+      "SourceHashes": {
+        "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+        "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+        "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0",
+        "src/battle_end_turn.c": "778d7f53e39eccb885b838b74137f902154c20b0744ad76eed9b7e2320423dcb",
+        "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+        "include/battle.h": "b3b5ebfc50c037c4b5fab34d20cb0b6616c824efc7bbc2f319e53f6b77bdd1f9",
+        "include/constants/battle.h": "56f3649dbd8bcae10cc2b43b868bc5a900e7a482ded422e7c0e26864cf00b0e8",
+        "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+        "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+        "test/battle/move_effect/aqua_ring.c": "7a1b063c608c76cb9fdf3e5556938857d8ce423e101ea449ccd8ad35e18e69cd",
+        "data/battle_anim_scripts.s": "99fb4f6ed6ad92a8d1eedb837cccf5d570116b38c408d5921d71b43522c2efb2"
+      },
+      "Scope": "Ordinary Aqua Ring activation and end-turn recovery; before poison/burn; GEN9, Big Root/Klutz, field presence and existing turn order. No native execution."
+    }
+  ]
 }

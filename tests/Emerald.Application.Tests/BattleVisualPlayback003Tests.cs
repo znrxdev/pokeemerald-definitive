@@ -51,6 +51,35 @@ public sealed class BattleVisualPlayback003Tests
         Assert.True(stat.Id<visual.Pending.Single(clip=>clip.Kind==BattleVisualKind003.Move).Id);
         Assert.DoesNotContain(visual.Pending,clip=>clip.Kind==BattleVisualKind003.Move && clip.Actor==0);
     }
+    [Theory]
+    [InlineData(true, "AquaRingStarted", "Mudkip surrounded itself with a veil of water!")]
+    [InlineData(false, "AquaRingFailed", "But it failed!")]
+    public void AquaRingMessagesAndHealingPrecedeTheLaterResidualHp(bool started, string tag, string text)
+    {
+        var before = Snapshot(hp: 12);
+        var after = before with { PlayerHp = 4 };
+        var visual = Ready(before);
+        var turn = Turn(new(true, started, MoveId.AquaRing, null, null, AquaRingStarted: started),
+            NoAction, 4, 60) with
+        {
+            AquaRingRecovery = [new(0, 12, 20, 8, 8, "AquaRing")]
+        };
+        visual.Commit(before, after, turn);
+
+        var action = Assert.Single(visual.Pending, e => e.MessageTag008 == tag);
+        Assert.Equal(text, action.After.Message);
+        var heal = Assert.Single(visual.Pending, e => e.MessageTag008 == "AquaRingRecovered");
+        Assert.Equal("A veil of water restored Mudkip's HP!", heal.After.Message);
+        Assert.True(action.Id < heal.Id);
+        var hp = visual.Pending.Where(e => e.Kind == BattleVisualKind003.Hp && e.Actor == 0).ToArray();
+        Assert.Equal(2, hp.Length);
+        Assert.True(heal.Id < hp[0].Id);
+        Assert.Equal((ushort)20, hp[0].After.PlayerHp);
+        Assert.Equal((ushort)4, hp[1].After.PlayerHp);
+        visual.CompleteForTest();
+        Assert.Equal(after, visual.Sample.Snapshot);
+    }
+
     private static readonly Sfc32State Rng = new(11,22,33,44,1);
     private static readonly ActionResult NoAction = new(false,false,null,null,null);
 

@@ -45,11 +45,14 @@ public readonly record struct ActionResult(
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<TargetAbilityBlock067>? TargetAbilities = null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<HpItemEvent097>? HpItems = null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool PreventedByConfusion=false,
-    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] ushort ConfusionDamage=0);
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] ushort ConfusionDamage=0,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? AquaRingStarted=null);
 public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public PlayerBagItem002? PlayerItem002 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<MoveRecovery067>? AquaRingRecovery { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<bool>? PlayerActionOrder003 {get;init;}
 }
@@ -206,7 +209,7 @@ public sealed partial class BattleState
     public static bool HasPrimaryHandler(MoveId move)
     {
         if(!MoveCatalog.TryGet(move,out var data))return false;
-        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
+        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
         return move is not(MoveId.SelfDestruct or MoveId.Rollout or MoveId.Rage or MoveId.Bind);
     }
     /// <summary>Resolves one legal single battle turn. Wild policy chooses its first damaging move; this is not full trainer AI.</summary>
@@ -244,14 +247,15 @@ public sealed partial class BattleState
             : (playerFirst ? Execute(opponentMove, false, ref random, true) : Execute(playerMove, true, ref random, true));
         var playerResult = playerFirst ? first : second;
         var opponentResult = playerFirst ? second : first;
+        IReadOnlyList<MoveRecovery067>? aquaRingRecovery = null;
         if (Status == BattleStatus.ResolvingTurn)
         {
             _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
-            ApplyEndTurnResiduals();
+            aquaRingRecovery = ApplyEndTurnResiduals();
             Status = CurrentHpOutcome();
         }
         if (Status == BattleStatus.Won && !DeferVictoryRewards) FinalizeVictory();
-        return new(playerResult, opponentResult, Status, PlayerHp, OpponentHp, random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{playerFirst,!playerFirst})};
+        return new(playerResult, opponentResult, Status, PlayerHp, OpponentHp, random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{playerFirst,!playerFirst}),AquaRingRecovery=aquaRingRecovery};
     }
 
     /// <summary>Resolves the opponent's action after a voluntary switch. The switch itself consumes the player's action.</summary>
@@ -308,15 +312,16 @@ public sealed partial class BattleState
     {
         Status = BattleStatus.ResolvingTurn;
         var response = Execute(move,player,ref random,true);
+        IReadOnlyList<MoveRecovery067>? aquaRingRecovery = null;
         if (Status == BattleStatus.ResolvingTurn)
         {
             _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
-            ApplyEndTurnResiduals();
+            aquaRingRecovery = ApplyEndTurnResiduals();
             Status = CurrentHpOutcome();
         }
         if (Status == BattleStatus.Won && !DeferVictoryRewards) FinalizeVictory();
         var skipped=new ActionResult(false,false,null,null,null);
-        return new(player?response:skipped,player?skipped:response,Status,PlayerHp,OpponentHp,random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{player})};
+        return new(player?response:skipped,player?skipped:response,Status,PlayerHp,OpponentHp,random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{player}),AquaRingRecovery=aquaRingRecovery};
     }
 
     /// <summary>Executes the ordinary wild-battle Run action. It is a battle
@@ -544,6 +549,7 @@ public sealed partial class BattleState
         if(move==MoveId.FocusEnergy){bool applied=volatileState.TryApplyFocusEnergy();LastMessage=applied?"The user is getting pumped":"Focus Energy failed";return new(true,true,move,null,null);}
         if(SourceProtectionRules067.Contains(move))return ExecuteProtection067(player,move,targetHasActed,actedParticipants,ref random);
         if(IsEntryHazardMove067(move))return PlaceEntryHazard067(player?_attackerIndex:_defenderIndex,move);
+        if(move==MoveId.AquaRing)return ExecuteAquaRing067(player?_attackerIndex:_defenderIndex);
         if(SourceDirectMoveCatalog067.IsHpRecovery(move))return ExecuteRecovery067(player?_attackerIndex:_defenderIndex,move);
         bool primaryStat=SourceDirectMoveCatalog067.IsPrimaryStatChange(move);
         if(IsDoubleBattle&&IsGroupStatMove(move))return ExecuteGroupStatAction(data,ref random);
@@ -778,11 +784,12 @@ public sealed partial class BattleState
         return results;
     }
 
-    private void ApplyEndTurnResiduals()
+    private IReadOnlyList<MoveRecovery067>? ApplyEndTurnResiduals()
     {
         ushort Speed(int id)=>ActionOrderResolver.EffectiveSpeed(_participants[id].Pokemon.CalculateStats().Speed,_participants[id].Stages[Stat.Speed],_participants[id].Status.Condition==PrimaryStatusCondition.Paralysis);
         bool playerFirst=ActionOrderResolver.PlayerFirst(0,0,Speed(0),Speed(1),_nextTieIndex??CurrentTurnTieIndex??0);
         int[] order=playerFirst?[0,1]:[1,0];
+        var aquaRingRecovery = ApplyEndTurnAquaRing067(order);
         // Native residual dispatch is phase-first (poison then burn), and
         // speed-ordered inside each phase. A terminal team KO stops dispatch.
         bool terminal=false;
@@ -800,6 +807,7 @@ public sealed partial class BattleState
         PlayerVolatile.ClearTurnEnd(PlayerMoves,PlayerPp);
         OpponentVolatile.ClearTurnEnd(OpponentPp.Keys,OpponentPp);
         ClearProtectionTurn067();
+        return aquaRingRecovery;
     }
 
     private void ApplyStatusResidual067(BattleParticipant067 p)

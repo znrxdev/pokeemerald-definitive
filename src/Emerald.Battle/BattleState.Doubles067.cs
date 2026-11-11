@@ -160,12 +160,14 @@ public sealed partial class BattleState
                 var action=Execute(choice.Move,true,ref random,acted.Contains(target),acted);
                 acted.Add(choice.Actor);results.Add(new(choice.Actor,choice.Target,target,action,target==choice.Target?"Resolved":"Retargeted to surviving foe partner"));
             }
+            IReadOnlyList<MoveRecovery067>? aquaRingRecovery = null;
             if(DoublesHpOutcome()==BattleStatus.AwaitingAction)
             {
                 _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
                 // Source orders poison for all battlers, then burn for all, using
                 // speed ranks. checkteamslost stops further residuals on defeat.
                 int[] order=alive.OrderByDescending(BattlerSpeed).ThenBy(id=>BattleSourceRules.TieRank(_nextTieIndex.Value,id)).ToArray();
+                aquaRingRecovery = ApplyEndTurnAquaRing067(order);
                 for(int phase=0;phase<2&&DoublesHpOutcome()==BattleStatus.AwaitingAction;phase++)
                 foreach(int id in order)
                 {
@@ -182,7 +184,7 @@ public sealed partial class BattleState
                 }
             }
             Status=DoublesHpOutcome();
-            return new(results.AsReadOnly(),Status,ParticipantSnapshots(),random.Capture(),CurrentTurnTieIndex!.Value,_nextTieIndex,residuals.AsReadOnly(),switchEvents.Count>0?switchEvents.AsReadOnly():null);
+            return new(results.AsReadOnly(),Status,ParticipantSnapshots(),random.Capture(),CurrentTurnTieIndex!.Value,_nextTieIndex,residuals.AsReadOnly(),switchEvents.Count>0?switchEvents.AsReadOnly():null) { AquaRingRecovery = aquaRingRecovery };
         }
         finally{_attackerIndex=0;_defenderIndex=1;}
     }

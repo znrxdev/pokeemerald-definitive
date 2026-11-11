@@ -353,6 +353,15 @@ public sealed class BattleVisualPlayback003
                 {
                     string name=Name(current,actor);
                     current=Visual(current,name+" used "+MoveCatalog.Get(move).Name+"!");
+                    if (action.AquaRingStarted is { } started)
+                    {
+                        Add(BattleVisualKind003.Outcome,actor,30,current);
+                        if (started)
+                            Message("AquaRingStarted",actor,current,name+" surrounded itself with a veil of water!");
+                        else
+                            Message("AquaRingFailed",actor,current,"But it failed!");
+                        continue;
+                    }
                     Add(BattleVisualKind003.Move,actor,MoveVisualRules003.Duration(move),current,move,action.Hit);
                     if(action.FixedStrikes is {} strikes)
                     {
@@ -407,6 +416,18 @@ public sealed class BattleVisualPlayback003
                     Add(BattleVisualKind003.Status,actor,28,current,MoveId.ConfuseRay);
                     current=player?current with{PlayerHp=(ushort)Math.Max(0,current.PlayerHp-action.ConfusionDamage)}:current with{OpponentHp=(ushort)Math.Max(0,current.OpponentHp-action.ConfusionDamage)};
                     Add(BattleVisualKind003.Hp,actor,20,current);
+                }
+            }
+            if (resolved.AquaRingRecovery is { } recoveries)
+            {
+                foreach (var heal in recoveries)
+                {
+                    current = heal.Actor == 0 ? current with { PlayerHp = heal.HpBefore }
+                        : current with { OpponentHp = heal.HpBefore };
+                    Message("AquaRingRecovered",heal.Actor,current,"A veil of water restored "+Name(current,heal.Actor)+"'s HP!");
+                    current = heal.Actor == 0 ? current with { PlayerHp = heal.HpAfter }
+                        : current with { OpponentHp = heal.HpAfter };
+                    Add(BattleVisualKind003.Hp,heal.Actor,20,current);
                 }
             }
             // Residual/recoil and other confirmed phases settle to the actual
