@@ -13,6 +13,10 @@ public partial class TraversalHost
     private string? _wallyPlayerResources002;
     private bool _wallySeen002;
     private int _wallyProofStage002;
+    private string? _wallyBattleResult002;
+    private readonly List<object> _wallyTerminalPrompts002=[];
+    private long _wallyPromptClip002;
+    private int _wallyPromptFrame002;
     private string PlayerResourcesWally002()=>JsonSerializer.Serialize(new{
         Party=_session.Party.Snapshot(),Inventory=_session.GameState.Inventory.CaptureCheckpoint104(),
         _session.GameState.PlayerIdentity,_session.GameState.Wallet.Money,
@@ -27,6 +31,8 @@ public partial class TraversalHost
         {if(_session.SaveBlockedReason is null)FinishWallyProof002();return;}
         if(tutorial?.IsActive==true)
         {
+            if(tutorial.Result002 is Emerald.Battle.PartyBattlePhase.Won or Emerald.Battle.PartyBattlePhase.Captured)
+                _wallyBattleResult002=tutorial.Result002.ToString();
             _wallySeen002=true;
             _wallyPlayerResources002??=PlayerResourcesWally002();
             if(_wallyPlayerResources002!=PlayerResourcesWally002())throw new InvalidOperationException("Tutorial changed player resources.");
@@ -41,7 +47,30 @@ public partial class TraversalHost
         {
             Inject(null);
             if(_battleVisual003.WaitingForConfirmation)
-                throw new InvalidOperationException("Tutorial requested a battle confirmation absent from its source controls.");
+            {
+                var clip=_battleVisual003.Sample.Event!;
+                if(_wallyBattleResult002!="Won" || clip.MessageTag008 is not("Faint" or "ExperienceGain"))
+                    throw new InvalidOperationException("Tutorial requested a battle confirmation absent from its source controls.");
+                if(_wallyPromptClip002!=clip.Id)
+                {
+                    _wallyPromptClip002=clip.Id;_wallyPromptFrame002=_route102ProofFrames;
+                    Capture("wally-terminal-prompt-"+clip.MessageTag008);return;
+                }
+                int waited=_route102ProofFrames-_wallyPromptFrame002;
+                if(waited==16)Capture("wally-terminal-prompt-"+clip.MessageTag008+"-16");
+                // Render the real arrow before accepting a key. Capturing and
+                // confirming in one callback would photograph the next clip.
+                if(waited<32)return;
+                if(_route102ProofFrames%8==0)
+                {
+                    // Exercise source B at faint, A at EXP, through the same
+                    // normal input boundary as the owner. No result mutation.
+                    Key key=clip.MessageTag008=="Faint"?Key.X:Key.Z;
+                    _wallyTerminalPrompts002.Add(new{clip.Id,Tag=clip.MessageTag008,Key=key.ToString(),WaitTicks=waited,
+                        Random=_session.GameState.RandomState});
+                    TrainerProofKey(key);
+                }
+            }
             return;
         }
         if(tutorial?.Snapshot is not null){Inject(null);return;}
@@ -98,13 +127,18 @@ public partial class TraversalHost
             throw new InvalidOperationException("The original tutorial and Scott have not both settled.");
         Directory.CreateDirectory(_evidence!);
         using var file=System.IO.File.Open(Path.Combine(_evidence!,"wally-result.json"),FileMode.CreateNew);
-        JsonSerializer.Serialize(file,new{Status="PASS_DIRECTED_LEGAL_CONTINUE_WALLY_AND_SCOTT",Mode=_route102ProofMode,
-            Setup="Private copy of the verified legal Petalburg Center/Mart save; normal keyboard/world flow. No injected party, position, flags, items, RNG or results.",
+        bool prepared=OS.GetCmdlineUserArgs().Contains("--wally-rng-component-fixture002");
+        if(_route102ProofMode!="wally-read" && _wallyBattleResult002 is not("Won" or "Captured"))
+            throw new InvalidOperationException("No real tutorial terminal was observed.");
+        JsonSerializer.Serialize(file,new{Status=prepared?"PASS_DIRECTED_RNG_COMPONENT_WALLY_AND_SCOTT":"PASS_DIRECTED_LEGAL_CONTINUE_WALLY_AND_SCOTT",Mode=_route102ProofMode,
+            Setup=prepared?"Explicit component fixture: independent seed12 world RNG in a private copy; party, position, flags and items retained. Not an ordinary legal campaign RNG trajectory.":
+                "Private copy of the verified legal Petalburg Center/Mart save; normal keyboard/world flow. No injected party, position, flags, items, RNG or results.",
+            PreparedRngFixture=prepared,TutorialResult=_wallyBattleResult002,TerminalPrompts=_wallyTerminalPrompts002,
             SaveSha256=Convert.ToHexString(SHA256.HashData(System.IO.File.ReadAllBytes(SaveFile))),
             Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
             world.Position,world.Vars,world.Flags,PlayerResources=PlayerResourcesWally002(),Steps=_wallyProofSteps002,
             Visual=_visualReceipts003,CappedFps=Engine.MaxFps,Process=System.Environment.ProcessId},new JsonSerializerOptions{WriteIndented=true});
-        Capture("wally-source-final");_finishing=true;GD.Print("WALLY002 PASS "+_route102ProofMode);GetTree().Quit();
+        Capture("wally-source-final");GD.Print("WALLY002 PASS "+_route102ProofMode);FinishPokedexProcess002();
     }
 }
 #endif

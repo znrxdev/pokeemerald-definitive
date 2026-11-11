@@ -216,7 +216,7 @@ public partial class TraversalHost : Control
         if(_battleVisual003.Busy)
         {
             _held.Clear();
-            if(key.Pressed && !key.Echo && code is Key.Z or Key.Enter or Key.Space && _battleVisual003.ConfirmMessage())
+            if(key.Pressed && !key.Echo && code is Key.Z or Key.X or Key.Escape or Key.Enter or Key.Space && _battleVisual003.ConfirmMessage())
             {
                 _sourceSounds005?.PlayCaptureCue006("SE_SELECT");
                 PresentBattle003();

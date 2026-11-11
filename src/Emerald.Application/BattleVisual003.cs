@@ -130,11 +130,12 @@ public sealed class BattleVisualPlayback003
         var before=_pending.Count==0?_shown!:_pending.Last().After;
         _pending.Enqueue(new(++_nextId,kind,actor,duration,before,after,move,hit,impact));
     }
-    private void Message(string tag,int actor,CampaignBattleSnapshot view,string text)
+    private void Message(string tag,int actor,CampaignBattleSnapshot view,string text,bool? automatic002=null)
     {
         var before=_pending.Count==0?_shown!:_pending.Last().After;
-        _pending.Enqueue(new(++_nextId,BattleVisualKind003.Message,actor,view.CatchTutorial002?64:1,before,Visual(view,text))
-            {MessageTag008=tag,Automatic002=view.CatchTutorial002});
+        bool automatic=automatic002??view.CatchTutorial002;
+        _pending.Enqueue(new(++_nextId,BattleVisualKind003.Message,actor,automatic?64:1,before,Visual(view,text))
+            {MessageTag008=tag,Automatic002=automatic});
     }
     private void TutorialMessage002(string tag,CampaignBattleSnapshot view,string text,int ticks)
     {
@@ -153,6 +154,16 @@ public sealed class BattleVisualPlayback003
         Add(BattleVisualKind003.Recall,0,24,Visual(before,SourceWallyPresentation002.Text("Recall")));
         Add(BattleVisualKind003.TrainerEntrance,0,SourceWallyPresentation002.ReturnSlideSteps,Visual(after,SourceWallyPresentation002.Text("Recall")));
         TutorialMessage002("WallyThrow",after,SourceWallyPresentation002.Text("Throw"),64);
+    }
+    public void CommitTutorialExperienceMessage002(CampaignBattleSnapshot before,CampaignBattleSnapshot after)
+    {
+        if(Busy || !before.CatchTutorial002 || !after.CatchTutorial002 || before.ExecutionId!=after.ExecutionId ||
+            before.Outcome!="Won" || after.Outcome!="Won" || after.OpponentHp!=0)
+            throw new InvalidOperationException("Invalid tutorial EXP controller boundary.");
+        _shown=before;_latest=after;
+        // Unlike the scripted tutorial PAUSE strings, the source faint/EXP
+        // strings end in promptclear and wait for A/B (AUTO_SCROLL_TEXT=false).
+        Message("ExperienceGain",0,after,after.Message,automatic002:false);
     }
     private static CampaignBattleSnapshot Participant(CampaignBattleSnapshot view,CampaignBattleSnapshot source,int actor)
         =>actor==0?view with{Player=source.Player,PlayerIdentity003=source.PlayerIdentity003,PlayerName=source.PlayerName,
@@ -348,7 +359,7 @@ public sealed class BattleVisualPlayback003
             Add(BattleVisualKind003.Faint,actor,32,current);
             if(actor==1 && final.Outcome=="Won")current=current with{Outcome="Won"};
             if(actor==0 && final.Outcome=="Lost")current=current with{Outcome="Lost"};
-            Message("Faint",actor,current,current.Message);
+            Message("Faint",actor,current,current.Message,automatic002:false);
         }
         if(turn is{} resolved)
         {

@@ -6,7 +6,7 @@ using Emerald.World;
 
 namespace Emerald.Application;
 
-public enum WallyTutorialPhase002 { Idle,Saved,Borrowed,Opening,Actions,Moves,TurnPlayback,Recall,ChooseBag,OpenBag,Bag,Capture,Returning,Completed,Aborted }
+public enum WallyTutorialPhase002 { Idle,Saved,Borrowed,Opening,Actions,Moves,TurnPlayback,Recall,ChooseBag,OpenBag,Bag,Capture,Returning,Completed,Aborted,Experience }
 public sealed record WallyTutorialPresentation002(long Revision,string Kind,CampaignBattleSnapshot? Before,
     CampaignBattleSnapshot? After,TurnResult? Turn=null,CapturePresentation006? Capture=null);
 public sealed record WallyTutorialTrace002(string Kind,Sfc32State Before,Sfc32State After,MoveId? OpponentMove=null);
@@ -21,6 +21,7 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
     private string? _owner,_resourceFingerprint;
     private long _revision,_lastTick=-1;
     private int _timer,_turns;
+    private uint _experience002;
     private PartyPokemon? _zigzagoon,_ralts;
     private PartyState? _party;
     private PartyBattleSession? _session;
@@ -35,6 +36,7 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
     public InventoryState? TemporaryInventory=>_inventory;
     public PartyPokemon? Ralts=>_ralts;
     public BattleState? Battle=>_session?.Battle;
+    public PartyBattlePhase? Result002=>_session?.Phase;
     public IReadOnlyList<WallyTutorialTrace002> Trace=>_trace.AsReadOnly();
     public int TurnsResolved=>_turns;
     public string? ResourceFingerprint=>_resourceFingerprint;
@@ -57,7 +59,7 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
         if(string.IsNullOrWhiteSpace(execution)||IsActive||state.PlayerIdentity is null||state.IsPlayerIdentityInitializationPending||state.Party.Count==0)
             throw new InvalidOperationException("The source tutorial requires an existing player identity and party, with no other loan.");
         _owner=execution;_resourceFingerprint=Fingerprint();Phase=WallyTutorialPhase002.Saved;
-        _trace.Clear();_turns=0;_lastTick=-1;
+        _trace.Clear();_turns=0;_lastTick=-1;_experience002=0;
     }
     public void LoadWallyZigzagoon(string execution)
     {
@@ -102,15 +104,16 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
             if(_session is null || Phase is WallyTutorialPhase002.Returning or WallyTutorialPhase002.Completed or WallyTutorialPhase002.Idle or WallyTutorialPhase002.Aborted)return null;
             var b=_session.Battle;
             string phase=Phase==WallyTutorialPhase002.Moves?"Moves":
-                Phase is WallyTutorialPhase002.TurnPlayback or WallyTutorialPhase002.Recall or WallyTutorialPhase002.Capture?"Message":"Actions";
+                Phase is WallyTutorialPhase002.TurnPlayback or WallyTutorialPhase002.Recall or WallyTutorialPhase002.Capture or WallyTutorialPhase002.Experience?"Message":"Actions";
             string message=Phase switch{
                 WallyTutorialPhase002.Recall=>SourceWallyPresentation002.Text("Throw"),
                 WallyTutorialPhase002.Capture=>SourceWallyPresentation002.Text("Caught"),
+                WallyTutorialPhase002.Experience=>$"ZIGZAGOON gained {_experience002} EXP. Points!",
                 _=>"What will WALLY do?"};
             var moves=b.PlayerMoves.Select(m=>new CampaignMoveView(m,MoveCatalog.Get(m).Name,b.PlayerPp[m],MoveCatalog.Get(m).Pp){Type=MoveCatalog.Get(m).Type}).ToArray();
             return new(_owner!,_revision,phase,0,true,Phase==WallyTutorialPhase002.OpenBag||Phase==WallyTutorialPhase002.Bag?1:0,0,message,
                 b.Player.Species,b.Opponent.Species,b.Player.Level,b.Opponent.Level,b.PlayerHp,b.Player.CalculateStats().Hp,b.OpponentHp,b.Opponent.CalculateStats().Hp,
-                moves,Phase==WallyTutorialPhase002.Capture?"Captured":null,state.RandomState)
+                moves,Phase==WallyTutorialPhase002.Capture?"Captured":_session.Phase==PartyBattlePhase.Won?"Won":null,state.RandomState)
             { PlayerIdentity003=_zigzagoon!.Personality,OpponentIdentity003=_ralts!.Personality,
                 PlayerTrainerSymbol002="TRAINER_PIC_WALLY",CatchTutorial002=true,
                 PlayerTrainerStanding002=Phase is WallyTutorialPhase002.Recall or WallyTutorialPhase002.ChooseBag or WallyTutorialPhase002.OpenBag or WallyTutorialPhase002.Bag or WallyTutorialPhase002.Capture,
@@ -150,7 +153,7 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
         int slot;do{slot=pending.Next16()&3;}while(slot>=_ralts!.Moves.Count);
         var selected=(MoveId)_ralts.Moves[slot].MoveId;
         var turn=_session!.ResolveTurn(MoveId.Tackle,ref pending,selected);
-        if(_session.Phase!=PartyBattlePhase.Active)
+        if(_session.Phase is not(PartyBattlePhase.Active or PartyBattlePhase.Won))
             throw new NotSupportedException("The source tutorial ended before its scripted throw; no player resources were modified.");
         Random=pending;_turns++;Phase=WallyTutorialPhase002.TurnPlayback;_revision++;
         _trace.Add(new("Tackle"+_turns,randomBefore,state.RandomState,selected));
@@ -178,7 +181,20 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
     {
         if(_owner!=execution||PendingPresentation is not{} pending||pending.Revision!=revision)return false;
         ValidateResources();PendingPresentation=null;
-        if(Phase==WallyTutorialPhase002.Capture)
+        if(Phase==WallyTutorialPhase002.TurnPlayback && _session?.Phase==PartyBattlePhase.Won)
+        {
+            var recipient=_party!.Active!;
+            _experience002=SourceProgressionRules067.Experience(_ralts!.Pokemon,recipient.Pokemon);
+            _session.Battle.AwardEffort(SourceProgressionRules067.YieldFor(_ralts.Pokemon.Species,recipient),252);
+            _party.UpdateSlot(_party.ActiveSlot,member=>member with{Pokemon=member.Pokemon with{EVs=_session.Battle.Player.EVs}});
+            // Cmd_getexp awards EVs to the borrowed party and emits its EXP
+            // text, but Wally's CONTROLLER_EXPUPDATE is BtlController_Empty:
+            // no stored EXP, level-up, player acquisition or ordinary rewards.
+            _trace.Add(new("TutorialExpUpdate:ControllerEmpty",state.RandomState,state.RandomState));
+            Phase=WallyTutorialPhase002.Experience;_revision++;
+            PendingPresentation=new(_revision,"Experience",pending.After,Snapshot);return true;
+        }
+        if(Phase is WallyTutorialPhase002.Capture or WallyTutorialPhase002.Experience)
         {
             Phase=WallyTutorialPhase002.Returning;_revision++;
             PendingPresentation=new(_revision,"Return",pending.After,null);return true;

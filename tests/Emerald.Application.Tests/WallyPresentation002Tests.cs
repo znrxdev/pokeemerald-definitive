@@ -26,12 +26,12 @@ public sealed class WallyPresentation002Tests
         Assert.Equal(24,SourceWallyPresentation002.ThrowReleaseTick);
         Assert.Equal(127,SourceWallyPresentation002.TextPause);
     }
-    private static ApplicationGameState Owner()
+    private static ApplicationGameState Owner(uint seed=1)
     {
         var random=new Sfc32Random(891);var party=new PartyState();
         party.Add(SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Treecko,8,ref random));party.SelectActive(0);
         var bag=InventoryState.CreateSourcePockets133();Assert.True(bag.TryAdd(ItemId.PokeBall,7));
-        var state=new ApplicationGameState(party,new Sfc32Random(1).Capture(),new(2345),bag);
+        var state=new ApplicationGameState(party,new Sfc32Random(seed).Capture(),new(2345),bag);
         state.InitializeExplicitDiagnosticIdentity(0x12345678);
         state.CampaignServices005=new(party){Acquisition006=CampaignAcquisitionState006.Fresh()};
         return state;
@@ -105,6 +105,45 @@ public sealed class WallyPresentation002Tests
         Assert.Equal((32,80),(standard.Frames[0].BallX,standard.Frames[0].BallY));
         Assert.Equal(standard.ControllerTicks+24,standing.ControllerTicks);
         Assert.Equal(standing.ControllerTicks,standing.Frames.Select((f,i)=>(f,i)).Single(x=>x.f.Cue=="MUS_RG_CAUGHT_INTRO").i+1);
+    }
+    [Fact]
+    public void PrematureKoUsesSharedFaintExperienceControllerAndReturnWithoutCaptureClips()
+    {
+        var state=Owner(12);string resources=Resources(state);var scenario=new WallyTutorialSession002(state);
+        scenario.SavePlayerParty("ko");scenario.LoadWallyZigzagoon("ko");scenario.StartBattle("ko");
+        var adapter=new WallyTutorialPlayback002();var playback=new BattleVisualPlayback003();
+        var clips=new Dictionary<long,BattleVisualEvent003>();int confirmations=0;
+        for(long tick=0;tick<6000&&scenario.Phase!=WallyTutorialPhase002.Completed;tick++)
+        {
+            adapter.Synchronize(scenario,playback);playback.Observe(scenario.Snapshot,false);
+            if(playback.Sample.Event is {} clip)
+            {
+                clips.TryAdd(clip.Id,clip);var random=state.RandomState;
+                if(playback.WaitingForConfirmation)
+                {
+                    Assert.Contains(clip.MessageTag008,new[]{"Faint","ExperienceGain"});
+                    Assert.Equal("Won",clip.After.Outcome);
+                    for(int i=0;i<5;i++)playback.Advance();
+                    Assert.Equal(clip.Id,playback.Sample.Event!.Id);
+                    Assert.True(playback.ConfirmMessage());confirmations++;
+                }
+                else playback.Advance();
+                Assert.Equal(random,state.RandomState);
+            }
+            else scenario.Tick(tick);
+            Assert.Equal(resources,Resources(state));
+        }
+        Assert.Equal(WallyTutorialPhase002.Completed,scenario.Phase);Assert.Equal(PartyBattlePhase.Won,scenario.Result002);
+        var faint=Assert.Single(clips.Values,c=>c.Kind==BattleVisualKind003.Faint&&c.Actor==1);
+        var experience=Assert.Single(clips.Values,c=>c.MessageTag008=="ExperienceGain");
+        var returned=Assert.Single(clips.Values,c=>c.Kind==BattleVisualKind003.Return);
+        Assert.True(faint.Id<experience.Id&&experience.Id<returned.Id);
+        Assert.Equal("ZIGZAGOON gained 32 EXP. Points!",experience.After.Message);Assert.False(experience.Automatic002);
+        Assert.Equal(2,confirmations);
+        Assert.DoesNotContain(clips.Values,c=>c.Kind is BattleVisualKind003.Capture or BattleVisualKind003.Recall
+            or BattleVisualKind003.Experience or BattleVisualKind003.LevelFanfare or BattleVisualKind003.CaptureDexFade);
+        Assert.DoesNotContain(clips.Values,c=>c.MessageTag008 is "WallyThrow" or "WallyRecall");
+        Assert.False(playback.Busy);scenario.LoadPlayerParty("ko");Assert.Equal(resources,Resources(state));
     }
     [Fact]
     public void CryWaitsForTutorialMonRatherThanTrainerMotion()

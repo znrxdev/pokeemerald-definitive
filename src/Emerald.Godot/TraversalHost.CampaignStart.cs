@@ -229,6 +229,7 @@ public partial class TraversalHost
         var raw=RawBattle003();
         if ((raw ?? presentation.Snapshot) is not { Player: not null, Opponent: not null } battle) return null;
         if (battle.Outcome == "Won" && (!presentation.Busy ||
+            battle.CatchTutorial002 && _session.Events?.WallyTutorial002?.Phase==WallyTutorialPhase002.Experience ||
             raw is null && presentation.Event?.Kind is BattleVisualKind003.Outcome or BattleVisualKind003.Return))
             return trainerId is not null ? (trainerMusic is null ? null : "MUS_VICTORY_TRAINER") : "MUS_VICTORY_WILD";
         return trainerId is not null ? trainerMusic : "MUS_VS_WILD";

@@ -51,11 +51,12 @@ public sealed class WallyTutorial002Tests
     private static Sfc32State State(JsonElement e)=>new(e[0].GetUInt32(),e[1].GetUInt32(),e[2].GetUInt32(),e[3].GetUInt32(),e[4].GetUInt32());
     private static JsonDocument Oracle()=>JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Corpus/wally-tutorial-turns002.json")));
 
-    [Theory][InlineData(0u)][InlineData(1u)][InlineData(67u)]
+    [Theory][InlineData(0u)][InlineData(1u)][InlineData(67u)][InlineData(12u)]
     public void TwoTurnsMatchIndependentDecisionsHpPpStagesAndRandomNotOnlyFinalRng(uint seed)
     {
         using var oracle=Oracle();Assert.True(oracle.RootElement.GetProperty("FirstTurnTieBeforeMove").GetBoolean());
-        var vector=oracle.RootElement.GetProperty("vectors").EnumerateArray().Single(v=>v.GetProperty("seed").GetUInt32()==seed);
+        var vector=seed==12?oracle.RootElement.GetProperty("boundedKoSearch").GetProperty("counterexample")
+            :oracle.RootElement.GetProperty("vectors").EnumerateArray().Single(v=>v.GetProperty("seed").GetUInt32()==seed);
         var state=Player(seed);var scenario=new WallyTutorialSession002(state);
         scenario.SavePlayerParty("oracle");scenario.LoadWallyZigzagoon("oracle");scenario.StartBattle("oracle");
         Assert.Equal(State(vector.GetProperty("initialOrderPreparation").GetProperty("after")),state.RandomState);
@@ -98,27 +99,51 @@ public sealed class WallyTutorial002Tests
     }
 
     [Fact]
-    public void SourceKoCounterexampleIsExplicitlyBlockedWithoutInventingSurvivalOrRerollingPlayerRng()
+    public void SourceKoCounterexampleCommitsActualTurnThenReturnsWithoutInventingCaptureOrPlayerRewards()
     {
         var state=Player(12);var resources=Resources(state);var scenario=new WallyTutorialSession002(state);
         scenario.SavePlayerParty("ko");scenario.LoadWallyZigzagoon("ko");scenario.StartBattle("ko");
-        Sfc32State beforeSecond=default;bool blocked=false;
-        for(int tick=0;tick<1000&&!blocked;tick++)
+        using var oracle=Oracle();var vector=oracle.RootElement.GetProperty("boundedKoSearch").GetProperty("counterexample");
+        uint temporaryExperience=scenario.TemporaryParty!.Active!.Pokemon.Experience;
+        int turns=0,experience=0,returns=0;
+        for(int tick=0;tick<1800&&scenario.Phase!=WallyTutorialPhase002.Completed;tick++)
         {
             if(scenario.PendingPresentation is {} p)
             {
-                if(p.Kind=="Turn")beforeSecond=state.RandomState;
+                Assert.DoesNotContain(p.Kind,new[]{"Capture","Recall"});
+                if(p.Kind=="Turn")
+                {
+                    turns++;
+                    if(turns==2)
+                    {
+                        Assert.Equal(BattleStatus.Won,p.Turn!.Value.Status);Assert.Equal("Won",p.After!.Outcome);
+                        Assert.False(p.Turn.Value.Opponent.Executed);Assert.Equal((ushort)0,p.After.OpponentHp);
+                        Assert.Equal(State(vector.GetProperty("after")),state.RandomState);
+                    }
+                }
+                if(p.Kind=="Experience")
+                {
+                    experience++;Assert.Equal("ZIGZAGOON gained 32 EXP. Points!",p.After!.Message);
+                    Assert.Equal(new EffortValues(0,0,0,0,1,0),scenario.TemporaryParty!.Active!.Pokemon.EVs);
+                    Assert.Equal(temporaryExperience,scenario.TemporaryParty.Active.Pokemon.Experience);
+                    Assert.Equal((byte)7,scenario.TemporaryParty.Active.Pokemon.Level);
+                }
+                if(p.Kind=="Return")returns++;
+                var waiting=state.RandomState;scenario.Tick(tick);Assert.Equal(waiting,state.RandomState);
+                Assert.False(scenario.AcknowledgePresentation("stale",p.Revision));
                 Assert.True(scenario.AcknowledgePresentation("ko",p.Revision));
+                Assert.False(scenario.AcknowledgePresentation("ko",p.Revision));
             }
-            else
-            {
-                try{scenario.Tick(tick);}
-                catch(NotSupportedException ex){Assert.Contains("ended before its scripted throw",ex.Message);blocked=true;}
-            }
+            else scenario.Tick(tick);
+            Assert.Equal(resources,Resources(state));
         }
-        Assert.True(blocked);Assert.Equal((ushort)0,scenario.Battle!.OpponentHp);
-        Assert.Equal(beforeSecond,state.RandomState);Assert.Equal(resources,Resources(state));
-        scenario.Cancel("ko");Assert.False(scenario.IsActive);Assert.Equal(resources,Resources(state));
+        Assert.Equal(WallyTutorialPhase002.Completed,scenario.Phase);Assert.Equal((2,1,1),(turns,experience,returns));
+        Assert.Equal(PartyBattlePhase.Won,scenario.Result002);Assert.Equal((ushort)0,scenario.Battle!.OpponentHp);
+        Assert.Null(scenario.TemporaryInventory);Assert.DoesNotContain(scenario.Trace,t=>t.Kind=="TutorialCapture");
+        Assert.Equal(State(vector.GetProperty("after")),state.RandomState);
+        var next=new Sfc32Random();next.Restore(state.RandomState);Assert.Equal(vector.GetProperty("next").GetUInt32(),next.Next32());
+        Assert.Equal(resources,Resources(state));Assert.True(scenario.StartBattle("ko"));
+        scenario.LoadPlayerParty("ko");Assert.False(scenario.IsActive);Assert.Equal(resources,Resources(state));
     }
 
     [Theory][InlineData(0u)][InlineData(1u)][InlineData(67u)]
@@ -211,7 +236,9 @@ public sealed class WallyTutorial002Tests
         Assert.True(events.RunMapCallback(city.Id,program.Label).Accepted);
         // Explicit component fixture for the asynchronous special boundary.
         // R10 separately verifies the real connected Application movement.
-        world.SetPosition("MAP_ROUTE102",5,5);
+        // Actual unsupported preflight, raised by the asynchronous special
+        // when the delay resumes. Seed12 KO is now a supported source outcome.
+        world.SetPosition("MAP_ROUTE102",6,5);
         for(int tick=1;tick<1500&&events.IsActive;tick++)
         {
             if(events.WallyTutorial002!.PendingPresentation is {} p)
@@ -219,7 +246,7 @@ public sealed class WallyTutorial002Tests
             events.Tick(tick,null);
         }
         Assert.Equal("Failed",events.Snapshot.Phase);Assert.StartsWith("EventFailed",events.Snapshot.LastResult);
-        Assert.Contains("ended before its scripted throw",events.Snapshot.LastResult);
+        Assert.Contains("requires its original connected route destination",events.Snapshot.LastResult);
         Assert.Equal(WallyTutorialPhase002.Aborted,events.WallyTutorial002!.Phase);
         Assert.False(world.HasFlag("FLAG_TEST_COMPLETED"));Assert.False(events.Snapshot.InputLocked);
         Assert.Equal(resources,Resources(state));

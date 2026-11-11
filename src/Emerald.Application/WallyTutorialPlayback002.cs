@@ -19,6 +19,7 @@ public sealed class WallyTutorialPlayback002
                 case "Turn":playback.Commit(pending.Before!,pending.After,pending.Turn);break;
                 case "Recall":playback.CommitTutorialRecall002(pending.Before!,pending.After!);break;
                 case "Capture":playback.Commit(pending.Before!,pending.After,null,pending.Capture);break;
+                case "Experience":playback.CommitTutorialExperienceMessage002(pending.Before!,pending.After!);break;
                 case "Return":playback.Observe(null,false);break;
                 default:throw new InvalidOperationException("Unknown tutorial playback boundary.");
             }
