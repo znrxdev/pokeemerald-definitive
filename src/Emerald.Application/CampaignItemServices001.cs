@@ -79,8 +79,10 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
             ? new[] { Describe(ItemId.PokeBall) }.Concat(EarlyMedicine).ToArray()
             : EarlyMedicine.ToArray());
 
-    private static bool Transferable(ItemId item)
+    internal static bool CanTransferLooseItem002(ItemId item)
     {
+        // Bag and item PC contain unwritten stationery. Held mail uses a separate source callback.
+        if (item == ItemId.OrangeMail) return true;
         try { return Describe(item).OrdinaryTransferReviewed; }
         catch (KeyNotFoundException) { return false; }
     }
@@ -89,7 +91,7 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
 
     public CampaignItemResult001 Deposit(ItemId item, ushort quantity, int? pocketSlot = null)
     {
-        if (quantity == 0 || !Transferable(item)) return Rejected("Item transfer is not source-reviewed.");
+        if (quantity == 0 || !CanTransferLooseItem002(item)) return Rejected("Item transfer is not source-reviewed.");
         if (state.Inventory.Count(item) < quantity) return Rejected("Not enough items in the BAG.");
         if (!SelectedStackFits008(item, quantity, pocketSlot)) return Rejected("Selected BAG stack changed.");
         if (!state.PcItems001.CanAdd(item, quantity)) return Rejected("No room for items in the PC.");
@@ -116,7 +118,7 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
     {
         if (!confirmed) return Rejected("Canceled.");
         if (!state.PcItems001.CanRemoveAt(index, quantity)) return Rejected("Invalid PC quantity or slot.");
-        if (!Transferable(state.PcItems001.Get(index).Item)) return Rejected("This item cannot be discarded by the reviewed service.");
+        if (!CanTransferLooseItem002(state.PcItems001.Get(index).Item)) return Rejected("This item cannot be discarded by the reviewed service.");
         _ = state.PcItems001.TryRemoveAt(index, quantity);
         return new(true, "Items discarded.");
     }
@@ -178,7 +180,7 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
 
     public CampaignItemResult001 Sell(ItemId item, ushort quantity, int? pocketSlot = null)
     {
-        if (quantity == 0 || !Transferable(item)) return Rejected("This item cannot be sold by the reviewed service.");
+        if (quantity == 0 || !CanTransferLooseItem002(item)) return Rejected("This item cannot be sold by the reviewed service.");
         var definition = Describe(item);
         if (definition.Price == 0 || state.Inventory.Count(item) < quantity ||
             !SelectedStackFits008(item, quantity, pocketSlot)) return Rejected("Invalid sale quantity or unsellable item.");

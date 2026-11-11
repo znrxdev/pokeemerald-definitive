@@ -11,6 +11,7 @@ public partial class CampaignServicesOverlay001 : Control
     public override void _Ready(){Size=new(240,160);TextureFilter=TextureFilterEnum.Nearest;MouseFilter=MouseFilterEnum.Ignore;_font=new();_window=new();_source=new();Visible=false;}
     public void Present(CampaignMenuView001? view,PokemonNicknameView005? nickname=null)
     {
+        if (View?.MailPreview002 is not null && view?.MailPreview002 is null) _pcPalette005.Clear();
         ObservePcFade005(view,nickname??view?.Nickname);
         ObservePcPresentation005(view);
         if(view?.Page is "Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"or"BerryPlantBag002"&&View?.Page is not("Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"or"BerryPlantBag002"))_bagEpoch001=_sourceTicks;
@@ -35,6 +36,7 @@ public partial class CampaignServicesOverlay001 : Control
     {
         if(DrawSourceNickname005(nickname))return;
         if(view is not{} v)return;
+        if (v.Page == "MailRead002") { DrawMailPreview002(v); return; }
         if(v.Pokedex is { } pokedex){DrawPokedex002(v.Avatar,pokedex);return;}
         if(v.Page=="StorageGiveBag"){DrawSourceBag001(v with{Page="GiveBag"});return;}
         if(DrawSourceFieldPause008(v)||DrawSourceCommerce005(v)||DrawSourceBag001(v)||DrawSourceParty001(v)||DrawSourcePc005(v)||DrawSourceRelearner005(v)||DrawSourceSummary005(v))return;

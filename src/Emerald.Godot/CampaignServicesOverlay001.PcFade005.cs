@@ -60,14 +60,20 @@ public partial class CampaignServicesOverlay001 : INativePaletteCanvas005
 
     public Texture2D PaletteTexture005(Texture2D texture,bool sprite=false)
     {
-        int coefficient=_pcFade005 is {} fade?sprite?fade.Sprites:fade.Background:0;
+        int coefficient=PaletteCoefficient002(sprite);
         return _pcPalette005.Texture(texture,coefficient);
     }
 
     public Color PaletteColor005(Color color,bool sprite=false)
     {
-        int coefficient=_pcFade005 is {} fade?sprite?fade.Sprites:fade.Background:0;
+        int coefficient=PaletteCoefficient002(sprite);
         return NativePaletteCache008.Color(color,coefficient);
+    }
+
+    private int PaletteCoefficient002(bool sprite)
+    {
+        if (_pcFade005 is { } pc) return sprite ? pc.Sprites : pc.Background;
+        return View?.MailPreview002 is { } mail ? sprite ? mail.SpriteFade : mail.BackgroundFade : 0;
     }
 
     private new void DrawTexture(Texture2D texture,Vector2 position,Color? modulate=null)=>

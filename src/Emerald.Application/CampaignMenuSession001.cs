@@ -24,6 +24,7 @@ public sealed record CampaignMenuView001(string Page,string Title,IReadOnlyList<
     public StorageView005? Storage { get; init; }
     public CampaignCommerceView005? Commerce { get; init; }
     public PokedexView002? Pokedex { get; init; }
+    public CampaignMailPreviewView002? MailPreview002 { get; init; }
     public string? FullFieldNotice002 {get;init;}
 }
 public sealed record CampaignMenuItemView001(ItemId Id,string Name,ushort Quantity,string Description);
@@ -137,6 +138,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         "PartyAction"=>PartyActions(),
         "HeldItem"=>state.Party.Slots[_partySlot]!.HeldItem is null?["GIVE","CANCEL"]:["GIVE","TAKE","MOVE","CANCEL"],
         "Bag" or "GiveBag" or "StorageGiveBag" or "Deposit" or "Sell" or "MoveBag" or "BerryPlantBag002"=>BagStacks008.Select(stack=>$"{Definition(stack.Item).Name} x{stack.Quantity}").Append("CANCEL").ToArray(),
+        "BagAction" when _item == ItemId.OrangeMail => ["CHECK", "GIVE", "TOSS", "CANCEL"],
         "BagAction"=>Pockets[_pocket]=="POCKET_POKE_BALLS"
             ?["GIVE","","TOSS","CANCEL"]:["USE","GIVE","TOSS","CANCEL"],
         "SortBag" => SortOptions005(),
@@ -194,6 +196,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 Avatar=CurrentAvatar005,Party=state.Party.Snapshot().Slots.OfType<PartyPokemonSnapshot>().ToArray(),
                 Items=BagStacks008.Select(stack=>new CampaignMenuItemView001(stack.Item,Definition(stack.Item).Name,stack.Quantity,Definition(stack.Item).Description)).ToArray(),
                 BagSelection=IsBagList?_selected:_bagSelections[_pocket],
+                MailPreview002=MailPreviewSnapshot002(),
                 BagScroll=Math.Min(_bagScrolls[_pocket],Math.Max(0,Bag.Length+1-8)),
                 PartySelection=IsPartyPicker?(_selected<Slots.Length?Slots[_selected]:6):_partySlot,
                 ParentPage=_return,
@@ -223,6 +226,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     public bool Handle(long revision,CampaignMenuCommand001 command)
     {
         if(!IsOpen||revision!=_revision)return false;
+        if (_mailPreviewPhase002 != MailPreviewPhase002.Closed) return HandleMailPreview002(command);
         if(_page=="BerryPlantBag002" && command is not (CampaignMenuCommand001.Up or CampaignMenuCommand001.Down or CampaignMenuCommand001.Confirm or CampaignMenuCommand001.Cancel)) return false;
         if(FieldItems002?.Pending==true)return false;
         if (_page == "Pokedex") return HandlePokedex002(command);
@@ -399,7 +403,8 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
             case "Bag":_givingFromParty=false;SelectBagItem008();Set("BagAction");break;
             case "SortBag":ApplyBagSort005(label);break;
             case "BagAction":
-                if(label=="USE" && _item==ItemId.Repel)
+                if (label == "CHECK" && _item == ItemId.OrangeMail) BeginMailPreview002();
+                else if(label=="USE" && _item==ItemId.Repel)
                 {
                     string? message=(FieldItems002??throw new NotSupportedException("Field items require the World owner.")).BeginRepel();
                     Set("Bag");
@@ -464,7 +469,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         {
             "Withdraw"=>_items.Withdraw(_pcSlot,(ushort)_quantity),"Deposit"=>_items.Deposit(_item,(ushort)_quantity,_bagItemSlot008),
             "TossPc"=>_items.Toss(_pcSlot,(ushort)_quantity,true),"Buy"=>_items.Buy(_martStock002!,_item,(ushort)_quantity),
-            "Sell"=>_items.Sell(_item,(ushort)_quantity,_bagItemSlot008),"TossBag"=>Definition(_item).OrdinaryTransferReviewed&&state.Inventory.TryRemovePocketStack008(Pockets[_pocket],_bagItemSlot008,(ushort)_quantity)?new(true,"Items discarded."):new(false,"This item cannot be discarded."),
+            "Sell"=>_items.Sell(_item,(ushort)_quantity,_bagItemSlot008),"TossBag"=>CampaignItemServices001.CanTransferLooseItem002(_item)&&state.Inventory.TryRemovePocketStack008(Pockets[_pocket],_bagItemSlot008,(ushort)_quantity)?new(true,"Items discarded."):new(false,"This item cannot be discarded."),
             _=>new(false,"Unreviewed transaction.")
         };
         if (result.Accepted && _transaction is "Buy" or "Sell")

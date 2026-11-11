@@ -1,0 +1,37 @@
+{
+  "Scope": "Source Orange Mail viewer art, before dynamic words and signature",
+  "ForgePlan": "90bd5ef677be06f5e1f33700045d32fd9e1a775aa4253eef04dd5b6cf3ee4e98",
+  "ForgeManifest": "dc9f94baddf9ce1f52a44e6d605b4b96bc3f2da733a494da95c00be07badd48f",
+  "ForgeModules": {
+    "__init__.py": "886d4dc3d1ce2293f021d03cd51edb706006f0b503eb3ad0919970de2311ec0c",
+    "core.py": "df1fae4e973f980fdddccca66e56ad8054779fccd0a9ac9036d70d448ea4172a",
+    "source_assets.py": "4bc754bd08bf4352290568d286c2345daf39762643d17720823363b3f819d692",
+    "publication.py": "eaed305d31da18ecb93318b6e9a4035390abac4d619a5f020b9efd7fcdfb09c2",
+    "pilot_policy.py": "f6510eef8f6e0e5403a8a2bab2ad39f457d75db45d7a7f111501102f9400c87c"
+  },
+  "SourceHashes": {
+    "graphics/mail/orange/map.bin": "fa38791d6b14b8d5ac9fa959bc1e36f4f673ce1e5cddb623ed63645ff374bcdf",
+    "graphics/mail/orange/palette.pal": "942458fc105945c8f11c7000c63dd1763b04adf60e3f838c5476d0245046785b",
+    "graphics/mail/orange/tiles.png": "65f9202cee532066509d7bec64c6db3f02b78ddb834e51ec71f8a30eb227d494",
+    "include/constants/items.h": "2d37d71fd294fbfc148cace384c08cecd23d81c21300d28862176bf9bf75cb56",
+    "include/mail.h": "35964f08d3d3eb965345de5c76b7ac94e65bf2e280aa92152f71ff2ca91abfc3",
+    "src/data/graphics/mail.h": "faf3ddef48f3c72b56430036d6e22b4f9e50e952373543a6f6561f2684f46461",
+    "src/data/items.h": "107f1b78a457f3a9c48749f325d674b62fe559b0ebfc365db13e82b00b19ecd3",
+    "src/item_menu.c": "ea04aaa67ae1f9fdc4695c6f4d0e66ee9372dfd7f648ddc83ff4fb06d47ded4f",
+    "src/item_use.c": "10118cee1840bf8a93484088357e55ae0c6b8a3a84d4fcff994ca965961fed8b",
+    "src/mail.c": "851b88d3e4f6125f8042c0e7699e16a14701ba65ed6cd6e1a45fcc61b78444d6",
+    "src/mail_data.c": "c131c28c7192f8c7975155db5a8e5a43bec302879c8bbbe8b9adb239b0e39036",
+    "src/party_menu.c": "bb0f4e99d2cfb6d8b3089ea812b707a03fa2e20c4dde985699c5b9dc5fe5b374",
+    "src/player_pc.c": "b28ac4aff87c54bbef59a0a578e8cc4ba63b09204663bc4588b2093a798f76a1"
+  },
+  "Outputs": {
+    "orange-brendan.png": {
+      "Sha256": "f5afb2e80a90e8f77e608f8d596383a0a5efa109cb90cc689805a1a73c485db7",
+      "Bytes": 1730
+    },
+    "orange-may.png": {
+      "Sha256": "06a5e14082ffe6347d8e80be551fa8cf95ef50b4f93aa126c9aed27c4a686627",
+      "Bytes": 1723
+    }
+  }
+}

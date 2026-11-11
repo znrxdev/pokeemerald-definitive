@@ -121,7 +121,7 @@ public partial class TraversalHost
         Inject(null);if(_route102ProofFrames%8==0)TrainerProofKey(Key.Z);
     }
 
-    private void DrivePetalburgShop002(CampaignMenuSession001 menu)
+    private void DrivePetalburgShop002(CampaignMenuSession001 menu, ItemId item = ItemId.Repel, uint price = 400)
     {
         switch(_petalburgShopStage002)
         {
@@ -131,9 +131,9 @@ public partial class TraversalHost
             case 1:
                 if(menu.Page!="Buy")throw new InvalidOperationException("Expected Petalburg stock.");
                 if(!_petalburgShopCaptured002){Capture("petalburg-source-stock");_petalburgShopCaptured002=true;return;}
-                if(menu.Snapshot.Commerce!.Stock[menu.Snapshot.Selection].Item!=ItemId.Repel){TrainerProofKey(Key.Down);return;}
+                if(menu.Snapshot.Commerce!.Stock[menu.Snapshot.Selection].Item!=item){TrainerProofKey(Key.Down);return;}
                 _petalburgPurchaseMoney002=_session.GameState.Wallet.Money;
-                _petalburgPurchaseCount002=_session.GameState.Inventory.Count(ItemId.Repel);
+                _petalburgPurchaseCount002=_session.GameState.Inventory.Count(item);
                 _petalburgPurchaseRandom002=_session.GameState.RandomState;
                 TrainerProofKey(Key.Z);_petalburgShopStage002=2;break;
             case 2:TrainerProofKey(Key.Z);_petalburgShopStage002=3;break;
@@ -141,8 +141,8 @@ public partial class TraversalHost
                 if(menu.Page!="Confirm")throw new InvalidOperationException("Expected purchase confirmation.");
                 TrainerProofKey(Key.Z);_petalburgShopStage002=4;break;
             case 4:
-                if(menu.Page!="Notice" || _session.GameState.Wallet.Money!=_petalburgPurchaseMoney002-400 ||
-                    _session.GameState.Inventory.Count(ItemId.Repel)!=_petalburgPurchaseCount002+1 ||
+                if(menu.Page!="Notice" || _session.GameState.Wallet.Money!=_petalburgPurchaseMoney002-price ||
+                    _session.GameState.Inventory.Count(item)!=_petalburgPurchaseCount002+1 ||
                     _session.GameState.RandomState!=_petalburgPurchaseRandom002)
                     throw new InvalidOperationException("The shared purchase did not preserve source price, quantity and RNG.");
                 TrainerProofKey(Key.Z);_petalburgShopStage002=5;break;

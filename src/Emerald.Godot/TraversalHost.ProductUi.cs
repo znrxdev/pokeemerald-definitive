@@ -35,8 +35,8 @@ public partial class TraversalHost
                     bool fieldMenu=!menus.EventOwned;
                     long revision=menus.Snapshot.Revision;
                     int cues=_session.Events.Sounds?.Requests.Count??0;
-                    bool nativeDex = menus.Page == "Pokedex";
-                    if(menus.Handle(revision,c) && fieldMenu && !nativeDex && menus.Snapshot.Revision!=revision &&
+                    bool screenOwnsAudio = menus.Page is "Pokedex" or "MailRead002";
+                    if(menus.Handle(revision,c) && fieldMenu && !screenOwnsAudio && menus.Snapshot.Revision!=revision &&
                         cues==(_session.Events.Sounds?.Requests.Count??0) &&
                         c is not CampaignMenuCommand001.ConfirmReleased)
                         _sourceSounds005?.PlayUiCue013("SE_SELECT");

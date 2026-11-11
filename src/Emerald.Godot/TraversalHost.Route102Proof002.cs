@@ -34,6 +34,8 @@ public partial class TraversalHost
             {DriveSharedPcProof002();return;}
             if (_route102ProofMode is "easy-chat-profile" or "easy-chat-profile-read")
             { DriveEasyChatProfileProof002(); return; }
+            if (_route102ProofMode == "orange-mail-preview")
+            { DriveOrangeMailProof002(); return; }
             if (!_session.WorldSnapshot.Flags.Contains("FLAG_SYS_B_DASH"))
                 throw new InvalidOperationException("Expected the legal post-shoes campaign.");
             if(_route102ProofMode is "mart" or "mart-read")
