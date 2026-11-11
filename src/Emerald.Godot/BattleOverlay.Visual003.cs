@@ -38,6 +38,11 @@ public partial class BattleOverlay066
             {int reach=move==MoveId.QuickAttack?24:move==MoveId.Tackle?8:3;offset.X=(int)(MathF.Sin(p*MathF.PI)*reach)*(actor==0?1:-1);}
             if(e.Kind==BattleVisualKind003.Move&&e.Move==MoveId.FocusEnergy)offset.X=t%4<2?-1:1;
         }
+        if(e.Kind==BattleVisualKind003.BounceStrike002&&e.Actor!=actor)
+        {
+            var center=BounceCenter002(e.Before,actor);
+            offset.Y+=SourceBouncePresentation002.Strike(t,(int)center.Y).ShakeY;
+        }
         if(e.Kind==BattleVisualKind003.Move&&e.Move==MoveId.Confusion&&e.Actor!=actor)offset=new((int)(Math.Sin(t*.7)*3),(int)(Math.Cos(t*.5)*2));
         return(offset,scale,alpha,crop);
     }
@@ -89,6 +94,7 @@ public partial class BattleOverlay066
         DrawTutorialTrainer002();
         if(Visual003?.Event is not{} e)return;
         int t=Visual003.Tick;float p=(float)t/e.Duration;int actor=e.Actor;
+        if(DrawBounce002(e,t))return;
         Vector2 user=Anchor003(Math.Max(0,actor)),target=Anchor003(Math.Max(0,actor)^1);
         if(e.Kind is BattleVisualKind003.TrainerEntrance or BattleVisualKind003.TrainerExit || e.MessageTag008=="TrainerChallenge")
         {

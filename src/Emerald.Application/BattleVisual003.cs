@@ -10,14 +10,14 @@ public static class BattleTransitionRules003
         =>trainer?enemyLevel<playerLevel?BattleTransition003.PokeballsTrail:BattleTransition003.AngledWipes
             :enemyLevel<playerLevel?BattleTransition003.Slice:BattleTransition003.WhiteBars;
 }
-public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats }
+public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats,BounceCharge002,BounceStrike002 }
 public sealed record BattleLevelView013(SpeciesId Species,string Name,byte Level,bool Active,DerivedStats Before,DerivedStats After);
 public static class BattleEntranceTiming008
 {
     public const int ThrowTicks = 34, OpenTicks = 14, SendOutTicks = 64, WildTicks = 36;
     public const int SendOutCryTick = ThrowTicks + OpenTicks, WildCryTick = 25;
 }
-public enum BattleSoundAvailability003 { NotAvailable }
+public enum BattleSoundAvailability003 { NotAvailable, SourceMidiRendered }
 public sealed record BattleSoundCue003(string Cue, BattleSoundAvailability003 Availability);
 public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int Actor,int Duration,
     CampaignBattleSnapshot Before,CampaignBattleSnapshot After,MoveId? Move=null,bool Hit=true,int ImpactIndex=0)
@@ -31,11 +31,12 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     public string? ReserveExperience013 { get; init; }
     public bool Automatic002 {get;init;}
     public bool RequiresConfirmation => !Automatic002 && Kind is (BattleVisualKind003.AppearanceMessage or BattleVisualKind003.Message or BattleVisualKind003.LevelStats);
-    // A cue shares the visual event boundary. No verified audio is shipped by
-    // this increment, so consumers must not claim native audiovisual parity.
+    // Cue availability records source MIDI provenance separately from native
+    // audiovisual equivalence and audible owner verification.
     public BattleSoundCue003 Sound => new(
         Move is { } move ? $"move:{move}:{Kind}" : $"battle:{Kind}",
-        BattleSoundAvailability003.NotAvailable);
+        Kind is BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002
+            ? BattleSoundAvailability003.SourceMidiRendered : BattleSoundAvailability003.NotAvailable);
 }
 public sealed record BattleVisualSample003(CampaignBattleSnapshot? Snapshot,BattleVisualEvent003? Event,int Tick,bool Busy,BattleTransition003 Transition,string? TrainerSymbol,int PlayerGender,bool PlayerVisible=true,bool OpponentVisible=true);
 
@@ -375,18 +376,19 @@ public sealed class BattleVisualPlayback003
                     }
                     if (action.TwoTurn002 is { } twoTurn)
                     {
-                        if (twoTurn.UsedPowerHerb)
-                            Message("PowerHerb",actor,current,name+" became fully charged due to its Power Herb!");
-                        if (twoTurn.Charging)
+                        if (twoTurn.Charging || twoTurn.UsedPowerHerb)
                         {
                             current=player?current with{PlayerAirborne002=true}:current with{OpponentAirborne002=true};
-                            // Confirmed visibility boundary; the dedicated source
-                            // Bounce sprite choreography is tracked separately.
-                            Add(BattleVisualKind003.Outcome,actor,30,current);
-                            continue;
+                            Add(BattleVisualKind003.BounceCharge002,actor,SourceBouncePresentation002.ChargeTicks,current,move);
                         }
+                        if (twoTurn.UsedPowerHerb)
+                            Message("PowerHerb",actor,current,name+" became fully charged due to its Power Herb!");
+                        if (twoTurn.Charging) continue;
+                        current=player?current with{PlayerAirborne002=false}:current with{OpponentAirborne002=false};
                     }
-                    if (action.AvoidedAirborne002 || move == MoveId.Bounce)
+                    if (move == MoveId.Bounce && action.Hit && action.Damage is {TypeMultiplier:>0})
+                        Add(BattleVisualKind003.BounceStrike002,actor,SourceBouncePresentation002.StrikeTicks,current,move);
+                    else if (action.AvoidedAirborne002 || move == MoveId.Bounce)
                         Add(BattleVisualKind003.Outcome,actor,30,current);
                     else if (move is MoveId.Bind or MoveId.Wrap or MoveId.Rollout or MoveId.Stockpile or MoveId.SpitUp or MoveId.Swallow or MoveId.Soak)
                         Add(BattleVisualKind003.Outcome,actor,30,current);
@@ -413,7 +415,7 @@ public sealed class BattleVisualPlayback003
                     }
                     else
                     {
-                        if(action.Hit && MoveCatalog.Get(move).Category!=MoveCategory.Status && action.Damage is {TypeMultiplier:>0})
+                        if(move != MoveId.Bounce && action.Hit && MoveCatalog.Get(move).Category!=MoveCategory.Status && action.Damage is {TypeMultiplier:>0})
                             Add(BattleVisualKind003.Impact,actor^1,8,current,move);
                         if(action.Damage is {Damage:>0} damage)
                         {
@@ -552,7 +554,8 @@ public sealed class BattleVisualPlayback003
             // Final authoritative snapshot restores status, HP/EXP, menu and
             // anchors after all intermediate presentation samples.
             var tail=_pending.Last();
-            if(tail.RequiresConfirmation || tail.Kind==BattleVisualKind003.Experience)
+            if(tail.RequiresConfirmation || tail.Kind is BattleVisualKind003.Experience
+                or BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002)
                 Add(BattleVisualKind003.Settle,-1,1,after);
             else
             {

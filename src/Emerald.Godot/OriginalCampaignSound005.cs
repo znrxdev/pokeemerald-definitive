@@ -5,6 +5,7 @@ using Godot;
 
 public partial class OriginalCampaignSound005 : Node
 {
+    internal bool SourceCuesReady002 {get;private set;}
     private readonly Dictionary<string, (AudioStreamWav Stream, AudioStreamPlayer Player)> _cues =
         new(StringComparer.Ordinal);
     private sealed record MusicTrack(string Id, int Frames, int SampleRate, bool Looping,
@@ -85,6 +86,7 @@ public partial class OriginalCampaignSound005 : Node
         AddCue("MUS_RG_CAUGHT_INTRO", _se2, "CaptureOriginal006");
         AddCue("SE_BALL_TRADE", _se2, "CaptureOriginal006");
         ReadOpeningCues008();
+        SourceCuesReady002=true;
     }
 
     private AudioStreamPlayer AddPlayer(string name)

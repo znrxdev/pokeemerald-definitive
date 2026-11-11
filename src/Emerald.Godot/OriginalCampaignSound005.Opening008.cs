@@ -150,6 +150,8 @@ public partial class OriginalCampaignSound005
             _cues.Add(id, (pcm, _moveCry008));
         }
         ReadBattleFeedback008();
+        foreach(var id in new[]{"SE_M_TELEPORT","SE_M_SWAGGER","SE_M_MEGA_KICK2"})
+            AddCue(id,_se1,"BounceOriginal002");
     }
 
     private AudioStreamPlayer _experienceVoice008=null!;
@@ -186,6 +188,13 @@ public partial class OriginalCampaignSound005
     public void ObserveBattleMove008(BattleVisualSample003 sample, int ticks)
     {
         if(sample.Event?.Kind==BattleVisualKind003.Impact && sample.Tick==0)Play("SE_EFFECTIVE");
+        if(sample.Event is {Kind:BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002} bounce)
+        {
+            bool charging=bounce.Kind==BattleVisualKind003.BounceCharge002;
+            foreach(var cue in SourceBouncePresentation002.SoundCues(charging))
+                if(cue.Tick>=sample.Tick&&cue.Tick<Math.Min(sample.Tick+ticks,bounce.Duration))Play(cue.Id);
+            return;
+        }
         if (sample.Event is not { Kind: BattleVisualKind003.Move, Move: {} move } clip) return;
         int end = Math.Min(sample.Tick + ticks, clip.Duration);
         if (_moveCues008.TryGetValue(move.ToString(), out var cues))

@@ -15,4 +15,5 @@
   </ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/wally-presentation-002.json" LogicalName="Emerald.Application.Data.wally-presentation-002.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/whiteout-rules-067.json" LogicalName="Emerald.Application.Data.whiteout-rules-067.json" /><EmbeddedResource Include="../../data/generated/whiteout-reset-067.json" LogicalName="Emerald.Application.Data.whiteout-reset-067.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../data/generated/bounce-presentation-002.json" LogicalName="Emerald.Application.Data.bounce-presentation-002.json" /></ItemGroup>
 </Project>

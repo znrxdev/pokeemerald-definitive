@@ -127,6 +127,8 @@ public partial class BattleOverlay066 : Control
         DrawTexture(_background, Vector2.Zero);
         bool revealPlayer=Visual003 is null||Visual003.PlayerVisible||Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut or BattleVisualKind003.Faint};
         bool revealOpponent=Visual003 is null||Visual003.OpponentVisible||Visual003.Event is{Actor:1,Kind:BattleVisualKind003.SendOut or BattleVisualKind003.Faint or BattleVisualKind003.WildEntrance};
+        revealPlayer=BounceParticipantVisible002(0,revealPlayer);
+        revealOpponent=BounceParticipantVisible002(1,revealOpponent);
         if(s.Opponent is {} opponent&&revealOpponent&&CaptureFrame006?.MonVisible!=false)Battler(opponent,false);
         if(s.Player is {} player&&revealPlayer)Battler(player,true);
         DrawBattleEffects003();

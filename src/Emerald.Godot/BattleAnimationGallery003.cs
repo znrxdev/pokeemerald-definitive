@@ -12,6 +12,7 @@ public partial class BattleAnimationGallery003 : Control
     public bool WaterMechanics002 {get;set;}
     private BattleState? _twoTurnBattle002;
     private bool _bounceStrike002;
+    private OriginalCampaignSound005? _waterSound002;
     private BattleOverlay066 _overlay=null!;
     private readonly BattleVisualPlayback003 _playback=new();
     private readonly List<object> _results=[];
@@ -30,7 +31,13 @@ public partial class BattleAnimationGallery003 : Control
         {
             if(Directory.Exists(Output))throw new IOException("Preserve previous gallery.");Directory.CreateDirectory(Output);
             float scale=Math.Max(1,MathF.Floor(Math.Min(Size.X/240,Size.Y/160)));
-            _overlay=new(){Scale=new(scale,scale),Position=(Size-new Vector2(240,160)*scale)/2};AddChild(_overlay);NextCase();
+            _overlay=new(){Scale=new(scale,scale),Position=(Size-new Vector2(240,160)*scale)/2};AddChild(_overlay);
+            if(WaterMechanics002)
+            {
+                _waterSound002=new();AddChild(_waterSound002);
+                if(!_waterSound002.SourceCuesReady002)throw new InvalidDataException("Production sound coordinator did not initialize.");
+            }
+            NextCase();
         }
         catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
     }
@@ -66,7 +73,7 @@ public partial class BattleAnimationGallery003 : Control
             throw new InvalidOperationException("Bounce release failed its independent visibility/PP contract.");
         _bounceStrike002=true;_confirmed=_rng.Capture();_playback.Commit(before,_after,turn);
         _results.Add(new{Move=MoveId.Bounce,Kind="REAL_TWO_TURN_CONTINUATION_PRIVATE_INPUTS",
-            SourceVisualParity="DEDICATED_NATIVE_CHOREOGRAPHY_PENDING",Before=before,After=_after,Turn=turn,
+            SourceVisualParity="SOURCE_BOUNCE_CALLBACKS_NO_NATIVE_PIXEL_OR_AUDIO_PARITY_CLAIM",Before=before,After=_after,Turn=turn,
             ConfirmedRandom=_confirmed,Events=_playback.Pending.ToArray()});Render();
     }
 
@@ -103,6 +110,7 @@ public partial class BattleAnimationGallery003 : Control
                 using var image=GetViewport().GetTexture().GetImage();image.SavePng(Path.Combine(Output,$"{CaseName003}-{clip.Kind}-{clip.Id}.png"));_finishing=false;
                 if(clip.RequiresConfirmation)_playback.ConfirmMessage();
             }
+            _waterSound002?.ObserveBattleMove008(sample,1);
             _playback.Advance();Render();
             if(_playback.Busy)return;
             if(_playback.Sample.Snapshot!=_after)throw new InvalidOperationException("Final visual snapshot differs from confirmed result.");

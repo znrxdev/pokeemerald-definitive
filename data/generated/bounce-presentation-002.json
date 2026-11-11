@@ -1,0 +1,144 @@
+{
+  "Schema": 1,
+  "Move": 340,
+  "ChargeFrames": [
+    [
+      16,
+      256
+    ],
+    [
+      56,
+      256
+    ],
+    [
+      96,
+      256
+    ],
+    [
+      136,
+      256
+    ],
+    [
+      176,
+      256
+    ],
+    [
+      216,
+      256
+    ],
+    [
+      256,
+      256
+    ],
+    [
+      256,
+      224
+    ],
+    [
+      256,
+      192
+    ],
+    [
+      256,
+      160
+    ],
+    [
+      256,
+      128
+    ],
+    [
+      256,
+      96
+    ],
+    [
+      236,
+      96
+    ],
+    [
+      216,
+      96
+    ],
+    [
+      196,
+      96
+    ],
+    [
+      176,
+      96
+    ],
+    [
+      156,
+      96
+    ],
+    [
+      136,
+      96
+    ],
+    [
+      116,
+      96
+    ],
+    [
+      96,
+      76
+    ],
+    [
+      76,
+      56
+    ],
+    [
+      56,
+      36
+    ],
+    [
+      36,
+      16
+    ],
+    [
+      16,
+      -4
+    ],
+    [
+      16,
+      -4
+    ]
+  ],
+  "LandingStep": 10,
+  "InitialY": -32,
+  "LandingScaleX": 160,
+  "LandingScaleY": 256,
+  "LandingClipTicks": 29,
+  "ImpactTick": 7,
+  "ImpactTicks": 8,
+  "ShakeCount": 11,
+  "ShakeDelay": 1,
+  "ShakeY": 5,
+  "SoundCues": {
+    "Charge": [
+      [
+        0,
+        "SE_M_TELEPORT"
+      ]
+    ],
+    "Strike": [
+      [
+        0,
+        "SE_M_SWAGGER"
+      ],
+      [
+        7,
+        "SE_M_MEGA_KICK2"
+      ]
+    ]
+  },
+  "SourcePlanSha256": "2022afd09ec5b58a918f0484faf0ff719e5d770371936eb4a03f7fabaa303035",
+  "SourceHashes": {
+    "src/battle_anim_flying.c": "5dc780ce71c79bf6766e63a4428d776e3cd484773f169152bc225bae7778adf4",
+    "src/sprite.c": "d0f247ae8465ad2b61e7fbcdcda418533f9e824431588feb4217124e48a8a82c",
+    "data/battle_anim_scripts.s": "99fb4f6ed6ad92a8d1eedb837cccf5d570116b38c408d5921d71b43522c2efb2",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "src/battle_anim_mon_movement.c": "bcbd04d37a8da0e8f2414d2b613f0f12999eb25b076917ab9f2fc4ce73c476cd",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5"
+  },
+  "Scope": "Effective source callbacks and declared timing; renderer uses canonical sprite placement. Native OAM raster and blending equivalence are not claimed. Shake task and GEN_LATEST are separate static source references, not extra bundled runtime assets."
+}
