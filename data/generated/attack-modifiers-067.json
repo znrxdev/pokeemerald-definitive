@@ -26,11 +26,15 @@
     "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
     "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
     "include/gba/defines.h": "42a9ce494d1ec0dcc590af950455f45e94e5f1a0f658c14aef5ab0d2cb5397cd",
-    "include/fpmath.h": "1f1d7522f2667cef0fe00105b34f6121aab317d91add656ac80eebfe822da51c"
+    "include/fpmath.h": "1f1d7522f2667cef0fe00105b34f6121aab317d91add656ac80eebfe822da51c",
+    "src/data/abilities.h": "c3b041279967171e55b55b8bd5fcd7d3c904cdf93120736cb98d211d331c97be"
   },
   "SourceManifests": {
     "s76": "1e4ec5704b9642dbac1951c4e795b594c6fae31e158a62956f8f0fdbccfc5cf4",
     "s79math": "b85e9158dbcb2e7fd8eb7353bf7d4b5ea1c8b31639f0664d37f2ce97e734e66a"
   },
-  "Scope": "Only selected user-owned Huge Power/Pure Power physical x2 and Guts status1 physical x1.5 after selected offensive stat/stages, half-down. Foul Play/Body Press retain user modifier owner. Self-inflicted damage, suppression, unreviewed item/field/badge/other ability modifiers remain outside this bounded projection. No native execution or complete conformance."
+  "Scope": "Selected, stage-adjusted offensive stat. User Huge Power/Pure Power, Guts, and low-HP starter modifiers; defender Thick Fat for Fire/Ice. Compose Q12 factors before one half-down stat rounding. Self-inflicted damage, suppression, ability bypass, and unreviewed item/field/badge/other ability modifiers remain outside this projection.",
+  "ThickFat": 47,
+  "ThickFatMultiplier": 2048,
+  "StarterMultiplier": 6144
 }

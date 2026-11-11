@@ -37,10 +37,10 @@ public static class CampaignBattleRules066
         ulong value=(uint)(SpeciesCatalog.Get(defeated.Species).ExperienceYield*defeated.Level/Data.ExpDivisor);
         return checked((uint)(value*(uint)Data.ExpScalingFactors[defeated.Level*2+10]/(uint)Data.ExpScalingFactors[defeated.Level+recipient.Level+10]+1));
     }
-    public static ushort StarterAttack(ushort attack,PersistentPokemon pokemon,PokemonType type,ushort? hp)
+    internal static bool HasStarterAttackBoost(PersistentPokemon pokemon,PokemonType type,ushort? hp)
     {
-        if(hp is null||hp>pokemon.CalculateStats().Hp/3)return attack;
+        if(hp is null)return false;
         string? symbol=type switch{PokemonType.Grass=>"ABILITY_OVERGROW",PokemonType.Fire=>"ABILITY_BLAZE",PokemonType.Water=>"ABILITY_TORRENT",_=>null};
-        return symbol is not null&&pokemon.AbilityId==Data.StarterAbilities[symbol]?checked((ushort)Math.Max(1,((uint)attack*6144+2047)>>12)):attack;
+        return symbol is not null&&pokemon.AbilityId==Data.StarterAbilities[symbol]&&hp<=pokemon.CalculateStats().Hp/3;
     }
 }

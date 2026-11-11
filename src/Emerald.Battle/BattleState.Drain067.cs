@@ -21,7 +21,7 @@ public static class SourceDrainRules067
     internal static bool UserSupported(ushort ability)=>ability==SourceContactRules067.EffectSpore||Data.UserAbilities.Values.Contains(ability);
     // Illuminate's modern accuracy/evasion effects do not modify damage taken
     // or the drain callback. Its stat-loss protection is resolved separately.
-    internal static bool TargetSupported(ushort ability)=>ability==35||Data.TargetAbilities.Values.Contains(ability);
+    internal static bool TargetSupported(ushort ability)=>ability==35||ability==SourceAttackModifiers067.ThickFat||Data.TargetAbilities.Values.Contains(ability);
     internal static ushort Gas=>Data.Gas;
 }
 

@@ -54,7 +54,6 @@ public static class DamageCalculator
         var def = input.Defender.CalculateStats();
         var attack = AttackValue(input,move);
         attack=SourceAttackModifiers067.Apply(attack,move,input);
-        attack=CampaignBattleRules066.StarterAttack(attack,input.Attacker,move.Type,input.CurrentHp);
         var defense = SourceDirectMoveCatalog067.DefendingStat(move)==Stat.Defense ? def.Defense : def.SpecialDefense;
         if (defense == 0) throw new ArgumentOutOfRangeException(nameof(input), "Defense must be non-zero.");
         var type = TypeEffectiveness.Multiplier(move.Type, SpeciesCatalog.Get(input.Defender.Species).Types);
@@ -75,7 +74,6 @@ public static class DamageCalculator
         if(input.Critical){attackStage=Math.Max(attackStage,BattleStages.Default);defenseStage=Math.Min(defenseStage,BattleStages.Default);}
         var attack = BattleStages.Apply(AttackValue(input,move),attackStage);
         attack=SourceAttackModifiers067.Apply(attack,move,input);
-        attack=CampaignBattleRules066.StarterAttack(attack,input.Attacker,move.Type,input.CurrentHp);
         var defense = SourceDirectMoveCatalog067.DefendingStat(move)==Stat.Defense ? BattleStages.Apply(def.Defense, defenseStage) : BattleStages.Apply(def.SpecialDefense, defenseStage);
         var type = TypeEffectiveness.Multiplier(move.Type, SpeciesCatalog.Get(input.Defender.Species).Types);
         return CalculateRaw(input.Attacker.Level, attack, defense, move, input.Critical,
