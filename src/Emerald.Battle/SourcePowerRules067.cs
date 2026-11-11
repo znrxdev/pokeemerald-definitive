@@ -11,12 +11,15 @@ public static class SourcePowerRules067
         ushort[] RecklessMoves, ushort IronFist, ushort[] PunchingMoves,
         uint Scale, uint Modifier, uint HalfDownOffset, ushort Technician,
         ushort[] TechnicianMoves, ushort[] TechnicianBlockedMoves,
-        ushort TechnicianThreshold, uint TechnicianModifier);
+        ushort TechnicianThreshold, uint TechnicianModifier,
+        ushort MegaLauncher, uint PulseModifier);
 
     private static readonly Profile Data = Load();
     private static readonly HashSet<MoveId> RecoilMoves = Data.RecklessMoves.Select(id => (MoveId)id).ToHashSet();
     private static readonly HashSet<MoveId> PunchMoves = Data.PunchingMoves.Select(id => (MoveId)id).ToHashSet();
 
+    private static readonly HashSet<MoveId> PulseMoves = SourceDirectMoveCatalog067.Rows
+        .Where(row => row.InteractionFlags.Contains("pulseMove")).Select(row => (MoveId)row.Id).ToHashSet();
     private static readonly HashSet<MoveId> TechnicianMoves = Data.TechnicianMoves.Select(id => (MoveId)id).ToHashSet();
     private static readonly HashSet<MoveId> UnreviewedTechnicianMoves = Data.TechnicianBlockedMoves.Select(id => (MoveId)id).ToHashSet();
 
@@ -30,17 +33,19 @@ public static class SourcePowerRules067
             || data.PunchingMoves.Distinct().Count() != 18 || data.Scale != 4096
             || data.Modifier != 4915 || data.HalfDownOffset != 2047
             || data.Technician != 101 || data.TechnicianThreshold != 60
-            || data.TechnicianModifier != 6144 || data.TechnicianMoves.Distinct().Count() != 123
-            || data.TechnicianBlockedMoves.Distinct().Count() != 7)
+            || data.TechnicianModifier != 6144 || data.TechnicianMoves.Distinct().Count() != 124
+            || data.TechnicianBlockedMoves.Distinct().Count() != 7
+            || data.MegaLauncher != 178 || data.PulseModifier != 6144)
             throw new InvalidDataException("Unreviewed base-power modifier profile.");
         return data;
     }
 
     public static bool IsReckless(ushort ability) => ability == Data.Reckless;
     public static bool AppliesTo(MoveId move, ushort ability)
-        => IsReckless(ability) ? RecoilMoves.Contains(move)
-            : ability == Data.IronFist ? PunchMoves.Contains(move)
-            : ability == Data.Technician && TechnicianMoves.Contains(move);
+        => (IsReckless(ability) && RecoilMoves.Contains(move))
+            || (ability == Data.IronFist && PunchMoves.Contains(move))
+            || (ability == Data.Technician && TechnicianMoves.Contains(move))
+            || (ability == Data.MegaLauncher && PulseMoves.Contains(move));
 
     public static ushort BoostPower(ushort power) => ApplyModifier(power, Data.Modifier);
 
@@ -55,9 +60,11 @@ public static class SourcePowerRules067
         uint modifier=moveModifier;
         if(AppliesTo(move.Id,ability))
         {
-            uint abilityModifier=ability==Data.Technician
-                ?move.Power<=Data.TechnicianThreshold?Data.TechnicianModifier:Data.Scale
-                :Data.Modifier;
+            uint abilityModifier = Data.Modifier;
+            if (ability == Data.Technician)
+                abilityModifier = move.Power <= Data.TechnicianThreshold ? Data.TechnicianModifier : Data.Scale;
+            else if (ability == Data.MegaLauncher)
+                abilityModifier = Data.PulseModifier;
             modifier=checked((uint)(((ulong)modifier*abilityModifier+Data.Scale/2)/Data.Scale));
         }
         return modifier==Data.Scale?move:move with{Power=ApplyModifier(move.Power,modifier)};

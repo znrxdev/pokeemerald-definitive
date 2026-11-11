@@ -1149,6 +1149,12 @@
       "EncoreBanned": false
     },
     {
+      "Id": 352,
+      "Target": "TARGET_SELECTED",
+      "ForcePressure": false,
+      "EncoreBanned": false
+    },
+    {
       "Id": 354,
       "Target": "TARGET_SELECTED",
       "ForcePressure": false,
@@ -2512,6 +2518,19 @@
       "ProfileSha256": "ede4b253bf0f00504982021713d8090648fa39e292b78f41345deaab7b70a8ff",
       "SourceManifestSha256": "1e4ec5704b9642dbac1951c4e795b594c6fae31e158a62956f8f0fdbccfc5cf4",
       "Scope": "FoulPlay borrows actual current target Attack+AttackStage; BodyPress uses actual current user Defense+DefenseStage, with ordinary physical category/contact. Critical negative-stage bypass remains shared, attack modifiers and burn still owned by user. WonderRoom/HugePower/PurePower/Guts/Unaware/fields/items/suppression outside bounded context; no second engine/full conformance/gameplay."
+    },
+    {
+      "Label": "C002-R19",
+      "SourceHashes": {
+        "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+        "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+        "include/constants/abilities.h": "fd296941d87fc5f1acd4d1b96b25b5304ff41ed7808836287bee0ec6ca2fa6f2",
+        "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+        "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+        "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+        "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4"
+      },
+      "Scope": "Water Pulse direct damage and additional confusion; four other executable pulses retain native Mega Launcher eligibility. Context restrictions recorded in C002-R19."
     }
   ]
 }

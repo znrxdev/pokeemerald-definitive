@@ -9,7 +9,7 @@ public sealed class WaterEncounter002Tests
 {
     // Acceptance gaps recorded explicitly. These are not substituted moves,
     // defaults or source-equivalence assertions.
-    private static readonly HashSet<int> PendingMechanics=[35,240,254,255,256,340,352,392,487];
+    private static readonly HashSet<int> PendingMechanics=[35,240,254,255,256,340,392,487];
     private static JsonDocument Oracle()=>JsonDocument.Parse(File.ReadAllText(
         Path.Combine(AppContext.BaseDirectory,"Corpus/water-encounter-oracles002-v2.json")));
     private static Sfc32State State(JsonElement row)
