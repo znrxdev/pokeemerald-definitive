@@ -84,8 +84,12 @@ public partial class TraversalHost
     private void TrainerProofKey(Key code)
     {
         code=ProductControls001.Physical(_productBindings,code);
-        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = true });
-        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = false });
+        // Godot's RefCounted input wrappers must outlive the flush, then release
+        // deterministically; leaving the final key pair to GC can leak on quit.
+        using var down = new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = true };
+        using var up = new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = false };
+        Input.ParseInputEvent(down);
+        Input.ParseInputEvent(up);
         Input.FlushBufferedEvents();
     }
 

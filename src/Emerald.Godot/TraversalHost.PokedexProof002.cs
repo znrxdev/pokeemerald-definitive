@@ -235,6 +235,8 @@ public partial class TraversalHost
         }
         void FinishPreferences()
         {
+            // Do not stop the process during the source SELECT/SAVE tail.
+            if(_sourceSounds005?.CuesBusy005==true)return;
             if(PersistentFingerprint(_session)!=_pokedexProofDomain002)
                 throw new InvalidDataException("Preferences navigation changed the campaign domain or RNG.");
             using var document=JsonDocument.Parse(File.ReadAllBytes(SaveFile));
