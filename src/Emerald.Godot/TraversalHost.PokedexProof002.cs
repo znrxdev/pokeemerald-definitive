@@ -24,6 +24,11 @@ public partial class TraversalHost
             if (++_pokedexProofFrame002 > 900) throw new InvalidOperationException("Pokédex proof exceeded its step budget.");
             if (!_normalCampaign || _evidence is null || _session.Events?.Menus001 is not { } menu)
                 throw new InvalidOperationException("Pokédex proof needs normal Continue, private save and evidence paths.");
+            string? preferencesPhase=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--pokedex-preferences-phase002="))?.Split('=',2)[1];
+            if(preferencesPhase is not null)
+            {
+                DrivePokedexPreferences002(preferencesPhase,menu);return;
+            }
             string Domain() => JsonSerializer.Serialize(new
             {
                 Save = _session.CaptureGameSave(), Campaign = _session.CaptureCampaignState(),
@@ -151,6 +156,107 @@ public partial class TraversalHost
             }
         }
         catch (Exception ex) { Fail(ex); }
+    }
+
+    private void DrivePokedexPreferences002(string phase,CampaignMenuSession001 menu)
+    {
+        if(phase is not("write" or "read"))throw new ArgumentException("Unknown Pokédex preferences proof phase.");
+        if(_pokedexProofFrame002%12!=0)return;
+        if(_pokedexProofStep002==0)
+        {
+            if(_session.SaveBlockedReason is not null)return;
+            _pokedexProofDomain002=PersistentFingerprint(_session);
+            _pokedexProofSave002=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile)));
+            if(phase=="read"&&_session.GameState.PokedexPreferences002 is not {Order:PokedexOrder002.Alphabetical})
+                throw new InvalidDataException("Continue did not restore the saved alphabetical preference.");
+            TrainerProofKey(Key.Enter);
+        }
+        else if(_pokedexProofStep002==1)
+        {
+            TrainerProofKey(Key.Z);
+            RequireDex(PokedexPage002.List);
+            var view=menu.Snapshot.Pokedex!;
+            if(view.Seen!=6||view.Caught!=2)throw new InvalidDataException("Historical legal discovery records changed.");
+            if(phase=="read"&&view.Settings.Order!=PokedexOrder002.Alphabetical)
+                throw new InvalidDataException("Restored menu did not use its new Application owner.");
+            CapturePokedexProof002("preferences-"+phase+"-opened",view);
+        }
+        else if(phase=="read")
+        {
+            if(_pokedexProofStep002==2){TrainerProofKey(Key.X);TrainerProofKey(Key.X);}
+            else
+            {
+                if(menu.IsOpen||_productPause||_session.SaveBlockedReason is not null)return;
+                if(_pokedexProofSave002!=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))))
+                    throw new InvalidDataException("Read-only navigation changed the saved file.");
+                FinishPreferences();return;
+            }
+        }
+        else switch(_pokedexProofStep002)
+        {
+            case 2:TrainerProofKey(Key.Shift);RequireDex(PokedexPage002.Search);break;
+            case 3:TrainerProofKey(Key.Right);break; // SWITCH
+            case 4:TrainerProofKey(Key.Z);break; // ORDER field
+            case 5:TrainerProofKey(Key.Z);break; // choices
+            case 6:TrainerProofKey(Key.Down);TrainerProofKey(Key.Z);break; // alphabetical
+            case 7:
+                TrainerProofKey(Key.Down);TrainerProofKey(Key.Z);RequireDex(PokedexPage002.List);
+                if(menu.Snapshot.Pokedex!.Settings.Order!=PokedexOrder002.Alphabetical)
+                    throw new InvalidDataException("Source SWITCH did not commit alphabetical order.");
+                CapturePokedexProof002("preferences-write-alphabetical",menu.Snapshot.Pokedex);
+                break;
+            case 8:TrainerProofKey(Key.X);break;
+            case 9:
+                int save=menu.Snapshot.Entries.ToList().IndexOf("SAVE");
+                if(save<0)throw new InvalidDataException("The normal field menu has no SAVE.");
+                for(int i=0;i<12&&menu.Snapshot.Selection!=save;i++)TrainerProofKey(Key.Down);
+                TrainerProofKey(Key.Z);
+                if(_sourceSave008!=SourceSavePhase.Confirm)throw new InvalidDataException("SAVE did not open its original confirmation.");
+                CapturePokedexProof002("preferences-write-save-confirm",null);
+                break;
+            case 10:TrainerProofKey(Key.Z);break;
+            case 11:
+                if(_sourceSave008!=SourceSavePhase.Overwrite)throw new InvalidDataException("Expected same-adventure overwrite review.");
+                TrainerProofKey(Key.Up);TrainerProofKey(Key.Z);break;
+            case 12:
+                if(_sourceSave008==SourceSavePhase.Writing||_sourceSounds005?.CuesBusy005==true)return;
+                if(_sourceSave008!=SourceSavePhase.Success)throw new InvalidDataException("Original SAVE failed to publish V7.");
+                CapturePokedexProof002("preferences-write-saved",null);
+                TrainerProofKey(Key.Z);break;
+            default:
+                if(menu.IsOpen||_productPause||_session.SaveBlockedReason is not null)return;
+                FinishPreferences();return;
+        }
+        _pokedexProofStep002++;
+
+        void RequireDex(PokedexPage002 page)
+        {
+            if(menu.Snapshot.Pokedex?.Page!=page)throw new InvalidDataException("Unexpected Pokédex page during normal inputs.");
+        }
+        void FinishPreferences()
+        {
+            if(PersistentFingerprint(_session)!=_pokedexProofDomain002)
+                throw new InvalidDataException("Preferences navigation changed the campaign domain or RNG.");
+            using var document=JsonDocument.Parse(File.ReadAllBytes(SaveFile));
+            if(document.RootElement.GetProperty("schemaVersion").GetInt32()!=7||
+                document.RootElement.GetProperty("compatibility").GetString()!="canonical-domain-v7-pokedex-preferences-v1"||
+                _session.GameState.PokedexPreferences002 is not {Mode:PokedexMode002.Regional,Order:PokedexOrder002.Alphabetical})
+                throw new InvalidDataException("Explicit V7 preferences did not survive the tested boundary.");
+            using var output=File.Open(Path.Combine(_evidence!,"pokedex-preferences002-result.json"),FileMode.CreateNew);
+            JsonSerializer.Serialize(output,new
+            {
+                Status="PASS_DIRECTED_NORMAL_CONTINUE_MENU_SAVE",Phase=phase,Process=System.Environment.ProcessId,
+                CappedFps=Engine.MaxFps,BeforeSaveSha256=_pokedexProofSave002,
+                SaveSha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))),
+                DomainFingerprint=PersistentFingerprint(_session),DomainUnchanged=true,
+                _session.GameState.RandomState,_session.GameState.PlayerIdentity,
+                _session.GameState.PokedexPreferences002,
+                Acquisition=_session.GameState.CampaignServices005!.Acquisition006!.Capture(),
+                World=_session.WorldSnapshot,Pages=_pokedexProofReceipts002,
+                GameplayAutonomy="NOT_TESTED",PrivatePartyOrFlagsInjected=false
+            },new JsonSerializerOptions{WriteIndented=true});
+            GD.Print("POKEDEX_PREFERENCES002 PASS "+phase);_finishing=true;GetTree().Quit();
+        }
     }
 
     private async void CapturePokedexProof002(string label, PokedexView002? view)

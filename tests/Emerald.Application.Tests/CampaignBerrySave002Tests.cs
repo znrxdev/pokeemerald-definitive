@@ -225,7 +225,7 @@ public sealed class CampaignBerrySave002Tests
     public void CorruptV6CannotReplaceAValidSessionEvenWithRecomputedIntegrity(string mutation)
     {
         long host=0; var s=New(()=>host); s.GameState.Inventory.TryAdd(ItemId.Potion,2);
-        var before=GameSaveIdentityCodec001.Encode(s); var root=JsonNode.Parse(before)!;
+        var before=CampaignBerrySaveCodec002.Encode(s); var root=JsonNode.Parse(before)!;
         var state=root["state"]!; var campaign=state["campaign"]!;
         switch(mutation)
         {
@@ -250,6 +250,6 @@ public sealed class CampaignBerrySave002Tests
         File.WriteAllText(Path.Combine(dir,"invalid.json"),json);
         var result=new GameSaveStore(dir).Load("invalid.json",s);
         Assert.False(result.Success,result.Reason); Assert.Null(result.Candidate);
-        Assert.Equal(before,GameSaveIdentityCodec001.Encode(s));
+        Assert.Equal(before,CampaignBerrySaveCodec002.Encode(s));
     }
 }

@@ -124,7 +124,10 @@ public sealed class CampaignBagStacks008Tests
         var session=Session();
         session.GameState.CampaignServices005!.Acquisition006=null;
         var old=CampaignServicesSaveCodec.Encode(session,session.CaptureGameSave());
-        Assert.Equal(3,GameSaveIdentityCodec001.Decode(old).SchemaVersion);
+        var legacy=GameSaveIdentityCodec001.Decode(old);
+        Assert.Equal(3,legacy.SchemaVersion);
+        session=session.CreateGameSaveCandidate(legacy);
+        Assert.Null(session.GameState.PokedexPreferences002);
         session.GameState.Inventory.TryAdd(ItemId.Potion,1000);
         var next=GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session));
         Assert.Equal(6,next.SchemaVersion);

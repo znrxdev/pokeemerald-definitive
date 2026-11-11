@@ -43,9 +43,9 @@ public sealed partial class TraversalSession
 
     internal TraversalSession CreateGameSaveCandidate(DecodedGameSave001 saved,bool advanceBerryTime002=true)
         => CreateGameSaveCandidate(saved.Domain,saved.PlayerIdentity,saved.Campaign,saved.Services,saved.Acquisition,
-            saved.BagStacks008,saved.CampaignBerries002,advanceBerryTime002);
+            saved.BagStacks008,saved.CampaignBerries002,advanceBerryTime002,saved.PokedexPreferences002);
 
-    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null, CampaignServicesState005? services=null, CampaignAcquisitionCheckpoint006? acquisition=null, InventoryStack008[]? stacks008=null,CampaignStateV2? campaignBerries002=null,bool advanceBerryTime002=true)
+    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null, CampaignServicesState005? services=null, CampaignAcquisitionCheckpoint006? acquisition=null, InventoryStack008[]? stacks008=null,CampaignStateV2? campaignBerries002=null,bool advanceBerryTime002=true,PokedexSettings002? pokedexPreferences002=null)
     {
         if (SaveBlockedReason is { } reason) throw new InvalidOperationException("Load unavailable: " + reason);
         GameSaveValidation.Validate(state, Catalogue, stacks008);
@@ -66,6 +66,12 @@ public sealed partial class TraversalSession
         var r = state.WorldRandom;
         var owned = new ApplicationGameState(party, new(r.A, r.B, r.C, r.Counter, r.Stream), new(state.Money), bag);
         owned.RestorePlayerIdentity(identity);
+        if(pokedexPreferences002 is not null)
+        {
+            if(campaignBerries002 is null || acquisition?.Pokedex is null)
+                throw new InvalidDataException("Pokédex preferences require the explicit V7 campaign owner.");
+            owned.RememberPokedexPreferences002(pokedexPreferences002);
+        }
         var world = state.World;
         var candidate = new TraversalSession(Catalogue, world.Map, world.X, world.Y, world.Facing,
             eventContent: _persistentContent, warpResources: _warpResources, gameState: owned, trainers: isCampaign?TrainerCampaignConfiguration098.SemanticV1():_persistentTrainers,mapScripts:_mapScripts,doors:_doors,options:_options,deferLifecycle:true,clockState:Events?.ClockState.Fork002());

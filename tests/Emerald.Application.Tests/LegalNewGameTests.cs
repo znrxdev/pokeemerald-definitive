@@ -43,11 +43,11 @@ public sealed class LegalNewGameTests
         Assert.Throws<ArgumentException>(()=>NewGameSessionFactory.Create(c.Maps,c.Events,new("TOOLONGNAME",0),c.Reset,c.Scripts,c.Doors,_=>new(true,"test"),testEntropySeed:2));
         Assert.Equal(random,s.GameState.RandomState);Assert.Empty(s.Party.Slots.OfType<PartyPokemon>());
     }
-    [Fact]public void EmptyNewGameSaveUsesExplicitV6WithKnownAcquisition()
+    [Fact]public void EmptyNewGameSaveUsesExplicitV7WithKnownPreferencesAndAcquisition()
     {
         var s=New();SettleTruck(s);string path=Path.Combine(Path.GetTempPath(),"NewGame001",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(path);
         Assert.True(store.Save("campaign.json",s).Success);var bytes=File.ReadAllBytes(Path.Combine(path,"campaign.json"));using var json=JsonDocument.Parse(bytes);
-        Assert.Equal(6,json.RootElement.GetProperty("schemaVersion").GetInt32());Assert.Equal(CampaignBerrySaveCodec002.Compatibility,json.RootElement.GetProperty("compatibility").GetString());
+        Assert.Equal(7,json.RootElement.GetProperty("schemaVersion").GetInt32());Assert.Equal(CampaignPokedexSaveCodec002.Compatibility,json.RootElement.GetProperty("compatibility").GetString());
         Assert.Throws<InvalidDataException>(()=>GameSaveJson.Decode(bytes));
     }
     [Fact]public void DiskLoadRestoresSettledTruckExactDomainIdentityAndSceneState()
@@ -141,14 +141,14 @@ public sealed class LegalNewGameTests
     {
         var s=New();SettleTruck(s);var original=s.GameState.RandomState;var identity=s.GameState.PlayerIdentity;
         string dir=Path.Combine(Path.GetTempPath(),"NewGame001-bad",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(dir);Assert.True(store.Save("valid.json",s).Success);
-        var root=System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"valid.json")))!.AsObject();var payload=root["state"]!.AsObject();var campaign=payload["campaign"]!.AsObject();
+        var root=System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"valid.json")))!.AsObject();var payload=root["state"]!.AsObject();var baseState=payload["campaign"]!.AsObject();var campaign=baseState["campaign"]!.AsObject();
         switch(mutation)
         {
             case "rng":campaign["rngContract"]="unknown-version";break;
             case "clock":campaign["clock"]!["minutesOfDay"]=1440;break;
             case "empty-owner":campaign["partyOriginalTrainerIds"]![0]=123u;break;
             case "scene":campaign["scene"]!["dynamicWarp"]=new System.Text.Json.Nodes.JsonObject{["map"]="MAP_UNKNOWN",["x"]=0,["y"]=0};break;
-            case "short-party":payload["domain"]!["party"]=new System.Text.Json.Nodes.JsonArray();break;
+            case "short-party":baseState["domain"]!["party"]=new System.Text.Json.Nodes.JsonArray();break;
         }
         string serialized=payload.ToJsonString(GameSaveJson.Options);root["integritySha256"]=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(serialized)));
         File.WriteAllText(Path.Combine(dir,"bad.json"),root.ToJsonString(GameSaveJson.Options));var result=store.Load("bad.json",s);Assert.False(result.Success);Assert.Null(result.Candidate);Assert.Equal(original,s.GameState.RandomState);Assert.Equal(identity,s.GameState.PlayerIdentity);Assert.Equal(0,s.Party.Count);

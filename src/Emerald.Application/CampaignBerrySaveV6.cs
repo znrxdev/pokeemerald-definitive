@@ -17,6 +17,11 @@ internal static class CampaignBerrySaveCodec002
     internal const string Compatibility="canonical-domain-v6-campaign-berries-rtc-v1";
     internal static byte[] Encode(TraversalSession session)
     {
+        var payload=Capture(session);
+        return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV6Berries(GameSaveJson.Format,6,Compatibility,payload,Digest(payload)),GameSaveJson.Options);
+    }
+    internal static GameSaveStateV6Berries Capture(TraversalSession session)
+    {
         if(session.SaveBlockedReason is {} reason) throw new InvalidOperationException(reason);
         var clock=session.Events?.ClockState??throw new InvalidDataException("Campaign clock absent.");
         // Sample once: update plots and RNG before capturing the Domain. The
@@ -29,11 +34,21 @@ internal static class CampaignBerrySaveCodec002
             session.GameState.CampaignServices005?.Acquisition006?.Capture(),
             session.GameState.Inventory.UsesSourcePockets133?session.GameState.Inventory.StackSnapshot008().ToArray():null);
         Validate(payload);
-        return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV6Berries(GameSaveJson.Format,6,Compatibility,payload,Digest(payload)),GameSaveJson.Options);
+        return payload;
     }
     internal static DecodedGameSave001 Decode(byte[] bytes,JsonElement root)
     {
         var state=root.GetProperty("state");
+        ValidateShape(state);
+        var value=JsonSerializer.Deserialize<GameSaveV6Berries>(bytes,GameSaveJson.Options);
+        if(value?.State is not {} payload || value.IntegritySha256!=Digest(payload))
+            throw new InvalidDataException("Missing or invalid V6 berry/RTC payload.");
+        Validate(payload);
+        return new(payload.Domain,payload.PlayerIdentity,6,Services:payload.Services,Acquisition:payload.Acquisition)
+        {BagStacks008=payload.BagStacks,CampaignBerries002=payload.Campaign};
+    }
+    internal static void ValidateShape(JsonElement state)
+    {
         GameSaveJson.Shape(state,"domain playerIdentity campaign services acquisition bagStacks");
         GameSaveJson.ValidateShape(state.GetProperty("domain"));
         GameSaveJson.Shape(state.GetProperty("playerIdentity"),"originalTrainerId");
@@ -60,14 +75,8 @@ internal static class CampaignBerrySaveCodec002
         var stacks=state.GetProperty("bagStacks");
         if(stacks.ValueKind!=JsonValueKind.Null)
             foreach(var stack in stacks.EnumerateArray()) GameSaveJson.Shape(stack,"item quantity");
-        var value=JsonSerializer.Deserialize<GameSaveV6Berries>(bytes,GameSaveJson.Options);
-        if(value?.State is not {} payload || value.IntegritySha256!=Digest(payload))
-            throw new InvalidDataException("Missing or invalid V6 berry/RTC payload.");
-        Validate(payload);
-        return new(payload.Domain,payload.PlayerIdentity,6,Services:payload.Services,Acquisition:payload.Acquisition)
-        {BagStacks008=payload.BagStacks,CampaignBerries002=payload.Campaign};
     }
-    private static void Validate(GameSaveStateV6Berries payload)
+    internal static void Validate(GameSaveStateV6Berries payload)
     {
         if(payload is not {Domain:{World:{Flags:not null},Inventory:not null},PlayerIdentity:not null,Campaign:not null}) throw new InvalidDataException("Incomplete V6 campaign.");
         ValidateCampaign(payload.Campaign,payload.Domain);

@@ -37,7 +37,7 @@ public sealed record PokedexSearchView002(int Top, int Field, int Option, bool E
 /// and cries never mutate encounter/capture history, party, items or RNG.</summary>
 public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexState?> history,
     Func<bool> nationalUnlocked, PokedexSettings002? initialSettings = null,
-    Func<int, PokedexHabitatView002>? habitat = null)
+    Func<int, PokedexHabitatView002>? habitat = null, Action<PokedexSettings002>? rememberSettings = null)
 {
     private PokedexSettings002 _settings = initialSettings ?? new();
     private PokedexSettings002? _resultSettings;
@@ -95,6 +95,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
             settings.Mode == PokedexMode002.National && !nationalUnlocked())
             throw new InvalidOperationException("National Pokédex is not unlocked or the setting is invalid.");
         _settings = settings;
+        rememberSettings?.Invoke(_settings);
         _search = null;
         _resultSettings = null;
         Rebuild();
@@ -287,6 +288,9 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
 
     private void Close()
     {
+        // Closing from search restores the main-list backup, as the source does.
+        // Temporary result filters do not become this adventure's settings.
+        rememberSettings?.Invoke(_settings);
         _page = PokedexPage002.Closed;
         Changed("SE_PC_OFF");
     }

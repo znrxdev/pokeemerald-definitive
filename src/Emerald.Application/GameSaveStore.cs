@@ -37,7 +37,7 @@ public sealed class GameSaveStore
             _failureProbe?.Invoke(SaveWritePhase.AfterWrite);
             // Read-back validates the exact prepared bytes and all domain invariants before publication.
             var prepared = GameSaveIdentityCodec001.Decode(File.ReadAllBytes(temporary));
-            _ = session.CreateGameSaveCandidate(prepared.Domain, prepared.PlayerIdentity,prepared.Campaign,prepared.Services,prepared.Acquisition,prepared.BagStacks008,prepared.CampaignBerries002,advanceBerryTime002:false);
+            _ = session.CreateGameSaveCandidate(prepared,advanceBerryTime002:false);
             _failureProbe?.Invoke(SaveWritePhase.BeforePublish);
             if (File.Exists(target))
             {
@@ -129,7 +129,7 @@ public sealed class GameSaveStore
             if (file.Length > GameSaveJson.MaximumBytes) return new(false, "Save exceeds the supported size limit.");
             using var bytes = new MemoryStream(); file.CopyTo(bytes);
             var state = GameSaveIdentityCodec001.Decode(bytes.ToArray());
-            var candidate = current.CreateGameSaveCandidate(state.Domain, state.PlayerIdentity,state.Campaign,state.Services,state.Acquisition,state.BagStacks008,state.CampaignBerries002);
+            var candidate = current.CreateGameSaveCandidate(state);
             return new(true, $"GameSave V{state.SchemaVersion} loaded into a validated candidate.", candidate);
         }
         catch (Exception ex) when (IsExpectedFailure(ex))
