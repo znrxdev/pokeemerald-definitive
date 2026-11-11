@@ -49,7 +49,8 @@ public readonly record struct ActionResult(
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? AquaRingStarted=null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] MoveId? BindingRemoved=null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] RolloutAction067? Rollout=null,
-    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? RainStarted=null);
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? RainStarted=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] StockpileEffect067? Stockpile=null);
 public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -224,7 +225,7 @@ public sealed partial class BattleState
     public static bool HasPrimaryHandler(MoveId move)
     {
         if(!MoveCatalog.TryGet(move,out var data))return false;
-        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing or MoveId.RainDance)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
+        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing or MoveId.RainDance or MoveId.Stockpile or MoveId.Swallow)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
         return move is not(MoveId.SelfDestruct or MoveId.Rage);
     }
     /// <summary>Resolves one legal single battle turn. Wild policy chooses its first damaging move; this is not full trainer AI.</summary>
@@ -514,6 +515,7 @@ public sealed partial class BattleState
         result=CompleteContactPhase067(result,player,ref random);
         result=CompleteCrashPhase067(result,player);
         result=CompleteMoveStatPhase067(result,player);
+        result=CompleteStockpile067(result,player);
         result=CompleteRollout067(result,acting);
         if(!result.Executed||result.Move is not{} resolved||!SourceProtectionRules067.Contains(resolved))_participants[player?_attackerIndex:_defenderIndex].Volatile.ResetProtectionChain();
         var items=result.Executed?RestoreWhiteHerbs067(RawSpeedOrder067(),"MoveEnd"):[];
@@ -588,6 +590,10 @@ public sealed partial class BattleState
         if(SourceProtectionRules067.Contains(move))return ExecuteProtection067(player,move,targetHasActed,actedParticipants,ref random);
         if(IsEntryHazardMove067(move))return PlaceEntryHazard067(player?_attackerIndex:_defenderIndex,move);
         if(move==MoveId.AquaRing)return ExecuteAquaRing067(player?_attackerIndex:_defenderIndex);
+        if (move == MoveId.Stockpile) return ExecuteStockpile067(player);
+        if (move == MoveId.Swallow) return ExecuteSwallow067(player);
+        if (move == MoveId.SpitUp && volatileState.Stockpiles == 0)
+            return new(true,false,move,null,null,Stockpile:new(0,0,false,false,[]));
         if(move==MoveId.RainDance)
         {
             bool started = TryStartRain067();
@@ -670,7 +676,12 @@ public sealed partial class BattleState
             return new(true, true, move, null, accuracy, null, effects);
         }
         int planned=strikeCount?.Count??SourceFixedStrikes067.Count(move);
-        ushort? power = move == MoveId.Rollout ? RolloutPower067(volatileState, data.Power) : null;
+        ushort? power = move switch
+        {
+            MoveId.Rollout => RolloutPower067(volatileState, data.Power),
+            MoveId.SpitUp => (ushort)(100 * volatileState.Stockpiles),
+            _ => null
+        };
         var result=planned>1?ExecuteStrikeSequence067(data,player,accuracy,targetHasActed,planned,ref random):ExecuteSelectedDamage067(data,player,accuracy,targetHasActed,ref random,power);
         return result with{StrikeCount=strikeCount};
     }

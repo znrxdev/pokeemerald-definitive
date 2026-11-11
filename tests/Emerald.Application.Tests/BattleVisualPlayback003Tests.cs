@@ -126,6 +126,36 @@ public sealed class BattleVisualPlayback003Tests
             .Where(clip=>clip.Kind==BattleVisualKind003.Hp && clip.Actor==0).Select(clip=>clip.After.PlayerHp));
     }
 
+    [Theory]
+    [InlineData(MoveId.Swallow,true,"SwallowRecovered","Mudkip's HP was restored.")]
+    [InlineData(MoveId.Swallow,false,"StockpileFailed","But it failed!")]
+    [InlineData(MoveId.Stockpile,true,"Stockpiled","Mudkip stockpiled 1!")]
+    public void ConfirmedStockpileCallbacksHaveTheirOwnAcknowledgedMessages(
+        MoveId move,bool success,string tag,string expected)
+    {
+        var before=Snapshot(hp:20);
+        var after=before with { PlayerHp=success && move==MoveId.Swallow?(ushort)35:(ushort)20 };
+        var effect=move==MoveId.Stockpile ? new StockpileEffect067(0,1,true,false,[])
+            : new StockpileEffect067(1,0,success,true,[]);
+        var action=new ActionResult(true,success,move,null,null,Stockpile:effect,
+            Recovery:move==MoveId.Swallow && success ? new(0,20,35,15,15,"Swallow") : null);
+        var turn=Turn(action,NoAction,after.PlayerHp,60);
+        var visual=Ready(before);
+        visual.Commit(before,after,turn);
+
+        var message=Assert.Single(visual.Pending,clip=>clip.MessageTag008==tag);
+        Assert.True(message.RequiresConfirmation);
+        Assert.Equal(expected,message.After.Message);
+        if (move==MoveId.Swallow)
+        {
+            var consumed=Assert.Single(visual.Pending,clip=>clip.MessageTag008=="StockpileConsumed");
+            Assert.Equal("Mudkip's stockpiled effect wore off!",consumed.After.Message);
+            Assert.True(consumed.Id>message.Id);
+        }
+        visual.CompleteForTest();
+        Assert.Equal(after,visual.Sample.Snapshot);
+    }
+
     private static readonly Sfc32State Rng = new(11,22,33,44,1);
     private static readonly ActionResult NoAction = new(false,false,null,null,null);
 

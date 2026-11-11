@@ -37,6 +37,9 @@ public sealed class BattleVolatileState
     internal (int Binder, MoveId Move, byte Turns)? Binding { get; set; }
     internal bool DefenseCurl { get; set; }
     internal byte RolloutHits { get; set; }
+    internal byte Stockpiles { get; set; }
+    internal byte StockpileDefense { get; set; }
+    internal byte StockpileSpecialDefense { get; set; }
     internal bool TryApplyAquaRing()
     {
         if (AquaRing) return false;
@@ -82,7 +85,7 @@ public sealed class BattleVolatileState
         if(TauntTurns!=0)return false;
         TauntTurns=(byte)(targetHasActed?4:3);return true;
     }
-    public void Reset(){FocusEnergy=false;AquaRing=false;Binding=null;DefenseCurl=false;RolloutHits=0;ConfusionTurns=0;Protected=false;Endured=false;ConsecutiveProtectUses=0;Flinched=false;TauntTurns=0;LastMove=null;DisabledMove=null;DisableTurns=0;Tormented=false;EncoredMove=null;EncoreTurns=0;_encoreSlot=0;}
+    public void Reset(){FocusEnergy=false;AquaRing=false;Binding=null;DefenseCurl=false;RolloutHits=0;Stockpiles=0;StockpileDefense=0;StockpileSpecialDefense=0;ConfusionTurns=0;Protected=false;Endured=false;ConsecutiveProtectUses=0;Flinched=false;TauntTurns=0;LastMove=null;DisabledMove=null;DisableTurns=0;Tormented=false;EncoredMove=null;EncoreTurns=0;_encoreSlot=0;}
 
     public bool TryApplyFlinch(bool targetHasActed)
     {

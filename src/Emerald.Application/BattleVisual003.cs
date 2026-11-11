@@ -369,7 +369,7 @@ public sealed class BattleVisualPlayback003
                             Message("AquaRingFailed",actor,current,"But it failed!");
                         continue;
                     }
-                    if (move is MoveId.Bind or MoveId.Wrap or MoveId.Rollout)
+                    if (move is MoveId.Bind or MoveId.Wrap or MoveId.Rollout or MoveId.Stockpile or MoveId.SpitUp or MoveId.Swallow)
                         Add(BattleVisualKind003.Outcome,actor,30,current);
                     else
                         Add(BattleVisualKind003.Move,actor,MoveVisualRules003.Duration(move),current,move,action.Hit);
@@ -405,6 +405,9 @@ public sealed class BattleVisualPlayback003
                         }
                         DamageMessages(action,actor,current);
                     }
+                    if (action.Stockpile is { Succeeded:false } stockpileFailed
+                        && (move != MoveId.SpitUp || stockpileFailed.Before == 0))
+                        Message("StockpileFailed",actor,current,"But it failed!");
                     if(action.BlockedByProtection)Message("Protection",actor,current,Name(current,actor^1)+" protected itself!");
                     else if(action.Accuracy is {Hit:false})Message("Miss",actor,current,name+"'s attack missed!");
                     if(action.FixedStrikes is null && (action.DrainHealHp>0||action.Recovery is{Restored:>0}))
@@ -412,6 +415,15 @@ public sealed class BattleVisualPlayback003
                         ushort heal=action.DrainHealHp>0?action.DrainHealHp:action.Recovery!.Restored;
                         current=player?current with{PlayerHp=(ushort)Math.Min(current.PlayerMaxHp,current.PlayerHp+heal)}:current with{OpponentHp=(ushort)Math.Min(current.OpponentMaxHp,current.OpponentHp+heal)};
                         Add(BattleVisualKind003.Recovery,actor,24,current,move);
+                        if (move == MoveId.Swallow)
+                            Message("SwallowRecovered",actor,current,name+"'s HP was restored.");
+                    }
+                    if (action.Stockpile is { } stockpile)
+                    {
+                        if (move == MoveId.Stockpile && stockpile.Succeeded)
+                            Message("Stockpiled",actor,current,name+" stockpiled "+stockpile.After+"!");
+                        if (stockpile.Consumed)
+                            Message("StockpileConsumed",actor,current,name+"'s stockpiled effect wore off!");
                     }
                     if (action.SecondaryEffects?.Any(effect => effect is { Applied:true, Kind:SecondaryEffectKind.Binding }) == true)
                     {

@@ -4214,6 +4214,65 @@
       "PrimaryEffect": "EFFECT_HIT"
     },
     {
+      "Id": 254,
+      "Identifier": "MOVE_STOCKPILE",
+      "Name": "Stockpile",
+      "Power": 0,
+      "Accuracy": 0,
+      "Pp": 20,
+      "Type": "TYPE_NORMAL",
+      "Category": "DAMAGE_CATEGORY_STATUS",
+      "Priority": 0,
+      "Target": "TARGET_USER",
+      "CriticalStage": 0,
+      "AlwaysCritical": false,
+      "InteractionFlags": [
+        "snatchAffected",
+        "ignoresProtect",
+        "mirrorMoveBanned"
+      ],
+      "PrimaryEffect": "EFFECT_STOCKPILE"
+    },
+    {
+      "Id": 255,
+      "Identifier": "MOVE_SPIT_UP",
+      "Name": "Spit Up",
+      "Power": 1,
+      "Accuracy": 100,
+      "Pp": 10,
+      "Type": "TYPE_NORMAL",
+      "Category": "DAMAGE_CATEGORY_SPECIAL",
+      "Priority": 0,
+      "Target": "TARGET_SELECTED",
+      "CriticalStage": 0,
+      "AlwaysCritical": false,
+      "InteractionFlags": [
+        "mirrorMoveBanned"
+      ],
+      "PrimaryEffect": "EFFECT_SPIT_UP"
+    },
+    {
+      "Id": 256,
+      "Identifier": "MOVE_SWALLOW",
+      "Name": "Swallow",
+      "Power": 0,
+      "Accuracy": 0,
+      "Pp": 10,
+      "Type": "TYPE_NORMAL",
+      "Category": "DAMAGE_CATEGORY_STATUS",
+      "Priority": 0,
+      "Target": "TARGET_USER",
+      "CriticalStage": 0,
+      "AlwaysCritical": false,
+      "InteractionFlags": [
+        "healingMove",
+        "snatchAffected",
+        "ignoresProtect",
+        "mirrorMoveBanned"
+      ],
+      "PrimaryEffect": "EFFECT_SWALLOW"
+    },
+    {
       "Id": 257,
       "Identifier": "MOVE_HEAT_WAVE",
       "Name": "Heat Wave",
@@ -13796,36 +13855,6 @@
       "AlreadyExecutable": false
     },
     {
-      "Identifier": "MOVE_STOCKPILE",
-      "Reason": "Primary effect is outside reviewed damage/stat families",
-      "Dependencies": [
-        "primary:EFFECT_STOCKPILE",
-        "additional:STAT_CHANGE_EFFECT_PLUS",
-        "target:TARGET_USER",
-        "ignoresProtect:TRUE"
-      ],
-      "AlreadyExecutable": false
-    },
-    {
-      "Identifier": "MOVE_SPIT_UP",
-      "Reason": "Primary effect is outside reviewed damage/stat families",
-      "Dependencies": [
-        "primary:EFFECT_SPIT_UP",
-        "target:TARGET_SELECTED"
-      ],
-      "AlreadyExecutable": false
-    },
-    {
-      "Identifier": "MOVE_SWALLOW",
-      "Reason": "Primary effect is outside reviewed damage/stat families",
-      "Dependencies": [
-        "primary:EFFECT_SWALLOW",
-        "target:TARGET_USER",
-        "ignoresProtect:TRUE"
-      ],
-      "AlreadyExecutable": false
-    },
-    {
       "Identifier": "MOVE_HAIL",
       "Reason": "Primary effect is outside reviewed damage/stat families",
       "Dependencies": [
@@ -18694,6 +18723,26 @@
         "test/battle/ability/swift_swim.c": "52b8ce23d027b402284bc788f6feae8aeb14afd36a805976aa42358f474bb1db"
       },
       "Scope": "Ordinary rain field and Drizzle, 5 turn timer, damage order, Swift Swim, Rain Dish and weather suppression. No native execution."
+    },
+    {
+      "Moves": [
+        "MOVE_STOCKPILE",
+        "MOVE_SPIT_UP",
+        "MOVE_SWALLOW"
+      ],
+      "SourceHashes": {
+        "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+        "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+        "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+        "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+        "src/battle_move_resolution.c": "4d3cae5c145633a395e02f47e9c3ad88974ec75e3045666b50c8a81910b29c97",
+        "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+        "src/battle_stat_change.c": "d2a0b0a7c9be291955958f23eea8f99f7cb90f8925caf2b0e2e37091f609fd30",
+        "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+        "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0",
+        "test/battle/move_effect/stockpile.c": "15ce89546ecfdf7531d7714a6c7046b8892d8614246fc52855a874b9085af4ed"
+      },
+      "Scope": "Stockpile family GEN9, separate defense counters, full HP consumption, protection and inability boundaries. Static source plus independent C# tests."
     }
   ],
   "NonlethalUnsupportedAbilities": {
