@@ -4,7 +4,11 @@ namespace Emerald.Core;
 
 public sealed record ValidatedItemMetadata(
     ushort Id, string Identifier, string Name, uint Price,
-    string? Pocket, string? UseType, string? BattleUsage, string Source);
+    string? Pocket, string? UseType, string? BattleUsage, string Source)
+{
+    public string? Description { get; init; }
+    public bool OrdinaryTransferReviewed { get; init; }
+}
 
 /// <summary>Source-backed item parameters. Effects remain owned by the
 /// production item-use services and are not inferred from imported metadata.</summary>
@@ -64,7 +68,11 @@ public static class ItemCatalog
         var doc = JsonSerializer.Deserialize<Document>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidOperationException("Generated item metadata is empty.");
         return doc.Items.ToDictionary(x => checked((ushort)x.Id), x => new ValidatedItemMetadata(
-            checked((ushort)x.Id), x.Identifier, x.Name, checked((uint)x.Price), x.Pocket, x.UseType, x.BattleUsage, x.Source));
+            checked((ushort)x.Id), x.Identifier, x.Name, checked((uint)x.Price), x.Pocket, x.UseType, x.BattleUsage, x.Source)
+        {
+            Description = x.Description,
+            OrdinaryTransferReviewed = x.OrdinaryTransferReviewed
+        });
     }
 
     private sealed class Document { public List<Item> Items { get; set; } = []; }
@@ -78,5 +86,7 @@ public static class ItemCatalog
         public string? UseType { get; set; }
         public string? BattleUsage { get; set; }
         public string Source { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public bool OrdinaryTransferReviewed { get; set; }
     }
 }

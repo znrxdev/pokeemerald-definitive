@@ -147,6 +147,25 @@
         "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4"
       },
       "Scope": "Water Pulse direct damage and additional confusion; four other executable pulses retain native Mega Launcher eligibility. Context restrictions recorded in C002-R19."
+    },
+    {
+      "Label": "C002-R21",
+      "ForgePlanSha256": "be6a52b3f28e9f62349ffc35f8d174a9fcc86a5066aad30c589585e31105c7ec",
+      "ForgeManifestSha256": "50ae0d68c7c9fbfe601ffaca70793bc5733870bc452f0ce814c4d5905108e245",
+      "SourceHashes": {
+        "graphics/items/icon_palettes/mystic_water.pal": "985776d981a114b3cbca83494ae3da19326b06876c82911b71292c30449ed302",
+        "graphics/items/icon_palettes/poison_barb.pal": "5cf735ed126a9ec7281e5077504925c9e06c6b4adf8aebd7ae1a24119be8684c",
+        "graphics/items/icons/mystic_water.png": "a08cb87279c2201edc6cc5b8f7cbb0ce2e76587d383a3208034f95d57f2880c5",
+        "graphics/items/icons/poison_barb.png": "5758a58d22d45dbeb5a7da953cb758864d2a005a4df05b5557dc4beb679473af",
+        "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+        "include/config/item.h": "ce169ff6908456b6d337dc207328b5a3bfb41a3e7b46e79cbffd70fdcf6c747f",
+        "include/constants/items.h": "2d37d71fd294fbfc148cace384c08cecd23d81c21300d28862176bf9bf75cb56",
+        "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+        "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+        "src/data/graphics/items.h": "d9edf41984f2430205f661d8c7bcac7dd13e193d1f711f079af683df1a0d674b",
+        "src/data/items.h": "107f1b78a457f3a9c48749f325d674b62fe559b0ebfc365db13e82b00b19ecd3"
+      },
+      "Scope": "Held type power for Mystic Water and Poison Barb. GEN9 20 percent in the late power phase; raw 20 also draws before Quick Draw, including Klutz."
     }
   ],
   "Technician": 101,
@@ -288,5 +307,19 @@
   "TechnicianThreshold": 60,
   "TechnicianModifier": 6144,
   "MegaLauncher": 178,
-  "PulseModifier": 6144
+  "PulseModifier": 6144,
+  "TypePowerItems": [
+    {
+      "Id": 427,
+      "Symbol": "ITEM_MYSTIC_WATER",
+      "Parameter": 20,
+      "Type": "TYPE_WATER"
+    },
+    {
+      "Id": 432,
+      "Symbol": "ITEM_POISON_BARB",
+      "Parameter": 20,
+      "Type": "TYPE_POISON"
+    }
+  ]
 }

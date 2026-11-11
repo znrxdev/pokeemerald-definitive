@@ -4,8 +4,8 @@
     "configuration":  "active Expansion preprocessor; literal-only safe subset",
     "coverage":  {
                      "candidateConstants":  872,
-                     "generated":  530,
-                     "rejected":  342
+                     "generated":  532,
+                     "rejected":  340
                  },
     "items":  [
                   {
@@ -2636,6 +2636,32 @@
                       "battleUsage":  null,
                       "source":  "src/data/items.h",
                       "provenance":  "source block with literal name and price"
+                  },
+                  {
+                      "id":  427,
+                      "identifier":  "MYSTIC_WATER",
+                      "name":  "Mystic Water",
+                      "price":  3000,
+                      "pocket":  "POCKET_ITEMS",
+                      "useType":  "ITEM_USE_BAG_MENU",
+                      "battleUsage":  null,
+                      "source":  "src/data/items.h",
+                      "provenance":  "src/data/items.h:9016; I_PRICE=GEN9; verified TYPE_BOOSTING_PRICE",
+                      "description":  "A held item that\nraises the power of\nWater-type moves.",
+                      "ordinaryTransferReviewed":  true
+                  },
+                  {
+                      "id":  432,
+                      "identifier":  "POISON_BARB",
+                      "name":  "Poison Barb",
+                      "price":  3000,
+                      "pocket":  "POCKET_ITEMS",
+                      "useType":  "ITEM_USE_BAG_MENU",
+                      "battleUsage":  null,
+                      "source":  "src/data/items.h",
+                      "provenance":  "src/data/items.h:9116; I_PRICE=GEN9; verified TYPE_BOOSTING_PRICE",
+                      "description":  "A held item that\nraises the power of\nPoison-type moves.",
+                      "ordinaryTransferReviewed":  true
                   },
                   {
                       "id":  441,
@@ -6776,11 +6802,6 @@
                          "reason":  "name or price is configuration/macro dependent"
                      },
                      {
-                         "id":  427,
-                         "identifier":  "MYSTIC_WATER",
-                         "reason":  "name or price is configuration/macro dependent"
-                     },
-                     {
                          "id":  428,
                          "identifier":  "MAGNET",
                          "reason":  "name or price is configuration/macro dependent"
@@ -6798,11 +6819,6 @@
                      {
                          "id":  431,
                          "identifier":  "BLACK_BELT",
-                         "reason":  "name or price is configuration/macro dependent"
-                     },
-                     {
-                         "id":  432,
-                         "identifier":  "POISON_BARB",
                          "reason":  "name or price is configuration/macro dependent"
                      },
                      {

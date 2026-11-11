@@ -18,7 +18,7 @@ public static class DamageCalculator
         if(input.PowerOverride is{} power)move=move with{Power=power};
         move=SourceWeightPower067.Intrinsic(move,input);
         move=SourceConditionalPower067.Intrinsic(move,input);
-        return SourcePowerRules067.Apply(move,input.Attacker.AbilityId,SourceConditionalPower067.Modifier(move.Id,input));
+        return SourcePowerRules067.Apply(move,input.Attacker.AbilityId,SourceConditionalPower067.Modifier(move.Id,input),input.HeldItem);
     }
     public static DamageResult CalculateRaw(ushort level, ushort attack, ushort defense, MoveData move, bool critical, bool stab, double typeMultiplier, Sfc32Random? random = null, bool randomize = true,bool burned=false,int presentTargets=1)
     {

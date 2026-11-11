@@ -40,6 +40,8 @@ public static class SourceTurnOrderRules067
             }
             else rows.Add(item.Id,item);
         }
+        foreach (var item in SourcePowerRules067.TypePowerItems)
+            rows.Add(item.Id, new(item.Id, item.Symbol, item.Parameter));
         var required=Enum.GetValues<ItemId>().Select(id=>(ushort)id).Concat(expected).ToHashSet();
         if(!required.SetEquals(rows.Keys)) throw new InvalidDataException("Unreviewed source order identity.");
         return data with{Items=rows.Values.ToArray()};

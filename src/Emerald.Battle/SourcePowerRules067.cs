@@ -3,18 +3,33 @@ using System.Text.Json;
 
 namespace Emerald.Battle;
 
-/// <summary>Reviewed base-power abilities. Fields and unreviewed item or
-/// suppression combinations remain separate contracts.</summary>
+/// <summary>Reviewed base-power abilities and held type-power items.
+/// Fields and unreviewed suppression combinations remain separate contracts.</summary>
 public static class SourcePowerRules067
 {
+    internal sealed record TypePowerItem(ushort Id, string Symbol, byte Parameter, string Type);
+
     private sealed record Profile(int Schema, int Generation, ushort Reckless,
         ushort[] RecklessMoves, ushort IronFist, ushort[] PunchingMoves,
         uint Scale, uint Modifier, uint HalfDownOffset, ushort Technician,
         ushort[] TechnicianMoves, ushort[] TechnicianBlockedMoves,
         ushort TechnicianThreshold, uint TechnicianModifier,
-        ushort MegaLauncher, uint PulseModifier);
+        ushort MegaLauncher, uint PulseModifier, TypePowerItem[] TypePowerItems);
 
     private static readonly Profile Data = Load();
+    private static readonly IReadOnlyDictionary<ItemId, TypePowerItem> TypeItems =
+        Data.TypePowerItems.ToDictionary(row => (ItemId)row.Id);
+
+    internal static IReadOnlyList<TypePowerItem> TypePowerItems => Data.TypePowerItems;
+
+    internal static bool IsTypePowerItem(ItemId item) => TypeItems.ContainsKey(item);
+
+    private static TypePowerItem? ApplicableTypeItem(MoveData move, ItemId? item) =>
+        item is { } held && TypeItems.TryGetValue(held, out var rule)
+            && move.Category != MoveCategory.Status && move.FixedHpDamage == 0
+            && SourcePokemonData.ParseType(rule.Type) == move.Type ? rule : null;
+
+    internal static bool TypePowerApplies(MoveData move, ItemId? item) => ApplicableTypeItem(move, item) is not null;
     private static readonly HashSet<MoveId> RecoilMoves = Data.RecklessMoves.Select(id => (MoveId)id).ToHashSet();
     private static readonly HashSet<MoveId> PunchMoves = Data.PunchingMoves.Select(id => (MoveId)id).ToHashSet();
 
@@ -35,7 +50,12 @@ public static class SourcePowerRules067
             || data.Technician != 101 || data.TechnicianThreshold != 60
             || data.TechnicianModifier != 6144 || data.TechnicianMoves.Distinct().Count() != 124
             || data.TechnicianBlockedMoves.Distinct().Count() != 7
-            || data.MegaLauncher != 178 || data.PulseModifier != 6144)
+            || data.MegaLauncher != 178 || data.PulseModifier != 6144
+            || !data.TypePowerItems.SequenceEqual(new[]
+            {
+                new TypePowerItem((ushort)ItemId.MysticWater, "ITEM_MYSTIC_WATER", 20, "TYPE_WATER"),
+                new TypePowerItem((ushort)ItemId.PoisonBarb, "ITEM_POISON_BARB", 20, "TYPE_POISON")
+            }))
             throw new InvalidDataException("Unreviewed base-power modifier profile.");
         return data;
     }
@@ -55,7 +75,7 @@ public static class SourcePowerRules067
     public static bool IsUnreviewed(MoveId move, ushort ability)
         => ability == Data.Technician && UnreviewedTechnicianMoves.Contains(move);
 
-    public static MoveData Apply(MoveData move, ushort ability,uint moveModifier=4096)
+    public static MoveData Apply(MoveData move, ushort ability, uint moveModifier = 4096, ItemId? heldItem = null)
     {
         uint modifier=moveModifier;
         if(AppliesTo(move.Id,ability))
@@ -67,7 +87,12 @@ public static class SourcePowerRules067
                 abilityModifier = Data.PulseModifier;
             modifier=checked((uint)(((ulong)modifier*abilityModifier+Data.Scale/2)/Data.Scale));
         }
-        return modifier==Data.Scale?move:move with{Power=ApplyModifier(move.Power,modifier)};
+        if (SourceEntryItemRules067.Active(ability) && ApplicableTypeItem(move, heldItem) is { } typeItem)
+        {
+            uint itemModifier = Data.Scale + (Data.Scale * typeItem.Parameter + 50) / 100;
+            modifier = checked((uint)(((ulong)modifier * itemModifier + Data.Scale / 2) / Data.Scale));
+        }
+        return modifier == Data.Scale ? move : move with { Power = ApplyModifier(move.Power, modifier) };
     }
 }
 
@@ -79,7 +104,8 @@ public sealed partial class BattleState
         if (SourcePowerRules067.IsUnreviewed(move, user.Pokemon.AbilityId))
             throw new NotSupportedException("Technician intrinsic-power or target contract requires review; no command committed.");
         if (!SourcePowerRules067.AppliesTo(move, user.Pokemon.AbilityId)) return;
-        if (user.HeldItem is not null&&!SourceConditionalPower067.ReviewedPowerItem(move,user.HeldItem)
+        if (user.HeldItem is { } item && !SourcePowerRules067.IsTypePowerItem(item)
+            && !SourceConditionalPower067.ReviewedPowerItem(move,item)
             || _participants.Any(p => p.Hp > 0 && p.Pokemon.AbilityId == SourceRecoilRules067.Gas)
             || _doublesReserves.SelectMany(side => side)
                 .Any(p => !p.IsFainted && p.Pokemon.AbilityId == SourceRecoilRules067.Gas))

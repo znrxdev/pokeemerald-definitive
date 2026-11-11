@@ -30,7 +30,8 @@ public partial class CampaignServicesOverlay001
         ItemId.Potion=>"potion",ItemId.Antidote=>"antidote",ItemId.ParalyzeHeal=>"paralyze_heal",ItemId.Awakening=>"awakening",
         ItemId.PremierBall=>"premier_ball",ItemId.GreatBall=>"great_ball",ItemId.SuperPotion=>"super_potion",
         ItemId.EscapeRope=>"escape_rope",ItemId.Repel=>"repel",ItemId.XSpeed=>"x_speed",
-        ItemId.XAttack=>"x_attack",ItemId.XDefense=>"x_defense",ItemId.OrangeMail=>"orange_mail",_=>null
+        ItemId.XAttack=>"x_attack",ItemId.XDefense=>"x_defense",ItemId.OrangeMail=>"orange_mail",
+        ItemId.MysticWater=>"mystic_water",ItemId.PoisonBarb=>"poison_barb",_=>null
     };
     private bool DrawSourceBag001(CampaignMenuView001 view,string? descriptionOverride=null)
     {

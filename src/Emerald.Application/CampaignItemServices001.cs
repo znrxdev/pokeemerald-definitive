@@ -68,11 +68,10 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
             return new(item,berry.Name,berry.Price,berry.Pocket,berry.Description,!berry.Important,$"src/data/items.h:{berry.SourceLine}")
             {Important=berry.Important};
         var metadata = ItemCatalog.Get((ushort)item);
-        // Metadata has no importance bit. Ordinary transfer operations are
-        // currently reviewed only for the explicit source entries above; the
-        // display catalog never grants unsafe discard/sell semantics.
+        // Rows with reviewed ordinary transfer opt in explicitly. Metadata
+        // alone grants no permission to discard or sell other items.
         return new(item, metadata.Name, metadata.Price, metadata.Pocket ?? "",
-            "", false, metadata.Source);
+            metadata.Description ?? "", metadata.OrdinaryTransferReviewed, metadata.Source);
     }
 
     public static IReadOnlyList<CampaignItemDefinition001> StockOldale(bool adventureStarted)

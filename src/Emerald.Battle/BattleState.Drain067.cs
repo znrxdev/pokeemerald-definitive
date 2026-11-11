@@ -32,9 +32,9 @@ public sealed partial class BattleState
         if(!SourceDrainRules067.Contains(move))return;
         var user=_participants[actor];
         if(!SourceDrainRules067.UserSupported(user.Pokemon.AbilityId)
-            ||user.HeldItem is{} item&&item is not(ItemId.BigRoot or ItemId.ProtectivePads)
+            ||user.HeldItem is{} item&&item is not(ItemId.BigRoot or ItemId.ProtectivePads)&&!SourcePowerRules067.IsTypePowerItem(item)
             ||_participants.Where((p,id)=>id!=actor&&p.Hp>0).Any(p=>!SourceDrainRules067.TargetSupported(p.Pokemon.AbilityId)
-                ||p.HeldItem is{} held&&held is not(ItemId.WhiteHerb or ItemId.CovertCloak or ItemId.ProtectivePads))
+                ||p.HeldItem is{} held&&held is not(ItemId.WhiteHerb or ItemId.CovertCloak or ItemId.ProtectivePads)&&!SourcePowerRules067.IsTypePowerItem(held))
             ||_participants.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceDrainRules067.Gas)
             ||_doublesReserves.SelectMany(side=>side).Any(p=>!p.IsFainted&&p.Pokemon.AbilityId==SourceDrainRules067.Gas))
             throw new NotSupportedException("HP-drain power/type/item/suppression combination requires review; no command committed.");

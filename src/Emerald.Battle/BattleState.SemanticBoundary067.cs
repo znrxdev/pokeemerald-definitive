@@ -17,6 +17,10 @@ public sealed partial class BattleState
             &&members[actor].Pokemon.AbilityId is 37 or 74 or 62
             &&members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceRecoilRules067.Gas))
             throw new NotSupportedException("Offensive ability suppression requires source review; no command committed.");
+        if(SourcePowerRules067.TypePowerApplies(data,members[actor].HeldItem)
+            &&!SourceEntryItemRules067.Active(members[actor].Pokemon.AbilityId)
+            &&members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceRecoilRules067.Gas))
+            throw new NotSupportedException("Type-power held item under Klutz suppression requires source review; no command committed.");
         if(move==MoveId.WaterPulse&&members[actor].Pokemon.AbilityId==125)
             throw new NotSupportedException("Water Pulse with Sheer Force requires secondary suppression and power review; no command committed.");
         if(data.SecondaryEffects?.Any(e=>e.Kind==SecondaryEffectKind.Confusion)==true

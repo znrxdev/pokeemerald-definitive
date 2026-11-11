@@ -7,7 +7,7 @@ public sealed class ItemCatalogTests
     [Fact]
     public void GeneratedItemCatalogPreservesSourceParameters()
     {
-        Assert.Equal(530, ItemCatalog.ValidatedMetadata.Count);
+        Assert.Equal(532, ItemCatalog.ValidatedMetadata.Count);
         var ball = ItemCatalog.Get(1);
         Assert.Equal("POKE_BALL", ball.Identifier);
         Assert.Equal("Poké Ball", ball.Name);
@@ -21,6 +21,8 @@ public sealed class ItemCatalogTests
     [InlineData("sitrus-berry", ItemId.SitrusBerry)]
     [InlineData("ANTIDOTE", ItemId.Antidote)]
     [InlineData("AWAKENING", ItemId.Awakening)]
+    [InlineData("ITEM_MYSTIC_WATER", ItemId.MysticWater)]
+    [InlineData("ITEM_POISON_BARB", ItemId.PoisonBarb)]
     public void RuntimeItemResolverAcceptsSourceIdentifierForms(string identifier, ItemId expected)
     {
         Assert.True(ItemCatalog.TryResolveRuntimeId(identifier, out var actual));

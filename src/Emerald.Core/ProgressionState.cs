@@ -4,6 +4,8 @@ namespace Emerald.Core;
 public enum ItemId : ushort
 {
     PrettyFeather = 156,
+    MysticWater = 427,
+    PoisonBarb = 432,
     BrightPowder = 459,
     MentalHerb = 464,
     PowerHerb = 480,
