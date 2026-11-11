@@ -47,7 +47,8 @@ public readonly record struct ActionResult(
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool PreventedByConfusion=false,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] ushort ConfusionDamage=0,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? AquaRingStarted=null,
-    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] MoveId? BindingRemoved=null);
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] MoveId? BindingRemoved=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] RolloutAction067? Rollout=null);
 public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -95,9 +96,17 @@ public sealed partial class BattleState
     public Dictionary<MoveId,byte> PlayerPp=>Acting.Pp;
     public Dictionary<MoveId,byte> OpponentPp=>Target.Pp;
     public IReadOnlyList<MoveId> PlayerMoves => _playerMoves;
-    public IReadOnlyList<MoveId> PlayerActionMoves => RequiresStruggle(true) ? [MoveId.Struggle] : _playerMoves;
+    public IReadOnlyList<MoveId> PlayerActionMoves => RequiredMove(true) is { } locked ? [locked]
+        : RequiresStruggle(true) ? [MoveId.Struggle] : _playerMoves;
+    public MoveId? RequiredMove(bool player)
+    {
+        var participant = player ? Acting : Target;
+        return participant.Hp > 0 && participant.Volatile.RolloutHits != 0 ? MoveId.Rollout : null;
+    }
+
     public bool CanSelectMove(MoveId move,bool player)
-        =>(player?PlayerPp:OpponentPp).TryGetValue(move,out var pp)&&pp>0
+        => RequiredMove(player) is { } required ? move == required
+          : (player?PlayerPp:OpponentPp).TryGetValue(move,out var pp)&&pp>0
           &&(player?PlayerVolatile:OpponentVolatile).DisabledMove!=move
           &&((player?PlayerVolatile:OpponentVolatile).EncoredMove is not {} encore||encore==move)
           &&!((player?PlayerVolatile:OpponentVolatile).Tormented&&(player?PlayerVolatile:OpponentVolatile).LastMove==move)
@@ -190,7 +199,7 @@ public sealed partial class BattleState
         var semanticParticipants=(BattleParticipant067[])_participants.Clone();
         if(incomingPlayer is not null)semanticParticipants[0]=new(incomingPlayer);
         PreflightSemanticMove067(player?0:1,move,player?1:0,semanticParticipants);
-        if(move!=MoveId.Struggle&&(player?PlayerVolatile:OpponentVolatile).EncoredMove is{} forced)
+        if(RequiredMove(player) is null&&move!=MoveId.Struggle&&(player?PlayerVolatile:OpponentVolatile).EncoredMove is{} forced)
             PreflightSemanticMove067(player?0:1,forced,player?1:0,semanticParticipants);
         _=BattleSourceRules.Priority(move);_=SourceCriticalRules.Move(move);
     }
@@ -201,7 +210,7 @@ public sealed partial class BattleState
         void Check(int actor,MoveId chosen,MoveId other)
         {
             var p=_participants[actor];
-            if(chosen!=MoveId.Struggle&&other==MoveId.Encore&&p.Volatile.EncoredMove is null
+            if(RequiredMove(actor==0) is null&&chosen!=MoveId.Struggle&&other==MoveId.Encore&&p.Volatile.EncoredMove is null
                 &&p.Volatile.LastMove is{} last&&!SourcePpRules067.EncoreBanned(last)
                 &&p.Pp.TryGetValue(last,out var pp)&&pp>0)
                 PreflightSemanticMove067(actor,last,actor^1);
@@ -213,7 +222,7 @@ public sealed partial class BattleState
     {
         if(!MoveCatalog.TryGet(move,out var data))return false;
         if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
-        return move is not(MoveId.SelfDestruct or MoveId.Rollout or MoveId.Rage);
+        return move is not(MoveId.SelfDestruct or MoveId.Rage);
     }
     /// <summary>Resolves one legal single battle turn. Wild policy chooses its first damaging move; this is not full trainer AI.</summary>
     public TurnResult ResolveTurn(MoveId playerMove, Sfc32Random random, MoveId? selectedOpponentMove = null)
@@ -348,6 +357,8 @@ public sealed partial class BattleState
         if ((!forced && Status != BattleStatus.AwaitingAction) || (forced && Status != BattleStatus.Lost))
             throw new InvalidOperationException("Player switching is not legal in the current battle state.");
         member.Validate();
+        if (!forced && RequiredMove(true) is not null)
+            throw new InvalidOperationException("The current move must finish before switching.");
         if (!forced && BindingBlocksSwitch067(_participants[0]))
             throw new InvalidOperationException("Binding prevents this voluntary switch.");
         LoadPlayer(member);
@@ -384,6 +395,8 @@ public sealed partial class BattleState
         if ((!forced && Status != BattleStatus.AwaitingAction) || (forced && Status != BattleStatus.Won))
             throw new InvalidOperationException("Opponent switching is not legal in the current battle state.");
         member.Validate();
+        if (!forced && RequiredMove(false) is not null)
+            throw new InvalidOperationException("The current move must finish before switching.");
         if (!forced && BindingBlocksSwitch067(_participants[1]))
             throw new InvalidOperationException("Binding prevents this voluntary switch.");
         LoadOpponent(member);
@@ -496,6 +509,7 @@ public sealed partial class BattleState
         result=CompleteContactPhase067(result,player,ref random);
         result=CompleteCrashPhase067(result,player);
         result=CompleteMoveStatPhase067(result,player);
+        result=CompleteRollout067(result,acting);
         if(!result.Executed||result.Move is not{} resolved||!SourceProtectionRules067.Contains(resolved))_participants[player?_attackerIndex:_defenderIndex].Volatile.ResetProtectionChain();
         var items=result.Executed?RestoreWhiteHerbs067(RawSpeedOrder067(),"MoveEnd"):[];
         ResolveHpItems097(Enumerable.Range(0,_participants.Length),"MoveEnd");
@@ -504,6 +518,7 @@ public sealed partial class BattleState
         {
             if (_participants[id].Hp != 0) continue;
             _participants[id].ClearPrimaryStatusOnFaint();
+            _participants[id].Volatile.RolloutHits = 0;
             ClearBindingOnExit067(id);
         }
         if(items.Count>0)result=result with{StatItems=(result.StatItems??[]).Concat(items).ToArray()};
@@ -515,7 +530,9 @@ public sealed partial class BattleState
         // GEN9 sorts the chosen move first; a newly received Encore replaces
         // the move only when this battler's action starts. A preselected
         // Struggle remains Struggle.
-        if(move!=MoveId.Struggle&&volatileState.EncoredMove is {} forced)move=forced;
+        var locked = RequiredMove(player);
+        if (locked.HasValue) move = locked.Value;
+        else if(move!=MoveId.Struggle&&volatileState.EncoredMove is {} forced)move=forced;
         var data = MoveCatalog.Get(move);
         LastStatusEffect = null;
         LastSecondaryEffects = [];
@@ -558,7 +575,7 @@ public sealed partial class BattleState
             int cost=IsDoubleBattle&&((IsGroupStatMove(move)||IsSpreadDamageMove(move))&&BattleSourceRules.Target(move) is "TARGET_BOTH" or "TARGET_FOES_AND_ALLY"||IsEntryHazardMove067(move))
                 ?1+_participants.Where((p,id)=>(id&1)!=(_attackerIndex&1)&&p.Hp>0).Sum(p=>SourcePpRules067.Cost(move,p.Pokemon.AbilityId)-1)
                 :SourcePpRules067.Cost(move,(player?Opponent:Player).AbilityId);
-            pp[move]=(byte)Math.Max(0,pp[move]-cost);
+            if (!locked.HasValue) pp[move]=(byte)Math.Max(0,pp[move]-cost);
             // Source gLastMoves is written at PP deduction, even on a miss.
             volatileState.RecordMove(move);
         }
@@ -642,7 +659,8 @@ public sealed partial class BattleState
             return new(true, true, move, null, accuracy, null, effects);
         }
         int planned=strikeCount?.Count??SourceFixedStrikes067.Count(move);
-        var result=planned>1?ExecuteStrikeSequence067(data,player,accuracy,targetHasActed,planned,ref random):ExecuteSelectedDamage067(data,player,accuracy,targetHasActed,ref random);
+        ushort? power = move == MoveId.Rollout ? RolloutPower067(volatileState, data.Power) : null;
+        var result=planned>1?ExecuteStrikeSequence067(data,player,accuracy,targetHasActed,planned,ref random):ExecuteSelectedDamage067(data,player,accuracy,targetHasActed,ref random,power);
         return result with{StrikeCount=strikeCount};
     }
 

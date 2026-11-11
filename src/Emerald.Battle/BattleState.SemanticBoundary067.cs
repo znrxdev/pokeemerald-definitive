@@ -12,6 +12,8 @@ public sealed partial class BattleState
         if(members[actor].Hp==0)return;
         var data=MoveCatalog.Get(move);
         PreflightAquaRing067(actor,move,members);
+        if (move == MoveId.Rollout && members[actor].Pokemon.AbilityId == 54)
+            throw new NotSupportedException("Rollout with Truant requires its source canceler; no command committed.");
         if (data.SecondaryEffects?.Any(e => e.Kind == SecondaryEffectKind.Binding) == true
             && ((ushort?)members[actor].HeldItem is 488 or 500
                 || members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId == SourceRecoilRules067.Gas)))

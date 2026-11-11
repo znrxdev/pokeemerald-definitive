@@ -62,7 +62,7 @@ public sealed class TrainerBattleSessionTests
     {
         var party=new PartyState([Member(1,SpeciesId.Mudkip,30),Member(2,SpeciesId.Torchic,30)]);party.SelectActive(0);
         var session=new TrainerBattleSession(party,"TRAINER_EDDIE");
-        session.Battle.OpponentPp.Clear();session.Battle.OpponentPp[MoveId.Rollout]=20;
+        session.Battle.OpponentPp.Clear();session.Battle.OpponentPp[MoveId.SelfDestruct]=20;
         var rng=new Sfc32Random(67);var before=rng.Capture();
         Assert.Throws<NotSupportedException>(()=>session.SwitchPlayer(1,ref rng));
         Assert.Equal(0,party.ActiveSlot);Assert.Equal(SpeciesId.Mudkip,session.Battle.Player.Species);Assert.Equal(before,rng.Capture());

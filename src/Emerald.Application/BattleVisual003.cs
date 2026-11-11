@@ -362,7 +362,7 @@ public sealed class BattleVisualPlayback003
                             Message("AquaRingFailed",actor,current,"But it failed!");
                         continue;
                     }
-                    if (move is MoveId.Bind or MoveId.Wrap)
+                    if (move is MoveId.Bind or MoveId.Wrap or MoveId.Rollout)
                         Add(BattleVisualKind003.Outcome,actor,30,current);
                     else
                         Add(BattleVisualKind003.Move,actor,MoveVisualRules003.Duration(move),current,move,action.Hit);

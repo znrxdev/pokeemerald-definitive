@@ -36,7 +36,8 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
                 "PpMove"=>campaign.Party.Slots[_itemTarget]!.Moves.Select(m=>$"{MoveCatalog.Get((MoveId)m.MoveId).Name} {m.CurrentPp}/{m.MaxPp}").ToArray(),
                 _=>[]
             };
-            return new(owner,_revision,_phase,0,true,_action,_move,_message,
+            string phase = _phase == "Actions" && battle.RequiredMove(true) is not null ? "LockedMove" : _phase;
+            return new(owner,_revision,phase,0,true,_action,_move,_message,
                 battle.Player.Species,battle.Opponent.Species,battle.Player.Level,battle.Opponent.Level,battle.PlayerHp,battle.Player.CalculateStats().Hp,battle.OpponentHp,battle.Opponent.CalculateStats().Hp,moves,session.Phase.ToString(),campaign.RandomState,choices.Length==0?null:choices.Skip(_selection/4*4).Take(4).ToArray(),_selection%4)
             {
                 PlayerIdentity003=campaign.Party.Active!.Personality,OpponentIdentity003=session.TrainerParty.Active!.Personality,
@@ -59,6 +60,13 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
         var campaign=events.TrainerBattles!;var battle=campaign.ActiveSession!.Battle;
         if(_phase=="Actions")
         {
+            if (battle.RequiredMove(true) is { } locked)
+            {
+                if (command != CampaignBattleCommand.Confirm) return false;
+                ResolvePlayerMove(owner,locked);
+                _revision++;
+                return true;
+            }
             _action=BattleMenuGrid001.Navigate(_action,4,command);
             if(command==CampaignBattleCommand.Confirm)
             {
@@ -77,7 +85,7 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
             {
                 var id=snapshot.Moves[_move].Id;
                 if(id!=MoveId.Struggle&&!battle.CanSelectMove(id,true))return false;
-                events.SubmitTrainerMove098(owner,id);_phase="Message";_message="The turn has resolved.";_move=0;
+                ResolvePlayerMove(owner,id);
             }
         }
         else if(_phase=="Bag")
@@ -157,6 +165,12 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
     }
     private static int? InactiveLearner(TrainerBattleSession session)
         =>session.Battle.MoveLearning is{Status:not MoveLearningStatus.Completed and not MoveLearningStatus.Cancelled}?null:session.PendingInactiveMoveLearning.Keys.Order().First();
+    private void ResolvePlayerMove(string owner, MoveId move)
+    {
+        events.SubmitTrainerMove098(owner,move);
+        _phase="Message";_message="The turn has resolved.";_move=0;
+    }
+
     private static PartyPokemon LearningMember(TrainerBattleSession session)=>session.PlayerParty.Slots[InactiveLearner(session)??session.PlayerActiveSlot]!;
     private void ApplyLearning(string owner,int? replacement=null,bool decline=false)
     {

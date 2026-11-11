@@ -41,7 +41,7 @@ public sealed class TrainerIntent107Tests
     }
     [Fact]public void UnsupportedSelectedIntentIsRejectedBeforeSwitchingIdentityHpPpOrRng()
     {
-        var policy=new RecordingPolicy(MoveId.Rollout);var session=Session(policy);var foe=session.TrainerParty.Active! with{Moves=[new((int)MoveId.Tackle,35,35),new((int)MoveId.Rollout,20,20)]};session.TrainerParty.SetSlot(0,foe);session.Battle.SwitchOpponent(foe);
+        var policy=new RecordingPolicy(MoveId.SelfDestruct);var session=Session(policy);var foe=session.TrainerParty.Active! with{Moves=[new((int)MoveId.Tackle,35,35),new((int)MoveId.SelfDestruct,20,20)]};session.TrainerParty.SetSlot(0,foe);session.Battle.SwitchOpponent(foe);
         var before=JsonSerializer.Serialize(session.PlayerParty.Snapshot());var enemy=JsonSerializer.Serialize(session.TrainerParty.Snapshot());var random=new Sfc32Random(1);var state=random.Capture();
         Assert.Throws<NotSupportedException>(()=>session.SwitchPlayer(1,ref random));Assert.Equal(1,policy.Calls);Assert.Equal(before,JsonSerializer.Serialize(session.PlayerParty.Snapshot()));Assert.Equal(enemy,JsonSerializer.Serialize(session.TrainerParty.Snapshot()));Assert.Equal(state,random.Capture());Assert.Equal(0,session.PlayerActiveSlot);Assert.Equal(SpeciesId.Mudkip,session.Battle.Player.Species);Assert.Null(session.LastTrainerDecision);
     }

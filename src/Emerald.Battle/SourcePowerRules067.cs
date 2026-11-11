@@ -48,8 +48,8 @@ public static class SourcePowerRules067
             || data.PunchingMoves.Distinct().Count() != 18 || data.Scale != 4096
             || data.Modifier != 4915 || data.HalfDownOffset != 2047
             || data.Technician != 101 || data.TechnicianThreshold != 60
-            || data.TechnicianModifier != 6144 || data.TechnicianMoves.Distinct().Count() != 126
-            || data.TechnicianBlockedMoves.Distinct().Count() != 6
+            || data.TechnicianModifier != 6144 || data.TechnicianMoves.Distinct().Count() != 127
+            || data.TechnicianBlockedMoves.Distinct().Count() != 5
             || data.MegaLauncher != 178 || data.PulseModifier != 6144
             || !data.TypePowerItems.SequenceEqual(new[]
             {

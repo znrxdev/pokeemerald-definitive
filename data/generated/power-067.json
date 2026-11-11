@@ -185,6 +185,22 @@
         "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0"
       },
       "Scope": "Effective GEN9 Bind/Wrap, guaranteed ordinary binding, duration, end-turn damage, escape, switching and Rapid Spin. No native execution."
+    },
+    {
+      "Moves": [
+        "MOVE_ROLLOUT",
+        "MOVE_DEFENSE_CURL"
+      ],
+      "SourceHashes": {
+        "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+        "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+        "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+        "src/battle_move_resolution.c": "4d3cae5c145633a395e02f47e9c3ad88974ec75e3045666b50c8a81910b29c97",
+        "src/battle_stat_change.c": "d2a0b0a7c9be291955958f23eea8f99f7cb90f8925caf2b0e2e37091f609fd30",
+        "test/battle/move_effect/rollout.c": "e0e4a0a375707517f4c31f22e381f9bb93d9ba5a15d8e37951ec42c5435f321f",
+        "test/battle/move_effect/defense_curl.c": "db027fb48cd5573a5439ca58ce20d5789fee7aae97477f58e14e093b7a6ec12d"
+      },
+      "Scope": "Ordinary singles locked sequence and Defense Curl, PP only at start. No native execution. Separate doubles and animation contracts."
     }
   ],
   "Technician": 101,
@@ -236,6 +252,7 @@
     189,
     196,
     198,
+    205,
     206,
     225,
     229,
@@ -321,7 +338,6 @@
     93,
     99,
     165,
-    205,
     310
   ],
   "TechnicianThreshold": 60,

@@ -18,7 +18,8 @@ public sealed class BindingEncounter002Tests
     [Fact]
     public void RejectingRunInTheRealMenuRetainsOwnershipAndConsumesNoOpponentTurn()
     {
-        var party = new PartyState([Member(1, SpeciesId.Mudkip, 58, MoveId.Withdraw)]);
+        var party = new PartyState([Member(1, SpeciesId.Mudkip, 58, MoveId.Withdraw),
+            Member(3, SpeciesId.Treecko, 30, MoveId.Withdraw)]);
         party.SelectActive(0);
         var state = new ApplicationGameState(party, new Sfc32Random(1).Capture());
         var encounter = new EncounterBattleSession067("binding", state,
@@ -44,6 +45,10 @@ public sealed class BindingEncounter002Tests
         string partyBefore = JsonSerializer.Serialize(party.Snapshot());
         ushort opponentHp = encounter.Battle.OpponentHp;
         byte opponentPp = encounter.Battle.OpponentPp[MoveId.Wrap];
+        var blockedSwitch = encounter.Submit(new(encounter.Id, revision, EncounterActionKind.Switch, Slot:1));
+        Assert.False(blockedSwitch.Accepted);
+        Assert.Contains("Binding", blockedSwitch.Reason);
+        Assert.Equal(0, party.ActiveSlot);
         Press(CampaignBattleCommand.Down);
         Press(CampaignBattleCommand.Right);
         Press(CampaignBattleCommand.Confirm);

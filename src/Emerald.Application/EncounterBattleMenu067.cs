@@ -37,7 +37,8 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
             var moves=battle.Session.Phase==PartyBattlePhase.Captured?[]:state.PlayerActionMoves.Select(id=>new CampaignMoveView(id,MoveCatalog.Get(id).Name,id==MoveId.Struggle?(byte)1:state.PlayerPp[id],
                 id==MoveId.Struggle?(byte)1:battle.Party.Active!.Moves.First(move=>move.MoveId==(int)id).MaxPp){Type=MoveCatalog.Get(id).Type}).ToArray();
             string message=CaptureMessage006()??(_phase=="Placement"?"Add the caught POKéMON to your party?":_phase=="BoxParty"?"Choose a POKéMON to send to the PC.":_phase=="Result"?battle.ProgressionGap is null?battle.Outcome switch{EncounterOutcome.Won=>"You won the battle!",EncounterOutcome.Captured=>battle.CapturedBoxSlot is{} box?$"The POKéMON was sent to Box {box.Box+1}!":"The POKéMON joined your party!",EncounterOutcome.Escaped=>"Got away safely!",EncounterOutcome.Lost=>"You are out of usable POKéMON!",_=>"The battle has ended."}:"Battle progression is pending.":_message);
-            return new(battle.Id,_revision,_phase,0,true,_action,_move,message,state.Player.Species,state.Opponent.Species,state.Player.Level,state.Opponent.Level,state.PlayerHp,state.Player.CalculateStats().Hp,state.OpponentHp,state.Opponent.CalculateStats().Hp,moves,battle.Outcome.ToString(),battle.RandomState,
+            string phase = _phase == "Actions" && state.RequiredMove(true) is not null ? "LockedMove" : _phase;
+            return new(battle.Id,_revision,phase,0,true,_action,_move,message,state.Player.Species,state.Opponent.Species,state.Player.Level,state.Opponent.Level,state.PlayerHp,state.Player.CalculateStats().Hp,state.OpponentHp,state.Opponent.CalculateStats().Hp,moves,battle.Outcome.ToString(),battle.RandomState,
                 labels.Length==0?null:labels.Skip(_selection/4*4).Take(4).ToArray(),_selection%4)
             {
                 Terrain002=battle.Terrain002,
@@ -76,6 +77,13 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
         }
         else if(_phase=="Actions")
         {
+            if (battle.Battle.RequiredMove(true) is { } locked)
+            {
+                if (command != CampaignBattleCommand.Confirm) return false;
+                Execute(EncounterActionKind.Move, move: locked);
+                _revision++;
+                return true;
+            }
             _action=BattleMenuGrid001.Navigate(_action,4,command);
             if(command==CampaignBattleCommand.Confirm)
             {

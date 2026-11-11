@@ -129,6 +129,7 @@ public sealed partial class TrainerBattleSession
     private (MoveId Move,TrainerAiDecision? Decision) SelectOpponentIntent107(ref Sfc32Random random)
     {
         if(Battle.HasPendingEntryEffects109)throw new NotSupportedException("Resolve the pending trainer entry boundary before selecting an opponent action; no command committed.");
+        if (Battle.RequiredMove(false) is { } locked) return (locked,null);
         if(_actionPolicy is SourceBackedTrainerActionPolicy source)
         {
             var decision=source.EditionUniformBestV1||source.SourceCheckBadMoveV2||source.SourceTryToFaintV3?source.SelectWithOwnedRandom(Battle,ref random):source.Decide(Battle);

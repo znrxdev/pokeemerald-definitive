@@ -158,6 +158,8 @@ public sealed class EncounterBattleSession067
             Session.ForceSwitch(action.Slot);Session.ResolveEntryEvents067(ref _random);_participants.Add(action.Slot);Revision++;return new(true,"Forced replacement",Revision,Outcome);
         }
         if(Outcome!=EncounterOutcome.Active)return Reject("Encounter is terminal");
+        if (Battle.RequiredMove(true) is not null && action.Kind is not(EncounterActionKind.Move or EncounterActionKind.Interrupt))
+            return Reject("The current move must finish.");
         TurnResult? turn=null;ActiveCaptureResult? capture=null;EscapeAttempt? escape=null;string reason;
         CapturePresentation006? presentation006 = null;
         switch(action.Kind)
@@ -169,6 +171,8 @@ public sealed class EncounterBattleSession067
                 turn=Session.ResolveTurn(action.Move,ref _random);reason="Turn resolved";break;
             case EncounterActionKind.Switch:
                 if(action.Slot==Party.ActiveSlot||!Party.IsSelectable(action.Slot))return Reject("Illegal switch target");
+                try { Battle.ValidateVoluntarySwitch002(); }
+                catch (InvalidOperationException ex) { return Reject(ex.Message); }
                 turn=Session.SwitchActive(action.Slot,ref _random);_participants.Add(action.Slot);reason="Switched";break;
             case EncounterActionKind.Item:
                 if(CaptureMechanics.IsActiveBall(action.Item))

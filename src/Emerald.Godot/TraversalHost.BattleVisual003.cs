@@ -86,7 +86,16 @@ public partial class TraversalHost
         // An automatic tutorial result owns the same playback boundary as a
         // normal command. Register it before allowing another World tick.
         if(_session.Events?.WallyTutorial002?.PendingPresentation is not null)PresentBattle003();
-        if(!_battleVisual003.Busy){_visualLockedRandom003=null;return false;}
+        if(!_battleVisual003.Busy)
+        {
+            _visualLockedRandom003=null;
+            if (RawBattle003()?.Phase != "LockedMove") return false;
+            var proofSession = _trainerRolloutProof ? _session.Events?.TrainerBattles?.ActiveSession : null;
+            bool handled = HandleTrainerKey(Key.Z);
+            if (handled && proofSession?.LastResolvedTurn?.Player.Rollout is { } attempt)
+                _automaticRolloutAttempts.Add(attempt.Attempt);
+            return handled;
+        }
         var random=_session.GameState.RandomState;
         if(_visualLockedRandom003 is{} locked&&locked!=random)throw new InvalidOperationException("Battle RNG changed during presentation-only time.");
         _visualLockedRandom003=random;
@@ -95,7 +104,11 @@ public partial class TraversalHost
             sample.Tick+_visualAdvance003>=sample.Event.Duration && _sourceSounds005?.LevelFanfarePlaying013==true)
             return true;
         _sourceSounds005?.ObserveExperience008(sample);
-        if(_battleVisual003.WaitingForConfirmation)return true;
+        if(_battleVisual003.WaitingForConfirmation)
+        {
+            if (_trainerRolloutProof) TrainerProofKey(Key.Z);
+            return true;
+        }
         if(_evidence is not null&&sample.Event is{} clip&&_visualObservedId003!=clip.Id)
         {
             _visualObservedId003=clip.Id;
@@ -189,7 +202,7 @@ public partial class TraversalHost
                             PlayerMaxHp=member.MaxHp,PlayerExperience=BattleExperienceView001.From(member.Pokemon)};
                 }
                 _battleVisual003.Commit(before,after,turn,capture,settled,partyMembersBefore,_session.Party.Slots);
-                if(turn is not null && before.Phase=="Moves" && after?.Phase=="Message")_resolvedTurnMenu008=after.ExecutionId;
+                if(turn is not null && before.Phase is ("Moves" or "LockedMove") && after?.Phase=="Message")_resolvedTurnMenu008=after.ExecutionId;
                 _visualLockedRandom003=null;PresentBattle003();
             }
         }

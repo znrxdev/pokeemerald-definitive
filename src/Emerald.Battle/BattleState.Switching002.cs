@@ -11,6 +11,8 @@ public sealed partial class BattleState
         if(Status!=BattleStatus.AwaitingAction)throw new InvalidOperationException("Switching requires an active command boundary.");
         var actor=_participants[player?0:1];var foe=_participants[player?1:0];
         if(actor.Hp==0)throw new InvalidOperationException("A fainted member needs a replacement, not a voluntary action.");
+        if (RequiredMove(player) is not null)
+            throw new InvalidOperationException("The current move must finish before switching.");
         if(_participants.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==256)||_participants.Any(p=>(ushort?)p.HeldItem==758))
             throw new NotSupportedException("Switch-out ability suppression/shield requires its reviewed phase; no command committed.");
         if((ushort?)actor.HeldItem is 484 or 497)throw new NotSupportedException("Item grounding in switch restrictions is not yet represented.");

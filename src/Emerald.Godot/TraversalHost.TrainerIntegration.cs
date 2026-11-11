@@ -13,6 +13,8 @@ public partial class TraversalHost
     private int _trainerProofReturns;
     private bool _trainerProofStarted, _trainerProofBattleSeen, _trainerProofBusy, _trainerProofCaptured;
     private bool _trainerProofExperienceCaptured;
+    private bool _trainerRolloutProof;
+    private readonly List<byte> _automaticRolloutAttempts = [];
     private readonly List<object> _trainerProofSignals = [];
     private string? _trainerProofPartyBefore;
     private Emerald.Core.Sfc32State _trainerProofRandomBefore;
@@ -22,6 +24,10 @@ public partial class TraversalHost
         ReadBreakthroughArguments(args);
         _trainerProofMode = _gameSaveProof == "write" ? "win" : args.FirstOrDefault(a => a.StartsWith("--trainer-integration-proof="))?.Split('=', 2)[1];
         string? path = args.FirstOrDefault(a => a.StartsWith("--trainer-start="))?.Split('=', 2)[1];
+        _trainerRolloutProof = args.Contains("--trainer-rollout-proof");
+        if (_trainerRolloutProof && (_trainerProofMode != "win" || path is null
+            || !args.Any(a => a.StartsWith("--save-dir=")) || !args.Any(a => a.StartsWith("--evidence-dir="))))
+            throw new ArgumentException("Rollout proof requires a private trainer start, save directory and evidence.");
         if (_trainerProofMode is not null && _trainerProofMode is not ("win" or "loss" or "error"))
             throw new ArgumentException("Unknown directed trainer proof.");
         if (path is null && _trainerProofMode is not null) path = $"res://Fixtures/canonical-trainer-{_trainerProofMode}.json";
@@ -146,6 +152,13 @@ public partial class TraversalHost
                         && events.Snapshot.Flags.Contains("FLAG_NATIVE_BIT_1895") && _trainerProofReturns == 2
                         : _session.Party.Active!.IsFainted && _session.GameState.Wallet.Money == 0
                             && !events.Snapshot.Flags.Contains("FLAG_NATIVE_BIT_1895")));
+            if (_trainerRolloutProof)
+            {
+                var slot = _session.Party.Active!.Moves.Single(m => m.MoveId == (int)Emerald.Battle.MoveId.Rollout);
+                expected &= slot.CurrentPp == slot.MaxPp - 1 && _automaticRolloutAttempts.Count >= 2
+                    && _automaticRolloutAttempts.Select(attempt => (int)attempt)
+                        .SequenceEqual(Enumerable.Range(2, _automaticRolloutAttempts.Count));
+            }
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             if (_evidence is null) throw new InvalidOperationException("A directed proof requires a fresh evidence directory.");
             Directory.CreateDirectory(_evidence);
@@ -158,6 +171,7 @@ public partial class TraversalHost
                 world = _session.Snapshot, events = events.Snapshot, party = _session.Party.Snapshot(),
                 random = _session.GameState.RandomState, money = _session.GameState.Wallet.Money,
                 battleSeen = _trainerProofBattleSeen, returns = _trainerProofReturns, observations = _trainerProofSignals,
+                automaticRolloutAttempts = _trainerRolloutProof ? _automaticRolloutAttempts.Select(attempt => (int)attempt).ToArray() : null,
                 lossPolicy = "Confirmed defeat keeps fainted party; canonical full whiteout/recovery remains PARTIAL."
             }, new JsonSerializerOptions { WriteIndented = true }));
             GD.Print("CANONICAL_TRAINER_INTEGRATION " + (expected ? "PASS " : "FAIL ") + _trainerProofMode);

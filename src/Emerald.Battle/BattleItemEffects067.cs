@@ -14,6 +14,8 @@ public static class BattleItemEffects
     /// and resolves the prepared opposing action through that session's lifecycle.</summary>
     public static BattleItemCommit103 CommitPlayerItem(ItemId item,int slot,int moveSlot,PartyState party,InventoryState inventory,BattleState battle,Func<MoveId> prepareResponse)
     {
+        if (battle.RequiredMove(true) is not null)
+            return new(false,"The current move must finish before using an item.");
         if(inventory.Count(item)==0)return new(false,"Item is not in the owned inventory");
         if(slot<0||slot>=PartyState.MaxPartySize||party.Slots[slot] is not{} member)return new(false,"Invalid item target");
         SecondaryStatResult? stat=null;
