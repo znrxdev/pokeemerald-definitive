@@ -316,6 +316,25 @@ public sealed class BattleVisualPlayback003Tests
     }
 
     [Fact]
+    public void SuccessfulEscapeWithoutAnAttackCannotReuseDamageOrFaintingFromAnEarlierBattle()
+    {
+        var visual=Ready(Snapshot(hp:60));
+        var previous=Snapshot(hp:60);
+        visual.Commit(previous,previous with{OpponentHp=0,Outcome="Won"},
+            Turn(Damage(MoveId.Tackle,60),NoAction,60,0,BattleStatus.Won));
+        visual.CompleteForTest();
+        visual.Observe(null,false);visual.CompleteForTest();
+        var current=Snapshot(hp:15) with{ExecutionId="next-wild",PlayerMaxHp=15,PlayerIdentity003=301};
+        visual.Observe(current,false);visual.CompleteForTest();
+        var escaped=current with{Revision=2,Outcome="Escaped",Message="Got away safely!"};
+        visual.Commit(current,escaped,null);
+        Assert.Empty(visual.Pending);
+        Assert.Equal(escaped,visual.Sample.Snapshot);
+        Assert.Equal(48,BattleLayout001.HpFill(visual.Sample.Snapshot!.PlayerHp,
+            visual.Sample.Snapshot.PlayerMaxHp,48));
+    }
+
+    [Fact]
     public void SameSpeciesIdentitySwitchStillRecallsBeforeSendingTheNewMember()
     {
         var before=Snapshot();var after=before with{Revision=2,PlayerIdentity003=101};

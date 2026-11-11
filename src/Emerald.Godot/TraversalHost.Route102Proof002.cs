@@ -25,11 +25,13 @@ public partial class TraversalHost
             if (!_normalCampaign || _evidence is null || _session.Events is not { } events)
                 throw new InvalidOperationException("Route 102 proof requires normal Continue and private evidence.");
             var view = _session.Snapshot;
-            if (++_route102ProofFrames > 7200)
+            if (++_route102ProofFrames > (_route102ProofMode.StartsWith("shared-pc",StringComparison.Ordinal)?18000:7200))
                 throw new InvalidOperationException($"Route 102 proof stalled: {view} {events.Snapshot.LastResult}");
             if (_session.WildFailure is {} failure) throw new InvalidOperationException(failure);
             if (events.Snapshot.LastResult.StartsWith("EventFailed", StringComparison.Ordinal))
                 throw new InvalidOperationException(events.Snapshot.LastResult);
+            if(_route102ProofMode is "shared-pc" or "shared-pc-read")
+            {DriveSharedPcProof002();return;}
             if (!_session.WorldSnapshot.Flags.Contains("FLAG_SYS_B_DASH"))
                 throw new InvalidOperationException("Expected the legal post-shoes campaign.");
             if(_route102ProofMode is "mart" or "mart-read")

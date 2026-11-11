@@ -25,9 +25,11 @@ public partial class TraversalHost
     }
     private TurnResult? LastTurn003()
     {
-        if(_session.WildMenu is{} wild)return wild.Results.LastOrDefault()?.Turn;
-        if(_session.Events?.StarterBattle is{Snapshot:{Player:not null,Opponent:not null}} starter)return starter.Turns.LastOrDefault()?.Result;
-        return _session.Events?.TrainerBattles?.ActiveSession?.LastResolvedTurn;
+        string? owner=RawBattle003()?.ExecutionId;
+        if(owner is null)return null;
+        if(_session.WildMenu is{} wild&&wild.Snapshot.ExecutionId==owner)return wild.Results.LastOrDefault()?.Turn;
+        if(_session.Events?.StarterBattle is{} starter&&starter.Snapshot?.ExecutionId==owner)return starter.Turns.LastOrDefault()?.Result;
+        return _trainerMenu?.Snapshot?.ExecutionId==owner?_session.Events?.TrainerBattles?.ActiveSession?.LastResolvedTurn:null;
     }
     private void InitializeBattleVisual003()
     {
@@ -162,6 +164,9 @@ public partial class TraversalHost
         var trainerBefore=_session.Events?.TrainerBattles?.ActiveSession;
         var starterBefore=_session.Events?.StarterBattle;
         var wildBefore=_session.WildMenu;
+        bool wildOwnedBefore=before is not null&&wildBefore?.Snapshot.ExecutionId==before.ExecutionId;
+        bool starterOwnedBefore=before is not null&&starterBefore?.Snapshot?.ExecutionId==before.ExecutionId;
+        bool trainerOwnedBefore=before is not null&&_trainerMenu?.Snapshot?.ExecutionId==before.ExecutionId;
         var previousTurn=LastTurn003();
         var partyMembersBefore=_session.Party.Slots.ToArray();
         var partyBefore=_session.Party.Snapshot();var foeBefore=_session.Events?.TrainerBattles?.ActiveSession?.TrainerParty.Snapshot();
@@ -189,8 +194,13 @@ public partial class TraversalHost
                 old.Personality==member.Personality && old.Pokemon.Experience<member.Pokemon.Experience);
             if(changed||resolved||experienceChanged||capture is not null)
             {
-                var candidate=LastTurn003()??trainerBefore?.LastResolvedTurn
-                    ??starterBefore?.Turns.LastOrDefault()?.Result??wildBefore?.Results.LastOrDefault()?.Turn;
+                // A successful RUN consumes RNG but has no resolved attack.
+                // Select only the owner captured before the command, including
+                // when it has just returned to World. Retained rescue/trainer
+                // history must never supply a turn for another battle.
+                var candidate=wildOwnedBefore?wildBefore!.Results.LastOrDefault()?.Turn
+                    :starterOwnedBefore?starterBefore!.Turns.LastOrDefault()?.Result
+                    :trainerOwnedBefore?trainerBefore?.LastResolvedTurn:null;
                 TurnResult? turn=resolved&&!Nullable.Equals(previousTurn,candidate)?candidate:null;
                 CampaignBattleSnapshot? settled=null;
                 if(after is null && turn is {} result)
