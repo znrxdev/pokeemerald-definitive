@@ -40,6 +40,7 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
             return new(owner,_revision,phase,0,true,_action,_move,_message,
                 battle.Player.Species,battle.Opponent.Species,battle.Player.Level,battle.Opponent.Level,battle.PlayerHp,battle.Player.CalculateStats().Hp,battle.OpponentHp,battle.Opponent.CalculateStats().Hp,moves,session.Phase.ToString(),campaign.RandomState,choices.Length==0?null:choices.Skip(_selection/4*4).Take(4).ToArray(),_selection%4)
             {
+                PlayerAirborne002=battle.PlayerAirborne002,OpponentAirborne002=battle.OpponentAirborne002,
                 PlayerIdentity003=campaign.Party.Active!.Personality,OpponentIdentity003=session.TrainerParty.Active!.Personality,
                 PlayerName=campaign.Party.Active!.Nickname??SpeciesCatalog.Get(battle.Player.Species).Name,
                 OpponentName=session.TrainerParty.Active!.Nickname??SpeciesCatalog.Get(battle.Opponent.Species).Name,

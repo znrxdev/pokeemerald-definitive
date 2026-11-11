@@ -168,6 +168,22 @@ public sealed class BattleVisualPlayback003Tests
         Assert.DoesNotContain(visual.Pending,c=>c.Kind==BattleVisualKind003.Move);
     }
 
+    [Fact]
+    public void TwoTurnVisibilityFollowsConfirmedResultsAndTheReleaseReturnsTheSprite()
+    {
+        var before=Snapshot();var charged=before with { PlayerAirborne002=true };
+        var visual=Ready(before);
+        var charge=new ActionResult(true,true,MoveId.Bounce,null,null,TwoTurn002:new(true));
+        var avoided=new ActionResult(true,false,MoveId.AerialAce,null,null,AvoidedAirborne002:true);
+        visual.Commit(before,charged,Turn(charge,avoided,60,60));
+        Assert.Contains(visual.Pending,c=>c.MessageTag008=="AirborneAvoided" && c.RequiresConfirmation);
+        Assert.DoesNotContain(visual.Pending,c=>c.Kind==BattleVisualKind003.Move);
+        visual.CompleteForTest();Assert.False(visual.Sample.PlayerVisible);Assert.True(visual.Sample.OpponentVisible);
+        var release=new ActionResult(true,false,MoveId.Bounce,null,null,TwoTurn002:new(false));
+        visual.Commit(charged,before,Turn(release,NoAction,60,60));
+        visual.CompleteForTest();Assert.True(visual.Sample.PlayerVisible);
+    }
+
     private static readonly Sfc32State Rng = new(11,22,33,44,1);
     private static readonly ActionResult NoAction = new(false,false,null,null,null);
 

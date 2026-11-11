@@ -13,7 +13,7 @@ public sealed partial class BattleState
         ushort ability = members[actor].Pokemon.AbilityId;
         bool order = move != MoveId.SpitUp && SourceRecoveryRules067.UnsupportedOrder(ability)
             && (move == MoveId.Swallow || ability != 205);
-        if (order || move == MoveId.SpitUp && ability == 181
+        if (order || move == MoveId.SpitUp && ability == 185
             || members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId == SourceRecoilRules067.Gas))
             throw new NotSupportedException("Stockpile family priority, extra strike or suppression requires source review; no command committed.");
     }

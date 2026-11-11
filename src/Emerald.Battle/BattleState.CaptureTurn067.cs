@@ -24,6 +24,8 @@ public sealed partial class BattleState
     /// The capture calculation follows that prefix exactly once on a private RNG copy.</summary>
     public CaptureTurnPreparation067 PrepareCaptureTurn(ItemId ball,CaptureContext context,Sfc32Random random)
     {
+        if (OpponentAirborne002)
+            throw new InvalidOperationException("Cannot throw a ball! There's no Pokémon in sight!");
         var move=PrepareOpponentMove();
         _=SourceTurnOrderRules067.Parameter(OpponentHeldItem);
         var before=random.Capture();

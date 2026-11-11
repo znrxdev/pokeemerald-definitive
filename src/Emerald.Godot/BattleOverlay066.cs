@@ -131,11 +131,11 @@ public partial class BattleOverlay066 : Control
         if(s.Player is {} player&&revealPlayer)Battler(player,true);
         DrawBattleEffects003();
         DrawCaptureBall006();
-        bool showOpponentHud=Visual003 is null||Visual003.OpponentVisible||
+        bool showOpponentHud=s.OpponentAirborne002||Visual003 is null||Visual003.OpponentVisible||
             Visual003.Event is{Actor:1,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=BattleEntranceTiming008.SendOutCryTick||
             Visual003.Event is{Actor:1,Kind:BattleVisualKind003.WildEntrance}&&Visual003.Tick>=BattleEntranceTiming008.WildCryTick;
         int cryTick=s.CatchTutorial002?SourceWallyPresentation002.SendOutCryTick:BattleEntranceTiming008.SendOutCryTick;
-        bool showPlayerHud=Visual003 is null||Visual003.PlayerVisible||Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=cryTick;
+        bool showPlayerHud=s.PlayerAirborne002||Visual003 is null||Visual003.PlayerVisible||Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=cryTick;
         if(showOpponentHud)Hud(BattleLayout001.OpponentHud,s.OpponentName??DisplayName(s.Opponent),s.OpponentLevel,s.OpponentHp,s.OpponentMaxHp,s.OpponentStatus,false,s.OpponentGender,null);
         if(showPlayerHud)
         {

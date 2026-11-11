@@ -15,6 +15,7 @@ public sealed partial class BattleState
         PreflightRain067(members, move == MoveId.RainDance);
         PreflightStockpile067(actor,move,members);
         PreflightSoak067(move,members);
+        PreflightTwoTurn002(actor,move,members);
         if (move == MoveId.Rollout && members[actor].Pokemon.AbilityId == 54)
             throw new NotSupportedException("Rollout with Truant requires its source canceler; no command committed.");
         if (data.SecondaryEffects?.Any(e => e.Kind == SecondaryEffectKind.Binding) == true

@@ -9,6 +9,9 @@ using System.Text.Json;
 public partial class BattleAnimationGallery003 : Control
 {
     public string Output {get;set;}="";
+    public bool WaterMechanics002 {get;set;}
+    private BattleState? _twoTurnBattle002;
+    private bool _bounceStrike002;
     private BattleOverlay066 _overlay=null!;
     private readonly BattleVisualPlayback003 _playback=new();
     private readonly List<object> _results=[];
@@ -17,8 +20,10 @@ public partial class BattleAnimationGallery003 : Control
     private Sfc32Random _rng;
     private Sfc32State _confirmed;
     private CampaignBattleSnapshot _after=null!;
-    private static readonly MoveId[] Cases=[MoveId.Tackle,MoveId.QuickAttack,MoveId.Pound,MoveId.Scratch,MoveId.WaterGun,MoveId.Ember,MoveId.Absorb,MoveId.Confusion,MoveId.ConfuseRay,MoveId.Supersonic,MoveId.FocusEnergy,MoveId.Growl,MoveId.StringShot,MoveId.SandAttack,MoveId.Recover,MoveId.DoubleSlap,MoveId.PoisonSting];
-    private string CaseName003=>_case<Cases.Length?Cases[_case].ToString():"SourceAiTorchic";
+    private static readonly MoveId[] BaselineCases=[MoveId.Tackle,MoveId.QuickAttack,MoveId.Pound,MoveId.Scratch,MoveId.WaterGun,MoveId.Ember,MoveId.Absorb,MoveId.Confusion,MoveId.ConfuseRay,MoveId.Supersonic,MoveId.FocusEnergy,MoveId.Growl,MoveId.StringShot,MoveId.SandAttack,MoveId.Recover,MoveId.DoubleSlap,MoveId.PoisonSting];
+    private MoveId[] Cases => WaterMechanics002 ? [MoveId.Soak,MoveId.Bounce] : BaselineCases;
+    private string CaseName003=>_case<Cases.Length?Cases[_case]==MoveId.Bounce
+        ?_bounceStrike002?"BounceStrike":"BounceCharge":Cases[_case].ToString():"SourceAiTorchic";
     public override void _Ready()
     {
         try
@@ -32,20 +37,39 @@ public partial class BattleAnimationGallery003 : Control
     private void NextCase()
     {
         if(_case==Cases.Length){BeginSourceAi003();return;}
-        var move=Cases[_case];_tick=0;_playback.Cancel();
+        var move=Cases[_case];_tick=0;_playback.Cancel();_bounceStrike002=false;
         var mon=new PersistentPokemon(SpeciesId.Mudkip,30,ExperienceTables.For(GrowthRate.MediumSlow,30),NatureId.Hardy,IndividualValues.Max,new(),0);
         var foe=mon with{Species=SpeciesId.Treecko,Experience=ExperienceTables.For(GrowthRate.MediumSlow,30)};
         var battle=new BattleState(mon,foe,[move],[MoveId.Withdraw],deferVictoryRewards:true);
         var member=PartyPokemon.Create(100,mon,[new((int)move,MoveCatalog.Get(move).Pp,MoveCatalog.Get(move).Pp)],currentHp:move is MoveId.Absorb or MoveId.Recover?(ushort)20:null);
         battle.SwitchPlayer(member);
         CampaignBattleSnapshot Snapshot()=>new("gallery:"+move,1,"Actions",0,true,0,0,"Choose an action.",mon.Species,foe.Species,30,30,battle.PlayerHp,mon.CalculateStats().Hp,battle.OpponentHp,foe.CalculateStats().Hp,[new(move,MoveCatalog.Get(move).Name,battle.PlayerPp[move],MoveCatalog.Get(move).Pp)],null,_rng.Capture())
-            {PlayerIdentity003=100,OpponentIdentity003=200,PlayerName="MUDKIP",OpponentName="TREECKO"};
+            {PlayerIdentity003=100,OpponentIdentity003=200,PlayerName="MUDKIP",OpponentName="TREECKO",
+                PlayerAirborne002=battle.PlayerAirborne002,OpponentAirborne002=battle.OpponentAirborne002};
         _rng=new(3);var before=Snapshot();_playback.Observe(before,false);_playback.CompleteForTest();
         var turn=battle.ResolveTurn(move,ref _rng,MoveId.Withdraw);_after=Snapshot()with{Revision=2};_confirmed=_rng.Capture();
         _playback.Commit(before,_after,turn);
+        _twoTurnBattle002=move==MoveId.Bounce?battle:null;
         _results.Add(new{Move=move,Kind="REAL_BATTLE_RESULT_DIRECTED_PRIVATE_INPUTS",Family=MoveVisualRules003.Family(move),SourceVisualParity="FAMILY_ADAPTATION_OR_VISIBLE_FALLBACK",Before=before,After=_after,Turn=turn,ConfirmedRandom=_confirmed,Events=_playback.Pending.ToArray()});
         Render();
     }
+    private void BeginBounceStrike002()
+    {
+        var battle=_twoTurnBattle002??throw new InvalidOperationException("Missing charging battle owner.");
+        var before=_after;
+        var turn=battle.ResolveTurn(MoveId.Bounce,ref _rng,MoveId.Withdraw);
+        _after=before with{Revision=before.Revision+1,PlayerHp=battle.PlayerHp,OpponentHp=battle.OpponentHp,
+            PlayerAirborne002=battle.PlayerAirborne002,OpponentAirborne002=battle.OpponentAirborne002,
+            PlayerStatus=battle.PlayerStatus.Condition,OpponentStatus=battle.OpponentStatus.Condition,RandomState=_rng.Capture(),
+            Moves=[new(MoveId.Bounce,"Bounce",battle.PlayerPp[MoveId.Bounce],5)]};
+        if(_after.PlayerAirborne002||battle.PlayerPp[MoveId.Bounce]!=4)
+            throw new InvalidOperationException("Bounce release failed its independent visibility/PP contract.");
+        _bounceStrike002=true;_confirmed=_rng.Capture();_playback.Commit(before,_after,turn);
+        _results.Add(new{Move=MoveId.Bounce,Kind="REAL_TWO_TURN_CONTINUATION_PRIVATE_INPUTS",
+            SourceVisualParity="DEDICATED_NATIVE_CHOREOGRAPHY_PENDING",Before=before,After=_after,Turn=turn,
+            ConfirmedRandom=_confirmed,Events=_playback.Pending.ToArray()});Render();
+    }
+
     private void BeginSourceAi003()
     {
         _playback.Cancel();_tick=0;_rng=new(3);
@@ -63,7 +87,7 @@ public partial class BattleAnimationGallery003 : Control
         _playback.Commit(before,_after,turn);
         _results.Add(new{TrainerSymbol=trainer,Generation=trace,Decision=decision,Before=before,After=_after,Turn=turn,ConfirmedRandom=_confirmed,Kind="AUTHENTIC_SOURCE_TEAM_DIRECTED_PRIVATE_PLAYER_STATE",Events=_playback.Pending.ToArray()});Render();
     }
-    private void Render(){_overlay.Visual003=_playback.Busy?_playback.Sample:null;_overlay.Present(_playback.Sample.Snapshot);}
+    private void Render(){_overlay.Visual003=_playback.Sample.Snapshot is not null?_playback.Sample:null;_overlay.Present(_playback.Sample.Snapshot);}
     public override async void _PhysicsProcess(double delta)
     {
         if(_finishing||_overlay is null)return;
@@ -73,18 +97,27 @@ public partial class BattleAnimationGallery003 : Control
             if (_overlay.GetChildCount() != 0)
                 throw new InvalidOperationException("Transient visual nodes accumulated in the overlay.");
             var sample=_playback.Sample;
-            if(sample.Event is{} clip&&sample.Tick>=clip.Duration/2&&_captured.Add(clip.Id))
+            if(sample.Event is{} clip&&(sample.Tick>=clip.Duration/2||clip.RequiresConfirmation)&&_captured.Add(clip.Id))
             {
                 _finishing=true;await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                 using var image=GetViewport().GetTexture().GetImage();image.SavePng(Path.Combine(Output,$"{CaseName003}-{clip.Kind}-{clip.Id}.png"));_finishing=false;
+                if(clip.RequiresConfirmation)_playback.ConfirmMessage();
             }
             _playback.Advance();Render();
             if(_playback.Busy)return;
             if(_playback.Sample.Snapshot!=_after)throw new InvalidOperationException("Final visual snapshot differs from confirmed result.");
+            if(_twoTurnBattle002 is not null&&!_bounceStrike002)
+            {
+                _finishing=true;await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                using var settled=GetViewport().GetTexture().GetImage();
+                settled.SavePng(Path.Combine(Output,"BounceCharge-settled.png"));_finishing=false;
+                BeginBounceStrike002();return;
+            }
             _case++;
+            if(WaterMechanics002&&_case==Cases.Length)_case++;
             if(_case<=Cases.Length){NextCase();return;}
             _finishing=true;
-            System.IO.File.WriteAllText(Path.Combine(Output,"animation-gallery.json"),JsonSerializer.Serialize(new{Status="PASS",Kind="REAL_BATTLE_RESULTS_VISUAL_GALLERY_NOT_CAMPAIGN",Moves=Cases.Length,SourceTrainerCases=1,CombatRngUnchangedDuringVisualTime=true,TemporarySceneNodesCreated=0,OverlayChildNodesCheckedEveryTick=true,Results=_results},new JsonSerializerOptions{WriteIndented=true}));
+            System.IO.File.WriteAllText(Path.Combine(Output,"animation-gallery.json"),JsonSerializer.Serialize(new{Status="PASS",Kind="REAL_BATTLE_RESULTS_VISUAL_GALLERY_NOT_CAMPAIGN",Moves=Cases.Length,SourceTrainerCases=WaterMechanics002?0:1,CombatRngUnchangedDuringVisualTime=true,TemporarySceneNodesCreated=0,OverlayChildNodesCheckedEveryTick=true,Results=_results},new JsonSerializerOptions{WriteIndented=true}));
             GetTree().Quit();
         }
         catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}

@@ -82,7 +82,9 @@ public sealed class BattleVisualPlayback003
                     ? clip.Before.Message : clip.After.Message,
                 Phase="Message", Choices=null, CaptureYesNo006=false, CaptureDex006=null
             };
-            return new(view,clip,_tick,Busy,Transition,TrainerSymbol,PlayerGender,_playerVisible,_opponentVisible);
+            return new(view,clip,_tick,Busy,Transition,TrainerSymbol,PlayerGender,
+                _playerVisible && view?.PlayerAirborne002 != true,
+                _opponentVisible && view?.OpponentAirborne002 != true);
         }
     }
     public void CommitCaptureDexFade006(CampaignBattleSnapshot before,CampaignBattleSnapshot after)
@@ -349,6 +351,8 @@ public sealed class BattleVisualPlayback003
             foreach(bool player in resolved.PlayerActionOrder003??new[]{true,false})
             {
                 var action=player?resolved.Player:resolved.Opponent;int actor=player?0:1;
+                if (action.TwoTurn002 is { Charging:false })
+                    current=player?current with{PlayerAirborne002=false}:current with{OpponentAirborne002=false};
                 if(action.Executed&&action.Move is{} move)
                 {
                     string name=Name(current,actor);
@@ -369,7 +373,22 @@ public sealed class BattleVisualPlayback003
                             Message("AquaRingFailed",actor,current,"But it failed!");
                         continue;
                     }
-                    if (move is MoveId.Bind or MoveId.Wrap or MoveId.Rollout or MoveId.Stockpile or MoveId.SpitUp or MoveId.Swallow or MoveId.Soak)
+                    if (action.TwoTurn002 is { } twoTurn)
+                    {
+                        if (twoTurn.UsedPowerHerb)
+                            Message("PowerHerb",actor,current,name+" became fully charged due to its Power Herb!");
+                        if (twoTurn.Charging)
+                        {
+                            current=player?current with{PlayerAirborne002=true}:current with{OpponentAirborne002=true};
+                            // Confirmed visibility boundary; the dedicated source
+                            // Bounce sprite choreography is tracked separately.
+                            Add(BattleVisualKind003.Outcome,actor,30,current);
+                            continue;
+                        }
+                    }
+                    if (action.AvoidedAirborne002 || move == MoveId.Bounce)
+                        Add(BattleVisualKind003.Outcome,actor,30,current);
+                    else if (move is MoveId.Bind or MoveId.Wrap or MoveId.Rollout or MoveId.Stockpile or MoveId.SpitUp or MoveId.Swallow or MoveId.Soak)
                         Add(BattleVisualKind003.Outcome,actor,30,current);
                     else
                         Add(BattleVisualKind003.Move,actor,MoveVisualRules003.Duration(move),current,move,action.Hit);
@@ -411,6 +430,8 @@ public sealed class BattleVisualPlayback003
                     if (action.Stockpile is { Succeeded:false } stockpileFailed
                         && (move != MoveId.SpitUp || stockpileFailed.Before == 0))
                         Message("StockpileFailed",actor,current,"But it failed!");
+                    if (action.AvoidedAirborne002)
+                        Message("AirborneAvoided",actor^1,current,Name(current,actor^1)+" avoided the attack!");
                     if(action.BlockedByProtection)Message("Protection",actor,current,Name(current,actor^1)+" protected itself!");
                     else if(action.Accuracy is {Hit:false})Message("Miss",actor,current,name+"'s attack missed!");
                     if(action.FixedStrikes is null && (action.DrainHealHp>0||action.Recovery is{Restored:>0}))

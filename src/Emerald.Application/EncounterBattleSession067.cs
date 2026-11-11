@@ -181,6 +181,7 @@ public sealed class EncounterBattleSession067
                     if(!CaptureAllowed)return Reject(_state.CampaignServices005?.Acquisition006?.Pokedex is null
                         ? "This legacy save has no recorded Pokédex history; capture cannot use an invented caught count."
                         : "Capture prohibited by encounter");
+                    if (Battle.OpponentAirborne002) return Reject("Cannot throw a ball! There's no Pokémon in sight!");
                     if(Party.Count>=PartyState.MaxPartySize&&!Storage.TryFindFree(out _))return Reject("Party and PC storage are full");
                     if(Party.Slots.Any(member=>member?.Personality==_opponent.Personality))return Reject("Encounter identity already exists");
                     if(Storage.Contains(_opponent.Personality))return Reject("Encounter identity already exists in PC storage");

@@ -51,7 +51,9 @@ public readonly record struct ActionResult(
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] RolloutAction067? Rollout=null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? RainStarted=null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] StockpileEffect067? Stockpile=null,
-    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? SoakApplied=null);
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? SoakApplied=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] TwoTurnAction002? TwoTurn002=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool AvoidedAirborne002=false);
 public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -92,6 +94,8 @@ public sealed partial class BattleState
     public bool IsDoubleBattle=>_participants.Length==4;
     public PersistentPokemon Player {get=>Acting.Pokemon;private set=>Acting.Pokemon=value;}
     public PersistentPokemon Opponent {get=>Target.Pokemon;private set=>Target.Pokemon=value;}
+    public bool PlayerAirborne002 => Acting.Volatile.ChargedMove == MoveId.Bounce;
+    public bool OpponentAirborne002 => Target.Volatile.ChargedMove == MoveId.Bounce;
     public IReadOnlyList<PokemonType> PlayerTypes => Acting.Types;
     public IReadOnlyList<PokemonType> OpponentTypes => Target.Types;
     internal PersistentPokemon OwnedPlayer => Acting.OwnedPokemon;
@@ -108,7 +112,8 @@ public sealed partial class BattleState
     public MoveId? RequiredMove(bool player)
     {
         var participant = player ? Acting : Target;
-        return participant.Hp > 0 && participant.Volatile.RolloutHits != 0 ? MoveId.Rollout : null;
+        return participant.Hp == 0 ? null : participant.Volatile.ChargedMove
+            ?? (participant.Volatile.RolloutHits != 0 ? MoveId.Rollout : null);
     }
 
     public bool CanSelectMove(MoveId move,bool player)
@@ -513,7 +518,11 @@ public sealed partial class BattleState
         _synchronizeReactions067.Clear();
         int acting=player?_attackerIndex:_defenderIndex;
         bool frozenBefore=_participants[acting].Status.Condition==PrimaryStatusCondition.Freeze;
+        bool chargedBefore=_participants[acting].Volatile.ChargedMove is not null;
+        bool activeHerbBefore=_participants[acting].HeldItem==ItemId.PowerHerb
+            && SourceEntryItemRules067.Active(_participants[acting].Pokemon.AbilityId);
         var result=ExecuteCore067(move,player,ref random,targetHasActed,actedParticipants);
+        result=CompleteTwoTurn002(result,acting,chargedBefore,activeHerbBefore);
         if(frozenBefore&&_participants[acting].Status.Condition==PrimaryStatusCondition.None&&result.Move is{} resolvedThaw&&SourceThawRules067.ThawsUser(resolvedThaw))result=result with{ThawedUser=true};
         result=CompleteContactPhase067(result,player,ref random);
         result=CompleteCrashPhase067(result,player);
@@ -529,6 +538,7 @@ public sealed partial class BattleState
             if (_participants[id].Hp != 0) continue;
             _participants[id].ClearPrimaryStatusOnFaint();
             _participants[id].Volatile.RolloutHits = 0;
+            _participants[id].Volatile.ChargedMove = null;
             ClearBindingOnExit067(id);
         }
         if(items.Count>0)result=result with{StatItems=(result.StatItems??[]).Concat(items).ToArray()};
@@ -589,6 +599,7 @@ public sealed partial class BattleState
             // Source gLastMoves is written at PP deduction, even on a miss.
             volatileState.RecordMove(move);
         }
+        if (move == MoveId.Bounce && BeginTwoTurn002(player) is {} charging) return charging;
         if(move==MoveId.FocusEnergy){bool applied=volatileState.TryApplyFocusEnergy();LastMessage=applied?"The user is getting pumped":"Focus Energy failed";return new(true,true,move,null,null);}
         if(SourceProtectionRules067.Contains(move))return ExecuteProtection067(player,move,targetHasActed,actedParticipants,ref random);
         if(IsEntryHazardMove067(move))return PlaceEntryHazard067(player?_attackerIndex:_defenderIndex,move);
@@ -607,6 +618,8 @@ public sealed partial class BattleState
         bool primaryStat=SourceDirectMoveCatalog067.IsPrimaryStatChange(move);
         if(IsDoubleBattle&&IsGroupStatMove(move))return ExecuteGroupStatAction(data,ref random);
         if(IsDoubleBattle&&IsSpreadDamageMove(move))return ExecuteSpreadDamageAction(data,actedParticipants!,ref random);
+        if (AvoidsAirborne002(move,player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex))
+            return new(true,false,move,null,null,AvoidedAirborne002:true);
         if(IsProtectedTarget067(move,player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex))return new(true,false,move,null,null,BlockedByProtection:true);
         var targetAbility=ResolveTargetAbility067(player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex,data);
         if(targetAbility is not null)

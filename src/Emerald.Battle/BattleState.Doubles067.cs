@@ -50,6 +50,8 @@ public sealed partial class BattleState
     }
     private static void ValidateDoublesMove(MoveId move)
     {
+        if (move == MoveId.Bounce)
+            throw new NotSupportedException("Bounce target retention and automatic four-active choices require a separate reviewed continuation.");
         if(!HasPrimaryHandler(move))throw new NotSupportedException("Primary move not implemented: "+move);
         _=SourceContactRules067.MoveFlags(move);
         string target=BattleSourceRules.Target(move);

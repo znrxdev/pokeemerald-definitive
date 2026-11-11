@@ -42,6 +42,7 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
                 labels.Length==0?null:labels.Skip(_selection/4*4).Take(4).ToArray(),_selection%4)
             {
                 Terrain002=battle.Terrain002,
+                PlayerAirborne002=state.PlayerAirborne002,OpponentAirborne002=state.OpponentAirborne002,
                 PlayerIdentity003=battle.Party.Active!.Personality,OpponentIdentity003=battle.OpponentPersonality,
                 PlayerName=battle.Party.Active!.Nickname??SpeciesCatalog.Get(state.Player.Species).Name,
                 OpponentName=SpeciesCatalog.Get(state.Opponent.Species).Name,
