@@ -68,6 +68,7 @@ public sealed partial class NativeMovementScheduler : IMovementScheduler, IObjec
         if (_active.ContainsKey(token) || _completed.Contains(token)) throw new InvalidOperationException("Duplicate movement request.");
         var request = new NativeMovementRequest(executionId, objectId, direction, steps, 0, token, false, false, allowScriptedOverlap);
         _active[token] = request;
+        ResetAmbientCallbackForHeldMovement002(objectId);
         return request;
     }
 
@@ -86,6 +87,7 @@ public sealed partial class NativeMovementScheduler : IMovementScheduler, IObjec
         var token = $"{executionId}|{++_nextRequestId}|{objectId}|{direction}|{steps}|in-place";
         var request = new NativeMovementRequest(executionId, objectId, direction, steps, 0, token, true);
         _active[token] = request;
+        ResetAmbientCallbackForHeldMovement002(objectId);
         return request;
     }
 
@@ -101,6 +103,7 @@ public sealed partial class NativeMovementScheduler : IMovementScheduler, IObjec
         var token = $"{executionId}|{++_nextRequestId}|{objectId}|delay|{steps}";
         var request = new NativeMovementRequest(executionId, objectId, Facing.Down, steps, 0, token, false, true);
         _active[token] = request;
+        ResetAmbientCallbackForHeldMovement002(objectId);
         return request;
     }
 
@@ -115,8 +118,12 @@ public sealed partial class NativeMovementScheduler : IMovementScheduler, IObjec
         }
         if (_registry is null || _registry.CurrentMap != _world.CurrentMap || _registry.Find(objectId) is not { } npc)
             throw new InvalidOperationException($"Object '{objectId}' is not registered on map '{_world.CurrentMap}'.");
+        npc.ResetFacingCallback002();
         npc.SetFacing(direction);
     }
+
+    private void ResetAmbientCallbackForHeldMovement002(string objectId)
+        => _registry?.Find(objectId)?.ResetFacingCallback002();
 
     public NativeMovementRequest Tick(string executionId, string token)
     {

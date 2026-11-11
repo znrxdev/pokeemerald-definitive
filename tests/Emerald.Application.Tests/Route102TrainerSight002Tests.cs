@@ -75,6 +75,7 @@ public sealed class Route102TrainerSight002Tests
         Assert.True(events.TrainerBattles!.Phase == TrainerCampaignPhase098.Intro,
             $"{events.Snapshot.LastResult} phase={events.Snapshot.Phase} pc={events.ProgramCounter}");
         Assert.Equal((npcX, npcY, facing), (actor.X, actor.Y, actor.Facing));
+        Assert.Equal("MOVEMENT_TYPE_FACE_"+facing.ToString().ToUpperInvariant(),actor.MovementType);
         Assert.Equal(playerFacing, world.Facing);
         Assert.Contains(events.MovementSignals, signal => signal.Command == "emote_exclamation_mark");
 

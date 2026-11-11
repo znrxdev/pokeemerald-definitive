@@ -259,7 +259,13 @@ public sealed partial class NativeNpcState
         MovementType = definition.MovementType;
         X = definition.X; Y = definition.Y; Facing = definition.Facing;
     }
-    public void SetMovementLocked(bool locked) => MovementLocked = locked;
+    public void SetMovementLocked(bool locked)
+    {
+        // Clearing held movement resets the source sprite callback; freezeall
+        // instead pauses it at the Application event-owner boundary.
+        if (MovementLocked && !locked) ResetFacingCallback002();
+        MovementLocked = locked;
+    }
     public void SetFacing(Facing direction) => Facing = direction;
     // MovementAction_FaceOriginalDirection indexes the current movement type,
     // including setobjectmovementtype changes made by a map/event callback.
@@ -269,25 +275,27 @@ public sealed partial class NativeNpcState
         "MOVEMENT_TYPE_FACE_DOWN" or "MOVEMENT_TYPE_LOOK_AROUND" or "MOVEMENT_TYPE_WANDER_AROUND" => Facing.Down,
         "MOVEMENT_TYPE_FACE_LEFT" => Facing.Left,
         "MOVEMENT_TYPE_FACE_RIGHT" => Facing.Right,
-        _ => Definition.Facing
+        _ => SourceNpcFacing002.InitialFacing(MovementType, Definition.Facing)
     };
     public void SetPosition(ushort x, ushort y) { X = x; Y = y; }
     public void SetMovementType(string movementType)
     {
         if (!IsSupportedMovementType(movementType)) throw new ArgumentException($"Unsupported movement type '{movementType}'.", nameof(movementType));
         MovementType = movementType;
+        ResetFacingCallback002();
         Facing = movementType switch
         {
             "MOVEMENT_TYPE_FACE_UP" => Facing.Up,
             "MOVEMENT_TYPE_FACE_DOWN" => Facing.Down,
             "MOVEMENT_TYPE_FACE_LEFT" => Facing.Left,
             "MOVEMENT_TYPE_FACE_RIGHT" => Facing.Right,
-            _ => Facing
+            _ => SourceNpcFacing002.InitialFacing(movementType, Facing)
         };
     }
     public static bool IsSupportedMovementType(string movementType)
         => movementType is "MOVEMENT_TYPE_FACE_UP" or "MOVEMENT_TYPE_FACE_DOWN" or "MOVEMENT_TYPE_FACE_LEFT" or "MOVEMENT_TYPE_FACE_RIGHT"
-            or "MOVEMENT_TYPE_WANDER_AROUND" or "MOVEMENT_TYPE_LOOK_AROUND" or "MOVEMENT_TYPE_INVISIBLE";
+            or "MOVEMENT_TYPE_WANDER_AROUND" or "MOVEMENT_TYPE_LOOK_AROUND" or "MOVEMENT_TYPE_INVISIBLE"
+            || SourceNpcFacing002.IsPair(movementType);
     public bool TryMove(WorldState world, Facing direction)
     {
         if (MovementLocked || world.CurrentMap != Definition.Map) return false;

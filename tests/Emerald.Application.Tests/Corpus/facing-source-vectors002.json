@@ -1,0 +1,108 @@
+{
+  "task": "C002-R35-FACE-TWO-DIRECTIONS",
+  "status": "SOURCE_VERIFIED_STATIC_VECTORS_NOT_EXECUTED",
+  "oracle": "Literal expectations independently deduced from frozen C branches; no candidate C# execution or C execution.",
+  "source": {
+    "directions": "src/event_object_movement.c:4007-4114,4154-4173",
+    "near": "src/event_object_movement.c:3976-4005",
+    "callbacks": "src/event_object_movement.c:4493-4790,6892-6906,7010-7058,10980-10993",
+    "tables": "src/data/object_events/movement_type_func_tables.h:23-35,55,67,107,117,127,137"
+  },
+  "direction_columns": [
+    "MOVEMENT_TYPE_FACE_DOWN_AND_UP",
+    "MOVEMENT_TYPE_FACE_LEFT_AND_RIGHT",
+    "MOVEMENT_TYPE_FACE_UP_AND_LEFT",
+    "MOVEMENT_TYPE_FACE_UP_AND_RIGHT",
+    "MOVEMENT_TYPE_FACE_DOWN_AND_LEFT",
+    "MOVEMENT_TYPE_FACE_DOWN_AND_RIGHT"
+  ],
+  "follow_precondition": { "dash": true, "trainerType": "TRAINER_TYPE_NORMAL", "sight": 3 },
+  "follow_vectors": [
+    { "dx":  1, "dy": -3, "expected": ["Up",   "Right", "Up",   "Up",    "Down", "Right"] },
+    { "dx":  3, "dy": -1, "expected": ["Up",   "Right", "Up",   "Right", "Down", "Right"] },
+    { "dx":  3, "dy":  1, "expected": ["Down", "Right", "Up",   "Right", "Down", "Right"] },
+    { "dx":  1, "dy":  3, "expected": ["Down", "Right", "Up",   "Right", "Down", "Down"] },
+    { "dx": -1, "dy":  3, "expected": ["Down", "Left",  "Left", "Up",    "Down", "Down"] },
+    { "dx": -3, "dy":  1, "expected": ["Down", "Left",  "Left", "Up",    "Left", "Down"] },
+    { "dx": -3, "dy": -1, "expected": ["Up",   "Left",  "Left", "Up",    "Left", "Down"] },
+    { "dx": -1, "dy": -3, "expected": ["Up",   "Left",  "Up",   "Up",    "Left", "Down"] },
+    { "dx":  3, "dy": -3, "expected": ["Up",   "Right", "Up",   "Up",    "Down", "Right"] },
+    { "dx":  3, "dy":  3, "expected": ["Down", "Right", "Up",   "Right", "Down", "Down"] },
+    { "dx": -3, "dy":  3, "expected": ["Down", "Left",  "Left", "Up",    "Down", "Down"] },
+    { "dx": -3, "dy": -3, "expected": ["Up",   "Left",  "Up",   "Up",    "Left", "Down"] },
+    { "dx":  0, "dy": -3, "expected": ["Up",   "Right", "Up",   "Up",    "Down", "Right"] },
+    { "dx":  3, "dy":  0, "expected": ["Down", "Right", "Up",   "Right", "Down", "Right"] },
+    { "dx":  0, "dy":  3, "expected": ["Down", "Right", "Up",   "Right", "Down", "Down"] },
+    { "dx": -3, "dy":  0, "expected": ["Down", "Left",  "Left", "Up",    "Left", "Down"] },
+    { "dx":  0, "dy":  0, "expected": ["Down", "Right", "Up",   "Right", "Down", "Down"], "note": "Pure vector edge only; occupied player/NPC overlap is not a legal gameplay fixture." }
+  ],
+  "near_vectors": [
+    { "dash": true,  "trainerType": "TRAINER_TYPE_NORMAL",             "dx":  3, "dy":  3, "sight": 3, "expected": true },
+    { "dash": true,  "trainerType": "TRAINER_TYPE_BURIED",             "dx": -3, "dy": -3, "sight": 3, "expected": true },
+    { "dash": false, "trainerType": "TRAINER_TYPE_NORMAL",             "dx":  0, "dy":  1, "sight": 3, "expected": false },
+    { "dash": true,  "trainerType": "TRAINER_TYPE_SEE_ALL_DIRECTIONS", "dx":  0, "dy":  1, "sight": 3, "expected": false },
+    { "dash": true,  "trainerType": "TRAINER_TYPE_NORMAL",             "dx":  4, "dy":  0, "sight": 3, "expected": false },
+    { "dash": true,  "trainerType": "TRAINER_TYPE_NORMAL",             "dx":  0, "dy": -4, "sight": 3, "expected": false }
+  ],
+  "initial_by_column": {
+    "facing": ["Down", "Left", "Up", "Up", "Down", "Down"],
+    "delay_for_random16_0": [32, 32, 32, 32, 32, 32],
+    "delay_for_random16_1": [64, 64, 48, 48, 48, 48],
+    "delay_for_random16_2": [96, 96, 64, 64, 64, 64],
+    "delay_for_random16_3": [128, 128, 80, 80, 80, 80],
+    "draws_on_first_callback": 1,
+    "phase_after_first_callback": 3,
+    "direction_for_even_random16": ["Down", "Left", "Up", "Up", "Down", "Down"],
+    "direction_for_odd_random16": ["Up", "Right", "Left", "Right", "Left", "Right"]
+  },
+  "callback_timebase": "Zero is the first eligible sprite callback, not constructor time, wall clock, render frame or absolute Application tick. Paused callbacks are not elapsed time.",
+  "clock_vectors": [
+    {
+      "id": "NO_DASH_LITERAL_SEQUENCE",
+      "movementType": "MOVEMENT_TYPE_FACE_DOWN_AND_RIGHT",
+      "initialFacing": "Down",
+      "steps": [
+        { "callback": 0, "random16": [0],    "expectedFacing": "Down",  "expectedTimer": 32, "expectedPhase": 3, "draws": 1 },
+        { "callback": 1, "random16": [],     "expectedFacing": "Down",  "expectedTimer": 31, "expectedPhase": 3, "draws": 0 },
+        { "callbacks": [2,30], "random16": [], "expectedFacing": "Down", "expectedTimerAtEnd": 2, "draws": 0 },
+        { "callback": 31, "random16": [],    "expectedFacing": "Down",  "expectedTimer": 1,  "expectedPhase": 3, "draws": 0 },
+        { "callback": 32, "random16": [1,2], "expectedFacing": "Right", "expectedTimer": 64, "expectedPhase": 3, "draws": 2, "drawOrder": ["direction", "delay"] },
+        { "callbacks": [33,94], "random16": [], "expectedFacing": "Right", "expectedTimerAtEnd": 2, "draws": 0 },
+        { "callback": 95, "random16": [],    "expectedFacing": "Right", "expectedTimer": 1,  "expectedPhase": 3, "draws": 0 },
+        { "callback": 96, "random16": [1,3], "expectedFacing": "Right", "expectedTimer": 80, "expectedPhase": 3, "draws": 2, "note": "Same facing still consumes a direction draw." }
+      ],
+      "dash": false,
+      "totalDrawsThroughCallback96": 5
+    },
+    {
+      "id": "DASH_INTERRUPTS_BEFORE_EXPIRY",
+      "movementType": "MOVEMENT_TYPE_FACE_DOWN_AND_RIGHT",
+      "initialFacing": "Down",
+      "trainerType": "TRAINER_TYPE_NORMAL",
+      "sight": 3,
+      "steps": [
+        { "callback": 0, "dash": false, "dx": 3, "dy": 2, "random16": [3], "expectedFacing": "Down",  "expectedTimer": 80, "draws": 1 },
+        { "callback": 1, "dash": false, "dx": 3, "dy": 2, "random16": [],  "expectedFacing": "Down",  "expectedTimer": 79, "draws": 0 },
+        { "callback": 2, "dash": true,  "dx": 3, "dy": 2, "random16": [0], "expectedFacing": "Right", "expectedTimer": 32, "draws": 1, "drawOrder": ["delay"] },
+        { "callback": 3, "dash": true,  "dx": 0, "dy": 3, "random16": [1], "expectedFacing": "Down",  "expectedTimer": 48, "draws": 1, "drawOrder": ["delay"] },
+        { "callback": 4, "dash": false, "dx": 0, "dy": 3, "random16": [],  "expectedFacing": "Down",  "expectedTimer": 47, "draws": 0 }
+      ],
+      "totalDrawsThroughCallback4": 3
+    }
+  ],
+  "residency_coordinate_system": "Unpadded map coords relative to source camera focus, at rest; not the renderer viewport. Current OR initial inside retains an active object.",
+  "residency_vectors": [
+    { "dx": -9, "dy": -7, "inside": true },
+    { "dx": 10, "dy": 9, "inside": true },
+    { "dx": -10, "dy": 0, "inside": false },
+    { "dx": 11, "dy": 0, "inside": false },
+    { "dx": 0, "dy": -8, "inside": false },
+    { "dx": 0, "dy": 10, "inside": false }
+  ],
+  "lifecycle_vectors": [
+    { "id": "FREEZE", "before": { "phase": 3, "timer": 7, "facing": "Right" }, "suppressedCallbacks": 100, "after": { "phase": 3, "timer": 7, "facing": "Right" }, "draws": 0 },
+    { "id": "SAVE_CAPTURE", "before": { "phase": 3, "timer": 7, "facing": "Right" }, "afterRuntime": { "phase": 3, "timer": 7, "facing": "Right" }, "draws": 0, "timerSerialized": false },
+    { "id": "LOAD_ACTIVE_SPRITE", "savedFacing": "Right", "movementType": "MOVEMENT_TYPE_FACE_DOWN_AND_RIGHT", "phaseBeforeFirstCallback": 0, "random16": [2], "afterFirstCallback": { "phase": 3, "timer": 64, "facing": "Right" }, "draws": 1, "cycleChanged": false },
+    { "id": "DESPAWN_RESPAWN_FROM_TEMPLATE", "previousFacing": "Right", "movementType": "MOVEMENT_TYPE_FACE_DOWN_AND_RIGHT", "phaseBeforeFirstCallback": 0, "random16": [0], "afterFirstCallback": { "phase": 3, "timer": 32, "facing": "Down" }, "draws": 1, "cycleChanged": false }
+  ]
+}

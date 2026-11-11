@@ -76,11 +76,19 @@ public sealed partial class WorldEventSession
         var movement = new TimedMovementProgram("TrainerApproach", "src/trainer_see.c",
             "06227C0EE2F2D400F9F8D7ED60C9374A3055E79340B95914B2EDD98BDD1D2918",
             commands.Select(NativeSourceMovementCompiler.DecodeTimed).ToArray());
+        int dx = actor.Facing == Facing.Right ? 1 : actor.Facing == Facing.Left ? -1 : 0;
+        int dy = actor.Facing == Facing.Down ? 1 : actor.Facing == Facing.Up ? -1 : 0;
         return
         [
             new(EventOpCode.LockAll), cue,
             new(EventOpCode.ApplyMovement, movement.Label, Target: id, Argument2: JsonSerializer.Serialize(movement)),
             new(EventOpCode.WaitMovement, Target: id),
+            // TrainerMoveToPlayer fixes the final facing and overrides the
+            // source template after approaching. Do not restart an ambient
+            // two-direction callback behind the completed encounter.
+            new(EventOpCode.SetObjectMovementType, "MOVEMENT_TYPE_FACE_" + actor.Facing.ToString().ToUpperInvariant(), Target: id),
+            new(EventOpCode.SetObjectPermanentPosition, Value: actor.X + dx * (distance - 1),
+                Value2: actor.Y + dy * (distance - 1), Target: id),
             new(EventOpCode.Face, TerrainRules.Opposite(actor.Facing).ToString()),
             // Enter the facing and battle sequence after the cue.
             new(EventOpCode.Jump, "3"),

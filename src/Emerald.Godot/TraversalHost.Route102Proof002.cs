@@ -12,6 +12,8 @@ public partial class TraversalHost
     private int _route102ProofFrames;
     private bool _route102Captured, _route102GrassTarget;
     private bool _route102ApproachCaptured, _route102TrainerCaptured;
+    private readonly HashSet<Facing> _route102TianaFacing002 = [];
+    private int _route102TianaWait002;
 
     private void DriveRoute102Proof002()
     {
@@ -54,7 +56,7 @@ public partial class TraversalHost
             {DriveWallyHouseProof002();return;}
             if(_route102ProofMode is "surf-locked" or "surf-write" or "surf-read" or "surf-party")
             {DriveSurfProof002();return;}
-            if (_route102ProofMode == "read")
+            if (_route102ProofMode is "read" or "tiana-read")
             {
                 if (_session.SaveBlockedReason is null) FinishRoute102Proof002();
                 return;
@@ -65,7 +67,12 @@ public partial class TraversalHost
                 if (_battleVisual003.WaitingForConfirmation) TrainerProofKey(Key.Z);
                 return;
             }
-            bool trainerProof = _route102ProofMode == "trainer";
+            bool tianaProof = _route102ProofMode == "tiana";
+            bool trainerProof = _route102ProofMode is "trainer" or "tiana";
+            if(tianaProof && view.Map=="MAP_ROUTE102" && _session.Actors.FirstOrDefault(a=>a.LocalId=="LOCALID_4") is {} tiana)
+            {
+                if(_route102TianaFacing002.Add(tiana.Facing))Capture("route102-tiana-facing-"+tiana.Facing);
+            }
             if (trainerProof && events.Emotes.Count > 0 && !_route102ApproachCaptured)
             {
                 _route102ApproachCaptured = true;
@@ -139,15 +146,22 @@ public partial class TraversalHost
             {
                 Inject(null);
                 if (_session.SaveBlockedReason is not null) return;
-                if (events.TrainerBattles.Request?.TrainerSymbol != "TRAINER_CALVIN_1" ||
+                string expected=tianaProof?"TRAINER_TIANA":"TRAINER_CALVIN_1";
+                string flag=tianaProof?"FLAG_NATIVE_BIT_1883":"FLAG_NATIVE_BIT_1598";
+                if (events.TrainerBattles.Request?.TrainerSymbol != expected ||
                     !events.Signals.Any(signal => signal.Kind == "TrainerSight") ||
-                    !_session.WorldSnapshot.Flags.Contains("FLAG_NATIVE_BIT_1598") ||
+                    !_session.WorldSnapshot.Flags.Contains(flag) ||
                     events.TrainerBattles.ActiveSession?.LastResolvedTurn is null)
-                    throw new InvalidOperationException("Expected a real Calvin victory after the source sight event.");
+                    throw new InvalidOperationException("Expected a real "+expected+" victory after the source sight event.");
+                if(tianaProof && (!_route102TianaFacing002.SetEquals(new[]{Facing.Down,Facing.Right}) ||
+                    !_session.Signals.Any(s=>s.Kind=="AmbientFacingChanged"&&s.Detail.StartsWith("LOCALID_4:",StringComparison.Ordinal))))
+                    throw new InvalidOperationException("Tiana's two source facings were not observed without actor injection.");
                 TrainerProofKey(Key.F5);
                 FinishRoute102Proof002();
                 return;
             }
+            if(tianaProof && view is {Map:"MAP_ROUTE102",X:11,Y:8} && _route102TianaWait002++<180)
+            {Inject(null);return;}
             if (!trainerProof && _session.Signals.Any(signal => signal.Kind == "WildBattleReturned" && signal.Map == "MAP_ROUTE102"))
             {
                 Inject(null);
@@ -165,6 +179,10 @@ public partial class TraversalHost
                 "MAP_LITTLEROOT_TOWN" => view is { X: 11, Y: 0 } ? Facing.Up : StoryReplay066.Toward(_session, 11, 0),
                 "MAP_ROUTE101" => view is { X: 10, Y: 0 } ? Facing.Up : StoryReplay066.Toward(_session, 10, 0),
                 "MAP_OLDALE_TOWN" => view is { X: 0, Y: 10 } ? Facing.Left : StoryReplay066.Toward(_session, 0, 10),
+                "MAP_PETALBURG_CITY_MART" when tianaProof => StoryReplay066.Toward(_session,3,7),
+                "MAP_PETALBURG_CITY" when tianaProof => view is {X:29,Y:16}?Facing.Right:StoryReplay066.Toward(_session,29,16),
+                "MAP_ROUTE102" when tianaProof => StoryReplay066.Toward(_session,
+                    _route102TianaWait002<180?11:8,_route102TianaWait002<180?8:10),
                 "MAP_ROUTE102" => trainerProof ? StoryReplay066.Toward(_session, 33, 17)
                     : StoryReplay066.Toward(_session, _route102GrassTarget ? 39 : 38, 4),
                 _ => throw new InvalidOperationException("Unexpected campaign map " + view.Map)
@@ -195,11 +213,13 @@ public partial class TraversalHost
             TrainerPhase = _session.Events?.TrainerBattles?.Phase.ToString(),
             TrainerTurn = _session.Events?.TrainerBattles?.ActiveSession?.LastResolvedTurn,
             TrainerSignals = _session.Events?.Signals.Where(signal => signal.Kind == "TrainerSight"),
+            AmbientFacingSignals=_session.Signals.Where(signal=>signal.Kind=="AmbientFacingChanged"),
+            TianaFacingObserved=_route102TianaFacing002,Actors=_session.Actors,
+            PrivatePartyOrFlagsInjected=false,PrivateTrainerFacingInjected=false,
             _session.GameState.Wallet.Money
         }, new JsonSerializerOptions { WriteIndented = true });
         GD.Print("ROUTE102 PASS " + _route102ProofMode);
-        _finishing = true;
-        GetTree().Quit();
+        FinishPokedexProcess002(); // Shared diagnostic audio/render shutdown.
     }
 }
 #endif

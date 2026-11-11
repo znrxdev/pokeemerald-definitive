@@ -119,7 +119,8 @@ public sealed partial class TraversalSession : IEventWarpService
         _checkpoints.Add(Snapshot);
     }
     private SourceObjectEvent[] ObjectDefinitions002(WorldMap map) => map.Objects.Select(o=>new SourceObjectEvent(map.Id,o.LocalId,o.GraphicsId,o.X,o.Y,
-        o.MovementType.EndsWith("_UP",StringComparison.Ordinal)?Facing.Up:o.MovementType.EndsWith("_LEFT",StringComparison.Ordinal)?Facing.Left:o.MovementType.EndsWith("_RIGHT",StringComparison.Ordinal)?Facing.Right:Facing.Down,
+        SourceNpcFacing002.InitialFacing(o.MovementType,
+            o.MovementType.EndsWith("_UP",StringComparison.Ordinal)?Facing.Up:o.MovementType.EndsWith("_LEFT",StringComparison.Ordinal)?Facing.Left:o.MovementType.EndsWith("_RIGHT",StringComparison.Ordinal)?Facing.Right:Facing.Down),
         o.MovementType,ScriptFor(o),"",$"data/maps/{map.Name}/map.json",o.Flag,o.MovementRangeX,o.MovementRangeY)).ToArray();
     private void EnterMap(bool restoreStable=false,bool preserveSourceMovement002=false)
     {
@@ -134,6 +135,7 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         ResetWildOnMapEntry();
         _ambientWalks008.Clear();
+        _ambientFacingInView002.Clear();
         _ambientEntry008 = _tick;
         _world.ResetMapMetatiles(_world.CurrentMap);
         var map=Catalogue.Find(_world.CurrentMap)!;
@@ -226,6 +228,7 @@ public sealed partial class TraversalSession : IEventWarpService
         if(scriptedOwner && _remaining==0){_from=_to=_world.Position;return Snapshot;}
         if(RecoveryOwnsInput)return Snapshot;
         if(!SurfOwnsInput002)AdvanceAmbientWalks008();
+        if(!SurfOwnsInput002)AdvanceAmbientFacing002();
         if (_remaining == 0 && TryTrainerSight002()) return Snapshot;
         if (_remaining==0 && held.HasValue)TryCommand(held.Value, runHeld);
         if (_remaining>0 && --_remaining==0)
