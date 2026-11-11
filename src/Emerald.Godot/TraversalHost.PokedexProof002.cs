@@ -143,8 +143,7 @@ public partial class TraversalHost
                             CryPlayback = _cries001?.Receipts001
                         }, new JsonSerializerOptions { WriteIndented = true });
                     GD.Print("POKEDEX002 PASS normal Continue and menu inputs.");
-                    _finishing = true;
-                    GetTree().Quit();
+                    FinishPokedexProcess002();
                     return;
             }
             _pokedexProofStep002++;
@@ -257,8 +256,26 @@ public partial class TraversalHost
                 World=_session.WorldSnapshot,Pages=_pokedexProofReceipts002,
                 GameplayAutonomy="NOT_TESTED",PrivatePartyOrFlagsInjected=false
             },new JsonSerializerOptions{WriteIndented=true});
-            GD.Print("POKEDEX_PREFERENCES002 PASS "+phase);_finishing=true;GetTree().Quit();
+            GD.Print("POKEDEX_PREFERENCES002 PASS "+phase);FinishPokedexProcess002();
         }
+    }
+
+    private async void FinishPokedexProcess002()
+    {
+        _finishing=true;
+        try
+        {
+            // Same shutdown boundary as Surf/Wally proofs: stop the shared
+            // audio owner before the final render/audio-server frames.
+            _sourceSounds005?.PrepareProcessShutdown005();
+            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            // Stop is queued to the audio server. Two render frames can be
+            // shorter than its pending mix buffer, especially at60FPS.
+            await ToSignal(GetTree().CreateTimer(0.2),SceneTreeTimer.SignalName.Timeout);
+            GetTree().Quit();
+        }
+        catch(Exception ex){Fail(ex);}
     }
 
     private async void CapturePokedexProof002(string label, PokedexView002? view)
