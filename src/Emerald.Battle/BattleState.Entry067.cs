@@ -8,6 +8,8 @@ public sealed record EntryAbility067(int Actor,ushort Ability,IReadOnlyList<Entr
 {
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
     public TracedAbility067? Trace { get; init; }
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RainStarted { get; init; }
 }
 public sealed record EntryPhase067(IReadOnlyList<int> Entrants,IReadOnlyList<int> SpeedOrder,IReadOnlyList<int> RawSpeedOrder,IReadOnlyList<EntryAbility067> Events,Sfc32State Before,Sfc32State After,IReadOnlyList<StatItemEvent067>? Items=null,IReadOnlyList<EntryHazard067>? Hazards=null);
 
@@ -18,7 +20,8 @@ public sealed partial class BattleState
     /// <summary>Do not select an AI intent against pre-entry HP/stages. Legacy
     /// no-op entries remain harmless; effective entries need the controller boundary.</summary>
     public bool HasPendingEntryEffects109=>RequiresEntryEvents067&&(
-        _pendingEntries.Any(id=>_participants[id].Hp>0&&(_participants[id].Pokemon.AbilityId==SourceEntryRules067.IntimidateAbility||_entryHazards067[id&1].Count>0))
+        _pendingEntries.Any(id=>_participants[id].Hp>0&&(_participants[id].Pokemon.AbilityId==SourceEntryRules067.IntimidateAbility
+            ||_participants[id].Pokemon.AbilityId==Drizzle067||_entryHazards067[id&1].Count>0))
         ||_participants.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceEntryRules067.TraceAbility)
         ||Enumerable.Range(0,_participants.Length).Any(id=>ActivatableHpItem097(id) is not null)
         ||_participants.Any(p=>p.Hp>0&&p.HeldItem==ItemId.WhiteHerb));
@@ -28,6 +31,7 @@ public sealed partial class BattleState
         PreflightHpItems097(members);
         PreflightAccuracyContext067(members);
         PreflightHazardEntry067(members,entrants);
+        PreflightRain067(members, entrants.Any(id => members[id].Hp > 0 && members[id].Pokemon.AbilityId == Drizzle067));
         for (int actor = 0; actor < members.Count; actor++)
         {
             if (members[actor].Hp == 0 || members[actor].Pokemon.AbilityId != SourceEntryRules067.TraceAbility)
@@ -74,7 +78,10 @@ public sealed partial class BattleState
             }
             if(!_pendingEntries.Contains(actor)||_participants[actor].Hp==0)continue;
             hazards.AddRange(ApplyEntryHazards067(actor,_participants[actor]));
-            if(_participants[actor].Hp==0||_participants[actor].Pokemon.AbilityId!=SourceEntryRules067.IntimidateAbility)continue;
+            if(entrant.Hp==0)continue;
+            if(entrant.Pokemon.AbilityId==Drizzle067 && TryStartRain067())
+                events.Add(new(actor, Drizzle067, []) { RainStarted = true });
+            if(entrant.Pokemon.AbilityId!=SourceEntryRules067.IntimidateAbility)continue;
             var targets=new List<EntryTarget067>();
             for(int id=0;id<_participants.Length;id++)
             {

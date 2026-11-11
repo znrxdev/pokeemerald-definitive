@@ -48,7 +48,8 @@ public readonly record struct ActionResult(
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] ushort ConfusionDamage=0,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? AquaRingStarted=null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] MoveId? BindingRemoved=null,
-    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] RolloutAction067? Rollout=null);
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] RolloutAction067? Rollout=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? RainStarted=null);
 public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -57,6 +58,8 @@ public readonly record struct TurnResult(ActionResult Player, ActionResult Oppon
     public IReadOnlyList<MoveRecovery067>? AquaRingRecovery { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<BindingTurn067>? BindingResiduals { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public RainEndTurn067? RainEndTurn { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<bool>? PlayerActionOrder003 {get;init;}
 }
@@ -159,7 +162,7 @@ public sealed partial class BattleState
         ValidateSelectedMove(move,true);
         var rng=random??new Sfc32Random(0);ResolveEntryEvents067(ref rng);if(Status!=BattleStatus.AwaitingAction)return new(0,100,false,1,rng.State);_actionEpoch++;Status=BattleStatus.ResolvingTurn;
         var action=Execute(move,true,ref rng,false);
-        if(Status==BattleStatus.ResolvingTurn){ApplyEndTurnResiduals(out _);Status=CurrentHpOutcome();}
+        if(Status==BattleStatus.ResolvingTurn){ApplyEndTurnResiduals(out _, out _);Status=CurrentHpOutcome();}
         if(Status==BattleStatus.Won&&!DeferVictoryRewards)FinalizeVictory();
         // The legacy adapter exposes total actual HP loss for a multistrike;
         // ResolveTurn retains every individual roll in FixedStrikes.Strikes.
@@ -221,7 +224,7 @@ public sealed partial class BattleState
     public static bool HasPrimaryHandler(MoveId move)
     {
         if(!MoveCatalog.TryGet(move,out var data))return false;
-        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
+        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing or MoveId.RainDance)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
         return move is not(MoveId.SelfDestruct or MoveId.Rage);
     }
     /// <summary>Resolves one legal single battle turn. Wild policy chooses its first damaging move; this is not full trainer AI.</summary>
@@ -249,8 +252,8 @@ public sealed partial class BattleState
         LastOrderPreparation=Array.AsReadOnly(new[]{
             SourceTurnOrderRules067.Prepare(0,Player.AbilityId,PlayerHeldItem,playerMove,ref random),
             SourceTurnOrderRules067.Prepare(1,Opponent.AbilityId,OpponentHeldItem,opponentMove,ref random)});
-        var playerSpeed=ActionOrderResolver.EffectiveSpeed(Player.CalculateStats().Speed,PlayerStages[Stat.Speed],PlayerStatus.Condition==PrimaryStatusCondition.Paralysis);
-        var opponentSpeed=ActionOrderResolver.EffectiveSpeed(Opponent.CalculateStats().Speed,OpponentStages[Stat.Speed],OpponentStatus.Condition==PrimaryStatusCondition.Paralysis);
+        var playerSpeed=EffectiveSpeed067(true);
+        var opponentSpeed=EffectiveSpeed067(false);
         bool playerFirst=ActionOrderResolver.PlayerFirst(BattleSourceRules.Priority(playerMove),BattleSourceRules.Priority(opponentMove),playerSpeed,opponentSpeed,CurrentTurnTieIndex.Value,playerQuick:LastOrderPreparation[0].Quick,opponentQuick:LastOrderPreparation[1].Quick);
         Status=BattleStatus.ResolvingTurn;
         var first = playerFirst ? Execute(playerMove, true, ref random, false) : Execute(opponentMove, false, ref random, false);
@@ -261,14 +264,15 @@ public sealed partial class BattleState
         var opponentResult = playerFirst ? second : first;
         IReadOnlyList<MoveRecovery067>? aquaRingRecovery = null;
         IReadOnlyList<BindingTurn067>? bindingResiduals = null;
+        RainEndTurn067? rainEndTurn = null;
         if (Status == BattleStatus.ResolvingTurn)
         {
             _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
-            aquaRingRecovery = ApplyEndTurnResiduals(out bindingResiduals);
+            aquaRingRecovery = ApplyEndTurnResiduals(out bindingResiduals, out rainEndTurn);
             Status = CurrentHpOutcome();
         }
         if (Status == BattleStatus.Won && !DeferVictoryRewards) FinalizeVictory();
-        return new(playerResult, opponentResult, Status, PlayerHp, OpponentHp, random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{playerFirst,!playerFirst}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals};
+        return new(playerResult, opponentResult, Status, PlayerHp, OpponentHp, random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{playerFirst,!playerFirst}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals,RainEndTurn=rainEndTurn};
     }
 
     /// <summary>Resolves the opponent's action after a voluntary switch. The switch itself consumes the player's action.</summary>
@@ -327,15 +331,16 @@ public sealed partial class BattleState
         var response = Execute(move,player,ref random,true);
         IReadOnlyList<MoveRecovery067>? aquaRingRecovery = null;
         IReadOnlyList<BindingTurn067>? bindingResiduals = null;
+        RainEndTurn067? rainEndTurn = null;
         if (Status == BattleStatus.ResolvingTurn)
         {
             _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
-            aquaRingRecovery = ApplyEndTurnResiduals(out bindingResiduals);
+            aquaRingRecovery = ApplyEndTurnResiduals(out bindingResiduals, out rainEndTurn);
             Status = CurrentHpOutcome();
         }
         if (Status == BattleStatus.Won && !DeferVictoryRewards) FinalizeVictory();
         var skipped=new ActionResult(false,false,null,null,null);
-        return new(player?response:skipped,player?skipped:response,Status,PlayerHp,OpponentHp,random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{player}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals};
+        return new(player?response:skipped,player?skipped:response,Status,PlayerHp,OpponentHp,random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{player}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals,RainEndTurn=rainEndTurn};
     }
 
     /// <summary>Executes the ordinary wild-battle Run action. It is a battle
@@ -572,7 +577,7 @@ public sealed partial class BattleState
         if(move!=MoveId.Struggle)
         {
             var pp=player?PlayerPp:OpponentPp;
-            int cost=IsDoubleBattle&&((IsGroupStatMove(move)||IsSpreadDamageMove(move))&&BattleSourceRules.Target(move) is "TARGET_BOTH" or "TARGET_FOES_AND_ALLY"||IsEntryHazardMove067(move))
+            int cost=IsDoubleBattle&&((IsGroupStatMove(move)||IsSpreadDamageMove(move))&&BattleSourceRules.Target(move) is "TARGET_BOTH" or "TARGET_FOES_AND_ALLY"||IsEntryHazardMove067(move)||move==MoveId.RainDance)
                 ?1+_participants.Where((p,id)=>(id&1)!=(_attackerIndex&1)&&p.Hp>0).Sum(p=>SourcePpRules067.Cost(move,p.Pokemon.AbilityId)-1)
                 :SourcePpRules067.Cost(move,(player?Opponent:Player).AbilityId);
             if (!locked.HasValue) pp[move]=(byte)Math.Max(0,pp[move]-cost);
@@ -583,6 +588,12 @@ public sealed partial class BattleState
         if(SourceProtectionRules067.Contains(move))return ExecuteProtection067(player,move,targetHasActed,actedParticipants,ref random);
         if(IsEntryHazardMove067(move))return PlaceEntryHazard067(player?_attackerIndex:_defenderIndex,move);
         if(move==MoveId.AquaRing)return ExecuteAquaRing067(player?_attackerIndex:_defenderIndex);
+        if(move==MoveId.RainDance)
+        {
+            bool started = TryStartRain067();
+            LastMessage = started ? "It started to rain!" : "But it failed!";
+            return new(true,started,move,null,null,RainStarted:started);
+        }
         if(SourceDirectMoveCatalog067.IsHpRecovery(move))return ExecuteRecovery067(player?_attackerIndex:_defenderIndex,move);
         bool primaryStat=SourceDirectMoveCatalog067.IsPrimaryStatChange(move);
         if(IsDoubleBattle&&IsGroupStatMove(move))return ExecuteGroupStatAction(data,ref random);
@@ -828,11 +839,12 @@ public sealed partial class BattleState
         return results;
     }
 
-    private IReadOnlyList<MoveRecovery067>? ApplyEndTurnResiduals(out IReadOnlyList<BindingTurn067>? bindingResiduals)
+    private IReadOnlyList<MoveRecovery067>? ApplyEndTurnResiduals(
+        out IReadOnlyList<BindingTurn067>? bindingResiduals, out RainEndTurn067? rainEndTurn)
     {
-        ushort Speed(int id)=>ActionOrderResolver.EffectiveSpeed(_participants[id].Pokemon.CalculateStats().Speed,_participants[id].Stages[Stat.Speed],_participants[id].Status.Condition==PrimaryStatusCondition.Paralysis);
-        bool playerFirst=ActionOrderResolver.PlayerFirst(0,0,Speed(0),Speed(1),_nextTieIndex??CurrentTurnTieIndex??0);
+        bool playerFirst=ActionOrderResolver.PlayerFirst(0,0,BattlerSpeed(0),BattlerSpeed(1),_nextTieIndex??CurrentTurnTieIndex??0);
         int[] order=playerFirst?[0,1]:[1,0];
+        rainEndTurn = ApplyEndTurnRain067(order);
         var aquaRingRecovery = ApplyEndTurnAquaRing067(order);
         // Native residual dispatch is phase-first (poison then burn), and
         // speed-ordered inside each phase. A terminal team KO stops dispatch.

@@ -12,6 +12,7 @@ public sealed partial class BattleState
         if(members[actor].Hp==0)return;
         var data=MoveCatalog.Get(move);
         PreflightAquaRing067(actor,move,members);
+        PreflightRain067(members, move == MoveId.RainDance);
         if (move == MoveId.Rollout && members[actor].Pokemon.AbilityId == 54)
             throw new NotSupportedException("Rollout with Truant requires its source canceler; no command committed.");
         if (data.SecondaryEffects?.Any(e => e.Kind == SecondaryEffectKind.Binding) == true
@@ -34,7 +35,7 @@ public sealed partial class BattleState
             &&members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId is 104 or 163 or 164 or 256))
             throw new NotSupportedException("Confusion with ability bypass/suppression requires source review; no command committed.");
         string targeting=BattleSourceRules.Target(move);
-        if(targeting is "TARGET_USER" or "TARGET_USER_AND_ALLY" or "TARGET_OPPONENTS_FIELD")return;
+        if(targeting is "TARGET_USER" or "TARGET_USER_AND_ALLY" or "TARGET_OPPONENTS_FIELD" or "TARGET_FIELD")return;
         IEnumerable<int> targets;
         if(IsDoubleBattle&&IsSpreadDamageMove(move))
             targets=Enumerable.Range(0,members.Count).Where(id=>id!=actor&&(targeting=="TARGET_FOES_AND_ALLY"||(id&1)!=(actor&1)));

@@ -14,7 +14,7 @@ public enum MoveId : ushort
     MudSlap = 189, Waterfall = 127, ShadowBall = 247,
     Bind = 20, Wrap = 35, DefenseCurl = 111, MudSport = 300, RockThrow = 88, Harden = 106, RockTomb = 317, Block = 335,
     Rage = 99, Bite = 44, FocusEnergy = 116, Supersonic = 48, Astonish = 310, LeechLife = 141,
-    Rollout = 205, SelfDestruct = 120, SonicBoom = 49,
+    Rollout = 205, RainDance = 240, SelfDestruct = 120, SonicBoom = 49,
     Spark = 209, Charge = 268, ShockWave = 351, Leafage = 633, Struggle = 165, MegaDrain = 72, Taunt = 269, Disable = 50, Torment = 259, Encore = 227
 ,
     // Imported fixed direct-damage family M29; interactions remain bounded.
@@ -161,6 +161,7 @@ public static class MoveCatalog
         [MoveId.FocusEnergy] = new(MoveId.FocusEnergy, "Focus Energy", 0, 100, 30, PokemonType.Normal, MoveCategory.Status),
         [MoveId.Supersonic] = new(MoveId.Supersonic, "Supersonic", 0, 55, 20, PokemonType.Normal, MoveCategory.Status, SecondaryEffects:[new(SecondaryEffectKind.Confusion,0)]),
         [MoveId.Rollout] = new(MoveId.Rollout, "Rollout", 30, 90, 20, PokemonType.Rock, MoveCategory.Physical),
+        [MoveId.RainDance] = new(MoveId.RainDance, "Rain Dance", 0, 0, 5, PokemonType.Water, MoveCategory.Status),
         [MoveId.SelfDestruct] = new(MoveId.SelfDestruct, "Self-Destruct", 200, 100, 5, PokemonType.Normal, MoveCategory.Physical),
         [MoveId.SonicBoom] = new(MoveId.SonicBoom, "Sonic Boom", 1, 90, 20, PokemonType.Normal, MoveCategory.Special, FixedHpDamage:20),
         [MoveId.Astonish] = new(MoveId.Astonish, "Astonish", 30, 100, 15, PokemonType.Ghost, MoveCategory.Physical,

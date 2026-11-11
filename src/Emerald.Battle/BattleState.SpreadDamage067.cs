@@ -26,7 +26,7 @@ public sealed partial class BattleState
             Burned:(player?PlayerStatus:OpponentStatus).Condition==PrimaryStatusCondition.Burn,PresentTargets:presentTargets,PowerOverride:powerOverride,HeldItem:player?PlayerHeldItem:OpponentHeldItem,
             AttackerStatus:(player?PlayerStatus:OpponentStatus).Condition,DefenderStatus:status.Condition,DefenderHp:player?OpponentHp:PlayerHp,
             AttackerPositiveStages:BattleStages.CountPositive(attackStages.Values,(player?PlayerAccuracyStages:OpponentAccuracyStages).Values),DefenderPositiveCombatStages:BattleStages.CountPositive(defendStages.Values),
-            AttackerSpeed:ActionOrderResolver.EffectiveSpeed(attacker.CalculateStats().Speed,attackStages[Stat.Speed],(player?PlayerStatus:OpponentStatus).Condition==PrimaryStatusCondition.Paralysis),DefenderSpeed:ActionOrderResolver.EffectiveSpeed(defender.CalculateStats().Speed,defendStages[Stat.Speed],status.Condition==PrimaryStatusCondition.Paralysis)),selectedAttackStages[attackStat],defendStages[defendStat],random);
+            AttackerSpeed:EffectiveSpeed067(player),DefenderSpeed:EffectiveSpeed067(!player),Rain:RainAffectsBattle067),selectedAttackStages[attackStat],defendStages[defendStat],random);
         random.Restore(damage.RandomState);
         var survival=SourceDamagePhaseRules067.AdjustLethal(damage.Damage,player?OpponentHp:PlayerHp,defender.CalculateStats().Hp,defender.AbilityId,ref random,(player?Target:Acting).Volatile.Endured,SourceDirectMoveCatalog067.IsNonlethalDamage(data.Id));
         return (damage with{Damage=survival?.Adjusted??damage.Damage,RandomState=random.State},critical,survival);

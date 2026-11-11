@@ -45,4 +45,6 @@ public sealed record DoublesTurn067(IReadOnlyList<DoublesAction067> Actions,Batt
     public IReadOnlyList<MoveRecovery067>? AquaRingRecovery { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<BindingTurn067>? BindingResiduals { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public RainEndTurn067? RainEndTurn { get; init; }
 }

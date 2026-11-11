@@ -23,8 +23,8 @@ public sealed partial class SourceBackedTrainerActionPolicy
         Dictionary<MoveId,int> scores=[];
         Dictionary<MoveId,bool> faint=[];
         if(battle.RequiresStruggle(false))return new(MoveId.Struggle,Flags,0,false,"all-pp-exhausted-struggle",scores);
-        ushort playerSpeed=ActionOrderResolver.EffectiveSpeed(battle.Player.CalculateStats().Speed,battle.PlayerStages[Stat.Speed],battle.PlayerStatus.Condition==PrimaryStatusCondition.Paralysis);
-        ushort trainerSpeed=ActionOrderResolver.EffectiveSpeed(battle.Opponent.CalculateStats().Speed,battle.OpponentStages[Stat.Speed],battle.OpponentStatus.Condition==PrimaryStatusCondition.Paralysis);
+        ushort playerSpeed=battle.EffectiveSpeed067(true);
+        ushort trainerSpeed=battle.EffectiveSpeed067(false);
         // Source AI_WhoStrikesFirst deliberately treats equal speed as AI faster.
         // Actual turn-order RNG remains owned by the existing Battle resolver.
         bool aiFaster=trainerSpeed>=playerSpeed;
@@ -46,7 +46,7 @@ public sealed partial class SourceBackedTrainerActionPolicy
                     CurrentHp:battle.OpponentHp,
                     Burned:battle.OpponentStatus.Condition==PrimaryStatusCondition.Burn,
                     AttackerStatus:battle.OpponentStatus.Condition,
-                    DefenderStatus:battle.PlayerStatus.Condition,DefenderHp:battle.PlayerHp),
+                    DefenderStatus:battle.PlayerStatus.Condition,DefenderHp:battle.PlayerHp,Rain:battle.RainAffectsBattle067),
                     battle.OpponentStages[SourceDirectMoveCatalog067.AttackingStat(data)],
                     battle.PlayerStages[SourceDirectMoveCatalog067.DefendingStat(data)]);
                 if(estimate.TypeMultiplier==0)score-=20;

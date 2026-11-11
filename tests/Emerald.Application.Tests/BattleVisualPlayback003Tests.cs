@@ -107,6 +107,25 @@ public sealed class BattleVisualPlayback003Tests
         Assert.Equal(after, visual.Sample.Snapshot);
     }
 
+    [Fact]
+    public void RainMessagesAndRainDishHpPrecedeAquaRingAndLaterDamage()
+    {
+        var before = Snapshot(hp:12);
+        var after = before with { PlayerHp=12 };
+        var visual = Ready(before);
+        var turn = Turn(new(true,true,MoveId.RainDance,null,null,RainStarted:true),NoAction,12,60) with
+        {
+            RainEndTurn = new(5,4,[new(0,12,20,8,8,"RainDish")]),
+            AquaRingRecovery = [new(0,20,28,8,8,"AquaRing")]
+        };
+        visual.Commit(before,after,turn);
+
+        Assert.Equal(new[] { "RainStarted","RainContinues","AquaRingRecovered" },
+            visual.Pending.Where(clip=>clip.RequiresConfirmation).Select(clip=>clip.MessageTag008));
+        Assert.Equal(new ushort[] { 20,28,12 },visual.Pending
+            .Where(clip=>clip.Kind==BattleVisualKind003.Hp && clip.Actor==0).Select(clip=>clip.After.PlayerHp));
+    }
+
     private static readonly Sfc32State Rng = new(11,22,33,44,1);
     private static readonly ActionResult NoAction = new(false,false,null,null,null);
 

@@ -2,7 +2,7 @@ using Emerald.Core;
 
 namespace Emerald.Battle;
 
-public sealed record DamageInput(PersistentPokemon Attacker, PersistentPokemon Defender, MoveId Move, bool Critical = false, bool Randomize = true,ushort? CurrentHp=null,bool Burned=false,int PresentTargets=1,ushort? PowerOverride=null,ItemId? HeldItem=null,PrimaryStatusCondition AttackerStatus=PrimaryStatusCondition.None,PrimaryStatusCondition DefenderStatus=PrimaryStatusCondition.None,ushort? DefenderHp=null,byte AttackerPositiveStages=0,byte DefenderPositiveCombatStages=0,ushort? AttackerSpeed=null,ushort? DefenderSpeed=null);
+public sealed record DamageInput(PersistentPokemon Attacker, PersistentPokemon Defender, MoveId Move, bool Critical = false, bool Randomize = true,ushort? CurrentHp=null,bool Burned=false,int PresentTargets=1,ushort? PowerOverride=null,ItemId? HeldItem=null,PrimaryStatusCondition AttackerStatus=PrimaryStatusCondition.None,PrimaryStatusCondition DefenderStatus=PrimaryStatusCondition.None,ushort? DefenderHp=null,byte AttackerPositiveStages=0,byte DefenderPositiveCombatStages=0,ushort? AttackerSpeed=null,ushort? DefenderSpeed=null,bool Rain=false);
 public readonly record struct DamageResult(uint Damage, byte RollPercent, bool IsCritical, double TypeMultiplier, (uint A, uint B, uint C, uint Counter) RandomState);
 
 public static class DamageCalculator
@@ -20,7 +20,7 @@ public static class DamageCalculator
         move=SourceConditionalPower067.Intrinsic(move,input);
         return SourcePowerRules067.Apply(move,input.Attacker.AbilityId,SourceConditionalPower067.Modifier(move.Id,input),input.HeldItem);
     }
-    public static DamageResult CalculateRaw(ushort level, ushort attack, ushort defense, MoveData move, bool critical, bool stab, double typeMultiplier, Sfc32Random? random = null, bool randomize = true,bool burned=false,int presentTargets=1)
+    public static DamageResult CalculateRaw(ushort level, ushort attack, ushort defense, MoveData move, bool critical, bool stab, double typeMultiplier, Sfc32Random? random = null, bool randomize = true,bool burned=false,int presentTargets=1,bool rain=false)
     {
         if (move.Category == MoveCategory.Status || defense == 0) throw new ArgumentOutOfRangeException(nameof(move));
         var rng = random ?? new Sfc32Random(0);
@@ -30,6 +30,13 @@ public static class DamageCalculator
         if(move.FixedHpDamage>0)return new(move.FixedHpDamage,100,false,1,rng.State);
         uint damage = checked((uint)((ulong)move.Power * attack * (uint)(2 * level / 5 + 2) / defense / 50 + 2));
         damage=SourceDamagePhaseRules067.ApplyTargetModifier(damage,presentTargets);
+        if (rain)
+            damage = move.Type switch
+            {
+                PokemonType.Water => damage * 3 / 2,
+                PokemonType.Fire => damage / 2,
+                _ => damage
+            };
         damage=BattleSourceRules.ApplyConfiguredCritical(damage,critical);
         // Expansion's RandomUniform(0, 15) is ((16 * Random16) >> 16),
         // where Random16 is the high half of the SFC32 output.
@@ -58,7 +65,7 @@ public static class DamageCalculator
         if (defense == 0) throw new ArgumentOutOfRangeException(nameof(input), "Defense must be non-zero.");
         var type = TypeEffectiveness.Multiplier(move.Type, SpeciesCatalog.Get(input.Defender.Species).Types);
         return CalculateRaw(input.Attacker.Level, attack, defense, move, input.Critical,
-            SpeciesCatalog.Get(input.Attacker.Species).Types.Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets);
+            SpeciesCatalog.Get(input.Attacker.Species).Types.Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain);
     }
 
     public static DamageResult Calculate(DamageInput input, byte attackStage, byte defenseStage, Sfc32Random? random = null)
@@ -77,6 +84,6 @@ public static class DamageCalculator
         var defense = SourceDirectMoveCatalog067.DefendingStat(move)==Stat.Defense ? BattleStages.Apply(def.Defense, defenseStage) : BattleStages.Apply(def.SpecialDefense, defenseStage);
         var type = TypeEffectiveness.Multiplier(move.Type, SpeciesCatalog.Get(input.Defender.Species).Types);
         return CalculateRaw(input.Attacker.Level, attack, defense, move, input.Critical,
-            SpeciesCatalog.Get(input.Attacker.Species).Types.Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets);
+            SpeciesCatalog.Get(input.Attacker.Species).Types.Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain);
     }
 }

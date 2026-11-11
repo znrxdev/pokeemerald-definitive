@@ -45,7 +45,7 @@ public sealed partial class BattleState
         if(_participants[actor].Hp==0)return [];
         if(IsEntryHazardMove067(move))return [Enumerable.Range(0,4).First(id=>(id&1)!=(actor&1)&&_participants[id].Hp>0)];
         if(IsGroupStatMove(move)||IsSpreadDamageMove(move))return BattleSourceRules.Target(move)=="TARGET_USER_AND_ALLY"?[actor]:[Enumerable.Range(0,4).First(id=>(id&1)!=(actor&1)&&_participants[id].Hp>0)];
-        if(BattleSourceRules.Target(move)=="TARGET_USER")return [actor];
+        if(BattleSourceRules.Target(move)=="TARGET_USER"||move==MoveId.RainDance)return [actor];
         return Array.AsReadOnly(Enumerable.Range(0,4).Where(id=>id!=actor&&_participants[id].Hp>0).ToArray());
     }
     private static void ValidateDoublesMove(MoveId move)
@@ -53,8 +53,8 @@ public sealed partial class BattleState
         if(!HasPrimaryHandler(move))throw new NotSupportedException("Primary move not implemented: "+move);
         _=SourceContactRules067.MoveFlags(move);
         string target=BattleSourceRules.Target(move);
-        if(!IsEntryHazardMove067(move)&&target is not("TARGET_SELECTED" or "TARGET_USER")&&!IsGroupStatMove(move)&&!IsSpreadDamageMove(move))throw new NotSupportedException("Four-active profile does not yet execute target group: "+target);
-        if(move!=MoveId.Struggle&&!SourceDirectMoveCatalog067.Rows.Any(r=>r.Id==(ushort)move)
+        if(!IsEntryHazardMove067(move)&&move!=MoveId.RainDance&&target is not("TARGET_SELECTED" or "TARGET_USER")&&!IsGroupStatMove(move)&&!IsSpreadDamageMove(move))throw new NotSupportedException("Four-active profile does not yet execute target group: "+target);
+        if(move is not (MoveId.Struggle or MoveId.RainDance)&&!SourceDirectMoveCatalog067.Rows.Any(r=>r.Id==(ushort)move)
             &&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment)&&!IsEntryHazardMove067(move)&&!SourcePrimaryStatusRules067.Contains(move)&&!IsPrimaryConfusion(move)&&move is not(MoveId.Confusion or MoveId.FocusEnergy))
             throw new NotSupportedException("Move requires a separate four-active source review: "+move);
     }
@@ -66,7 +66,11 @@ public sealed partial class BattleState
     }
     private ushort BattlerSpeed(int id)
     {
-        var p=_participants[id];return ActionOrderResolver.EffectiveSpeed(p.Pokemon.CalculateStats().Speed,p.Stages[Stat.Speed],p.Status.Condition==PrimaryStatusCondition.Paralysis);
+        var participant = _participants[id];
+        int speed = BattleStages.Apply(participant.Pokemon.CalculateStats().Speed, participant.Stages[Stat.Speed]);
+        if (participant.Pokemon.AbilityId == SwiftSwim067 && RainAffectsBattle067) speed *= 2;
+        if (participant.Status.Condition == PrimaryStatusCondition.Paralysis) speed /= 2;
+        return checked((ushort)speed);
     }
     private int ComparePending(DoublesMoveChoice067 a,DoublesMoveChoice067 b,int tieIndex)
     {
@@ -163,12 +167,14 @@ public sealed partial class BattleState
             }
             IReadOnlyList<MoveRecovery067>? aquaRingRecovery = null;
             IReadOnlyList<BindingTurn067>? bindingResiduals = null;
+            RainEndTurn067? rainEndTurn = null;
             if(DoublesHpOutcome()==BattleStatus.AwaitingAction)
             {
                 _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
                 // Source orders poison for all battlers, then burn for all, using
                 // speed ranks. checkteamslost stops further residuals on defeat.
                 int[] order=alive.OrderByDescending(BattlerSpeed).ThenBy(id=>BattleSourceRules.TieRank(_nextTieIndex.Value,id)).ToArray();
+                rainEndTurn = ApplyEndTurnRain067(order);
                 aquaRingRecovery = ApplyEndTurnAquaRing067(order);
                 for(int phase=0;phase<2&&DoublesHpOutcome()==BattleStatus.AwaitingAction;phase++)
                 foreach(int id in order)
@@ -188,7 +194,7 @@ public sealed partial class BattleState
                 }
             }
             Status=DoublesHpOutcome();
-            return new(results.AsReadOnly(),Status,ParticipantSnapshots(),random.Capture(),CurrentTurnTieIndex!.Value,_nextTieIndex,residuals.AsReadOnly(),switchEvents.Count>0?switchEvents.AsReadOnly():null) { AquaRingRecovery = aquaRingRecovery, BindingResiduals = bindingResiduals };
+            return new(results.AsReadOnly(),Status,ParticipantSnapshots(),random.Capture(),CurrentTurnTieIndex!.Value,_nextTieIndex,residuals.AsReadOnly(),switchEvents.Count>0?switchEvents.AsReadOnly():null) { AquaRingRecovery = aquaRingRecovery, BindingResiduals = bindingResiduals, RainEndTurn = rainEndTurn };
         }
         finally{_attackerIndex=0;_defenderIndex=1;}
     }

@@ -353,6 +353,13 @@ public sealed class BattleVisualPlayback003
                 {
                     string name=Name(current,actor);
                     current=Visual(current,name+" used "+MoveCatalog.Get(move).Name+"!");
+                    if (action.RainStarted is { } rainStarted)
+                    {
+                        Add(BattleVisualKind003.Outcome,actor,30,current);
+                        Message(rainStarted ? "RainStarted" : "RainFailed",actor,current,
+                            rainStarted ? "It started to rain!" : "But it failed!");
+                        continue;
+                    }
                     if (action.AquaRingStarted is { } started)
                     {
                         Add(BattleVisualKind003.Outcome,actor,30,current);
@@ -426,6 +433,23 @@ public sealed class BattleVisualPlayback003
                     Add(BattleVisualKind003.Status,actor,28,current,MoveId.ConfuseRay);
                     current=player?current with{PlayerHp=(ushort)Math.Max(0,current.PlayerHp-action.ConfusionDamage)}:current with{OpponentHp=(ushort)Math.Max(0,current.OpponentHp-action.ConfusionDamage)};
                     Add(BattleVisualKind003.Hp,actor,20,current);
+                }
+            }
+            if (resolved.RainEndTurn is { } rain)
+            {
+                bool ended = rain.TurnsAfter == 0;
+                Message(ended ? "RainEnded" : "RainContinues",0,current,
+                    ended ? "The rain stopped." : "Rain continues to fall.");
+                if (rain.Recoveries is { } rainDish)
+                {
+                    foreach (var heal in rainDish)
+                    {
+                        current = heal.Actor == 0 ? current with { PlayerHp = heal.HpBefore }
+                            : current with { OpponentHp = heal.HpBefore };
+                        current = heal.Actor == 0 ? current with { PlayerHp = heal.HpAfter }
+                            : current with { OpponentHp = heal.HpAfter };
+                        Add(BattleVisualKind003.Hp,heal.Actor,20,current);
+                    }
                 }
             }
             if (resolved.AquaRingRecovery is { } recoveries)
