@@ -94,7 +94,7 @@ public partial class BattleOverlay066
             var reveal=SourceStarterVisual008.Reveal(selected,_starterReveal008);
             SpeciesId[] species=[SpeciesId.Treecko,SpeciesId.Torchic,SpeciesId.Mudkip];
             var circle=PaletteTexture005(StarterTexture008("starter_circle"),true);
-            var mon=PaletteTexture005(_sprites[(species[selected],false)].Texture,true);
+            var mon=PaletteTexture005(SpriteFor(species[selected],false).Texture,true);
             var circleSize=circle.GetSize()*reveal.CircleScale/256f;
             var monSize=mon.GetSize()*reveal.MonScale/256f;
             base.DrawTextureRect(circle,new(new Vector2(reveal.X,reveal.Y)-circleSize/2,circleSize),false);

@@ -37,7 +37,7 @@ public sealed class SourceCryCue001Tests
         var b = new SourceCryBoundary001();
         var invalid = b.ObserveStarter(View("ConfirmStarter") with { StarterSelection = 99 });
         Assert.Null(invalid!.Cue); Assert.Equal("SOURCE_PCM_UNAVAILABLE", invalid.Status);
-        var absent = b.ObserveSendOut(Send(View() with { Opponent = SpeciesId.Wingull }, 1, 48));
+        var absent = b.ObserveSendOut(Send(View() with { Opponent = SpeciesId.Duskull }, 1, 48));
         Assert.Null(absent!.Cue); Assert.Equal("SOURCE_PCM_UNAVAILABLE", absent.Status);
         Assert.Null(SourceCryBoundary001.Resource((SpeciesId)65535));
     }
@@ -46,7 +46,12 @@ public sealed class SourceCryCue001Tests
     [InlineData(SpeciesId.Lotad,270)]
     [InlineData(SpeciesId.Seedot,273)]
     [InlineData(SpeciesId.Ralts,280)]
-    public void NewlyAccessibleRoute102SpeciesReuseVerifiedPokedexPcm(SpeciesId species,int national)
+    [InlineData((SpeciesId)72,72)]
+    [InlineData((SpeciesId)118,118)]
+    [InlineData((SpeciesId)183,183)]
+    [InlineData(SpeciesId.Wingull,278)]
+    [InlineData((SpeciesId)279,279)]
+    public void ProjectedEncounterSpeciesReuseVerifiedPokedexPcm(SpeciesId species,int national)
     {
         var boundary=new SourceCryBoundary001();
         var cue=boundary.ObserveSendOut(Send(View() with{Opponent=species},1,48))!.Cue;
@@ -58,6 +63,19 @@ public sealed class SourceCryCue001Tests
         Assert.Equal($"res://PokedexOriginal002/species/{national}.png",art.FrontResource);
         Assert.Equal(cue.Resource,art.CryResource);
         Assert.Equal(national,PokedexCatalog002.Original.Species[art.Species].NationalNumber);
+    }
+
+    [Fact]
+    public void NumericSpeciesResolveOriginalKeysAndOnlyConfiguredFemalePortraits()
+    {
+        Assert.Equal("tentacool", SourceBattleSpecies002.ArtKey((SpeciesId)72));
+        Assert.Equal("wingull", SourceBattleSpecies002.ArtKey(SpeciesId.Wingull));
+        Assert.Equal("portrait-goldeen-female-shiny1", SourceBattleSpecies002.PortraitKey((SpeciesId)118, BattleDisplayGender001.Female, true));
+        Assert.Equal("portrait-goldeen-shiny0", SourceBattleSpecies002.PortraitKey((SpeciesId)118, BattleDisplayGender001.Male, false));
+        Assert.Equal("portrait-marill-shiny0", SourceBattleSpecies002.PortraitKey((SpeciesId)183, BattleDisplayGender001.Female, false));
+        var goldeen = SourceBattleSpecies002.Find((SpeciesId)118)!;
+        Assert.Equal("res://BattleSpeciesWater002/118-female-front.png", goldeen.FemaleFrontResource);
+        Assert.Equal("res://BattleSpeciesWater002/118-female-back.png", goldeen.FemaleBackResource);
     }
 
     [Theory]

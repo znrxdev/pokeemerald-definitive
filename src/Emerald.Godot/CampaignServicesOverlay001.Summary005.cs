@@ -60,12 +60,11 @@ public partial class CampaignServicesOverlay001
         bool details = selecting && (summary.SelectedMove != 4 || summary.LearningMove is not null);
         int status = CampaignSourceUi001.StatusIcon(member.CurrentHp,member.Status.Condition);
         if (status < 0 && (member.Pokerus.GetValueOrDefault() & 15) != 0) status = 5;
-        string name = member.Pokemon.Species.ToString().ToLowerInvariant();
         int shiny = summary.Shiny == true ? 1 : 0;
         DrawTexture(SummaryTexture005($"page-{summary.Page}-select{(details?1:0)}-shiny{shiny}-status{(status>=0?1:0)}"),Vector2.Zero);
         if(summary.LearningMove is not null)DrawTexture(RelearnerTexture005("pagination-source-"+summary.Page),new(88,0));
         else DrawTexture(SummaryTexture005("pagination-"+summary.Page),new(88,0));
-        DrawObjTexture005(SummaryTexture005($"portrait-{name}-shiny{shiny}"),new(8,32));
+        DrawObjTexture005(SummaryTexture005(SourceBattleSpecies002.PortraitKey(member.Pokemon.Species, summary.Gender, shiny == 1)),new(8,32));
         if(member.Origin005 is {} marked)DrawObjRegion005(StorageTexture005("markings-summary"),new(44,22,32,8),new(0,marked.Markings*8,32,8));
         if (summary.HoennDex is { } dex) SummaryText005("\uE108 "+dex.ToString("D3"),8,17,shiny==1?7:1);
         SummaryText005(summary.DisplayName,8,97,1,63);

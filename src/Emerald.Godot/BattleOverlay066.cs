@@ -16,7 +16,7 @@ public partial class BattleOverlay066 : Control
     private long _messageClock008;
     private Texture2D _continueArrow008=null!;
     private string? _arrowOwner008;
-    private readonly Dictionary<(SpeciesId Species, bool Player), SpriteSource> _sprites = [];
+    private readonly Dictionary<(SpeciesId Species, bool Player, bool Female), SpriteSource> _sprites = [];
     public bool ShowSafeAreas { get; set; }
     public BattleVisualSample003? Visual003 {get;set;}
     public Texture2D? WorldBefore003 {get;set;}
@@ -52,20 +52,37 @@ public partial class BattleOverlay066 : Control
             if (!player && !file.EndsWith("-front.png", StringComparison.Ordinal)) continue;
             string key = file[..file.LastIndexOf('-')];
             if (!Enum.TryParse<SpeciesId>(key, true, out var id)) throw new InvalidDataException("Unknown original sprite file " + file);
-            var texture = GD.Load<Texture2D>("res://Battle066/" + file); var ink = texture.GetImage().GetUsedRect();
-            _sprites.Add((id, player), new(texture, new(ink.Position.X, ink.Position.Y, ink.Size.X, ink.Size.Y)));
+            AddSprite(id, player, false, "res://Battle066/" + file);
         }
         foreach(var asset in SourceBattleSpecies002.Original.Values)
             foreach(bool player in new[]{false,true})
             {
                 var id=(SpeciesId)asset.Species;
-                if(_sprites.ContainsKey((id,player)))continue;
-                var texture=GD.Load<Texture2D>(player?asset.BackResource:asset.FrontResource)
-                    ??throw new InvalidDataException("Missing verified original battle resource for "+id);
-                var ink=texture.GetImage().GetUsedRect();
-                _sprites.Add((id,player),new(texture,new(ink.Position.X,ink.Position.Y,ink.Size.X,ink.Size.Y)));
+                if (!_sprites.ContainsKey((id, player, false)))
+                    AddSprite(id, player, false, player ? asset.BackResource : asset.FrontResource);
+                string? female = player ? asset.FemaleBackResource : asset.FemaleFrontResource;
+                if (female is not null) AddSprite(id, player, true, female);
             }
     }
+    private void AddSprite(SpeciesId species, bool player, bool female, string resource)
+    {
+        var texture = GD.Load<Texture2D>(resource)
+            ?? throw new InvalidDataException("Missing verified original battle resource: " + resource);
+        using var image = texture.GetImage();
+        var ink = image.GetUsedRect();
+        _sprites.Add((species, player, female), new(texture,
+            new(ink.Position.X, ink.Position.Y, ink.Size.X, ink.Size.Y)));
+    }
+
+    private SpriteSource SpriteFor(SpeciesId species, bool player)
+    {
+        var gender = player ? _snapshot?.PlayerGender : _snapshot?.OpponentGender;
+        if (gender == BattleDisplayGender001.Female && _sprites.TryGetValue((species, player, true), out var female))
+            return female;
+        return _sprites.TryGetValue((species, player, false), out var original) ? original
+            : throw new NotSupportedException("Original battle sprite unavailable for " + species);
+    }
+
     public void Present(CampaignBattleSnapshot? snapshot)
     {
         if (snapshot is not null)
@@ -136,7 +153,7 @@ public partial class BattleOverlay066 : Control
     private static string DisplayName(SpeciesId? id)=>id is {} species?SpeciesCatalog.Get(species).Name:"";
     private void Battler(SpeciesId species,bool player)
     {
-        if(!_sprites.TryGetValue((species,player),out var source))throw new NotSupportedException("Original sprite unavailable for "+species);
+        var source = SpriteFor(species, player);
         var placed=BattleLayout001.Place(source.Ink,player);
         int drawnHeight=player?Math.Clamp(BattleLayout001.Commands.Y-placed.DrawY,0,source.Texture.GetHeight()):source.Texture.GetHeight();
         var visual=BattlerTransform003(player?0:1);int crop=(int)Math.Clamp(drawnHeight*visual.Crop,0,drawnHeight);

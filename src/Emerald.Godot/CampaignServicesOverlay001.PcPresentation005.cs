@@ -12,7 +12,7 @@ public partial class CampaignServicesOverlay001
     private int? _pcPartyTick005;
     private bool _pcPartyOpening005;
     private StorageView005? _pcPartyPrevious005;
-    private readonly Dictionary<(SpeciesId Species,int Size),Texture2D> _pcMosaicTextures005=[];
+    private readonly Dictionary<(string Portrait,int Size),Texture2D> _pcMosaicTextures005=[];
 
     public bool PcScreenBusy005 => _pcOpening005.HasValue || _pcPartyTick005.HasValue || PcCursorBusy005 || PcFadeBusy005;
     public bool PcMosaicBusy005 => _pcMosaicElapsed005 < SourcePcVisualRules005.PortraitMosaicTicks;
@@ -131,12 +131,15 @@ public partial class CampaignServicesOverlay001
             DrawRect(new(window.Left,window.Top,window.Right-window.Left,window.Bottom-window.Top),Colors.White);
     }
 
-    private Texture2D StoragePortrait005(SpeciesId species)
+    private Texture2D StoragePortrait005(PartyPokemon member)
     {
-        var original = SummaryTexture005("portrait-"+species.ToString().ToLowerInvariant()+"-shiny0");
+        var species = SpeciesCatalog.Get(member.Pokemon.Species);
+        var gender = BattleCardData001.Gender(member.Personality, species.GenderRatio);
+        string portrait = SourceBattleSpecies002.PortraitKey(species.Id, gender, shiny:false);
+        var original = SummaryTexture005(portrait);
         int size = SourcePcVisualRules005.PortraitMosaicSize(_pcMosaicElapsed005);
         if (size == 1) return original;
-        var key = (species,size);
+        var key = (portrait,size);
         if (_pcMosaicTextures005.TryGetValue(key,out var cached)) return cached;
         using var source = original.GetImage();
         using var picture = Image.CreateEmpty(64,64,false,Image.Format.Rgba8);

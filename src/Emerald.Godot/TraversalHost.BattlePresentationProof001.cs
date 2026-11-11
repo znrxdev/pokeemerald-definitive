@@ -36,8 +36,14 @@ public partial class TraversalHost
                 ("original-reference-card-12-of-36",first with { PlayerLevel=13,PlayerHp=12,PlayerMaxHp=36,PlayerExperience=new(1524,1261,1612,false) }),
                 ("rival-treecko-centered",Sample(SpeciesId.Mudkip,SpeciesId.Treecko,28,28,0) with { Phase="Actions",PlayerLevel=9,OpponentLevel=5,OpponentHp=19,OpponentMaxHp=19 }),
                 ("source-pond-field",first with { Terrain002=CampaignBattleTerrain002.Pond,Player=SpeciesId.Mudkip,Opponent=SpeciesId.Wingull }),
-                ("source-water-field",first with { Terrain002=CampaignBattleTerrain002.Water,Player=SpeciesId.Mudkip,Opponent=SpeciesId.Wingull })
-            };
+                ("source-water-field",first with { Terrain002=CampaignBattleTerrain002.Water,Player=SpeciesId.Mudkip,Opponent=SpeciesId.Wingull }),
+                ("source-tentacool-marill",first with { Terrain002=CampaignBattleTerrain002.Water,Player=(SpeciesId)183,Opponent=(SpeciesId)72 }),
+                ("source-pelipper-goldeen-male",first with { Terrain002=CampaignBattleTerrain002.Pond,Player=(SpeciesId)279,Opponent=(SpeciesId)118,OpponentGender=BattleDisplayGender001.Male }),
+                ("source-pelipper-goldeen-female",first with { Terrain002=CampaignBattleTerrain002.Pond,Player=(SpeciesId)279,Opponent=(SpeciesId)118 }),
+                ("source-goldeen-female-back",first with { Terrain002=CampaignBattleTerrain002.Pond,Player=(SpeciesId)118,PlayerGender=BattleDisplayGender001.Female,Opponent=(SpeciesId)279 })
+            }.Concat(new ushort[] { 72, 118, 183, 279 }.Select(id =>
+                ($"source-capture-dex-{id}", first with { Terrain002=CampaignBattleTerrain002.Water,Opponent=(SpeciesId)id,CaptureDex006=(SpeciesId)id })))
+                .ToArray();
             // Warm up and sample actual rendered frames, rather than labelling a cap as measured FPS.
             for(int i=0;i<32;i++)await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
             var intervals=new List<double>();ulong previous=Time.GetTicksUsec();

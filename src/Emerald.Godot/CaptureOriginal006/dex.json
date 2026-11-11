@@ -118,5 +118,37 @@
     "Description": "Rubbing its nose against the ground, it\nalways wanders about back and forth in\nsearch of something. It is distinguished\nby the zigzag footprints it leaves.",
     "Height": "1’04”",
     "Weight": "38.6 lbs."
+  },
+  "tentacool": {
+    "Number": 69,
+    "Name": "Tentacool",
+    "Category": "Jellyfish",
+    "Description": "Its body is almost entirely composed of\nwater. It ensnares its foe with its two\nlong tentacles, then stabs with the poison\nstingers at their tips.",
+    "Height": "2’11”",
+    "Weight": "100.3 lbs."
+  },
+  "goldeen": {
+    "Number": 52,
+    "Name": "Goldeen",
+    "Category": "Goldfish",
+    "Description": "In the springtime, schools of Goldeen\ncan be seen swimming up falls and rivers.\nIt metes out staggering damage with its\nsingle horn.",
+    "Height": "2’00”",
+    "Weight": "33.1 lbs."
+  },
+  "marill": {
+    "Number": 57,
+    "Name": "Marill",
+    "Category": "Aqua Mouse",
+    "Description": "Its body is covered with water-repellent\nfur. Because of the fur, it can swim\nthrough water at high speed without being\nslowed by the water's resistance.",
+    "Height": "1’04”",
+    "Weight": "18.7 lbs."
+  },
+  "pelipper": {
+    "Number": 29,
+    "Name": "Pelipper",
+    "Category": "Water Bird",
+    "Description": "It skims the tops of waves as it flies.\nWhen it spots prey, it uses its large beak\nto scoop up the victim with water.\nIt protects its eggs in its beak.",
+    "Height": "3’11”",
+    "Weight": "61.7 lbs."
   }
 }

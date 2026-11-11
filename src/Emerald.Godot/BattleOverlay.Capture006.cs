@@ -36,7 +36,7 @@ public partial class BattleOverlay066
     {
         _captureDex006 ??= JsonSerializer.Deserialize<Dictionary<string, DexEntry006>>(
             Godot.FileAccess.GetFileAsString(CaptureRoot006 + "dex.json"))!;
-        string name = species.ToString().ToLowerInvariant();
+        string name = SourceBattleSpecies002.ArtKey(species);
         var entry = _captureDex006[name];
         DrawTexture(CaptureTexture006((Engine.GetPhysicsFrames() & 16) == 0 ? "dex-alt" : "dex"), Vector2.Zero);
         DrawCaughtSprite008(species,48,56);
@@ -56,7 +56,7 @@ public partial class BattleOverlay066
     private void DrawCaughtSprite008(SpeciesId species,int x,int y)
     {
         if(DexFrame008 is {} frame){x=frame.X;y=frame.Y;}
-        var sprite=_sprites[(species,false)].Texture;
+        var sprite=SpriteFor(species,false).Texture;
         base.DrawTexture(PaletteTexture005(sprite,true),new Vector2(x,y)-sprite.GetSize()/2);
     }
 
