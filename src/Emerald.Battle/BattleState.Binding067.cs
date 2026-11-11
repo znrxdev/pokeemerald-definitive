@@ -21,7 +21,7 @@ public sealed partial class BattleState
 
     private static bool BindingBlocksSwitch067(BattleParticipant067 participant) =>
         participant.Volatile.Binding is not null
-        && !SpeciesCatalog.Get(participant.Pokemon.Species).Types.Contains(PokemonType.Ghost)
+        && !participant.Types.Contains(PokemonType.Ghost)
         && !((ushort?)participant.HeldItem == 490 && SourceEntryItemRules067.Active(participant.Pokemon.AbilityId));
 
     private void ClearBindingOnExit067(int actor)

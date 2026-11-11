@@ -50,7 +50,8 @@ public readonly record struct ActionResult(
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] MoveId? BindingRemoved=null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] RolloutAction067? Rollout=null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? RainStarted=null,
-    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] StockpileEffect067? Stockpile=null);
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] StockpileEffect067? Stockpile=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? SoakApplied=null);
 public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -91,6 +92,8 @@ public sealed partial class BattleState
     public bool IsDoubleBattle=>_participants.Length==4;
     public PersistentPokemon Player {get=>Acting.Pokemon;private set=>Acting.Pokemon=value;}
     public PersistentPokemon Opponent {get=>Target.Pokemon;private set=>Target.Pokemon=value;}
+    public IReadOnlyList<PokemonType> PlayerTypes => Acting.Types;
+    public IReadOnlyList<PokemonType> OpponentTypes => Target.Types;
     internal PersistentPokemon OwnedPlayer => Acting.OwnedPokemon;
     internal PersistentPokemon OwnedOpponent => Target.OwnedPokemon;
     public ItemId? PlayerHeldItem {get=>Acting.HeldItem;private set=>Acting.HeldItem=value;}
@@ -225,7 +228,7 @@ public sealed partial class BattleState
     public static bool HasPrimaryHandler(MoveId move)
     {
         if(!MoveCatalog.TryGet(move,out var data))return false;
-        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing or MoveId.RainDance or MoveId.Stockpile or MoveId.Swallow)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
+        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing or MoveId.RainDance or MoveId.Stockpile or MoveId.Swallow or MoveId.Soak)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
         return move is not(MoveId.SelfDestruct or MoveId.Rage);
     }
     /// <summary>Resolves one legal single battle turn. Wild policy chooses its first damaging move; this is not full trainer AI.</summary>
@@ -614,14 +617,14 @@ public sealed partial class BattleState
         if(IsPrimaryConfusion(move)&&ConfusionFailure(player?_defenderIndex:_attackerIndex,move) is{} blockedConfusion)
             return new(true,true,move,null,null,SecondaryEffects:[new(SecondaryEffectKind.Confusion,false,0,0,blockedConfusion,null,0,0)]);
         bool primaryNonvolatile=SourcePrimaryStatusRules067.Contains(move);
-        if(primaryNonvolatile&&SourcePrimaryStatusRules067.TargetFailure(move,player?Opponent:Player,player?OpponentHeldItem:PlayerHeldItem) is var failure&&failure!=StatusApplicationFailure.None)
+        if(primaryNonvolatile&&SourcePrimaryStatusRules067.TargetFailure(move,player?Opponent:Player,player?OpponentHeldItem:PlayerHeldItem,player?Target.Types:Acting.Types) is var failure&&failure!=StatusApplicationFailure.None)
         {
             var rejected=new StatusApplicationResult(false,data.Effect!.Value,failure,0);
             LastStatusEffect=rejected;LastMessage=$"{data.Name} was blocked: {failure}";
             return new(true,true,move,null,null,rejected);
         }
         // Target failure/type immunity precedes native accuracy and damage phases.
-        if(data.Category!=MoveCategory.Status&&TypeEffectiveness.Multiplier(data.Type,SpeciesCatalog.Get((player?Opponent:Player).Species).Types)==0)
+        if(data.Category!=MoveCategory.Status&&TypeEffectiveness.Multiplier(data.Type,player?Target.Types:Acting.Types)==0)
             return new(true,true,move,new DamageResult(0,100,false,0,random.State),null);
         if(primaryStat)
         {
@@ -637,10 +640,11 @@ public sealed partial class BattleState
         var strikeCount=SourceVariableStrikes067.Contains(move)?SourceVariableStrikes067.Roll(player?Player.AbilityId:Opponent.AbilityId,player?PlayerHeldItem:OpponentHeldItem,ref random):null;
         if(SourceFixedStrikes067.IsPopulation(move))strikeCount=SourceVariableStrikes067.RollPopulation(player?Player.AbilityId:Opponent.AbilityId,player?PlayerHeldItem:OpponentHeldItem,ref random);
         var accuracy = RollAccuracy067(data,player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex,ref random,
-            primaryStat&&data.SecondaryEffects!.All(e=>e.Self)||primaryNonvolatile&&SourcePrimaryStatusRules067.AlwaysHits(move,player?Player:Opponent));
+            primaryStat&&data.SecondaryEffects!.All(e=>e.Self)||primaryNonvolatile&&SourcePrimaryStatusRules067.AlwaysHits(move,player?Player:Opponent,player?Acting.Types:Target.Types));
         if (!accuracy.Hit) return new(true, false, move, null, accuracy,StrikeCount:strikeCount);
         if (data.Category == MoveCategory.Status)
         {
+            if (move == MoveId.Soak) return ExecuteSoak067(player,accuracy);
             if(move==MoveId.Encore)
             {
                 var target=player?OpponentVolatile:PlayerVolatile;

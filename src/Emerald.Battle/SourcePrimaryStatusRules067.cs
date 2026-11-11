@@ -24,19 +24,19 @@ public static class SourcePrimaryStatusRules067
         var r=Rows[move];var status=r.NonVolatileStatus switch{"MOVE_EFFECT_POISON"=>PrimaryStatusCondition.Poison,"MOVE_EFFECT_TOXIC"=>PrimaryStatusCondition.ToxicPoison,"MOVE_EFFECT_PARALYSIS"=>PrimaryStatusCondition.Paralysis,"MOVE_EFFECT_SLEEP"=>PrimaryStatusCondition.Sleep,_=>throw new InvalidDataException("Unreviewed primary status argument.")};
         return new(move,r.Name,0,r.Accuracy,r.Pp,SourcePokemonData.ParseType(r.Type),MoveCategory.Status,status);
     }
-    public static StatusApplicationFailure TargetFailure(MoveId move,PersistentPokemon target,ItemId? heldItem)
+    public static StatusApplicationFailure TargetFailure(MoveId move,PersistentPokemon target,ItemId? heldItem,IReadOnlyList<PokemonType>? types=null)
     {
-        var types=SpeciesCatalog.Get(target.Species).Types;
-        if(Rows[move].PowderMove&&PowderFailure(target,heldItem) is var failure&&failure!=StatusApplicationFailure.None)return failure;
+        types??=SpeciesCatalog.Get(target.Species).Types;
+        if(Rows[move].PowderMove&&PowderFailure(target,heldItem,types) is var failure&&failure!=StatusApplicationFailure.None)return failure;
         return move==MoveId.ThunderWave&&types.Contains(PokemonType.Ground)?StatusApplicationFailure.TypeImmune:StatusApplicationFailure.None;
     }
-    public static StatusApplicationFailure PowderFailure(PersistentPokemon target,ItemId? heldItem)
+    public static StatusApplicationFailure PowderFailure(PersistentPokemon target,ItemId? heldItem,IReadOnlyList<PokemonType>? types=null)
     {
         if(target.AbilityId==Data.Overcoat)return StatusApplicationFailure.AbilityImmune;
-        if(SpeciesCatalog.Get(target.Species).Types.Contains(PokemonType.Grass))return StatusApplicationFailure.TypeImmune;
+        if((types??SpeciesCatalog.Get(target.Species).Types).Contains(PokemonType.Grass))return StatusApplicationFailure.TypeImmune;
         return heldItem==ItemId.SafetyGoggles&&SourceEntryItemRules067.Active(target.AbilityId)?StatusApplicationFailure.ItemImmune:StatusApplicationFailure.None;
     }
-    public static bool AlwaysHits(MoveId move,PersistentPokemon user)=>Rows[move].AlwaysHitsOnSameType&&SpeciesCatalog.Get(user.Species).Types.Contains(SourcePokemonData.ParseType(Rows[move].Type));
+    public static bool AlwaysHits(MoveId move,PersistentPokemon user,IReadOnlyList<PokemonType>? types=null)=>Rows[move].AlwaysHitsOnSameType&&(types??SpeciesCatalog.Get(user.Species).Types).Contains(SourcePokemonData.ParseType(Rows[move].Type));
     internal static bool SupportedAbility(ushort ability,PrimaryStatusCondition condition)
         =>SourceEntryRules067.SupportsOrdinarySwitchAbility067(ability)||SourceSecondaryRules067.StatusImmune(condition,ability)||ability is 53 or 65 or 66 or 67 or 101 or 103 or 142;
 }

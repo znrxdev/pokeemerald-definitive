@@ -156,6 +156,18 @@ public sealed class BattleVisualPlayback003Tests
         Assert.Equal(after,visual.Sample.Snapshot);
     }
 
+    [Theory]
+    [InlineData(true,"Soaked","Treecko transformed into the Water type!")]
+    [InlineData(false,"SoakFailed","But it failed!")]
+    public void ConfirmedSoakUsesItsOwnAcknowledgedMessage(bool applied,string tag,string text)
+    {
+        var before=Snapshot();var visual=Ready(before);
+        visual.Commit(before,before,Turn(new(true,applied,MoveId.Soak,null,null,SoakApplied:applied),NoAction,60,60));
+        var message=Assert.Single(visual.Pending,c=>c.MessageTag008==tag);
+        Assert.True(message.RequiresConfirmation);Assert.Equal(text,message.After.Message);
+        Assert.DoesNotContain(visual.Pending,c=>c.Kind==BattleVisualKind003.Move);
+    }
+
     private static readonly Sfc32State Rng = new(11,22,33,44,1);
     private static readonly ActionResult NoAction = new(false,false,null,null,null);
 

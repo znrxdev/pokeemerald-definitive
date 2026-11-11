@@ -26,7 +26,7 @@ public sealed partial class BattleState
             Burned:(player?PlayerStatus:OpponentStatus).Condition==PrimaryStatusCondition.Burn,PresentTargets:presentTargets,PowerOverride:powerOverride,HeldItem:player?PlayerHeldItem:OpponentHeldItem,
             AttackerStatus:(player?PlayerStatus:OpponentStatus).Condition,DefenderStatus:status.Condition,DefenderHp:player?OpponentHp:PlayerHp,
             AttackerPositiveStages:BattleStages.CountPositive(attackStages.Values,(player?PlayerAccuracyStages:OpponentAccuracyStages).Values),DefenderPositiveCombatStages:BattleStages.CountPositive(defendStages.Values),
-            AttackerSpeed:EffectiveSpeed067(player),DefenderSpeed:EffectiveSpeed067(!player),Rain:RainAffectsBattle067),selectedAttackStages[attackStat],defendStages[defendStat],random);
+            AttackerSpeed:EffectiveSpeed067(player),DefenderSpeed:EffectiveSpeed067(!player),Rain:RainAffectsBattle067,AttackerTypes:player?PlayerTypes:OpponentTypes,DefenderTypes:player?OpponentTypes:PlayerTypes),selectedAttackStages[attackStat],defendStages[defendStat],random);
         random.Restore(damage.RandomState);
         var survival=SourceDamagePhaseRules067.AdjustLethal(damage.Damage,player?OpponentHp:PlayerHp,defender.CalculateStats().Hp,defender.AbilityId,ref random,(player?Target:Acting).Volatile.Endured,SourceDirectMoveCatalog067.IsNonlethalDamage(data.Id));
         return (damage with{Damage=survival?.Adjusted??damage.Damage,RandomState=random.State},critical,survival);
@@ -59,7 +59,7 @@ public sealed partial class BattleState
                 var target=_participants[id];
                 if(abilityBlocks.Any(b=>b.Target==id))continue;
                 if(IsProtectedTarget067(data.Id,actor,id))continue;
-                if(TypeEffectiveness.Multiplier(data.Type,SpeciesCatalog.Get(target.Pokemon.Species).Types)==0)continue;
+                if(TypeEffectiveness.Multiplier(data.Type,target.Types)==0)continue;
                 accuracy.Add(id,RollAccuracy067(data,actor,id,ref random));
             }
             foreach(int id in targets.Order())

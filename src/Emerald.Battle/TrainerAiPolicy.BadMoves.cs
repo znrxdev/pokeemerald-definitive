@@ -12,10 +12,10 @@ public sealed partial class SourceBackedTrainerActionPolicy
             return b.PlayerVolatile.ConfusionTurns>0||b.Player.AbilityId==20||move.Id==MoveId.Supersonic&&b.Player.AbilityId==43?-10:0;
         if(move.Effect is{} condition)
         {
-            var types=SpeciesCatalog.Get(b.Player.Species).Types;
+            var types=b.PlayerTypes;
             if(b.PlayerStatus.CheckApplication(condition,types[0],types.Count>1?types[1]:null,
                 SourceSecondaryRules067.StatusImmune(condition,b.Player.AbilityId))!=StatusApplicationFailure.None)return -10;
-            if(SourcePrimaryStatusRules067.Contains(move.Id)&&SourcePrimaryStatusRules067.TargetFailure(move.Id,b.Player,b.PlayerHeldItem)!=StatusApplicationFailure.None)return -10;
+            if(SourcePrimaryStatusRules067.Contains(move.Id)&&SourcePrimaryStatusRules067.TargetFailure(move.Id,b.Player,b.PlayerHeldItem,b.PlayerTypes)!=StatusApplicationFailure.None)return -10;
         }
         if(SourceDirectMoveCatalog067.IsHpRecovery(move.Id)&&b.OpponentHp==b.Opponent.CalculateStats().Hp)return -10;
         if(move.SecondaryEffects is{} effects&&effects.All(e=>e.Kind is SecondaryEffectKind.StatStage or SecondaryEffectKind.StatGroup or SecondaryEffectKind.AccuracyStage))

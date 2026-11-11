@@ -16,7 +16,7 @@ public static class SourceTargetAbilityRules067
     public static bool Absorbs(MoveData move,ushort ability)=>ability==Data.VoltAbsorb&&move.Type==PokemonType.Electric||ability==Data.WaterAbsorb&&move.Type==PokemonType.Water;
     public static bool Levitates(MoveData move,ushort ability)=>ability==Data.Levitate&&move.Type==PokemonType.Ground&&move.Category!=MoveCategory.Status;
     // Soundproof is a target failure before accuracy, with no heal or draw.
-    public static bool Blocks(MoveData move,ushort ability)=>Absorbs(move,ability)||Levitates(move,ability)||move.SoundBased&&ability==43;
+    public static bool Blocks(MoveData move,ushort ability)=>Absorbs(move,ability)||Levitates(move,ability)||move.SoundBased&&ability==43||move.Id==MoveId.Soak&&ability==283;
     public static ushort HealAmount(ushort maximum)=>checked((ushort)(maximum/Data.HealDivisor));
 }
 public sealed record TargetAbilityBlock067(int Actor,int Target,ushort Ability,ushort HpBefore,ushort HpAfter,bool Absorbed);

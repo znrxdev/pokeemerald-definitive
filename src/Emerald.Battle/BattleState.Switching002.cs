@@ -18,7 +18,7 @@ public sealed partial class BattleState
         if((ushort?)actor.HeldItem is 484 or 497)throw new NotSupportedException("Item grounding in switch restrictions is not yet represented.");
         if (BindingBlocksSwitch067(actor))
             throw new InvalidOperationException("Binding prevents this voluntary switch.");
-        var types=SpeciesCatalog.Get(actor.Pokemon.Species).Types;
+        var types=actor.Types;
         // The ability-trap check uses raw Shed Shell, including under Klutz.
         if(types.Contains(PokemonType.Ghost)||(ushort?)actor.HeldItem==490||foe.Hp==0)return;
         bool trapped=foe.Pokemon.AbilityId switch

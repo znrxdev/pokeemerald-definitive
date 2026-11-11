@@ -100,7 +100,7 @@ public sealed partial class BattleState
         else if(unable)reason="UnableToMove";
         else if(!damaged)reason="NoDamage";
         else if(AvoidsContact067(actor,move) is{} avoided)reason=avoided;
-        else if(SourcePrimaryStatusRules067.PowderFailure(user.Pokemon,user.HeldItem) is var failure&&failure!=StatusApplicationFailure.None)reason=failure.ToString();
+        else if(SourcePrimaryStatusRules067.PowderFailure(user.Pokemon,user.HeldItem,user.Types) is var failure&&failure!=StatusApplicationFailure.None)reason=failure.ToString();
         else
         {
             // Native goto POISON_POINT/STATIC enters after their chance checks:
@@ -128,7 +128,7 @@ public sealed partial class BattleState
         else if(!damaged)reason="NoDamage";
         else
         {
-            var types=SpeciesCatalog.Get(user.Pokemon.Species).Types;
+            var types=user.Types;
             bool immunity=StatusImmunity067(actor,condition);
             var failure=user.Status.CheckApplication(condition,types[0],types.Count>1?types[1]:null,immunity);
             // Flame Body checks contact before status eligibility; Static/Poison

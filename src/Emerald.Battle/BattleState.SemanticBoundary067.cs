@@ -14,6 +14,7 @@ public sealed partial class BattleState
         PreflightAquaRing067(actor,move,members);
         PreflightRain067(members, move == MoveId.RainDance);
         PreflightStockpile067(actor,move,members);
+        PreflightSoak067(move,members);
         if (move == MoveId.Rollout && members[actor].Pokemon.AbilityId == 54)
             throw new NotSupportedException("Rollout with Truant requires its source canceler; no command committed.");
         if (data.SecondaryEffects?.Any(e => e.Kind == SecondaryEffectKind.Binding) == true
@@ -63,7 +64,7 @@ public sealed partial class BattleState
             if(ability==SourceContactRules067.EffectSpore&&data.Category!=MoveCategory.Status&&SourceContactRules067.MoveFlags(move).MakesContact
                 &&user.Pokemon.AbilityId!=SourceContactRules067.Ability("ABILITY_LONG_REACH")
                 &&!(user.HeldItem==ItemId.ProtectivePads&&SourceEntryItemRules067.Active(user.Pokemon.AbilityId))
-                &&SourcePrimaryStatusRules067.PowderFailure(user.Pokemon,user.HeldItem)==StatusApplicationFailure.None)
+                &&SourcePrimaryStatusRules067.PowderFailure(user.Pokemon,user.HeldItem,user.Types)==StatusApplicationFailure.None)
                 if(members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId is 102 or 175 or 197 or 256))
                     throw new NotSupportedException("Effect Spore status with unmodeled weather/ally sleep/forme/suppression requires source review; no command committed.");
             if(SourceTargetAbilityRules067.Blocks(data,ability)

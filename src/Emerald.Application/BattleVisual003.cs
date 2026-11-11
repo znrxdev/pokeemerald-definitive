@@ -369,7 +369,7 @@ public sealed class BattleVisualPlayback003
                             Message("AquaRingFailed",actor,current,"But it failed!");
                         continue;
                     }
-                    if (move is MoveId.Bind or MoveId.Wrap or MoveId.Rollout or MoveId.Stockpile or MoveId.SpitUp or MoveId.Swallow)
+                    if (move is MoveId.Bind or MoveId.Wrap or MoveId.Rollout or MoveId.Stockpile or MoveId.SpitUp or MoveId.Swallow or MoveId.Soak)
                         Add(BattleVisualKind003.Outcome,actor,30,current);
                     else
                         Add(BattleVisualKind003.Move,actor,MoveVisualRules003.Duration(move),current,move,action.Hit);
@@ -405,6 +405,9 @@ public sealed class BattleVisualPlayback003
                         }
                         DamageMessages(action,actor,current);
                     }
+                    if (action.SoakApplied is { } soaked)
+                        Message(soaked ? "Soaked" : "SoakFailed",actor^1,current,
+                            soaked ? Name(current,actor^1)+" transformed into the Water type!" : "But it failed!");
                     if (action.Stockpile is { Succeeded:false } stockpileFailed
                         && (move != MoveId.SpitUp || stockpileFailed.Before == 0))
                         Message("StockpileFailed",actor,current,"But it failed!");

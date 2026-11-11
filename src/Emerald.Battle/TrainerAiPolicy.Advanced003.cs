@@ -46,7 +46,7 @@ public sealed partial class SourceBackedTrainerActionPolicy
                     CurrentHp:battle.OpponentHp,
                     Burned:battle.OpponentStatus.Condition==PrimaryStatusCondition.Burn,
                     AttackerStatus:battle.OpponentStatus.Condition,
-                    DefenderStatus:battle.PlayerStatus.Condition,DefenderHp:battle.PlayerHp,Rain:battle.RainAffectsBattle067),
+                    DefenderStatus:battle.PlayerStatus.Condition,DefenderHp:battle.PlayerHp,Rain:battle.RainAffectsBattle067,AttackerTypes:battle.OpponentTypes,DefenderTypes:battle.PlayerTypes),
                     battle.OpponentStages[SourceDirectMoveCatalog067.AttackingStat(data)],
                     battle.PlayerStages[SourceDirectMoveCatalog067.DefendingStat(data)]);
                 if(estimate.TypeMultiplier==0)score-=20;

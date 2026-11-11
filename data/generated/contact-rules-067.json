@@ -2153,6 +2153,14 @@
       }
     },
     {
+      "Id": 487,
+      "Identifier": "MOVE_SOAK",
+      "Flags": {
+        "makesContact": false,
+        "punchingMove": false
+      }
+    },
+    {
       "Flags": {
         "makesContact": true,
         "punchingMove": false
@@ -3523,6 +3531,21 @@
         "test/battle/move_effect/stockpile.c": "15ce89546ecfdf7531d7714a6c7046b8892d8614246fc52855a874b9085af4ed"
       },
       "Scope": "Stockpile family GEN9, separate defense counters, full HP consumption, protection and inability boundaries. Static source plus independent C# tests."
+    },
+    {
+      "Moves": [
+        "MOVE_SOAK"
+      ],
+      "SourceHashes": {
+        "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+        "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+        "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0",
+        "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+        "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+        "test/battle/move_effect/soak.c": "875d090b23466177d69add849c8518e9f9af4d30ebfe257524140c5b7a1ab51d",
+        "include/constants/abilities.h": "fd296941d87fc5f1acd4d1b96b25b5304ff41ed7808836287bee0ec6ca2fa6f2"
+      },
+      "Scope": "Soak temporary battle types, original owned Pokemon retained, ordinary targets with explicit unsupported reflection/type callback boundaries."
     }
   ]
 }

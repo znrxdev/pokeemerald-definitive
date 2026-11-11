@@ -83,7 +83,7 @@ public sealed partial class BattleState
         return new(true,true,move,null,null,Hazard:new(actor,side,before,(byte)(applied?before+1:before),applied,name));
     }
     private static bool IsGroundedForHazards067(BattleParticipant067 p)
-        =>p.Pokemon.AbilityId!=SourceHazardRules067.Ability("ABILITY_LEVITATE")&&p.Pokemon.AbilityId!=SourceHazardRules067.Ability("ABILITY_EELEVATE")&&!SpeciesCatalog.Get(p.Pokemon.Species).Types.Contains(PokemonType.Flying);
+        =>p.Pokemon.AbilityId!=SourceHazardRules067.Ability("ABILITY_LEVITATE")&&p.Pokemon.AbilityId!=SourceHazardRules067.Ability("ABILITY_EELEVATE")&&!p.Types.Contains(PokemonType.Flying);
     private IReadOnlyList<EntryHazard067> ApplyEntryHazards067(int actor,BattleParticipant067 p,bool projectHpOnly=false)
     {
         var events=new List<EntryHazard067>();
@@ -113,7 +113,7 @@ public sealed partial class BattleState
                 // absorption must not mutate the live field while examining choices.
                 if(projectHpOnly)continue;
                 byte toxicLayers=_toxicSpikesLayers067[actor&1];string toxicReason;StatusApplicationResult? status=null;
-                var types=SpeciesCatalog.Get(p.Pokemon.Species).Types;
+                var types=p.Types;
                 if(!IsGroundedForHazards067(p))toxicReason="Ungrounded";
                 else if(types.Contains(PokemonType.Poison))
                 {_toxicSpikesLayers067[actor&1]=0;_entryHazards067[actor&1].Remove(move);toxicReason="Absorbed";}
@@ -133,7 +133,7 @@ public sealed partial class BattleState
             else if(spikes&&!IsGroundedForHazards067(p))reason="Ungrounded";
             else
             {
-                int damage=spikes?SourceHazardRules067.Damage(p.Pokemon.CalculateStats().Hp,layers):SourceHazardRules067.RockDamage(p.Pokemon.CalculateStats().Hp,TypeEffectiveness.Multiplier(PokemonType.Rock,SpeciesCatalog.Get(p.Pokemon.Species).Types));
+                int damage=spikes?SourceHazardRules067.Damage(p.Pokemon.CalculateStats().Hp,layers):SourceHazardRules067.RockDamage(p.Pokemon.CalculateStats().Hp,TypeEffectiveness.Multiplier(PokemonType.Rock,p.Types));
                 if(damage==0)reason="TypeImmune";else p.Hp=(ushort)Math.Max(0,p.Hp-damage);
             }
             events.Add(new(actor,spikes?"Spikes":"StealthRock",layers,before,p.Hp,reason));

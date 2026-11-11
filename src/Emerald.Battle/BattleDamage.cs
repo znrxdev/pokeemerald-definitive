@@ -2,7 +2,9 @@ using Emerald.Core;
 
 namespace Emerald.Battle;
 
-public sealed record DamageInput(PersistentPokemon Attacker, PersistentPokemon Defender, MoveId Move, bool Critical = false, bool Randomize = true,ushort? CurrentHp=null,bool Burned=false,int PresentTargets=1,ushort? PowerOverride=null,ItemId? HeldItem=null,PrimaryStatusCondition AttackerStatus=PrimaryStatusCondition.None,PrimaryStatusCondition DefenderStatus=PrimaryStatusCondition.None,ushort? DefenderHp=null,byte AttackerPositiveStages=0,byte DefenderPositiveCombatStages=0,ushort? AttackerSpeed=null,ushort? DefenderSpeed=null,bool Rain=false);
+public sealed record DamageInput(PersistentPokemon Attacker, PersistentPokemon Defender, MoveId Move, bool Critical = false, bool Randomize = true,ushort? CurrentHp=null,bool Burned=false,int PresentTargets=1,ushort? PowerOverride=null,ItemId? HeldItem=null,PrimaryStatusCondition AttackerStatus=PrimaryStatusCondition.None,PrimaryStatusCondition DefenderStatus=PrimaryStatusCondition.None,ushort? DefenderHp=null,byte AttackerPositiveStages=0,byte DefenderPositiveCombatStages=0,ushort? AttackerSpeed=null,ushort? DefenderSpeed=null,bool Rain=false,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PokemonType>? AttackerTypes=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PokemonType>? DefenderTypes=null);
 public readonly record struct DamageResult(uint Damage, byte RollPercent, bool IsCritical, double TypeMultiplier, (uint A, uint B, uint C, uint Counter) RandomState);
 
 public static class DamageCalculator
@@ -63,9 +65,9 @@ public static class DamageCalculator
         attack=SourceAttackModifiers067.Apply(attack,move,input);
         var defense = SourceDirectMoveCatalog067.DefendingStat(move)==Stat.Defense ? def.Defense : def.SpecialDefense;
         if (defense == 0) throw new ArgumentOutOfRangeException(nameof(input), "Defense must be non-zero.");
-        var type = TypeEffectiveness.Multiplier(move.Type, SpeciesCatalog.Get(input.Defender.Species).Types);
+        var type = TypeEffectiveness.Multiplier(move.Type, input.DefenderTypes??SpeciesCatalog.Get(input.Defender.Species).Types);
         return CalculateRaw(input.Attacker.Level, attack, defense, move, input.Critical,
-            SpeciesCatalog.Get(input.Attacker.Species).Types.Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain);
+            (input.AttackerTypes??SpeciesCatalog.Get(input.Attacker.Species).Types).Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain);
     }
 
     public static DamageResult Calculate(DamageInput input, byte attackStage, byte defenseStage, Sfc32Random? random = null)
@@ -82,8 +84,8 @@ public static class DamageCalculator
         var attack = BattleStages.Apply(AttackValue(input,move),attackStage);
         attack=SourceAttackModifiers067.Apply(attack,move,input);
         var defense = SourceDirectMoveCatalog067.DefendingStat(move)==Stat.Defense ? BattleStages.Apply(def.Defense, defenseStage) : BattleStages.Apply(def.SpecialDefense, defenseStage);
-        var type = TypeEffectiveness.Multiplier(move.Type, SpeciesCatalog.Get(input.Defender.Species).Types);
+        var type = TypeEffectiveness.Multiplier(move.Type, input.DefenderTypes??SpeciesCatalog.Get(input.Defender.Species).Types);
         return CalculateRaw(input.Attacker.Level, attack, defense, move, input.Critical,
-            SpeciesCatalog.Get(input.Attacker.Species).Types.Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain);
+            (input.AttackerTypes??SpeciesCatalog.Get(input.Attacker.Species).Types).Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain);
     }
 }

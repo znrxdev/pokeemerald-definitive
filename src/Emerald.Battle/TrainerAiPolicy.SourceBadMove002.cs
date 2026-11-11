@@ -22,7 +22,7 @@ public sealed partial class SourceBackedTrainerActionPolicy
             var data=MoveCatalog.Get(move);int score=100;
             if(data.Category!=MoveCategory.Status)
             {
-                if(TypeEffectiveness.Multiplier(data.Type,SpeciesCatalog.Get(battle.Player.Species).Types)==0||SourceTargetAbilityRules067.Blocks(data,battle.Player.AbilityId))score-=20;
+                if(TypeEffectiveness.Multiplier(data.Type,battle.PlayerTypes)==0||SourceTargetAbilityRules067.Blocks(data,battle.Player.AbilityId))score-=20;
             }
             else if(move!=MoveId.Howl&&battle.Player.AbilityId==126)score-=20;
             else score+=StatusBadMovePenalty(battle,data);

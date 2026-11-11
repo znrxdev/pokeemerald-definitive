@@ -5,7 +5,9 @@ namespace Emerald.Battle;
 /// instances; selecting attacker/target never copies or resets their state.</summary>
 internal sealed class BattleParticipant067
 {
+    private static readonly IReadOnlyList<PokemonType> WaterType = Array.AsReadOnly(new[] { PokemonType.Water });
     private PartyPokemon _original;
+    public IReadOnlyList<PokemonType> Types => Volatile.Soaked ? WaterType : SpeciesCatalog.Get(Pokemon.Species).Types;
     public PersistentPokemon Pokemon;
     public ushort Hp;
     public ItemId? HeldItem;

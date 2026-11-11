@@ -18,7 +18,7 @@ public sealed partial class SourceBackedTrainerActionPolicy
         if(battle.Player.AbilityId is not(0 or 35 or 65 or 66 or 67)||battle.Opponent.AbilityId is not(0 or 19 or 50 or 53))return null;
         var incoming=trainerParty.Slots[reserves[0]]!;
         if(incoming.HeldItem is not null||incoming.Pokemon.AbilityId is not(0 or 19 or 50 or 53))return null;
-        var types=SpeciesCatalog.Get(battle.Player.Species).Types;
+        var types=battle.PlayerTypes;
         bool Fails(MoveId move)
         {
             var data=MoveCatalog.Get(move);
