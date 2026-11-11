@@ -27,6 +27,7 @@ public sealed class CampaignServicesStateOwner005
     public IReadOnlyList<byte> Wallpapers { get; }
     public WaldaWallpaper005 Walda { get; internal set; } = WaldaWallpaper005.Initial;
     public CampaignAcquisitionState006? Acquisition006 { get; internal set; }
+    public EasyChatProfile002? EasyChatProfile002 { get; internal set; }
 
     internal CampaignServicesStateOwner005(PartyState party) : this(party, new PokemonStorageState067(),
         Enumerable.Range(1, SourceStorageRules067.BoxCount).Select(box => $"BOX{box}").ToArray(),

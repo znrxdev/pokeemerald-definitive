@@ -8,6 +8,28 @@ namespace Emerald.World;
 /// from a map name, and rejects unresolved directives inside a stock list.</summary>
 public static class SourceCampaignServiceLowering001
 {
+    internal const string EasyChatProfilePath002 = "data/scripts/profile_man.inc";
+    internal const string YesNoInfo002 = "ScriptMultichoiceYesNoInfo002";
+
+    internal static EventOperation LowerYesNoInfo002(string root)
+    {
+        string menus = File.ReadAllText(Path.Combine(root, "src/data/script_menu.h"));
+        if (!Regex.IsMatch(menus, @"MultichoiceList_YesNoInfo2\[\]\s*=\s*\{\s*\{gText_Yes\},\s*\{gText_No\},\s*\{gText_Info2\},\s*\};") ||
+            !Regex.IsMatch(menus, @"\[MULTI_YESNOINFO_2\]\s*=\s*MULTICHOICE\(MultichoiceList_YesNoInfo2\)"))
+            throw new NotSupportedException("Unreviewed YES/NO/INFO source menu.");
+        return new(EventOpCode.Special, YesNoInfo002);
+    }
+
+    internal static bool TryEasyChatProfileType002(string root, string token, out int value)
+    {
+        value = 0;
+        if (token != "EASY_CHAT_TYPE_PROFILE") return false;
+        string types = File.ReadAllText(Path.Combine(root, "include/constants/easy_chat.h"));
+        if (!Regex.IsMatch(types, @"(?m)^#define\s+EASY_CHAT_TYPE_PROFILE\s+0[ \t\r]*$"))
+            throw new NotSupportedException("Unreviewed Easy Chat profile type.");
+        return true;
+    }
+
     internal static void ProjectCenterResume002(string root,string[] lines)
     {
         string config=File.ReadAllText(Path.Combine(root,"include/config/overworld.h"));

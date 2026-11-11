@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><AssemblyName>Emerald.Core</AssemblyName><RootNamespace>Emerald.Core</RootNamespace></PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../data/generated/easy-chat-catalog-002.json" LogicalName="Emerald.Core.Data.easy-chat-catalog-002.json" />
     <EmbeddedResource Include="../../data/generated/berry-rules-002.json" LogicalName="Emerald.Core.Data.berry-rules-002.json" />
     <EmbeddedResource Include="../../data/generated/berry-items-002.json" LogicalName="Emerald.Core.Data.berry-items-002.json" />
     <EmbeddedResource Include="../../data/generated/bag-berry-alias-002.json" LogicalName="Emerald.Core.Data.bag-berry-alias-002.json" />

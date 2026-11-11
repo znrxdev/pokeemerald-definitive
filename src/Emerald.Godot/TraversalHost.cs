@@ -207,6 +207,7 @@ public partial class TraversalHost : Control
         Key physical=key.PhysicalKeycode!=Key.None?key.PhysicalKeycode:key.Keycode;
         if(HandleFieldOptions008(key,physical)){GetViewport().SetInputAsHandled();return;}
         Key code=ProductControls001.Normalize(_productBindings,physical,_productOptions);
+        if(HandleEasyChatInput002(key,code)){GetViewport().SetInputAsHandled();return;}
         if(HandleFieldRegionMap008(code,key.Pressed)){GetViewport().SetInputAsHandled();return;}
         if(HandlePcPresentationInput005(key,code)){GetViewport().SetInputAsHandled();return;}
         if(HandleNicknameKey005(key)){GetViewport().SetInputAsHandled();return;}

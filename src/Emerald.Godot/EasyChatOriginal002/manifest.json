@@ -1,0 +1,106 @@
+{
+  "ForgePlan": "2617566df58b7f2084760b88bd29b65612788fe54b5b27e053b51f82014cec48",
+  "ForgeManifest": "28a77106d1cc5627a0339c02a6a6e141dceb429f31dc238646b6df120564b65d",
+  "SupplementalForgePlan": "8293e2ea88b63f2bd59f6f91bd0b125ef3d285d9646f4229523d248ef3a09687",
+  "SupplementalForgeManifest": "fab972c8a308300c4efb306636998e2904080667ff2e355068fbf0b40985e548",
+  "ForgeModules": {
+    "core.py": "df1fae4e973f980fdddccca66e56ad8054779fccd0a9ac9036d70d448ea4172a",
+    "pilot_policy.py": "f6510eef8f6e0e5403a8a2bab2ad39f457d75db45d7a7f111501102f9400c87c",
+    "publication.py": "eaed305d31da18ecb93318b6e9a4035390abac4d619a5f020b9efd7fcdfb09c2",
+    "source_assets.py": "4bc754bd08bf4352290568d286c2345daf39762643d17720823363b3f819d692",
+    "__init__.py": "886d4dc3d1ce2293f021d03cd51edb706006f0b503eb3ad0919970de2311ec0c"
+  },
+  "SourceHashes": {
+    "data/event_scripts.s": "46fecfa3fdab03d5a85574dc8100e5ce024ec3e4a24904f2a84149f933ccec01",
+    "data/scripts/profile_man.inc": "ddd541fa24eb62423fd71b3e2386427838bfa505a7a7fd7d4ffadf5e4169a9d8",
+    "graphics/easy_chat/button_window.png": "80d092e1c6985d83710b11fbcba3a34525e08cd6f66cd199f19bf7374998b141",
+    "graphics/easy_chat/mode.png": "e24feb567bc2052d08e914a3f1501e4f9b6e3846f2aead4483ed01cc7b4ca69e",
+    "graphics/easy_chat/rectangle_cursor.png": "d6fb1407dfd2ee3cff02637fa85f43ae967cf84dd683262952edf492eee82c2b",
+    "graphics/easy_chat/scroll_indicator.png": "e6dc9726ad84a9a15755a417f91f930f044052bc6d325aa31bbe5e4c03d5e490",
+    "graphics/easy_chat/start_select_buttons.png": "37e70919de5ca8e8f47eeb7c19807899710df14e265ea7ea9bae6a2d1194d85c",
+    "graphics/easy_chat/text.pal": "7410048d2cd1c6c71a1897d3e099a4d30bb1618986a0d9e28a6f2cbff2d9d232",
+    "graphics/easy_chat/text_input_frame.png": "afa291693bcbe5265ed86d6100245127c5e9e81c80569f1345e4a4b45be826f6",
+    "graphics/easy_chat/text_input_frame_green.pal": "ea2b2ee4be71d2433feed39b2b92ab8631682d879b7eea6c63416c58896fb3f4",
+    "graphics/easy_chat/text_input_frame_orange.pal": "886aaccb186ba4f68d2d785da21b7e7221582b6b06dc90295c55ce1429345274",
+    "graphics/easy_chat/title_text.pal": "d2faab4ff307b7114d89de4e75a90d4c4e41fe4959da3c8aee3f1ac0b35b0157",
+    "graphics/easy_chat/triangle_cursor.png": "b92706b644c23f2e819b5e92123f1d15c0cbddb13eb7938719ed7ac30aae9dd0",
+    "graphics/easy_chat/window.bin": "f0af1e3cfaba692ad0fc3a14c401f22da3be1cf3ba49423d58164a3a1ee363a4",
+    "graphics/easy_chat/window.png": "75cab1568b6f1c225b04a7791b85a5e3273ffdf62b285244a75b2220bf3793d2",
+    "include/constants/easy_chat.h": "fd4a6eed76a00b83a52154a4e9ea6308218c782ac2f437fe3c1f82e4e8647392",
+    "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+    "include/constants/species.h": "cd07f8773c77b41b9821ac030cbc3e0ef82cc6f0740efc7608afbf5ffe78ceaf",
+    "include/easy_chat.h": "c48ad4ab38c5ad2cf141b9146824900aecf40912102abb84a0ac359ffcd6f5e0",
+    "src/data/easy_chat/easy_chat_group_actions.h": "20d6ea9af04774ef90d6caf650e70186f66788472dc5e8f9b6b13da3ddc39995",
+    "src/data/easy_chat/easy_chat_group_adjectives.h": "dc60f3063cefaad2b2bab3da96a944a0614862fadb2909f8d07ba1f2013a83a5",
+    "src/data/easy_chat/easy_chat_group_battle.h": "4d3aee7d6d2d83ac6821a60b10c93141c8a5f42773489603d3b6bb1883565e05",
+    "src/data/easy_chat/easy_chat_group_conditions.h": "a15b2c1e65a2b70df01d58ad2fb74fcf1cb807388bcd6dd1d2df8472cfb4137c",
+    "src/data/easy_chat/easy_chat_group_endings.h": "38269436ff7ada6229d87b51c3aef2a4311aa25e3271a69d6e0deb19d9f063ed",
+    "src/data/easy_chat/easy_chat_group_events.h": "550402d09c23ed01bf360efcb4146809047eb346aa69162696edc322f47c50e2",
+    "src/data/easy_chat/easy_chat_group_feelings.h": "8d000c14384cd905004b95249f1c3f3e12298e442e8a8bb6325de4f8d07b7ce5",
+    "src/data/easy_chat/easy_chat_group_greetings.h": "0915290bcf9e3eafa88821dff28e71247bb34ca3a49bbc857ba68c626ec2166c",
+    "src/data/easy_chat/easy_chat_group_hobbies.h": "9c10f08467da78d04033bb0fefc9cf86b0f6b8858d55d9fb7bed07282576c46e",
+    "src/data/easy_chat/easy_chat_group_lifestyle.h": "7812908bd0b4a3f0b3dc7bd0aa9ed7fa831cc7fa19e3a4ed68d6f2a1cedb1790",
+    "src/data/easy_chat/easy_chat_group_misc.h": "0f499a256bfcfc565e3816830b782151a61d6143ce9eb98d7717e2a24172e212",
+    "src/data/easy_chat/easy_chat_group_move_1.h": "034e8ee65510cfdb589538221599ebecea5f175ab2eb78047d249fb71eebce73",
+    "src/data/easy_chat/easy_chat_group_move_2.h": "6e4ffd43e020bddeadcd88e393572e3916080aabd046912c7f4eda7ca15d5113",
+    "src/data/easy_chat/easy_chat_group_people.h": "81feeb7b85a4d3b05f3e246934cc10b852fcf60a308a80965a9abdc4bf70f92f",
+    "src/data/easy_chat/easy_chat_group_pokemon.h": "72afed21917626e77854438e73a0f14443c6023c1da0efbea7c92ae0af860cf1",
+    "src/data/easy_chat/easy_chat_group_pokemon2.h": "de00566b839b0d37346a41a7fbccd0b0d76d7f959b0bc57794759c958c30e221",
+    "src/data/easy_chat/easy_chat_group_speech.h": "0bddd96f937b0e0a0ba83b1c2c477ed1123da9f059663f23af6297c32d1674f5",
+    "src/data/easy_chat/easy_chat_group_status.h": "914e88ee1501a40d771eeab9e0868752c0786c065b165b6cd5ae4422a7143cbe",
+    "src/data/easy_chat/easy_chat_group_time.h": "f022731f585d78718f230adac83a3d483ab85fb42a8ef82083a4bc415fc68703",
+    "src/data/easy_chat/easy_chat_group_trainer.h": "82505e897fa1677c1e0b1de14486ee481dc20c7d70c1e17730e838ca1f649508",
+    "src/data/easy_chat/easy_chat_group_trendy_saying.h": "7474f64e6027c34da7b659bc0af9b06eb4e930232f52637801b5573c18dac028",
+    "src/data/easy_chat/easy_chat_group_voices.h": "691e9ce41ee5f167c62adfce283d58c24621aa7bd05a9360fda20ef10f7c4e18",
+    "src/data/easy_chat/easy_chat_groups.h": "a5da7557aa8d36a20b7f0968eb19a617aa91966ef41ad0d77e5620060dfc7472",
+    "src/data/easy_chat/easy_chat_words_by_letter.h": "b182b2f98487cc51ffd55363a54d8c4fbe5c4236b3f90d36996a3571b00525d2",
+    "src/easy_chat.c": "70a0caa17f0523bd58fe69044e136b2e4dfe660e5e9cb37a11b6b28382fba33b",
+    "src/graphics.c": "2b291bcdad0cdc49cef6393a93f292fedf2b8a8bde8075df5b5387d7307ac5ec",
+    "src/mail.c": "851b88d3e4f6125f8042c0e7699e16a14701ba65ed6cd6e1a45fcc61b78444d6",
+    "src/string_util.c": "5548901b176d75c09be5be2068902be9e32049baaa480d637268418619652fe5",
+    "src/strings.c": "81d68e1abd6436210af309bcbfc89f01d8e857e4237d74a90d8e02e949b679de",
+    "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f"
+  },
+  "Outputs": {
+    "background.png": {
+      "Sha256": "5bc6acb9486f1f5a36a7b385aea807b95c1e9cc55719972037e47bea9ca02472",
+      "Bytes": 862
+    },
+    "button_window.png": {
+      "Sha256": "44206210c70eb2d84b1c168a99be28d46a6fe34e7d41a5fe88323071edc737f9",
+      "Bytes": 736
+    },
+    "easy-chat-catalog-002.json": {
+      "Sha256": "fbb1e9c59720cf2712199af52d43bf03095c02643d47947ec7f3f0fed6300793",
+      "Bytes": 493738
+    },
+    "frame-green.png": {
+      "Sha256": "c306f763a246a9b4a1d3c802356a12e31e1782b20e14d2585131e69bcd44648c",
+      "Bytes": 413
+    },
+    "frame-orange.png": {
+      "Sha256": "5f2538e633028052f10ced7988ce2e8aecd11c85904e1088a520d609628948bb",
+      "Bytes": 402
+    },
+    "mode.png": {
+      "Sha256": "c08a7fcd5d9a69fdcdace7841cf7041b355dded732dbfba2c7cdd0e20dc0c0d3",
+      "Bytes": 762
+    },
+    "rectangle_cursor.png": {
+      "Sha256": "57bddc6179b2e63f452c7bf687291d5c2ff29b774d16ff59106702f306acf5eb",
+      "Bytes": 307
+    },
+    "scroll_indicator.png": {
+      "Sha256": "74bdb9acd93b34a486ff80dd7ed43f08bcf16708b9e3055421554f3a28967689",
+      "Bytes": 150
+    },
+    "start_select_buttons.png": {
+      "Sha256": "8e416b2b116594da1d8f01e5d575d9974b544312db432e21fe75d042cc506f57",
+      "Bytes": 238
+    },
+    "triangle_cursor.png": {
+      "Sha256": "240e18754746a8074231231c062616fc0106c3d590d35488a8f39983acf8359e",
+      "Bytes": 133
+    }
+  }
+}

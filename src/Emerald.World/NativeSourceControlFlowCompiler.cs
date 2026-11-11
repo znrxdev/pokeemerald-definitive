@@ -43,7 +43,7 @@ public static partial class NativeSourceControlFlowCompiler
                 SourceCampaignServiceLowering001.ProjectCenterResume002(root,lines);
             bool berryScript = SourceBerryLowering002.IsEntry(label) && relative == SourceBerryLowering002.PathInSource;
             if (berryScript) SourceBerryLowering002.Project(root, lines);
-            bool sourceMessageTiming = relative is "data/scripts/pkmn_center_nurse.inc" or "data/scripts/pc.inc" ||
+            bool sourceMessageTiming = relative is "data/scripts/pkmn_center_nurse.inc" or "data/scripts/pc.inc" or SourceCampaignServiceLowering001.EasyChatProfilePath002 ||
                 label=="EventScript_SprayWoreOff" && relative=="data/scripts/repel.inc" ||
                 relative.EndsWith("_PokemonCenter_1F/scripts.inc", StringComparison.Ordinal) || berryScript;
             var blocks = ParseBlocks(lines, sourceMessageTiming);
@@ -210,7 +210,7 @@ public static partial class NativeSourceControlFlowCompiler
         "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" or "waitmessage" or "waitbuttonpress" or "applymovement" or "waitmovement" or "delay" or "trainerbattle_single" or "trainerbattle_no_intro" or "fadescreenswapbuffers" or "callnative" or "textcolor" or "switch" or "case" or
         "setmetatile" or "setberrytree" or "setrespawn" or "setdynamicwarp" or "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "setobjectmovementtype" or "hideobjectat" or "showobjectat" => true,
         "bufferstring" or "buffernumberstring" or "showberrydescription" or "hideitemdescription" or
-        "checkfieldmove" or "bufferpartymonnick" or "setfieldeffectargument" => true,
+        "checkfieldmove" or "bufferpartymonnick" or "setfieldeffectargument" or "multichoice" => true,
         _ => false
     };
 
@@ -223,6 +223,7 @@ public static partial class NativeSourceControlFlowCompiler
             if(ResolveLiteral(token,out value))return true;
             if(SourceCampaignServiceLowering001.TryPcLocation(root,token,out value))return true;
             if(SourceCampaignServiceLowering001.TryMenuInput(root,token,out value))return true;
+            if(SourceCampaignServiceLowering001.TryEasyChatProfileType002(root,token,out value))return true;
             if(SourceBerryLowering002.TryLiteral(root,token,out value))return true;
             if(SourceSurfLowering002.TryPartySize(root,token,out value))return true;
             if(!token.StartsWith("DIR_",StringComparison.Ordinal))return false;
@@ -230,6 +231,8 @@ public static partial class NativeSourceControlFlowCompiler
         }
         switch (line.Command)
         {
+            case "multichoice" when a is ["17", "6", "MULTI_YESNOINFO_2", "FALSE"]:
+                ops.Add(SourceCampaignServiceLowering001.LowerYesNoInfo002(root));break;
             case "vsseeker_rematchid":ops.Add(SourceNormalContext002.RematchNoOp(root,line.Args));break;
             case "checkfieldmove" when a.Length==1 && a[0]=="FIELD_MOVE_SURF":
                 ops.Add(new(EventOpCode.SpecialVar,"CheckSurfParty002",Target:"VAR_RESULT"));break;

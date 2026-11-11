@@ -43,9 +43,9 @@ public sealed partial class TraversalSession
 
     internal TraversalSession CreateGameSaveCandidate(DecodedGameSave001 saved,bool advanceBerryTime002=true)
         => CreateGameSaveCandidate(saved.Domain,saved.PlayerIdentity,saved.Campaign,saved.Services,saved.Acquisition,
-            saved.BagStacks008,saved.CampaignBerries002,advanceBerryTime002,saved.PokedexPreferences002);
+            saved.BagStacks008,saved.CampaignBerries002,advanceBerryTime002,saved.PokedexPreferences002,saved.EasyChatProfile002);
 
-    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null, CampaignServicesState005? services=null, CampaignAcquisitionCheckpoint006? acquisition=null, InventoryStack008[]? stacks008=null,CampaignStateV2? campaignBerries002=null,bool advanceBerryTime002=true,PokedexSettings002? pokedexPreferences002=null)
+    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null, CampaignServicesState005? services=null, CampaignAcquisitionCheckpoint006? acquisition=null, InventoryStack008[]? stacks008=null,CampaignStateV2? campaignBerries002=null,bool advanceBerryTime002=true,PokedexSettings002? pokedexPreferences002=null,EasyChatProfile002? easyChatProfile002=null)
     {
         if (SaveBlockedReason is { } reason) throw new InvalidOperationException("Load unavailable: " + reason);
         GameSaveValidation.Validate(state, Catalogue, stacks008);
@@ -80,6 +80,14 @@ public sealed partial class TraversalSession
         if(campaign is not null)candidate.RestoreCampaignState(campaign,state);
         if(campaignBerries002 is not null)candidate.RestoreCampaignStateV2(campaignBerries002,state);
         if (services is not null) candidate.RestoreCampaignServices005(services);
+        if (easyChatProfile002 is not null)
+        {
+            easyChatProfile002.Validate();
+            if (campaignBerries002 is null || owned.CampaignServices005 is not { } profileOwner ||
+                !world.Flags.Contains(CampaignEasyChatSaveCodec002.ProfileFlag, StringComparer.Ordinal))
+                throw new InvalidDataException("Easy Chat profile requires its V8 campaign owner and flag.");
+            profileOwner.EasyChatProfile002 = easyChatProfile002;
+        }
         if (acquisition is not null)
         {
             if (owned.CampaignServices005 is not { } owner)

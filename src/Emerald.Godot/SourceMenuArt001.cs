@@ -37,6 +37,7 @@ public sealed class SourceMenuArt001
         '\'' => 0xB4, // native apostrophe/right-single-quote glyph
         '¥' => 0xB7,
         '\uE034'=>0x34,'\uE053'=>0x53,'\uE054'=>0x54,'\uE077'=>0x77,
+        >= '\uE055' and <= '\uE059' => c - '\uE000',
         _=>_layout.RootElement.GetProperty("LatinCharmap").TryGetProperty(c.ToString(),out var index)?index.GetInt32():_layout.RootElement.GetProperty("LatinCharmap").GetProperty("?").GetInt32()
     };
     private int Width(string font,int index)=>_additionalFonts.TryGetValue(font,out var added)?added.Widths[index]:_layout.RootElement.GetProperty("Font-"+font).GetProperty("Widths")[index].GetInt32();

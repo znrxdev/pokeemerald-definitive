@@ -74,7 +74,7 @@ public sealed partial class WorldEventSession
     private string _lastResult="Ready";
     public bool IsActive { get; private set; }
     public bool RequiresNeutralInput { get; private set; }
-    public bool CanConfirmDialogue=>IsActive && _dialogue.Snapshot is not null &&
+    public bool CanConfirmDialogue=>IsActive && _dialogue.Snapshot is not null && !_dialogue.AutoPrinting002 &&
         (_executor?.Context.Phase is WorldEventPhase.SuspendedForChoice or WorldEventPhase.SuspendedForText ||
          TrainerBattles?.Phase is TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.DefeatText);
     internal void ApplyFieldOptions008(GameOptions options)
@@ -103,7 +103,7 @@ public sealed partial class WorldEventSession
         {
             StarterBattle = new(world, state ?? throw new InvalidOperationException("Campaign requires the Application owner."));
             Fanfare = new();
-            _specials = new(world, Clock, ClockState, StarterBattle, state, Sounds!, Fanfare,options,_movement);
+            _specials = new(world, Clock, ClockState, StarterBattle, state, Sounds!, Fanfare,options,_movement,_dialogue);
         }
         _services=new(_dialogue,_host,_movement,new SourceWorldStateService(world),objects,TrainerBattles,Doors,Sounds,warps,_specials,Fanfare);
     }
@@ -263,6 +263,7 @@ public sealed partial class WorldEventSession
     public EventCommandResult Confirm(string executionId,long revision)
     {
         if(!IsActive || _executor?.ExecutionId!=executionId || _dialogue.Snapshot?.Revision!=revision)return Result(false,"StaleDialogueAcknowledgement");
+        if (_dialogue.AutoPrinting002) return Result(false, "SourceAutoPrintingOwnsInput");
         if (_executor.Context.Phase == WorldEventPhase.SuspendedForSound)
             return Result(false, "SoundWaitOwnsInput");
         if(_executor.Context.Phase is not(WorldEventPhase.SuspendedForChoice or WorldEventPhase.SuspendedForText) &&
@@ -360,6 +361,7 @@ internal sealed class EventDialogueService(EventContentCatalog content,WorldStat
     private readonly SourceTextPlayback _playback=new();
     public string LastText {get;private set;}="";
     public bool IsOpen=>_entry is not null;
+    public bool AutoPrinting002 { get; private set; }
     public bool IsFullyPrinted => !IsOpen || _page + 1 == _pages.Length && (!content.SceneServicesEnabled || _playback.Complete);
     public string? CurrentMessage=>_entry?.Id;
     public IReadOnlyList<string> History=>_history.AsReadOnly();
@@ -368,12 +370,23 @@ internal sealed class EventDialogueService(EventContentCatalog content,WorldStat
     public bool Reveal(){if(!content.SceneServicesEnabled||_playback.Complete)return false;_playback.RevealToNextPause();return true;}
     public void Bind(string executionId,string speaker){_executionId=executionId;_speaker=speaker;}
     public void Show(string id)
+        => Begin(content.Dialogue(id), autoPrint: false);
+
+    internal void ShowAutomatically002(SourceDialogueEntry entry)
+    {
+        if (!content.SceneServicesEnabled) throw new InvalidOperationException("Source scene text is unavailable.");
+        if (IsOpen) Close();
+        Begin(entry, autoPrint: true);
+    }
+
+    private void Begin(SourceDialogueEntry entry, bool autoPrint)
     {
         if(IsOpen)throw new InvalidOperationException("Dialogue already open.");
-        _entry=content.Dialogue(id);
-        string text=content.SceneServicesEnabled?SourceTextVariables.Expand(_entry.DisplayText,world.TextVariables):_entry.DisplayText;
+        _entry=entry;
+        AutoPrinting002=autoPrint;
+        string text=content.SceneServicesEnabled && !autoPrint?SourceTextVariables.Expand(entry.DisplayText,world.TextVariables):entry.DisplayText;
         LastText=text;
-        _pages=content.SceneServicesEnabled?SourcePages(text):text.Split('\f').Select(p=>p.Replace('\u001b','\n')).ToArray();_page=0;_revision++;_history.Add(id);
+        _pages=content.SceneServicesEnabled?SourcePages(text):text.Split('\f').Select(p=>p.Replace('\u001b','\n')).ToArray();_page=0;_revision++;_history.Add(entry.Id);
         if(content.SceneServicesEnabled)_playback.Load(_pages[_page]);
     }
     public bool Advance()
@@ -383,7 +396,7 @@ internal sealed class EventDialogueService(EventContentCatalog content,WorldStat
         if(_page+1<_pages.Length){_page++;if(content.SceneServicesEnabled)_playback.Load(_pages[_page]);return false;}
         return true;
     }
-    public void Close(){_entry=null;_pages=[];_revision++;}
+    public void Close(){_entry=null;_pages=[];AutoPrinting002=false;_revision++;}
     private static string[] SourcePages(string text)
     {
         var pages=new List<string>();

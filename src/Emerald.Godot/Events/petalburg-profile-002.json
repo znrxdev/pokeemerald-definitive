@@ -1,0 +1,777 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "ProfileMan_EventScript_Man",
+      "program": {
+        "schemaVersion": 1,
+        "label": "ProfileMan_EventScript_Man",
+        "backend": "control-flow",
+        "sourcePath": "data/scripts/profile_man.inc",
+        "sourceLine": 2,
+        "sourceSha256": "DDD541FA24EB62423FD71B3E2386427838BFA505A7A7FD7D4FFADF5E4169A9D8",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_SYS_CHAT_USED",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "ProfileMan_Text_CollectTrainerProfiles",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "9",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "ProfileMan_Text_YouHaveWonderfulSmile",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "21",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "ProfileMan_Text_MayISeeYourProfile",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ScriptMultichoiceYesNoInfo002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "33",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "42",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "45",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "127",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "42",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "ProfileMan_Text_MayISeeYourNewProfile",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ScriptMultichoiceYesNoInfo002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "0",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "48",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "1",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "57",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "2",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "60",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "127",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfComparison",
+            "argument": "",
+            "value": 1,
+            "target": "57",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "ProfileMan_Text_LetsSeeItThen",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "63",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "67",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "70",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "ProfileMan_Text_ImagineYouWouldHaveWonderfulProfile",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "ProfileMan_Text_EasyChatExplanation",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "9",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "ProfileMan_Text_EvenBetterThanLastProfile",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "call",
+            "argument": "63",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "67",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "70",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "ProfileMan_Text_LikeProfileWayItIs",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "ProfileMan_Text_EasyChatExplanation",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "21",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeScreen",
+            "argument": "FADE_TO_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ShowEasyChatScreen",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "fadeScreen",
+            "argument": "FADE_FROM_BLACK",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "return",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "ProfileMan_Text_NotIntoItRightNow",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ShowEasyChatProfile",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 80,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "ProfileMan_Text_FantasticProfile",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "ProfileMan_Text_CollectTrainerProfiles",
+      "sourcePath": "data/scripts/profile_man.inc",
+      "sourceLine": 94,
+      "sourceSha256": "DDD541FA24EB62423FD71B3E2386427838BFA505A7A7FD7D4FFADF5E4169A9D8",
+      "rawText": "Hello there, TRAINER!\\nYou\u0027ve got a wonderful smile, there.\\pI have a hobby--collecting the profiles\\nof POK\u00E9MON TRAINERS.",
+      "displayText": "Hello there, TRAINER!\nYou\u0027ve got a wonderful smile, there.\fI have a hobby--collecting the profiles\nof POK\u00E9MON TRAINERS.",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ProfileMan_Text_YouHaveWonderfulSmile",
+      "sourcePath": "data/scripts/profile_man.inc",
+      "sourceLine": 136,
+      "sourceSha256": "DDD541FA24EB62423FD71B3E2386427838BFA505A7A7FD7D4FFADF5E4169A9D8",
+      "rawText": "Hello there, TRAINER!\\nYou\u0027ve got a wonderful smile.",
+      "displayText": "Hello there, TRAINER!\nYou\u0027ve got a wonderful smile.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ProfileMan_Text_MayISeeYourProfile",
+      "sourcePath": "data/scripts/profile_man.inc",
+      "sourceLine": 100,
+      "sourceSha256": "DDD541FA24EB62423FD71B3E2386427838BFA505A7A7FD7D4FFADF5E4169A9D8",
+      "rawText": "So, how about it?\\nMay I see your profile?",
+      "displayText": "So, how about it?\nMay I see your profile?",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ProfileMan_Text_MayISeeYourNewProfile",
+      "sourcePath": "data/scripts/profile_man.inc",
+      "sourceLine": 140,
+      "sourceSha256": "DDD541FA24EB62423FD71B3E2386427838BFA505A7A7FD7D4FFADF5E4169A9D8",
+      "rawText": "May I see your new profile?",
+      "displayText": "May I see your new profile?",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ProfileMan_Text_LetsSeeItThen",
+      "sourcePath": "data/scripts/profile_man.inc",
+      "sourceLine": 123,
+      "sourceSha256": "DDD541FA24EB62423FD71B3E2386427838BFA505A7A7FD7D4FFADF5E4169A9D8",
+      "rawText": "Yes! Thank you!\\nSo, let\u0027s see it, then.",
+      "displayText": "Yes! Thank you!\nSo, let\u0027s see it, then.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ProfileMan_Text_ImagineYouWouldHaveWonderfulProfile",
+      "sourcePath": "data/scripts/profile_man.inc",
+      "sourceLine": 127,
+      "sourceSha256": "DDD541FA24EB62423FD71B3E2386427838BFA505A7A7FD7D4FFADF5E4169A9D8",
+      "rawText": "Oh, no, really?\\pI imagine someone like you would have\\na wonderful profile\u2026",
+      "displayText": "Oh, no, really?\fI imagine someone like you would have\na wonderful profile\u2026",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ProfileMan_Text_EasyChatExplanation",
+      "sourcePath": "data/scripts/profile_man.inc",
+      "sourceLine": 104,
+      "sourceSha256": "DDD541FA24EB62423FD71B3E2386427838BFA505A7A7FD7D4FFADF5E4169A9D8",
+      "rawText": "You make your own profile by putting\\ntogether four words or phrases.\\pHere, I\u0027ll show you an example of a\\nprofile using four pieces of text.\\pYou can switch those four pieces with\\nother text pieces any which way you\\llike to make your own profile.\\pThere are a lot of text pieces that\\nyou can use.\\pThey are arranged in groups like\\nPOK\u00E9MON, lifestyles, and hobbies so\\lit is easier to look them up.\\pSo, first, choose the group of text\\npieces to display a list of choices.\\pThen, pick the choice you want.\\pRepeat for the remaining text choices,\\nand you\u0027ll have your very own profile.",
+      "displayText": "You make your own profile by putting\ntogether four words or phrases.\fHere, I\u0027ll show you an example of a\nprofile using four pieces of text.\fYou can switch those four pieces with\nother text pieces any which way you\u001Blike to make your own profile.\fThere are a lot of text pieces that\nyou can use.\fThey are arranged in groups like\nPOK\u00E9MON, lifestyles, and hobbies so\u001Bit is easier to look them up.\fSo, first, choose the group of text\npieces to display a list of choices.\fThen, pick the choice you want.\fRepeat for the remaining text choices,\nand you\u0027ll have your very own profile.",
+      "controls": [
+        "\\n",
+        "\\p",
+        "\\l"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ProfileMan_Text_EvenBetterThanLastProfile",
+      "sourcePath": "data/scripts/profile_man.inc",
+      "sourceLine": 143,
+      "sourceSha256": "DDD541FA24EB62423FD71B3E2386427838BFA505A7A7FD7D4FFADF5E4169A9D8",
+      "rawText": "Yes! Thank you!\\pI hope it\u0027s even better than the profile\\nyou showed me before.",
+      "displayText": "Yes! Thank you!\fI hope it\u0027s even better than the profile\nyou showed me before.",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ProfileMan_Text_LikeProfileWayItIs",
+      "sourcePath": "data/scripts/profile_man.inc",
+      "sourceLine": 148,
+      "sourceSha256": "DDD541FA24EB62423FD71B3E2386427838BFA505A7A7FD7D4FFADF5E4169A9D8",
+      "rawText": "Oh, you like your profile the way it is.\\pI don\u0027t blame you--it\u0027s a wonderful\\nprofile the way it is now.",
+      "displayText": "Oh, you like your profile the way it is.\fI don\u0027t blame you--it\u0027s a wonderful\nprofile the way it is now.",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ProfileMan_Text_NotIntoItRightNow",
+      "sourcePath": "data/scripts/profile_man.inc",
+      "sourceLine": 132,
+      "sourceSha256": "DDD541FA24EB62423FD71B3E2386427838BFA505A7A7FD7D4FFADF5E4169A9D8",
+      "rawText": "Oh? You\u0027re not into it right now?\\pWell, anytime is good by me!",
+      "displayText": "Oh? You\u0027re not into it right now?\fWell, anytime is good by me!",
+      "controls": [
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ProfileMan_Text_FantasticProfile",
+      "sourcePath": "data/scripts/profile_man.inc",
+      "sourceLine": 153,
+      "sourceSha256": "DDD541FA24EB62423FD71B3E2386427838BFA505A7A7FD7D4FFADF5E4169A9D8",
+      "rawText": "F-fantastic!\\pYour profile, it\u0027s wonderful!\\nIt really says what you\u0027re about.\\pWhy, anyone hearing this profile would\\nbe captivated by you!\\pThank you!",
+      "displayText": "F-fantastic!\fYour profile, it\u0027s wonderful!\nIt really says what you\u0027re about.\fWhy, anyone hearing this profile would\nbe captivated by you!\fThank you!",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

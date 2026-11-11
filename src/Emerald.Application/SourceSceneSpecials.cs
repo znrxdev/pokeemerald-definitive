@@ -5,7 +5,7 @@ public sealed record NicknameRequest(string ExecutionId,int Slot,string Current)
 {
     public PokemonNicknameEditor005 Editor005 { get; init; } = new();
 }
-internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSession clock,WorldClock clockState,StarterRescueSession battle,ApplicationGameState state, SourceSoundService sounds, SourceFanfareService067 fanfare,GameOptions options,NativeMovementScheduler? movement=null):ISourceSpecialService
+internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSession clock,WorldClock clockState,StarterRescueSession battle,ApplicationGameState state, SourceSoundService sounds, SourceFanfareService067 fanfare,GameOptions options,NativeMovementScheduler? movement=null,EventDialogueService? dialogue=null):ISourceSpecialService
 {
     public NicknameRequest? Nickname {get;private set;}
     public CampaignMenuSession001 Menus001 {get;}=new(state,()=>world.HasFlag("FLAG_ADVENTURE_STARTED"),(PlayerAvatar)world.PlayerGender,world.HasFlag,()=>world.PlayerName,()=>(PlayerAvatar)world.PlayerGender,()=>world.CurrentMap,world.GetVar)
@@ -55,6 +55,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
     public void Tick(long tick)
     {
+        TickEasyChat002();
         WallyTutorial002.Tick(tick);
         RegionMap008?.Tick();
         _pcScreen001.Tick();
@@ -144,6 +145,8 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
     public bool Execute(string execution,string special,string argument)
     {
+        if (special is "ScriptMultichoiceYesNoInfo002" or "ShowEasyChatScreen" or "ShowEasyChatProfile")
+            return ExecuteEasyChat002(execution, special);
         if(special is "BufferSurfMember002" or "BindSurfMember002" or "UseSurf002")return ExecuteSurf002(execution,special);
         if(IsBerryPlotSpecial002(special)) return ExecuteBerryPlot002(execution,special,argument);
         if(special is "SavePlayerParty" or "LoadWallyZigzagoon" or "StartWallyTutorialBattle" or "LoadPlayerParty")
@@ -288,6 +291,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
     }
     public void Cancel(string execution)
     {
+        CancelEasyChat002(execution);
         WallyTutorial002.Cancel(execution);
         if (_completedMenu005?.Owner == execution) _completedMenu005 = null;
         if (_healing?.ExecutionId == execution)

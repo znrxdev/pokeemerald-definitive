@@ -87,6 +87,7 @@ public partial class TraversalHost
     }
     private void UpdateServicesOverlay001()
     {
+        UpdateEasyChat002();
         UpdateFieldRegionMap008();
         var menu=_session.Events?.Menus001;
         if(_servicesOverlay001 is null)return;

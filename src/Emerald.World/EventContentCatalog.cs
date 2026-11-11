@@ -39,6 +39,9 @@ public sealed class EventContentCatalog
             if (SceneServicesEnabled && op.Code is EventOpCode.WaitMessagePrinted or EventOpCode.WaitMessageButton or
                 EventOpCode.WaitSe or EventOpCode.PlayMonCry or EventOpCode.WaitMonCry)
                 continue;
+            if (SceneServicesEnabled && result.SourcePath == SourceCampaignServiceLowering001.EasyChatProfilePath002 &&
+                op.Code == EventOpCode.Special && op.Argument is SourceCampaignServiceLowering001.YesNoInfo002 or "ShowEasyChatScreen" or "ShowEasyChatProfile")
+                continue;
             if(SceneServicesEnabled && (op.Code==EventOpCode.Special &&
                 (op.Argument.StartsWith("BufferSourceItem002:",StringComparison.Ordinal) ||
                     op.Argument is "DrawSprayMenu002" or "HandleSprayMenuChoice002") ||

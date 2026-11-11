@@ -77,8 +77,7 @@ public sealed class EventScriptExecutor
         if (Context.Phase == WorldEventPhase.SuspendedForChoice && confirmationProvider is not null && services?.Dialogue.IsOpen == true)
         {
             if (!confirmationProvider()) return;
-            if (_pc >= _operations.Count || _operations[_pc].Code is not
-                (EventOpCode.CloseMessage or EventOpCode.WaitSe or EventOpCode.WaitMonCry))
+            if (_pc >= _operations.Count || !RetainsAcknowledgedMessage(_operations[_pc]))
                 services.Dialogue.Close();
             Context.Phase = WorldEventPhase.Running;
         }
@@ -647,6 +646,10 @@ public sealed class EventScriptExecutor
         }
         Context.Phase = WorldEventPhase.Completed;
     }
+
+    private static bool RetainsAcknowledgedMessage(EventOperation next) =>
+        next.Code is EventOpCode.CloseMessage or EventOpCode.WaitSe or EventOpCode.WaitMonCry ||
+        next is { Code: EventOpCode.Special, Argument: SourceCampaignServiceLowering001.YesNoInfo002 };
 
     public void Fail(string reason,NativeEventServices? services=null)
     {
