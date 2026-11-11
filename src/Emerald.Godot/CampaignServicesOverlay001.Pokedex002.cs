@@ -74,7 +74,31 @@ public partial class CampaignServicesOverlay001
 
     private void DrawDexList(PokedexView002 dex, string mode)
     {
-        DexArt("list-" + mode, 0, 0);
+        DexArt("underlay-r34-" + mode, 0, 0);
+        for (int i = Math.Max(0, dex.Selection - 5); i <= Math.Min(dex.Rows.Count - 1, dex.Selection + 5); i++)
+        {
+            var row = dex.Rows[i];
+            int y = 73 + (i - dex.Selection) * 16 + dex.ScrollOffset;
+            if (y is >= -8 and < 152)
+            {
+                if (row.Caught) DexArt("caught-ball", 136, y);
+                string number = row.DisplayNumber.ToString(dex.NationalUnlocked ? "D4" : "D3", CultureInfo.InvariantCulture);
+                DexText(number, 144, y, 30, narrow: true);
+                DexText(row.Name, dex.NationalUnlocked ? 181 : 176, y, dex.NationalUnlocked ? 44 : 50, narrow: true);
+            }
+
+            var pose=SourcePokedexMotion002.Carousel(i-dex.Selection,dex.ScrollOffset);
+            if(!pose.Visible)continue;
+            float height=64*256f/pose.AffineY;
+            var destination = new Rect2(64, pose.CenterY - height / 2, 64, height);
+            // Native BG1 masks the frame after OBJ3 and BG2 have been drawn.
+            var visible = destination.Intersection(new Rect2(0, 0, 240, 160));
+            if (!visible.HasArea()) continue;
+            DrawTextureRectRegion(DexTexture($"species/{(row.Seen ? row.NationalNumber : 0)}"), visible,
+                new Rect2(0, (visible.Position.Y - destination.Position.Y) * 64 / height, 64, visible.Size.Y * 64 / height));
+        }
+        DexArt("frame-r34-" + mode, 0, 0);
+        DrawDexObjWindow002(dex,mode);
         if (!dex.SearchResults)
         {
             DexArt("label-seen", 0, 24);
@@ -104,35 +128,12 @@ public partial class CampaignServicesOverlay001
             DexArt("button-select", 0, 136);
             DexArt("label-search", 32, 136);
         }
-        for (int i = Math.Max(0, dex.Selection - 5); i <= Math.Min(dex.Rows.Count - 1, dex.Selection + 5); i++)
+        if (dex.MenuOffset == 0 && dex.Page!=PokedexPage002.StartMenu)
         {
-            var row = dex.Rows[i];
-            int y = 73 + (i - dex.Selection) * 16 + dex.ScrollOffset;
-            if (y is >= -8 and < 152)
-            {
-                if (row.Caught) DexArt("caught-ball", 136, y);
-                string number = row.DisplayNumber.ToString(dex.NationalUnlocked ? "D4" : "D3", CultureInfo.InvariantCulture);
-                DexText(number, 144, y, 30);
-                DexText(row.Name, dex.NationalUnlocked ? 181 : 176, y, dex.NationalUnlocked ? 44 : 50, narrow: true);
-            }
-
-            double angle = ((i - dex.Selection) + dex.ScrollOffset / 16.0) * Math.PI / 4;
-            if (Math.Abs(angle) >= Math.PI / 2) continue;
-            int height = (int)Math.Round(64 * Math.Cos(angle));
-            int center = 80 + (int)Math.Round(76 * Math.Sin(angle));
-            var destination = new Rect2(64, center - height / 2, 64, height);
-            var visible = destination.Intersection(new Rect2(64, 14, 64, 132));
-            if (!visible.HasArea()) continue;
-            DrawTextureRectRegion(DexTexture($"species/{(row.Seen ? row.NationalNumber : 0)}"), visible,
-                new Rect2(0, (visible.Position.Y - destination.Position.Y) * 64 / height, 64, visible.Size.Y * 64 / height));
-        }
-        if (dex.MenuOffset == 0)
-        {
-            int bounce = (int)(4 * Math.Sin(_sourceTicks * Math.Tau / 32));
-            if (dex.Selection > 0) DexArt("arrow", 180, -4 - bounce);
+            if (dex.Selection > 0) DexArt("arrow", 180, -4 + SourcePokedexMotion002.ArrowOffset(dex.ListAnimationTick002,false));
             if (dex.Selection < dex.Rows.Count - 1)
             {
-                DrawSetTransform(new(180, 164 + bounce), 0, new(1, -1));
+                DrawSetTransform(new(180, 164 + SourcePokedexMotion002.ArrowOffset(dex.ListAnimationTick002,true)), 0, new(1, -1));
                 DexArt("arrow", 0, 0);
                 DrawSetTransform(Vector2.Zero);
             }

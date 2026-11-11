@@ -1,0 +1,41 @@
+{
+  "Schema": 1,
+  "ForgePlan": "1c8cbc5366baca92f714ae8b633b09ca5545907e226998ea9df2cf75b8d6ebce",
+  "ForgeManifestSha256": "878c0a0826af0ce44ed4b5ec63dc1d6e57d8f316eb56b2becf93b13d9682a635",
+  "ForgeModules": {
+    "__init__.py": "886d4dc3d1ce2293f021d03cd51edb706006f0b503eb3ad0919970de2311ec0c",
+    "core.py": "df1fae4e973f980fdddccca66e56ad8054779fccd0a9ac9036d70d448ea4172a",
+    "source_assets.py": "4bc754bd08bf4352290568d286c2345daf39762643d17720823363b3f819d692",
+    "publication.py": "eaed305d31da18ecb93318b6e9a4035390abac4d619a5f020b9efd7fcdfb09c2",
+    "pilot_policy.py": "f6510eef8f6e0e5403a8a2bab2ad39f457d75db45d7a7f111501102f9400c87c"
+  },
+  "SourceHashes": {
+    "graphics/pokedex/bg_hoenn.pal": "548db4498a45058814444255d20e4acf24e92564910b51f988204173f70d7738",
+    "graphics/pokedex/bg_national.pal": "9142a371faa3129765d5daf1991a0e427606753aa8df97a9eb2bc3d224a1efdf",
+    "graphics/pokedex/interface.png": "6bfd082eb21980a1a84ed375dbce6b9b08156f5ed8016a21203b83942f5aefcf",
+    "graphics/pokedex/list.bin": "581d9df0f5a692c74623e2ed1d553fe5f5e106e029213a37baf20a7f89fa90cd",
+    "graphics/pokedex/list_underlay.bin": "becad98a9aa69ae9ff3d54ddd47e43f2e57bf2db2965eea98e08a703e3341cdc",
+    "graphics/pokedex/menu.png": "97ee8b2e9768fdcf99d226d888f304e4f77316fdc1d3f7822980bf8ae0ccc157",
+    "graphics/pokedex/search_results_bg.pal": "84706b054056fbf0bf85f52451b8cc48b1dc0dafb5ca6332798b791ec0b7b91d",
+    "include/config/pokedex_plus_hgss.h": "9b2663061b2c199e25a40fc51d8727ba01d972ab76b49aadc2f6ebcf7862d747",
+    "include/pokedex_common.h": "759c412a5827c83e8c9adada70020f6973dd31d680ad962321879b0f7a446267",
+    "src/graphics.c": "2b291bcdad0cdc49cef6393a93f292fedf2b8a8bde8075df5b5387d7307ac5ec",
+    "src/pokedex.c": "ebf954b41e66715bcffcf6235bd9c48cca4f4893f35c99ad929816647e66a700",
+    "src/trig.c": "7be9fec21002228f55e8a4bf36a83903991f48ca551fa02f1271ba7c8b51d5bf"
+  },
+  "Assets": {
+    "frame-r34-hoenn.png": {
+      "Sha256": "f93717d5fdd998ce88b9a0fc99d8d1414f5bb5903cced1be346f4629796cb87c",
+      "PixelsSha256": "3b0b0a4d10568561efeb7236fcdd33169396dc4ae3be568b1a92e29fe9cec797"
+    },
+    "frame-r34-national.png": {
+      "Sha256": "3a5f35c469fecc09b6600d38f98e513182c0ec7a571a550406325af308750214",
+      "PixelsSha256": "f9743f9fe76df804c062c0d0267bf7be22715d27c6a2f802829f069a8e748bc3"
+    },
+    "frame-r34-results.png": {
+      "Sha256": "bc398422eb54e3fbedfea13cdcdb697e5252e74d5f4ee13288428d0fb15c8e7a",
+      "PixelsSha256": "839835bf866e22448cfa3480e57199bd19321b414499ab31ca6795335caa6f79"
+    }
+  },
+  "Scope": "Classic Dex BG3 underlay for the original rotating OBJ-window. wheel.png is a mask, never a colored sprite."
+}

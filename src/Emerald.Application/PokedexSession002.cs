@@ -26,6 +26,7 @@ public sealed record PokedexView002(PokedexPage002 Page, PokedexSettings002 Sett
     public int RegionalCaught { get; init; }
     public int ScrollOffset { get; init; }
     public int MenuOffset { get; init; }
+    public int ListAnimationTick002 { get; init; }
     public PokedexSearchView002? Search { get; init; }
     public PokedexHabitatView002? Habitat { get; init; }
 }
@@ -46,6 +47,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
     private int _selection, _mainSelection, _infoTab, _menuSelection, _scrollOffset, _scrollTick, _menuOffset;
     private int _regionalSeen, _regionalCaught, _nationalSeen, _nationalCaught;
     private long _revision, _crySequence;
+    private int _listAnimationTick002;
     private string? _sound;
     private PokedexSearch002? _search;
     private int _searchTop, _searchField = -1, _searchOption = -1;
@@ -66,7 +68,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
             {
                 InfoTab = _infoTab, MenuSelection = _menuSelection, SearchResults = _search is not null,
                 RegionalSeen = _regionalSeen, RegionalCaught = _regionalCaught,
-                ScrollOffset = _scrollOffset, MenuOffset = _menuOffset,
+                ScrollOffset = _scrollOffset, MenuOffset = _menuOffset, ListAnimationTick002 = _listAnimationTick002,
                 Search = _page == PokedexPage002.Search ? SearchView() : null,
                 Habitat = _page == PokedexPage002.Area ? _habitat : null
             };
@@ -80,7 +82,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
             _settings = _settings with { Mode = PokedexMode002.Regional };
         _search = null;
         _resultSettings = null;
-        _scrollOffset = _scrollTick = _menuOffset = 0;
+        _scrollOffset = _scrollTick = _menuOffset = _listAnimationTick002 = 0;
         _selection = _mainSelection;
         Rebuild();
         _page = PokedexPage002.List;
@@ -99,7 +101,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
         _search = null;
         _resultSettings = null;
         Rebuild();
-        _mainSelection = _selection = 0;
+        _mainSelection = _selection = _listAnimationTick002 = 0;
         _page = PokedexPage002.List;
         Changed("SE_SELECT");
     }
@@ -114,12 +116,15 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
         Rebuild();
         _selection = 0;
         _page = PokedexPage002.Results;
+        _listAnimationTick002 = 0;
         Changed(_rows.Length == 0 ? "SE_FAILURE" : "SE_SELECT");
         return _rows.Length;
     }
 
     public void Tick()
     {
+        if(_page is PokedexPage002.List or PokedexPage002.Results or PokedexPage002.StartMenu)
+            _listAnimationTick002=(_listAnimationTick002+1)&31;
         if (_scrollTick > 0)
         {
             _scrollOffset -= Math.Sign(_scrollOffset) * 2;
@@ -201,6 +206,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
         if (command == PokedexCommand002.Cancel)
         {
             _page = _search is null ? PokedexPage002.List : PokedexPage002.Results;
+            _listAnimationTick002 = 0;
             Changed("SE_PC_OFF");
             return true;
         }
@@ -302,6 +308,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
         _selection = _mainSelection;
         Rebuild();
         _page = PokedexPage002.List;
+        _listAnimationTick002 = 0;
         Changed("SE_TRUCK_DOOR");
     }
 
