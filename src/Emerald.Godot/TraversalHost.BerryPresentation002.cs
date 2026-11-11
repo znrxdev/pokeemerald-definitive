@@ -12,9 +12,9 @@ public partial class TraversalHost
     {
         bool watering=_session.Events?.BerryWateringActive002==true;
         var current=_campaignActorDefinitions[_avatar];
-        if(watering==current.GraphicsId.EndsWith("_WATERING",StringComparison.Ordinal)) return;
         string avatar=_session.PlayerGender==0?"BRENDAN":"MAY";
         string graphics=$"OBJ_EVENT_GFX_{avatar}_{(watering?"WATERING":"NORMAL")}";
+        if(current.GraphicsId==graphics)return;
         var catalogue=watering?_campaignWateringActors002:_campaignActors;
         BindCampaignActor(_avatar,catalogue?.Find(graphics)??throw new InvalidDataException("Original watering avatar missing."));
     }

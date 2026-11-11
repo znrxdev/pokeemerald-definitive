@@ -1994,6 +1994,37 @@
       "SampleRate": 44100,
       "WavSha256": "39af609225c4c4ef38fb55d5196e2ea3381a29905626ef30800433db22ee6a96",
       "RendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8"
+    },
+    {
+      "Id": "MUS_SURF",
+      "Source": "sound/songs/midi/mus_surf.s",
+      "SourceSha256": "366287e7927495574069ece5925384cfe22c97e295658fac4e1fc728745ad7d0",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 21,
+        "space64": 1
+      },
+      "LoopBeginFrame": 3163212,
+      "LoopEndFrame": 6275373,
+      "LoopMarkers": [
+        [
+          1,
+          3163212,
+          2340
+        ],
+        [
+          2,
+          6275373,
+          4644
+        ]
+      ],
+      "Status": "OFFLINE_RENDER_VERIFIED",
+      "Player": "bgm",
+      "Looping": true,
+      "Frames": 6275373,
+      "SampleRate": 44100,
+      "WavSha256": "ea4fea2fb9d3705f9a1e899163b8cf91f0a968f19861aed1184076e15f36683c",
+      "RendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8"
     }
   ],
   "SchemaVersion": 1

@@ -37,6 +37,17 @@ public sealed partial class WorldEventSession
     public StarterRescueSession? StarterBattle {get;}
     public WallyTutorialSession002? WallyTutorial002=>_specials?.WallyTutorial002;
     public bool BerryWateringActive002=>_specials?.BerryWateringActive002==true;
+    private Func<SurfEligibility002>? _surfCheck002;
+    internal void BindSurf002(Action<string,int> start,Func<SurfEligibility002> inspect)
+    {
+        if(_specials is not null)_specials.SurfRequested002=start;
+        _surfCheck002=inspect;
+        if(_specials is not null)
+        {
+            _specials.Menus001.SurfPermission002=_=>inspect();
+            _specials.Menus001.SurfRequest002=slot=>start("party-surf-"+(++_sequence),slot);
+        }
+    }
     internal void BindBerryVisuals002(Func<int,bool> sparkling,Action<int> picked)
     {
         if(_specials is null) return;
@@ -163,7 +174,7 @@ public sealed partial class WorldEventSession
                 0xE2=>"EventScript_PokemonCenterBookShelf", // MB_POKEMON_CENTER_BOOKSHELF
                 0xE5=>"EventScript_ShopShelf", // MB_SHOP_SHELF
                 0x85=>"EventScript_RegionMap", // MB_REGION_MAP
-                _=>null
+                _=>_surfCheck002?.Invoke().Allowed==true?"EventScript_UseSurf":null
             };
             if(script is not null)return Begin(script,null,metatile.Behavior==SourcePcUi005.PcBehavior?"PC":"Sign");
         }
@@ -330,6 +341,7 @@ public sealed partial class WorldEventSession
         if(_executor!.Context.Phase==WorldEventPhase.Completed)_movement.FinishExecution(_executor.ExecutionId);else _movement.CancelExecution(_executor.ExecutionId);
         Doors?.ClearExecution(_executor.ExecutionId);
         _specials?.ReleaseBerryPlot002(_executor.ExecutionId);
+        _specials?.ReleaseSurfMember002(_executor.ExecutionId);
         if(_executor.Context.Phase!=WorldEventPhase.Completed)_effects.Cancel(_executor.ExecutionId);
         _executor.Context.ClearSelectedObject();IsActive=false;RequiresNeutralInput=true;
         _signals.Add(new(_tick,result,_eventId!,_executor.ExecutionId,"Control returned once; callbacks invalidated"));

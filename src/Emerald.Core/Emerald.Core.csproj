@@ -11,6 +11,7 @@
     <EmbeddedResource Include="../../data/generated/storage-rules-067.json" LogicalName="Emerald.Core.Data.storage-rules-067.json" />
     <EmbeddedResource Include="../../data/generated/species-metadata-013b.json" LogicalName="Emerald.Core.Data.species-metadata-013b.json" />
     <EmbeddedResource Include="../../data/generated/wild-species-020b.json" LogicalName="Emerald.Core.Data.wild-species-020b.json" />
+    <EmbeddedResource Include="../../data/generated/water-species-002.json" LogicalName="Emerald.Core.Data.water-species-002.json" />
     <EmbeddedResource Include="../../data/generated/items-metadata-002a.json" LogicalName="Emerald.Core.Data.items-metadata-002a.json" />
     <EmbeddedResource Include="../../data/generated/species-metadata-002a.json" LogicalName="Emerald.Core.Data.species-metadata-002a.json" />
     <EmbeddedResource Include="../../data/generated/species-facts-065.json" LogicalName="Emerald.Core.Data.species-facts-065.json" />

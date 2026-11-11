@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "EventScript_UseSurf",
+      "program": {
+        "schemaVersion": 1,
+        "label": "EventScript_UseSurf",
+        "backend": "control-flow",
+        "sourcePath": "data/scripts/surf.inc",
+        "sourceLine": 2,
+        "sourceSha256": "51853C90FDA4F959343D043DE32530870A4A03D998BBA5E807C97155F88653A5",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "specialVar",
+            "argument": "CheckSurfParty002",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 6,
+            "target": "11",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "BufferSurfMember002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "BindSurfMember002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_WantToUseSurf",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "choice",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "12",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PlayerUsedSurf",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "UseSurf002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "12",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "11",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "gText_WantToUseSurf",
+      "sourcePath": "data/text/surf.inc",
+      "sourceLine": 1,
+      "sourceSha256": "AF216F4E8A0645D035E32F57452ED02D961C9A3A93CD7E05879E78FD88E667B1",
+      "rawText": "The water is dyed a deep blue\u2026\\nWould you like to SURF?",
+      "displayText": "The water is dyed a deep blue\u2026\nWould you like to SURF?",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_PlayerUsedSurf",
+      "sourcePath": "data/text/surf.inc",
+      "sourceLine": 5,
+      "sourceSha256": "AF216F4E8A0645D035E32F57452ED02D961C9A3A93CD7E05879E78FD88E667B1",
+      "rawText": "{STR_VAR_1} used SURF!",
+      "displayText": "{STR_VAR_1} used SURF!",
+      "controls": []
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

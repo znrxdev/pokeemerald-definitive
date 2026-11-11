@@ -69,6 +69,13 @@ public partial class OriginalCryAudio001 : Node
 
     internal void ClearPokedexWaveform002() => _pokedexPcm002 = [];
 
+    internal void PlaySurf002(string owner, SpeciesId species, int national, int sampleRate, GameOptions options)
+    {
+        var cue = new SourceCryCue001(owner, "FIELD_MOVE_SURF", 1, species,
+            $"res://PokedexOriginal002/cries/{national}.wav", 0, 125, "CRY_MODE_NORMAL_NO_DUCKING");
+        Play(new(owner, cue.Boundary, 1, species, "REQUESTED", cue), options, sampleRate);
+    }
+
     private void Play(SourceCryAttempt001? attempt, GameOptions options, int sampleRate = 10512)
     {
         if (attempt is null) return;

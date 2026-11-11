@@ -23,6 +23,11 @@ public sealed class SourceActorCatalog
         if(actor.Inanimate)return new(0,1,false);
         string direction=facing switch{Facing.Down=>"SOUTH",Facing.Up=>"NORTH",Facing.Left=>"WEST",Facing.Right=>"EAST",_=>throw new ArgumentOutOfRangeException(nameof(facing))};
         string animation = (running ? "ANIM_RUN_" : walking ? "ANIM_STD_GO_" : "ANIM_STD_FACE_") + direction;
+        return PoseAnimation(actor, animation, elapsed);
+    }
+
+    public static SourceActorFrame PoseAnimation(SourceActorDefinition actor, string animation, int elapsed)
+    {
         var frames=actor.Animations.GetValueOrDefault(animation)??throw new InvalidDataException("Unavailable original actor animation: "+animation);
         int cursor=Math.Max(0,elapsed)%frames.Sum(f=>f.Ticks);
         foreach(var frame in frames){if(cursor<frame.Ticks)return frame;cursor-=frame.Ticks;}

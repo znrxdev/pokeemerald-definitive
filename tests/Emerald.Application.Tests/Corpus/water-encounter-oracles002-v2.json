@@ -1,0 +1,1099 @@
+{
+  "Schema": 1,
+  "Context": "Ordinary water; source STREAM1; no lure/repel/lead modifiers; four immunity checks on same terrain",
+  "SourceExecution": false,
+  "SourceHashes": {
+    "src/random.c": "2a8f7396c9d2479ba0b02c6b60b67557122d89679efd4491022de07bc5aac45f",
+    "include/random.h": "fb4f0f9e9e288001c33c1c40c720eb98d0f91df7a89e5eec7852deefd23a964a",
+    "src/data/wild_encounters.json": "e0f695fc6cbd6bb8ceddf83c76ad69ca2a4f529d8c95167e228dc5e9812b9f18",
+    "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+    "include/constants/items.h": "2d37d71fd294fbfc148cace384c08cecd23d81c21300d28862176bf9bf75cb56",
+    "include/config/pokemon.h": "e476277d082276ac078452c44482cf9b3b6fb076159fe4745f0774bc276b85ba",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "src/pokemon.c": "238b9b33710afd09aa66d85119a57f9bbe1d45ea83fadf64254ccb3dffb92d09",
+    "src/data/pokemon/level_up_learnsets/gen_9.h": "c589a8fbc87fe6f1dc641321d2559926f82e218666bdcb3293c1e49c040af23a"
+  },
+  "Profiles": [
+    {
+      "Map": "MAP_ROUTE102",
+      "Rate": 4,
+      "Slots": [
+        {
+          "min_level": 20,
+          "max_level": 30,
+          "species": "SPECIES_MARILL"
+        },
+        {
+          "min_level": 10,
+          "max_level": 20,
+          "species": "SPECIES_MARILL"
+        },
+        {
+          "min_level": 30,
+          "max_level": 35,
+          "species": "SPECIES_MARILL"
+        },
+        {
+          "min_level": 5,
+          "max_level": 10,
+          "species": "SPECIES_MARILL"
+        },
+        {
+          "min_level": 20,
+          "max_level": 30,
+          "species": "SPECIES_GOLDEEN"
+        }
+      ]
+    },
+    {
+      "Map": "MAP_ROUTE103",
+      "Rate": 4,
+      "Slots": [
+        {
+          "min_level": 5,
+          "max_level": 35,
+          "species": "SPECIES_TENTACOOL"
+        },
+        {
+          "min_level": 10,
+          "max_level": 30,
+          "species": "SPECIES_WINGULL"
+        },
+        {
+          "min_level": 15,
+          "max_level": 25,
+          "species": "SPECIES_WINGULL"
+        },
+        {
+          "min_level": 25,
+          "max_level": 30,
+          "species": "SPECIES_PELIPPER"
+        },
+        {
+          "min_level": 25,
+          "max_level": 30,
+          "species": "SPECIES_PELIPPER"
+        }
+      ]
+    },
+    {
+      "Map": "MAP_PETALBURG_CITY",
+      "Rate": 1,
+      "Slots": [
+        {
+          "min_level": 20,
+          "max_level": 30,
+          "species": "SPECIES_MARILL"
+        },
+        {
+          "min_level": 10,
+          "max_level": 20,
+          "species": "SPECIES_MARILL"
+        },
+        {
+          "min_level": 30,
+          "max_level": 35,
+          "species": "SPECIES_MARILL"
+        },
+        {
+          "min_level": 5,
+          "max_level": 10,
+          "species": "SPECIES_MARILL"
+        },
+        {
+          "min_level": 5,
+          "max_level": 10,
+          "species": "SPECIES_MARILL"
+        }
+      ]
+    }
+  ],
+  "Vectors": [
+    {
+      "Map": "MAP_ROUTE102",
+      "Seed": 1,
+      "Initial": [
+        1966444699,
+        4186518988,
+        2349432866,
+        17,
+        1
+      ],
+      "Attempts": 3,
+      "Before": [
+        3961760754,
+        194151656,
+        3680097442,
+        19,
+        1
+      ],
+      "After": [
+        60143332,
+        636057833,
+        3536975069,
+        25,
+        1
+      ],
+      "Next32": 696201190,
+      "RateRoll": 54,
+      "SlotRoll": 99,
+      "Slot": 4,
+      "Species": 118,
+      "Level": 20,
+      "Personality": 1763952946,
+      "IVs": [
+        10,
+        16,
+        21,
+        22,
+        26,
+        3
+      ],
+      "Nature": 21,
+      "Ability": 33,
+      "HeldItem": 0,
+      "Moves": [
+        48,
+        352,
+        30,
+        97
+      ],
+      "Stats": [
+        50,
+        35,
+        29,
+        34,
+        24,
+        27
+      ]
+    },
+    {
+      "Map": "MAP_ROUTE102",
+      "Seed": 2,
+      "Initial": [
+        2743969650,
+        698487622,
+        2165983947,
+        17,
+        1
+      ],
+      "Attempts": 43,
+      "Before": [
+        31314589,
+        2425878676,
+        1007577075,
+        59,
+        1
+      ],
+      "After": [
+        691830106,
+        3231833397,
+        2366434843,
+        65,
+        1
+      ],
+      "Next32": 3923663568,
+      "RateRoll": 53,
+      "SlotRoll": 85,
+      "Slot": 1,
+      "Species": 183,
+      "Level": 11,
+      "Personality": 266044153,
+      "IVs": [
+        0,
+        25,
+        15,
+        6,
+        23,
+        0
+      ],
+      "Nature": 3,
+      "Ability": 37,
+      "HeldItem": 0,
+      "Moves": [
+        205,
+        111,
+        61,
+        204
+      ],
+      "Stats": [
+        36,
+        13,
+        17,
+        14,
+        9,
+        16
+      ]
+    },
+    {
+      "Map": "MAP_ROUTE102",
+      "Seed": 3,
+      "Initial": [
+        999046198,
+        352751775,
+        428208637,
+        17,
+        1
+      ],
+      "Attempts": 3,
+      "Before": [
+        3855047461,
+        300280516,
+        2941492365,
+        19,
+        1
+      ],
+      "After": [
+        708127709,
+        1144982986,
+        789723575,
+        25,
+        1
+      ],
+      "Next32": 1853110720,
+      "RateRoll": 45,
+      "SlotRoll": 25,
+      "Slot": 0,
+      "Species": 183,
+      "Level": 21,
+      "Personality": 1817935988,
+      "IVs": [
+        1,
+        30,
+        26,
+        6,
+        14,
+        23
+      ],
+      "Nature": 13,
+      "Ability": 47,
+      "HeldItem": 0,
+      "Moves": [
+        21,
+        340,
+        401,
+        583
+      ],
+      "Stats": [
+        60,
+        19,
+        31,
+        25,
+        14,
+        30
+      ]
+    },
+    {
+      "Map": "MAP_ROUTE102",
+      "Seed": 8,
+      "Initial": [
+        55750977,
+        3843568278,
+        2132742617,
+        17,
+        1
+      ],
+      "Attempts": 38,
+      "Before": [
+        563578580,
+        2456961358,
+        3736635332,
+        54,
+        1
+      ],
+      "After": [
+        1224843034,
+        3115535677,
+        354518176,
+        60,
+        1
+      ],
+      "Next32": 45411475,
+      "RateRoll": 9,
+      "SlotRoll": 96,
+      "Slot": 3,
+      "Species": 183,
+      "Level": 8,
+      "Personality": 68608314,
+      "IVs": [
+        4,
+        4,
+        1,
+        26,
+        26,
+        10
+      ],
+      "Nature": 14,
+      "Ability": 47,
+      "HeldItem": 0,
+      "Moves": [
+        55,
+        205,
+        111,
+        61
+      ],
+      "Stats": [
+        29,
+        8,
+        13,
+        14,
+        10,
+        11
+      ]
+    },
+    {
+      "Map": "MAP_ROUTE102",
+      "Seed": 18,
+      "Initial": [
+        2252324730,
+        557659587,
+        1767173777,
+        17,
+        1
+      ],
+      "Attempts": 90,
+      "Before": [
+        1225137628,
+        1043075201,
+        1542828141,
+        106,
+        1
+      ],
+      "After": [
+        486833038,
+        2486292134,
+        2102988582,
+        112,
+        1
+      ],
+      "Next32": 2973125284,
+      "RateRoll": 50,
+      "SlotRoll": 90,
+      "Slot": 2,
+      "Species": 183,
+      "Level": 31,
+      "Personality": 2980480964,
+      "IVs": [
+        8,
+        8,
+        1,
+        30,
+        29,
+        29
+      ],
+      "Nature": 14,
+      "Ability": 47,
+      "HeldItem": 0,
+      "Moves": [
+        583,
+        392,
+        240,
+        56
+      ],
+      "Stats": [
+        86,
+        19,
+        36,
+        42,
+        26,
+        39
+      ]
+    },
+    {
+      "Map": "MAP_ROUTE102",
+      "Seed": 194,
+      "Initial": [
+        414576997,
+        3633651317,
+        1850992930,
+        17,
+        1
+      ],
+      "Attempts": 107,
+      "Before": [
+        3370400103,
+        927841359,
+        609989296,
+        123,
+        1
+      ],
+      "After": [
+        2907304338,
+        1555520045,
+        72710265,
+        129,
+        1
+      ],
+      "Next32": 167857216,
+      "RateRoll": 49,
+      "SlotRoll": 99,
+      "Slot": 4,
+      "Species": 118,
+      "Level": 20,
+      "Personality": 1463088779,
+      "IVs": [
+        4,
+        9,
+        19,
+        7,
+        16,
+        25
+      ],
+      "Nature": 4,
+      "Ability": 41,
+      "HeldItem": 427,
+      "Moves": [
+        48,
+        352,
+        30,
+        97
+      ],
+      "Stats": [
+        48,
+        36,
+        32,
+        31,
+        22,
+        27
+      ]
+    },
+    {
+      "Map": "MAP_ROUTE103",
+      "Seed": 1,
+      "Initial": [
+        1966444699,
+        4186518988,
+        2349432866,
+        17,
+        1
+      ],
+      "Attempts": 3,
+      "Before": [
+        3961760754,
+        194151656,
+        3680097442,
+        19,
+        1
+      ],
+      "After": [
+        60143332,
+        636057833,
+        3536975069,
+        25,
+        1
+      ],
+      "Next32": 696201190,
+      "RateRoll": 54,
+      "SlotRoll": 99,
+      "Slot": 4,
+      "Species": 279,
+      "Level": 28,
+      "Personality": 1763952946,
+      "IVs": [
+        10,
+        16,
+        21,
+        22,
+        26,
+        3
+      ],
+      "Nature": 21,
+      "Ability": 51,
+      "HeldItem": 156,
+      "Moves": [
+        352,
+        254,
+        255,
+        256
+      ],
+      "Stats": [
+        74,
+        37,
+        59,
+        47,
+        65,
+        49
+      ]
+    },
+    {
+      "Map": "MAP_ROUTE103",
+      "Seed": 2,
+      "Initial": [
+        2743969650,
+        698487622,
+        2165983947,
+        17,
+        1
+      ],
+      "Attempts": 43,
+      "Before": [
+        31314589,
+        2425878676,
+        1007577075,
+        59,
+        1
+      ],
+      "After": [
+        691830106,
+        3231833397,
+        2366434843,
+        65,
+        1
+      ],
+      "Next32": 3923663568,
+      "RateRoll": 53,
+      "SlotRoll": 85,
+      "Slot": 1,
+      "Species": 278,
+      "Level": 11,
+      "Personality": 266044153,
+      "IVs": [
+        0,
+        25,
+        15,
+        6,
+        23,
+        0
+      ],
+      "Nature": 3,
+      "Ability": 93,
+      "HeldItem": 0,
+      "Moves": [
+        45,
+        55,
+        98,
+        48
+      ],
+      "Stats": [
+        29,
+        15,
+        13,
+        24,
+        17,
+        11
+      ]
+    },
+    {
+      "Map": "MAP_ROUTE103",
+      "Seed": 3,
+      "Initial": [
+        999046198,
+        352751775,
+        428208637,
+        17,
+        1
+      ],
+      "Attempts": 3,
+      "Before": [
+        3855047461,
+        300280516,
+        2941492365,
+        19,
+        1
+      ],
+      "After": [
+        708127709,
+        1144982986,
+        789723575,
+        25,
+        1
+      ],
+      "Next32": 1853110720,
+      "RateRoll": 45,
+      "SlotRoll": 25,
+      "Slot": 0,
+      "Species": 72,
+      "Level": 26,
+      "Personality": 1817935988,
+      "IVs": [
+        1,
+        30,
+        26,
+        6,
+        14,
+        23
+      ],
+      "Nature": 13,
+      "Ability": 29,
+      "HeldItem": 0,
+      "Moves": [
+        48,
+        352,
+        103,
+        61
+      ],
+      "Stats": [
+        57,
+        33,
+        29,
+        46,
+        30,
+        62
+      ]
+    },
+    {
+      "Map": "MAP_ROUTE103",
+      "Seed": 8,
+      "Initial": [
+        55750977,
+        3843568278,
+        2132742617,
+        17,
+        1
+      ],
+      "Attempts": 38,
+      "Before": [
+        563578580,
+        2456961358,
+        3736635332,
+        54,
+        1
+      ],
+      "After": [
+        1224843034,
+        3115535677,
+        354518176,
+        60,
+        1
+      ],
+      "Next32": 45411475,
+      "RateRoll": 9,
+      "SlotRoll": 96,
+      "Slot": 3,
+      "Species": 279,
+      "Level": 28,
+      "Personality": 68608314,
+      "IVs": [
+        4,
+        4,
+        1,
+        26,
+        26,
+        10
+      ],
+      "Nature": 14,
+      "Ability": 51,
+      "HeldItem": 0,
+      "Moves": [
+        352,
+        254,
+        255,
+        256
+      ],
+      "Stats": [
+        72,
+        34,
+        61,
+        52,
+        65,
+        42
+      ]
+    },
+    {
+      "Map": "MAP_ROUTE103",
+      "Seed": 18,
+      "Initial": [
+        2252324730,
+        557659587,
+        1767173777,
+        17,
+        1
+      ],
+      "Attempts": 90,
+      "Before": [
+        1225137628,
+        1043075201,
+        1542828141,
+        106,
+        1
+      ],
+      "After": [
+        486833038,
+        2486292134,
+        2102988582,
+        112,
+        1
+      ],
+      "Next32": 2973125284,
+      "RateRoll": 50,
+      "SlotRoll": 90,
+      "Slot": 2,
+      "Species": 278,
+      "Level": 25,
+      "Personality": 2980480964,
+      "IVs": [
+        8,
+        8,
+        1,
+        30,
+        29,
+        29
+      ],
+      "Nature": 14,
+      "Ability": 51,
+      "HeldItem": 0,
+      "Moves": [
+        98,
+        48,
+        17,
+        352
+      ],
+      "Stats": [
+        57,
+        22,
+        20,
+        60,
+        39,
+        24
+      ]
+    },
+    {
+      "Map": "MAP_ROUTE103",
+      "Seed": 20,
+      "Initial": [
+        2870884610,
+        2191637440,
+        3262142593,
+        17,
+        1
+      ],
+      "Attempts": 4,
+      "Before": [
+        766280930,
+        1501166784,
+        3681210976,
+        20,
+        1
+      ],
+      "After": [
+        2265602078,
+        3309333944,
+        947831889,
+        26,
+        1
+      ],
+      "Next32": 1279968752,
+      "RateRoll": 38,
+      "SlotRoll": 18,
+      "Slot": 0,
+      "Species": 72,
+      "Level": 24,
+      "Personality": 4045491370,
+      "IVs": [
+        7,
+        18,
+        28,
+        15,
+        18,
+        29
+      ],
+      "Nature": 20,
+      "Ability": 29,
+      "HeldItem": 432,
+      "Moves": [
+        48,
+        352,
+        103,
+        61
+      ],
+      "Stats": [
+        54,
+        25,
+        28,
+        42,
+        33,
+        64
+      ]
+    },
+    {
+      "Map": "MAP_PETALBURG_CITY",
+      "Seed": 1,
+      "Initial": [
+        1966444699,
+        4186518988,
+        2349432866,
+        17,
+        1
+      ],
+      "Attempts": 103,
+      "Before": [
+        3490152408,
+        2315409408,
+        3698529969,
+        119,
+        1
+      ],
+      "After": [
+        4137708499,
+        2509815233,
+        440497420,
+        125,
+        1
+      ],
+      "Next32": 2352556561,
+      "RateRoll": 9,
+      "SlotRoll": 27,
+      "Slot": 0,
+      "Species": 183,
+      "Level": 21,
+      "Personality": 3597420482,
+      "IVs": [
+        1,
+        27,
+        9,
+        20,
+        2,
+        2
+      ],
+      "Nature": 7,
+      "Ability": 47,
+      "HeldItem": 0,
+      "Moves": [
+        21,
+        340,
+        401,
+        583
+      ],
+      "Stats": [
+        60,
+        19,
+        29,
+        23,
+        13,
+        26
+      ]
+    },
+    {
+      "Map": "MAP_PETALBURG_CITY",
+      "Seed": 2,
+      "Initial": [
+        2743969650,
+        698487622,
+        2165983947,
+        17,
+        1
+      ],
+      "Attempts": 721,
+      "Before": [
+        540336400,
+        403512475,
+        4064889036,
+        737,
+        1
+      ],
+      "After": [
+        3858274936,
+        3025186356,
+        3721014385,
+        743,
+        1
+      ],
+      "Next32": 2588494739,
+      "RateRoll": 2,
+      "SlotRoll": 84,
+      "Slot": 1,
+      "Species": 183,
+      "Level": 20,
+      "Personality": 1305023110,
+      "IVs": [
+        5,
+        22,
+        17,
+        5,
+        22,
+        12
+      ],
+      "Nature": 10,
+      "Ability": 47,
+      "HeldItem": 0,
+      "Moves": [
+        204,
+        21,
+        340,
+        401
+      ],
+      "Stats": [
+        59,
+        15,
+        28,
+        24,
+        17,
+        27
+      ]
+    },
+    {
+      "Map": "MAP_PETALBURG_CITY",
+      "Seed": 8,
+      "Initial": [
+        55750977,
+        3843568278,
+        2132742617,
+        17,
+        1
+      ],
+      "Attempts": 38,
+      "Before": [
+        563578580,
+        2456961358,
+        3736635332,
+        54,
+        1
+      ],
+      "After": [
+        1224843034,
+        3115535677,
+        354518176,
+        60,
+        1
+      ],
+      "Next32": 45411475,
+      "RateRoll": 9,
+      "SlotRoll": 96,
+      "Slot": 3,
+      "Species": 183,
+      "Level": 8,
+      "Personality": 68608314,
+      "IVs": [
+        4,
+        4,
+        1,
+        26,
+        26,
+        10
+      ],
+      "Nature": 14,
+      "Ability": 47,
+      "HeldItem": 0,
+      "Moves": [
+        55,
+        205,
+        111,
+        61
+      ],
+      "Stats": [
+        29,
+        8,
+        13,
+        14,
+        10,
+        11
+      ]
+    },
+    {
+      "Map": "MAP_PETALBURG_CITY",
+      "Seed": 39,
+      "Initial": [
+        4253744395,
+        2619652763,
+        1205659716,
+        17,
+        1
+      ],
+      "Attempts": 200,
+      "Before": [
+        3964520446,
+        2218824379,
+        1251769231,
+        216,
+        1
+      ],
+      "After": [
+        3311064897,
+        1856202227,
+        3469938030,
+        222,
+        1
+      ],
+      "Next32": 872300050,
+      "RateRoll": 14,
+      "SlotRoll": 91,
+      "Slot": 2,
+      "Species": 183,
+      "Level": 34,
+      "Personality": 988308622,
+      "IVs": [
+        19,
+        2,
+        23,
+        11,
+        22,
+        10
+      ],
+      "Nature": 22,
+      "Ability": 47,
+      "HeldItem": 0,
+      "Moves": [
+        392,
+        240,
+        56,
+        38
+      ],
+      "Stats": [
+        98,
+        19,
+        46,
+        31,
+        26,
+        46
+      ]
+    },
+    {
+      "Map": "MAP_PETALBURG_CITY",
+      "Seed": 162,
+      "Initial": [
+        1792270879,
+        2258762352,
+        1618467123,
+        17,
+        1
+      ],
+      "Attempts": 64,
+      "Before": [
+        1674519243,
+        1723813121,
+        1776690597,
+        80,
+        1
+      ],
+      "After": [
+        636612962,
+        1653211989,
+        1263578057,
+        86,
+        1
+      ],
+      "Next32": 2289825037,
+      "RateRoll": 14,
+      "SlotRoll": 99,
+      "Slot": 4,
+      "Species": 183,
+      "Level": 5,
+      "Personality": 309548742,
+      "IVs": [
+        28,
+        16,
+        5,
+        0,
+        5,
+        16
+      ],
+      "Nature": 17,
+      "Ability": 47,
+      "HeldItem": 0,
+      "Moves": [
+        39,
+        55,
+        205,
+        111
+      ],
+      "Stats": [
+        23,
+        7,
+        10,
+        8,
+        7,
+        10
+      ]
+    }
+  ]
+}

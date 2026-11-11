@@ -1,0 +1,68 @@
+{
+  "Schema": 1,
+  "SourceHashes": {
+    "src/data/field_effects/field_effect_objects.h": "725d19b494778797b24b32881fd8c89479af3949606991700193b3879610136c",
+    "src/data/object_events/object_event_graphics.h": "8c5c1865aaeb536b8f927c7f54863b8deca2234e33b8f066dc6a60a3c8879178",
+    "graphics/field_effects/pics/surf_blob.png": "1c5e385ddef0d97a1cbffeda919e83b421d42dd8b70b8f1eb4fcb36d007d8cbb",
+    "graphics/object_events/palettes/brendan.pal": "407449b83a93ca4b05077c9f8fd017b975cbc9fa9ecb9b059bc9ddc92f5ab7e2",
+    "graphics/object_events/palettes/may.pal": "47f5a4093f6ec2f6b7c220b2c8627b418582f2874ce46c73d7c0ea8b2c7a5d99",
+    "src/field_effect.c": "67549d0d53f110d1494119fe641382fe9aaddee9561ff9afe6601eeddb47c7c2",
+    "graphics/field_effects/pics/field_move_streaks.png": "d9b755bcaaaf4bbdaf252aaf5bdcd58d6a99f36bb099132b2bc2a573a275def7",
+    "graphics/field_effects/pics/field_move_streaks.bin": "d6b6bc4334b3d32a4937b708237e6f7bcf229328ac503b08d1da0ce9e3020a7f",
+    "src/field_effect_helpers.c": "de2e10a75036d1599149ebb539d5c7bc8bc6d533125579e0325adbb9d22a971e"
+  },
+  "Assets": [
+    {
+      "Path": "surf-blob-brendan.png",
+      "Width": 96,
+      "Height": 32,
+      "Sha256": "7f60a738400665194200fe115dc8f7117010b82b936f4844d8e122f8674d9fea"
+    },
+    {
+      "Path": "surf-blob-may.png",
+      "Width": 96,
+      "Height": 32,
+      "Sha256": "d383eb80cd1a2066fb6fa4e8cd01eaa2b2045f404463f8ae3c99d67d929cfbeb"
+    },
+    {
+      "Path": "field-move-streaks.png",
+      "Width": 256,
+      "Height": 80,
+      "Sha256": "5694867b47a17daf30dd25c9c4d69356356a0735e5128f3a2a2a62e38e621c7a"
+    }
+  ],
+  "MountDirections": {
+    "South": {
+      "Frame": 0,
+      "FlipH": false
+    },
+    "North": {
+      "Frame": 1,
+      "FlipH": false
+    },
+    "West": {
+      "Frame": 2,
+      "FlipH": false
+    },
+    "East": {
+      "Frame": 2,
+      "FlipH": true
+    }
+  },
+  "Bob": {
+    "Intervals": [
+      4,
+      8
+    ],
+    "ReverseEvery": 16,
+    "InitialVelocity": -1,
+    "PlayerCenterOffsetY": 8
+  },
+  "Banner": {
+    "Width": 256,
+    "Height": 80,
+    "ScreenTop": 40,
+    "ScrollPerTick": 16
+  },
+  "Scope": "Original source resources. Integration and native timing comparison are pending."
+}

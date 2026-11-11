@@ -205,7 +205,8 @@ public sealed partial class WorldState
         if (active) throw new NotSupportedException("Mauville is not imported in 049.");
     }
 
-    public WorldMovementResult Move(Facing direction)
+    public WorldMovementResult Move(Facing direction)=>Move(direction,WorldTravelMode002.Walking);
+    public WorldMovementResult Move(Facing direction,WorldTravelMode002 mode)
     {
         LastMovementBlockReason = WorldMovementBlockReason.None;
         if (!Enum.IsDefined(direction)) return Block(WorldMovementBlockReason.InvalidCommand);
@@ -230,7 +231,7 @@ public sealed partial class WorldState
             x=projected.X;y=projected.Y;
         }
         if (EffectiveCell(target.Id,x,y) is not {} destination) return Block(WorldMovementBlockReason.Boundary);
-        bool jumping = !connected && TerrainRules.IsLedge(destination.Behavior,direction);
+        bool jumping = mode==WorldTravelMode002.Walking && !connected && TerrainRules.IsLedge(destination.Behavior,direction);
         if (jumping)
         {
             x += x - Position.X;
@@ -251,7 +252,7 @@ public sealed partial class WorldState
         var checkedOrigin = EnableInteriorWarps && WorldWarpResolver.IsSupported(origin.Behavior)
             && WorldWarpResolver.Find(source, origin.X, origin.Y, Elevation) >= 0 ? origin with { Behavior = 0 } : origin;
         var checkedDestination = supportedWarp ? destination with { Behavior = 0, Collision = destination.Behavior == 0x69 ? (byte)0 : destination.Collision } : destination;
-        var reason = TerrainRules.Check(checkedOrigin,checkedDestination,direction,Elevation);
+        var reason = SourceSurfRules002.Check(checkedOrigin,checkedDestination,direction,Elevation,mode);
         if (reason != WorldMovementBlockReason.None) return Block(reason);
         // Warps are discovered but unsupported destinations must never teleport or mutate narrative state.
         if (!supportedWarp && target.Warps.Any(w => w.X == x && w.Y == y)) return Block(WorldMovementBlockReason.UnsupportedDestination);

@@ -209,7 +209,8 @@ public static partial class NativeSourceControlFlowCompiler
         "bufferleadmonspeciesname" or "bufferitemname" or "checkitem" or "removeitem" or "waitse" or "turnobject" or "savebgm" or "fadedefaultbgm" or "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "pokemart" or "fadescreen" or "checkplayergender" or "hidefollower" or "dofieldeffect" or "waitfieldeffect" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
         "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" or "waitmessage" or "waitbuttonpress" or "applymovement" or "waitmovement" or "delay" or "trainerbattle_single" or "trainerbattle_no_intro" or "fadescreenswapbuffers" or "callnative" or "textcolor" or "switch" or "case" or
         "setmetatile" or "setberrytree" or "setrespawn" or "setdynamicwarp" or "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "setobjectmovementtype" or "hideobjectat" or "showobjectat" => true,
-        "bufferstring" or "buffernumberstring" or "showberrydescription" or "hideitemdescription" => true,
+        "bufferstring" or "buffernumberstring" or "showberrydescription" or "hideitemdescription" or
+        "checkfieldmove" or "bufferpartymonnick" or "setfieldeffectargument" => true,
         _ => false
     };
 
@@ -223,12 +224,19 @@ public static partial class NativeSourceControlFlowCompiler
             if(SourceCampaignServiceLowering001.TryPcLocation(root,token,out value))return true;
             if(SourceCampaignServiceLowering001.TryMenuInput(root,token,out value))return true;
             if(SourceBerryLowering002.TryLiteral(root,token,out value))return true;
+            if(SourceSurfLowering002.TryPartySize(root,token,out value))return true;
             if(!token.StartsWith("DIR_",StringComparison.Ordinal))return false;
             value=SourceSceneRules066.ResolveDirection(root,token);return true;
         }
         switch (line.Command)
         {
             case "vsseeker_rematchid":ops.Add(SourceNormalContext002.RematchNoOp(root,line.Args));break;
+            case "checkfieldmove" when a.Length==1 && a[0]=="FIELD_MOVE_SURF":
+                ops.Add(new(EventOpCode.SpecialVar,"CheckSurfParty002",Target:"VAR_RESULT"));break;
+            case "bufferpartymonnick" when a.Length==2 && a[0]=="STR_VAR_1" && a[1]=="VAR_RESULT":
+                ops.Add(new(EventOpCode.Special,"BufferSurfMember002"));break;
+            case "setfieldeffectargument" when a.Length==2 && a[0]=="0" && a[1]=="VAR_RESULT":
+                ops.Add(new(EventOpCode.Special,"BindSurfMember002"));break;
             case "checkflag" when a.Length==1&&a[0].StartsWith("FLAG_",StringComparison.Ordinal):
                 ops.Add(new(EventOpCode.Compare,a[0],Target:"1"));break;
             case "compare" when a.Length==2 && a[0].StartsWith("VAR_",StringComparison.Ordinal):
@@ -296,6 +304,8 @@ public static partial class NativeSourceControlFlowCompiler
                 ops.Add(new(EventOpCode.SourceNoOp, "FollowingPokemonDisabled")); break;
             case "dofieldeffect" when a.Length == 1 && a[0] == "FLDEFF_POKECENTER_HEAL":
                 ops.Add(new(EventOpCode.Special, "StartPokemonCenterHeal")); break;
+            case "dofieldeffect" when a.Length==1 && a[0]=="FLDEFF_USE_SURF":
+                ops.Add(new(EventOpCode.Special,"UseSurf002"));break;
             case "waitfieldeffect" when a.Length == 1 && a[0] == "FLDEFF_POKECENTER_HEAL":
                 ops.Add(new(EventOpCode.Special, "WaitPokemonCenterHeal")); break;
             case "pokemart": ops.Add(SourceCampaignServiceLowering001.Pokemart(root,line.Args)); break;

@@ -52,6 +52,8 @@ public partial class TraversalHost
             {DriveBerryPlotsProof002();return;}
             if(_route102ProofMode is "wally-house" or "wally-house-read")
             {DriveWallyHouseProof002();return;}
+            if(_route102ProofMode is "surf-locked" or "surf-write" or "surf-read" or "surf-party")
+            {DriveSurfProof002();return;}
             if (_route102ProofMode == "read")
             {
                 if (_session.SaveBlockedReason is null) FinishRoute102Proof002();

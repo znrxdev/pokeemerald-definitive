@@ -32,7 +32,7 @@ public sealed partial class TraversalSession : IEventWarpService
     private readonly List<TraversalSignal> _signals=[];
     private readonly List<TraversalSnapshot> _checkpoints=[];
     public TraversalSnapshot Snapshot => new(_tick,_world.CurrentMap,_world.Position.X,_world.Position.Y,_world.Facing,_world.Elevation,_phase,_remaining,_step,_completed,_world.WarpCount,_outcome,_from,_to,_duration);
-    public bool IsRunningStep002 => _duration == RunTicks002 && _phase is "Walking" or "Transition";
+    public bool IsRunningStep002 => !IsSurfing002 && _duration == RunTicks002 && _phase is "Walking" or "Transition";
     public IReadOnlyList<TraversalSignal> Signals => _signals.AsReadOnly();
     public IReadOnlyList<TraversalSnapshot> Checkpoints => _checkpoints.AsReadOnly();
     public IReadOnlyList<DynamicObjectSnapshot> Occupants => _world.DynamicObjects;
@@ -42,7 +42,7 @@ public sealed partial class TraversalSession : IEventWarpService
     public PartyState Party => GameState.Party;
     public Emerald.World.WorldStateSnapshot WorldSnapshot=>_world.Snapshot();
     public string PlayerName=>_world.PlayerName;
-    public string SourceMapMusic005 => _world.DefaultMusic;
+    public string SourceMapMusic005 => IsSurfing002||SurfOwnsInput002?"MUS_SURF":_world.DefaultMusic;
     public int PlayerGender=>_world.PlayerGender;
     public bool IsPlayerHidden=>_world.IsPlayerHidden;
     public MapPosition? DynamicWarp=>_world.DynamicWarp;
@@ -114,6 +114,7 @@ public sealed partial class TraversalSession : IEventWarpService
         // Diagnostic traversal starts with clear flags/zero vars; it is not a NewGame/save/story reconstruction.
         EnterMap();if(eventContent is not null)Events=new(_world,_objects,eventContent,GameState,_persistentTrainers,doors,eventContent.SceneServicesEnabled?this:null,options,clockState);
         Events?.BindBerryVisuals002(IsBerrySparkling002,MarkBerryPicked002);
+        Events?.BindSurf002(StartSurf002,()=>SourceSurfEligibility002.Inspect(_world,Party));
         if(mapScripts is not null){_lifecycle=new(_world,Events??throw new InvalidOperationException("Callbacks require event content."),mapScripts,eventContent?.SceneServicesEnabled==true);if(!deferLifecycle)_lifecycle.EnterMap();}
         _checkpoints.Add(Snapshot);
     }
@@ -151,7 +152,7 @@ public sealed partial class TraversalSession : IEventWarpService
     }
     public bool TryCommand(Facing direction, bool runHeld = false)
     {
-        if (RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _lifecycle?.Snapshot.InputLocked==true || Truck?.Snapshot.InputLocked==true || !Enum.IsDefined(direction) || _remaining>0 || _warpTicks>0 || _warpNeutral || Events is{IsActive:true} || Events is{RequiresNeutralInput:true})return false;
+        if (SurfOwnsInput002 || RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _lifecycle?.Snapshot.InputLocked==true || Truck?.Snapshot.InputLocked==true || !Enum.IsDefined(direction) || _remaining>0 || _warpTicks>0 || _warpNeutral || Events is{IsActive:true} || Events is{RequiresNeutralInput:true})return false;
         _from=_world.Position;_to=_from;_fromBeforeStep=_from;
         if (direction!=_world.Facing)
         {
@@ -165,10 +166,11 @@ public sealed partial class TraversalSession : IEventWarpService
             BeginWarp();
             return true;
         }
-        bool running = runHeld && _world.HasFlag("FLAG_SYS_B_DASH") &&
+        bool surfing=IsSurfing002;
+        bool running = !surfing && runHeld && _world.HasFlag("FLAG_SYS_B_DASH") &&
             _world.EffectiveCell(_world.CurrentMap, _from.X, _from.Y) is { } current &&
             TerrainRules.AllowsRunning002(current.Behavior, _world.Elevation);
-        var result=_world.Move(direction);_outcome=result==WorldMovementResult.BlockedByBoundary ? _world.LastMovementBlockReason.ToString() : result.ToString();
+        var result=_world.Move(direction,surfing?WorldTravelMode002.Surfing:WorldTravelMode002.Walking);_outcome=result==WorldMovementResult.BlockedByBoundary ? _world.LastMovementBlockReason.ToString() : result.ToString();
         if (result==WorldMovementResult.BlockedByBoundary)
         {
             _phase="Blocked";_remaining=_duration=TurnTicks;
@@ -180,7 +182,14 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         _to=_world.Position;_step++;
         _phase=result switch { WorldMovementResult.Warped=>"Transition",WorldMovementResult.JumpedLedge=>"LedgeJump",_=>"Walking" };
-        _remaining=_duration=result==WorldMovementResult.JumpedLedge?LedgeJumpTicks:running?RunTicks002:WalkTicks;
+        if(surfing&&!IsSurfing002)
+        {
+            _phase="SurfDismount";
+            _world.SaveMusic("MUS_DUMMY");
+            Events?.Sounds?.Music("surf-dismount-"+_step,_world.DefaultMusic,"BGM_FADE_TO_DEFAULT");
+        }
+        _remaining=_duration=_phase=="SurfDismount"?SourceSurfRules002.JumpTicks:
+            result==WorldMovementResult.JumpedLedge?LedgeJumpTicks:surfing?SourceSurfRules002.StepTicks:running?RunTicks002:WalkTicks;
         if(result==WorldMovementResult.JumpedLedge)Events?.Sounds?.Play("ledge-"+_step,"SE_LEDGE");
         _signals.Add(new(_tick,_step,"StepStarted",_to.Map,_to.X,_to.Y,_outcome));
         if(result==WorldMovementResult.Warped)EnterMap();
@@ -204,6 +213,7 @@ public sealed partial class TraversalSession : IEventWarpService
             return Snapshot;
         }
         Events?.Tick(_tick,held);_lifecycle?.Tick();
+        if(AdvanceSurf002())return Snapshot;
         TickBerryTime002();
         TickBerryVisuals002();
         if(IsCampaign&&!RecoveryOwnsInput&&Events is{IsActive:true,TrainerBattles.Phase:TrainerCampaignPhase098.Lost})
@@ -215,12 +225,12 @@ public sealed partial class TraversalSession : IEventWarpService
         if (_warpTicks>0) { AdvanceWarp(); return Snapshot; }
         if(scriptedOwner && _remaining==0){_from=_to=_world.Position;return Snapshot;}
         if(RecoveryOwnsInput)return Snapshot;
-        AdvanceAmbientWalks008();
+        if(!SurfOwnsInput002)AdvanceAmbientWalks008();
         if (_remaining == 0 && TryTrainerSight002()) return Snapshot;
         if (_remaining==0 && held.HasValue)TryCommand(held.Value, runHeld);
         if (_remaining>0 && --_remaining==0)
         {
-            if (_phase is "Walking" or "Transition" or "LedgeJump")
+            if (_phase is "Walking" or "Transition" or "LedgeJump" or "SurfMount" or "SurfDismount")
             {
                 _completed++;
                 _signals.Add(new(_tick,_step,"PositionEntered",_to.Map,_to.X,_to.Y,"Completed logical step"));
@@ -228,7 +238,12 @@ public sealed partial class TraversalSession : IEventWarpService
                 foreach(var e in Catalogue.Find(_to.Map)!.CoordEvents.Where(e=>e.X==_to.X && e.Y==_to.Y && (e.Elevation==0 || e.Elevation==_world.Elevation) && _world.GetVar(e.Variable)==e.Value))
                     _signals.Add(new(_tick,_step,"CoordTriggerRecognized",_to.Map,_to.X,_to.Y,$"{e.Index}:{e.Script}; {e.Variable}={e.Value}; executor NOT_RUN"));
             }
-            bool entered=_phase is "Walking" or "Transition" or "LedgeJump";
+            bool entered=_phase is "Walking" or "Transition" or "LedgeJump" or "SurfMount" or "SurfDismount";
+            if(_phase=="SurfMount")
+            {
+                _signals.Add(new(_tick,_step,"SurfFieldEffectCompleted",_world.CurrentMap,_world.Position.X,_world.Position.Y,_surfAction002!.Owner));
+                _surfAction002=null;
+            }
             _phase="Idle";_from=_to=_world.Position;_checkpoints.Add(Snapshot);
             if(entered)
             {
@@ -247,7 +262,7 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         return Snapshot;
     }
-    private bool FieldInputBlocked() => RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining > 0 ||
+    private bool FieldInputBlocked() => SurfOwnsInput002 || RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining > 0 ||
         _warpTicks > 0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true;
     private bool TryTrainerSight002() => IsCampaign && !FieldInputBlocked() && Events?.TryTrainerSight002() == true;
     public EventCommandResult Interact() => TryTrainerSight002() ? new(true, "TrainerSight")

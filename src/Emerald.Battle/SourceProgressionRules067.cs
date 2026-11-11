@@ -10,16 +10,42 @@ public static class SourceProgressionRules067
     private sealed record SpeciesRow(ushort Id,string Name,MoveRow[] Moves,ushort[] Effort,int UnevolvedBonusLevel,string SourcePath,string SourceSha256,string LearnsetSymbol);
     private sealed record Document(int Schema,int Generation,SpeciesRow[] Species,uint[] ScalingFactors,Dictionary<string,string> SourceHashes,string SourcePlanSha256);
     private sealed record StarterDocument(int Schema,int Generation,Dictionary<SpeciesId,MoveRow[]> Learnsets,Dictionary<string,string> SourceHashes);
+    private sealed record WaterDocument(int Schema,int Generation,string BaseSha256,SpeciesRow[] Species,
+        Dictionary<string,string> SourceHashes,string SourcePlanSha256);
     private static readonly Document Data=Load();
     private static readonly IReadOnlyDictionary<SpeciesId,SpeciesRow> Species=Data.Species.ToDictionary(row=>(SpeciesId)row.Id);
     private static readonly IReadOnlyDictionary<SpeciesId,MoveRow[]> StarterLearnsets=LoadStarters();
     private static Document Load()
     {
         using var stream=typeof(SourceProgressionRules067).Assembly.GetManifestResourceStream("Emerald.Battle.Data.progression-067.json")??throw new InvalidDataException("Missing source progression data.");
-        var data=JsonSerializer.Deserialize<Document>(stream)??throw new InvalidDataException("Empty source progression data.");
+        using var original=new MemoryStream();stream.CopyTo(original);
+        var bytes=original.ToArray();
+        var data=JsonSerializer.Deserialize<Document>(bytes)??throw new InvalidDataException("Empty source progression data.");
+        if(!data.Species.Select(row=>(SpeciesId)row.Id).Order().SequenceEqual(Enum.GetValues<SpeciesId>().Order()))
+            throw new InvalidDataException("The historical progression species set changed.");
+        using var waterStream=typeof(SourceProgressionRules067).Assembly.GetManifestResourceStream("Emerald.Battle.Data.water-progression-002.json")
+            ??throw new InvalidDataException("Missing water progression data.");
+        var water=JsonSerializer.Deserialize<WaterDocument>(waterStream)??throw new InvalidDataException("Empty water progression data.");
+        if(water.Schema!=1 || water.Generation!=data.Generation || water.Species.Length!=4 ||
+            !string.Equals(water.BaseSha256,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)),StringComparison.OrdinalIgnoreCase) ||
+            water.SourcePlanSha256.Length!=64 || water.Species.Select(s=>s.Id).Distinct().Count()!=water.Species.Length ||
+            water.Species.Any(row=>data.Species.Any(existing=>existing.Id==row.Id) ||
+                !SpeciesCatalog.TryGetMetadata(row.Id,out var facts) || facts.Source!=row.SourcePath ||
+                facts.Learnset.Count!=row.Moves.Length || !facts.Learnset.Zip(row.Moves).All(pair=>
+                    pair.First.Level==pair.Second.Level && pair.First.MoveId==pair.Second.Id &&
+                    pair.First.MoveIdentifier==pair.Second.Symbol)))
+            throw new InvalidDataException("The water progression supplement requires source review.");
+        var hashes=new Dictionary<string,string>(data.SourceHashes);
+        foreach(var pair in water.SourceHashes)
+        {
+            if(hashes.TryGetValue(pair.Key,out string? previous) &&
+                !string.Equals(previous,pair.Value,StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Water and land progression source hashes disagree.");
+            hashes[pair.Key]=pair.Value;
+        }
+        data=data with{Species=[..data.Species,..water.Species],SourceHashes=hashes};
         if(data.Schema!=1||data.Generation!=9||data.ScalingFactors.Length<=210||data.SourcePlanSha256.Length!=64
-           ||!data.Species.Select(row=>(SpeciesId)row.Id).Order().SequenceEqual(Enum.GetValues<SpeciesId>().Order())
-           ||data.Species.Any(row=>row.Effort.Length!=6||row.Effort.Any(v=>v>3)||row.Moves.Length==0||row.Moves.Any(m=>m.Level>100)||!data.SourceHashes.TryGetValue(row.SourcePath,out var hash)||hash!=row.SourceSha256))
+           ||data.Species.Any(row=>row.Effort.Length!=6||row.Effort.Any(v=>v>3)||row.Moves.Length==0||row.Moves.Any(m=>m.Level>100)||!data.SourceHashes.TryGetValue(row.SourcePath,out var hash)||!string.Equals(hash,row.SourceSha256,StringComparison.OrdinalIgnoreCase)))
             throw new InvalidDataException("Unreviewed source progression profile.");
         return data;
     }

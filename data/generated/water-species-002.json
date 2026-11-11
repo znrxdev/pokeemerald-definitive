@@ -1,0 +1,522 @@
+{
+  "schemaVersion": 1,
+  "baseSha256": "b4776d210c384c3b32482127493890d0edea26ccc99803d98697be444f10a8ed",
+  "sourceHashes": {
+    "include/constants/global.h": "ae810404d35462e58877f206d2df25bb0ac257279721f8b42e1ca327e49c5139",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "include/config/pokemon.h": "e476277d082276ac078452c44482cf9b3b6fb076159fe4745f0774bc276b85ba",
+    "include/config/overworld.h": "85d30914688cbc1c24226568977333fc3656befc558f3840d8b1c2c3671cb2fd",
+    "include/config/species_enabled.h": "86a829d83a344bf23440a586706bf3c91ccef9a02c145afa0d1844c8824374eb",
+    "include/config/pokedex_plus_hgss.h": "9b2663061b2c199e25a40fc51d8727ba01d972ab76b49aadc2f6ebcf7862d747",
+    "include/constants/pokemon.h": "9718b67e727a1ff1882f2ffb0239fe57705aa9d11adf9c8769440cb503b6eb2f",
+    "src/pokemon.c": "238b9b33710afd09aa66d85119a57f9bbe1d45ea83fadf64254ccb3dffb92d09",
+    "include/constants/abilities.h": "fd296941d87fc5f1acd4d1b96b25b5304ff41ed7808836287bee0ec6ca2fa6f2",
+    "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+    "src/data/pokemon/species_info.h": "1373a200ef9fd2c3f02297c0ab3872ecbbbb497b4f079d1db0f6ba6a5a42d249",
+    "src/data/pokemon/species_info/gen_2_families.h": "96a6ca09868a7e63f581fc85582af44b4cdf4e1dbbfc96f911f2f0ba8aa0fc9c",
+    "src/data/pokemon/level_up_learnsets/gen_9.h": "c589a8fbc87fe6f1dc641321d2559926f82e218666bdcb3293c1e49c040af23a",
+    "src/data/pokemon/species_info/gen_1_families.h": "17a6eaa188036905ecb88b2aeb69d27a46dd035bb33ed4de8b81a02bcc411f1e",
+    "src/data/pokemon/species_info/gen_3_families.h": "d170eba0c1aa2ed8d4c613868b4734b05fb85bd0288c7539c98968f7637bcd7e",
+    "src/data/wild_encounters.json": "e0f695fc6cbd6bb8ceddf83c76ad69ca2a4f529d8c95167e228dc5e9812b9f18",
+    "include/constants/region_map_sections.h": "3214e94b51671225329951661df5c11a28d6a76f11d92222e0fda741c7c2e531",
+    "data/maps/Route102/map.json": "68f528712745725cd982a38c1f56a73199c091138f4c656ccad97f9a6f5e0fdd",
+    "data/maps/Route103/map.json": "b67d9825e553766de3addf59ee5234503b687a7212bfd1e3e10fcbca4817675d",
+    "data/maps/PetalburgCity/map.json": "ffd482c20f217dd243932dab7546cc2bfec054f0b2ecb8e60e3452ba9b1d5209"
+  },
+  "species": [
+    {
+      "id": 183,
+      "identifier": "MARILL",
+      "name": "Marill",
+      "baseStats": {
+        "hp": 70,
+        "attack": 20,
+        "defense": 50,
+        "speed": 40,
+        "specialAttack": 20,
+        "specialDefense": 50
+      },
+      "types": [
+        "TYPE_WATER",
+        "TYPE_FAIRY"
+      ],
+      "typeIds": [
+        12,
+        19
+      ],
+      "catchRate": 190,
+      "expYield": 88,
+      "genderRatio": 127,
+      "friendship": 50,
+      "growthRate": "GROWTH_FAST",
+      "abilities": [
+        "ABILITY_THICK_FAT",
+        "ABILITY_HUGE_POWER",
+        "ABILITY_SAP_SIPPER"
+      ],
+      "abilityIds": [
+        47,
+        37,
+        157
+      ],
+      "perfectIVCount": 0,
+      "source": "src/data/pokemon/species_info/gen_2_families.h",
+      "learnsetSource": "src/data/pokemon/level_up_learnsets/gen_9.h"
+    },
+    {
+      "id": 118,
+      "identifier": "GOLDEEN",
+      "name": "Goldeen",
+      "baseStats": {
+        "hp": 45,
+        "attack": 67,
+        "defense": 60,
+        "speed": 63,
+        "specialAttack": 35,
+        "specialDefense": 50
+      },
+      "types": [
+        "TYPE_WATER"
+      ],
+      "typeIds": [
+        12
+      ],
+      "catchRate": 225,
+      "expYield": 64,
+      "genderRatio": 127,
+      "friendship": 50,
+      "growthRate": "GROWTH_MEDIUM_FAST",
+      "abilities": [
+        "ABILITY_SWIFT_SWIM",
+        "ABILITY_WATER_VEIL",
+        "ABILITY_LIGHTNING_ROD"
+      ],
+      "abilityIds": [
+        33,
+        41,
+        31
+      ],
+      "perfectIVCount": 0,
+      "source": "src/data/pokemon/species_info/gen_1_families.h",
+      "learnsetSource": "src/data/pokemon/level_up_learnsets/gen_9.h"
+    },
+    {
+      "id": 72,
+      "identifier": "TENTACOOL",
+      "name": "Tentacool",
+      "baseStats": {
+        "hp": 40,
+        "attack": 40,
+        "defense": 35,
+        "speed": 70,
+        "specialAttack": 50,
+        "specialDefense": 100
+      },
+      "types": [
+        "TYPE_WATER",
+        "TYPE_POISON"
+      ],
+      "typeIds": [
+        12,
+        4
+      ],
+      "catchRate": 190,
+      "expYield": 67,
+      "genderRatio": 127,
+      "friendship": 50,
+      "growthRate": "GROWTH_SLOW",
+      "abilities": [
+        "ABILITY_CLEAR_BODY",
+        "ABILITY_LIQUID_OOZE",
+        "ABILITY_RAIN_DISH"
+      ],
+      "abilityIds": [
+        29,
+        64,
+        44
+      ],
+      "perfectIVCount": 0,
+      "source": "src/data/pokemon/species_info/gen_1_families.h",
+      "learnsetSource": "src/data/pokemon/level_up_learnsets/gen_9.h"
+    },
+    {
+      "id": 279,
+      "identifier": "PELIPPER",
+      "name": "Pelipper",
+      "baseStats": {
+        "hp": 60,
+        "attack": 50,
+        "defense": 100,
+        "speed": 65,
+        "specialAttack": 95,
+        "specialDefense": 70
+      },
+      "types": [
+        "TYPE_WATER",
+        "TYPE_FLYING"
+      ],
+      "typeIds": [
+        12,
+        3
+      ],
+      "catchRate": 45,
+      "expYield": 154,
+      "genderRatio": 127,
+      "friendship": 50,
+      "growthRate": "GROWTH_MEDIUM_FAST",
+      "abilities": [
+        "ABILITY_KEEN_EYE",
+        "ABILITY_DRIZZLE",
+        "ABILITY_RAIN_DISH"
+      ],
+      "abilityIds": [
+        51,
+        2,
+        44
+      ],
+      "perfectIVCount": 0,
+      "source": "src/data/pokemon/species_info/gen_3_families.h",
+      "learnsetSource": "src/data/pokemon/level_up_learnsets/gen_9.h"
+    }
+  ],
+  "learnsets": [
+    {
+      "speciesId": 183,
+      "source": "src/data/pokemon/level_up_learnsets/gen_9.h",
+      "symbol": "sMarillLevelUpLearnset",
+      "moves": [
+        {
+          "level": 1,
+          "moveId": 33,
+          "moveIdentifier": "MOVE_TACKLE"
+        },
+        {
+          "level": 1,
+          "moveId": 270,
+          "moveIdentifier": "MOVE_HELPING_HAND"
+        },
+        {
+          "level": 1,
+          "moveId": 39,
+          "moveIdentifier": "MOVE_TAIL_WHIP"
+        },
+        {
+          "level": 1,
+          "moveId": 55,
+          "moveIdentifier": "MOVE_WATER_GUN"
+        },
+        {
+          "level": 1,
+          "moveId": 205,
+          "moveIdentifier": "MOVE_ROLLOUT"
+        },
+        {
+          "level": 1,
+          "moveId": 111,
+          "moveIdentifier": "MOVE_DEFENSE_CURL"
+        },
+        {
+          "level": 6,
+          "moveId": 61,
+          "moveIdentifier": "MOVE_BUBBLE_BEAM"
+        },
+        {
+          "level": 9,
+          "moveId": 204,
+          "moveIdentifier": "MOVE_CHARM"
+        },
+        {
+          "level": 12,
+          "moveId": 21,
+          "moveIdentifier": "MOVE_SLAM"
+        },
+        {
+          "level": 15,
+          "moveId": 340,
+          "moveIdentifier": "MOVE_BOUNCE"
+        },
+        {
+          "level": 19,
+          "moveId": 401,
+          "moveIdentifier": "MOVE_AQUA_TAIL"
+        },
+        {
+          "level": 21,
+          "moveId": 583,
+          "moveIdentifier": "MOVE_PLAY_ROUGH"
+        },
+        {
+          "level": 24,
+          "moveId": 392,
+          "moveIdentifier": "MOVE_AQUA_RING"
+        },
+        {
+          "level": 27,
+          "moveId": 240,
+          "moveIdentifier": "MOVE_RAIN_DANCE"
+        },
+        {
+          "level": 30,
+          "moveId": 56,
+          "moveIdentifier": "MOVE_HYDRO_PUMP"
+        },
+        {
+          "level": 33,
+          "moveId": 38,
+          "moveIdentifier": "MOVE_DOUBLE_EDGE"
+        },
+        {
+          "level": 36,
+          "moveId": 276,
+          "moveIdentifier": "MOVE_SUPERPOWER"
+        }
+      ]
+    },
+    {
+      "speciesId": 118,
+      "source": "src/data/pokemon/level_up_learnsets/gen_9.h",
+      "symbol": "sGoldeenLevelUpLearnset",
+      "moves": [
+        {
+          "level": 1,
+          "moveId": 64,
+          "moveIdentifier": "MOVE_PECK"
+        },
+        {
+          "level": 1,
+          "moveId": 39,
+          "moveIdentifier": "MOVE_TAIL_WHIP"
+        },
+        {
+          "level": 5,
+          "moveId": 48,
+          "moveIdentifier": "MOVE_SUPERSONIC"
+        },
+        {
+          "level": 10,
+          "moveId": 352,
+          "moveIdentifier": "MOVE_WATER_PULSE"
+        },
+        {
+          "level": 15,
+          "moveId": 30,
+          "moveIdentifier": "MOVE_HORN_ATTACK"
+        },
+        {
+          "level": 20,
+          "moveId": 97,
+          "moveIdentifier": "MOVE_AGILITY"
+        },
+        {
+          "level": 25,
+          "moveId": 392,
+          "moveIdentifier": "MOVE_AQUA_RING"
+        },
+        {
+          "level": 30,
+          "moveId": 175,
+          "moveIdentifier": "MOVE_FLAIL"
+        },
+        {
+          "level": 35,
+          "moveId": 127,
+          "moveIdentifier": "MOVE_WATERFALL"
+        },
+        {
+          "level": 40,
+          "moveId": 487,
+          "moveIdentifier": "MOVE_SOAK"
+        },
+        {
+          "level": 45,
+          "moveId": 224,
+          "moveIdentifier": "MOVE_MEGAHORN"
+        },
+        {
+          "level": 50,
+          "moveId": 32,
+          "moveIdentifier": "MOVE_HORN_DRILL"
+        }
+      ]
+    },
+    {
+      "speciesId": 72,
+      "source": "src/data/pokemon/level_up_learnsets/gen_9.h",
+      "symbol": "sTentacoolLevelUpLearnset",
+      "moves": [
+        {
+          "level": 1,
+          "moveId": 40,
+          "moveIdentifier": "MOVE_POISON_STING"
+        },
+        {
+          "level": 1,
+          "moveId": 55,
+          "moveIdentifier": "MOVE_WATER_GUN"
+        },
+        {
+          "level": 4,
+          "moveId": 51,
+          "moveIdentifier": "MOVE_ACID"
+        },
+        {
+          "level": 8,
+          "moveId": 35,
+          "moveIdentifier": "MOVE_WRAP"
+        },
+        {
+          "level": 12,
+          "moveId": 48,
+          "moveIdentifier": "MOVE_SUPERSONIC"
+        },
+        {
+          "level": 16,
+          "moveId": 352,
+          "moveIdentifier": "MOVE_WATER_PULSE"
+        },
+        {
+          "level": 20,
+          "moveId": 103,
+          "moveIdentifier": "MOVE_SCREECH"
+        },
+        {
+          "level": 24,
+          "moveId": 61,
+          "moveIdentifier": "MOVE_BUBBLE_BEAM"
+        },
+        {
+          "level": 28,
+          "moveId": 506,
+          "moveIdentifier": "MOVE_HEX"
+        },
+        {
+          "level": 32,
+          "moveId": 151,
+          "moveIdentifier": "MOVE_ACID_ARMOR"
+        },
+        {
+          "level": 36,
+          "moveId": 398,
+          "moveIdentifier": "MOVE_POISON_JAB"
+        },
+        {
+          "level": 40,
+          "moveId": 57,
+          "moveIdentifier": "MOVE_SURF"
+        },
+        {
+          "level": 44,
+          "moveId": 482,
+          "moveIdentifier": "MOVE_SLUDGE_WAVE"
+        },
+        {
+          "level": 48,
+          "moveId": 56,
+          "moveIdentifier": "MOVE_HYDRO_PUMP"
+        }
+      ]
+    },
+    {
+      "speciesId": 279,
+      "source": "src/data/pokemon/level_up_learnsets/gen_9.h",
+      "symbol": "sPelipperLevelUpLearnset",
+      "moves": [
+        {
+          "level": 1,
+          "moveId": 45,
+          "moveIdentifier": "MOVE_GROWL"
+        },
+        {
+          "level": 1,
+          "moveId": 48,
+          "moveIdentifier": "MOVE_SUPERSONIC"
+        },
+        {
+          "level": 1,
+          "moveId": 403,
+          "moveIdentifier": "MOVE_AIR_SLASH"
+        },
+        {
+          "level": 1,
+          "moveId": 55,
+          "moveIdentifier": "MOVE_WATER_GUN"
+        },
+        {
+          "level": 1,
+          "moveId": 366,
+          "moveIdentifier": "MOVE_TAILWIND"
+        },
+        {
+          "level": 1,
+          "moveId": 97,
+          "moveIdentifier": "MOVE_AGILITY"
+        },
+        {
+          "level": 1,
+          "moveId": 98,
+          "moveIdentifier": "MOVE_QUICK_ATTACK"
+        },
+        {
+          "level": 1,
+          "moveId": 182,
+          "moveIdentifier": "MOVE_PROTECT"
+        },
+        {
+          "level": 1,
+          "moveId": 487,
+          "moveIdentifier": "MOVE_SOAK"
+        },
+        {
+          "level": 15,
+          "moveId": 17,
+          "moveIdentifier": "MOVE_WING_ATTACK"
+        },
+        {
+          "level": 20,
+          "moveId": 352,
+          "moveIdentifier": "MOVE_WATER_PULSE"
+        },
+        {
+          "level": 28,
+          "moveId": 254,
+          "moveIdentifier": "MOVE_STOCKPILE"
+        },
+        {
+          "level": 28,
+          "moveId": 255,
+          "moveIdentifier": "MOVE_SPIT_UP"
+        },
+        {
+          "level": 28,
+          "moveId": 256,
+          "moveIdentifier": "MOVE_SWALLOW"
+        },
+        {
+          "level": 34,
+          "moveId": 374,
+          "moveIdentifier": "MOVE_FLING"
+        },
+        {
+          "level": 41,
+          "moveId": 54,
+          "moveIdentifier": "MOVE_MIST"
+        },
+        {
+          "level": 48,
+          "moveId": 355,
+          "moveIdentifier": "MOVE_ROOST"
+        },
+        {
+          "level": 55,
+          "moveId": 542,
+          "moveIdentifier": "MOVE_HURRICANE"
+        },
+        {
+          "level": 62,
+          "moveId": 56,
+          "moveIdentifier": "MOVE_HYDRO_PUMP"
+        }
+      ]
+    }
+  ]
+}

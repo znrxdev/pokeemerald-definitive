@@ -91,6 +91,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             special.StartsWith("RemoveSourceItem002:",StringComparison.Ordinal))return SourceBagQuery002(special);
         return special switch
         {
+            "CheckSurfParty002"=>CheckSurfParty002(),
             "PlayerHasBerries" or "PlayerHasMulch" or "CanWaterBerryPlot"=>QueryBerryPlot002(execution,special),
             "GetLastUsedSprayType"=>world.GetVar("VAR_REPEL_STEP_COUNT")<0x8000?114:
                 throw new NotSupportedException("Lures require their verified field encounter contract."),
@@ -143,6 +144,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
     public bool Execute(string execution,string special,string argument)
     {
+        if(special is "BufferSurfMember002" or "BindSurfMember002" or "UseSurf002")return ExecuteSurf002(execution,special);
         if(IsBerryPlotSpecial002(special)) return ExecuteBerryPlot002(execution,special,argument);
         if(special is "SavePlayerParty" or "LoadWallyZigzagoon" or "StartWallyTutorialBattle" or "LoadPlayerParty")
             return ExecuteWally002(execution,special);

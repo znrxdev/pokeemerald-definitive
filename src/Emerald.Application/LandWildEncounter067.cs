@@ -1,5 +1,6 @@
 using Emerald.Battle;
 using Emerald.Core;
+using Emerald.World;
 using System.Text.Json;
 namespace Emerald.Application;
 
@@ -7,7 +8,7 @@ public enum WildStepStatus { Immunity,NoEncounter,Encountered,Unsupported }
 public sealed record WildStepResult(WildStepStatus Status,string Reason,int? TileRoll,int? RateRoll,int? SlotRoll,int? Slot,PartyPokemon? Opponent,Sfc32State Before,Sfc32State After);
 public sealed record LandEncounterCheckpoint001(int Schema,Sfc32State Random,int ImmunitySteps,int PreviousBehavior);
 
-/// <summary>Source-backed land encounter tables. A single owned RNG crosses world, creation and battle.
+/// <summary>Source-backed ordinary land and water encounters. A single owned RNG crosses world, creation and battle.
 /// This profile is limited to fresh-game conditions and source-reviewed non-modifying lead abilities/items.</summary>
 public sealed class LandWildEncounter067
 {
@@ -17,7 +18,10 @@ public sealed class LandWildEncounter067
     private sealed record Document(int Schema,MapData[] Maps,HeldData[] HeldItems,int RateMultiplier,int RateMax,
         int ImmunitySteps,int[] SlotWeights,int[] LandBehaviors,Dictionary<string,string> SourceHashes,
         string SourcePlanSha256,string Route102SourcePlanSha256);
+    private sealed record WaterDocument(int Schema,int Generation,MapData[] Maps,int[] SlotWeights,HeldData[] HeldItems,
+        Dictionary<string,string> SourceHashes,string SourcePlanSha256);
     private static readonly Document Data=Load();
+    private static readonly WaterDocument Water=LoadWater();
     // GEN_LATEST is GEN_9. sSynchronizeModes[WILDMON_ORIGIN] uses IsFalse.
     private static readonly HashSet<ushort> SupportedLeadAbilities=[19,22,27,28,33,34,36,44,48,50,51,53,62,65,66,67,82,90,93,95,155];
     private readonly ApplicationGameState _state;
@@ -44,20 +48,40 @@ public sealed class LandWildEncounter067
         return data;
     }
 
-    internal static ushort RegionMapSection(string map) => Data.Maps.Single(entry => entry.Map == map).RegionMapSection;
+    private static WaterDocument LoadWater()
+    {
+        using var stream=typeof(LandWildEncounter067).Assembly.GetManifestResourceStream("Emerald.Application.Data.water-encounters-002.json")
+            ??throw new InvalidDataException("The source water encounter profile is missing.");
+        var water=JsonSerializer.Deserialize<WaterDocument>(stream)??throw new InvalidDataException("The source water encounter profile is empty.");
+        if(water.Schema!=1 || water.Generation!=9 || water.Maps.Length!=3 ||
+            water.Maps.Select(m=>m.Map).Distinct().Count()!=water.Maps.Length ||
+            !water.SlotWeights.SequenceEqual(new[]{60,30,5,4,1}) || water.SourcePlanSha256.Length!=64 ||
+            water.SourceHashes.Count<10 || water.SourceHashes.Values.Any(h=>h.Length!=64 || !h.All(char.IsAsciiHexDigit)) ||
+            water.HeldItems.Select(h=>h.Species).Distinct().Count()!=water.HeldItems.Length ||
+            water.Maps.Any(m=>m.EncounterRate is <=0 or >180 || m.RegionMapSection==0 || m.Slots.Length!=5 ||
+                m.Slots.Any(slot=>slot.MinLevel==0 || slot.MaxLevel>100 || slot.MinLevel>slot.MaxLevel ||
+                    !Data.HeldItems.Concat(water.HeldItems).Any(h=>h.Species==slot.SpeciesId))))
+            throw new InvalidDataException("The water encounter profile requires source review.");
+        return water;
+    }
 
-    public WildStepResult Step(string map,int behavior,PartyPokemon lead,bool specialFieldState=false,int repelSteps=0)
+    internal static ushort RegionMapSection(string map) =>
+        Data.Maps.Concat(Water.Maps).First(entry=>entry.Map==map).RegionMapSection;
+
+    public WildStepResult Step(string map,int behavior,PartyPokemon lead,bool specialFieldState=false,int repelSteps=0,bool surfing=false)
     {
         var before=_random.Capture();int? tile=null,rate=null,slotRoll=null,slotIndex=null;
         WildStepResult Result(WildStepStatus status,string reason,PartyPokemon? opponent=null)=>new(status,reason,tile,rate,slotRoll,slotIndex,opponent,before,_random.Capture());
-        var profile=Data.Maps.SingleOrDefault(m=>m.Map==map);
+        var profile=(surfing?Water.Maps:Data.Maps).SingleOrDefault(m=>m.Map==map);
+        var weights=surfing?Water.SlotWeights:Data.SlotWeights;
         if(repelSteps is <0 or >=0x8000 || specialFieldState||!SupportedLeadAbilities.Contains(lead.Pokemon.AbilityId)||
             lead.HeldItem is not (null or ItemId.BigRoot or ItemId.MentalHerb or ItemId.PowerHerb
                 or ItemId.PechaBerry or ItemId.OranBerry or ItemId.BrightPowder or ItemId.Potion or ItemId.Revive or ItemId.PrettyFeather
                 or ItemId.GreatBall or ItemId.SuperPotion or ItemId.Repel or ItemId.XAttack or ItemId.XDefense or ItemId.XSpeed))
             return Result(WildStepStatus.Unsupported,"Encounter modifier requires a source-reviewed handler");
         if(_steps<Data.ImmunitySteps){_steps++;_previousBehavior=behavior;return Result(WildStepStatus.Immunity,"Source post-battle encounter immunity");}
-        if(profile is null||!Data.LandBehaviors.Contains(behavior)){_previousBehavior=behavior;return Result(WildStepStatus.NoEncounter,"No source land encounter check");}
+        bool eligible=surfing?SourceSurfRules002.HasWaterEncounters(behavior):Data.LandBehaviors.Contains(behavior);
+        if(profile is null||!eligible){_previousBehavior=behavior;return Result(WildStepStatus.NoEncounter,surfing?"No source water encounter check":"No source land encounter check");}
         // Keep the draw sequence private until the selected species can be built.
         // An unsupported slot on one map must not invalidate the other maps.
         var random=_random;
@@ -77,7 +101,7 @@ public sealed class LandWildEncounter067
             return Result(WildStepStatus.NoEncounter,"Source encounter rate did not pass");
         }
         slotRoll=random.Next16()%100;int sum=0;
-        for(int i=0;i<Data.SlotWeights.Length;i++){sum+=Data.SlotWeights[i];if(slotRoll<sum){slotIndex=i;break;}}
+        for(int i=0;i<weights.Length;i++){sum+=weights[i];if(slotRoll<sum){slotIndex=i;break;}}
         var chosen=profile.Slots[slotIndex!.Value];int range=chosen.MaxLevel-chosen.MinLevel+1;
         byte level=(byte)(chosen.MinLevel+random.Next16()%range); // source consumes a draw even for a one-level range
         if(repelSteps>0 && level<lead.Pokemon.Level)
@@ -92,13 +116,20 @@ public sealed class LandWildEncounter067
             _random=random;_previousBehavior=behavior;
             return Result(WildStepStatus.NoEncounter,"Lead ability repelled a lower-level encounter");
         }
-        var wild=SourceProgressionRules067.CreateOrdinaryWild((SpeciesId)chosen.SpeciesId,level,ref random);
+        PartyPokemon wild;
+        try{wild=SourceProgressionRules067.CreateOrdinaryWild((SpeciesId)chosen.SpeciesId,level,ref random);}
+        catch(NotSupportedException ex) when(surfing)
+        {
+            // A projected legal species/level is not proof of executable Battle
+            // support. Keep the whole attempted draw prefix uncommitted.
+            return Result(WildStepStatus.Unsupported,"Selected source encounter is not executable: "+ex.Message);
+        }
         // SetWildMonHeldItem always consumes one draw, including SPECIES with no items.
-        int itemRoll=random.Next16()%100;var items=Data.HeldItems.Single(h=>h.Species==chosen.SpeciesId);
+        int itemRoll=random.Next16()%100;var items=Data.HeldItems.Concat(Water.HeldItems).First(h=>h.Species==chosen.SpeciesId);
         ushort held=itemRoll<45?(ushort)0:itemRoll<95?items.Common:items.Rare;
         wild=wild with{HeldItem=held==0?null:(ItemId)held,OriginalTrainerId=_state.PlayerIdentity?.OriginalTrainerId};
         _random=random;_previousBehavior=behavior;_steps=0;
-        return Result(WildStepStatus.Encountered,"Source "+map+" land encounter",wild);
+        return Result(WildStepStatus.Encountered,"Source "+map+(surfing?" water encounter":" land encounter"),wild);
     }
     internal Sfc32Random CurrentRandom=>_random;
     internal void Resume(Sfc32State state)=>_random.Restore(state);

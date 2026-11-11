@@ -64,6 +64,8 @@ public sealed class EventContentCatalog
             if(SceneServicesEnabled&&op.Code==EventOpCode.SourceNoOp&&op.Argument=="NormalContextRematchScanInactive002")continue;
             if(SceneServicesEnabled && SourceBerryLowering002.AllowsOperation(op) &&
                 (op.Code==EventOpCode.SourceNoOp || result.SourcePath==SourceBerryLowering002.PathInSource)) continue;
+            if(SceneServicesEnabled && result.SourcePath==SourceSurfLowering002.PathInSource &&
+                SourceSurfLowering002.AllowsOperation(op))continue;
             if(SceneServicesEnabled && op.Code==EventOpCode.Special &&
                 op.Argument is "SavePlayerParty" or "LoadWallyZigzagoon" or "StartWallyTutorialBattle" or "LoadPlayerParty" or "InitBirchState")
                 continue;

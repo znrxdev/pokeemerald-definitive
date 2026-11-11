@@ -1,0 +1,1009 @@
+{
+  "Schema": 1,
+  "Actors": [
+    {
+      "Animations": {
+        "ANIM_GET_ON_OFF_POKEMON_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 11,
+            "Ticks": 32
+          }
+        ],
+        "ANIM_GET_ON_OFF_POKEMON_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 10,
+            "Ticks": 32
+          }
+        ],
+        "ANIM_GET_ON_OFF_POKEMON_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 9,
+            "Ticks": 32
+          }
+        ],
+        "ANIM_GET_ON_OFF_POKEMON_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 11,
+            "Ticks": 32
+          }
+        ],
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_FASTER_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 2
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 2
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 2
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 2
+          }
+        ],
+        "ANIM_STD_GO_FASTER_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 2
+          }
+        ],
+        "ANIM_STD_GO_FASTER_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 2
+          }
+        ],
+        "ANIM_STD_GO_FASTER_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 2
+          }
+        ],
+        "ANIM_STD_GO_FASTEST_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 1
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 1
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 1
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 1
+          }
+        ],
+        "ANIM_STD_GO_FASTEST_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 1
+          }
+        ],
+        "ANIM_STD_GO_FASTEST_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 1
+          }
+        ],
+        "ANIM_STD_GO_FASTEST_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 1
+          }
+        ],
+        "ANIM_STD_GO_FAST_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 4
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 4
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 4
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 4
+          }
+        ],
+        "ANIM_STD_GO_FAST_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 4
+          }
+        ],
+        "ANIM_STD_GO_FAST_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 4
+          }
+        ],
+        "ANIM_STD_GO_FAST_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 4
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "FrameIndices": [
+        0,
+        2,
+        4,
+        0,
+        0,
+        2,
+        2,
+        4,
+        4,
+        1,
+        3,
+        5
+      ],
+      "GraphicsId": "OBJ_EVENT_GFX_BRENDAN_SURFING",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/brendan/surfing.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_BrendanSurfing",
+      "Palette": "graphics/object_events/palettes/brendan.pal",
+      "PaletteSymbol": "gObjectEventPal_Brendan",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_BRENDAN",
+      "PicTable": "sPicTable_BrendanSurfing",
+      "Width": 32,
+      "Texture": "res://ActorsSurf002/obj_event_gfx_brendan_surfing.png",
+      "FrameCount": 12,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "fe583ad8b0b2122e6f6d30dca21d725cabb321479337e979b39460c7f42ac6f8"
+    },
+    {
+      "Animations": {
+        "ANIM_GET_ON_OFF_POKEMON_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 11,
+            "Ticks": 32
+          }
+        ],
+        "ANIM_GET_ON_OFF_POKEMON_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 10,
+            "Ticks": 32
+          }
+        ],
+        "ANIM_GET_ON_OFF_POKEMON_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 9,
+            "Ticks": 32
+          }
+        ],
+        "ANIM_GET_ON_OFF_POKEMON_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 11,
+            "Ticks": 32
+          }
+        ],
+        "ANIM_STD_FACE_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_FACE_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 16
+          }
+        ],
+        "ANIM_STD_GO_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_FASTER_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 2
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 2
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 2
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 2
+          }
+        ],
+        "ANIM_STD_GO_FASTER_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 2
+          }
+        ],
+        "ANIM_STD_GO_FASTER_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 2
+          }
+        ],
+        "ANIM_STD_GO_FASTER_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 2
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 2
+          }
+        ],
+        "ANIM_STD_GO_FASTEST_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 1
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 1
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 1
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 1
+          }
+        ],
+        "ANIM_STD_GO_FASTEST_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 1
+          }
+        ],
+        "ANIM_STD_GO_FASTEST_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 1
+          }
+        ],
+        "ANIM_STD_GO_FASTEST_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 1
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 1
+          }
+        ],
+        "ANIM_STD_GO_FAST_EAST": [
+          {
+            "FlipH": true,
+            "Frame": 7,
+            "Ticks": 4
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 4
+          },
+          {
+            "FlipH": true,
+            "Frame": 8,
+            "Ticks": 4
+          },
+          {
+            "FlipH": true,
+            "Frame": 2,
+            "Ticks": 4
+          }
+        ],
+        "ANIM_STD_GO_FAST_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 4
+          }
+        ],
+        "ANIM_STD_GO_FAST_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 4
+          }
+        ],
+        "ANIM_STD_GO_FAST_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 4
+          }
+        ],
+        "ANIM_STD_GO_NORTH": [
+          {
+            "FlipH": false,
+            "Frame": 5,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 6,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_SOUTH": [
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 8
+          }
+        ],
+        "ANIM_STD_GO_WEST": [
+          {
+            "FlipH": false,
+            "Frame": 7,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 8,
+            "Ticks": 8
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 8
+          }
+        ]
+      },
+      "FrameIndices": [
+        0,
+        2,
+        4,
+        0,
+        0,
+        2,
+        2,
+        4,
+        4,
+        1,
+        3,
+        5
+      ],
+      "GraphicsId": "OBJ_EVENT_GFX_MAY_SURFING",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/may/surfing.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_MaySurfing",
+      "Palette": "graphics/object_events/palettes/may.pal",
+      "PaletteSymbol": "gObjectEventPal_May",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_MAY",
+      "PicTable": "sPicTable_MaySurfing",
+      "Width": 32,
+      "Texture": "res://ActorsSurf002/obj_event_gfx_may_surfing.png",
+      "FrameCount": 12,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "e2c0cf33ede4ff192eecfa5781cb99ef1e4616e6697ca5a5596d152e48930fa4"
+    },
+    {
+      "Animations": {
+        "ANIM_FIELD_MOVE": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_BRENDAN_FIELD_MOVE",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/brendan/field_move.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_BrendanFieldMove",
+      "Palette": "graphics/object_events/palettes/brendan.pal",
+      "PaletteSymbol": "gObjectEventPal_Brendan",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_BRENDAN",
+      "PicTable": "sPicTable_BrendanFieldMove",
+      "Width": 32,
+      "Texture": "res://ActorsSurf002/obj_event_gfx_brendan_field_move.png",
+      "FrameCount": 5,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "86aece651ccdeef589671d4720513c84e29c258da248f20928dd07325c4b2860"
+    },
+    {
+      "Animations": {
+        "ANIM_FIELD_MOVE": [
+          {
+            "FlipH": false,
+            "Frame": 0,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 1,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 2,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 3,
+            "Ticks": 4
+          },
+          {
+            "FlipH": false,
+            "Frame": 4,
+            "Ticks": 8
+          }
+        ]
+      },
+      "GraphicsId": "OBJ_EVENT_GFX_MAY_FIELD_MOVE",
+      "Height": 32,
+      "Images": [
+        "graphics/object_events/pics/people/may/field_move.png"
+      ],
+      "Inanimate": false,
+      "InfoSymbol": "gObjectEventGraphicsInfo_MayFieldMove",
+      "Palette": "graphics/object_events/palettes/may.pal",
+      "PaletteSymbol": "gObjectEventPal_May",
+      "PaletteTag": "OBJ_EVENT_PAL_TAG_MAY",
+      "PicTable": "sPicTable_MayFieldMove",
+      "Width": 32,
+      "Texture": "res://ActorsSurf002/obj_event_gfx_may_field_move.png",
+      "FrameCount": 5,
+      "AnchorX": 0,
+      "AnchorY": -16.0,
+      "OutputSha256": "a9a97db8e2badee7ab0a51daf4ab1ee4d9041ebb9782949ee3663dbcdc899b80"
+    }
+  ],
+  "PlanSha256": "4437c285fa770eb301e3d3297b46c523dac09bc55560b7782922719636bcd12b",
+  "SourceHashes": {
+    "graphics/object_events/palettes/brendan.pal": "407449b83a93ca4b05077c9f8fd017b975cbc9fa9ecb9b059bc9ddc92f5ab7e2",
+    "graphics/object_events/palettes/may.pal": "47f5a4093f6ec2f6b7c220b2c8627b418582f2874ce46c73d7c0ea8b2c7a5d99",
+    "graphics/object_events/pics/people/brendan/surfing.png": "96816922552b6ea5479abbf6dba0a44a255e7c3a4a3fa563c9f573a8dfa827a6",
+    "graphics/object_events/pics/people/may/surfing.png": "29be49cebc9fb5f0e94a1b9ec9a92b136ee44b97dfa085952a92a9dec90d6e7b",
+    "include/sprite.h": "0f6d0be20990c060cee94e5c1ea2220115f2d374d6150f1f163e4f8350558b58",
+    "spritesheet_rules.mk": "e4c75038e7899cb0bb38b1046c2591db5508958076299333afabf49f1466f6e1",
+    "src/data/object_events/object_event_anims.h": "ce0c726165d9f3e36cbc04df76e93c9e54e8e08f84c555f1593440d564d7e445",
+    "src/data/object_events/object_event_graphics.h": "8c5c1865aaeb536b8f927c7f54863b8deca2234e33b8f066dc6a60a3c8879178",
+    "src/data/object_events/object_event_graphics_info.h": "7ead2d5678bc3213c1135edd01e808d4e7419621e0f9a6937ecd3a5c8eed6953",
+    "src/data/object_events/object_event_graphics_info_pointers.h": "94cecd3180a2790b9227d003cd596b3831c62859936c52da9f88a61cebd1ef72",
+    "src/data/object_events/object_event_pic_tables.h": "253a3f580af02ccaccc59bcbaf0aab60c81f7b52aa1ba03e92c884ef85a5bb07",
+    "src/event_object_movement.c": "31f141c5471d30553890e3473558a625a7bdd7abf65030e2e5948d1c8c6f5b09",
+    "graphics/object_events/pics/people/brendan/field_move.png": "ccebdb75af993fa51446843b96a43af1435894e314853ef227e3acbffacdb2de",
+    "graphics/object_events/pics/people/may/field_move.png": "e2719e43f7a927a6250de2bd290a07139d6d8f2dfec84e9132142ef78ec78ae9"
+  },
+  "SourcePlans": [
+    "5d171aaee4f88312102c7572a0b842b192fa81ad736e0c6bea1702fb17c08697",
+    "82440ea6f6212ff6cc1643f4a1fc12a9c6bc3f0c9b33d8c22fb3f2825381f610"
+  ],
+  "PixelRule": "Original RGB5 source pixels and frame aliases verified independently."
+}

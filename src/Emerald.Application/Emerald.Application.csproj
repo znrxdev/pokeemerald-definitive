@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup><ProjectReference Include="../Emerald.Battle/Emerald.Battle.csproj" /><ProjectReference Include="../Emerald.Core/Emerald.Core.csproj" /><ProjectReference Include="../Emerald.World/Emerald.World.csproj" /><ProjectReference Include="../Emerald.MapImport/Emerald.MapImport.csproj" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/land-encounters-001.json" LogicalName="Emerald.Application.Data.land-encounters-001.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../data/generated/water-encounters-002.json" LogicalName="Emerald.Application.Data.water-encounters-002.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/summary-metadata-005.json" LogicalName="Emerald.Application.Data.summary-metadata-005.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/move-relearner-ui-005.json" LogicalName="Emerald.Application.Data.move-relearner-ui-005.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/pc-ui-005.json" LogicalName="Emerald.Application.Data.pc-ui-005.json" /></ItemGroup>

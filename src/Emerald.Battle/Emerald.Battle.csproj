@@ -24,6 +24,7 @@
     <ProjectReference Include="../Emerald.Core/Emerald.Core.csproj" />
     <EmbeddedResource Include="../../data/generated/battle-context-067.json" LogicalName="Emerald.Battle.Data.battle-context-067.json" />
     <EmbeddedResource Include="../../data/generated/progression-067.json" LogicalName="Emerald.Battle.Data.progression-067.json" />
+    <EmbeddedResource Include="../../data/generated/water-progression-002.json" LogicalName="Emerald.Battle.Data.water-progression-002.json" />
     <EmbeddedResource Include="../../data/generated/hoenn-starter-learnsets-008.json" LogicalName="Emerald.Battle.Data.hoenn-starter-learnsets-008.json" />
     <EmbeddedResource Include="../../data/generated/trainer-rick-067.json" LogicalName="Emerald.Battle.Data.trainer-rick-067.json" />
     <EmbeddedResource Include="../../data/generated/pp-rules-067.json" LogicalName="Emerald.Battle.Data.pp-rules-067.json" />

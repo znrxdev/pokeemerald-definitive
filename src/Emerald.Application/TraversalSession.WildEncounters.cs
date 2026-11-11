@@ -21,6 +21,9 @@ public sealed partial class TraversalSession
     private void TryWildOnCompletedStep(bool coordinateCandidate)
     {
         if(!IsCampaign||coordinateCandidate||Events?.IsActive==true||Events?.RequiresNeutralInput==true||_lifecycle?.Snapshot.InputLocked==true||_warpTicks!=0||_warpNeutral||_wildNeutral||WildOwnsInput||Party.UsableSlots().Count==0)return;
+        // The aquatic tables are verified in isolation. Field encounters must
+        // wait for the original water battlefield and executable slot profiles.
+        if(IsSurfing002)return;
         if(Party.Active is null||Party.Active.IsFainted)Party.SelectActive(Party.UsableSlots()[0]);
         _wildEncounters??=new(GameState);var before=GameState.CaptureBattleRollback();var checkpoint=_wildEncounters.CaptureCheckpoint104();
         try

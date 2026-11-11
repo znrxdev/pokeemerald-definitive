@@ -1,0 +1,169 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "Maps": [
+    {
+      "Map": "MAP_ROUTE102",
+      "EncounterRate": 4,
+      "RegionMapSection": 17,
+      "Slots": [
+        {
+          "SpeciesId": 183,
+          "Symbol": "SPECIES_MARILL",
+          "MinLevel": 20,
+          "MaxLevel": 30
+        },
+        {
+          "SpeciesId": 183,
+          "Symbol": "SPECIES_MARILL",
+          "MinLevel": 10,
+          "MaxLevel": 20
+        },
+        {
+          "SpeciesId": 183,
+          "Symbol": "SPECIES_MARILL",
+          "MinLevel": 30,
+          "MaxLevel": 35
+        },
+        {
+          "SpeciesId": 183,
+          "Symbol": "SPECIES_MARILL",
+          "MinLevel": 5,
+          "MaxLevel": 10
+        },
+        {
+          "SpeciesId": 118,
+          "Symbol": "SPECIES_GOLDEEN",
+          "MinLevel": 20,
+          "MaxLevel": 30
+        }
+      ]
+    },
+    {
+      "Map": "MAP_ROUTE103",
+      "EncounterRate": 4,
+      "RegionMapSection": 18,
+      "Slots": [
+        {
+          "SpeciesId": 72,
+          "Symbol": "SPECIES_TENTACOOL",
+          "MinLevel": 5,
+          "MaxLevel": 35
+        },
+        {
+          "SpeciesId": 278,
+          "Symbol": "SPECIES_WINGULL",
+          "MinLevel": 10,
+          "MaxLevel": 30
+        },
+        {
+          "SpeciesId": 278,
+          "Symbol": "SPECIES_WINGULL",
+          "MinLevel": 15,
+          "MaxLevel": 25
+        },
+        {
+          "SpeciesId": 279,
+          "Symbol": "SPECIES_PELIPPER",
+          "MinLevel": 25,
+          "MaxLevel": 30
+        },
+        {
+          "SpeciesId": 279,
+          "Symbol": "SPECIES_PELIPPER",
+          "MinLevel": 25,
+          "MaxLevel": 30
+        }
+      ]
+    },
+    {
+      "Map": "MAP_PETALBURG_CITY",
+      "EncounterRate": 1,
+      "RegionMapSection": 7,
+      "Slots": [
+        {
+          "SpeciesId": 183,
+          "Symbol": "SPECIES_MARILL",
+          "MinLevel": 20,
+          "MaxLevel": 30
+        },
+        {
+          "SpeciesId": 183,
+          "Symbol": "SPECIES_MARILL",
+          "MinLevel": 10,
+          "MaxLevel": 20
+        },
+        {
+          "SpeciesId": 183,
+          "Symbol": "SPECIES_MARILL",
+          "MinLevel": 30,
+          "MaxLevel": 35
+        },
+        {
+          "SpeciesId": 183,
+          "Symbol": "SPECIES_MARILL",
+          "MinLevel": 5,
+          "MaxLevel": 10
+        },
+        {
+          "SpeciesId": 183,
+          "Symbol": "SPECIES_MARILL",
+          "MinLevel": 5,
+          "MaxLevel": 10
+        }
+      ]
+    }
+  ],
+  "SlotWeights": [
+    60,
+    30,
+    5,
+    4,
+    1
+  ],
+  "HeldItems": [
+    {
+      "Species": 183,
+      "Common": 0,
+      "Rare": 0
+    },
+    {
+      "Species": 118,
+      "Common": 0,
+      "Rare": 427
+    },
+    {
+      "Species": 72,
+      "Common": 0,
+      "Rare": 432
+    },
+    {
+      "Species": 279,
+      "Common": 156,
+      "Rare": 0
+    }
+  ],
+  "SourcePlanSha256": "1beace23755d21ea507e7b603a3c9bbfe6f9850f75fe6128f0ca854999a0b684",
+  "SourceHashes": {
+    "include/constants/global.h": "ae810404d35462e58877f206d2df25bb0ac257279721f8b42e1ca327e49c5139",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "include/config/pokemon.h": "e476277d082276ac078452c44482cf9b3b6fb076159fe4745f0774bc276b85ba",
+    "include/config/overworld.h": "85d30914688cbc1c24226568977333fc3656befc558f3840d8b1c2c3671cb2fd",
+    "include/config/species_enabled.h": "86a829d83a344bf23440a586706bf3c91ccef9a02c145afa0d1844c8824374eb",
+    "include/config/pokedex_plus_hgss.h": "9b2663061b2c199e25a40fc51d8727ba01d972ab76b49aadc2f6ebcf7862d747",
+    "include/constants/pokemon.h": "9718b67e727a1ff1882f2ffb0239fe57705aa9d11adf9c8769440cb503b6eb2f",
+    "src/pokemon.c": "238b9b33710afd09aa66d85119a57f9bbe1d45ea83fadf64254ccb3dffb92d09",
+    "include/constants/abilities.h": "fd296941d87fc5f1acd4d1b96b25b5304ff41ed7808836287bee0ec6ca2fa6f2",
+    "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+    "src/data/pokemon/species_info.h": "1373a200ef9fd2c3f02297c0ab3872ecbbbb497b4f079d1db0f6ba6a5a42d249",
+    "src/data/pokemon/species_info/gen_2_families.h": "96a6ca09868a7e63f581fc85582af44b4cdf4e1dbbfc96f911f2f0ba8aa0fc9c",
+    "src/data/pokemon/level_up_learnsets/gen_9.h": "c589a8fbc87fe6f1dc641321d2559926f82e218666bdcb3293c1e49c040af23a",
+    "src/data/pokemon/species_info/gen_1_families.h": "17a6eaa188036905ecb88b2aeb69d27a46dd035bb33ed4de8b81a02bcc411f1e",
+    "src/data/pokemon/species_info/gen_3_families.h": "d170eba0c1aa2ed8d4c613868b4734b05fb85bd0288c7539c98968f7637bcd7e",
+    "src/data/wild_encounters.json": "e0f695fc6cbd6bb8ceddf83c76ad69ca2a4f529d8c95167e228dc5e9812b9f18",
+    "include/constants/region_map_sections.h": "3214e94b51671225329951661df5c11a28d6a76f11d92222e0fda741c7c2e531",
+    "data/maps/Route102/map.json": "68f528712745725cd982a38c1f56a73199c091138f4c656ccad97f9a6f5e0fdd",
+    "data/maps/Route103/map.json": "b67d9825e553766de3addf59ee5234503b687a7212bfd1e3e10fcbca4817675d",
+    "data/maps/PetalburgCity/map.json": "ffd482c20f217dd243932dab7546cc2bfec054f0b2ecb8e60e3452ba9b1d5209"
+  }
+}

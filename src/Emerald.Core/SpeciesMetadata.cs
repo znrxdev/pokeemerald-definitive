@@ -152,12 +152,38 @@ internal static class GeneratedWildSpeciesMetadata
     {
         using var stream = typeof(GeneratedWildSpeciesMetadata).Assembly.GetManifestResourceStream(ResourceName)
             ?? throw new InvalidOperationException($"Missing generated wild species resource: {ResourceName}");
-        return JsonSerializer.Deserialize<DocumentModel>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+        using var original=new MemoryStream();
+        stream.CopyTo(original);
+        var bytes=original.ToArray();
+        var options=new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        var data=JsonSerializer.Deserialize<DocumentModel>(bytes,options)
             ?? throw new InvalidOperationException("Generated wild species metadata is empty.");
+        using var waterStream=typeof(GeneratedWildSpeciesMetadata).Assembly.GetManifestResourceStream("Emerald.Core.Data.water-species-002.json")
+            ?? throw new InvalidDataException("The source water species supplement is missing.");
+        var water=JsonSerializer.Deserialize<DocumentModel>(waterStream,options)
+            ?? throw new InvalidDataException("The source water species supplement is empty.");
+        var ids=water.Species.Select(s=>s.Id).ToHashSet();
+        if(water.SchemaVersion!=1 || water.Species.Count!=4 || ids.Count!=4 ||
+            !string.Equals(water.BaseSha256,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)),StringComparison.OrdinalIgnoreCase) ||
+            water.SourceHashes.Count<10 || water.SourceHashes.Values.Any(h=>h.Length!=64 || !h.All(char.IsAsciiHexDigit)) ||
+            data.Species.Any(s=>ids.Contains(s.Id)) || !ids.SetEquals(water.Learnsets.Select(l=>l.SpeciesId)) ||
+            water.Learnsets.Count!=ids.Count || water.Learnsets.Any(l=>l.Moves.Count==0 ||
+                l.Moves.Any(m=>m.Level<0 || m.Level>100 || m.MoveId<=0 || string.IsNullOrWhiteSpace(m.MoveIdentifier))) ||
+            water.Species.Any(s=>s.Id<=0 || s.Id>ushort.MaxValue || string.IsNullOrWhiteSpace(s.Identifier) ||
+                string.IsNullOrWhiteSpace(s.Name) || s.Types.Count is <1 or >2 || s.TypeIds.Count!=s.Types.Count ||
+                s.Abilities.Count!=3 || s.AbilityIds.Count!=3 || s.PerfectIVCount!=0 ||
+                !water.SourceHashes.ContainsKey(s.Source) || !water.SourceHashes.ContainsKey(s.LearnsetSource)))
+            throw new InvalidDataException("The water species supplement requires source review.");
+        data.Species.AddRange(water.Species);
+        data.Learnsets.AddRange(water.Learnsets);
+        return data;
     }
 
     private sealed class DocumentModel
     {
+        public int SchemaVersion { get; set; }
+        public string BaseSha256 { get; set; } = "";
+        public Dictionary<string,string> SourceHashes { get; set; } = [];
         public List<SpeciesModel> Species { get; set; } = [];
         public List<LearnsetModel> Learnsets { get; set; } = [];
     }

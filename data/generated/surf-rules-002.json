@@ -1,0 +1,68 @@
+{
+  "Schema": 1,
+  "Move": 57,
+  "Badge": "FLAG_BADGE05_GET",
+  "DefaultElevation": 3,
+  "StepTicks": 8,
+  "JumpTicks": 32,
+  "Surfable": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    25,
+    34,
+    42,
+    44,
+    45,
+    80,
+    81,
+    82,
+    83,
+    108,
+    109,
+    111
+  ],
+  "EncounterWater": [
+    16,
+    17,
+    18,
+    21,
+    34,
+    42
+  ],
+  "StartWater": [
+    16,
+    17,
+    18,
+    20,
+    21,
+    80,
+    81,
+    82,
+    83
+  ],
+  "OrdinaryWater": [
+    16,
+    17,
+    18,
+    20,
+    21
+  ],
+  "SourceHashes": {
+    "include/constants/metatile_behaviors.h": "ccb946b19de04c6bd7f4c5a36fd25fae09623a07ea9e3cf36a63a62c2a63b5c2",
+    "src/metatile_behavior.c": "7c1fec6697c1c2072d01b8b075e98831e06c1f7a56912a5ac8185bcfa8e8319a",
+    "src/field_move.c": "21d5070a6d87ea8132a2b2e0f860dd0e31544c650c865141180c2049ae156dd3",
+    "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+    "src/field_player_avatar.c": "a91c43a0c6da689d29cba3a2a7031bfc61873b2e8ab7167efd3879abbb6133d5",
+    "include/global.fieldmap.h": "5c4d47192e2950101df27b211501f9e3337b7754804d322033724c508f645b2d",
+    "src/event_object_movement.c": "31f141c5471d30553890e3473558a625a7bdd7abf65030e2e5948d1c8c6f5b09",
+    "src/overworld.c": "f48fd4af5984df24e545d8ffd40fe27574f383fb987bcf10a71721a672bc2914",
+    "src/field_effect.c": "67549d0d53f110d1494119fe641382fe9aaddee9561ff9afe6601eeddb47c7c2",
+    "data/scripts/surf.inc": "51853c90fda4f959343d043de32530870a4a03d998bba5e807c97155f88653a5",
+    "include/config/overworld.h": "85d30914688cbc1c24226568977333fc3656befc558f3840d8b1c2c3671cb2fd"
+  },
+  "Scope": "Shared ordinary Surf terrain. Waterfalls, currents, dive and special bridge modes retain explicit restrictions."
+}

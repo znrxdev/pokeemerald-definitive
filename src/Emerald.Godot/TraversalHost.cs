@@ -360,7 +360,8 @@ public partial class TraversalHost : Control
             _visibleMap=s.Map;
         }
         _warpShade.Color=new Color(0,0,0,_session.WarpSnapshot.InputLocked?.7f:0);
-        float progress=s.Phase is "Walking" or "Transition" or "LedgeJump"?Math.Clamp((s.DurationTicks-s.RemainingTicks+fraction)/s.DurationTicks,0,1):1;
+        float progress=s.Phase is "Walking" or "Transition" or "LedgeJump" or "SurfMount" or "SurfDismount"
+            ?Math.Clamp((s.DurationTicks-s.RemainingTicks+fraction)/s.DurationTicks,0,1):1;
         _avatar.Position=Pixel(s.From).Lerp(Pixel(s.To),progress).Round();_camera.Position=_avatar.Position;_camera.ForceUpdateScroll();
         var playerMotion=_session.Events?.MovementPoses.FirstOrDefault(p=>p.ObjectId=="PLAYER");
         if(playerMotion is not null)_avatar.Position=MotionPixel(playerMotion,fraction);
@@ -371,7 +372,7 @@ public partial class TraversalHost : Control
         if(playerMotion is not null && playerMotion.Command.StartsWith("walk",StringComparison.Ordinal))
             frame=(playerMotion.Facing==Facing.Down?3:playerMotion.Facing==Facing.Up?5:7)+(playerMotion.ElapsedTicks<playerMotion.DurationTicks/2?0:1);
         _camera.Position=_avatar.Position;_camera.ForceUpdateScroll();
-        if (s.Phase == "LedgeJump")
+        if (s.Phase is "LedgeJump" or "SurfMount" or "SurfDismount")
         {
             _avatar.Position += new Vector2(0,SourceMovementRules.FarJumpOffsetY(
                 Math.Max(1,s.DurationTicks-s.RemainingTicks)));

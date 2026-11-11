@@ -48,6 +48,8 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     private long _revision;
     private readonly CampaignItemServices001 _items=new(state);
     internal SourceFieldItemUse002? FieldItems002 {get;init;}
+    internal Func<int,SurfEligibility002>? SurfPermission002 {get;set;}
+    internal Action<int>? SurfRequest002 {get;set;}
     internal static readonly string[] Pockets=["POCKET_ITEMS","POCKET_POKE_BALLS","POCKET_TM_HM","POCKET_BERRIES","POCKET_KEY_ITEMS"];
     public bool IsOpen=>_page!="Closed";
     public bool SaveRequested {get;private set;}
@@ -156,6 +158,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     {
         var actions=new List<string>{"SUMMARY"};
         if(state.Party.Slots[_partySlot]!.Moves.Any(m=>m.MoveId==(int)MoveId.RockSmash))actions.Add("ROCK SMASH");
+        if(state.Party.Slots[_partySlot]!.Moves.Any(m=>m.MoveId==Emerald.World.SourceSurfRules002.Move))actions.Add("SURF");
         if(state.Party.Count>1)actions.Add("SWITCH");
         actions.Add("ITEM");actions.Add("CANCEL");return actions.ToArray();
     }
@@ -350,6 +353,23 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
             case "Party":_partySlot=Slots[_selected];Set("PartyAction");break;
             case "PartyAction":
                 if(label=="SUMMARY"){_summaryPage=0;_summarySelectedMove005=_summarySwapFrom005=null;Set("Summary");}
+                else if(label=="SURF")
+                {
+                    var surf=SurfPermission002?.Invoke(_partySlot);
+                    if(hasFlag?.Invoke(Emerald.World.SourceSurfRules002.Badge)!=true)
+                        Notice("This can't be used until a new\nBADGE is obtained.","Party");
+                    else if(surf?.Allowed!=true)
+                    {
+                        string text=surf?.Reason=="AlreadySurfing"?
+                            "You're already SURFING.":"You can't SURF here.";
+                        Notice(text,"Party");
+                    }
+                    else
+                    {
+                        var start=SurfRequest002??throw new InvalidOperationException("Surf needs the field owner.");
+                        Close();start(_partySlot);
+                    }
+                }
                 else if(label=="ROCK SMASH")
                 {
                     if(hasFlag?.Invoke("FLAG_BADGE03_GET")==true)throw new NotSupportedException("Unlocked Rock Smash field execution is outside the verified opening UI contract.");
