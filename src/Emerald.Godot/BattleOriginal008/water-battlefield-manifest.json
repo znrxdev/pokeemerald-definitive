@@ -1,0 +1,61 @@
+{
+  "ForgeModules": {
+    "__init__.py": "886d4dc3d1ce2293f021d03cd51edb706006f0b503eb3ad0919970de2311ec0c",
+    "core.py": "df1fae4e973f980fdddccca66e56ad8054779fccd0a9ac9036d70d448ea4172a",
+    "source_assets.py": "4bc754bd08bf4352290568d286c2345daf39762643d17720823363b3f819d692",
+    "publication.py": "eaed305d31da18ecb93318b6e9a4035390abac4d619a5f020b9efd7fcdfb09c2",
+    "pilot_policy.py": "f6510eef8f6e0e5403a8a2bab2ad39f457d75db45d7a7f111501102f9400c87c"
+  },
+  "ForgePlanSha256": "df4a37ed733c81e354332b00fe0d6b98656d6a5727d41250e9bfe88f1add359d",
+  "ForgeManifestSha256": "7b6c2ae5df4377c113f63f2a9181d6668b44df2c5095c34d9b232819c6ec6efa",
+  "SourceHashes": {
+    "graphics/battle_environment/pond_water/anim_map.bin": "b4cdd73027e81d84b6b883cb260f92578af61bd0f5033a2574692e4e0db6d939",
+    "graphics/battle_environment/pond_water/anim_tiles.png": "f7f9af218f6374dabdda1da516b9148bd53b247ede14119a8a2dc33556dac474",
+    "graphics/battle_environment/pond_water/map.bin": "9998a214d3e803313279070772c3fff6eaa1506b49f9fff3cde6583a7bc2fb60",
+    "graphics/battle_environment/pond_water/palette.pal": "1a14c30d99a193e2d057fcd39d8683013a9821c5dc5901fd5efc78c6ea921ad2",
+    "graphics/battle_environment/pond_water/tiles.png": "58a151364135c494455825b5029caa0c1e498fbbc1d1cf2aae96ce67fc61a2ce",
+    "graphics/battle_environment/tall_grass/map.bin": "9998a214d3e803313279070772c3fff6eaa1506b49f9fff3cde6583a7bc2fb60",
+    "graphics/battle_environment/tall_grass/palette.pal": "651a7c2155c1614d1038cb9754d078595ec20752bf7a1f32ace70b1a777c6d2a",
+    "graphics/battle_environment/tall_grass/tiles.png": "51718058919d02c824f8f4cba9587bb083e8f5306e935cb8450202c2c764f104",
+    "graphics/battle_environment/water/anim_map.bin": "71ad6c86c3aead675b0035193d9e2e299632267390cff685a13d1d9c2060e78b",
+    "graphics/battle_environment/water/anim_tiles.png": "5db36b4176c5a1042c25e0de340ef2e02df0db9fc85f876105f8cd0cc72f5334",
+    "graphics/battle_environment/water/map.bin": "9998a214d3e803313279070772c3fff6eaa1506b49f9fff3cde6583a7bc2fb60",
+    "graphics/battle_environment/water/palette.pal": "24d6a4735d37c665e4f5d34b7f4ad43318bbb51baad9ab42b64faf78be68e938",
+    "graphics/battle_environment/water/tiles.png": "c8ab099dbe18c0217ef97404f24e63d589e4634438291f5a88ef8b9ee2b8b477",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "src/battle_bg.c": "759a49f59b967bd6b6e6cf66543ff78e10ffc52d0c004086ca66b3b345f69623",
+    "src/battle_intro.c": "2b4e3c1aff4edb3c45c5591a4b3a383b3360872da866925729c334f7f1cb76d0",
+    "src/battle_setup.c": "a6d765b5c9c1ccd1814a48312d582c76c77dc0c6e375fc94cebb959836c21e11",
+    "src/data/battle_environment.h": "51b5fab2b1e53f971de089451bf6c757d7769436eecdc8327a366fca9b5b11ca",
+    "src/data/graphics/battle_environment.h": "56df1ad4dc19b62265293595783662afdf9d8c8472f37ffb24a8549d971c007e",
+    "src/metatile_behavior.c": "7c1fec6697c1c2072d01b8b075e98831e06c1f7a56912a5ac8185bcfa8e8319a"
+  },
+  "Assets": {
+    "pond_water.png": {
+      "Sha256": "b28d9b873e5e6e875fbfbb7ea3d0974cd5fc3fb1c598a44064f258229cd93cfa",
+      "PixelSha256": "9c79769374fbac124aa6ccf25c56f0c1e25b38dfde5d5934465b1138d6213167",
+      "Width": 240,
+      "Height": 160
+    },
+    "pond_water-entry.png": {
+      "Sha256": "b5a4511a762e29ad0355308a32c0c9732719cfa66a9a9edd8624ac552018efca",
+      "PixelSha256": "94df9b9cf868be89083289b5c62d0d19c53dbe6344e770c2c13383b0b3ccb399",
+      "Width": 256,
+      "Height": 256
+    },
+    "water.png": {
+      "Sha256": "0705b8fc4c55f7b7b521d193bfb567c1e69540abd5103b16b58a2ba5ea04be13",
+      "PixelSha256": "66933a8d40c275b927495cc55e3835aa71459d169dc0c7bd0f6d0b956beab87f",
+      "Width": 240,
+      "Height": 160
+    },
+    "water-entry.png": {
+      "Sha256": "8d87f738fb77518ac3f367534090fa127f27ed99d38fc4bc90aeccf012533e85",
+      "PixelSha256": "2cf012ca27f52e2146ad33b5ea987caee86ae3a51d10caa2971e33fa94b69f30",
+      "Width": 256,
+      "Height": 256
+    }
+  },
+  "GrassParity": "b6fb0ddffbde7909e556277bfa7823d0de4486d633db27d40bee31289121ec7e",
+  "Scope": "Original BG3 and BG1 pixel composition. BG1 timing and the World encounter gate are independent."
+}

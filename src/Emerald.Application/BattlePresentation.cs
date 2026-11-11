@@ -4,12 +4,28 @@ using Emerald.World;
 namespace Emerald.Application;
 
 public enum CampaignBattleCommand { Up,Down,Left,Right,Confirm,Cancel }
+public enum CampaignBattleTerrain002 { Grass, Pond, Water }
+
+public static class CampaignBattleTerrainRules002
+{
+    /// <summary>Normal outdoor water used by the current Surf/encounter contract.
+    /// Source BattleSetup_GetEnvironmentId checks the destination metatile.</summary>
+    public static CampaignBattleTerrain002 ForSurfTile(int behavior)
+    {
+        if (!SourceSurfRules002.IsOrdinaryWater(behavior))
+            throw new NotSupportedException("Battle terrain requires a reviewed ordinary Surf destination.");
+        // MetatileBehavior_IsDeepOrOceanWater: interior deep, deep, ocean.
+        return behavior is 17 or 18 or 21 ? CampaignBattleTerrain002.Water : CampaignBattleTerrain002.Pond;
+    }
+}
 public sealed record CampaignMoveView(MoveId Id,string Name,byte Pp,byte MaxPp)
 {
     public PokemonType? Type {get;init;}
 }
 public sealed record CampaignBattleSnapshot(string ExecutionId,long Revision,string Phase,int StarterSelection,bool Yes,int ActionSelection,int MoveSelection,string Message,SpeciesId? Player,SpeciesId? Opponent,byte PlayerLevel,byte OpponentLevel,ushort PlayerHp,ushort PlayerMaxHp,ushort OpponentHp,ushort OpponentMaxHp,IReadOnlyList<CampaignMoveView> Moves,string? Outcome,Sfc32State RandomState,IReadOnlyList<string>? Choices=null,int ChoiceSelection=0)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public CampaignBattleTerrain002 Terrain002 {get;init;}
     public uint PlayerIdentity003 {get;init;}
     public uint OpponentIdentity003 {get;init;}
     public string? PlayerTrainerSymbol002 {get;init;}

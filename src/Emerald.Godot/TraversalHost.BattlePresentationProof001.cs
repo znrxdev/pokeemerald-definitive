@@ -34,7 +34,9 @@ public partial class TraversalHost
                 ("dynamic-message",first with { Phase="Message",Message="The turn has resolved. Choose your next action." }),
                 ("saved-name-glyph-fallback",first with { PlayerName="ÁrbolΩ",PlayerStatus=PrimaryStatusCondition.Burn }),
                 ("original-reference-card-12-of-36",first with { PlayerLevel=13,PlayerHp=12,PlayerMaxHp=36,PlayerExperience=new(1524,1261,1612,false) }),
-                ("rival-treecko-centered",Sample(SpeciesId.Mudkip,SpeciesId.Treecko,28,28,0) with { Phase="Actions",PlayerLevel=9,OpponentLevel=5,OpponentHp=19,OpponentMaxHp=19 })
+                ("rival-treecko-centered",Sample(SpeciesId.Mudkip,SpeciesId.Treecko,28,28,0) with { Phase="Actions",PlayerLevel=9,OpponentLevel=5,OpponentHp=19,OpponentMaxHp=19 }),
+                ("source-pond-field",first with { Terrain002=CampaignBattleTerrain002.Pond,Player=SpeciesId.Mudkip,Opponent=SpeciesId.Wingull }),
+                ("source-water-field",first with { Terrain002=CampaignBattleTerrain002.Water,Player=SpeciesId.Mudkip,Opponent=SpeciesId.Wingull })
             };
             // Warm up and sample actual rendered frames, rather than labelling a cap as measured FPS.
             for(int i=0;i<32;i++)await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
@@ -48,7 +50,7 @@ public partial class TraversalHost
                 await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                 var geometry=JsonSerializer.SerializeToElement(_trainerOverlay.Geometry);
-                bool valid=geometry.EnumerateArray().All(row=>row.GetProperty("kind").GetString() switch
+                var violations=geometry.EnumerateArray().Where(row=>!(row.GetProperty("kind").GetString() switch
                 {
                     "battler"=>row.GetProperty("withinSafeArea").GetBoolean()&&!row.GetProperty("intersectsCommands").GetBoolean()&&row.GetProperty("nativeScale").GetInt32()==1
                         &&row.GetProperty("intentionalForegroundOcclusion").GetInt32()==(row.GetProperty("player").GetBoolean()?2:0),
@@ -56,9 +58,14 @@ public partial class TraversalHost
                     "hud"=>row.GetProperty("measuredName").GetInt32()<=row.GetProperty("nameWidth").GetInt32(),
                     "action"=>row.GetProperty("withinActionWindow").GetBoolean()&&row.GetProperty("index").GetInt32() is >=0 and <=3,
                     "actionWindows"=>BattleLayout001.Commands.Contains(JsonSerializer.Deserialize<BattleRect>(row.GetProperty("prompt")))&&BattleLayout001.Commands.Contains(JsonSerializer.Deserialize<BattleRect>(row.GetProperty("options")))&&row.GetProperty("options").GetProperty("X").GetInt32()==120,
+                    "moveCell"=>row.GetProperty("withinWindow").GetBoolean()
+                        &&row.GetProperty("index").GetInt32() is >=0 and <=3
+                        &&(!row.GetProperty("selected").GetBoolean()||row.GetProperty("occupied").GetBoolean()),
+                    "continueArrow"=>row.GetProperty("sourceY").GetInt32() is >=0 and <=8,
                     _=>false
-                });
-                if(!valid)throw new InvalidOperationException("Visual geometry failed: "+name);
+                })).ToArray();
+                if(violations.Length>0)
+                    throw new InvalidOperationException($"Visual geometry failed: {name} {JsonSerializer.Serialize(violations)}");
                 _viewport.GetTexture().GetImage().SavePng(Path.Combine(_evidence,name+"-view.png"));
                 if(name==cases[0].Item1)GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_evidence,name+"-window.png"));
                 results.Add(new{name,snapshot,geometry,status="PASS",evidence="VISUAL_FIXTURE_NOT_GAMEPLAY"});

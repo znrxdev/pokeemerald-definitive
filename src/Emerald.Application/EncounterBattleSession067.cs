@@ -58,6 +58,7 @@ public sealed class EncounterBattleSession067
     public PokemonStorageState067 Storage {get;}
     public PartyBattleSession Session {get;}
     public BattleState Battle=>Session.Battle;
+    public CampaignBattleTerrain002 Terrain002 {get;}
     public bool CaptureAllowed {get;}
     public bool RunAllowed {get;}
     public Sfc32State RandomState=>_random.Capture();
@@ -72,8 +73,10 @@ public sealed class EncounterBattleSession067
         PartyBattlePhase.Escaped=>EncounterOutcome.Escaped,PartyBattlePhase.OpponentFled=>EncounterOutcome.OpponentEscaped,
         PartyBattlePhase.Captured=>EncounterOutcome.Captured,_=>EncounterOutcome.Interrupted
     };
-    public EncounterBattleSession067(string id,ApplicationGameState state,PartyPokemon opponent,CaptureContext context,bool captureAllowed=false,bool runAllowed=true)
+    public EncounterBattleSession067(string id,ApplicationGameState state,PartyPokemon opponent,CaptureContext context,bool captureAllowed=false,bool runAllowed=true,CampaignBattleTerrain002 terrain=CampaignBattleTerrain002.Grass)
     {
+        if(!Enum.IsDefined(terrain))throw new ArgumentOutOfRangeException(nameof(terrain));
+        Terrain002=terrain;
         _state=state;var party=state.Party;var inventory=state.Inventory;
         var services=state.CampaignServices005;
         var pokedex=services?.Acquisition006?.Pokedex??new PokedexState();bool sourcePokerusExit123=false;

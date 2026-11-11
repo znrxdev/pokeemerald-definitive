@@ -11,6 +11,7 @@ public partial class BattleOverlay066 : Control
     private Texture2D _background = null!, _hud = null!, _opponentHud = null!, _commands = null!, _hpBar008=null!, _expBar008=null!, _hpAlternate008=null!;
     private SourceMenuArt001 _healthboxArt008=null!;
     private readonly Dictionary<string,Texture2D> _statusTiles008=[];
+    private readonly Dictionary<CampaignBattleTerrain002,Texture2D> _terrainTextures002=[];
     private NativeWindow001? _battleSelectionWindow008;
     private long _messageClock008;
     private Texture2D _continueArrow008=null!;
@@ -26,7 +27,15 @@ public partial class BattleOverlay066 : Control
     {
         MouseFilter = MouseFilterEnum.Ignore; TextureFilter = TextureFilterEnum.Nearest; ClipContents = false;
         Size = new(BattleLayout001.Width, BattleLayout001.Height); _font = new();
-        _background = GD.Load<Texture2D>("res://BattleOriginal008/tall_grass.png");
+        foreach (var (terrain, file) in new[]
+        {
+            (CampaignBattleTerrain002.Grass, "tall_grass"),
+            (CampaignBattleTerrain002.Pond, "pond_water"),
+            (CampaignBattleTerrain002.Water, "water")
+        })
+            _terrainTextures002.Add(terrain, GD.Load<Texture2D>($"res://BattleOriginal008/{file}.png")
+                ?? throw new InvalidDataException("Missing verified battle terrain " + file));
+        _background = _terrainTextures002[CampaignBattleTerrain002.Grass];
         _hud = GD.Load<Texture2D>("res://BattleOriginal008/healthbox-player.png");
         _opponentHud = GD.Load<Texture2D>("res://BattleOriginal008/healthbox-opponent.png");
         _hpBar008 = GD.Load<Texture2D>("res://BattleOriginal008/hpbar.png");
@@ -59,6 +68,9 @@ public partial class BattleOverlay066 : Control
     }
     public void Present(CampaignBattleSnapshot? snapshot)
     {
+        if (snapshot is not null)
+            _background = _terrainTextures002.TryGetValue(snapshot.Terrain002, out var terrain) ? terrain
+                : throw new NotSupportedException("Unreviewed battle terrain " + snapshot.Terrain002);
         if (snapshot?.Phase!="Moves" || _snapshot?.ExecutionId!=snapshot.ExecutionId || MoveInfoKey013 is null)
             MoveInfoOpen013=false;
         string? arrow=Visual003?.Event is {RequiresConfirmation:true} wait?"event:"+wait.Id:
