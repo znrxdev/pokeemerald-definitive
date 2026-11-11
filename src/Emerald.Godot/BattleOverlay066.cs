@@ -124,7 +124,7 @@ public partial class BattleOverlay066 : Control
             return;
         }
         if(Visual003?.Event?.Kind==BattleVisualKind003.Transition){DrawTransition003(Visual003);return;}
-        DrawTexture(_background, Vector2.Zero);
+        if(!DrawWaterBase002())DrawTexture(_background, Vector2.Zero);
         bool revealPlayer=Visual003 is null||Visual003.PlayerVisible||Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut or BattleVisualKind003.Faint};
         bool revealOpponent=Visual003 is null||Visual003.OpponentVisible||Visual003.Event is{Actor:1,Kind:BattleVisualKind003.SendOut or BattleVisualKind003.Faint or BattleVisualKind003.WildEntrance};
         revealPlayer=BounceParticipantVisible002(0,revealPlayer);
@@ -132,10 +132,11 @@ public partial class BattleOverlay066 : Control
         if(s.Opponent is {} opponent&&revealOpponent&&CaptureFrame006?.MonVisible!=false)Battler(opponent,false);
         if(s.Player is {} player&&revealPlayer)Battler(player,true);
         DrawBattleEffects003();
+        DrawWaterForeground002();
         DrawCaptureBall006();
         bool showOpponentHud=s.OpponentAirborne002||Visual003 is null||Visual003.OpponentVisible||
             Visual003.Event is{Actor:1,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=BattleEntranceTiming008.SendOutCryTick||
-            Visual003.Event is{Actor:1,Kind:BattleVisualKind003.WildEntrance}&&Visual003.Tick>=BattleEntranceTiming008.WildCryTick;
+            Visual003.Event is{Actor:1,Kind:BattleVisualKind003.WildEntrance}&&Visual003.Tick>=BattleEntranceTiming008.WildCryTickFor(s);
         int cryTick=s.CatchTutorial002?SourceWallyPresentation002.SendOutCryTick:BattleEntranceTiming008.SendOutCryTick;
         bool showPlayerHud=s.PlayerAirborne002||Visual003 is null||Visual003.PlayerVisible||Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=cryTick;
         if(showOpponentHud)Hud(BattleLayout001.OpponentHud,s.OpponentName??DisplayName(s.Opponent),s.OpponentLevel,s.OpponentHp,s.OpponentMaxHp,s.OpponentStatus,false,s.OpponentGender,null);
@@ -146,7 +147,7 @@ public partial class BattleOverlay066 : Control
         }
         DrawTexture(_commands,new(BattleLayout001.Commands.X,BattleLayout001.Commands.Y));Menu(s);
         DrawLevelProgression013();
-        if(Visual003?.Event?.Kind==BattleVisualKind003.SceneReveal)
+        if(!DrawWaterWindow002()&&Visual003?.Event?.Kind==BattleVisualKind003.SceneReveal)
             DrawRect(new(0,0,240,160),new Color(0,0,0,1f-Visual003.Tick/(float)(Visual003.Event.Duration-1)));
         if(Visual003?.Event?.Kind==BattleVisualKind003.Return)DrawRect(new(0,0,240,160),new Color(0,0,0,(float)Visual003.Tick/(Visual003.Event.Duration-1)));
         if(ShowSafeAreas)foreach(var area in new[]{BattleLayout001.PlayerArea,BattleLayout001.OpponentArea,BattleLayout001.PlayerHud,BattleLayout001.OpponentHud,BattleLayout001.Commands})

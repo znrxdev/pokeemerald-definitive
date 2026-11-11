@@ -16,6 +16,10 @@ public static class BattleEntranceTiming008
 {
     public const int ThrowTicks = 34, OpenTicks = 14, SendOutTicks = 64, WildTicks = 36;
     public const int SendOutCryTick = ThrowTicks + OpenTicks, WildCryTick = 25;
+    public static int WildTicksFor(CampaignBattleSnapshot view)
+        =>SourceWaterIntro002.Applies(view)?SourceWaterIntro002.NativeWildSlideTicks:WildTicks;
+    public static int WildCryTickFor(CampaignBattleSnapshot view)
+        =>SourceWaterIntro002.Applies(view)?SourceWaterIntro002.NativeWildSlideTicks-1:WildCryTick;
 }
 public enum BattleSoundAvailability003 { NotAvailable, SourceMidiRendered }
 public sealed record BattleSoundCue003(string Cue, BattleSoundAvailability003 Availability);
@@ -38,7 +42,11 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
         Kind is BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002
             ? BattleSoundAvailability003.SourceMidiRendered : BattleSoundAvailability003.NotAvailable);
 }
-public sealed record BattleVisualSample003(CampaignBattleSnapshot? Snapshot,BattleVisualEvent003? Event,int Tick,bool Busy,BattleTransition003 Transition,string? TrainerSymbol,int PlayerGender,bool PlayerVisible=true,bool OpponentVisible=true);
+public sealed record BattleVisualSample003(CampaignBattleSnapshot? Snapshot,BattleVisualEvent003? Event,int Tick,bool Busy,BattleTransition003 Transition,string? TrainerSymbol,int PlayerGender,bool PlayerVisible=true,bool OpponentVisible=true)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? WaterIntroTick002 {get;init;}
+}
 
 /// <summary>Ephemeral Application presentation sequence. It consumes confirmed
 /// results, never runs rules or owns party/RNG, and has no save-facing state.</summary>
@@ -48,6 +56,17 @@ public sealed class BattleVisualPlayback003
     private string? _owner;private bool _returning;private long _nextId;
     private CampaignBattleSnapshot? _shown,_latest;private int _tick;
     private bool _playerVisible,_opponentVisible;
+    private bool _waterIntroEnabled002;
+    private int? _waterIntroTick002;
+    public void AdvanceSceneClock002(int ticks=1)
+    {
+        if(ticks<0)throw new ArgumentOutOfRangeException(nameof(ticks));
+        if(!_waterIntroEnabled002)return;
+        if(_waterIntroTick002 is {} current)
+            _waterIntroTick002=Math.Min(SourceWaterIntro002.LastTick,checked(current+ticks));
+        else if(_pending.TryPeek(out var clip)&&clip.Kind==BattleVisualKind003.SceneReveal)
+            _waterIntroTick002=0;
+    }
     public bool Busy=>_pending.Count>0;
     public bool WaitingForConfirmation => _pending.TryPeek(out var clip) && clip.RequiresConfirmation;
     public bool ConfirmMessage()
@@ -85,7 +104,8 @@ public sealed class BattleVisualPlayback003
             };
             return new(view,clip,_tick,Busy,Transition,TrainerSymbol,PlayerGender,
                 _playerVisible && view?.PlayerAirborne002 != true,
-                _opponentVisible && view?.OpponentAirborne002 != true);
+                _opponentVisible && view?.OpponentAirborne002 != true)
+                { WaterIntroTick002=_waterIntroTick002 };
         }
     }
     public void CommitCaptureDexFade006(CampaignBattleSnapshot before,CampaignBattleSnapshot after)
@@ -236,6 +256,8 @@ public sealed class BattleVisualPlayback003
         {
             _owner=raw.ExecutionId;_returning=false;TrainerSymbol=trainerSymbol;PlayerGender=playerGender;
             _playerVisible=_opponentVisible=false;
+            _waterIntroEnabled002=!trainer&&SourceWaterIntro002.Applies(raw);
+            _waterIntroTick002=null;
             Transition=raw.CatchTutorial002?BattleTransition003.Slice:BattleTransitionRules003.Select(trainer,raw.PlayerLevel,raw.OpponentLevel);
             _shown=Visual(raw);
             int transitionTicks=Transition switch{BattleTransition003.Slice=>85,BattleTransition003.PokeballsTrail=>146,BattleTransition003.WhiteBars=>105,_=>100};
@@ -254,7 +276,8 @@ public sealed class BattleVisualPlayback003
             string wildMessage = $"Wild {raw.OpponentName ?? SpeciesCatalog.Get(raw.Opponent.Value).Name} appeared!";
             // The field wipe ends at black. Load the actual battle layers under
             // the black cover, then reveal before either send-out can advance.
-            Add(BattleVisualKind003.SceneReveal,-1,17,Visual(raw,trainer?trainerMessage:wildMessage));
+            Add(BattleVisualKind003.SceneReveal,-1,_waterIntroEnabled002?SourceWaterIntro002.SpriteReleaseTick:17,
+                Visual(raw,_waterIntroEnabled002?"":trainer?trainerMessage:wildMessage));
             string foeSendOut = "The foe sent out "+Name(raw,1)+"!";
             if(trainer)
             {
@@ -263,7 +286,7 @@ public sealed class BattleVisualPlayback003
                 Add(BattleVisualKind003.TrainerExit,1,35,Visual(raw,foeSendOut));
             }
             Add(trainer?BattleVisualKind003.SendOut:BattleVisualKind003.WildEntrance,1,
-                trainer?BattleEntranceTiming008.SendOutTicks:BattleEntranceTiming008.WildTicks,Visual(raw,trainer?foeSendOut:wildMessage));
+                trainer?BattleEntranceTiming008.SendOutTicks:BattleEntranceTiming008.WildTicksFor(raw),Visual(raw,trainer?foeSendOut:_waterIntroEnabled002?"":wildMessage));
             if (!trainer) Add(BattleVisualKind003.AppearanceMessage,1,1,Visual(raw,wildMessage));
             else Message("TrainerSendOut",1,raw,foeSendOut);
             Add(BattleVisualKind003.SendOut,0,BattleEntranceTiming008.SendOutTicks,Visual(raw,"Go! "+Name(raw,0)+"!"));return;
@@ -594,7 +617,7 @@ public sealed class BattleVisualPlayback003
         }
     }
     public void CompleteForTest(){while(Busy){if(!ConfirmMessage())Advance(4096);}}
-    public void Cancel(){_pending.Clear();_owner=null;_shown=null;_latest=null;_tick=0;_returning=false;}
+    public void Cancel(){_pending.Clear();_owner=null;_shown=null;_latest=null;_tick=0;_returning=false;_waterIntroEnabled002=false;_waterIntroTick002=null;}
 }
 
 public static class MoveVisualRules003

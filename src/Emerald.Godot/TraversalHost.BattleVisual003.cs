@@ -83,6 +83,7 @@ public partial class TraversalHost
     }
     private bool AdvanceBattleVisual003()
     {
+        _battleVisual003.AdvanceSceneClock002(_visualAdvance003);
         // An automatic tutorial result owns the same playback boundary as a
         // normal command. Register it before allowing another World tick.
         if(_session.Events?.WallyTutorial002?.PendingPresentation is not null)PresentBattle003();

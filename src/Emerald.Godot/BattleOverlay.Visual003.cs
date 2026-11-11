@@ -30,7 +30,9 @@ public partial class BattleOverlay066
                 alpha=scale>0?1:0;
             }
             if(e.Kind==BattleVisualKind003.WildEntrance)
-                offset.X=Mathf.Round(70*Math.Max(0,1-t/(float)BattleEntranceTiming008.WildCryTick));
+                offset.X=SourceWaterIntro002.Applies(e.After)
+                    ?-240+Math.Min(240,t*2)
+                    :Mathf.Round(70*Math.Max(0,1-t/(float)BattleEntranceTiming008.WildCryTick));
             if(e.Kind==BattleVisualKind003.Recall){scale=Math.Max(0,1-p);alpha=1-p;}
             if(e.Kind==BattleVisualKind003.Faint){offset.Y=(int)(p*40);crop=1-p;}
             if(e.Kind==BattleVisualKind003.Impact)offset.X=(t%4<2?-3:3);
