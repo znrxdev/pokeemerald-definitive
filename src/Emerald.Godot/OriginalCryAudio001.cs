@@ -17,7 +17,8 @@ public partial class OriginalCryAudio001 : Node
     private string? _bus;
     private byte[] _pokedexPcm002 = [];
     private int _pokedexRate002;
-    private ulong _pokedexStarted002;
+    internal int PokedexSampleCursor002 { get; private set; }
+    internal int PokedexSampleMixRate002 => (int)AudioServer.GetMixRate();
     public IReadOnlyList<object> Receipts001 => _receipts.ToArray();
 
     public override void _Ready()
@@ -54,21 +55,20 @@ public partial class OriginalCryAudio001 : Node
             return;
         _pokedexPcm002 = stream.Data;
         _pokedexRate002 = sampleRate;
-        _pokedexStarted002 = Engine.GetPhysicsFrames();
     }
 
-    internal float[] PokedexWaveform002(int width)
+    internal byte[] PokedexVisualSamples002()
     {
-        if (_pokedexPcm002.Length == 0) return [];
-        int elapsedTicks = (int)Math.Min(600, Engine.GetPhysicsFrames() - _pokedexStarted002);
-        var waveform = new float[width];
-        for (int x = 0; x < width; x++)
+        var samples = new byte[16];
+        PokedexSampleCursor002 = (int)((_voice?.GetPlaybackPosition() ?? 0) * _pokedexRate002);
+        if (_voice?.Playing != true) return samples;
+        for (int i = 0; i < samples.Length; i++)
         {
-            int offset = (elapsedTicks * 2 + x - width) * _pokedexRate002 / 120;
+            int offset = PokedexSampleCursor002 + i * 2 * _pokedexRate002 / PokedexSampleMixRate002;
             if ((uint)offset < (uint)_pokedexPcm002.Length)
-                waveform[x] = (sbyte)_pokedexPcm002[offset] / 128f;
+                samples[i] = unchecked((byte)((sbyte)_pokedexPcm002[offset] * 2));
         }
-        return waveform;
+        return samples;
     }
 
     internal void ClearPokedexWaveform002() => _pokedexPcm002 = [];

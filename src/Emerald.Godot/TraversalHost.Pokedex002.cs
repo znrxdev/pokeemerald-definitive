@@ -6,6 +6,7 @@ public partial class TraversalHost
 {
     private CampaignMenuSession001? _pokedexMenu002;
     private long _pokedexCrySequence002, _pokedexCryStopSequence002;
+    private long _pokedexCryVisualTick002;
     private Dictionary<int, DexCry002>? _pokedexCries002;
     private bool _pokedexWasOpen002;
     private bool _pokedexWasCryPage002;
@@ -29,7 +30,19 @@ public partial class TraversalHost
             _pokedexCrySequence002 = _pokedexCryStopSequence002 = 0;
             if (menu is not null) menu.ReadPokedexCryPlaying002 = () => _cries001?.PokedexCryPlaying002 == true;
         }
-        if (_pokedexWasCryPage002 && !cryPage) _cries001?.ClearPokedexWaveform002();
+        if (_pokedexWasCryPage002 && !cryPage)
+        {
+            _cries001?.ClearPokedexWaveform002();
+            _servicesOverlay001!.EndPokedexCryVisual002();
+        }
+        if (!_pokedexWasCryPage002 && cryPage)
+        {
+            _servicesOverlay001!.BeginPokedexCryVisual002();
+            _pokedexCryVisualTick002 = view!.CryControlTick002;
+#if DEBUG
+            RecordPokedexCryVisual002("Load");
+#endif
+        }
         if (_sourceSounds005 is { } sounds)
         {
             sounds.PokedexOpen002 = open;
@@ -45,17 +58,43 @@ public partial class TraversalHost
             _pokedexCryStopSequence002 = view.CryStopSequence002;
             _cries001?.StopPokedex002();
         }
-        if (view is { Info: { } info } && view.CrySequence > _pokedexCrySequence002)
+        bool playRequested = view is not null && view.CrySequence > _pokedexCrySequence002;
+        bool delayedRestart = playRequested && view!.CrySequence == view.CryDelayedRestartSequence002;
+        if (cryPage && view!.CryControlTick002 > _pokedexCryVisualTick002)
         {
+            _pokedexCryVisualTick002 = view.CryControlTick002;
+            bool playing = _cries001?.PokedexCryPlaying002 == true;
+            byte[] samples = _cries001?.PokedexVisualSamples002() ?? new byte[16];
+            _servicesOverlay001!.PokedexCryVisual002!.Advance(playing, samples, delayedRestart);
+#if DEBUG
+            RecordPokedexCryVisual002("Advance", playing, samples, delayedRestart);
+#endif
+        }
+        if (view is { Info: { } info } && playRequested)
+        {
+            if (cryPage && !delayedRestart)
+            {
+                _servicesOverlay001!.PokedexCryVisual002!.StartPlayback();
+#if DEBUG
+                RecordPokedexCryVisual002("Start");
+#endif
+            }
             _pokedexCrySequence002 = view.CrySequence;
             _pokedexCries002 ??= ReadPokedexCryManifest002();
             _cries001?.PlayPokedex002((Emerald.Core.SpeciesId)info.SpeciesId, info.NationalNumber,
                 view.CrySequence, _pokedexCries002[info.NationalNumber].Rate, cryPage, _productOptions ?? new());
         }
         _servicesOverlay001!.PokedexPlayerName002 = _session.PlayerName;
-        _servicesOverlay001.PokedexWaveform002 = cryPage ? _cries001?.PokedexWaveform002(144) ?? [] : [];
         _pokedexWasOpen002 = open;
         _pokedexWasCryPage002 = cryPage;
+    }
+
+    private void AnimatePokedexCry002()
+    {
+        _servicesOverlay001?.PokedexCryVisual002?.AnimateNeedle();
+#if DEBUG
+        RecordPokedexCryVisual002("Animate");
+#endif
     }
 
     private static Dictionary<int, DexCry002> ReadPokedexCryManifest002()

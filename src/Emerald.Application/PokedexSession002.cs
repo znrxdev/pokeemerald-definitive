@@ -36,6 +36,8 @@ public sealed record PokedexView002(PokedexPage002 Page, PokedexSettings002 Sett
     public PokedexInfoTransitionView002? InfoTransition002 { get; init; }
     public long CryStopSequence002 { get; init; }
     public bool? CryArrowActive002 { get; init; }
+    public long CryControlTick002 { get; init; }
+    public long CryDelayedRestartSequence002 { get; init; }
     public string? PrecedingSound { get; init; }
 }
 
@@ -87,7 +89,8 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
                 Search = _page == PokedexPage002.Search ? SearchView() : null,
                 Habitat = _page == PokedexPage002.Area ? _habitat : null,
                 InfoTransition002 = InfoTransition002, CryStopSequence002 = _cryStopSequence002,
-                CryArrowActive002 = _cryArrowActive002, PrecedingSound = _precedingSound
+                CryArrowActive002 = _cryArrowActive002, CryControlTick002 = _cryControlTick002,
+                CryDelayedRestartSequence002 = _cryDelayedRestartSequence002, PrecedingSound = _precedingSound
             };
         }
     }

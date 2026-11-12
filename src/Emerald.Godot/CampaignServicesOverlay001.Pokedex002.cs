@@ -11,7 +11,6 @@ public partial class CampaignServicesOverlay001
     private DexAssets002? _dexAssets002;
     private DexAssets002 DexAssets => _dexAssets002 ??= ReadDexAssets002();
     public string PokedexPlayerName002 { get; set; } = "";
-    public IReadOnlyList<float> PokedexWaveform002 { get; set; } = [];
 
     private sealed record DexSprite002(string? Footprint);
     private sealed record DexAssets002(int Schema, Dictionary<int, DexSprite002> Sprites,
@@ -278,22 +277,7 @@ public partial class CampaignServicesOverlay001
         DexObjArt($"species/{info.NationalNumber}", 16, 24);
         DexText("CRY OF", 82, 33, 70);
         DexText(info.Name, 82, 49, 70, narrow: true);
-        base.DrawTextureRect(PaletteTexture005(DexTexture("cry-screen-bg")), new(96, 96, 144, 56), true);
-        DexArt("cry-meter", 144, 24);
-        float peak = 0;
-        Color waveformColor = PaletteColor005(new Color("e6ff52"));
-        var previous = new Vector2(96, 123);
-        for (int x = 0; x < 144; x++)
-        {
-            float sample = x < PokedexWaveform002.Count ? PokedexWaveform002[x] : 0;
-            var next = new Vector2(96 + x, 123 - sample * 24);
-            if (x > 0) DrawLine(previous, next, waveformColor);
-            previous = next;
-            if (x >= 126) peak = Math.Max(peak, Math.Abs(sample));
-        }
-        DrawSetTransform(new(184, 62), (-0.9f + peak * 1.8f));
-        DexObjArt("cry-meter-needle", -32, -32);
-        DrawSetTransform(Vector2.Zero);
+        DrawPokedexCryVisual002();
     }
 
     private void DrawDexSize(PokedexInfo002 info, string mode, PlayerAvatar avatar)

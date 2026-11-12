@@ -26,6 +26,9 @@ public partial class TraversalHost
     private bool _pokedexCryIdleCaptured002;
     private ulong _pokedexCryStartFrame002;
     private ulong? _pokedexCryExitStopFrame002;
+    private ulong? _pokedexCryExitStartFrame002;
+    private readonly List<object> _pokedexCryVisualSamples002 = [];
+    private readonly HashSet<string> _pokedexCryVisualCaptures002 = [];
     private readonly Stopwatch _pokedexProofClock002 = new();
     private ulong _pokedexProofProcessFrames002;
 
@@ -40,7 +43,9 @@ public partial class TraversalHost
         if (_pokedexProofEnabled002 != true) return;
         try
         {
-            if (++_pokedexProofFrame002 > 1600) throw new InvalidOperationException("Pokédex proof exceeded its step budget.");
+            int budget = OS.GetCmdlineUserArgs().Contains("--pokedex-waveform002") ? 1856 : 1600;
+            if (++_pokedexProofFrame002 > budget)
+                throw new InvalidOperationException($"Pokédex proof exceeded its step budget at phase {_pokedexProofStep002}.");
             if (!_normalCampaign || _evidence is null || _session.Events?.Menus001 is not { } menu)
                 throw new InvalidOperationException("Pokédex proof needs normal Continue, private save and evidence paths.");
             string? preferencesPhase=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--pokedex-preferences-phase002="))?.Split('=',2)[1];
@@ -220,14 +225,41 @@ public partial class TraversalHost
                         }
                         if (elapsed < 9) return;
                     }
-                    if (_servicesOverlay001?.PokedexWaveform002.Any(x => x != 0) != true ||
+                    if (OS.GetCmdlineUserArgs().Contains("--pokedex-waveform002"))
+                    {
+                        ulong elapsed = Engine.GetPhysicsFrames() - _pokedexCryStartFrame002;
+                        if (elapsed == 9 && _pokedexCryVisualCaptures002.Add("active"))
+                        {
+                            CapturePokedexProof002("treecko-cry", dex);
+                            return;
+                        }
+                        if (elapsed < 150) return;
+                        if (_pokedexCryVisualCaptures002.Add("finished"))
+                        {
+                            CapturePokedexProof002("treecko-cry-finished", dex);
+                            return;
+                        }
+                    }
+                    if (_servicesOverlay001?.PokedexCryVisual002 is not { Ticks: > 0 } ||
                         _cries001?.Receipts001.Count < 2)
                         throw new InvalidOperationException("Original cry did not provide playback and a PCM waveform.");
-                    CapturePokedexProof002("treecko-cry", dex);
+                    if (!OS.GetCmdlineUserArgs().Contains("--pokedex-waveform002"))
+                        CapturePokedexProof002("treecko-cry", dex);
                     break;
                 case 6:
                     if (dex?.Page == PokedexPage002.Cry)
                     {
+                        if (OS.GetCmdlineUserArgs().Contains("--pokedex-waveform002"))
+                        {
+                            if (_pokedexCryExitStartFrame002 is null)
+                            {
+                                TrainerProofKey(Key.Z);
+                                _pokedexCryExitStartFrame002 = Engine.GetPhysicsFrames();
+                                RecordCryReplay002("play-before-exit", menu);
+                                return;
+                            }
+                            if (Engine.GetPhysicsFrames() - _pokedexCryExitStartFrame002 < 4) return;
+                        }
                         if (replayCry && _pokedexCryExitStopFrame002 is null)
                         {
                             TrainerProofKey(Key.Z);
@@ -353,7 +385,7 @@ public partial class TraversalHost
                             CryPlayback = _cries001?.Receipts001, InfoOpenings = _pokedexInfoOpeningSamples002,
                             InfoNavigation = _pokedexInfoNavigationSamples002, SubPages = _pokedexSubPageSamples002,
                             SearchTransitions = _pokedexSearchTransitionSamples002, SearchProgress = _pokedexSearchProgressSamples002,
-                            CryReplay = _pokedexCryReplaySamples002
+                            CryReplay = _pokedexCryReplaySamples002, CryVisual = _pokedexCryVisualSamples002
                         }, new JsonSerializerOptions { WriteIndented = true });
                     GD.Print("POKEDEX002 PASS normal Continue and menu inputs.");
                     FinishPokedexProcess002();
@@ -379,6 +411,21 @@ public partial class TraversalHost
             Page = view.Page.ToString(), view.CrySequence, view.CryStopSequence002, view.CryArrowActive002,
             Playing = _cries001?.PokedexCryPlaying002 == true,
             MusicPaused = _sourceSounds005?.PokedexBgmPaused002 == true
+        });
+    }
+
+    private void RecordPokedexCryVisual002(string operation, bool playing = false, byte[]? samples = null, bool restart = false)
+    {
+        if (!OS.GetCmdlineUserArgs().Contains("--pokedex-waveform002") ||
+            _servicesOverlay001?.PokedexCryVisual002 is not { } visual) return;
+        _pokedexCryVisualSamples002.Add(new
+        {
+            Operation = operation, visual.Ticks, visual.Head, visual.CryState,
+            visual.Rotation, visual.NeedleX, visual.NeedleY,
+            IndexSHA256 = Convert.ToHexString(SHA256.HashData(visual.Pixels)),
+            Playing = playing, Samples = samples, Restart = restart,
+            Cursor = _cries001?.PokedexSampleCursor002,
+            MixRate = _cries001?.PokedexSampleMixRate002
         });
     }
 
@@ -519,7 +566,8 @@ public partial class TraversalHost
         if (File.Exists(path) || frame.SavePng(path) != Error.Ok) throw new IOException("Cannot save private Pokédex screenshot.");
         _pokedexProofReceipts002.Add(new { Label = label, Page = view?.Page.ToString(), view?.Selection,
             view?.Seen, view?.Caught, view?.Info?.NationalNumber,
-            Sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))) });
+            Sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))),
+            CryVisual = view?.Page == PokedexPage002.Cry ? _servicesOverlay001?.PokedexCryRenderedFrame002 : null });
         _pokedexProofCapturePending002 = false;
     }
 }

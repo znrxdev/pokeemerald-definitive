@@ -25,6 +25,7 @@ public sealed partial class PokedexSession002
     private SourcePaletteFade005? _infoTransitionFade002;
     private int _cryRepeatDelay002, _cryOverrideCountdown002;
     private long _cryStopSequence002;
+    private long _cryControlTick002, _cryDelayedRestartSequence002;
     private bool? _cryArrowActive002;
 
     private PokedexInfoTransitionView002? InfoTransition002 => _infoTransitionPhase002 is { } phase
@@ -103,9 +104,10 @@ public sealed partial class PokedexSession002
     {
         if (_page != PokedexPage002.Cry ||
             _infoTransitionPhase002 is not null && !CryAcceptsPlaybackDuringFade002) return;
+        _cryControlTick002++;
         if (_cryRepeatDelay002 > 0) _cryRepeatDelay002--;
         bool restarting = _cryOverrideCountdown002 > 0 && --_cryOverrideCountdown002 == 0;
-        if (restarting) _crySequence++;
+        if (restarting) _cryDelayedRestartSequence002 = ++_crySequence;
         bool active = restarting || isCryPlaying?.Invoke() == true;
         if (!restarting && _cryArrowActive002 == active) return;
         _cryArrowActive002 = active;

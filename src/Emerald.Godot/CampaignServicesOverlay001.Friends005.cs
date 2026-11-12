@@ -52,6 +52,9 @@ public partial class CampaignServicesOverlay001
 
     public override void _ExitTree()
     {
+        EndPokedexCryVisual002();
+        foreach (var texture in _cryNeedleTextures002.Values) texture.Dispose();
+        _cryNeedleTextures002.Clear();
         ClearWallpaperFades005();
         _friendsTexture005?.Dispose();
         foreach(var texture in _storageItemAffine005.Values) texture.Dispose();

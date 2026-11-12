@@ -268,6 +268,7 @@ public partial class TraversalHost : Control
         if(_productPause)
         {
             AdvanceSourceSave008();_session.Events?.TickFieldMenuFrame005();UpdateServicesOverlay001();
+            AnimatePokedexCry002();
             return;
         }
         try
