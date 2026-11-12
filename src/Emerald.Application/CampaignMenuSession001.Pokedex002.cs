@@ -9,6 +9,19 @@ public sealed partial class CampaignMenuSession001
 
     private PokedexState? PokedexHistory002 => state.CampaignServices005?.Acquisition006?.Pokedex;
 
+    public void SetPokedexHeldInput002(bool up, bool down)
+        => _pokedex002?.SetHeldListInput002(_page == "Pokedex" && up, _page == "Pokedex" && down);
+
+    private void TickPokedex002()
+    {
+        var dex = _pokedex002!;
+        long before = dex.Snapshot.Revision;
+        dex.Tick();
+        if (dex.Snapshot.Revision == before) return;
+        _revision++;
+        PlayPokedexSound002();
+    }
+
     private string[] FieldEntries002()
     {
         var entries = new List<string>(6);

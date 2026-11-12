@@ -73,7 +73,7 @@ public sealed partial class CampaignMenuSession001
             if(FieldItems002.Tick() is {} message)Notice(message,"Bag");
             return;
         }
-        if (_page == "Pokedex") _pokedex002!.Tick();
+        if (_page == "Pokedex") TickPokedex002();
         if(TickStorageRelease005()||TickBoxScroll005()||TickWallpaperChange005()||TickStorageItemInfo005()||TickStorageGroup005()||
             TickStorageWithdraw005()||TickStorageItemMotion005())return;
         if(_page is not ("Relearn" or "SummaryRelearnPick"))return;

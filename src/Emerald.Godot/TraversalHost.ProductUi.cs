@@ -21,6 +21,14 @@ public partial class TraversalHost
         }
         if(_session.Events?.Menus001 is {} menus)
         {
+            if (menus.Page == "Pokedex" && key is Key.Up or Key.Down)
+            {
+                if (key == Key.Up) _pokedexUpHeld002 = pressed;
+                else _pokedexDownHeld002 = pressed;
+                menus.SetPokedexHeldInput002(_pokedexUpHeld002, _pokedexDownHeld002);
+                if (menus.Snapshot.Pokedex?.Page is PokedexPage002.List or PokedexPage002.Results)
+                    return true; // The 60Hz UI task samples vertical keys, not OS echo.
+            }
             if(!menus.IsOpen)
             {
                 if(!pressed||key!=Key.Enter||_session.SaveBlockedReason is not null)return false;

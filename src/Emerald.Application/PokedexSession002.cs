@@ -27,6 +27,9 @@ public sealed record PokedexView002(PokedexPage002 Page, PokedexSettings002 Sett
     public int ScrollOffset { get; init; }
     public int MenuOffset { get; init; }
     public int ListAnimationTick002 { get; init; }
+    public int ScrollSpeed002 { get; init; }
+    public int ScrollTicks002 { get; init; }
+    public bool ScrollWaiting002 { get; init; }
     public PokedexSearchView002? Search { get; init; }
     public PokedexHabitatView002? Habitat { get; init; }
 }
@@ -48,6 +51,8 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
     private int _regionalSeen, _regionalCaught, _nationalSeen, _nationalCaught;
     private long _revision, _crySequence;
     private int _listAnimationTick002;
+    private int _scrollSpeed002, _scrollDuration002, _scrollSign002;
+    private bool _scrollWaiting002, _listUpHeld002, _listDownHeld002, _listUpPressed002, _listDownPressed002;
     private string? _sound;
     private PokedexSearch002? _search;
     private int _searchTop, _searchField = -1, _searchOption = -1;
@@ -69,6 +74,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
                 InfoTab = _infoTab, MenuSelection = _menuSelection, SearchResults = _search is not null,
                 RegionalSeen = _regionalSeen, RegionalCaught = _regionalCaught,
                 ScrollOffset = _scrollOffset, MenuOffset = _menuOffset, ListAnimationTick002 = _listAnimationTick002,
+                ScrollSpeed002 = _scrollSpeed002, ScrollTicks002 = _scrollTick, ScrollWaiting002 = _scrollWaiting002,
                 Search = _page == PokedexPage002.Search ? SearchView() : null,
                 Habitat = _page == PokedexPage002.Area ? _habitat : null
             };
@@ -83,6 +89,8 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
         _search = null;
         _resultSettings = null;
         _scrollOffset = _scrollTick = _menuOffset = _listAnimationTick002 = 0;
+        ResetListScroll002();
+        SetHeldListInput002(false, false);
         _selection = _mainSelection;
         Rebuild();
         _page = PokedexPage002.List;
@@ -102,6 +110,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
         _resultSettings = null;
         Rebuild();
         _mainSelection = _selection = _listAnimationTick002 = 0;
+        ResetListScroll002();
         _page = PokedexPage002.List;
         Changed("SE_SELECT");
     }
@@ -117,22 +126,72 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
         _selection = 0;
         _page = PokedexPage002.Results;
         _listAnimationTick002 = 0;
+        ResetListScroll002();
         Changed(_rows.Length == 0 ? "SE_FAILURE" : "SE_SELECT");
         return _rows.Length;
     }
 
     public void Tick()
     {
+        bool up = _listUpHeld002 || _listUpPressed002;
+        bool down = _listDownHeld002 || _listDownPressed002;
+        _listUpPressed002 = _listDownPressed002 = false;
         if(_page is PokedexPage002.List or PokedexPage002.Results or PokedexPage002.StartMenu)
             _listAnimationTick002=(_listAnimationTick002+1)&31;
-        if (_scrollTick > 0)
-        {
-            _scrollOffset -= Math.Sign(_scrollOffset) * 2;
-            _scrollTick--;
-        }
         int target = _page == PokedexPage002.StartMenu ? (_search is null ? 80 : 96) : 0;
+        bool slidingMenu = _menuOffset != target;
         if (_menuOffset < target) _menuOffset = Math.Min(target, _menuOffset + 8);
         else if (_menuOffset > target) _menuOffset = Math.Max(target, _menuOffset - 8);
+        if (_scrollWaiting002)
+        {
+            // Native WaitForScroll has a separate callback frame after timer0.
+            // It returns to the input task; it does not process held keys yet.
+            if (_scrollTick > 0) AdvanceListScroll002();
+            else _scrollWaiting002 = false;
+            return;
+        }
+        if (slidingMenu || _page is not (PokedexPage002.List or PokedexPage002.Results)) return;
+        if (up && _selection > 0) BeginListScroll002(-1);
+        else if (down && _selection < _rows.Length - 1) BeginListScroll002(1);
+        else _scrollSpeed002 = 0;
+    }
+
+    /// <summary>Physical held state, sampled by the existing 60Hz UI clock.
+    /// OS key-repeat events never determine list speed or consume game RNG.</summary>
+    public void SetHeldListInput002(bool up, bool down)
+    {
+        // Preserve a tap delivered between two UI frames. Busy callbacks discard
+        // its edge; holding through completion still uses current physical state.
+        _listUpPressed002 |= up && !_listUpHeld002;
+        _listDownPressed002 |= down && !_listDownHeld002;
+        _listUpHeld002 = up; _listDownHeld002 = down;
+    }
+
+    private void BeginListScroll002(int direction)
+    {
+        // Effective classic pokedex.c sScrollTimers: four rows per speed tier.
+        _scrollDuration002 = (_scrollSpeed002 / 4) switch { 0 => 8, 1 => 4, 2 => 2, _ => 1 };
+        _selection += direction;
+        if (_search is null) _mainSelection = _selection;
+        _scrollSign002 = direction;
+        _scrollTick = _scrollDuration002;
+        _scrollWaiting002 = true;
+        AdvanceListScroll002(); // TryDoPokedexScroll calls this before returning.
+        _scrollSpeed002 = Math.Min(12, _scrollSpeed002 + 1);
+        Changed("SE_DEX_SCROLL");
+    }
+
+    private void AdvanceListScroll002()
+    {
+        _scrollTick--;
+        _scrollOffset = _scrollSign002 * (16 - 16 * (_scrollDuration002 - _scrollTick) / _scrollDuration002);
+    }
+
+    private void ResetListScroll002()
+    {
+        _scrollSpeed002 = _scrollDuration002 = _scrollSign002 = _scrollOffset = _scrollTick = 0;
+        _scrollWaiting002 = false;
+        _listUpPressed002 = _listDownPressed002 = false;
     }
 
     public bool Handle(long revision, PokedexCommand002 command)
@@ -142,6 +201,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
         {
             case PokedexPage002.List:
             case PokedexPage002.Results:
+                if (_scrollWaiting002 || _menuOffset > 0) return false;
                 if (command is PokedexCommand002.Up or PokedexCommand002.Down or PokedexCommand002.Left or PokedexCommand002.Right)
                 {
                     if (_rows.Length == 0 || _scrollTick > 0) return false;
@@ -152,9 +212,14 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
                     };
                     int next = Math.Clamp(_selection + delta, 0, _rows.Length - 1);
                     if (next == _selection) return false;
+                    if (Math.Abs(delta) == 1)
+                    {
+                        BeginListScroll002(delta);
+                        return true;
+                    }
                     _selection = next;
                     if (_search is null) _mainSelection = _selection;
-                    if (Math.Abs(delta) == 1) { _scrollOffset = delta * 16; _scrollTick = 8; }
+                    _scrollSpeed002 = 0;
                     Changed(Math.Abs(delta) == 1 ? "SE_DEX_SCROLL" : "SE_DEX_PAGE");
                     return true;
                 }
@@ -298,6 +363,8 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
         // Temporary result filters do not become this adventure's settings.
         rememberSettings?.Invoke(_settings);
         _page = PokedexPage002.Closed;
+        ResetListScroll002();
+        SetHeldListInput002(false, false);
         Changed("SE_PC_OFF");
     }
 
@@ -309,6 +376,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
         Rebuild();
         _page = PokedexPage002.List;
         _listAnimationTick002 = 0;
+        ResetListScroll002();
         Changed("SE_TRUCK_DOOR");
     }
 

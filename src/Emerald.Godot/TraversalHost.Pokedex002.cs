@@ -9,6 +9,7 @@ public partial class TraversalHost
     private Dictionary<int, DexCry002>? _pokedexCries002;
     private bool _pokedexWasOpen002;
     private bool _pokedexWasCryPage002;
+    private bool _pokedexUpHeld002, _pokedexDownHeld002;
     private sealed record DexCry002(int Rate);
 
     private void PresentPokedex002(CampaignMenuSession001? menu, PokedexView002? view)
@@ -16,6 +17,11 @@ public partial class TraversalHost
         bool open = view is not null;
         bool cryPage = view?.Page == PokedexPage002.Cry;
         if (!open && !_pokedexWasOpen002) return;
+        if (!open)
+        {
+            _pokedexUpHeld002 = _pokedexDownHeld002 = false;
+            menu?.SetPokedexHeldInput002(false, false);
+        }
 
         if (!ReferenceEquals(_pokedexMenu002, menu))
         {

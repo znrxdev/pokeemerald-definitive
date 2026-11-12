@@ -18,6 +18,11 @@ public partial class TraversalHost
     private void DrivePokedexProof002()
     {
         _pokedexProofEnabled002 ??= OS.GetCmdlineUserArgs().Contains("--pokedex-proof002");
+        if (_pokedexProofEnabled002 == true && OS.GetCmdlineUserArgs().Contains("--pokedex-held-scroll002"))
+        {
+            DrivePokedexHeldScroll002();
+            return;
+        }
         if (_pokedexProofEnabled002 != true || _pokedexProofCapturePending002) return;
         try
         {
