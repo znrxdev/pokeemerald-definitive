@@ -51,6 +51,8 @@ public partial class CampaignServicesOverlay001
         {
             base.DrawRect(new Rect2(0, 0, 240, 160), Colors.Black);
             if (loading.Kind == PokedexInfoTransitionKind002.Open) DrawDexOpeningMon002(dex, loading);
+            else if (loading.Kind == PokedexInfoTransitionKind002.SubPage)
+                DrawDexTabBar002(loading.DestinationBar ? loading.Destination!.Value : dex.Page, mode, dex.InfoTab);
             return;
         }
         switch (dex.Page)
@@ -71,7 +73,7 @@ public partial class CampaignServicesOverlay001
                 break;
             case PokedexPage002.Area:
                 DrawDexArea(dex.Habitat!);
-                DexArt("bar-submenu-" + mode + "-0", 0, 0);
+                DrawDexTabBar002(PokedexPage002.Area, mode, 0);
                 break;
             case PokedexPage002.Cry:
                 DrawDexCry(dex.Info!, mode);
@@ -80,6 +82,18 @@ public partial class CampaignServicesOverlay001
                 DrawDexSize(dex.Info!, mode, avatar);
                 break;
         }
+    }
+
+    private void DrawDexTabBar002(PokedexPage002 page, string mode, int infoTab)
+    {
+        string name = page == PokedexPage002.Info ? $"bar-main-{mode}-{infoTab}"
+            : $"bar-submenu-{mode}-{page - PokedexPage002.Area}";
+        var texture = DexTexture(name);
+        // Source palettes 2 and 4 are excluded while switching these pages.
+        if (View?.Pokedex?.InfoTransition002?.Kind == PokedexInfoTransitionKind002.SubPage)
+            base.DrawTexture(texture, Vector2.Zero);
+        else
+            DrawTexture(texture, Vector2.Zero);
     }
 
     private void DrawDexOpeningMon002(PokedexView002 dex, PokedexInfoTransitionView002 opening)
@@ -178,7 +192,7 @@ public partial class CampaignServicesOverlay001
     private void DrawDexInfo(PokedexInfo002 info, string mode, int tab, bool national, bool preserveMonPalette)
     {
         DexArt("info-" + mode, 0, 0);
-        DexArt($"bar-main-{mode}-{tab}", 0, 0);
+        DrawDexTabBar002(PokedexPage002.Info, mode, tab);
         var species = DexTexture($"species/{info.NationalNumber}");
         var speciesPosition = new Vector2(16, 24);
         if (preserveMonPalette) base.DrawTexture(species, speciesPosition);
@@ -221,7 +235,7 @@ public partial class CampaignServicesOverlay001
         if (habitat.Cells.Count == 0 && habitat.Markers.Count == 0)
         {
             for (int i = 0; i < 3; i++)
-                DrawTextureRectRegion(DexTexture("area-unknown"), new(144 + 32 * i, 124, 32, 32), new(0, 32 * i, 32, 32));
+                DrawObjRegion005(DexTexture("area-unknown"), new(144 + 32 * i, 124, 32, 32), new(0, 32 * i, 32, 32));
             return;
         }
         var flags = new Dictionary<(int X, int Y), int>();
@@ -243,37 +257,38 @@ public partial class CampaignServicesOverlay001
                 new(tile % 4 * 8, tile / 4 * 8, 8, 8), glow);
         }
         if (habitat.Cells.Count == 0 || _sourceTicks % 64 >= 32)
-            foreach (var marker in habitat.Markers) DexArt("area-marker", marker.X - 8, marker.Y - 8);
+            foreach (var marker in habitat.Markers) DexObjArt("area-marker", marker.X - 8, marker.Y - 8);
     }
 
     private void DrawDexCry(PokedexInfo002 info, string mode)
     {
         DexArt("cry-" + mode, 0, 0);
-        DexArt($"bar-submenu-{mode}-1", 0, 0);
-        DexArt($"species/{info.NationalNumber}", 16, 24);
+        DrawDexTabBar002(PokedexPage002.Cry, mode, 0);
+        DexObjArt($"species/{info.NationalNumber}", 16, 24);
         DexText("CRY OF", 82, 33, 70);
         DexText(info.Name, 82, 49, 70, narrow: true);
-        DrawTextureRect(DexTexture("cry-screen-bg"), new(96, 96, 144, 56), true);
+        base.DrawTextureRect(PaletteTexture005(DexTexture("cry-screen-bg")), new(96, 96, 144, 56), true);
         DexArt("cry-meter", 144, 24);
         float peak = 0;
+        Color waveformColor = PaletteColor005(new Color("e6ff52"));
         var previous = new Vector2(96, 123);
         for (int x = 0; x < 144; x++)
         {
             float sample = x < PokedexWaveform002.Count ? PokedexWaveform002[x] : 0;
             var next = new Vector2(96 + x, 123 - sample * 24);
-            if (x > 0) DrawLine(previous, next, new Color("e6ff52"));
+            if (x > 0) DrawLine(previous, next, waveformColor);
             previous = next;
             if (x >= 126) peak = Math.Max(peak, Math.Abs(sample));
         }
         DrawSetTransform(new(184, 62), (-0.9f + peak * 1.8f));
-        DexArt("cry-meter-needle", -32, -32);
+        DexObjArt("cry-meter-needle", -32, -32);
         DrawSetTransform(Vector2.Zero);
     }
 
     private void DrawDexSize(PokedexInfo002 info, string mode, PlayerAvatar avatar)
     {
         DexArt("size-" + mode, 0, 0);
-        DexArt($"bar-submenu-{mode}-2", 0, 0);
+        DrawDexTabBar002(PokedexPage002.Size, mode, 0);
         DexSilhouette(DexTexture($"species/{info.NationalNumber}"), 88, info.PokemonScale, info.PokemonOffset);
         DexSilhouette(DexTexture(avatar == PlayerAvatar.May ? "size-may" : "size-brendan"), 152, info.TrainerScale, info.TrainerOffset);
         DexCenter("SIZE COMPARED TO " + PokedexPlayerName002, 121);
@@ -287,7 +302,8 @@ public partial class CampaignServicesOverlay001
         var destination = new Rect2(new Vector2(x, 56 + offset) - size / 2, size);
         var visible = destination.Intersection(new Rect2(x - 32, 24 + offset, 64, 64));
         if (visible.HasArea())
-            DrawTextureRectRegion(texture, visible, new((visible.Position - destination.Position) * (scale / 256f),
+            base.DrawTextureRectRegion(PaletteTexture005(texture, sprite: true), visible,
+                new((visible.Position - destination.Position) * (scale / 256f),
                 visible.Size * (scale / 256f)), Colors.Black);
     }
 

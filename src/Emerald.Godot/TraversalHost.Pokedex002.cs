@@ -33,7 +33,9 @@ public partial class TraversalHost
         if (_sourceSounds005 is { } sounds)
         {
             sounds.PokedexOpen002 = open;
-            sounds.PokedexCryPage002 = cryPage;
+            sounds.PokedexCryPage002 = view?.InfoTransition002 is { Kind: PokedexInfoTransitionKind002.SubPage } move
+                ? move.Destination == PokedexPage002.Cry && move.DestinationLoading
+                : cryPage;
             // The field is paused while the menu owns input. Drain this menu's
             // sound requests here, through the same presenter as other events.
             sounds.Observe(_session, null);

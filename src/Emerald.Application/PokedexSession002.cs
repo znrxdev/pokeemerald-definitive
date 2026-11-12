@@ -214,7 +214,9 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
 
     public bool Handle(long revision, PokedexCommand002 command)
     {
-        if (!IsOpen || revision != _revision || _infoTransitionPhase002 is not null) return false;
+        if (!IsOpen || revision != _revision) return false;
+        if (_infoTransitionPhase002 is not null)
+            return command == PokedexCommand002.Confirm && CryAcceptsPlaybackDuringFade002 && HandleSubPage(command);
         switch (_page)
         {
             case PokedexPage002.List:
@@ -316,7 +318,7 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
     private bool HandleSubPage(PokedexCommand002 command)
     {
         if (command == PokedexCommand002.Cancel)
-            return OpenSubPage(PokedexPage002.Info, "SE_PC_OFF");
+            return OpenSubPage(PokedexPage002.Info, _page == PokedexPage002.Area ? "SE_DEX_PAGE" : "SE_PC_OFF");
         if (command == PokedexCommand002.Confirm && _page == PokedexPage002.Cry)
         {
             _crySequence++;
@@ -340,10 +342,7 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
     {
         if (next == PokedexPage002.Size && !_rows[_selection].Caught)
         { Changed("SE_FAILURE"); return true; }
-        if (next == PokedexPage002.Area) _habitat = habitat?.Invoke(_rows[_selection].NationalNumber);
-        _page = next;
-        if (next != PokedexPage002.Info) _infoTab = next - PokedexPage002.Area;
-        Changed(sound);
+        BeginSubPage002(next, sound);
         return true;
     }
 

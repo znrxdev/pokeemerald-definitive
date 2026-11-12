@@ -155,6 +155,72 @@ public sealed class PokedexSession002Tests
     }
 
     [Fact]
+    public void CrySubpageStartsPlaybackOnlyAfterItsSourceHandlerIsReady()
+    {
+        var history = new PokedexState();
+        history.Grant();
+        history.RegisterSeen((SpeciesId)110);
+        var dex = Session(history);
+        Assert.True(dex.Open());
+        Press(dex, PokedexCommand002.Confirm);
+        Press(dex, PokedexCommand002.Right);
+        Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Confirm));
+        Assert.Equal("SE_PIN", dex.Snapshot.Sound);
+        for (int i = 0; i < 22; i++) dex.Tick();
+        var view = dex.Snapshot.InfoTransition002!;
+        Assert.Equal((PokedexInfoTransitionPhase002.Loading, PokedexPage002.Cry, false),
+            (view.Phase, view.Destination!.Value, view.DestinationBar));
+        dex.Tick();
+        Assert.True(dex.Snapshot.InfoTransition002!.DestinationLoading);
+        for (int i = 0; i < 12; i++) dex.Tick();
+        Assert.Equal(PokedexPage002.Cry, dex.Snapshot.Page);
+        Assert.Equal(1, dex.Snapshot.CrySequence);
+        Assert.False(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Confirm));
+        dex.Tick();
+        dex.Tick();
+        Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Confirm));
+        Assert.Equal(2, dex.Snapshot.CrySequence);
+        Assert.False(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Cancel));
+        for (int i = 0; i < 20; i++) dex.Tick();
+        Assert.Null(dex.Snapshot.InfoTransition002);
+        Press(dex, PokedexCommand002.Cancel);
+        Assert.Equal(PokedexPage002.Info, dex.Snapshot.Page);
+        Assert.Equal(1, dex.Snapshot.InfoTab);
+        Assert.Equal(2, dex.Snapshot.CrySequence);
+    }
+
+    [Fact]
+    public void AreaReturnUsesPageCueAndDefersItsFadeOneCallback()
+    {
+        var history = new PokedexState();
+        history.Grant();
+        history.RegisterCaught((SpeciesId)110);
+        var dex = Session(history);
+        Assert.True(dex.Open());
+        Press(dex, PokedexCommand002.Confirm);
+        Press(dex, PokedexCommand002.Confirm);
+        Assert.Equal(PokedexPage002.Area, dex.Snapshot.Page);
+        Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Cancel));
+        Assert.Equal("SE_DEX_PAGE", dex.Snapshot.Sound);
+        dex.Tick();
+        Assert.Equal(0, dex.Snapshot.InfoTransition002!.BackgroundFade);
+        dex.Tick();
+        Assert.Equal(2, dex.Snapshot.InfoTransition002!.BackgroundFade);
+        for (int i = 0; i < 21; i++) dex.Tick();
+        Assert.Equal(PokedexInfoTransitionPhase002.Loading, dex.Snapshot.InfoTransition002!.Phase);
+        Assert.False(dex.Snapshot.InfoTransition002.DestinationLoading);
+        for (int i = 0; i < 3; i++) dex.Tick();
+        Assert.True(dex.Snapshot.InfoTransition002!.DestinationLoading);
+        Assert.False(dex.Snapshot.InfoTransition002.DestinationBar);
+        for (int i = 0; i < 2; i++) dex.Tick();
+        Assert.True(dex.Snapshot.InfoTransition002!.DestinationBar);
+        for (int i = 0; i < 27; i++) dex.Tick();
+        Assert.Null(dex.Snapshot.InfoTransition002);
+        Assert.Equal(PokedexPage002.Info, dex.Snapshot.Page);
+        Assert.Equal(1, dex.Snapshot.CrySequence);
+    }
+
+    [Fact]
     public void EntryRequiresObtainedHistoryAndDoesNotInventUnknownLegacy()
     {
         var absent = new PokedexSession002(PokedexCatalog002.Parse(Projection()), () => null, () => false);
