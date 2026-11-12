@@ -75,7 +75,7 @@ public partial class OriginalCampaignSound005 : Node
         AddCue("SE_WIN_OPEN", _se1);
         AddCue("SE_SAVE", _se1, "BetaFeedback013");
         AddCue("SE_BOO", _se1, "BetaFeedback013");
-        foreach (string cue in new[] { "SE_DEX_PAGE", "SE_DEX_SCROLL", "SE_DEX_SEARCH" })
+        foreach (string cue in new[] { "SE_DEX_PAGE", "SE_DEX_SCROLL", "SE_DEX_SEARCH", "SE_SUCCESS" })
             AddCue(cue, _se1, "PokedexOriginal002");
         AddCue("MUS_HEAL", _fanfare);
         AddCue("MUS_OBTAIN_BERRY", _fanfare, "BerryOriginal002");

@@ -38,7 +38,12 @@ public sealed class PokedexPreferencesSave002Tests
             campaignBerries002:s.CaptureCampaignStateV2(),advanceBerryTime002:false);
     }
     private static void Press(CampaignMenuSession001 menu,CampaignMenuCommand001 command)
-        =>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
+    {
+        Assert.True(menu.Handle(menu.Snapshot.Revision,command));
+        for (int i = 0; i < 160 && menu.Snapshot.Pokedex?.InfoTransition002 is not null; i++)
+            menu.TickSourceUi005();
+        Assert.Null(menu.Snapshot.Pokedex?.InfoTransition002);
+    }
     private static void SetOrderAndClose(TraversalSession s,PokedexOrder002 order)
     {
         var menu=s.Events!.Menus001!;
@@ -123,6 +128,11 @@ public sealed class PokedexPreferencesSave002Tests
         Assert.Equal(PokedexOrder002.Alphabetical,menu.Snapshot.Pokedex!.Settings.Order);
         Press(menu,CampaignMenuCommand001.Select);Press(menu,CampaignMenuCommand001.Down);
         for(int i=0;i<4;i++)Press(menu,CampaignMenuCommand001.Down); // source SEARCH OK
+        s.Events!.Sounds!.ReadPlayback=()=>new(false,false);
+        Press(menu,CampaignMenuCommand001.Confirm);
+        menu.TickSourceUi005();
+        menu.TickSourceUi005();
+        Assert.Equal(PokedexSearchProgress002.Complete,menu.Snapshot.Pokedex!.Search!.Progress);
         Press(menu,CampaignMenuCommand001.Confirm);
         Assert.Equal(PokedexPage002.Results,menu.Snapshot.Pokedex!.Page);
         Press(menu,CampaignMenuCommand001.Start);

@@ -1,0 +1,12 @@
+{
+  "Schema": 1,
+  "Cue": "SE_SUCCESS",
+  "File": "se_success.wav",
+  "Frames": 19628,
+  "Player": "MUSIC_PLAYER_SE1",
+  "Source": "sound/songs/midi/se_success.s",
+  "SourceSha256": "96a534f82dfe4017f2fb62fefc32ad1062938acc1011d152b88b8c2cd31a2155",
+  "SongTableSha256": "52b8fcce75712ab50632f9b51ad4197efc52e5cf6882735746ca989e891159c5",
+  "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+  "Sha256": "d0aac53b058c47939ff22d171c7a0e816274faa25d01f2d04bf775134349cb62"
+}

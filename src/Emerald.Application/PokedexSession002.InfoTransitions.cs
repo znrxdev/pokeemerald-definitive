@@ -1,6 +1,6 @@
 namespace Emerald.Application;
 
-public enum PokedexInfoTransitionKind002 { Open, Scroll, ReturnToList, SubPage }
+public enum PokedexInfoTransitionKind002 { Open, Scroll, ReturnToList, SubPage, SearchScreen }
 public enum PokedexInfoTransitionPhase002 { Moving, FadingOut, Loading, FadingIn, WaitingForCry, Finishing }
 
 public sealed record PokedexInfoTransitionView002(PokedexInfoTransitionKind002 Kind, PokedexInfoTransitionPhase002 Phase,
@@ -20,6 +20,8 @@ public sealed partial class PokedexSession002
     private PokedexInfoTransitionPhase002? _infoTransitionPhase002;
     private int _infoTransitionTick002, _infoLoadStartTick002, _nextInfoSelection002;
     private PokedexPage002 _subPageFrom002, _subPageTo002;
+    private PokedexPage002 _searchScreenTo002;
+    private bool _searchExitDelay002;
     private SourcePaletteFade005? _infoTransitionFade002;
 
     private PokedexInfoTransitionView002? InfoTransition002 => _infoTransitionPhase002 is { } phase
@@ -29,7 +31,12 @@ public sealed partial class PokedexSession002
             phase == PokedexInfoTransitionPhase002.Loading ? 16 : _infoTransitionFade002!.Background,
             phase == PokedexInfoTransitionPhase002.Loading ? 16 : _infoTransitionFade002!.Sprites)
         {
-            Destination = _infoTransitionKind002 == PokedexInfoTransitionKind002.SubPage ? _subPageTo002 : null,
+            Destination = _infoTransitionKind002 switch
+            {
+                PokedexInfoTransitionKind002.SubPage => _subPageTo002,
+                PokedexInfoTransitionKind002.SearchScreen => _searchScreenTo002,
+                _ => null
+            },
             DestinationLoading = _infoTransitionKind002 == PokedexInfoTransitionKind002.SubPage &&
                 (phase == PokedexInfoTransitionPhase002.FadingIn ||
                     phase == PokedexInfoTransitionPhase002.Loading &&
@@ -53,7 +60,7 @@ public sealed partial class PokedexSession002
         _ => throw new InvalidOperationException("Invalid Pokédex subpage transition.")
     });
 
-    private void BeginInfoTransition002(PokedexInfoTransitionKind002 kind, string sound)
+    private void BeginInfoTransition002(PokedexInfoTransitionKind002 kind, string sound, string? precedingSound = null)
     {
         _infoTransitionKind002 = kind;
         _infoTransitionPhase002 = kind == PokedexInfoTransitionKind002.Open
@@ -62,9 +69,18 @@ public sealed partial class PokedexSession002
         _infoTransitionTick002 = 1;
         _infoTransitionFade002 = new(0, 16);
         // CB2_Pokedex animates sprites and updates the fade after the confirm task.
-        if (kind != PokedexInfoTransitionKind002.SubPage || _subPageFrom002 != PokedexPage002.Area)
+        bool nextCallback = kind == PokedexInfoTransitionKind002.SubPage && _subPageFrom002 == PokedexPage002.Area ||
+            kind == PokedexInfoTransitionKind002.SearchScreen && _searchExitDelay002;
+        if (!nextCallback)
             _infoTransitionFade002.Tick();
-        Changed(sound);
+        Changed(sound, precedingSound);
+    }
+
+    private void BeginSearchScreen002(PokedexPage002 next, string sound, string? precedingSound = null)
+    {
+        _searchScreenTo002 = next;
+        _searchExitDelay002 = _page == PokedexPage002.Search;
+        BeginInfoTransition002(PokedexInfoTransitionKind002.SearchScreen, sound, precedingSound);
     }
 
     private void BeginSubPage002(PokedexPage002 next, string sound)
@@ -126,6 +142,10 @@ public sealed partial class PokedexSession002
                 {
                     PokedexInfoTransitionKind002.Scroll => 7,
                     PokedexInfoTransitionKind002.SubPage => SubPageFadeStart002,
+                    // Search creates its child task before the fade. On exit,
+                    // the parent starts the list loader after observing task teardown.
+                    PokedexInfoTransitionKind002.SearchScreen =>
+                        _searchScreenTo002 == PokedexPage002.Search ? 2 : _searchExitDelay002 ? 6 : 5,
                     _ => 6
                 };
                 int loadAge = _infoTransitionTick002 - _infoLoadStartTick002;
@@ -149,6 +169,8 @@ public sealed partial class PokedexSession002
                         if (_page == PokedexPage002.Area)
                             _habitat = habitat?.Invoke(_rows[_selection].NationalNumber);
                     }
+                    else if (_infoTransitionKind002 == PokedexInfoTransitionKind002.SearchScreen)
+                        ShowSearchDestination002(_searchScreenTo002);
                     else
                         _page = PokedexPage002.Info;
                     _infoTransitionPhase002 = PokedexInfoTransitionPhase002.FadingIn;
@@ -164,6 +186,13 @@ public sealed partial class PokedexSession002
                 else if (_infoTransitionKind002 == PokedexInfoTransitionKind002.SubPage)
                 {
                     if (_page == PokedexPage002.Info)
+                        _infoTransitionPhase002 = PokedexInfoTransitionPhase002.Finishing;
+                    else
+                        EndInfoTransition002();
+                }
+                else if (_infoTransitionKind002 == PokedexInfoTransitionKind002.SearchScreen)
+                {
+                    if (_page == PokedexPage002.Search)
                         _infoTransitionPhase002 = PokedexInfoTransitionPhase002.Finishing;
                     else
                         EndInfoTransition002();

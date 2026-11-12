@@ -34,17 +34,19 @@ public sealed record PokedexView002(PokedexPage002 Page, PokedexSettings002 Sett
     public PokedexSearchView002? Search { get; init; }
     public PokedexHabitatView002? Habitat { get; init; }
     public PokedexInfoTransitionView002? InfoTransition002 { get; init; }
+    public string? PrecedingSound { get; init; }
 }
 
 public sealed record PokedexSearchView002(int Top, int Field, int Option, bool Editing,
-    IReadOnlyList<string> Values, IReadOnlyList<string> Choices, string Description, string? Notice);
+    IReadOnlyList<string> Values, IReadOnlyList<string> Choices, string Description, string? Notice,
+    PokedexSearchProgress002 Progress);
 
 /// <summary>Transient view over the existing acquisition owner. Viewing, sorting
 /// and cries never mutate encounter/capture history, party, items or RNG.</summary>
 public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexState?> history,
     Func<bool> nationalUnlocked, PokedexSettings002? initialSettings = null,
     Func<int, PokedexHabitatView002>? habitat = null, Action<PokedexSettings002>? rememberSettings = null,
-    Func<bool>? isCryPlaying = null)
+    Func<bool>? isCryPlaying = null, Func<bool>? isEffectPlaying = null)
 {
     private PokedexSettings002 _settings = initialSettings ?? new();
     private PokedexSettings002? _resultSettings;
@@ -58,10 +60,10 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
     private int _scrollSpeed002, _scrollDuration002, _scrollSign002;
     private bool _scrollWaiting002, _listUpHeld002, _listDownHeld002, _listUpPressed002, _listDownPressed002;
     private string? _sound;
+    private string? _precedingSound;
     private PokedexSearch002? _search;
     private int _searchTop, _searchField = -1, _searchOption = -1;
     private readonly int[] _searchValues = new int[6];
-    private string? _searchNotice;
     private PokedexHabitatView002? _habitat;
     public bool IsOpen => _page != PokedexPage002.Closed;
     public PokedexSettings002 Settings => _settings;
@@ -75,14 +77,14 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
                 national ? _nationalSeen : _regionalSeen, national ? _nationalCaught : _regionalCaught,
                 Info(), _revision, _crySequence, _sound, national)
             {
-                InfoTab = _infoTab, MenuSelection = _menuSelection, SearchResults = _search is not null,
+                InfoTab = _infoTab, MenuSelection = _menuSelection, SearchResults = _search is not null && _page != PokedexPage002.Search,
                 RegionalSeen = _regionalSeen, RegionalCaught = _regionalCaught,
                 ScrollOffset = _scrollOffset, MenuOffset = _menuOffset, ListAnimationTick002 = _listAnimationTick002,
                 WheelRotation002 = (SourcePokedexMotion002.WheelRotation(_selection, _scrollOffset) + _wheelCorrection002) & 255,
                 ScrollSpeed002 = _scrollSpeed002, ScrollTicks002 = _scrollTick, ScrollWaiting002 = _scrollWaiting002,
                 Search = _page == PokedexPage002.Search ? SearchView() : null,
                 Habitat = _page == PokedexPage002.Area ? _habitat : null,
-                InfoTransition002 = InfoTransition002
+                InfoTransition002 = InfoTransition002, PrecedingSound = _precedingSound
             };
         }
     }
@@ -109,6 +111,13 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
     public void Configure(PokedexSettings002 settings)
     {
         if (!IsOpen || _infoTransitionPhase002 is not null) throw new InvalidOperationException("The Pokédex is not ready.");
+        ApplySettings002(settings);
+        _page = PokedexPage002.List;
+        Changed("SE_SELECT");
+    }
+
+    private void ApplySettings002(PokedexSettings002 settings)
+    {
         if (!Enum.IsDefined(settings.Mode) || !Enum.IsDefined(settings.Order) ||
             settings.Mode == PokedexMode002.National && !nationalUnlocked())
             throw new InvalidOperationException("National Pokédex is not unlocked or the setting is invalid.");
@@ -120,8 +129,6 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
         _mainSelection = _selection = _listAnimationTick002 = 0;
         _mainWheelCorrection002 = _wheelCorrection002 = 0;
         ResetListScroll002();
-        _page = PokedexPage002.List;
-        Changed("SE_SELECT");
     }
 
     public int Search(PokedexSearch002 query)
@@ -129,16 +136,21 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
         if (!IsOpen || _infoTransitionPhase002 is not null) throw new InvalidOperationException("The Pokédex is not ready.");
         if (query.FirstLetterFrom is { } from && query.FirstLetterTo is { } to && from > to)
             throw new ArgumentException("Invalid source letter group.", nameof(query));
+        PrepareSearchResults002(query);
+        _page = PokedexPage002.Results;
+        Changed(_rows.Length == 0 ? "SE_FAILURE" : "SE_SELECT");
+        return _rows.Length;
+    }
+
+    private void PrepareSearchResults002(PokedexSearch002 query)
+    {
         _resultSettings ??= _settings;
         _search = query;
         Rebuild();
         _selection = 0;
         _wheelCorrection002 = 0;
-        _page = PokedexPage002.Results;
         _listAnimationTick002 = 0;
         ResetListScroll002();
-        Changed(_rows.Length == 0 ? "SE_FAILURE" : "SE_SELECT");
-        return _rows.Length;
     }
 
     public void Tick()
@@ -146,7 +158,7 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
         bool up = _listUpHeld002 || _listUpPressed002;
         bool down = _listDownHeld002 || _listDownPressed002;
         _listUpPressed002 = _listDownPressed002 = false;
-        if (TickInfoTransition002()) return;
+        if (TickInfoTransition002() || TickSearchQuery002()) return;
         if(_page is PokedexPage002.List or PokedexPage002.Results or PokedexPage002.StartMenu)
             _listAnimationTick002=(_listAnimationTick002+1)&31;
         int target = _page == PokedexPage002.StartMenu ? (_search is null ? 80 : 96) : 0;
@@ -380,16 +392,17 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
     }
 
     private void ReturnToMain()
+        => BeginSearchScreen002(PokedexPage002.List, "SE_TRUCK_DOOR");
+
+    private void RestoreMainList002()
     {
         _resultSettings = null;
         _search = null;
         _selection = _mainSelection;
         _wheelCorrection002 = _mainWheelCorrection002;
         Rebuild();
-        _page = PokedexPage002.List;
         _listAnimationTick002 = 0;
         ResetListScroll002();
-        Changed("SE_TRUCK_DOOR");
     }
 
     private static readonly string[] NameGroups = ["DON'T SPECIFY.", "ABC", "DEF", "GHI", "JKL", "MNO", "PQR", "STU", "VWX", "YZ"];
@@ -411,7 +424,7 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
     private PokedexSearchView002 SearchView() => new(_searchTop, _searchField, _searchOption, _searchOption >= 0,
         Enumerable.Range(0, 6).Select(i => Choices(i)[_searchValues[i]]).ToArray(),
         _searchOption >= 0 ? Choices(_searchField) : [],
-        _searchField < 0 ? TopHints[_searchTop] : FieldHints[_searchField], _searchNotice);
+        _searchField < 0 ? TopHints[_searchTop] : FieldHints[_searchField], SearchNotice002, _searchProgress002);
 
     private void OpenSearch()
     {
@@ -420,19 +433,15 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
         _searchValues[5] = (int)_settings.Mode;
         _searchTop = 0;
         _searchField = _searchOption = -1;
-        _searchNotice = null;
-        _page = PokedexPage002.Search;
-        Changed("SE_PC_LOGIN");
+        _searchProgress002 = PokedexSearchProgress002.Editing;
+        BeginSearchScreen002(PokedexPage002.Search, "SE_PC_LOGIN", "SE_SELECT");
     }
 
     private bool HandleSearch(PokedexCommand002 command)
     {
-        if (_searchNotice is not null)
-        {
-            if (command is not (PokedexCommand002.Confirm or PokedexCommand002.Cancel)) return false;
-            _searchNotice = null;
-        }
-        else if (_searchOption >= 0)
+        if (_searchProgress002 != PokedexSearchProgress002.Editing)
+            return ConfirmSearchOutcome002(command);
+        if (_searchOption >= 0)
         {
             if (command is PokedexCommand002.Up or PokedexCommand002.Down)
                 _searchOption = Math.Clamp(_searchOption + (command == PokedexCommand002.Down ? 1 : -1), 0, Choices(_searchField).Length - 1);
@@ -449,7 +458,7 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
             if (command is PokedexCommand002.Left or PokedexCommand002.Right)
                 _searchTop = Math.Clamp(_searchTop + (command == PokedexCommand002.Right ? 1 : -1), 0, 2);
             else if (command == PokedexCommand002.Cancel || command == PokedexCommand002.Confirm && _searchTop == 2)
-            { ReturnToMain(); return true; }
+            { BeginSearchScreen002(PokedexPage002.List, "SE_PC_OFF"); return true; }
             else if (command is PokedexCommand002.Confirm or PokedexCommand002.Down && _searchTop != 2)
                 _searchField = _searchTop == 0 ? 0 : 4;
             else return false;
@@ -475,22 +484,18 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
             else
             {
                 var selected = new PokedexSettings002((PokedexMode002)_searchValues[5], (PokedexOrder002)_searchValues[4]);
-                if (_searchTop == 1) { Configure(selected); return true; }
-                _resultSettings = selected;
+                if (_searchTop == 1)
+                {
+                    ApplySettings002(selected);
+                    BeginSearchScreen002(PokedexPage002.List, "SE_PC_OFF");
+                    return true;
+                }
                 string letters = NameGroups[_searchValues[0]];
                 bool anyName = _searchValues[0] == 0;
                 string? color = _searchValues[1] == 0 ? null : "BODY_COLOR_" + Colors[_searchValues[1]];
                 var query = new PokedexSearch002(anyName ? null : letters[0], anyName ? null : letters[^1], color,
                     "TYPE_" + Types[_searchValues[2]], "TYPE_" + Types[_searchValues[3]]);
-                if (Search(query) > 0) return true;
-                _search = null;
-                _resultSettings = null;
-                _selection = _mainSelection;
-                _wheelCorrection002 = _mainWheelCorrection002;
-                Rebuild();
-                _page = PokedexPage002.Search;
-                _searchNotice = "No matching POKéMON were found.";
-                Changed("SE_FAILURE");
+                BeginSearchQuery002(selected, query);
                 return true;
             }
         }
@@ -569,5 +574,10 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
             entry.PokemonScale, entry.PokemonOffset, entry.TrainerScale, entry.TrainerOffset);
     }
 
-    private void Changed(string? sound) { _sound = sound; _revision++; }
+    private void Changed(string? sound, string? precedingSound = null)
+    {
+        _sound = sound;
+        _precedingSound = precedingSound;
+        _revision++;
+    }
 }

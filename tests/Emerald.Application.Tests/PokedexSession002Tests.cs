@@ -221,6 +221,66 @@ public sealed class PokedexSession002Tests
     }
 
     [Fact]
+    public void SearchWaitsForSoundAndAcknowledgementAndPreservesFiltersOnNoMatches()
+    {
+        var history = new PokedexState();
+        history.Grant();
+        history.RegisterSeen((SpeciesId)110);
+        bool playing = true;
+        var dex = new PokedexSession002(PokedexCatalog002.Parse(Projection()), () => history, () => false,
+            isEffectPlaying: () => playing);
+        Assert.True(dex.Open());
+        Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Select));
+        Assert.Equal(("SE_SELECT", "SE_PC_LOGIN"), (dex.Snapshot.PrecedingSound, dex.Snapshot.Sound));
+        Assert.False(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Cancel));
+        for (int i = 0; i < 48; i++) dex.Tick();
+        Assert.Equal(PokedexPage002.Search, dex.Snapshot.Page);
+        Press(dex, PokedexCommand002.Confirm);
+        Press(dex, PokedexCommand002.Confirm);
+        Press(dex, PokedexCommand002.Down);
+        Press(dex, PokedexCommand002.Down); // DEF does not include the only seen entry, BETA.
+        Press(dex, PokedexCommand002.Confirm);
+        for (int i = 0; i < 4; i++) Press(dex, PokedexCommand002.Down);
+
+        Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Confirm));
+        Assert.Equal("SE_DEX_SEARCH", dex.Snapshot.Sound);
+        Assert.Equal("Searching…\nPlease wait.", dex.Snapshot.Search!.Notice);
+        for (int i = 0; i < 12; i++) dex.Tick();
+        Assert.Equal(PokedexSearchProgress002.Searching, dex.Snapshot.Search!.Progress);
+        Assert.False(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Confirm));
+        playing = false;
+        dex.Tick();
+        Assert.Equal("SE_FAILURE", dex.Snapshot.Sound);
+        Assert.Equal("No matching POKéMON were found.", dex.Snapshot.Search!.Notice);
+        Assert.False(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Cancel));
+        Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Confirm));
+        Assert.Equal("SE_BALL", dex.Snapshot.Sound);
+        Assert.Equal("DEF", dex.Snapshot.Search!.Values[0]);
+        Assert.Equal(6, dex.Snapshot.Search.Field);
+        Assert.False(dex.Snapshot.SearchResults);
+
+        for (int i = 0; i < 4; i++) Press(dex, PokedexCommand002.Up);
+        Press(dex, PokedexCommand002.Confirm);
+        Press(dex, PokedexCommand002.Up);
+        Press(dex, PokedexCommand002.Up);
+        Press(dex, PokedexCommand002.Confirm);
+        for (int i = 0; i < 4; i++) Press(dex, PokedexCommand002.Down);
+        Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Confirm));
+        dex.Tick();
+        dex.Tick();
+        Assert.Equal("SE_SUCCESS", dex.Snapshot.Sound);
+        Assert.Equal("Search completed.", dex.Snapshot.Search!.Notice);
+        Assert.Equal(PokedexPage002.Search, dex.Snapshot.Page);
+        Press(dex, PokedexCommand002.Confirm);
+        Assert.Equal(PokedexPage002.Results, dex.Snapshot.Page);
+        Assert.Equal("BETA", Assert.Single(dex.Snapshot.Rows).Name);
+        Press(dex, PokedexCommand002.Cancel);
+        Assert.Equal(PokedexPage002.List, dex.Snapshot.Page);
+        Assert.Equal(0, dex.Snapshot.Selection);
+        Assert.Empty(history.Caught);
+    }
+
+    [Fact]
     public void EntryRequiresObtainedHistoryAndDoesNotInventUnknownLegacy()
     {
         var absent = new PokedexSession002(PokedexCatalog002.Parse(Projection()), () => null, () => false);

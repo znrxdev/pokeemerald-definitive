@@ -42,7 +42,8 @@ public sealed partial class CampaignMenuSession001
             rememberSettings: state.RememberPokedexPreferences002,
             habitat: number => PokedexHabitat002.ForNationalNumber(number,
                 hasFlag ?? (_ => false), worldVar?.Invoke("VAR_ALTERING_CAVE_WILD_SET") ?? 0),
-            isCryPlaying: () => ReadPokedexCryPlaying002?.Invoke() == true);
+            isCryPlaying: () => ReadPokedexCryPlaying002?.Invoke() == true,
+            isEffectPlaying: () => SourceSounds005?.Playback().EffectsBusy == true);
         if (!_pokedex002.Open())
         {
             Notice("Pokédex records are unavailable\nin this save.", "Pause");
@@ -81,6 +82,8 @@ public sealed partial class CampaignMenuSession001
 
     private void PlayPokedexSound002()
     {
-        if (_pokedex002?.Snapshot.Sound is { } sound) SourceSounds005?.Play("pokedex", sound);
+        if (_pokedex002?.Snapshot is not { } view) return;
+        if (view.PrecedingSound is { } preceding) SourceSounds005?.Play("pokedex", preceding);
+        if (view.Sound is { } sound) SourceSounds005?.Play("pokedex", sound);
     }
 }
