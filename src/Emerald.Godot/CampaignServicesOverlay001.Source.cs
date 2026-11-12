@@ -125,7 +125,7 @@ public partial class CampaignServicesOverlay001
     {
         if (!IsSourcePartyPage001(view.Page)) return false;
         DrawTexture(_source.Texture("party-background"),Vector2.Zero);
-        bool picking=view.Page is "Party"or"Swap"or"ItemTarget"or"GiveTarget"or"MoveHeld";
+        bool picking=view.Page is "Party"or"Swap"or"ItemTarget"or"GiveTarget"or"MoveHeld"or"MailboxGive002";
         int selected=view.PartySelection;
         for(int slot=0;slot<6;slot++)
         {
@@ -165,7 +165,9 @@ public partial class CampaignServicesOverlay001
                 DrawRect(new(hpX,hpY+y,48,1),_source.Color("Party",y==0?61:50));
                 if(filled>0)DrawRect(new(hpX,hpY+y,filled,1),_source.Color("Party",color+(y==0?1:0)));
             }
-            if(mon.HeldItem is not null)DrawTextureRectRegion(_source.Texture("party-held-icons-source"),new(iconX,iconY+6,8,8),new(0,0,8,8));
+            if (mon.HeldItem is { } item)
+                DrawTextureRectRegion(_source.Texture("party-held-icons-source"), new(iconX, iconY + 6, 8, 8),
+                    new(0, SourceStorageReleaseRules005.IsMail(item) ? 8 : 0, 8, 8));
             int status=CampaignSourceUi001.StatusIcon(mon.Hp,mon.Status.Condition);
             if(status>=0)
             {
@@ -177,11 +179,11 @@ public partial class CampaignServicesOverlay001
         DrawTexture(_source.Texture(cancel?"party-cancel-selected":"party-cancel-normal"),new(184,136));
         DrawTextureRectRegion(_source.Texture("party-pokeball-source"),new(182,132,32,32),new(0,cancel?32:0,32,32));
         string cancelText="CANCEL";PartyText001(cancelText,195+(48-_source.Measure(cancelText,"small"))/2,137,"small",cancel?33:17,cancel?34:18);
-        if (view.Page is "PartyNotice" or "ReplaceHeldIntro" or "ReplaceHeld")
+        if (view.Page is "PartyNotice" or "ReplaceHeldIntro" or "ReplaceHeld" or "MailSend002" or "MailDiscard002")
         {
             _source.Window(this, new(8, 120, 224, 32), WindowFrame);
             SourceText(view.Details[0], 8, 121, standard: true);
-            if (view.Page == "ReplaceHeld")
+            if (view.Page is "ReplaceHeld" or "MailSend002" or "MailDiscard002")
             {
                 _source.Window(this, new(168, 72, 40, 32), WindowFrame);
                 for (int i = 0; i < view.Entries.Count; i++)
@@ -190,16 +192,17 @@ public partial class CampaignServicesOverlay001
             }
             return true;
         }
-        _source.Window(this,new(8,136,picking?168:128,16),WindowFrame);
-        string prompt=view.Page switch{"Swap"=>"Move to where?","MoveHeld"=>"Move item to where?","PartyAction"=>"Do what with this \uE053\uE054?","HeldItem"=>"Do what with an item?","ItemTarget"=>"Use on which POKéMON?","GiveTarget"=>"Give to which POKéMON?",_=>"Choose a POKéMON."};
+        bool mailMenu = view.Page == "PartyMail002";
+        _source.Window(this,new(8,136,picking?168:mailMenu?144:128,16),WindowFrame);
+        string prompt=view.Page switch{"Swap"=>"Move to where?","MoveHeld"=>"Move item to where?","PartyAction"=>"Do what with this \uE053\uE054?","HeldItem"=>"Do what with an item?","PartyMail002"=>"Do what with the MAIL?","ItemTarget"=>"Use on which POKéMON?","GiveTarget" or "MailboxGive002"=>"Give to which POKéMON?",_=>"Choose a POKéMON."};
         SourceText(view.ParentPage=="CaptureParty"&&view.Page=="Party"?"Send which Pokémon to the PC?":prompt,8,137,standard:true);
         if(!picking)
         {
             int height=view.Entries.Count*16;
             bool held = view.Page == "HeldItem";
-            int x = held ? 184 : 152;
+            int x = held ? 184 : mailMenu ? 168 : 152;
             int y = held ? 88 : 152 - height;
-            _source.Window(this, new(x, y, held ? 48 : 80, held ? 64 : height), WindowFrame);
+            _source.Window(this, new(x, y, held ? 48 : mailMenu ? 64 : 80, held ? 64 : height), WindowFrame);
             for (int i = 0; i < view.Entries.Count; i++)
                 SourceText(view.Entries[i], x + 8, y + 1 + i * 16, standard: true);
             SourceCursor(x, y + 1 + view.Selection * 16, true);

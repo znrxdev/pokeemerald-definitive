@@ -42,7 +42,7 @@ internal sealed partial class SourceSceneSpecials
                         (world.HasFlag(CampaignEasyChatSaveCodec002.ProfileFlag)
                             ? Enumerable.Repeat(SourceEasyChatCatalog002.EmptyWord, 4).ToArray()
                             : SourceEasyChatCatalog002.Original.DefaultProfile.ToArray());
-                    _easyChatEditor002 = new(owner, EasyChatPurpose002.Profile, initial, EasyChatUnlocksFor(services));
+                    _easyChatEditor002 = new(owner, EasyChatPurpose002.Profile, initial, EasyChatUnlocksFor(services, world.HasFlag));
                     return false;
                 }
                 if (_easyChatEditor002.Owner != owner)
@@ -70,15 +70,15 @@ internal sealed partial class SourceSceneSpecials
         }
     }
 
-    private EasyChatUnlocks002 EasyChatUnlocksFor(CampaignServicesStateOwner005 services)
+    internal static EasyChatUnlocks002 EasyChatUnlocksFor(CampaignServicesStateOwner005 services, Func<string, bool>? hasFlag)
     {
-        if (world.HasFlag("FLAG_UNLOCKED_TRENDY_SAYINGS"))
+        if (hasFlag?.Invoke("FLAG_UNLOCKED_TRENDY_SAYINGS") == true)
             throw new NotSupportedException("The native trendy saying bitfield has no represented campaign owner.");
         var seen = services.Acquisition006?.Pokedex?.Seen.Select(id =>
                 PokedexCatalog002.Original.TrySpecies(id, out var entry) ? entry.NationalNumber : 0)
             .Where(number => number != 0).ToHashSet() ?? [];
         // Campaign 002 has no producer for the saved National Dex magic.
-        return new(seen, GameClear: world.HasFlag("FLAG_SYS_GAME_CLEAR"));
+        return new(seen, GameClear: hasFlag?.Invoke("FLAG_SYS_GAME_CLEAR") == true);
     }
 
     public bool HandleEasyChat002(string owner, CampaignMenuCommand001 command, bool pressed)

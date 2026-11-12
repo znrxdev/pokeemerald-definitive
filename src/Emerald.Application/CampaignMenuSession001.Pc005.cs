@@ -17,6 +17,8 @@ public sealed partial class CampaignMenuSession001
         "StorageMenu"=>SourcePcUi005.StorageMenu[_selected].Description,
         "PcNotice"=>_notice,
         "Decoration"=>SourcePcUi005.DecorationDescription008(_selected),
+        "MailboxAction002"=>$"What would you like to do with\n{_mailboxLetter002!.Author}'s MAIL?",
+        "MailboxErase002"=>"The message will be lost.\nIs that okay?",
         _=>null
     };
 
@@ -51,7 +53,15 @@ public sealed partial class CampaignMenuSession001
         if(_page=="PcNotice")
         {
             if(command is CampaignMenuCommand001.Confirm or CampaignMenuCommand001.Cancel)
-            {Set(_return);if(_return=="StorageMenu")_selected=_storageMenuSelection005;else if(_return=="Decoration")_selected=_decorationSelection008;}
+            {
+                if (_return == "Mailbox002") ReturnMailbox002();
+                else
+                {
+                    Set(_return);
+                    if(_return=="StorageMenu")_selected=_storageMenuSelection005;
+                    else if(_return=="Decoration")_selected=_decorationSelection008;
+                }
+            }
             _revision++;return true;
         }
         return HandleStorage005(command);

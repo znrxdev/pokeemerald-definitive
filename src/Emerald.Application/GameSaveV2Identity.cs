@@ -14,6 +14,7 @@ internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerI
     public CampaignStateV2? CampaignBerries002 { get; init; }
     public PokedexSettings002? PokedexPreferences002 { get; init; }
     public EasyChatProfile002? EasyChatProfile002 { get; init; }
+    public SavedCampaignMail002? WrittenMail002 { get; init; }
 }
 
 internal static class GameSaveIdentityCodec001
@@ -22,6 +23,8 @@ internal static class GameSaveIdentityCodec001
 
     internal static byte[] Encode(TraversalSession session)
     {
+        if (CampaignWrittenMailCodec002.HasLetters(session))
+            return CampaignWrittenMailCodec002.Encode(session);
         if (session.IsCampaign && session.GameState.CampaignServices005?.EasyChatProfile002 is not null)
             return CampaignEasyChatSaveCodec002.Encode(session);
         if (session.IsCampaign) return session.GameState.PokedexPreferences002 is null
@@ -49,6 +52,9 @@ internal static class GameSaveIdentityCodec001
         GameSaveJson.Shape(root, "format schemaVersion compatibility state integritySha256");
         int schema = root.GetProperty("schemaVersion").GetInt32();
         if (schema == 1) return new(GameSaveJson.Decode(bytes), null, 1);
+        if (schema == 9 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
+            root.GetProperty("compatibility").GetString() == CampaignWrittenMailCodec002.Compatibility)
+            return CampaignWrittenMailCodec002.Decode(bytes, root);
         if (schema == 8 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
             root.GetProperty("compatibility").GetString() == CampaignEasyChatSaveCodec002.Compatibility)
             return CampaignEasyChatSaveCodec002.Decode(bytes, root);

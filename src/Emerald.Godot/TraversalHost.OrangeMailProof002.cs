@@ -107,7 +107,8 @@ public partial class TraversalHost
             CappedFps = Engine.MaxFps, SaveSha256 = _orangeMailSeed002, GameplayAutonomy = "NOT_TESTED"
         }, new JsonSerializerOptions { WriteIndented = true });
         GD.Print("ORANGE_MAIL_CHECK002 PASS");
-        FinishPokedexProcess002();
+        if (_route102ProofMode == "written-mail") _orangeMailProofStep002++;
+        else FinishPokedexProcess002();
     }
 }
 #endif

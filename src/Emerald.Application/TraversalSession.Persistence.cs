@@ -43,9 +43,9 @@ public sealed partial class TraversalSession
 
     internal TraversalSession CreateGameSaveCandidate(DecodedGameSave001 saved,bool advanceBerryTime002=true)
         => CreateGameSaveCandidate(saved.Domain,saved.PlayerIdentity,saved.Campaign,saved.Services,saved.Acquisition,
-            saved.BagStacks008,saved.CampaignBerries002,advanceBerryTime002,saved.PokedexPreferences002,saved.EasyChatProfile002);
+            saved.BagStacks008,saved.CampaignBerries002,advanceBerryTime002,saved.PokedexPreferences002,saved.EasyChatProfile002,saved.WrittenMail002);
 
-    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null, CampaignServicesState005? services=null, CampaignAcquisitionCheckpoint006? acquisition=null, InventoryStack008[]? stacks008=null,CampaignStateV2? campaignBerries002=null,bool advanceBerryTime002=true,PokedexSettings002? pokedexPreferences002=null,EasyChatProfile002? easyChatProfile002=null)
+    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null, CampaignServicesState005? services=null, CampaignAcquisitionCheckpoint006? acquisition=null, InventoryStack008[]? stacks008=null,CampaignStateV2? campaignBerries002=null,bool advanceBerryTime002=true,PokedexSettings002? pokedexPreferences002=null,EasyChatProfile002? easyChatProfile002=null,SavedCampaignMail002? writtenMail002=null)
     {
         if (SaveBlockedReason is { } reason) throw new InvalidOperationException("Load unavailable: " + reason);
         GameSaveValidation.Validate(state, Catalogue, stacks008);
@@ -80,6 +80,18 @@ public sealed partial class TraversalSession
         if(campaign is not null)candidate.RestoreCampaignState(campaign,state);
         if(campaignBerries002 is not null)candidate.RestoreCampaignStateV2(campaignBerries002,state);
         if (services is not null) candidate.RestoreCampaignServices005(services);
+        if (writtenMail002 is not null)
+        {
+            if (campaignBerries002 is null || owned.CampaignServices005 is not { } mailOwner ||
+                writtenMail002.Party.Length != PartyState.MaxPartySize ||
+                writtenMail002.Mailbox.Length != CampaignServicesStateOwner005.MailboxCapacity002)
+                throw new InvalidDataException("Written mail requires its V9 campaign slots.");
+            for (int slot = 0; slot < PartyState.MaxPartySize; slot++)
+                if (writtenMail002.Party[slot] is { } saved)
+                    candidate.Party.UpdateSlot(slot, member => member with { HeldMail002 = saved.ToLetter() });
+            for (int slot = 0; slot < mailOwner.Mailbox002.Length; slot++)
+                mailOwner.Mailbox002[slot] = writtenMail002.Mailbox[slot]?.ToLetter();
+        }
         if (easyChatProfile002 is not null)
         {
             easyChatProfile002.Validate();

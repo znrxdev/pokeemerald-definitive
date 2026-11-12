@@ -25,6 +25,7 @@ public sealed record CampaignMenuView001(string Page,string Title,IReadOnlyList<
     public CampaignCommerceView005? Commerce { get; init; }
     public PokedexView002? Pokedex { get; init; }
     public CampaignMailPreviewView002? MailPreview002 { get; init; }
+    public int MailboxScroll002 { get; init; }
     public string? FullFieldNotice002 {get;init;}
 }
 public sealed record CampaignMenuItemView001(ItemId Id,string Name,ushort Quantity,string Description);
@@ -41,7 +42,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     private ItemId _item;
     private bool _givingFromParty;
     private bool IsBagList => _page is "Bag" or "GiveBag" or "StorageGiveBag" or "Deposit" or "Sell" or "MoveBag" or "BerryPlantBag002";
-    private bool IsPartyPicker => _page is "Party" or "Swap" or "ItemTarget" or "GiveTarget" or "MoveHeld";
+    private bool IsPartyPicker => _page is "Party" or "Swap" or "ItemTarget" or "GiveTarget" or "MoveHeld" or "MailboxGive002";
     private int _pcSlot;
     private int _lastRightPartySlot;
     private readonly int[] _bagSelections=new int[5];
@@ -134,8 +135,9 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     private string[] Entries=>_page switch
     {
         "Pause"=>FieldEntries002(),
-        "Party" or "Swap" or "ItemTarget" or "GiveTarget" or "MoveHeld"=>Slots.Select(i=>$"{Name(state.Party.Slots[i]!)} Lv{state.Party.Slots[i]!.Pokemon.Level}  {state.Party.Slots[i]!.CurrentHp}/{state.Party.Slots[i]!.MaxHp}").Append("CANCEL").ToArray(),
+        "Party" or "Swap" or "ItemTarget" or "GiveTarget" or "MoveHeld" or "MailboxGive002"=>Slots.Select(i=>$"{Name(state.Party.Slots[i]!)} Lv{state.Party.Slots[i]!.Pokemon.Level}  {state.Party.Slots[i]!.CurrentHp}/{state.Party.Slots[i]!.MaxHp}").Append("CANCEL").ToArray(),
         "PartyAction"=>PartyActions(),
+        "PartyMail002"=>["READ","TAKE","CANCEL"],
         "HeldItem"=>state.Party.Slots[_partySlot]!.HeldItem is null?["GIVE","CANCEL"]:["GIVE","TAKE","MOVE","CANCEL"],
         "Bag" or "GiveBag" or "StorageGiveBag" or "Deposit" or "Sell" or "MoveBag" or "BerryPlantBag002"=>BagStacks008.Select(stack=>$"{Definition(stack.Item).Name} x{stack.Quantity}").Append("CANCEL").ToArray(),
         "BagAction" when _item == ItemId.OrangeMail => ["CHECK", "GIVE", "TOSS", "CANCEL"],
@@ -145,6 +147,9 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         "PpTarget"=>state.Party.Slots[_partySlot]!.Moves.Select(m=>$"{MoveCatalog.Get((MoveId)m.MoveId).Name} {m.CurrentPp}/{m.MaxPp}").Append("CANCEL").ToArray(),
         "BedroomPC"=>["ITEM STORAGE","MAILBOX","DECORATION","TURN OFF"],
         "PlayerPC"=>["ITEM STORAGE","MAILBOX","TURN OFF"],
+        "Mailbox002"=>MailboxEntries002(),
+        "MailboxAction002"=>["READ","MOVE TO BAG","GIVE","CANCEL"],
+        "MailboxErase002"=>["YES","NO"],
         "Decoration"=>SourcePcUi005.DecorationEntries008.ToArray(),
         "ItemStorage"=>["WITHDRAW ITEM","DEPOSIT ITEM","TOSS ITEM","CANCEL"],
         "PCMain"=>[SourcePcUi005.Text("gText_SomeonesPC"),SourcePcUi005.Text("gText_PlayersPC").Replace("{PLAYER}",playerName?.Invoke()??throw new InvalidOperationException("PC needs the actual player name.")),SourcePcUi005.Text("gText_LogOff")],
@@ -153,7 +158,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         "Mart"=>["BUY","SELL","QUIT"],
         "Sprays"=>_martStock002!.Select(item=>Definition(item).Name).Append("CANCEL").ToArray(),
         "Buy"=>CurrentStock002.Select(i=>$"{i.Name}  "+(i.SoldOut?"SOLD OUT":$"${i.Price}")).Append("CANCEL").ToArray(),
-        "Confirm" or "ReplaceHeld"=>["YES","NO"],
+        "Confirm" or "ReplaceHeld" or "MailSend002" or "MailDiscard002"=>["YES","NO"],
         _=>[]
     };
     private string[] PartyActions()
@@ -162,7 +167,10 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         if(state.Party.Slots[_partySlot]!.Moves.Any(m=>m.MoveId==(int)MoveId.RockSmash))actions.Add("ROCK SMASH");
         if(state.Party.Slots[_partySlot]!.Moves.Any(m=>m.MoveId==Emerald.World.SourceSurfRules002.Move))actions.Add("SURF");
         if(state.Party.Count>1)actions.Add("SWITCH");
-        actions.Add("ITEM");actions.Add("CANCEL");return actions.ToArray();
+        var member = state.Party.Slots[_partySlot]!;
+        if (member.Origin005?.IsEgg != true)
+            actions.Add(member.HeldItem is { } item && SourceStorageReleaseRules005.IsMail(item) ? "MAIL" : "ITEM");
+        actions.Add("CANCEL");return actions.ToArray();
     }
     public CampaignMenuView001 Snapshot
     {
@@ -170,7 +178,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         {
             string title=_page switch{"Pause"=>"MENU","Bag" or "GiveBag" or "Deposit" or "Sell" or "BerryPlantBag002"=>Pockets[_pocket].Replace("POCKET_","").Replace('_',' '),"Mart" or "Buy"=>"POKéMON MART",_=>_page.ToUpperInvariant()};
             var details=new List<string>();
-            if(_page is "Notice" or "PartyNotice" or "ReplaceHeldIntro" or "ReplaceHeld" or "BagSortNotice")details.Add(VisibleNotice002());
+            if(_page is "Notice" or "PartyNotice" or "ReplaceHeldIntro" or "ReplaceHeld" or "BagSortNotice" or "MailSend002" or "MailDiscard002")details.Add(VisibleNotice002());
             if(_page is "Mart" or "Buy" or "Sell" or "Quantity" or "Confirm")details.Add("MONEY $"+state.Wallet.Money);
             if(_page=="Quantity")details.Add($"How many? x{_quantity} / {_quantityMax}");
             if(_page=="Confirm")details.Add($"{_transaction.ToUpperInvariant()} x{_quantity} {Definition(_item).Name}?");
@@ -197,6 +205,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 Items=BagStacks008.Select(stack=>new CampaignMenuItemView001(stack.Item,Definition(stack.Item).Name,stack.Quantity,Definition(stack.Item).Description)).ToArray(),
                 BagSelection=IsBagList?_selected:_bagSelections[_pocket],
                 MailPreview002=MailPreviewSnapshot002(),
+                MailboxScroll002=_mailboxScroll002,
                 BagScroll=Math.Min(_bagScrolls[_pocket],Math.Max(0,Bag.Length+1-8)),
                 PartySelection=IsPartyPicker?(_selected<Slots.Length?Slots[_selected]:6):_partySlot,
                 ParentPage=_return,
@@ -220,13 +229,16 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         if(_eventOwner!=owner)return;
         CompletePremierBonus();
         EndRelearner005();
+        EndMailUi002();
         BoxNameEditor005=null;
         _page="Closed";_eventOwner=null;_eventDone=false;_martStock002=null;_revision++;
     }
     public bool Handle(long revision,CampaignMenuCommand001 command)
     {
         if(!IsOpen||revision!=_revision)return false;
+        if (_mailDraft002 is not null) return false;
         if (_mailPreviewPhase002 != MailPreviewPhase002.Closed) return HandleMailPreview002(command);
+        if (HandleMailbox002(command)) return true;
         if(_page=="BerryPlantBag002" && command is not (CampaignMenuCommand001.Up or CampaignMenuCommand001.Down or CampaignMenuCommand001.Confirm or CampaignMenuCommand001.Cancel)) return false;
         if(FieldItems002?.Pending==true)return false;
         if (_page == "Pokedex") return HandlePokedex002(command);
@@ -253,6 +265,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 }
             }
             if (_page == "PartyNotice" && _return == "Party") ReturnToPartySlot(_partySlot);
+            else if (_page == "PartyNotice" && _return == "Mailbox002") ReturnMailbox002();
             else Set(_return);
             return true;
         }
@@ -263,7 +276,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
             Set("ReplaceHeld");
             return true;
         }
-        if (_page == "ReplaceHeld" && command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down)
+        if (_page is "ReplaceHeld" or "MailSend002" or "MailDiscard002" && command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down)
         {
             _selected = command == CampaignMenuCommand001.Up ? 0 : 1;
             _revision++;
@@ -329,6 +342,9 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
             case "SortBag":Set("Bag");break;
             case "PartyAction":case "Swap":Set("Party");break;
             case "HeldItem":Set("PartyAction");break;
+            case "PartyMail002":Set("PartyAction");break;
+            case "MailSend002":case "MailDiscard002":ResolveTakeMail002(false);break;
+            case "MailboxGive002":ReturnMailbox002();break;
             case "GiveBag":Set("HeldItem");break;
             case "StorageGiveBag":Set("Storage");break;
             case "MoveHeld":Set("Party");break;
@@ -379,7 +395,13 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                     if(hasFlag?.Invoke("FLAG_BADGE03_GET")==true)throw new NotSupportedException("Unlocked Rock Smash field execution is outside the verified opening UI contract.");
                     Notice("This can't be used until a new\nBADGE is obtained.","Party");
                 }
-                else if(label=="SWITCH"){_swapSlot=_partySlot;Set("Swap");_selected=Array.IndexOf(Slots,_partySlot);}else if(label=="ITEM")Set("HeldItem");break;
+                else if(label=="SWITCH"){_swapSlot=_partySlot;Set("Swap");_selected=Array.IndexOf(Slots,_partySlot);}
+                else if(label=="ITEM")Set("HeldItem");
+                else if(label=="MAIL")OpenPartyMail002();
+                break;
+            case "PartyMail002":SelectPartyMail002(label);break;
+            case "MailSend002":case "MailDiscard002":ResolveTakeMail002(label=="YES");break;
+            case "MailboxGive002":GiveMailboxLetter002(Slots[_selected]);break;
             case "Swap":
                 state.Party.SwapSlots(_swapSlot, Slots[_selected]);
                 ReturnToPartySlot(Slots[_selected]);
@@ -424,7 +446,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 break;
             case "BedroomPC":case "PlayerPC":
                 if(label=="ITEM STORAGE")Set("ItemStorage");else if(label=="TURN OFF")Close();
-                else if(label=="MAILBOX")PcNotice005(SourcePcUi005.Text("gText_NoMailHere"),_page);
+                else if(label=="MAILBOX")OpenMailbox002();
                 else Set("Decoration");break;
             case "Decoration":
                 // The represented opening campaign has the source's empty
@@ -504,7 +526,8 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
 
     private void RequestGiveHeld()
     {
-        if (!Definition(_item).OrdinaryTransferReviewed || state.Inventory.Count(_item) == 0)
+        if ((_item != ItemId.OrangeMail && !Definition(_item).OrdinaryTransferReviewed) ||
+            state.Inventory.Count(_item) == 0)
         {
             PartyNotice("That item can't be held.", _givingFromParty ? "GiveBag" : "Bag");
             return;
@@ -513,6 +536,11 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         var member = state.Party.Slots[_partySlot]!;
         if (member.HeldItem is { } held)
         {
+            if (SourceStorageReleaseRules005.IsMail(held))
+            {
+                PartyNotice(RemoveMailFirst002, _givingFromParty ? "Party" : "Bag");
+                return;
+            }
             _notice = $"{Name(member)} is already holding\none {Definition(held).Name}.";
             Set("ReplaceHeldIntro");
             return;
@@ -522,6 +550,11 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
 
     private void GiveHeld()
     {
+        if (_item == ItemId.OrangeMail)
+        {
+            BeginMailEditor002();
+            return;
+        }
         string destination = _givingFromParty ? "Party" : "Bag";
         var result=_items.ChangeHeld005(_partySlot,null,_item);
         PartyNotice(result.Reason,destination);
@@ -533,6 +566,12 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         var source = state.Party.Slots[_partySlot]!;
         var target = state.Party.Slots[destination]!;
         if (source.HeldItem is not { } item) return;
+        if (SourceStorageReleaseRules005.IsMail(item) ||
+            target.HeldItem is { } other && SourceStorageReleaseRules005.IsMail(other))
+        {
+            PartyNotice(RemoveMailFirst002, "Party");
+            return;
+        }
         state.Party.UpdateSlot(_partySlot, member => member with { HeldItem = target.HeldItem });
         state.Party.UpdateSlot(destination, member => member with { HeldItem = item });
         string message = target.HeldItem is null

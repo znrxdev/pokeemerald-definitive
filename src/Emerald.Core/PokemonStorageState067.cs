@@ -62,7 +62,7 @@ public sealed class PokemonStorageState067
         =>Store(slot,member,false);
     private void Store(StorageSlot067 slot,PartyPokemon member,bool restorePp)
     {
-        member.Validate();int index=Index(slot);
+        ValidateBoxed(member);int index=Index(slot);
         if(_members[index] is not null)throw new InvalidOperationException("Storage destination is occupied.");
         if(Contains(member.Personality))throw new InvalidOperationException("This Pokémon identity is already stored.");
         // CopyMonToPC explicitly calls MonRestorePP before copying the boxed data.
@@ -115,7 +115,7 @@ public sealed class PokemonStorageState067
     }
     public void ReplaceFromPc005(StorageSlot067 slot,PartyPokemon expected,PartyPokemon replacement)
     {
-        int index=Index(slot);replacement.Validate();
+        int index=Index(slot);ValidateBoxed(replacement);
         if(!ReferenceEquals(_members[index],expected))throw new InvalidOperationException("Storage member changed before placement.");
         if(_members.Where((_,i)=>i!=index).Any(mon=>mon?.Personality==replacement.Personality))
             throw new InvalidOperationException("Duplicate boxed Pokémon identity.");
@@ -139,10 +139,17 @@ public sealed class PokemonStorageState067
         foreach(var stored in checkpoint.Members)
         {
             if(stored is null||stored.Member is null)throw new InvalidDataException("Missing stored Pokémon.");
-            int index=Index(stored.Slot);var member=stored.Member.Validate();
+            int index=Index(stored.Slot);var member=stored.Member;
+            ValidateBoxed(member);
             if(restored._members[index] is not null||!identities.Add(member.Personality))throw new InvalidDataException("Duplicate storage slot or Pokémon identity.");
             restored._members[index]=member with{Moves=Array.AsReadOnly(member.Moves.ToArray())};
         }
         restored.CurrentBox=checkpoint.CurrentBox;return restored;
+    }
+
+    private static void ValidateBoxed(PartyPokemon member)
+    {
+        member.Validate();
+        if (member.HeldMail002 is not null) throw new InvalidOperationException("Remove the MAIL before storing this POKéMON.");
     }
 }

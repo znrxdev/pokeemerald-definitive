@@ -49,7 +49,7 @@ public partial class EasyChatOverlay002 : Control
 
     public override void _Draw()
     {
-        if (_editor is { Purpose: EasyChatPurpose002.Profile } view) DrawProfile(view);
+        if (_editor is { } view) DrawEditor(view);
         else if (_choice is { } choice) DrawChoice(choice.Selection);
     }
 
@@ -65,38 +65,54 @@ public partial class EasyChatOverlay002 : Control
         }
     }
 
-    private void DrawProfile(EasyChatEditorView002 view)
+    private void DrawEditor(EasyChatEditorView002 view)
     {
         DrawTexture(Asset("background"), Vector2.Zero);
-        _art.Text(this, "PROFILE", (240 - _art.Measure("PROFILE")) / 2, 1, "normal", TitleInk, TitleShadow);
-        DrawFrame(new(2,3,26,6), "frame-orange");
-        var clip = new Rect2(24,32,192,32);
+        bool mail = view.Purpose == EasyChatPurpose002.Mail;
+        int top = mail ? 0 : 32;
+        if (mail)
+        {
+            DrawRect(new(24, 0, 192, 80), Colors.White);
+            for (int y = 0; y < 80; y += 8)
+            {
+                Region("frame-orange", new(16, y, 8, 8), new(8, 8, 8, 8));
+                Region("frame-orange", new(216, y, 8, 8), new(24, 8, 8, 8));
+            }
+        }
+        else
+        {
+            _art.Text(this, "PROFILE", (240 - _art.Measure("PROFILE")) / 2, 1, "normal", TitleInk, TitleShadow);
+            DrawFrame(new(2,3,26,6), "frame-orange");
+        }
+        int rows = (view.Draft.Count + 1) / 2;
+        var clip = new Rect2(24, top, 192, 16 * rows);
         int phraseCursorX = 37;
-        for (int row = 0; row < 2; row++)
+        for (int row = 0; row < rows; row++)
         {
             int x = 41;
-            for (int column = 0; column < 2; column++)
+            for (int column = 0; column < 2 && row * 2 + column < view.Draft.Count; column++)
             {
                 ushort id = view.Draft[row * 2 + column];
                 bool empty = id == SourceEasyChatCatalog002.EmptyWord;
                 string word = EasyChatDisplayText002.Word(id, showEmpty: true);
-                _art.Text(this, word, x, 33 + row * 16, "normal", empty ? Empty : Ink, Shadow, clip);
+                _art.Text(this, word, x, top + 1 + row * 16, "normal", empty ? Empty : Ink, Shadow, clip);
                 if (row == view.PhraseRow && column == view.PhraseColumn) phraseCursorX = x - 4;
                 x += (empty ? 72 : _art.Measure(word)) + 17;
             }
         }
         for (int i = 0; i < Footer.Length; i++) Text(Footer[i], 8 + FooterX[i], 89);
         bool busy = view.Motion != EasyChatMotion002.None;
+        int phraseCursorY = top + 8 + 16 * view.PhraseRow;
         switch (view.Page)
         {
             case EasyChatPage002.Phrase:
             case EasyChatPage002.Footer:
                 DrawTriangle(view.Page == EasyChatPage002.Footer ? FooterX[view.PhraseColumn] : phraseCursorX,
-                    view.Page == EasyChatPage002.Footer ? 96 : 40 + 16 * view.PhraseRow, view.Tick, !busy);
+                    view.Page == EasyChatPage002.Footer ? 96 : phraseCursorY, view.Tick, !busy);
                 break;
             case EasyChatPage002.Keyboard:
             case EasyChatPage002.Words:
-                DrawTriangle(phraseCursorX, 40 + 16 * view.PhraseRow, view.Tick, false);
+                DrawTriangle(phraseCursorX, phraseCursorY, view.Tick, false);
                 break;
         }
         int step = LowerStep(view);
@@ -228,12 +244,14 @@ public partial class EasyChatOverlay002 : Control
     private void DrawMessage(EasyChatEditorView002 view)
     {
         _window.Draw(this, new(16,112,208,48), _frame);
+        bool mail = view.Purpose == EasyChatPurpose002.Mail;
         var (first, second) = view.Page switch
         {
-            EasyChatPage002.ExitPrompt => ("Quit editing?", ""),
+            EasyChatPage002.ExitPrompt => (mail ? "Stop giving the POKéMON MAIL?" : "Quit editing?", ""),
             EasyChatPage002.DeleteAllPrompt => ("All the text being edited will", "be deleted. Is that okay?"),
-            EasyChatPage002.ConfirmPrompt => ("Your profile", "is as shown. Okay?"),
-            _ => ("Combine four words or phrases", "and make your profile.")
+            EasyChatPage002.ConfirmPrompt => (mail ? "The MAIL message" : "Your profile", "is as shown. Okay?"),
+            _ => mail ? ("Combine nine words or phrases", "and make a message.")
+                : ("Combine four words or phrases", "and make your profile.")
         };
         Text(first, 24, 121);
         Text(second, 24, 137);

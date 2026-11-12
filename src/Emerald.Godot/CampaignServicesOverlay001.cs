@@ -15,11 +15,13 @@ public partial class CampaignServicesOverlay001 : Control
         ObservePcFade005(view,nickname??view?.Nickname);
         ObservePcPresentation005(view);
         if(view?.Page is "Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"or"BerryPlantBag002"&&View?.Page is not("Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"or"BerryPlantBag002"))_bagEpoch001=_sourceTicks;
+        if (view?.Page == "Mailbox002" && View?.Page != "Mailbox002") _mailboxEpoch002 = _sourceTicks;
         if (IsSourcePartyPage001(view?.Page) && !IsSourcePartyPage001(View?.Page)) _partyEpoch001 = _sourceTicks;
         View=view;_nicknameView005=nickname??view?.Nickname;Visible=view is not null||_nicknameView005 is not null;QueueRedraw();
     }
     private static bool IsSourcePartyPage001(string? page) => page is "Party" or "PartyAction" or "HeldItem" or
-        "Swap" or "ItemTarget" or "GiveTarget" or "MoveHeld" or "PartyNotice" or "ReplaceHeldIntro" or "ReplaceHeld";
+        "Swap" or "ItemTarget" or "GiveTarget" or "MoveHeld" or "PartyNotice" or "ReplaceHeldIntro" or "ReplaceHeld" or
+        "PartyMail002" or "MailSend002" or "MailDiscard002" or "MailboxGive002";
 
     private void Text(string value,int x,int y,int width,bool light=false)=>_font.Draw(this,BattleLayout001.Fit(value,width,_font.Measure),x,y,light:light);
     public override void _Draw()
@@ -37,9 +39,10 @@ public partial class CampaignServicesOverlay001 : Control
         if(DrawSourceNickname005(nickname))return;
         if(view is not{} v)return;
         if (v.Page == "MailRead002") { DrawMailPreview002(v); return; }
+        if (v.Page == "MailWrite002") return;
         if(v.Pokedex is { } pokedex){DrawPokedex002(v.Avatar,pokedex);return;}
         if(v.Page=="StorageGiveBag"){DrawSourceBag001(v with{Page="GiveBag"});return;}
-        if(DrawSourceFieldPause008(v)||DrawSourceCommerce005(v)||DrawSourceBag001(v)||DrawSourceParty001(v)||DrawSourcePc005(v)||DrawSourceRelearner005(v)||DrawSourceSummary005(v))return;
+        if(DrawSourceFieldPause008(v)||DrawSourceCommerce005(v)||DrawSourceBag001(v)||DrawSourceParty001(v)||DrawSourceMailbox002(v)||DrawSourcePc005(v)||DrawSourceRelearner005(v)||DrawSourceSummary005(v))return;
         DrawRect(new(0,0,240,160),new Color("d8e8d0"));
         DrawRect(new(0,0,240,23),new Color("386858"));Text(v.Title,10,4,222,true);
         if(v.Entries.Count>0)

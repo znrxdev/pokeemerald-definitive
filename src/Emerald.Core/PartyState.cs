@@ -23,6 +23,8 @@ public sealed record PartyPokemon(
     /// nickname is deliberately separate from PersistentPokemon.Species.</summary>
     public string? Nickname { get; init; }
     public ItemId? HeldItem { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WrittenMail002? HeldMail002 { get; init; }
     /// <summary>Native packed strain/days byte. Null preserves absent legacy ownership.</summary>
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]public byte? Pokerus {get;init;}
 
@@ -36,6 +38,8 @@ public sealed record PartyPokemon(
         if (Moves.Any(move => move.CurrentPp > move.MaxPp)) throw new ArgumentException("Current PP cannot exceed max PP.", nameof(Moves));
         if (Moves.Select(move => move.MoveId).Distinct().Count() != Moves.Count) throw new ArgumentException("Duplicate moves are not valid in a party slot.", nameof(Moves));
         if (Nickname is not null) NicknameRules.Validate(Nickname);
+        if (HeldMail002 is { } mail && (HeldItem != mail.Item || Origin005?.IsEgg == true))
+            throw new InvalidDataException("The letter does not match the party carrier and held item.");
         if (Origin005 is { } origin)
         {
             origin.Validate();
