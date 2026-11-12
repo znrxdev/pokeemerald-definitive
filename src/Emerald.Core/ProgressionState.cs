@@ -231,10 +231,10 @@ public sealed class PokedexState
         if(checkpoint.Seen is null||checkpoint.Caught is null
             ||checkpoint.Seen.Distinct().Count()!=checkpoint.Seen.Length||checkpoint.Caught.Distinct().Count()!=checkpoint.Caught.Length
             ||checkpoint.Caught.Except(checkpoint.Seen).Any()
-            // The historical expanded metadata predates some verified executable
-            // species (for example Ralts). Both source-backed owners are valid.
+            // Historical metadata and the source-backed gameplay supplements
+            // share this boundary, including newly verified water species.
             ||checkpoint.Seen.Any(s=>!CompleteSpeciesCatalog.TryGet((ushort)s,out _)
-                && !SourceSpeciesFacts.Entries.ContainsKey(s)))
+                && !SourceSpeciesFacts.Entries.ContainsKey(s) && !SpeciesCatalog.TryGetMetadata((ushort)s,out _)))
             throw new InvalidDataException("Invalid Pokédex checkpoint; caught must be seen and species must have source metadata.");
         var restored=new PokedexState();restored.Restore(checkpoint.Obtained,checkpoint.Seen,checkpoint.Caught);return restored;
     }
