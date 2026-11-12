@@ -31,7 +31,7 @@ public sealed partial class CampaignMenuSession001
         var known=member.Moves.Select(m=>(MoveId)m.MoveId).ToHashSet();
         var moves=SourceProgressionRules067.Learnset(member.Pokemon.Species)
             .Where(m=>m.Level<=member.Pokemon.Level&&!known.Contains(m.Move)).Select(m=>m.Move).Distinct().ToArray();
-        foreach(var move in moves){_=MoveCatalog.Get(move);_=CampaignSummaryMetadata005.Instance.Move((int)move);}
+        foreach(var move in moves)_=CampaignPokemonSummary005.MoveView005(move);
         return Array.AsReadOnly(moves);
     }
 
@@ -125,6 +125,14 @@ public sealed partial class CampaignMenuSession001
             else if(command==CampaignMenuCommand001.Confirm)
             {
                 ValidateRelearnMember005();
+                var selected=_relearnMoves005[_relearnSelection005];
+                if(!MoveCatalog.TryGet(selected,out _))
+                {
+                    string name=CampaignSummaryMetadata005.Instance.Move((int)selected).Name;
+                    Notice("Battle support is missing\nfor "+name+".","Relearn");
+                    _revision++;
+                    return true;
+                }
                 _reminder005=MoveLearningSession.ForReminder(_relearnMember005!.Moves.Select(m=>(MoveId)m.MoveId),_relearnMoves005[_relearnSelection005]);
                 ShowRelearnText005("gText_MoveRelearnerTeachMoveConfirm","Teach");
             }

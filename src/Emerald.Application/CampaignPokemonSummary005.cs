@@ -27,9 +27,19 @@ public sealed record CampaignPokemonSummary005(
     public bool LockedMoves { get; init; }
     public static SummaryMoveView005 MoveView005(MoveId id)
     {
-        var rules=MoveCatalog.Get(id);var text=CampaignSummaryMetadata005.Instance.Move((int)id);
-        return new((int)id,text.Name,text.Description,rules.Pp,rules.Pp,rules.Type,rules.Power,rules.Accuracy,
-            rules.Category.ToString(),text.ContestCategory,text.ContestDescription,text.Appeal,text.Jam);
+        var text=CampaignSummaryMetadata005.Instance.Move((int)id);
+        if(MoveCatalog.TryGet(id,out var rules))
+            return new((int)id,text.Name,text.Description,rules.Pp,rules.Pp,rules.Type,rules.Power,rules.Accuracy,
+                rules.Category.ToString(),text.ContestCategory,text.ContestDescription,text.Appeal,text.Jam);
+        // Describing an original reminder does not make its Battle mechanic executable.
+        var source=MoveCatalog.GetMetadata((ushort)id);
+        string category=source.Category switch
+        {
+            "DAMAGE_CATEGORY_PHYSICAL"=>"Physical", "DAMAGE_CATEGORY_SPECIAL"=>"Special",
+            "DAMAGE_CATEGORY_STATUS"=>"Status", _=>throw new InvalidDataException("Unknown source move category.")
+        };
+        return new((int)id,text.Name,text.Description,source.Pp,source.Pp,SourcePokemonData.ParseType(source.Type),
+            source.Power,source.Accuracy,category,text.ContestCategory,text.ContestDescription,text.Appeal,text.Jam);
     }
 
     public static CampaignPokemonSummary005 Create(PartyPokemon member, int page, int? selectedMove,

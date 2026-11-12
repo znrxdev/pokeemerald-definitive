@@ -68,6 +68,8 @@ public partial class TraversalHost
             { DriveSurfEncounterProof002(); return; }
             if (_route102ProofMode is "surf-capture" or "surf-defeat" or "surf-resolution-read")
             { DriveSurfResolutionProof002(); return; }
+            if (_route102ProofMode is "surf-pc" or "surf-pc-read")
+            { DriveWaterPcProof002(); return; }
             if (_route102ProofMode is "read" or "tiana-read")
             {
                 if (_session.SaveBlockedReason is null) FinishRoute102Proof002();

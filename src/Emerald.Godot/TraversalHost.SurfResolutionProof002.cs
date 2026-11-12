@@ -70,7 +70,7 @@ public partial class TraversalHost
                 return;
             }
             string stableFrame = "surf-resolution-source-" + raw.Phase;
-            if (raw.Phase is "CaptureDex" or "CaptureNameQuestion" or "Forced" &&
+            if (raw.Phase is "CaptureDex" or "CaptureNameQuestion" or "CapturePlacement" or "Forced" &&
                 !_surfProofFrames002.Contains(stableFrame))
             {
                 CaptureSurf002(stableFrame);
@@ -123,7 +123,7 @@ public partial class TraversalHost
                 else TrainerProofKey(Key.Z);
                 return;
             }
-            if (raw.Phase is "CaptureNameQuestion" or "Learn") TrainerProofKey(Key.X);
+            if (raw.Phase is "CaptureNameQuestion" or "CapturePlacement" or "Learn") TrainerProofKey(Key.X);
             else TrainerProofKey(Key.Z);
             return;
         }
