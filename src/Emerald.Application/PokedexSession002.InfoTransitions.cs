@@ -1,0 +1,128 @@
+namespace Emerald.Application;
+
+public enum PokedexInfoTransitionKind002 { Open, Scroll, ReturnToList }
+public enum PokedexInfoTransitionPhase002 { Moving, FadingOut, Loading, FadingIn, WaitingForCry, Finishing }
+
+public sealed record PokedexInfoTransitionView002(PokedexInfoTransitionKind002 Kind, PokedexInfoTransitionPhase002 Phase,
+    int Tick, int CenterX, int CenterY, int BackgroundFade, int OtherSpriteFade);
+
+public sealed partial class PokedexSession002
+{
+    private const int ListCenterX002 = 96, ListCenterY002 = 80;
+    private const int InfoCenterX002 = 48, InfoCenterY002 = 56;
+    private const int MoveTicks002 = ListCenterX002 - InfoCenterX002;
+    private PokedexInfoTransitionKind002 _infoTransitionKind002;
+    private PokedexInfoTransitionPhase002? _infoTransitionPhase002;
+    private int _infoTransitionTick002, _infoLoadStartTick002, _nextInfoSelection002;
+    private SourcePaletteFade005? _infoTransitionFade002;
+
+    private PokedexInfoTransitionView002? InfoTransition002 => _infoTransitionPhase002 is { } phase
+        ? new(_infoTransitionKind002, phase, _infoTransitionTick002,
+            phase == PokedexInfoTransitionPhase002.Moving ? Math.Max(InfoCenterX002, ListCenterX002 - _infoTransitionTick002) : InfoCenterX002,
+            phase == PokedexInfoTransitionPhase002.Moving ? Math.Max(InfoCenterY002, ListCenterY002 - _infoTransitionTick002) : InfoCenterY002,
+            phase == PokedexInfoTransitionPhase002.Loading ? 16 : _infoTransitionFade002!.Background,
+            phase == PokedexInfoTransitionPhase002.Loading ? 16 : _infoTransitionFade002!.Sprites)
+        : null;
+
+    private void BeginInfoTransition002(PokedexInfoTransitionKind002 kind, string sound)
+    {
+        _infoTransitionKind002 = kind;
+        _infoTransitionPhase002 = kind == PokedexInfoTransitionKind002.Open
+            ? PokedexInfoTransitionPhase002.Moving
+            : PokedexInfoTransitionPhase002.FadingOut;
+        _infoTransitionTick002 = 1;
+        _infoTransitionFade002 = new(0, 16);
+        // CB2_Pokedex animates sprites and updates the fade after the confirm task.
+        _infoTransitionFade002.Tick();
+        Changed(sound);
+    }
+
+    private void StartInfoLoad002()
+    {
+        _infoTransitionPhase002 = PokedexInfoTransitionPhase002.Loading;
+        _infoLoadStartTick002 = _infoTransitionTick002;
+        if (_infoTransitionKind002 != PokedexInfoTransitionKind002.Scroll) return;
+        int distance = _nextInfoSelection002 - _selection;
+        // TryDoInfoScreenScroll advances the wheel one entry even across unseen rows.
+        _wheelCorrection002 = (_wheelCorrection002 + 16 * (Math.Sign(distance) - distance)) & 255;
+        _selection = _nextInfoSelection002;
+        RememberMainList002();
+    }
+
+    private void EndInfoTransition002()
+    {
+        _infoTransitionPhase002 = null;
+        _infoTransitionFade002 = null;
+    }
+
+    private bool TickInfoTransition002()
+    {
+        if (_infoTransitionPhase002 is not { } phase) return false;
+        _infoTransitionTick002++;
+        var fade = _infoTransitionFade002!;
+
+        switch (phase)
+        {
+            case PokedexInfoTransitionPhase002.Moving:
+                if (_infoTransitionTick002 <= MoveTicks002)
+                    fade.Tick();
+                else
+                    StartInfoLoad002();
+                break;
+
+            case PokedexInfoTransitionPhase002.FadingOut:
+                if (fade.Active) fade.Tick();
+                else StartInfoLoad002();
+                break;
+
+            case PokedexInfoTransitionPhase002.Loading:
+                // Open creates its loader in the current task pass. Scroll
+                // switches callbacks after teardown, so its loader starts a tick later.
+                // Return goes through the list loader, which starts its fade at state 4.
+                int fadeStart = _infoTransitionKind002 == PokedexInfoTransitionKind002.Scroll ? 7 : 6;
+                int loadAge = _infoTransitionTick002 - _infoLoadStartTick002;
+                if (loadAge == fadeStart)
+                {
+                    _infoTransitionFade002 = new(16, 0);
+                    _infoTransitionFade002.Tick();
+                }
+                else if (loadAge == fadeStart + 1)
+                {
+                    if (_infoTransitionKind002 == PokedexInfoTransitionKind002.ReturnToList)
+                    {
+                        _page = _search is null ? PokedexPage002.List : PokedexPage002.Results;
+                        _listAnimationTick002 = 0;
+                        ResetListScroll002();
+                    }
+                    else
+                        _page = PokedexPage002.Info;
+                    _infoTransitionPhase002 = PokedexInfoTransitionPhase002.FadingIn;
+                    fade.Tick();
+                }
+                break;
+
+            case PokedexInfoTransitionPhase002.FadingIn:
+                if (fade.Active)
+                    fade.Tick();
+                else if (_infoTransitionKind002 == PokedexInfoTransitionKind002.ReturnToList)
+                    EndInfoTransition002();
+                else
+                {
+                    _crySequence++;
+                    _infoTransitionPhase002 = PokedexInfoTransitionPhase002.WaitingForCry;
+                }
+                break;
+
+            case PokedexInfoTransitionPhase002.WaitingForCry:
+                if (isCryPlaying?.Invoke() != true)
+                    _infoTransitionPhase002 = PokedexInfoTransitionPhase002.Finishing;
+                break;
+
+            case PokedexInfoTransitionPhase002.Finishing:
+                EndInfoTransition002();
+                break;
+        }
+        Changed(null);
+        return true;
+    }
+}

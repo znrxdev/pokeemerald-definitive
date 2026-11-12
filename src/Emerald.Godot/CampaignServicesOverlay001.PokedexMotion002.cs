@@ -6,7 +6,7 @@ public partial class CampaignServicesOverlay001
     private readonly Dictionary<int,Rect2I[]> _dexWindows002=[];
     private void DrawDexObjWindow002(PokedexView002 dex,string mode)
     {
-        int rotation=SourcePokedexMotion002.WheelRotation(dex.Selection,dex.ScrollOffset);
+        int rotation=dex.WheelRotation002;
         if(!_dexWindows002.TryGetValue(rotation,out var runs))
         {
             using var mask=DexTexture("wheel").GetImage();

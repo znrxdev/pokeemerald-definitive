@@ -32,6 +32,7 @@ public partial class CampaignServicesOverlay001
     }
 
     private void DexArt(string name, int x, int y) => DrawTexture(DexTexture(name), new(x, y));
+    private void DexObjArt(string name, int x, int y) => DrawObjTexture005(DexTexture(name), new(x, y));
 
     private void DexText(string value, int x, int y, int width = 240, bool narrow = false)
     {
@@ -46,10 +47,10 @@ public partial class CampaignServicesOverlay001
     private void DrawPokedex002(PlayerAvatar avatar, PokedexView002 dex)
     {
         string mode = dex.SearchResults ? "results" : dex.Settings.Mode == PokedexMode002.National ? "national" : "hoenn";
-        if (dex.InfoOpening002 is { Phase: PokedexInfoOpeningPhase002.Loading } loading)
+        if (dex.InfoTransition002 is { Phase: PokedexInfoTransitionPhase002.Loading } loading)
         {
             base.DrawRect(new Rect2(0, 0, 240, 160), Colors.Black);
-            DrawDexOpeningMon002(dex, loading);
+            if (loading.Kind == PokedexInfoTransitionKind002.Open) DrawDexOpeningMon002(dex, loading);
             return;
         }
         switch (dex.Page)
@@ -58,14 +59,15 @@ public partial class CampaignServicesOverlay001
             case PokedexPage002.Results:
             case PokedexPage002.StartMenu:
                 DrawDexList(dex, mode);
-                if (dex.InfoOpening002 is { Phase: PokedexInfoOpeningPhase002.Moving } moving)
+                if (dex.InfoTransition002 is { Phase: PokedexInfoTransitionPhase002.Moving } moving)
                     DrawDexOpeningMon002(dex, moving);
                 break;
             case PokedexPage002.Search:
                 DrawDexSearch(dex.Search!, dex.NationalUnlocked);
                 break;
             case PokedexPage002.Info:
-                DrawDexInfo(dex.Info!, mode, dex.InfoTab, dex.NationalUnlocked);
+                DrawDexInfo(dex.Info!, mode, dex.InfoTab, dex.NationalUnlocked,
+                    dex.InfoTransition002?.Kind == PokedexInfoTransitionKind002.Open);
                 break;
             case PokedexPage002.Area:
                 DrawDexArea(dex.Habitat!);
@@ -80,7 +82,7 @@ public partial class CampaignServicesOverlay001
         }
     }
 
-    private void DrawDexOpeningMon002(PokedexView002 dex, PokedexInfoOpeningView002 opening)
+    private void DrawDexOpeningMon002(PokedexView002 dex, PokedexInfoTransitionView002 opening)
     {
         // The selected OBJ moves in front of BG1 and keeps its palette.
         int number = dex.Rows[dex.Selection].NationalNumber;
@@ -102,7 +104,7 @@ public partial class CampaignServicesOverlay001
                 DexText(row.Name, dex.NationalUnlocked ? 181 : 176, y, dex.NationalUnlocked ? 44 : 50, narrow: true);
             }
 
-            if (i == dex.Selection && dex.InfoOpening002 is { Phase: PokedexInfoOpeningPhase002.Moving }) continue;
+            if (i == dex.Selection && dex.InfoTransition002 is { Phase: PokedexInfoTransitionPhase002.Moving }) continue;
             var pose=SourcePokedexMotion002.Carousel(i-dex.Selection,dex.ScrollOffset);
             if(!pose.Visible)continue;
             float height=64*256f/pose.AffineY;
@@ -117,14 +119,14 @@ public partial class CampaignServicesOverlay001
         DrawDexObjWindow002(dex,mode);
         if (!dex.SearchResults)
         {
-            DexArt("label-seen", 0, 24);
-            DexArt("label-own", 0, dex.NationalUnlocked ? 60 : 56);
+            DexObjArt("label-seen", 0, 24);
+            DexObjArt("label-own", 0, dex.NationalUnlocked ? 60 : 56);
             if (dex.NationalUnlocked)
             {
-                DexArt("label-hoenn", 1, 37);
-                DexArt("label-national", 1, 47);
-                DexArt("label-hoenn", 1, 73);
-                DexArt("label-national", 1, 83);
+                DexObjArt("label-hoenn", 1, 37);
+                DexObjArt("label-national", 1, 47);
+                DexObjArt("label-hoenn", 1, 73);
+                DexObjArt("label-national", 1, 83);
                 DexDigits(dex.RegionalSeen, 56, 45, true);
                 DexDigits(dex.Seen, 56, 55, true);
                 DexDigits(dex.RegionalCaught, 56, 81, true);
@@ -137,30 +139,30 @@ public partial class CampaignServicesOverlay001
             }
         }
 
-        DexArt("button-start", 0, 112);
-        DexArt("label-menu", 32, 112);
+        DexObjArt("button-start", 0, 112);
+        DexObjArt("label-menu", 32, 112);
         if (!dex.SearchResults)
         {
-            DexArt("button-select", 0, 136);
-            DexArt("label-search", 32, 136);
+            DexObjArt("button-select", 0, 136);
+            DexObjArt("label-search", 32, 136);
         }
         if (dex.MenuOffset == 0 && dex.Page!=PokedexPage002.StartMenu)
         {
-            if (dex.Selection > 0) DexArt("arrow", 180, -4 + SourcePokedexMotion002.ArrowOffset(dex.ListAnimationTick002,false));
+            if (dex.Selection > 0) DexObjArt("arrow", 180, -4 + SourcePokedexMotion002.ArrowOffset(dex.ListAnimationTick002,false));
             if (dex.Selection < dex.Rows.Count - 1)
             {
                 DrawSetTransform(new(180, 164 + SourcePokedexMotion002.ArrowOffset(dex.ListAnimationTick002,true)), 0, new(1, -1));
-                DexArt("arrow", 0, 0);
+                DexObjArt("arrow", 0, 0);
                 DrawSetTransform(Vector2.Zero);
             }
         }
-        DexArt("scroll", 226, 12 + dex.Selection * 120 / Math.Max(1, dex.Rows.Count - 1));
+        DexObjArt("scroll", 226, 12 + dex.Selection * 120 / Math.Max(1, dex.Rows.Count - 1));
         if (dex.MenuOffset > 0)
         {
             int y = 160 - dex.MenuOffset;
             DexArt((dex.SearchResults ? "start-results-full-" : "start-main-") + mode, 0, y);
             if (dex.Page == PokedexPage002.StartMenu)
-                DexArt("start-cursor", 135, y + 8 + dex.MenuSelection * 16);
+                DexObjArt("start-cursor", 135, y + 8 + dex.MenuSelection * 16);
         }
     }
 
@@ -168,16 +170,19 @@ public partial class CampaignServicesOverlay001
     {
         foreach (char digit in value.ToString(CultureInfo.InvariantCulture).Reverse())
         {
-            DexArt((national ? "digit-national-" : "digit-") + digit, right - 4, centerY - 8);
+            DexObjArt((national ? "digit-national-" : "digit-") + digit, right - 4, centerY - 8);
             right -= national ? 7 : 8;
         }
     }
 
-    private void DrawDexInfo(PokedexInfo002 info, string mode, int tab, bool national)
+    private void DrawDexInfo(PokedexInfo002 info, string mode, int tab, bool national, bool preserveMonPalette)
     {
         DexArt("info-" + mode, 0, 0);
         DexArt($"bar-main-{mode}-{tab}", 0, 0);
-        base.DrawTexture(DexTexture($"species/{info.NationalNumber}"), new Vector2(16, 24));
+        var species = DexTexture($"species/{info.NationalNumber}");
+        var speciesPosition = new Vector2(16, 24);
+        if (preserveMonPalette) base.DrawTexture(species, speciesPosition);
+        else DrawObjTexture005(species, speciesPosition);
         if (info.Caught && DexAssets.Sprites[info.NationalNumber].Footprint is not null)
             DexArt($"footprints/{info.NationalNumber}", 197, 64);
         DexText("No " + info.DisplayNumber.ToString(national ? "D4" : "D3", CultureInfo.InvariantCulture), 96, 25);

@@ -35,9 +35,9 @@ public sealed class PokedexSession002Tests
     private static void Press(PokedexSession002 session, PokedexCommand002 command)
     {
         Assert.True(session.Handle(session.Snapshot.Revision, command));
-        for (int tick = 0; tick < 160 && (tick < 16 || session.Snapshot.InfoOpening002 is not null); tick++)
+        for (int tick = 0; tick < 160 && (tick < 16 || session.Snapshot.InfoTransition002 is not null); tick++)
             session.Tick();
-        Assert.Null(session.Snapshot.InfoOpening002);
+        Assert.Null(session.Snapshot.InfoTransition002);
     }
 
     [Theory]
@@ -58,24 +58,24 @@ public sealed class PokedexSession002Tests
         Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Confirm));
         Assert.Equal("SE_PIN", dex.Snapshot.Sound);
 
-        var checkpoints = new Dictionary<int, (PokedexInfoOpeningPhase002 Phase, int X, int Y, int Bg, int Obj)>
+        var checkpoints = new Dictionary<int, (PokedexInfoTransitionPhase002 Phase, int X, int Y, int Bg, int Obj)>
         {
-            [1] = (PokedexInfoOpeningPhase002.Moving, 95, 79, 0, 0),
-            [2] = (PokedexInfoOpeningPhase002.Moving, 94, 78, 2, 0),
-            [17] = (PokedexInfoOpeningPhase002.Moving, 79, 63, 16, 16),
-            [24] = (PokedexInfoOpeningPhase002.Moving, 72, 56, 16, 16),
-            [48] = (PokedexInfoOpeningPhase002.Moving, 48, 56, 16, 16),
-            [49] = (PokedexInfoOpeningPhase002.Loading, 48, 56, 16, 16),
-            [55] = (PokedexInfoOpeningPhase002.Loading, 48, 56, 16, 16),
-            [56] = (PokedexInfoOpeningPhase002.FadingIn, 48, 56, 14, 16),
-            [57] = (PokedexInfoOpeningPhase002.FadingIn, 48, 56, 14, 14),
-            [76] = (PokedexInfoOpeningPhase002.FadingIn, 48, 56, 0, 0),
-            [77] = (PokedexInfoOpeningPhase002.WaitingForCry, 48, 56, 0, 0)
+            [1] = (PokedexInfoTransitionPhase002.Moving, 95, 79, 0, 0),
+            [2] = (PokedexInfoTransitionPhase002.Moving, 94, 78, 2, 0),
+            [17] = (PokedexInfoTransitionPhase002.Moving, 79, 63, 16, 16),
+            [24] = (PokedexInfoTransitionPhase002.Moving, 72, 56, 16, 16),
+            [48] = (PokedexInfoTransitionPhase002.Moving, 48, 56, 16, 16),
+            [49] = (PokedexInfoTransitionPhase002.Loading, 48, 56, 16, 16),
+            [55] = (PokedexInfoTransitionPhase002.Loading, 48, 56, 16, 16),
+            [56] = (PokedexInfoTransitionPhase002.FadingIn, 48, 56, 14, 16),
+            [57] = (PokedexInfoTransitionPhase002.FadingIn, 48, 56, 14, 14),
+            [76] = (PokedexInfoTransitionPhase002.FadingIn, 48, 56, 0, 0),
+            [77] = (PokedexInfoTransitionPhase002.WaitingForCry, 48, 56, 0, 0)
         };
         for (int tick = 1; tick <= 77; tick++)
         {
             var view = dex.Snapshot;
-            var opening = Assert.IsType<PokedexInfoOpeningView002>(view.InfoOpening002);
+            var opening = Assert.IsType<PokedexInfoTransitionView002>(view.InfoTransition002);
             Assert.Equal(tick, opening.Tick);
             Assert.Equal(tick < 56 ? listPage : PokedexPage002.Info, view.Page);
             Assert.Equal(tick < 77 ? 0 : 1, view.CrySequence);
@@ -87,18 +87,71 @@ public sealed class PokedexSession002Tests
         }
         dex.Tick();
         Assert.Equal(1, cryPolls);
-        Assert.Equal(PokedexInfoOpeningPhase002.WaitingForCry, dex.Snapshot.InfoOpening002!.Phase);
+        Assert.Equal(PokedexInfoTransitionPhase002.WaitingForCry, dex.Snapshot.InfoTransition002!.Phase);
         cryPlaying = false;
         dex.Tick();
-        Assert.Equal(PokedexInfoOpeningPhase002.Finishing, dex.Snapshot.InfoOpening002!.Phase);
+        Assert.Equal(PokedexInfoTransitionPhase002.Finishing, dex.Snapshot.InfoTransition002!.Phase);
         Assert.False(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Cancel));
         dex.Tick();
-        Assert.Null(dex.Snapshot.InfoOpening002);
+        Assert.Null(dex.Snapshot.InfoTransition002);
         Assert.Equal("BETA", dex.Snapshot.Info!.Name);
         Assert.Null(dex.Snapshot.Info.Description);
         Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Cancel));
+        for (int i = 0; i < 50; i++) dex.Tick();
+        Assert.Null(dex.Snapshot.InfoTransition002);
         Assert.Equal(listPage, dex.Snapshot.Page);
         Assert.Empty(history.Caught);
+    }
+
+    [Theory]
+    [InlineData(false, 2)]
+    [InlineData(true, 1)]
+    public void AdjacentInfoSkipsUnknownPreservesTabAndReturnsToSameList(bool results, int nextIndex)
+    {
+        var history = new PokedexState();
+        history.Grant();
+        history.RegisterSeen((SpeciesId)110);
+        history.RegisterCaught((SpeciesId)120);
+        var dex = Session(history);
+        Assert.True(dex.Open());
+        if (results) Assert.Equal(2, dex.Search(new()));
+        Press(dex, PokedexCommand002.Confirm);
+        Press(dex, PokedexCommand002.Right);
+        Assert.Equal("BETA", dex.Snapshot.Info!.Name);
+        Assert.Equal(1, dex.Snapshot.InfoTab);
+        Assert.False(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Up));
+
+        Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Down));
+        Assert.Equal("SE_DEX_SCROLL", dex.Snapshot.Sound);
+        for (int i = 0; i < 21; i++) dex.Tick();
+        Assert.Equal("BETA", dex.Snapshot.Info!.Name);
+        Assert.Equal(16, dex.Snapshot.InfoTransition002!.OtherSpriteFade);
+        Assert.False(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Down));
+        dex.Tick();
+        Assert.Equal(PokedexInfoTransitionPhase002.Loading, dex.Snapshot.InfoTransition002!.Phase);
+        Assert.Equal(nextIndex, dex.Snapshot.Selection);
+        Assert.Equal(80, dex.Snapshot.WheelRotation002);
+        for (int i = 0; i < 8; i++) dex.Tick();
+        Assert.Equal((PokedexInfoTransitionPhase002.FadingIn, 14, 16),
+            (dex.Snapshot.InfoTransition002!.Phase, dex.Snapshot.InfoTransition002.BackgroundFade,
+                dex.Snapshot.InfoTransition002.OtherSpriteFade));
+        Assert.Equal("GAMMA", dex.Snapshot.Info!.Name);
+        Assert.Equal(1, dex.Snapshot.CrySequence);
+        for (int i = 0; i < 23; i++) dex.Tick();
+        Assert.Null(dex.Snapshot.InfoTransition002);
+        Assert.Equal(2, dex.Snapshot.CrySequence);
+        Assert.Equal(1, dex.Snapshot.InfoTab);
+        Assert.False(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Down));
+
+        Press(dex, PokedexCommand002.Cancel);
+        Assert.Equal(results ? PokedexPage002.Results : PokedexPage002.List, dex.Snapshot.Page);
+        Assert.Equal(nextIndex, dex.Snapshot.Selection);
+        Assert.Equal(80, dex.Snapshot.WheelRotation002);
+        Assert.Equal(2, dex.Snapshot.CrySequence);
+        Press(dex, PokedexCommand002.Confirm);
+        Assert.Equal("GAMMA", dex.Snapshot.Info!.Name);
+        Assert.Equal(1, dex.Snapshot.InfoTab);
+        Assert.Equal(new[] { (SpeciesId)120 }, history.Caught);
     }
 
     [Fact]

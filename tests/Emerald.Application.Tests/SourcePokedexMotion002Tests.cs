@@ -73,6 +73,8 @@ public sealed class SourcePokedexMotion002Tests
         for(int i=0;i<80;i++)dex.Tick();
         Assert.Equal(stopped,dex.Snapshot.ListAnimationTick002);
         Assert.True(dex.Handle(dex.Snapshot.Revision,PokedexCommand002.Cancel));
+        for(int i=0;i<50;i++)dex.Tick();
+        Assert.Null(dex.Snapshot.InfoTransition002);
         Assert.Equal(0,dex.Snapshot.ListAnimationTick002);
         Assert.Equal(before.Seen,history.CaptureCheckpoint105().Seen);
         Assert.Equal(before.Caught,history.CaptureCheckpoint105().Caught);

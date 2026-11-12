@@ -13,6 +13,8 @@ public partial class TraversalHost
     private bool _pokedexProofCapturePending002;
     private readonly List<object> _pokedexProofReceipts002 = [];
     private readonly List<object> _pokedexInfoOpeningSamples002 = [];
+    private readonly List<object> _pokedexInfoNavigationSamples002 = [];
+    private int _pokedexInfoScrollStep002;
     private readonly Stopwatch _pokedexProofClock002 = new();
     private ulong _pokedexProofProcessFrames002;
 
@@ -42,15 +44,29 @@ public partial class TraversalHost
                 Acquisition = _session.GameState.CampaignServices005!.Acquisition006!.Capture()
             });
             var dex = menu.Snapshot.Pokedex;
-            if (dex?.InfoOpening002 is { } opening)
+            if (dex?.InfoTransition002 is { } opening)
             {
                 string origin = dex.SearchResults ? "results" : "list";
-                _pokedexInfoOpeningSamples002.Add(new { Origin = origin, Phase = opening.Phase.ToString(),
-                    opening.Tick, opening.CenterX, opening.CenterY, opening.BackgroundFade, opening.OtherSpriteFade,
-                    dex.CrySequence, CryPlaying = _cries001?.PokedexCryPlaying002 == true });
-                // Stable black load interval and fixed center on both render caps.
-                if (opening.Tick == 50 && !_pokedexProofCapturePending002)
-                    CapturePokedexProof002("info-opening-" + origin, dex);
+                if (opening.Kind == PokedexInfoTransitionKind002.Open)
+                {
+                    _pokedexInfoOpeningSamples002.Add(new { Origin = origin, Phase = opening.Phase.ToString(),
+                        opening.Tick, opening.CenterX, opening.CenterY, opening.BackgroundFade, opening.OtherSpriteFade,
+                        dex.CrySequence, CryPlaying = _cries001?.PokedexCryPlaying002 == true });
+                    if (opening.Tick == 50 && !_pokedexProofCapturePending002)
+                        CapturePokedexProof002("info-opening-" + origin, dex);
+                }
+                else
+                {
+                    string kind = opening.Kind == PokedexInfoTransitionKind002.Scroll ? "scroll" : "return";
+                    string leg = kind == "scroll" ? _pokedexInfoScrollStep002.ToString() : origin;
+                    _pokedexInfoNavigationSamples002.Add(new { Kind = kind, Leg = leg, Origin = origin,
+                        Phase = opening.Phase.ToString(), Page = dex.Page.ToString(), opening.Tick,
+                        opening.BackgroundFade, opening.OtherSpriteFade, dex.Selection, dex.WheelRotation002,
+                        dex.InfoTab, NationalNumber = dex.Info?.NationalNumber, dex.CrySequence,
+                        CryPlaying = _cries001?.PokedexCryPlaying002 == true });
+                    if (opening.Tick == 24 && !_pokedexProofCapturePending002)
+                        CapturePokedexProof002("info-" + kind + "-" + leg + "-load", dex);
+                }
                 return;
             }
             if (_pokedexProofCapturePending002) return;
@@ -86,6 +102,25 @@ public partial class TraversalHost
                     CapturePokedexProof002("treecko-info", dex);
                     break;
                 case 3:
+                    Require(PokedexPage002.Info);
+                    if (_pokedexInfoScrollStep002 == 0)
+                    {
+                        TrainerProofKey(Key.Right);
+                        _pokedexInfoScrollStep002 = 1;
+                        TrainerProofKey(Key.Down);
+                        return;
+                    }
+                    if (_pokedexInfoScrollStep002 == 1)
+                    {
+                        if (dex!.Info?.NationalNumber != 255 || dex.Selection != 3 || dex.WheelRotation002 != 80 || dex.InfoTab != 1)
+                            throw new InvalidOperationException("The next seen entry must skip two unknown rows and keep its tab.");
+                        _pokedexInfoScrollStep002 = 2;
+                        TrainerProofKey(Key.Up);
+                        return;
+                    }
+                    if (dex!.Info?.NationalNumber != 252 || dex.Selection != 0 || dex.WheelRotation002 != 64 || dex.InfoTab != 1)
+                        throw new InvalidOperationException("Return to Treecko did not preserve the list position and tab.");
+                    TrainerProofKey(Key.Left);
                     TrainerProofKey(Key.Z);
                     Require(PokedexPage002.Area);
                     if (dex!.Habitat is not { Cells.Count: 0, Markers.Count: 0 })
@@ -110,9 +145,11 @@ public partial class TraversalHost
                     CapturePokedexProof002("treecko-size", dex);
                     break;
                 case 7:
-                    TrainerProofKey(Key.X);
-                    Require(PokedexPage002.Info);
-                    TrainerProofKey(Key.X);
+                    if (dex?.Page is PokedexPage002.Size or PokedexPage002.Info)
+                    {
+                        TrainerProofKey(Key.X);
+                        return;
+                    }
                     Require(PokedexPage002.List);
                     TrainerProofKey(Key.Shift);
                     Require(PokedexPage002.Search);
@@ -141,6 +178,10 @@ public partial class TraversalHost
                         return;
                     }
                     Require(PokedexPage002.Info);
+                    if (dex!.InfoTab != 2)
+                        throw new InvalidOperationException("The Size tab should persist when opening the next info page.");
+                    TrainerProofKey(Key.Left);
+                    TrainerProofKey(Key.Left);
                     TrainerProofKey(Key.Z);
                     Require(PokedexPage002.Area);
                     if (dex!.Habitat is not { Cells.Count: > 0 })
@@ -148,7 +189,11 @@ public partial class TraversalHost
                     CapturePokedexProof002("poochyena-area", dex);
                     break;
                 case 11:
-                    for (int i = 0; i < 5; i++) TrainerProofKey(Key.X);
+                    if (menu.IsOpen)
+                    {
+                        TrainerProofKey(Key.X);
+                        return;
+                    }
                     if (menu.IsOpen || _productPause || _session.SaveBlockedReason is not null ||
                         Domain() != _pokedexProofDomain002 ||
                         Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))) != _pokedexProofSave002)
@@ -161,7 +206,8 @@ public partial class TraversalHost
                             DomainUnchanged = true, RngUnchanged = true, CappedFps = Engine.MaxFps,
                             ProcessFrames = Engine.GetProcessFrames() - _pokedexProofProcessFrames002,
                             Seconds = _pokedexProofClock002.Elapsed.TotalSeconds, Pages = _pokedexProofReceipts002,
-                            CryPlayback = _cries001?.Receipts001, InfoOpenings = _pokedexInfoOpeningSamples002
+                            CryPlayback = _cries001?.Receipts001, InfoOpenings = _pokedexInfoOpeningSamples002,
+                            InfoNavigation = _pokedexInfoNavigationSamples002
                         }, new JsonSerializerOptions { WriteIndented = true });
                     GD.Print("POKEDEX002 PASS normal Continue and menu inputs.");
                     FinishPokedexProcess002();
