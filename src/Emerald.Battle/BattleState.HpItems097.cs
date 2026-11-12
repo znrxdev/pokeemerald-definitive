@@ -17,6 +17,11 @@ public sealed partial class BattleState
     }
     private readonly List<HpItemEvent097> _hpItemEvents097=[];
     public IReadOnlyList<HpItemEvent097> HpItemEvents097=>_hpItemEvents097.AsReadOnly();
+    internal static int HpBerryBaseRecovery108(ItemId item,int maximumHp)
+    {
+        var rule=HpItemRules108[item];
+        return rule.Percentage?maximumHp*rule.Parameter/100:rule.Parameter;
+    }
     private void PreflightHpItems097(IReadOnlyList<BattleParticipant067> members)
     {
         var holders=Enumerable.Range(0,members.Count).Where(id=>members[id].Hp>0&&members[id].HeldItem is{} item&&HpItemRules108.ContainsKey(item)).ToArray();
@@ -40,7 +45,7 @@ public sealed partial class BattleState
         var rule=ActivatableHpItem097(actor);if(rule is null)return null;
         var p=_participants[actor];var item=p.HeldItem!.Value;
         ushort before=p.Hp;
-        int heal=rule.Percentage?p.Pokemon.CalculateStats().Hp*rule.Parameter/100:rule.Parameter;
+        int heal=HpBerryBaseRecovery108(item,p.Pokemon.CalculateStats().Hp);
         if(p.Pokemon.AbilityId==HpItems097.Ripen)heal*=2;
         heal=Math.Max(1,heal);
         p.Hp=checked((ushort)Math.Min(p.Pokemon.CalculateStats().Hp,p.Hp+heal));

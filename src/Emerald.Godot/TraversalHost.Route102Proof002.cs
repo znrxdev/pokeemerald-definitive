@@ -38,6 +38,8 @@ public partial class TraversalHost
             { DriveEasyChatProfileProof002(); return; }
             if (_route102ProofMode == "orange-mail-preview")
             { DriveOrangeMailProof002(); return; }
+            if (_route102ProofMode is "berry-medicine" or "berry-medicine-read")
+            { DriveBerryMedicineProof002(); return; }
             if (_route102ProofMode is "written-mail" or "written-mail-read" or "written-mail-wild")
             { DriveWrittenMailProof002(); return; }
             if (!_session.WorldSnapshot.Flags.Contains("FLAG_SYS_B_DASH"))

@@ -53,6 +53,9 @@ public static class BattleItemEffects
     };
     public static bool RestoresPp(ItemId item)=>item is ItemId.Ether or ItemId.MaxEther or ItemId.Elixir or ItemId.MaxElixir;
     public static bool NeedsMoveTarget(ItemId item)=>item is ItemId.Ether or ItemId.MaxEther;
+    public static bool IsBagMedicine(ItemId item)=>RestoresPp(item) ||
+        item is ItemId.Potion or ItemId.SuperPotion or ItemId.Antidote or ItemId.ParalyzeHeal or ItemId.Awakening
+            or ItemId.FullHeal or ItemId.Revive or ItemId.OranBerry or ItemId.SitrusBerry or ItemId.PechaBerry;
     public static BattleItemEffect Apply(ItemId item,PartyPokemon member,int moveSlot=-1)
     {
         if(RestoresPp(item))
@@ -66,13 +69,18 @@ public static class BattleItemEffects
         if(item==ItemId.Revive)
             return member.IsFainted?new(true,member with{CurrentHp=(ushort)(member.MaxHp/2)},"Revived"):new(false,member,"Target is not fainted");
         if(member.IsFainted)return new(false,member,"Target is fainted");
-        if(item is ItemId.Potion or ItemId.SuperPotion)
+        if(item is ItemId.Potion or ItemId.SuperPotion or ItemId.OranBerry or ItemId.SitrusBerry)
         {
-            int hp=item==ItemId.Potion?BattleConfiguration067.PotionHp:SourceTurnOrderRules067.Parameter(item);
+            int hp=item switch
+            {
+                ItemId.Potion=>BattleConfiguration067.PotionHp,
+                ItemId.SuperPotion=>SourceTurnOrderRules067.Parameter(item),
+                _=>Math.Max(1,BattleState.HpBerryBaseRecovery108(item,member.MaxHp))
+            };
             return member.CurrentHp<member.MaxHp?new(true,member with{CurrentHp=(ushort)Math.Min(member.MaxHp,member.CurrentHp+hp)},"HP restored"):new(false,member,"HP already full");
         }
         if(item==ItemId.FullHeal||item==ItemId.ParalyzeHeal&&member.Status.Condition==PrimaryStatusCondition.Paralysis
-            ||item==ItemId.Antidote&&member.Status.Condition is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison
+            ||(item is ItemId.Antidote or ItemId.PechaBerry)&&(member.Status.Condition is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison)
             ||item==ItemId.Awakening&&member.Status.Condition==PrimaryStatusCondition.Sleep)
             return member.Status.Condition!=PrimaryStatusCondition.None?new(true,member with{Status=default},"Status cured"):new(false,member,"No matching persistent status");
         return new(false,member,"Item effect is not implemented for this target");

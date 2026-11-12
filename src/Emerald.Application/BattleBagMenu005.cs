@@ -11,9 +11,8 @@ internal sealed class BattleBagMenu005
     private int _pocket;
     private int? _context;
 
-    private static bool CanUse(ItemId item) => BattleItemEffects.StatBoost(item) is not null || BattleItemEffects.RestoresPp(item) ||
-        item is ItemId.Potion or ItemId.SuperPotion or ItemId.Antidote or ItemId.ParalyzeHeal or ItemId.Awakening or ItemId.FullHeal
-            or ItemId.Revive || CaptureMechanics.IsActiveBall(item);
+    private static bool CanUse(ItemId item) => BattleItemEffects.StatBoost(item) is not null ||
+        BattleItemEffects.IsBagMedicine(item) || CaptureMechanics.IsActiveBall(item);
 
     private CampaignMenuItemView001[] Items(InventoryState inventory) => inventory.PocketStacks008(CampaignMenuSession001.Pockets[_pocket])
         .Select(row => (Definition: CampaignItemServices001.Describe(row.Item), Quantity: row.Quantity))
