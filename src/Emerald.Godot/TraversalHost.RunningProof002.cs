@@ -12,6 +12,7 @@ public partial class TraversalHost
     private long _runningLastStep002;
     private string? _runningBeforeOwned002;
     private readonly HashSet<string> _runningMessages002 = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _runningReturnMessages002 = new(StringComparer.Ordinal);
 
     private void DriveRunningProof002()
     {
@@ -22,7 +23,7 @@ public partial class TraversalHost
         {
             if (!_normalCampaign || _evidence is null || _session.Events is not { } events)
                 throw new InvalidOperationException("Running proof needs normal Continue and private evidence.");
-            if (++_runningProofFrame002 > 2400)
+            if (++_runningProofFrame002 > (_runningProofMode002 == "from-rival" ? 9000 : 2400))
                 throw new InvalidOperationException($"Running proof stalled in stage {_runningProofStage002}: {_session.Snapshot} {events.Snapshot.LastResult}");
             if (events.Snapshot.LastResult.StartsWith("EventFailed", StringComparison.Ordinal))
                 throw new InvalidOperationException(events.Snapshot.LastResult);
@@ -38,6 +39,12 @@ public partial class TraversalHost
                 _session.GameState.Wallet.Money, _session.GameState.PlayerIdentity, _session.GameState.RandomState
             });
             var view = _session.Snapshot;
+            if (_runningProofMode002 == "from-rival" &&
+                !_session.WorldSnapshot.Flags.Contains("FLAG_SYS_POKEDEX_GET"))
+            {
+                DriveLegalRivalReturnForShoes002();
+                return;
+            }
             if (events.Snapshot.Dialogue is { } message)
             {
                 Inject(null);
@@ -122,6 +129,7 @@ public partial class TraversalHost
             SaveSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))),
             Fingerprint = PersistentFingerprint(_session), Map = world.Position.Map, world.Position,
             _session.GameState.PlayerIdentity, _session.GameState.RandomState, Messages = _runningMessages002,
+            ReturnMessages = _runningReturnMessages002.Order().ToArray(),
             Steps = _session.Checkpoints.Where(step => step.StepId > _runningLastStep002 &&
                 step.DurationTicks == TraversalSession.RunTicks002).TakeLast(2).ToArray(),
             Event = _session.Events?.Snapshot.EventId, CappedFps = Engine.MaxFps
@@ -129,6 +137,60 @@ public partial class TraversalHost
         GD.Print("RUNNING002 PASS " + stage);
         _finishing = true;
         GetTree().Quit();
+    }
+
+    private void DriveLegalRivalReturnForShoes002()
+    {
+        var events = _session.Events!;
+        var world = _session.Snapshot;
+        Inject(null);
+        bool press = _runningProofFrame002 % 8 == 0;
+        if (_battleVisual003.Busy)
+        {
+            if (press && _battleVisual003.WaitingForConfirmation) TrainerProofKey(Key.Z);
+            return;
+        }
+        if (_session.WildMenu is { } wild)
+        {
+            if (press)
+            {
+                var battle = wild.Snapshot;
+                TrainerProofKey(battle.Phase == "Actions" && battle.ActionSelection != 3
+                    ? battle.ActionSelection < 2 ? Key.Down : Key.Right : Key.Z);
+            }
+            return;
+        }
+        if (events.Snapshot.Dialogue is { } dialogue)
+        {
+            if (dialogue.TextComplete && _runningReturnMessages002.Add(dialogue.MessageId))
+                Capture("legal-may-return-" + dialogue.MessageId);
+            if (press && events.CanConfirmDialogue) TrainerProofKey(Key.Z);
+            return;
+        }
+        if (events.Choice is { } choice)
+        { if (press) TrainerProofKey(choice.Yes ? Key.Z : Key.Up); return; }
+        if (events.IsActive || events.RequiresNeutralInput || _session.RecoveryOwnsInput ||
+            _session.WildRequiresNeutralInput || _session.Lifecycle?.InputLocked == true ||
+            _session.WarpSnapshot.InputLocked || _session.WarpSnapshot.RequiresNeutralInput || world.RemainingTicks > 0)
+            return;
+        Facing? direction = world.Map switch
+        {
+            "MAP_ROUTE103" => world is { X: 10, Y: 21 } ? Facing.Down : StoryReplay066.Toward(_session, 10, 21),
+            "MAP_OLDALE_TOWN" => world is { X: 10, Y: 19 } ? Facing.Down : StoryReplay066.Toward(_session, 10, 19),
+            "MAP_ROUTE101" => world is { X: 10, Y: 19 } ? Facing.Down : StoryReplay066.Toward(_session, 10, 19),
+            "MAP_LITTLEROOT_TOWN" => ReturnThroughOriginalLabDoor002(),
+            "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB" => StoryReplay066.Toward(_session, 6, 9),
+            "MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F" => StoryReplay066.Toward(_session, 2, 8),
+            _ => throw new InvalidOperationException("Unexpected legal rival return " + world.Map)
+        };
+        Inject(direction?.ToString());
+    }
+
+    private Facing? ReturnThroughOriginalLabDoor002()
+    {
+        var door = _session.Catalogue.Find("MAP_LITTLEROOT_TOWN")!.Warps
+            .Single(warp => warp.DestinationMap == "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB");
+        return StoryReplay066.Toward(_session, door.X, door.Y);
     }
 }
 #endif
