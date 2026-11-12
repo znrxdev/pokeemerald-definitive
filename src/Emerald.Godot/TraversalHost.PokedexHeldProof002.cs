@@ -34,6 +34,8 @@ public partial class TraversalHost
             if (++_pokedexProofFrame002 > 450) throw new InvalidOperationException("Held Dex proof stalled.");
             var menu = _session.Events?.Menus001 ?? throw new InvalidOperationException("Missing normal menu.");
             if (!_normalCampaign || _evidence is null) throw new InvalidOperationException("Private Continue required.");
+            if (menu.Snapshot.PokedexFieldTransition002 is not null) return;
+            if (menu.Snapshot.Pokedex?.InfoTransition002 is not null) return;
             var view = menu.Snapshot.Pokedex;
             switch (_dexHeldStage002)
             {
@@ -46,7 +48,7 @@ public partial class TraversalHost
                     _dexHeldStage002++;
                     return;
                 case 1:
-                    TrainerProofKey(Key.Z);
+                    if (menu.Page == "Pause") { TrainerProofKey(Key.Z); return; }
                     view = menu.Snapshot.Pokedex;
                     if (view is not { Page: PokedexPage002.List, Selection: 0 } || view.Rows.Count < 17 ||
                         view.Settings.Order != PokedexOrder002.Numerical)
@@ -86,7 +88,7 @@ public partial class TraversalHost
                     return;
                 case 5:
                     if (_pokedexProofCapturePending002) return;
-                    TrainerProofKey(Key.X);
+                    if (menu.Page == "Pokedex") { TrainerProofKey(Key.X); return; }
                     TrainerProofKey(Key.X);
                     if (menu.IsOpen || _productPause || PokedexHeldResources002() != _dexHeldResources002 ||
                         Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))) != _dexHeldSave002)

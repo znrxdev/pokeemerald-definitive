@@ -1,6 +1,6 @@
 namespace Emerald.Application;
 
-public enum PokedexInfoTransitionKind002 { Open, Scroll, ReturnToList, SubPage, SearchScreen }
+public enum PokedexInfoTransitionKind002 { Open, Scroll, ReturnToList, SubPage, SearchScreen, Close }
 public enum PokedexInfoTransitionPhase002 { Moving, FadingOut, Loading, FadingIn, WaitingForCry, Finishing }
 
 public sealed record PokedexInfoTransitionView002(PokedexInfoTransitionKind002 Kind, PokedexInfoTransitionPhase002 Phase,
@@ -27,6 +27,20 @@ public sealed partial class PokedexSession002
     private long _cryStopSequence002;
     private long _cryControlTick002, _cryDelayedRestartSequence002;
     private bool? _cryArrowActive002;
+    private SourcePokedexAreaGlow002? _areaGlow002;
+    private bool _areaGlowStarted002;
+    private Emerald.Core.PokedexHabitatMarker002? _playerMarker002;
+
+    private void TickAreaGlow002()
+    {
+        if (_page != PokedexPage002.Area) return;
+        if (_areaGlowStarted002) { _areaGlowStarted002 = false; return; }
+        bool loading = _infoTransitionPhase002 == PokedexInfoTransitionPhase002.Loading;
+        bool waitingForHandler = _infoTransitionPhase002 == PokedexInfoTransitionPhase002.FadingIn &&
+            _infoTransitionTick002 - _infoLoadStartTick002 < SubPageFadeStart002 + 3;
+        if (loading || waitingForHandler) return;
+        _areaGlow002?.Tick();
+    }
 
     private PokedexInfoTransitionView002? InfoTransition002 => _infoTransitionPhase002 is { } phase
         ? new(_infoTransitionKind002, phase, _infoTransitionTick002,
@@ -166,6 +180,11 @@ public sealed partial class PokedexSession002
 
             case PokedexInfoTransitionPhase002.FadingOut:
                 if (fade.Active) fade.Tick();
+                else if (_infoTransitionKind002 == PokedexInfoTransitionKind002.Close)
+                {
+                    CompleteClose002();
+                    EndInfoTransition002();
+                }
                 else StartInfoLoad002();
                 break;
 
@@ -202,7 +221,12 @@ public sealed partial class PokedexSession002
                         _page = _subPageTo002;
                         if (_page != PokedexPage002.Info) _infoTab = _page - PokedexPage002.Area;
                         if (_page == PokedexPage002.Area)
+                        {
                             _habitat = habitat?.Invoke(_rows[_selection].NationalNumber);
+                            _playerMarker002 = playerMarker?.Invoke();
+                            _areaGlow002 = new(_habitat?.Cells.Count > 0, _habitat?.Markers.Count > 0);
+                            _areaGlowStarted002 = true;
+                        }
                         if (_page == PokedexPage002.Cry)
                         {
                             _cryRepeatDelay002 = _cryOverrideCountdown002 = 0;

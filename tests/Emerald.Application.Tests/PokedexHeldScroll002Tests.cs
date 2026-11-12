@@ -131,6 +131,9 @@ public sealed class PokedexHeldScroll002Tests
         Assert.Equal(last, dex.Snapshot.Selection);
         Assert.Equal(0, dex.Snapshot.ScrollSpeed002);
         Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Cancel));
+        Assert.False(dex.Open());
+        for (int tick = 0; tick < 23; tick++) dex.Tick();
+        Assert.False(dex.IsOpen);
         Assert.True(dex.Open());
         for (int tick = 0; tick < 20; tick++) dex.Tick();
         Assert.Equal(last, dex.Snapshot.Selection);

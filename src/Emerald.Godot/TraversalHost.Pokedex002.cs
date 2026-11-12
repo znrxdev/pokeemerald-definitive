@@ -16,8 +16,9 @@ public partial class TraversalHost
     private void PresentPokedex002(CampaignMenuSession001? menu, PokedexView002? view)
     {
         bool open = view is not null;
+        var field = menu?.Snapshot.PokedexFieldTransition002;
         bool cryPage = view?.Page == PokedexPage002.Cry;
-        if (!open && !_pokedexWasOpen002) return;
+        if (!open && !_pokedexWasOpen002 && field is null) return;
         if (!open)
         {
             _pokedexUpHeld002 = _pokedexDownHeld002 = false;
@@ -45,7 +46,7 @@ public partial class TraversalHost
         }
         if (_sourceSounds005 is { } sounds)
         {
-            sounds.PokedexOpen002 = open;
+            sounds.PokedexOpen002 = open || field?.ReduceMusic == true;
             sounds.PokedexCryPage002 = view?.InfoTransition002 is { Kind: PokedexInfoTransitionKind002.SubPage } move
                 ? move.Destination == PokedexPage002.Cry && move.DestinationLoading
                 : cryPage;

@@ -9,7 +9,23 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 {
     public NicknameRequest? Nickname {get;private set;}
     public CampaignMenuSession001 Menus001 {get;}=new(state,()=>world.HasFlag("FLAG_ADVENTURE_STARTED"),(PlayerAvatar)world.PlayerGender,world.HasFlag,()=>world.PlayerName,()=>(PlayerAvatar)world.PlayerGender,()=>world.CurrentMap,world.GetVar)
-    { SourceFanfare005=fanfare,SourceSounds005=sounds,SourceOptions005=options,FieldItems002=new(world,state,sounds) };
+    {
+        SourceFanfare005=fanfare,SourceSounds005=sounds,SourceOptions005=options,FieldItems002=new(world,state,sounds),
+        PokedexNaturalLight002 = () =>
+        {
+            using var header = System.Text.Json.JsonDocument.Parse(world.Maps.Find(world.CurrentMap)!.OriginalHeaderJson);
+            return header.RootElement.GetProperty("map_type").GetString() is
+                "MAP_TYPE_TOWN" or "MAP_TYPE_CITY" or "MAP_TYPE_ROUTE" or "MAP_TYPE_OCEAN_ROUTE";
+        },
+        PokedexPlayerMarker002 = () =>
+        {
+            var map = world.Maps.Find(world.CurrentMap)!;
+            using var header = System.Text.Json.JsonDocument.Parse(map.OriginalHeaderJson);
+            return PokedexHabitat002.PlayerMarker(header.RootElement.GetProperty("region_map_section").GetString()!,
+                world.Position.X, world.Position.Y, map.Width, map.Height,
+                header.RootElement.GetProperty("map_type").GetString() == "MAP_TYPE_INDOOR");
+        }
+    };
     private readonly SourcePcScreen001 _pcScreen001=new(world);
     private bool _nicknameDone;
     private (string Owner,string Special,int Result)? _completedMenu005;

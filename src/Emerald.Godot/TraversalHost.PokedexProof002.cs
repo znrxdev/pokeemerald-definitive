@@ -29,6 +29,9 @@ public partial class TraversalHost
     private ulong? _pokedexCryExitStartFrame002;
     private readonly List<object> _pokedexCryVisualSamples002 = [];
     private readonly HashSet<string> _pokedexCryVisualCaptures002 = [];
+    private readonly List<object> _pokedexFieldSamples002 = [];
+    private readonly HashSet<string> _pokedexFieldCaptured002 = [];
+    private readonly HashSet<int> _pokedexAreaCaptured002 = [];
     private readonly Stopwatch _pokedexProofClock002 = new();
     private ulong _pokedexProofProcessFrames002;
 
@@ -43,11 +46,17 @@ public partial class TraversalHost
         if (_pokedexProofEnabled002 != true) return;
         try
         {
-            int budget = OS.GetCmdlineUserArgs().Contains("--pokedex-waveform002") ? 1856 : 1600;
+            int budget = OS.GetCmdlineUserArgs().Contains("--pokedex-waveform002") ? 2016 : 1760;
             if (++_pokedexProofFrame002 > budget)
                 throw new InvalidOperationException($"Pokédex proof exceeded its step budget at phase {_pokedexProofStep002}.");
             if (!_normalCampaign || _evidence is null || _session.Events?.Menus001 is not { } menu)
                 throw new InvalidOperationException("Pokédex proof needs normal Continue, private save and evidence paths.");
+            if (ObservePokedexFieldProof002(menu)) return;
+            if (OS.GetCmdlineUserArgs().Contains("--pokedex-field-only002"))
+            {
+                DrivePokedexFieldOnly002(menu);
+                return;
+            }
             string? preferencesPhase=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--pokedex-preferences-phase002="))?.Split('=',2)[1];
             if(preferencesPhase is not null)
             {
@@ -63,6 +72,13 @@ public partial class TraversalHost
             var dex = menu.Snapshot.Pokedex;
             if (dex?.InfoTransition002 is { } opening)
             {
+                if (opening.Kind == PokedexInfoTransitionKind002.Close)
+                {
+                    _pokedexFieldSamples002.Add(new { Phase = "DexOut", opening.Tick,
+                        BackgroundFade = opening.BackgroundFade, SpriteFade = opening.OtherSpriteFade,
+                        Page = dex.Page.ToString(), MusicGain = _sourceSounds005?.MusicGain008 });
+                    return;
+                }
                 string origin = dex.SearchResults ? "results" : "list";
                 if (opening.Kind == PokedexInfoTransitionKind002.Open)
                 {
@@ -131,7 +147,7 @@ public partial class TraversalHost
                     CapturePokedexProof002("field-menu", null);
                     break;
                 case 1:
-                    TrainerProofKey(Key.Z);
+                    if (menu.Page == "Pause") { TrainerProofKey(Key.Z); return; }
                     Require(PokedexPage002.List);
                     if (dex!.Seen != 6 || dex.Caught != 2 || dex.Rows[0].Name != "Treecko" || !dex.Rows[0].Caught)
                         throw new InvalidOperationException("Original prior campaign history did not reach the Pokédex.");
@@ -349,6 +365,16 @@ public partial class TraversalHost
                     {
                         if (dex.Habitat is not { Cells.Count: > 0 })
                             throw new InvalidOperationException("Poochyena has no original habitat highlight.");
+                        if (OS.GetCmdlineUserArgs().Contains("--pokedex-field-habitat002"))
+                        {
+                            foreach (int tick in new[] { 32, 64, 96, 128 })
+                                if (dex.AreaGlow002!.Tick >= tick && _pokedexAreaCaptured002.Add(tick))
+                                {
+                                    CapturePokedexProof002("poochyena-glow-" + tick, dex);
+                                    return;
+                                }
+                            if (dex.AreaGlow002!.Tick < 130) return;
+                        }
                         CapturePokedexProof002("poochyena-area", dex);
                         break;
                     }
@@ -385,7 +411,8 @@ public partial class TraversalHost
                             CryPlayback = _cries001?.Receipts001, InfoOpenings = _pokedexInfoOpeningSamples002,
                             InfoNavigation = _pokedexInfoNavigationSamples002, SubPages = _pokedexSubPageSamples002,
                             SearchTransitions = _pokedexSearchTransitionSamples002, SearchProgress = _pokedexSearchProgressSamples002,
-                            CryReplay = _pokedexCryReplaySamples002, CryVisual = _pokedexCryVisualSamples002
+                            CryReplay = _pokedexCryReplaySamples002, CryVisual = _pokedexCryVisualSamples002,
+                            FieldTransitions = _pokedexFieldSamples002
                         }, new JsonSerializerOptions { WriteIndented = true });
                     GD.Print("POKEDEX002 PASS normal Continue and menu inputs.");
                     FinishPokedexProcess002();
@@ -400,6 +427,22 @@ public partial class TraversalHost
             }
         }
         catch (Exception ex) { Fail(ex); }
+    }
+
+    private bool ObservePokedexFieldProof002(CampaignMenuSession001 menu)
+    {
+        if (menu.Snapshot.PokedexFieldTransition002 is not { } field) return false;
+        _pokedexFieldSamples002.Add(new
+        {
+            Phase = field.Phase.ToString(), field.Tick, field.BackgroundFade, field.SpriteFade,
+            field.NaturalLight, field.ReduceMusic, Page = menu.Page, MusicGain = _sourceSounds005?.MusicGain008
+        });
+        string key = field.Phase + "-" + field.BackgroundFade + "-" + field.SpriteFade;
+        bool capture = field.Phase is PokedexFieldPhase002.LoadingDex or PokedexFieldPhase002.RestoringField ||
+            field.BackgroundFade is 8 or 0 && field.Phase != PokedexFieldPhase002.DexIn;
+        if (capture && !_pokedexProofCapturePending002 && _pokedexFieldCaptured002.Add(key))
+            CapturePokedexProof002("field-fade-" + key, menu.Snapshot.Pokedex);
+        return true;
     }
 
     private void RecordCryReplay002(string step, CampaignMenuSession001 menu)
@@ -445,7 +488,7 @@ public partial class TraversalHost
         }
         else if(_pokedexProofStep002==1)
         {
-            TrainerProofKey(Key.Z);
+            if (menu.Page == "Pause") { TrainerProofKey(Key.Z); return; }
             RequireDex(PokedexPage002.List);
             var view=menu.Snapshot.Pokedex!;
             if(view.Seen!=6||view.Caught!=2)throw new InvalidDataException("Historical legal discovery records changed.");
@@ -455,7 +498,11 @@ public partial class TraversalHost
         }
         else if(phase=="read")
         {
-            if(_pokedexProofStep002==2){TrainerProofKey(Key.X);TrainerProofKey(Key.X);}
+            if(_pokedexProofStep002==2)
+            {
+                if (menu.Page == "Pokedex") { TrainerProofKey(Key.X); return; }
+                TrainerProofKey(Key.X);
+            }
             else
             {
                 if(menu.IsOpen||_productPause||_session.SaveBlockedReason is not null)return;
@@ -564,10 +611,24 @@ public partial class TraversalHost
         string path = Path.Combine(_evidence!, label + ".png");
         using var frame = _viewport.GetTexture().GetImage();
         if (File.Exists(path) || frame.SavePng(path) != Error.Ok) throw new IOException("Cannot save private Pokédex screenshot.");
+        var field = _servicesOverlay001?.PokedexFieldRenderedFrame002;
+        var avatarCorner = _avatar.GetGlobalTransformWithCanvas() * _avatar.GetRect().Position;
         _pokedexProofReceipts002.Add(new { Label = label, Page = view?.Page.ToString(), view?.Selection,
             view?.Seen, view?.Caught, view?.Info?.NationalNumber,
             Sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))),
-            CryVisual = view?.Page == PokedexPage002.Cry ? _servicesOverlay001?.PokedexCryRenderedFrame002 : null });
+            CryVisual = view?.Page == PokedexPage002.Cry ? _servicesOverlay001?.PokedexCryRenderedFrame002 : null,
+            AreaGlow = view?.Page == PokedexPage002.Area ? _servicesOverlay001?.PokedexAreaRenderedFrame002 : null,
+            PlayerMarker = view?.PlayerMarker002,
+            Field = field is null ? null : new
+            {
+                Phase = field.Phase.ToString(), field.Tick, field.BackgroundFade, field.SpriteFade,
+                field.NaturalLight, field.ReduceMusic
+            },
+            AvatarSource = _avatar.Texture.ResourcePath,
+            AvatarRegion = new[] { _avatar.RegionRect.Position.X, _avatar.RegionRect.Position.Y,
+                _avatar.RegionRect.Size.X, _avatar.RegionRect.Size.Y },
+            AvatarTopLeft = new[] { avatarCorner.X, avatarCorner.Y },
+            _avatar.FlipH });
         _pokedexProofCapturePending002 = false;
     }
 }

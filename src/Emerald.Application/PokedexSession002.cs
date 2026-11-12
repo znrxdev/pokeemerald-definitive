@@ -38,6 +38,8 @@ public sealed record PokedexView002(PokedexPage002 Page, PokedexSettings002 Sett
     public bool? CryArrowActive002 { get; init; }
     public long CryControlTick002 { get; init; }
     public long CryDelayedRestartSequence002 { get; init; }
+    public PokedexAreaGlowView002? AreaGlow002 { get; init; }
+    public PokedexHabitatMarker002? PlayerMarker002 { get; init; }
     public string? PrecedingSound { get; init; }
 }
 
@@ -50,7 +52,8 @@ public sealed record PokedexSearchView002(int Top, int Field, int Option, bool E
 public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexState?> history,
     Func<bool> nationalUnlocked, PokedexSettings002? initialSettings = null,
     Func<int, PokedexHabitatView002>? habitat = null, Action<PokedexSettings002>? rememberSettings = null,
-    Func<bool>? isCryPlaying = null, Func<bool>? isEffectPlaying = null)
+    Func<bool>? isCryPlaying = null, Func<bool>? isEffectPlaying = null,
+    Func<PokedexHabitatMarker002?>? playerMarker = null)
 {
     private PokedexSettings002 _settings = initialSettings ?? new();
     private PokedexSettings002? _resultSettings;
@@ -90,7 +93,9 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
                 Habitat = _page == PokedexPage002.Area ? _habitat : null,
                 InfoTransition002 = InfoTransition002, CryStopSequence002 = _cryStopSequence002,
                 CryArrowActive002 = _cryArrowActive002, CryControlTick002 = _cryControlTick002,
-                CryDelayedRestartSequence002 = _cryDelayedRestartSequence002, PrecedingSound = _precedingSound
+                CryDelayedRestartSequence002 = _cryDelayedRestartSequence002,
+                AreaGlow002 = _page == PokedexPage002.Area ? _areaGlow002?.Snapshot : null,
+                PlayerMarker002 = _page == PokedexPage002.Area ? _playerMarker002 : null, PrecedingSound = _precedingSound
             };
         }
     }
@@ -166,6 +171,7 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
         _listUpPressed002 = _listDownPressed002 = false;
         bool transitioning = TickInfoTransition002();
         TickCryPlayback002();
+        TickAreaGlow002();
         if (transitioning || TickSearchQuery002()) return;
         if(_page is PokedexPage002.List or PokedexPage002.Results or PokedexPage002.StartMenu)
             _listAnimationTick002=(_listAnimationTick002+1)&31;
@@ -387,7 +393,9 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
         return true;
     }
 
-    private void Close()
+    private void Close() => BeginInfoTransition002(PokedexInfoTransitionKind002.Close, "SE_PC_OFF");
+
+    private void CompleteClose002()
     {
         // Closing from search restores the main-list backup, as the source does.
         // Temporary result filters do not become this adventure's settings.
@@ -395,7 +403,7 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
         _page = PokedexPage002.Closed;
         ResetListScroll002();
         SetHeldListInput002(false, false);
-        Changed("SE_PC_OFF");
+        Changed(null);
     }
 
     private void ReturnToMain()

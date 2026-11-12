@@ -8,11 +8,15 @@ public partial class CampaignServicesOverlay001 : Control
     private SourceBitmapFont066 _font=null!;
     private NativeWindow001 _window=null!;
     public int WindowFrame {get;set;}
+#if DEBUG
+    internal PokedexFieldTransitionView002? PokedexFieldRenderedFrame002 { get; private set; }
+#endif
     public override void _Ready(){Size=new(240,160);TextureFilter=TextureFilterEnum.Nearest;MouseFilter=MouseFilterEnum.Ignore;_font=new();_window=new();_source=new();Visible=false;}
     public void Present(CampaignMenuView001? view,PokemonNicknameView005? nickname=null)
     {
         if (View?.MailPreview002 is not null && view?.MailPreview002 is null) _pcPalette005.Clear();
         if (View?.Pokedex?.InfoTransition002 is not null && view?.Pokedex?.InfoTransition002 is null) _pcPalette005.Clear();
+        if (View?.PokedexFieldTransition002 is not null && view?.PokedexFieldTransition002 is null) _pcPalette005.Clear();
         ObservePcFade005(view,nickname??view?.Nickname);
         ObservePcPresentation005(view);
         if(view?.Page is "Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"or"BerryPlantBag002"&&View?.Page is not("Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"or"BerryPlantBag002"))_bagEpoch001=_sourceTicks;
@@ -28,6 +32,9 @@ public partial class CampaignServicesOverlay001 : Control
     public override void _Draw()
     {
         if(_font is null)return;
+#if DEBUG
+        PokedexFieldRenderedFrame002 = View?.PokedexFieldTransition002;
+#endif
         SourceRenderTicks001=_sourceTicks;
         var view=PcFadeBusy005&&!_pcFadeIn005?_pcFadeFrom005:PcPresentedView005();
         if(PcFadeBusy005&&_pcFadeIn005&&view is {Page:"Storage",Storage:{} storage})
@@ -39,6 +46,11 @@ public partial class CampaignServicesOverlay001 : Control
     {
         if(DrawSourceNickname005(nickname))return;
         if(view is not{} v)return;
+        if (v.PokedexFieldTransition002?.Phase is PokedexFieldPhase002.LoadingDex or PokedexFieldPhase002.RestoringField)
+        {
+            base.DrawRect(new Rect2(0, 0, 240, 160), Colors.Black);
+            return;
+        }
         if (v.Page == "MailRead002") { DrawMailPreview002(v); return; }
         if (v.Page == "MailWrite002") return;
         if(v.Pokedex is { } pokedex){DrawPokedex002(v.Avatar,pokedex);return;}

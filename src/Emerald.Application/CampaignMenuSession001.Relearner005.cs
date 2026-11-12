@@ -65,6 +65,7 @@ public sealed partial class CampaignMenuSession001
 
     public void TickSourceUi005()
     {
+        if (TickPokedexField002()) return;
         if (TickMailPreview002() || TickMailEditor002()) return;
         if(_page=="Notice" && _fieldNoticeText002 is {} text)
         {text.Tick(SourceOptions005);_revision++;return;}

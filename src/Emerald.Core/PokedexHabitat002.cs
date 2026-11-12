@@ -11,6 +11,28 @@ public sealed record PokedexHabitatView002(IReadOnlyList<PokedexHabitatCell002> 
 /// original encounter membership, with progress gates for named landmarks.</summary>
 public static class PokedexHabitat002
 {
+    public static PokedexHabitatMarker002 PlayerMarker(string section, int x, int y, int mapWidth, int mapHeight,
+        bool indoor = false)
+    {
+        if (!Original.Value.Sections.TryGetValue(section, out var rect) ||
+            mapWidth < 1 || mapHeight < 1 || x < 0 || y < 0)
+            throw new ArgumentException("Invalid source Hoenn player location.");
+        if (indoor && (rect[2] != 1 || rect[3] != 1) ||
+            section == "MAPSEC_UNDERWATER_MARINE_CAVE")
+            throw new NotSupportedException("This source map icon needs its escape/dynamic warp context.");
+        int column = Math.Min(rect[2] - 1, x / Math.Max(1, mapWidth / rect[2]));
+        int row = Math.Min(rect[3] - 1, y / Math.Max(1, mapHeight / rect[3]));
+        if (section == "MAPSEC_ROUTE_114" && row != 0) column = 0;
+        if (section is "MAPSEC_ROUTE_126" or "MAPSEC_UNDERWATER_126")
+        {
+            column = (x > 32 ? 1 : 0) + (x > 51 ? 1 : 0);
+            row = (y > 37 ? 1 : 0) + (y > 56 ? 1 : 0);
+        }
+        if (section == "MAPSEC_ROUTE_121")
+            column = (x > 14 ? 1 : 0) + (x > 28 ? 1 : 0) + (x > 54 ? 1 : 0);
+        return new(8 * (rect[0] + column + 1) + 4, 8 * (rect[1] + row) + 28);
+    }
+
     private static readonly Lazy<HabitatDocument> Original = new(() =>
     {
         using var source = typeof(PokedexHabitat002).Assembly.GetManifestResourceStream(

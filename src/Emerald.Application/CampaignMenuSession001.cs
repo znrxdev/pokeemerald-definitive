@@ -27,6 +27,7 @@ public sealed record CampaignMenuView001(string Page,string Title,IReadOnlyList<
     public CampaignMailPreviewView002? MailPreview002 { get; init; }
     public int MailboxScroll002 { get; init; }
     public string? FullFieldNotice002 {get;init;}
+    public PokedexFieldTransitionView002? PokedexFieldTransition002 { get; init; }
 }
 public sealed record CampaignMenuItemView001(ItemId Id,string Name,ushort Quantity,string Description);
 
@@ -219,6 +220,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 Storage = _page is "Storage" or "StorageSummary" ? StorageView005() : null,
                 Commerce = CommerceView005(),
                 Pokedex = _page == "Pokedex" ? _pokedex002?.Snapshot : null,
+                PokedexFieldTransition002 = PokedexFieldTransition002,
                 Nickname = _page == "SummaryRename" ? NicknameEditor005?.Snapshot(state.Party.Slots[_partySlot]!) :
                     _page == "Storage" ? BoxNameEditor005?.BoxSnapshot005() : null
             };
@@ -236,6 +238,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     public bool Handle(long revision,CampaignMenuCommand001 command)
     {
         if(!IsOpen||revision!=_revision)return false;
+        if (_pokedexFieldPhase002 is not null) return false;
         if (_mailDraft002 is not null) return false;
         if (_mailPreviewPhase002 != MailPreviewPhase002.Closed) return HandleMailPreview002(command);
         if (HandleMailbox002(command)) return true;

@@ -32,7 +32,17 @@ public partial class OriginalCampaignSound005 : Node
     private bool _captureMusicStopped006;
     private bool _captureMusicReady006;
     private bool _levelFanfare013;
-    internal bool PokedexOpen002 { get; set; }
+    private bool _pokedexOpen002;
+    internal bool PokedexOpen002
+    {
+        get => _pokedexOpen002;
+        set
+        {
+            if (_pokedexOpen002 == value) return;
+            _pokedexOpen002 = value;
+            if (_music is not null) ApplyMusicGain008();
+        }
+    }
     internal bool PokedexCryPage002 { get; set; }
     internal bool PokedexBgmPaused002 => _music.StreamPaused;
     public bool CuesBusy005=>_se1.Playing||_se2.Playing||_se3Opening008.Playing||_moveCry008.Playing||_fanfare.Playing;

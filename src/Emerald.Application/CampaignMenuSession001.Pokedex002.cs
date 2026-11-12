@@ -18,6 +18,11 @@ public sealed partial class CampaignMenuSession001
         var dex = _pokedex002!;
         long before = dex.Snapshot.Revision;
         dex.Tick();
+        if (!dex.IsOpen)
+        {
+            BeginPokedexFieldReturn002();
+            return;
+        }
         if (dex.Snapshot.Revision == before) return;
         _revision++;
         PlayPokedexSound002();
@@ -35,6 +40,12 @@ public sealed partial class CampaignMenuSession001
 
     private void OpenPokedex002()
     {
+        if (PokedexHistory002 is not { Obtained: true } history)
+        {
+            Notice("Pokédex records are unavailable\nin this save.", "Pause");
+            return;
+        }
+        if (history.Seen.Count == 0) return;
         // National mode also requires the native saved magic value. Campaign 002
         // has no legal producer for it or a save field that represents it.
         _pokedex002 ??= new(PokedexCatalog002.Original, () => PokedexHistory002, () => false,
@@ -43,14 +54,9 @@ public sealed partial class CampaignMenuSession001
             habitat: number => PokedexHabitat002.ForNationalNumber(number,
                 hasFlag ?? (_ => false), worldVar?.Invoke("VAR_ALTERING_CAVE_WILD_SET") ?? 0),
             isCryPlaying: () => ReadPokedexCryPlaying002?.Invoke() == true,
-            isEffectPlaying: () => SourceSounds005?.Playback().EffectsBusy == true);
-        if (!_pokedex002.Open())
-        {
-            Notice("Pokédex records are unavailable\nin this save.", "Pause");
-            return;
-        }
-        Set("Pokedex");
-        PlayPokedexSound002();
+            isEffectPlaying: () => SourceSounds005?.Playback().EffectsBusy == true,
+            playerMarker: () => PokedexPlayerMarker002?.Invoke());
+        BeginPokedexFieldEntry002();
     }
 
     private bool HandlePokedex002(CampaignMenuCommand001 command)

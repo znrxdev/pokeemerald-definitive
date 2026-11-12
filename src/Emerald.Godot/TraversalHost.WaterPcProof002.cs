@@ -188,6 +188,7 @@ public partial class TraversalHost
     private void DriveWaterDex002(CampaignMenuSession001 menu)
     {
         var view = menu.Snapshot;
+        if (view.PokedexFieldTransition002 is not null) return;
         if (view.Page == "Pause") { ChooseWaterPauseEntry002(menu, "POKéDEX"); return; }
         var dex = view.Pokedex ?? throw new InvalidDataException("Original Pokédex missing.");
         if (dex.Page == PokedexPage002.List)

@@ -55,6 +55,7 @@ public partial class CampaignServicesOverlay001
         EndPokedexCryVisual002();
         foreach (var texture in _cryNeedleTextures002.Values) texture.Dispose();
         _cryNeedleTextures002.Clear();
+        _dexAreaGlowTexture002?.Dispose();
         ClearWallpaperFades005();
         _friendsTexture005?.Dispose();
         foreach(var texture in _storageItemAffine005.Values) texture.Dispose();

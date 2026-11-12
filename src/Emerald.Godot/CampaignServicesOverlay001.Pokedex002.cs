@@ -71,7 +71,7 @@ public partial class CampaignServicesOverlay001
                     dex.InfoTransition002?.Kind == PokedexInfoTransitionKind002.Open);
                 break;
             case PokedexPage002.Area:
-                DrawDexArea(dex.Habitat!);
+                DrawDexArea(dex.Habitat!, dex.AreaGlow002!, dex.PlayerMarker002, avatar);
                 DrawDexTabBar002(PokedexPage002.Area, mode, 0);
                 break;
             case PokedexPage002.Cry:
@@ -228,11 +228,16 @@ public partial class CampaignServicesOverlay001
         }
     }
 
-    private void DrawDexArea(PokedexHabitatView002 habitat)
+    private void DrawDexArea(PokedexHabitatView002 habitat, PokedexAreaGlowView002 glow,
+        PokedexHabitatMarker002? player, PlayerAvatar avatar)
     {
+#if DEBUG
+        PokedexAreaRenderedFrame002 = glow;
+#endif
         DexArt("area-map-hoenn", 0, 0);
         if (habitat.Cells.Count == 0 && habitat.Markers.Count == 0)
         {
+            DrawPokedexPlayerMarker002(player, avatar);
             for (int i = 0; i < 3; i++)
                 DrawObjRegion005(DexTexture("area-unknown"), new(144 + 32 * i, 124, 32, 32), new(0, 32 * i, 32, 32));
             return;
@@ -248,15 +253,18 @@ public partial class CampaignServicesOverlay001
             int prior = flags.GetValueOrDefault(key);
             if (prior != 256) flags[key] = prior | bit;
         }
-        var glow = new Color(1, 1, 1, 0.55f + 0.40f * Mathf.Sin(_sourceTicks * Mathf.Tau / 64));
-        foreach (var (point, mask) in flags)
-        {
-            int tile = DexAssets.GlowTiles[mask];
-            DrawTextureRectRegion(DexTexture("area-glow"), new(point.X, point.Y, 8, 8),
-                new(tile % 4 * 8, tile / 4 * 8, 8, 8), glow);
-        }
-        if (habitat.Cells.Count == 0 || _sourceTicks % 64 >= 32)
+        DrawPokedexAreaGlow002(flags, glow);
+        DrawPokedexPlayerMarker002(player, avatar);
+        if (glow.MarkersVisible)
             foreach (var marker in habitat.Markers) DexObjArt("area-marker", marker.X - 8, marker.Y - 8);
+    }
+
+    private void DrawPokedexPlayerMarker002(PokedexHabitatMarker002? marker, PlayerAvatar avatar)
+    {
+        if (marker is not { } position) return;
+        var icon = GD.Load<Texture2D>("res://RegionMapOriginal008/" +
+            (avatar == PlayerAvatar.May ? "may" : "brendan") + ".png");
+        DrawObjTexture005(icon, new(position.X - 8, position.Y - 8));
     }
 
     private void DrawDexCry(PokedexView002 dex, string mode)

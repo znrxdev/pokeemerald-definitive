@@ -104,6 +104,7 @@ public partial class TraversalHost
         var nicknameView=nickname is null?null:nickname.Editor005.IsWaldaPhrase
             ?nickname.Editor005.WaldaSnapshot005():nickname.Editor005.Snapshot(_session.Party.Slots[nickname.Slot]!);
         var view=menu?.IsOpen==true?menu.Snapshot:null;
+        PresentPokedexField002(view);
         PresentPokedex002(menu,view?.Pokedex);
         _servicesOverlay001.Present(view,nicknameView);
         if(menu?.IsOpen==true||nicknameView is not null)_campaignOverlay!.DialogueVisible=false;

@@ -24,7 +24,7 @@ public sealed class PokedexPreferencesSave002Tests
         Assert.Equal("0923E873AC79722F8D76AE3C1BBF324D924B369538762A03C4159EE0C30F7494",Convert.ToHexString(SHA256.HashData(bytes)));
     }
 
-    private static TraversalSession WithDex()
+    internal static TraversalSession WithDex()
     {
         // Explicit component fixture of a received Dex, not a legal story traversal.
         var s=New();var domain=s.CaptureGameSave();
@@ -40,9 +40,11 @@ public sealed class PokedexPreferencesSave002Tests
     private static void Press(CampaignMenuSession001 menu,CampaignMenuCommand001 command)
     {
         Assert.True(menu.Handle(menu.Snapshot.Revision,command));
-        for (int i = 0; i < 160 && menu.Snapshot.Pokedex?.InfoTransition002 is not null; i++)
+        for (int i = 0; i < 160 && (menu.Snapshot.Pokedex?.InfoTransition002 is not null ||
+            menu.Snapshot.PokedexFieldTransition002 is not null); i++)
             menu.TickSourceUi005();
         Assert.Null(menu.Snapshot.Pokedex?.InfoTransition002);
+        Assert.Null(menu.Snapshot.PokedexFieldTransition002);
     }
     private static void SetOrderAndClose(TraversalSession s,PokedexOrder002 order)
     {
