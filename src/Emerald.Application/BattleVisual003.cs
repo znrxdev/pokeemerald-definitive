@@ -644,6 +644,7 @@ public static class MoveVisualRules003
 {
     public static int Duration(MoveId move)=>move switch
     {
+        MoveId.Surf => SourceSurfAttack002.Duration,
         MoveId.Absorb or MoveId.MegaDrain or MoveId.GigaDrain=>72,
         MoveId.ConfuseRay=>76,MoveId.Supersonic=>44,MoveId.FocusEnergy=>56,
         MoveId.WaterGun=>52,MoveId.Ember=>42,MoveId.Confusion=>44,MoveId.Recover=>42,
@@ -653,6 +654,7 @@ public static class MoveVisualRules003
     };
     public static string Family(MoveId move)=>move switch
     {
+        MoveId.Surf => "Surf",
         MoveId.Tackle or MoveId.Pound or MoveId.Scratch or MoveId.QuickAttack or MoveId.Peck or MoveId.Bite=>"Contact",
         MoveId.Absorb or MoveId.MegaDrain or MoveId.GigaDrain=>"Drain",
         MoveId.WaterGun=>"WaterProjectile",MoveId.Ember=>"FireProjectile",

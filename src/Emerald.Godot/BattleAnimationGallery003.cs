@@ -11,6 +11,9 @@ public partial class BattleAnimationGallery003 : Control
     public string Output {get;set;}="";
     public bool WaterMechanics002 {get;set;}
     private bool _waveProbe002;
+    private bool _surfProbe002;
+    private readonly HashSet<string> _surfCaptures002 = [];
+    private bool SurfOpponent002 => _surfProbe002 && _case == 1;
     private BattleState? _twoTurnBattle002;
     private bool _bounceStrike002;
     private OriginalCampaignSound005? _waterSound002;
@@ -28,15 +31,24 @@ public partial class BattleAnimationGallery003 : Control
     private Sfc32State _confirmed;
     private CampaignBattleSnapshot _after=null!;
     private static readonly MoveId[] BaselineCases=[MoveId.Tackle,MoveId.QuickAttack,MoveId.Pound,MoveId.Scratch,MoveId.WaterGun,MoveId.Ember,MoveId.Absorb,MoveId.Confusion,MoveId.ConfuseRay,MoveId.Supersonic,MoveId.FocusEnergy,MoveId.Growl,MoveId.StringShot,MoveId.SandAttack,MoveId.Recover,MoveId.DoubleSlap,MoveId.PoisonSting];
-    private MoveId[] Cases => WaterMechanics002 ? [MoveId.Soak,MoveId.Bounce] : BaselineCases;
-    private string CaseName003=>_case<Cases.Length?Cases[_case]==MoveId.Bounce
-        ?_bounceStrike002?"BounceStrike":"BounceCharge":Cases[_case].ToString():"SourceAiTorchic";
+    private MoveId[] Cases => WaterMechanics002 ? _surfProbe002 ? [MoveId.Surf,MoveId.Surf] : [MoveId.Soak,MoveId.Bounce] : BaselineCases;
+    private string CaseName003
+    {
+        get
+        {
+            if (_surfProbe002) return SurfOpponent002 ? "SurfOpponent" : "SurfPlayer";
+            if (_case >= Cases.Length) return "SourceAiTorchic";
+            if (Cases[_case] != MoveId.Bounce) return Cases[_case].ToString();
+            return _bounceStrike002 ? "BounceStrike" : "BounceCharge";
+        }
+    }
     public override void _Ready()
     {
         try
         {
             if(Directory.Exists(Output))throw new IOException("Preserve previous gallery.");Directory.CreateDirectory(Output);
             _waveProbe002 = WaterMechanics002 && OS.GetCmdlineUserArgs().Contains("--water-wave-proof002");
+            _surfProbe002 = WaterMechanics002 && OS.GetCmdlineUserArgs().Contains("--surf-attack-proof002");
             float scale=Math.Max(1,MathF.Floor(Math.Min(Size.X/240,Size.Y/160)));
             _overlay=new(){Scale=new(scale,scale),Position=(Size-new Vector2(240,160)*scale)/2};AddChild(_overlay);_overlay.ClipContents=true;
             if(WaterMechanics002)
@@ -56,10 +68,11 @@ public partial class BattleAnimationGallery003 : Control
         var mon=new PersistentPokemon(SpeciesId.Mudkip,30,ExperienceTables.For(GrowthRate.MediumSlow,30),NatureId.Hardy,IndividualValues.Max,new(),0);
         byte foeLevel = _waveProbe002 ? (byte)29 : (byte)30;
         var foe=mon with{Species=SpeciesId.Treecko,Level=foeLevel,Experience=ExperienceTables.For(GrowthRate.MediumSlow,foeLevel)};
-        var battle=new BattleState(mon,foe,[move],[MoveId.Withdraw],deferVictoryRewards:true);
-        var member=PartyPokemon.Create(100,mon,[new((int)move,MoveCatalog.Get(move).Pp,MoveCatalog.Get(move).Pp)],currentHp:move is MoveId.Absorb or MoveId.Recover?(ushort)20:null);
+        var playerMove = SurfOpponent002 ? MoveId.Withdraw : move;
+        var battle=new BattleState(mon,foe,[playerMove],[SurfOpponent002 ? move : MoveId.Withdraw],deferVictoryRewards:true);
+        var member=PartyPokemon.Create(100,mon,[new((int)playerMove,MoveCatalog.Get(playerMove).Pp,MoveCatalog.Get(playerMove).Pp)],currentHp:move is MoveId.Absorb or MoveId.Recover?(ushort)20:null);
         battle.SwitchPlayer(member);
-        CampaignBattleSnapshot Snapshot()=>new("gallery:"+move,1,"Actions",0,true,0,0,"Choose an action.",mon.Species,foe.Species,mon.Level,foe.Level,battle.PlayerHp,mon.CalculateStats().Hp,battle.OpponentHp,foe.CalculateStats().Hp,[new(move,MoveCatalog.Get(move).Name,battle.PlayerPp[move],MoveCatalog.Get(move).Pp)],null,_rng.Capture())
+        CampaignBattleSnapshot Snapshot()=>new("gallery:"+move,1,"Actions",0,true,0,0,"Choose an action.",mon.Species,foe.Species,mon.Level,foe.Level,battle.PlayerHp,mon.CalculateStats().Hp,battle.OpponentHp,foe.CalculateStats().Hp,[new(playerMove,MoveCatalog.Get(playerMove).Name,battle.PlayerPp[playerMove],MoveCatalog.Get(playerMove).Pp)],null,_rng.Capture())
             {PlayerIdentity003=100,OpponentIdentity003=200,PlayerName="MUDKIP",OpponentName="TREECKO",
                 PlayerAirborne002=battle.PlayerAirborne002,OpponentAirborne002=battle.OpponentAirborne002,
                 Terrain002=WaterMechanics002?move==MoveId.Soak?CampaignBattleTerrain002.Pond:CampaignBattleTerrain002.Water:CampaignBattleTerrain002.Grass};
@@ -75,11 +88,16 @@ public partial class BattleAnimationGallery003 : Control
     }
     private void ResolveCase002(BattleState battle,MoveId move,Func<CampaignBattleSnapshot> snapshot)
     {
-        var before=snapshot();var turn=battle.ResolveTurn(move,ref _rng,MoveId.Withdraw);
+        var before=snapshot();var turn=battle.ResolveTurn(SurfOpponent002 ? MoveId.Withdraw : move,ref _rng,SurfOpponent002 ? move : MoveId.Withdraw);
         _after=snapshot() with{Revision=2};_confirmed=_rng.Capture();_playback.Commit(before,_after,turn);
         _twoTurnBattle002=move==MoveId.Bounce?battle:null;
         _results.Add(new{Move=move,Kind="REAL_BATTLE_RESULT_DIRECTED_PRIVATE_INPUTS",Family=MoveVisualRules003.Family(move),
-            SourceVisualParity=move==MoveId.Bounce?"SOURCE_BOUNCE_CALLBACKS_NO_NATIVE_RASTER_PARITY":"SOURCE_MESSAGE_CHOREOGRAPHY_PENDING",
+            SourceVisualParity=move switch
+            {
+                MoveId.Bounce => "SOURCE_BOUNCE_CALLBACKS_NO_NATIVE_RASTER_PARITY",
+                MoveId.Surf => "SOURCE_SURF_BG_TASKS_PALETTE_SOUND_NO_NATIVE_RASTER_PARITY",
+                _ => "SOURCE_MESSAGE_CHOREOGRAPHY_PENDING"
+            },
             Before=before,After=_after,Turn=turn,ConfirmedRandom=_confirmed,Events=_playback.Pending.ToArray()});
         Render();
     }
@@ -128,6 +146,16 @@ public partial class BattleAnimationGallery003 : Control
                 throw new InvalidOperationException("Transient visual nodes accumulated in the overlay.");
             _playback.AdvanceSceneClock002();
             var sample=_playback.Sample;
+            if (_surfProbe002 && sample.Event is { Kind: BattleVisualKind003.Move, Move: MoveId.Surf } &&
+                sample.Tick is 0 or 1 or 4 or 12 or 25 or 48 or 108 or 109 or 132 or 133 or 134 or 135 &&
+                _surfCaptures002.Add(CaseName003 + ":" + sample.Tick))
+            {
+                _finishing = true;
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                using var frame = GetViewport().GetTexture().GetImage();
+                frame.SavePng(Path.Combine(Output, $"{CaseName003}-native-{sample.Tick:D3}.png"));
+                _finishing = false;
+            }
             if (_waveProbe002 && sample is { Transition: BattleTransition003.Wave, Event.Kind: BattleVisualKind003.Transition }
                 && sample.Tick is 0 or 7 or 47 or 48 or 64 or 81 or 82 or 83)
             {
@@ -152,6 +180,9 @@ public partial class BattleAnimationGallery003 : Control
                 if(clip.RequiresConfirmation)_playback.ConfirmMessage();
             }
             _waterCry002?.ObserveSendOut(sample);
+            if (_surfProbe002 && sample.Event is { Kind: BattleVisualKind003.Move, Move: MoveId.Surf } surf &&
+                sample.Tick == SourceSurfAttack002.SoundTick)
+                _results.Add(new { Kind = "SOURCE_SURF_SOUND_BOUNDARY", surf.Actor, sample.Tick, Sound = SourceSurfAttack002.Sound });
             _waterSound002?.ObserveBattleMove008(sample,1);
             _playback.Advance();Render();
             if(_playback.Busy)return;
@@ -172,7 +203,20 @@ public partial class BattleAnimationGallery003 : Control
             if(WaterMechanics002&&_case==Cases.Length)_case++;
             if(_case<=Cases.Length){NextCase();return;}
             _finishing=true;
-            System.IO.File.WriteAllText(Path.Combine(Output,"animation-gallery.json"),JsonSerializer.Serialize(new{Status="PASS",Kind="REAL_BATTLE_RESULTS_VISUAL_GALLERY_NOT_CAMPAIGN",Moves=Cases.Length,SourceTrainerCases=WaterMechanics002?0:1,CombatRngUnchangedDuringVisualTime=true,TemporarySceneNodesCreated=0,OverlayChildNodesCheckedEveryTick=true,Results=_results,Cries002=_waterCry002?.Receipts001},new JsonSerializerOptions{WriteIndented=true}));
+            using var surface = GetViewport().GetTexture().GetImage();
+            System.IO.File.WriteAllText(Path.Combine(Output,"animation-gallery.json"),JsonSerializer.Serialize(new
+            {
+                Status="PASS",Kind="REAL_BATTLE_RESULTS_VISUAL_GALLERY_NOT_CAMPAIGN",Moves=Cases.Length,
+                SourceTrainerCases=WaterMechanics002?0:1,CombatRngUnchangedDuringVisualTime=true,
+                TemporarySceneNodesCreated=0,OverlayChildNodesCheckedEveryTick=true,Results=_results,Cries002=_waterCry002?.Receipts001,
+                Geometry = new
+                {
+                    LogicalWidth = Size.X, LogicalHeight = Size.Y,
+                    SurfaceWidth = surface.GetWidth(), SurfaceHeight = surface.GetHeight(),
+                    OverlayX = _overlay.Position.X, OverlayY = _overlay.Position.Y,
+                    ScaleX = _overlay.Scale.X, ScaleY = _overlay.Scale.Y
+                }
+            },new JsonSerializerOptions{WriteIndented=true}));
             GetTree().Quit();
         }
         catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}

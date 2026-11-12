@@ -60,8 +60,8 @@ public partial class TraversalHost
             }
             if (raw.Phase == "Moves")
             {
-                int damageSlot = Enumerable.Range(0, raw.Moves.Count)
-                    .First(i => raw.Moves[i].Pp > 0 && MoveCatalog.Get(raw.Moves[i].Id).Power > 0);
+                int damageSlot = Enumerable.Range(0, raw.Moves.Count).First(i => raw.Moves[i].Pp > 0 &&
+                    (_route102ProofMode == "surf-attack" ? raw.Moves[i].Id == MoveId.Surf : MoveCatalog.Get(raw.Moves[i].Id).Power > 0));
                 TrainerProofKey(raw.MoveSelection == damageSlot ? Key.Z :
                     BattleMenuGrid001.Toward(raw.MoveSelection, damageSlot) switch
                     {

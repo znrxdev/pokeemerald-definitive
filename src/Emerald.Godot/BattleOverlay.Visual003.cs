@@ -132,6 +132,7 @@ public partial class BattleOverlay066
         if(Visual003?.Event is not{} e)return;
         int t=Visual003.Tick;float p=(float)t/e.Duration;int actor=e.Actor;
         if(DrawBounce002(e,t))return;
+        if (DrawSurfAttack002(e, t)) return;
         Vector2 user=Anchor003(Math.Max(0,actor)),target=Anchor003(Math.Max(0,actor)^1);
         if(e.Kind is BattleVisualKind003.TrainerEntrance or BattleVisualKind003.TrainerExit || e.MessageTag008=="TrainerChallenge")
         {

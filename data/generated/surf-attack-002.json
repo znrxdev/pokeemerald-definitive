@@ -1,0 +1,2756 @@
+{
+  "Schema": 1,
+  "Move": 57,
+  "Sound": "SE_M_SURF",
+  "SoundTick": 26,
+  "Frames": {
+    "Player": [
+      {
+        "X": -2,
+        "Y": -47,
+        "Top": 48,
+        "Bottom": 112,
+        "Eva": 1,
+        "Evb": 15,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -4,
+        "Y": -46,
+        "Top": 47,
+        "Bottom": 112,
+        "Eva": 1,
+        "Evb": 15,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -6,
+        "Y": -45,
+        "Top": 46,
+        "Bottom": 112,
+        "Eva": 2,
+        "Evb": 14,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -8,
+        "Y": -44,
+        "Top": 45,
+        "Bottom": 112,
+        "Eva": 2,
+        "Evb": 14,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -10,
+        "Y": -43,
+        "Top": 44,
+        "Bottom": 112,
+        "Eva": 3,
+        "Evb": 13,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -12,
+        "Y": -42,
+        "Top": 43,
+        "Bottom": 112,
+        "Eva": 3,
+        "Evb": 13,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -14,
+        "Y": -41,
+        "Top": 42,
+        "Bottom": 112,
+        "Eva": 4,
+        "Evb": 12,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -16,
+        "Y": -40,
+        "Top": 41,
+        "Bottom": 112,
+        "Eva": 4,
+        "Evb": 12,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -18,
+        "Y": -39,
+        "Top": 40,
+        "Bottom": 112,
+        "Eva": 5,
+        "Evb": 11,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -20,
+        "Y": -38,
+        "Top": 39,
+        "Bottom": 112,
+        "Eva": 5,
+        "Evb": 11,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -22,
+        "Y": -37,
+        "Top": 38,
+        "Bottom": 112,
+        "Eva": 6,
+        "Evb": 10,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -24,
+        "Y": -36,
+        "Top": 37,
+        "Bottom": 112,
+        "Eva": 6,
+        "Evb": 10,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -26,
+        "Y": -35,
+        "Top": 36,
+        "Bottom": 112,
+        "Eva": 7,
+        "Evb": 9,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -28,
+        "Y": -34,
+        "Top": 35,
+        "Bottom": 112,
+        "Eva": 7,
+        "Evb": 9,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -30,
+        "Y": -33,
+        "Top": 34,
+        "Bottom": 112,
+        "Eva": 8,
+        "Evb": 8,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -32,
+        "Y": -32,
+        "Top": 33,
+        "Bottom": 112,
+        "Eva": 8,
+        "Evb": 8,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -34,
+        "Y": -31,
+        "Top": 32,
+        "Bottom": 112,
+        "Eva": 9,
+        "Evb": 7,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -36,
+        "Y": -30,
+        "Top": 31,
+        "Bottom": 112,
+        "Eva": 9,
+        "Evb": 7,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -38,
+        "Y": -29,
+        "Top": 30,
+        "Bottom": 112,
+        "Eva": 10,
+        "Evb": 6,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -40,
+        "Y": -28,
+        "Top": 29,
+        "Bottom": 112,
+        "Eva": 10,
+        "Evb": 6,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -42,
+        "Y": -27,
+        "Top": 28,
+        "Bottom": 112,
+        "Eva": 11,
+        "Evb": 5,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -44,
+        "Y": -26,
+        "Top": 27,
+        "Bottom": 112,
+        "Eva": 11,
+        "Evb": 5,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -46,
+        "Y": -25,
+        "Top": 26,
+        "Bottom": 112,
+        "Eva": 12,
+        "Evb": 4,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -48,
+        "Y": -24,
+        "Top": 25,
+        "Bottom": 112,
+        "Eva": 12,
+        "Evb": 4,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -50,
+        "Y": -23,
+        "Top": 24,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -52,
+        "Y": -22,
+        "Top": 23,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -54,
+        "Y": -21,
+        "Top": 22,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -56,
+        "Y": -20,
+        "Top": 21,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -58,
+        "Y": -19,
+        "Top": 20,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -60,
+        "Y": -18,
+        "Top": 19,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -62,
+        "Y": -17,
+        "Top": 18,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -64,
+        "Y": -16,
+        "Top": 17,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -66,
+        "Y": -15,
+        "Top": 16,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -68,
+        "Y": -14,
+        "Top": 15,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -70,
+        "Y": -13,
+        "Top": 14,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -72,
+        "Y": -12,
+        "Top": 13,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -74,
+        "Y": -11,
+        "Top": 12,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -76,
+        "Y": -10,
+        "Top": 11,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -78,
+        "Y": -9,
+        "Top": 10,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -80,
+        "Y": -8,
+        "Top": 9,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -82,
+        "Y": -7,
+        "Top": 8,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -84,
+        "Y": -6,
+        "Top": 7,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -86,
+        "Y": -5,
+        "Top": 6,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -88,
+        "Y": -4,
+        "Top": 5,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -90,
+        "Y": -3,
+        "Top": 4,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -92,
+        "Y": -2,
+        "Top": 3,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -94,
+        "Y": -1,
+        "Top": 2,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -96,
+        "Y": 0,
+        "Top": 1,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -98,
+        "Y": 1,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -100,
+        "Y": 2,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -102,
+        "Y": 3,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -104,
+        "Y": 4,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -106,
+        "Y": 5,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -108,
+        "Y": 6,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -110,
+        "Y": 7,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -112,
+        "Y": 8,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -114,
+        "Y": 9,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -116,
+        "Y": 10,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -118,
+        "Y": 11,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -120,
+        "Y": 12,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -122,
+        "Y": 13,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -124,
+        "Y": 14,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -126,
+        "Y": 15,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -128,
+        "Y": 16,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -130,
+        "Y": 17,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -132,
+        "Y": 18,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -134,
+        "Y": 19,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -136,
+        "Y": 20,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -138,
+        "Y": 21,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -140,
+        "Y": 22,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -142,
+        "Y": 23,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -144,
+        "Y": 24,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -146,
+        "Y": 25,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -148,
+        "Y": 26,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -150,
+        "Y": 27,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -152,
+        "Y": 28,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -154,
+        "Y": 29,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -156,
+        "Y": 30,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -158,
+        "Y": 31,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -160,
+        "Y": 32,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -162,
+        "Y": 33,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -164,
+        "Y": 34,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -166,
+        "Y": 35,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -168,
+        "Y": 36,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -170,
+        "Y": 37,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -172,
+        "Y": 38,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -174,
+        "Y": 39,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -176,
+        "Y": 40,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -178,
+        "Y": 41,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -180,
+        "Y": 42,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -182,
+        "Y": 43,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -184,
+        "Y": 44,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -186,
+        "Y": 45,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -188,
+        "Y": 46,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -190,
+        "Y": 47,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -192,
+        "Y": 48,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -194,
+        "Y": 49,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -196,
+        "Y": 50,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -198,
+        "Y": 51,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -200,
+        "Y": 52,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -202,
+        "Y": 53,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -204,
+        "Y": 54,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -206,
+        "Y": 55,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -208,
+        "Y": 56,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -210,
+        "Y": 57,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -212,
+        "Y": 58,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -214,
+        "Y": 59,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -216,
+        "Y": 60,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -218,
+        "Y": 61,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 12,
+        "Evb": 4,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -220,
+        "Y": 62,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 12,
+        "Evb": 4,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -222,
+        "Y": 63,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 11,
+        "Evb": 5,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -224,
+        "Y": 64,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 11,
+        "Evb": 5,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -226,
+        "Y": 65,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 10,
+        "Evb": 6,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -228,
+        "Y": 66,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 10,
+        "Evb": 6,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -230,
+        "Y": 67,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 9,
+        "Evb": 7,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -232,
+        "Y": 68,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 9,
+        "Evb": 7,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -234,
+        "Y": 69,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 8,
+        "Evb": 8,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -236,
+        "Y": 70,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 8,
+        "Evb": 8,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -238,
+        "Y": 71,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 7,
+        "Evb": 9,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -240,
+        "Y": 72,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 7,
+        "Evb": 9,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -242,
+        "Y": 73,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 6,
+        "Evb": 10,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -244,
+        "Y": 74,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 6,
+        "Evb": 10,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -246,
+        "Y": 75,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 5,
+        "Evb": 11,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -248,
+        "Y": 76,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 5,
+        "Evb": 11,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -250,
+        "Y": 77,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 4,
+        "Evb": 12,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -252,
+        "Y": 78,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 4,
+        "Evb": 12,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -254,
+        "Y": 79,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 3,
+        "Evb": 13,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -256,
+        "Y": 80,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 3,
+        "Evb": 13,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -258,
+        "Y": 81,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 2,
+        "Evb": 14,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -260,
+        "Y": 82,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 2,
+        "Evb": 14,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -262,
+        "Y": 83,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 1,
+        "Evb": 15,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -264,
+        "Y": 84,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 1,
+        "Evb": 15,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -266,
+        "Y": 85,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 0,
+        "Evb": 16,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -266,
+        "Y": 85,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 0,
+        "Evb": 16,
+        "Rotation": 5,
+        "Visible": false
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 0,
+        "Evb": 16,
+        "Rotation": 5,
+        "Visible": false
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 0,
+        "Evb": 16,
+        "Rotation": 5,
+        "Visible": false
+      }
+    ],
+    "Opponent": [
+      {
+        "X": -222,
+        "Y": 255,
+        "Top": 0,
+        "Bottom": 0,
+        "Eva": 1,
+        "Evb": 15,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -220,
+        "Y": 254,
+        "Top": 0,
+        "Bottom": 1,
+        "Eva": 1,
+        "Evb": 15,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -218,
+        "Y": 253,
+        "Top": 0,
+        "Bottom": 2,
+        "Eva": 2,
+        "Evb": 14,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -216,
+        "Y": 252,
+        "Top": 0,
+        "Bottom": 3,
+        "Eva": 2,
+        "Evb": 14,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -214,
+        "Y": 251,
+        "Top": 0,
+        "Bottom": 4,
+        "Eva": 3,
+        "Evb": 13,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -212,
+        "Y": 250,
+        "Top": 0,
+        "Bottom": 5,
+        "Eva": 3,
+        "Evb": 13,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -210,
+        "Y": 249,
+        "Top": 0,
+        "Bottom": 6,
+        "Eva": 4,
+        "Evb": 12,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -208,
+        "Y": 248,
+        "Top": 0,
+        "Bottom": 7,
+        "Eva": 4,
+        "Evb": 12,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -206,
+        "Y": 247,
+        "Top": 0,
+        "Bottom": 8,
+        "Eva": 5,
+        "Evb": 11,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -204,
+        "Y": 246,
+        "Top": 0,
+        "Bottom": 9,
+        "Eva": 5,
+        "Evb": 11,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -202,
+        "Y": 245,
+        "Top": 0,
+        "Bottom": 10,
+        "Eva": 6,
+        "Evb": 10,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -200,
+        "Y": 244,
+        "Top": 0,
+        "Bottom": 11,
+        "Eva": 6,
+        "Evb": 10,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -198,
+        "Y": 243,
+        "Top": 0,
+        "Bottom": 12,
+        "Eva": 7,
+        "Evb": 9,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -196,
+        "Y": 242,
+        "Top": 0,
+        "Bottom": 13,
+        "Eva": 7,
+        "Evb": 9,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -194,
+        "Y": 241,
+        "Top": 0,
+        "Bottom": 14,
+        "Eva": 8,
+        "Evb": 8,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -192,
+        "Y": 240,
+        "Top": 0,
+        "Bottom": 15,
+        "Eva": 8,
+        "Evb": 8,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -190,
+        "Y": 239,
+        "Top": 0,
+        "Bottom": 16,
+        "Eva": 9,
+        "Evb": 7,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -188,
+        "Y": 238,
+        "Top": 0,
+        "Bottom": 17,
+        "Eva": 9,
+        "Evb": 7,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -186,
+        "Y": 237,
+        "Top": 0,
+        "Bottom": 18,
+        "Eva": 10,
+        "Evb": 6,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -184,
+        "Y": 236,
+        "Top": 0,
+        "Bottom": 19,
+        "Eva": 10,
+        "Evb": 6,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -182,
+        "Y": 235,
+        "Top": 0,
+        "Bottom": 20,
+        "Eva": 11,
+        "Evb": 5,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -180,
+        "Y": 234,
+        "Top": 0,
+        "Bottom": 21,
+        "Eva": 11,
+        "Evb": 5,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -178,
+        "Y": 233,
+        "Top": 0,
+        "Bottom": 22,
+        "Eva": 12,
+        "Evb": 4,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -176,
+        "Y": 232,
+        "Top": 0,
+        "Bottom": 23,
+        "Eva": 12,
+        "Evb": 4,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -174,
+        "Y": 231,
+        "Top": 0,
+        "Bottom": 24,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -172,
+        "Y": 230,
+        "Top": 0,
+        "Bottom": 25,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -170,
+        "Y": 229,
+        "Top": 0,
+        "Bottom": 26,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -168,
+        "Y": 228,
+        "Top": 0,
+        "Bottom": 27,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -166,
+        "Y": 227,
+        "Top": 0,
+        "Bottom": 28,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -164,
+        "Y": 226,
+        "Top": 0,
+        "Bottom": 29,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -162,
+        "Y": 225,
+        "Top": 0,
+        "Bottom": 30,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -160,
+        "Y": 224,
+        "Top": 0,
+        "Bottom": 31,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -158,
+        "Y": 223,
+        "Top": 0,
+        "Bottom": 32,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -156,
+        "Y": 222,
+        "Top": 0,
+        "Bottom": 33,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -154,
+        "Y": 221,
+        "Top": 0,
+        "Bottom": 34,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -152,
+        "Y": 220,
+        "Top": 0,
+        "Bottom": 35,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -150,
+        "Y": 219,
+        "Top": 0,
+        "Bottom": 36,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -148,
+        "Y": 218,
+        "Top": 0,
+        "Bottom": 37,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -146,
+        "Y": 217,
+        "Top": 0,
+        "Bottom": 38,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -144,
+        "Y": 216,
+        "Top": 0,
+        "Bottom": 39,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -142,
+        "Y": 215,
+        "Top": 0,
+        "Bottom": 40,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -140,
+        "Y": 214,
+        "Top": 0,
+        "Bottom": 41,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -138,
+        "Y": 213,
+        "Top": 0,
+        "Bottom": 42,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -136,
+        "Y": 212,
+        "Top": 0,
+        "Bottom": 43,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -134,
+        "Y": 211,
+        "Top": 0,
+        "Bottom": 44,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -132,
+        "Y": 210,
+        "Top": 0,
+        "Bottom": 45,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -130,
+        "Y": 209,
+        "Top": 0,
+        "Bottom": 46,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -128,
+        "Y": 208,
+        "Top": 0,
+        "Bottom": 47,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -126,
+        "Y": 207,
+        "Top": 0,
+        "Bottom": 48,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -124,
+        "Y": 206,
+        "Top": 0,
+        "Bottom": 49,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -122,
+        "Y": 205,
+        "Top": 0,
+        "Bottom": 50,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -120,
+        "Y": 204,
+        "Top": 0,
+        "Bottom": 51,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -118,
+        "Y": 203,
+        "Top": 0,
+        "Bottom": 52,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -116,
+        "Y": 202,
+        "Top": 0,
+        "Bottom": 53,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -114,
+        "Y": 201,
+        "Top": 0,
+        "Bottom": 54,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -112,
+        "Y": 200,
+        "Top": 0,
+        "Bottom": 55,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -110,
+        "Y": 199,
+        "Top": 0,
+        "Bottom": 56,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -108,
+        "Y": 198,
+        "Top": 0,
+        "Bottom": 57,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -106,
+        "Y": 197,
+        "Top": 0,
+        "Bottom": 58,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -104,
+        "Y": 196,
+        "Top": 0,
+        "Bottom": 59,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -102,
+        "Y": 195,
+        "Top": 0,
+        "Bottom": 60,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -100,
+        "Y": 194,
+        "Top": 0,
+        "Bottom": 61,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -98,
+        "Y": 193,
+        "Top": 0,
+        "Bottom": 62,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -96,
+        "Y": 192,
+        "Top": 0,
+        "Bottom": 63,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -94,
+        "Y": 191,
+        "Top": 0,
+        "Bottom": 64,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -92,
+        "Y": 190,
+        "Top": 0,
+        "Bottom": 65,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -90,
+        "Y": 189,
+        "Top": 0,
+        "Bottom": 66,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -88,
+        "Y": 188,
+        "Top": 0,
+        "Bottom": 67,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -86,
+        "Y": 187,
+        "Top": 0,
+        "Bottom": 68,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -84,
+        "Y": 186,
+        "Top": 0,
+        "Bottom": 69,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -82,
+        "Y": 185,
+        "Top": 0,
+        "Bottom": 70,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -80,
+        "Y": 184,
+        "Top": 0,
+        "Bottom": 71,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -78,
+        "Y": 183,
+        "Top": 0,
+        "Bottom": 72,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -76,
+        "Y": 182,
+        "Top": 0,
+        "Bottom": 73,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -74,
+        "Y": 181,
+        "Top": 0,
+        "Bottom": 74,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -72,
+        "Y": 180,
+        "Top": 0,
+        "Bottom": 75,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -70,
+        "Y": 179,
+        "Top": 0,
+        "Bottom": 76,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -68,
+        "Y": 178,
+        "Top": 0,
+        "Bottom": 77,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -66,
+        "Y": 177,
+        "Top": 0,
+        "Bottom": 78,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -64,
+        "Y": 176,
+        "Top": 0,
+        "Bottom": 79,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -62,
+        "Y": 175,
+        "Top": 0,
+        "Bottom": 80,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -60,
+        "Y": 174,
+        "Top": 0,
+        "Bottom": 81,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -58,
+        "Y": 173,
+        "Top": 0,
+        "Bottom": 82,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -56,
+        "Y": 172,
+        "Top": 0,
+        "Bottom": 83,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -54,
+        "Y": 171,
+        "Top": 0,
+        "Bottom": 84,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -52,
+        "Y": 170,
+        "Top": 0,
+        "Bottom": 85,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -50,
+        "Y": 169,
+        "Top": 0,
+        "Bottom": 86,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": -48,
+        "Y": 168,
+        "Top": 0,
+        "Bottom": 87,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -46,
+        "Y": 167,
+        "Top": 0,
+        "Bottom": 88,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -44,
+        "Y": 166,
+        "Top": 0,
+        "Bottom": 89,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -42,
+        "Y": 165,
+        "Top": 0,
+        "Bottom": 90,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": -40,
+        "Y": 164,
+        "Top": 0,
+        "Bottom": 91,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -38,
+        "Y": 163,
+        "Top": 0,
+        "Bottom": 92,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -36,
+        "Y": 162,
+        "Top": 0,
+        "Bottom": 93,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -34,
+        "Y": 161,
+        "Top": 0,
+        "Bottom": 94,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": -32,
+        "Y": 160,
+        "Top": 0,
+        "Bottom": 95,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -30,
+        "Y": 159,
+        "Top": 0,
+        "Bottom": 96,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -28,
+        "Y": 158,
+        "Top": 0,
+        "Bottom": 97,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -26,
+        "Y": 157,
+        "Top": 0,
+        "Bottom": 98,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": -24,
+        "Y": 156,
+        "Top": 0,
+        "Bottom": 99,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -22,
+        "Y": 155,
+        "Top": 0,
+        "Bottom": 100,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -20,
+        "Y": 154,
+        "Top": 0,
+        "Bottom": 101,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -18,
+        "Y": 153,
+        "Top": 0,
+        "Bottom": 102,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": -16,
+        "Y": 152,
+        "Top": 0,
+        "Bottom": 103,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -14,
+        "Y": 151,
+        "Top": 0,
+        "Bottom": 104,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -12,
+        "Y": 150,
+        "Top": 0,
+        "Bottom": 105,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -10,
+        "Y": 149,
+        "Top": 0,
+        "Bottom": 106,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": -8,
+        "Y": 148,
+        "Top": 0,
+        "Bottom": 107,
+        "Eva": 13,
+        "Evb": 3,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -6,
+        "Y": 147,
+        "Top": 0,
+        "Bottom": 108,
+        "Eva": 12,
+        "Evb": 4,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -4,
+        "Y": 146,
+        "Top": 0,
+        "Bottom": 109,
+        "Eva": 12,
+        "Evb": 4,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": -2,
+        "Y": 145,
+        "Top": 0,
+        "Bottom": 110,
+        "Eva": 11,
+        "Evb": 5,
+        "Rotation": 6,
+        "Visible": true
+      },
+      {
+        "X": 0,
+        "Y": 144,
+        "Top": 0,
+        "Bottom": 111,
+        "Eva": 11,
+        "Evb": 5,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": 2,
+        "Y": 143,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 10,
+        "Evb": 6,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": 4,
+        "Y": 142,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 10,
+        "Evb": 6,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": 6,
+        "Y": 141,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 9,
+        "Evb": 7,
+        "Rotation": 0,
+        "Visible": true
+      },
+      {
+        "X": 8,
+        "Y": 140,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 9,
+        "Evb": 7,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": 10,
+        "Y": 139,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 8,
+        "Evb": 8,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": 12,
+        "Y": 138,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 8,
+        "Evb": 8,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": 14,
+        "Y": 137,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 7,
+        "Evb": 9,
+        "Rotation": 1,
+        "Visible": true
+      },
+      {
+        "X": 16,
+        "Y": 136,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 7,
+        "Evb": 9,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": 18,
+        "Y": 135,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 6,
+        "Evb": 10,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": 20,
+        "Y": 134,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 6,
+        "Evb": 10,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": 22,
+        "Y": 133,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 5,
+        "Evb": 11,
+        "Rotation": 2,
+        "Visible": true
+      },
+      {
+        "X": 24,
+        "Y": 132,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 5,
+        "Evb": 11,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": 26,
+        "Y": 131,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 4,
+        "Evb": 12,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": 28,
+        "Y": 130,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 4,
+        "Evb": 12,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": 30,
+        "Y": 129,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 3,
+        "Evb": 13,
+        "Rotation": 3,
+        "Visible": true
+      },
+      {
+        "X": 32,
+        "Y": 128,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 3,
+        "Evb": 13,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": 34,
+        "Y": 127,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 2,
+        "Evb": 14,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": 36,
+        "Y": 126,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 2,
+        "Evb": 14,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": 38,
+        "Y": 125,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 1,
+        "Evb": 15,
+        "Rotation": 4,
+        "Visible": true
+      },
+      {
+        "X": 40,
+        "Y": 124,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 1,
+        "Evb": 15,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": 42,
+        "Y": 123,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 0,
+        "Evb": 16,
+        "Rotation": 5,
+        "Visible": true
+      },
+      {
+        "X": 42,
+        "Y": 123,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 0,
+        "Evb": 16,
+        "Rotation": 5,
+        "Visible": false
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 0,
+        "Evb": 16,
+        "Rotation": 5,
+        "Visible": false
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Top": 0,
+        "Bottom": 112,
+        "Eva": 0,
+        "Evb": 16,
+        "Rotation": 5,
+        "Visible": false
+      }
+    ]
+  },
+  "SourcePlanSha256": "700a13dae63ec9620b362ce69a063a27865d691eadbbd09820545ecc44b49254",
+  "SchedulingPlanSha256": "edf46b500c020f719ef86de338f3934671f5b66e9c5ea073ab184236eecbd40a",
+  "SourceHashes": {
+    "asm/macros/battle_anim_script.inc": "2754222badb22b89f63e63c68cddbd80cecb5dbfa8b17564dd47591b6cfdd970",
+    "data/battle_anim_scripts.s": "99fb4f6ed6ad92a8d1eedb837cccf5d570116b38c408d5921d71b43522c2efb2",
+    "graphics/battle_anims/backgrounds/water.png": "b6ecc5085ad63e132a9f2b7c210fa38679369c45be95879bb4ac65a2a48333b3",
+    "graphics/battle_anims/backgrounds/water_opponent.bin": "865e1932f683c9f9d35faaffd04ce3fa642ed16d3950007f5eb04fad47a80fd2",
+    "graphics/battle_anims/backgrounds/water_player.bin": "b05b5ca7448ad201e35524bd4e172c73df5b9d9b858031f345718edb4b6690ab",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "include/constants/battle_anim.h": "e264098a4574f1a1e3c67dfce3aaf9d2f06ce7f9ab980ff60cbc400b7feb7ef8",
+    "sound/song_table.inc": "52b8fcce75712ab50632f9b51ad4197efc52e5cf6882735746ca989e891159c5",
+    "sound/songs/midi/midi.cfg": "2a8258360375a167c0f4c231b14d15e601d28afa79b145938bf37efd4e6eb2fa",
+    "sound/songs/midi/se_m_surf.mid": "9b7d22242183407fb496c3fb5c524c3009bed8b50b73c526488274286d29b9d2",
+    "src/battle_anim.c": "0c039281d8f8bfb9dd377c6bc8a20b849f2411e11200a40bf6d1f80451063443",
+    "src/battle_anim_mons.c": "4224f3d3379255694a062fcb1753729ef41016a45b55ad450cd061f613170472",
+    "src/battle_anim_water.c": "ad4d31fae1088c3e97ba6937183a9158dfaccc5337750dd9a585d89b9a4ed8e5",
+    "src/graphics.c": "2b291bcdad0cdc49cef6393a93f292fedf2b8a8bde8075df5b5387d7307ac5ec",
+    "src/battle_controllers.c": "cc98d5d80bec2d02a1f74b21619cd5bf33e7c3974db3719f8d963f72572d8bd1",
+    "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+    "src/main.c": "99a8fc95cbd3b169379f0d3c7b5b1926660cab5a6b76ea6e5603a78eb3a3a444",
+    "src/task.c": "a4b2802a408dd2a006bb60fae00f825d6e46da89adf18ecb1431c880494c4f47"
+  },
+  "Boundary": "After CB1 initializes the task and CB2 RunTasks processes parent and scanline tasks",
+  "Scope": "Source Surf task-pass boundaries, two BG scroll directions, palette cycle and scanline alpha window. Native raster/audio equivalence requires separate evidence."
+}

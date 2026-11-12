@@ -152,6 +152,8 @@ public partial class OriginalCampaignSound005
         ReadBattleFeedback008();
         foreach(var id in new[]{"SE_M_TELEPORT","SE_M_SWAGGER","SE_M_MEGA_KICK2"})
             AddCue(id,_se1,"BounceOriginal002");
+        AddCue(SourceSurfAttack002.Sound, _se1, "SurfOriginal002");
+        _moveCues008.Add("Surf", [new(SourceSurfAttack002.SoundTick, SourceSurfAttack002.Sound)]);
     }
 
     private AudioStreamPlayer _experienceVoice008=null!;

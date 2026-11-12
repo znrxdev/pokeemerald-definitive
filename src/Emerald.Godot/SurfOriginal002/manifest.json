@@ -1,0 +1,147 @@
+{
+  "Schema": 1,
+  "SourcePlan": "700a13dae63ec9620b362ce69a063a27865d691eadbbd09820545ecc44b49254",
+  "SourceManifestSHA256": "1491ee04f30a1b0bd5f6c4b5c2332b2123ebca2510b46ac4aeb13e94c2dd2b8b",
+  "Images": {
+    "surf-player-0.png": {
+      "SHA256": "ce8fc8efadf07c44a08395d1b649061d175f2455d4cd262e5f205969c6332397",
+      "PixelSHA256": "bdb81c06f9a735df596f94976c7e0e382c8f528e9e43b8d8dffbcc166589c92d",
+      "Width": 512,
+      "Height": 256
+    },
+    "surf-player-1.png": {
+      "SHA256": "333a759349d5c60d3d36867ea94866c50fd70706166515f82a6341beda91727b",
+      "PixelSHA256": "f8ce16b5aacf2820e8d8785655ca34b9b5d6fdda54bbab106fcfc1690417686d",
+      "Width": 512,
+      "Height": 256
+    },
+    "surf-player-2.png": {
+      "SHA256": "9d815399fb22cb49bf624d151d1be9040bc1e5261a8f616640a642ca3baff49a",
+      "PixelSHA256": "1f7fdd907ba55bf5724721d04cc4096d527bdf1f2e82bf32e7bd1feaeedd31f6",
+      "Width": 512,
+      "Height": 256
+    },
+    "surf-player-3.png": {
+      "SHA256": "387140235052a9537937e22e04be10b8f5dd692892f16b7023de02e2ff541a3e",
+      "PixelSHA256": "3d9f757c7c604d3dcf352506dc23a0d395f03b89be7533f5e74faf3455e36349",
+      "Width": 512,
+      "Height": 256
+    },
+    "surf-player-4.png": {
+      "SHA256": "3bfa9c0c120aed1cab64a652feecb4ab89e2d11d1d80ca6c95e457107ce6fb97",
+      "PixelSHA256": "3b9d05657cc00414d11064e4ced0d439ba528a8675cde46cc33c62e12c26cad5",
+      "Width": 512,
+      "Height": 256
+    },
+    "surf-player-5.png": {
+      "SHA256": "d26d2295846716e9542f5ad26266e99f8897833cbec8aa5f968ad79ccec802a1",
+      "PixelSHA256": "987bb7aa16f25571e3a13e9f28b47990472792e22d23fa4da0f49037108d86e9",
+      "Width": 512,
+      "Height": 256
+    },
+    "surf-player-6.png": {
+      "SHA256": "6311ffc0c23d3db1d7d2c2bc50114f093f4dec66f79e108ff04ebdb7cc1d338f",
+      "PixelSHA256": "b056b1a29cda27e695dd6789adba996f0c2e5ebf9e6e08f25d4db6de4d358f7c",
+      "Width": 512,
+      "Height": 256
+    },
+    "surf-opponent-0.png": {
+      "SHA256": "740a9144a72ea992595baf2fc4ff0e89be93f0339f2e77a4046267c0098092cd",
+      "PixelSHA256": "7c86e087850ee4fa1ecfe904458a6e251f0947310bc4a0edefbaee942cab3015",
+      "Width": 512,
+      "Height": 256
+    },
+    "surf-opponent-1.png": {
+      "SHA256": "819953958550eace39a88de8f1cf7e65e85c5f7e992a5f59c213e64a01bb686c",
+      "PixelSHA256": "8830e0f4d21b6db498375aaf7dbfd2a6b50d4c903dbe2a0a0c99fd3df2542aae",
+      "Width": 512,
+      "Height": 256
+    },
+    "surf-opponent-2.png": {
+      "SHA256": "d4ed1dc25f84bd51dfa2bd87db57acc27849f2df185a0a07c92529b1ceaf88f2",
+      "PixelSHA256": "016f81a365c2d4b775a2e27ccab6509b6fde1087ad3ff41629e8714c72263c11",
+      "Width": 512,
+      "Height": 256
+    },
+    "surf-opponent-3.png": {
+      "SHA256": "75c2a8045c14988b1b75b8b4227ab8727ae0ac08fa6afbe1c9d7f33147b0ac58",
+      "PixelSHA256": "a13adf521007200b2f1e32e0c26c77ce4455abef964bbebcdce9bd3774dcc06b",
+      "Width": 512,
+      "Height": 256
+    },
+    "surf-opponent-4.png": {
+      "SHA256": "37e387d541fda75e554efb561dd927a2cb37dfa980afdd153b89d19952cdf2e1",
+      "PixelSHA256": "a9e983f192c248938849c02da61373600e9b1def3877d69fcc924aecbdd4dbb8",
+      "Width": 512,
+      "Height": 256
+    },
+    "surf-opponent-5.png": {
+      "SHA256": "460e19f19707f014169d087bec3cf8ac088c991ae155f12ecd255a1f6b79e1af",
+      "PixelSHA256": "407555bfa22dcfeaeb7bee971f61195dc765de45082c570117834bcdc21a7db1",
+      "Width": 512,
+      "Height": 256
+    },
+    "surf-opponent-6.png": {
+      "SHA256": "464447f0be79f44b6e02057e05e56b16893c89117db82275528ca03eadccd394",
+      "PixelSHA256": "bdb4522762eabb80da2728550e281f0179d41ad0f553b9153e4920a26c76827a",
+      "Width": 512,
+      "Height": 256
+    }
+  },
+  "SourceFiles": {
+    "asm/macros/battle_anim_script.inc": "2754222badb22b89f63e63c68cddbd80cecb5dbfa8b17564dd47591b6cfdd970",
+    "data/battle_anim_scripts.s": "99fb4f6ed6ad92a8d1eedb837cccf5d570116b38c408d5921d71b43522c2efb2",
+    "graphics/battle_anims/backgrounds/water.png": "b6ecc5085ad63e132a9f2b7c210fa38679369c45be95879bb4ac65a2a48333b3",
+    "graphics/battle_anims/backgrounds/water_opponent.bin": "865e1932f683c9f9d35faaffd04ce3fa642ed16d3950007f5eb04fad47a80fd2",
+    "graphics/battle_anims/backgrounds/water_player.bin": "b05b5ca7448ad201e35524bd4e172c73df5b9d9b858031f345718edb4b6690ab",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "include/constants/battle_anim.h": "e264098a4574f1a1e3c67dfce3aaf9d2f06ce7f9ab980ff60cbc400b7feb7ef8",
+    "sound/song_table.inc": "52b8fcce75712ab50632f9b51ad4197efc52e5cf6882735746ca989e891159c5",
+    "sound/songs/midi/midi.cfg": "2a8258360375a167c0f4c231b14d15e601d28afa79b145938bf37efd4e6eb2fa",
+    "sound/songs/midi/se_m_surf.mid": "9b7d22242183407fb496c3fb5c524c3009bed8b50b73c526488274286d29b9d2",
+    "src/battle_anim.c": "0c039281d8f8bfb9dd377c6bc8a20b849f2411e11200a40bf6d1f80451063443",
+    "src/battle_anim_mons.c": "4224f3d3379255694a062fcb1753729ef41016a45b55ad450cd061f613170472",
+    "src/battle_anim_water.c": "ad4d31fae1088c3e97ba6937183a9158dfaccc5337750dd9a585d89b9a4ed8e5",
+    "src/graphics.c": "2b291bcdad0cdc49cef6393a93f292fedf2b8a8bde8075df5b5387d7307ac5ec",
+    "src/battle_controllers.c": "cc98d5d80bec2d02a1f74b21619cd5bf33e7c3974db3719f8d963f72572d8bd1",
+    "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+    "src/main.c": "99a8fc95cbd3b169379f0d3c7b5b1926660cab5a6b76ea6e5603a78eb3a3a444",
+    "src/task.c": "a4b2802a408dd2a006bb60fae00f825d6e46da89adf18ecb1431c880494c4f47"
+  },
+  "Audio": {
+    "Frames": 78491,
+    "SHA256": "b99f8d2df62fa8422c7fe6cba7676c9a71501a160d48dde142f4207ddd5c7926",
+    "Command": [
+      "C:\\Users\\PC\\Documents\\Codex\\opening-route103-full-campaign-001\\tools\\original-audio005\\build-a047cdef\\poryaaaa_render.exe",
+      "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+      "rs_sfx_2",
+      "--midi",
+      "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\r22-water-battlefield-r1\\forge-output\\surf-attack-presentation\\sound\\songs\\midi\\se_m_surf.mid",
+      "--player",
+      "se1",
+      "--song-volume",
+      "127",
+      "--reverb",
+      "50",
+      "--quantize",
+      "--gba-tempo-grid",
+      "--pcm-mix-rate",
+      "42048",
+      "--polyphony",
+      "5",
+      "--sample-rate",
+      "44100",
+      "--loop-count",
+      "1",
+      "--fadeout",
+      "0",
+      "--tail",
+      "0.12",
+      "--output",
+      "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\r45-surf-attack-r3\\projected\\se_m_surf.wav"
+    ],
+    "RendererSHA256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4"
+  },
+  "CallbackFrames": 136,
+  "Status": "SOURCE_PROJECTION_VERIFIED"
+}
