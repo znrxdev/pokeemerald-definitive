@@ -25,7 +25,8 @@ public partial class TraversalHost
             if (!_normalCampaign || _evidence is null || _session.Events is not { } events)
                 throw new InvalidOperationException("Route 102 proof requires normal Continue and private evidence.");
             var view = _session.Snapshot;
-            if (++_route102ProofFrames > (_route102ProofMode.StartsWith("shared-pc",StringComparison.Ordinal)?18000:7200))
+            if (++_route102ProofFrames > (_route102ProofMode.StartsWith("shared-pc",StringComparison.Ordinal) ||
+                OS.GetCmdlineUserArgs().Contains("--continue-wally002") ? 18000 : 7200))
                 throw new InvalidOperationException($"Route 102 proof stalled: {view} {events.Snapshot.LastResult}");
             if (_session.WildFailure is {} failure) throw new InvalidOperationException(failure);
             if (events.Snapshot.LastResult.StartsWith("EventFailed", StringComparison.Ordinal))

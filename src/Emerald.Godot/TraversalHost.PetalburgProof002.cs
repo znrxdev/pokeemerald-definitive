@@ -39,9 +39,13 @@ public partial class TraversalHost
                 }).First();
                 if(trainer.MoveSelection!=desired)
                 {
-                    var commands=new[]{CampaignBattleCommand.Up,CampaignBattleCommand.Down,CampaignBattleCommand.Left,CampaignBattleCommand.Right};
-                    int moveDirection=Array.FindIndex(commands,c=>BattleMenuGrid001.Navigate(trainer.MoveSelection,trainer.Moves.Count,c)==desired);
-                    TrainerProofKey(new[]{Key.Up,Key.Down,Key.Left,Key.Right}[Math.Max(0,moveDirection)]);return;
+                    var command=BattleMenuGrid001.Toward(trainer.MoveSelection,desired);
+                    TrainerProofKey(command switch
+                    {
+                        CampaignBattleCommand.Up=>Key.Up,CampaignBattleCommand.Down=>Key.Down,
+                        CampaignBattleCommand.Left=>Key.Left,CampaignBattleCommand.Right=>Key.Right,
+                        _=>throw new InvalidOperationException("The move cursor already reached its target.")
+                    });return;
                 }
             }
             TrainerProofKey(Key.Z);return;
@@ -94,6 +98,15 @@ public partial class TraversalHost
         if(_petalburgProofStage002==3 && _petalburgBagStage002==7)
         {
             Inject(null);if(_session.SaveBlockedReason is not null)return;
+            if(OS.GetCmdlineUserArgs().Contains("--continue-wally002"))
+            {
+                TrainerProofKey(Key.F5);
+                using var snapshot=System.IO.File.Open(Path.Combine(_evidence!,"legal-services-before-wally-save.json"),FileMode.CreateNew);
+                snapshot.Write(System.IO.File.ReadAllBytes(SaveFile));
+                GD.Print("PETALBURG002_LEGAL_SERVICES_CONTINUING_WALLY");
+                _route102ProofMode="wally";
+                return;
+            }
             TrainerProofKey(Key.F5);FinishPetalburgProof002();return;
         }
         bool center=_petalburgProofStage002<=1;
