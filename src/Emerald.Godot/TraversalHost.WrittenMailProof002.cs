@@ -1,5 +1,6 @@
 #if DEBUG
 using Emerald.Application;
+using Emerald.Battle;
 using Emerald.Core;
 using Emerald.World;
 using Godot;
@@ -7,17 +8,20 @@ using System.Text.Json;
 
 public partial class TraversalHost
 {
-    private enum WrittenMailProofPhase002 { Begin, Write, ReadParty, Take, Walk, ReadPc, Give, ClosePc, Save, Finish }
+    private enum WrittenMailProofPhase002 { Begin, Write, ReadParty, Take, Walk, ReadPc, Give, ClosePc, Save, Finish, Wild }
     private static readonly ushort[] WrittenMailProofWords002 = [533,65535,65535,65535,65535,65535,65535,65535,519];
     private readonly HashSet<string> _writtenMailPhotos002 = [];
     private WrittenMailProofPhase002 _writtenMailPhase002;
     private int _writtenMailStep002;
     private string? _writtenMailStartHash002;
     private Sfc32State _writtenMailRng002;
+    private bool _mailWildAlternate002;
+    private uint _mailWildCarrier002;
 
     private void DriveWrittenMailProof002()
     {
-        bool read = _route102ProofMode == "written-mail-read";
+        bool wild = _route102ProofMode == "written-mail-wild";
+        bool read = wild || _route102ProofMode == "written-mail-read";
         if (!read && _orangeMailProofStep002 < 8) { DriveOrangeMailProof002(); return; }
 
         var events = _session.Events!;
@@ -33,6 +37,11 @@ public partial class TraversalHost
             _writtenMailRng002 = _session.GameState.RandomState;
             if (read) AssertWrittenMailProofLetter002(_session.GameState.CampaignServices005!.MailboxSnapshot002()[0]);
             _writtenMailPhase002 = read ? WrittenMailProofPhase002.Walk : WrittenMailProofPhase002.Write;
+        }
+        if (_writtenMailPhase002 == WrittenMailProofPhase002.Wild)
+        {
+            DriveMailWildProof002(press);
+            return;
         }
         if (menu.MailEditor002 is { } editor)
         {
@@ -85,7 +94,14 @@ public partial class TraversalHost
                 Inject(direction?.ToString());
                 break;
             case WrittenMailProofPhase002.ClosePc:
-                _writtenMailPhase002 = read ? WrittenMailProofPhase002.Finish : WrittenMailProofPhase002.Save;
+                if (wild)
+                {
+                    var carrier = _session.Party.Slots[0]!;
+                    AssertWrittenMailProofLetter002(carrier.HeldMail002);
+                    _mailWildCarrier002 = carrier.Personality;
+                    _writtenMailPhase002 = WrittenMailProofPhase002.Wild;
+                }
+                else _writtenMailPhase002 = read ? WrittenMailProofPhase002.Finish : WrittenMailProofPhase002.Save;
                 break;
             case WrittenMailProofPhase002.Save:
                 if (press) DriveWrittenMailSave002();
@@ -272,6 +288,89 @@ public partial class TraversalHost
             PrivatePartyPositionFlagsRngInjected = false
         }, new JsonSerializerOptions { WriteIndented = true });
         GD.Print("WRITTEN_MAIL002 PASS " + _route102ProofMode);
+        FinishPokedexProcess002();
+    }
+
+    private void DriveMailWildProof002(bool press)
+    {
+        var view = _session.Snapshot;
+        if (_session.WildMenu is { } menu)
+        {
+            Inject(null);
+            if (!press) return;
+            if (view.Map != "MAP_ROUTE102") throw new InvalidOperationException("Expected a Route 102 encounter.");
+            var battle = menu.Snapshot;
+            if (battle.Phase == "Actions" && WrittenMailPhoto002("mail-wild-actions")) return;
+            if (battle.Phase == "Moves")
+            {
+                int index = Enumerable.Range(0, battle.Moves.Count).First(i =>
+                    battle.Moves[i].Pp > 0 && MoveCatalog.Get(battle.Moves[i].Id).Power > 0);
+                if (battle.MoveSelection != index)
+                {
+                    TrainerProofKey(BattleMenuGrid001.Toward(battle.MoveSelection, index) switch
+                    {
+                        CampaignBattleCommand.Up => Key.Up, CampaignBattleCommand.Down => Key.Down,
+                        CampaignBattleCommand.Left => Key.Left, _ => Key.Right
+                    });
+                    return;
+                }
+            }
+            if (battle.Phase == "Actions" && menu.Results.Any(result => result.Turn is not null) &&
+                battle.ActionSelection != 3)
+                TrainerProofKey(battle.ActionSelection < 2 ? Key.Down : Key.Right);
+            else TrainerProofKey(Key.Z);
+            return;
+        }
+
+        var events = _session.Events!;
+        if (events.IsActive || events.RequiresNeutralInput || _session.WarpSnapshot.InputLocked ||
+            _session.WarpSnapshot.RequiresNeutralInput || _session.Lifecycle?.InputLocked == true ||
+            _session.WildRequiresNeutralInput)
+        {
+            Inject(null);
+            if (press && events.CanConfirmDialogue) TrainerProofKey(Key.Z);
+            return;
+        }
+        if (_session.LastWildResults.Any(result => result.Turn is not null))
+        {
+            Inject(null);
+            if (_session.SaveBlockedReason is null) FinishMailWildProof002();
+            return;
+        }
+
+        if (view.Map == "MAP_ROUTE102" && view.Y == 6 && view.X == (_mailWildAlternate002 ? 4 : 3))
+            _mailWildAlternate002 = !_mailWildAlternate002;
+        Facing? next = view.Map switch
+        {
+            ProfileCenter002 => StoryReplay066.Toward(_session, 7, 8),
+            "MAP_PETALBURG_CITY" when view is { X: 29, Y: 16 } => Facing.Right,
+            "MAP_PETALBURG_CITY" => StoryReplay066.Toward(_session, 29, 16),
+            "MAP_ROUTE102" => StoryReplay066.Toward(_session, _mailWildAlternate002 ? 4 : 3, 6),
+            _ => throw new InvalidOperationException("Unexpected map after leaving the mailbox: " + view.Map)
+        };
+        Inject(next?.ToString());
+    }
+
+    private void FinishMailWildProof002()
+    {
+        var carrier = _session.Party.Slots[0]!;
+        AssertWrittenMailProofLetter002(carrier.HeldMail002);
+        if (carrier.Personality != _mailWildCarrier002 || carrier.HeldItem != ItemId.OrangeMail ||
+            _session.GameState.CampaignServices005!.MailboxSnapshot002().Any(row => row is not null) ||
+            _session.GameState.Inventory.Count(ItemId.OrangeMail) != 0 || ProfileProofSaveHash002() != _writtenMailStartHash002)
+            throw new InvalidOperationException("The battle changed the mail owner or private seed.");
+
+        var encounter = _session.WildObservations.Last(row => row.Result.Status == WildStepStatus.Encountered);
+        using var output = System.IO.File.Open(Path.Combine(_evidence!, "mail-wild-result002.json"), FileMode.CreateNew);
+        JsonSerializer.Serialize(output, new
+        {
+            Status = "PASS_DIRECTED", CappedFps = Engine.MaxFps, Encounter = encounter,
+            Turns = _session.LastWildResults.Where(result => result.Turn is not null).ToArray(),
+            carrier.Personality, carrier.CurrentHp, carrier.HeldItem, carrier.HeldMail002, carrier.Moves,
+            _session.GameState.RandomState, SaveSha256 = _writtenMailStartHash002,
+            _session.Snapshot.Map, _session.Snapshot.X, _session.Snapshot.Y, GameplayAutonomy = "NOT_TESTED"
+        }, new JsonSerializerOptions { WriteIndented = true });
+        GD.Print("MAIL_WILD002 PASS");
         FinishPokedexProcess002();
     }
 }

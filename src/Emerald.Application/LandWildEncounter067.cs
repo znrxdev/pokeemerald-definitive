@@ -78,7 +78,8 @@ public sealed class LandWildEncounter067
             lead.HeldItem is not (null or ItemId.BigRoot or ItemId.MentalHerb or ItemId.PowerHerb
                 or ItemId.PechaBerry or ItemId.OranBerry or ItemId.BrightPowder or ItemId.Potion or ItemId.Revive or ItemId.PrettyFeather
                 or ItemId.MysticWater or ItemId.PoisonBarb
-                or ItemId.GreatBall or ItemId.SuperPotion or ItemId.Repel or ItemId.XAttack or ItemId.XDefense or ItemId.XSpeed))
+                or ItemId.GreatBall or ItemId.SuperPotion or ItemId.Repel or ItemId.XAttack or ItemId.XDefense or ItemId.XSpeed
+                or ItemId.OrangeMail))
             return Result(WildStepStatus.Unsupported,"Encounter modifier requires a source-reviewed handler");
         if(_steps<Data.ImmunitySteps){_steps++;_previousBehavior=behavior;return Result(WildStepStatus.Immunity,"Source post-battle encounter immunity");}
         bool eligible=surfing?SourceSurfRules002.HasWaterEncounters(behavior):Data.LandBehaviors.Contains(behavior);

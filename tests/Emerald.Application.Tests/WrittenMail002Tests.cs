@@ -307,6 +307,40 @@ public sealed class WrittenMail002Tests
     }
 
     [Theory]
+    [InlineData(2, false)]
+    [InlineData(16, true)]
+    public void OrangeMailPreservesTheSourceEncounterDrawsAndOpponent(int behavior, bool surfing)
+    {
+        const string map = "MAP_ROUTE102";
+        var creation = new Sfc32Random(1);
+        var bare = CampaignBattleRules066.Create(SpeciesId.Treecko, 5, ref creation);
+        var letter = new WrittenMail002(ItemId.OrangeMail, (ushort)SpeciesId.Treecko, "HOENN", 21, Words);
+        var carrier = (bare with { HeldItem = letter.Item, HeldMail002 = letter }).Validate();
+        var expectedState = ApplicationGameState.Empty(17);
+        var actualState = ApplicationGameState.Empty(17);
+        var expected = new LandWildEncounter067(expectedState);
+        var actual = new LandWildEncounter067(actualState);
+        bool encountered = false;
+        for (int step = 0; step < 600 && !encountered; step++)
+        {
+            var plain = expected.Step(map, behavior, bare, surfing: surfing);
+            var mailed = actual.Step(map, behavior, carrier, surfing: surfing);
+            Assert.NotEqual(WildStepStatus.Unsupported, plain.Status);
+            Assert.Equal(plain with { Opponent = null }, mailed with { Opponent = null });
+            Assert.Equal(plain.After, actualState.RandomState);
+            if (plain.Opponent is not { } source) continue;
+            var opponent = Assert.IsType<PartyPokemon>(mailed.Opponent);
+            Assert.Equal(source.Pokemon, opponent.Pokemon);
+            Assert.Equal(source.Personality, opponent.Personality);
+            Assert.Equal(source.HeldItem, opponent.HeldItem);
+            Assert.Equal(source.Moves.AsEnumerable(), opponent.Moves.AsEnumerable());
+            encountered = true;
+        }
+        Assert.True(encountered);
+        Assert.Same(letter, carrier.HeldMail002);
+    }
+
+    [Theory]
     [InlineData("missing-held-item")]
     [InlineData("unknown-word")]
     [InlineData("mailbox-capacity")]
