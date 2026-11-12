@@ -9,7 +9,7 @@ namespace Emerald.Application.Tests;
 public sealed class SurfField002Tests
 {
     private static TraversalSession AtShore(PlayerAvatar avatar, bool badge, bool learned,
-        string map = "MAP_ROUTE102", ushort x = 39, ushort y = 2, uint seed = 1)
+        string map = "MAP_ROUTE102", ushort x = 39, ushort y = 2, uint seed = 1, Sfc32State? encounterRandom = null)
     {
         var original = LegalNewGameTests.New(avatar, seed);
         LegalNewGameTests.SettleTruck(original);
@@ -24,6 +24,8 @@ public sealed class SurfField002Tests
         original.Party.SetSlot(0, mon);
         original.Party.SelectActive(0);
         var owner = original.CaptureGameSave();
+        if (encounterRandom is { } prepared)
+            owner = owner with { WorldRandom = new(prepared.A, prepared.B, prepared.C, prepared.Counter, prepared.Stream) };
         var location = shell.CaptureGameSave();
         var world = location.World with
         {
@@ -163,27 +165,71 @@ public sealed class SurfField002Tests
         Assert.False(session.IsRunningStep002);
     }
 
-    [Fact]
-    public void PendingWaterBattlesLeaveRngAndPartyIntactAcrossCompletedSurfSteps()
+    [Theory]
+    [InlineData("MAP_ROUTE102",39,2,16,183,21,CampaignBattleTerrain002.Pond)]
+    [InlineData("MAP_ROUTE103",21,8,21,72,26,CampaignBattleTerrain002.Water)]
+    public void ACompletedOrdinarySurfStepStartsTheSharedBattleWithTheSourceWaterProfile(
+        string map, ushort shoreX, ushort y, int behavior, ushort species, byte level, CampaignBattleTerrain002 terrain)
     {
-        var session = AtShore(PlayerAvatar.Brendan, true, true, "MAP_ROUTE103", 21, 8, seed: 2);
+        var session = AtShore(PlayerAvatar.Brendan, true, true, map, shoreX, y, seed: 3,
+            encounterRandom: new Sfc32State(999046198, 352751775, 428208637, 17, 1));
         var before = session.GameState.RandomState;
         var member = session.Party.Active;
         AnswerShore(session, true);
         for (int i = 0; i < 138; i++) session.Tick(null);
-        for (int i = 0; i < 96; i++)
-        {
-            Facing direction = i % 2 == 0 ? Facing.Right : Facing.Left;
-            for (int tick = 0; tick < 16 && session.Snapshot.RemainingTicks != 0; tick++) session.Tick(null);
-            int expectedX = direction == Facing.Right ? 23 : 22;
-            for (int tick = 0; tick < 16 && (session.Snapshot.X != expectedX || session.Snapshot.RemainingTicks != 0); tick++)
-                session.Tick(direction);
-            Assert.Equal((expectedX, 8), (session.Snapshot.X, session.Snapshot.Y));
-        }
         Assert.True(session.IsSurfing002);
-        Assert.True(session.Snapshot.CompletedSteps >= 97);
         Assert.Empty(session.WildObservations);
         Assert.Equal(before, session.GameState.RandomState);
+        for (int i = 0; i < 12; i++) session.Tick(null);
+        Assert.Empty(session.WildObservations);
+
+        for (int i = 0; i < 7; i++)
+        {
+            Facing direction = i % 2 == 0 ? Facing.Right : Facing.Left;
+            if (session.Snapshot.Facing != direction)
+            {
+                var turnRandom = session.GameState.RandomState;
+                Assert.True(session.TryCommand(direction));
+                Assert.Equal("Turning", session.Snapshot.Phase);
+                for (int tick = 0; tick < TraversalSession.TurnTicks; tick++) session.Tick(null);
+                Assert.Equal(i, session.WildObservations.Count);
+                Assert.Equal(turnRandom, session.GameState.RandomState);
+            }
+            Assert.True(session.TryCommand(direction));
+            var stepRandom = session.GameState.RandomState;
+            for (int tick = 1; tick < SourceSurfRules002.StepTicks; tick++) session.Tick(null);
+            Assert.Equal(i, session.WildObservations.Count);
+            Assert.Equal(stepRandom, session.GameState.RandomState);
+            Assert.Null(session.WildBattle);
+            session.Tick(null);
+            Assert.Null(session.WildFailure);
+            Assert.Equal(i + 1, session.WildObservations.Count);
+            var observation = session.WildObservations[i];
+            Assert.Equal(behavior, observation.Behavior);
+            Assert.Equal((shoreX + (i % 2 == 0 ? 2 : 1), (int)y), (observation.X, observation.Y));
+            if (i < 4)
+            {
+                Assert.Equal(WildStepStatus.Immunity, observation.Result.Status);
+                Assert.Equal(before, session.GameState.RandomState);
+            }
+        }
+
+        // Literal seed-3 vectors from the independent native-derived water corpus.
+        var result = session.WildObservations[^1].Result;
+        Assert.Equal(WildStepStatus.Encountered, result.Status);
+        Assert.Equal(new Sfc32State(3855047461, 300280516, 2941492365, 19, 1), result.Before);
+        Assert.Equal(new Sfc32State(708127709, 1144982986, 789723575, 25, 1), result.After);
+        Assert.Equal(result.After, session.GameState.RandomState);
+        Assert.Equal(45, result.RateRoll);
+        Assert.Equal(25, result.SlotRoll);
+        Assert.Equal(1817935988u, result.Opponent!.Personality);
+        var view = Assert.IsType<EncounterBattleMenu067>(session.WildMenu).Snapshot;
+        Assert.Equal((SpeciesId)species, view.Opponent);
+        Assert.Equal(level, view.OpponentLevel);
+        Assert.Equal(terrain, view.Terrain002);
+        Assert.True(session.WildOwnsInput);
+        Assert.NotNull(session.SaveBlockedReason);
+        Assert.False(session.TryCommand(Facing.Left));
         Assert.Same(member, session.Party.Active);
     }
 }

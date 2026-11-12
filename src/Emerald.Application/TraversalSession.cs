@@ -242,6 +242,7 @@ public sealed partial class TraversalSession : IEventWarpService
                     _signals.Add(new(_tick,_step,"CoordTriggerRecognized",_to.Map,_to.X,_to.Y,$"{e.Index}:{e.Script}; {e.Variable}={e.Value}; executor NOT_RUN"));
             }
             bool entered=_phase is "Walking" or "Transition" or "LedgeJump" or "SurfMount" or "SurfDismount";
+            bool surfTransfer = _phase is "SurfMount" or "SurfDismount";
             if(_phase=="SurfMount")
             {
                 _signals.Add(new(_tick,_step,"SurfFieldEffectCompleted",_world.CurrentMap,_world.Position.X,_world.Position.Y,_surfAction002!.Owner));
@@ -260,7 +261,8 @@ public sealed partial class TraversalSession : IEventWarpService
                     && WorldWarpResolver.Find(Catalogue.Find(_world.CurrentMap)!,_world.Position.X,_world.Position.Y,_world.Elevation)>=0)
                 { _warpRollback=_fromBeforeStep;BeginWarp(); }
                 if(AdvanceRepelOnCompletedStep002(coordinateCandidate))return Snapshot;
-                TryWildOnCompletedStep(coordinateCandidate);
+                // Surf uses held field-effect movement for its shore jumps.
+                if (!surfTransfer) TryWildOnCompletedStep(coordinateCandidate);
             }
         }
         return Snapshot;

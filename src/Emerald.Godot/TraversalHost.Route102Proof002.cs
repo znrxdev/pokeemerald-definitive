@@ -64,6 +64,8 @@ public partial class TraversalHost
             {DriveWallyHouseProof002();return;}
             if(_route102ProofMode is "surf-locked" or "surf-write" or "surf-read" or "surf-party")
             {DriveSurfProof002();return;}
+            if (_route102ProofMode is "surf-encounter" or "surf-encounter-read")
+            { DriveSurfEncounterProof002(); return; }
             if (_route102ProofMode is "read" or "tiana-read")
             {
                 if (_session.SaveBlockedReason is null) FinishRoute102Proof002();

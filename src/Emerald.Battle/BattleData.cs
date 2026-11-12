@@ -9,7 +9,7 @@ public enum MoveId : ushort
     IceBeam = 58, PoisonPowder = 77, SleepPowder = 79, ThunderWave = 86, Toxic = 92,
     Thunderbolt = 85, Meditate = 96, ConfuseRay = 109, Bide = 117, Sludge = 124, Amnesia = 133, Detect = 197, Charm = 204, Yawn = 281,
     Confusion = 93, Teleport = 100, DoubleTeam = 104, QuickAttack = 98, Screech = 103, DisarmingVoice = 574,
-    WaterGun = 55, Ember = 52, FirePunch = 7, ThunderPunch = 9, Absorb = 71, Peck = 64,
+    WaterGun = 55, Surf = 57, Ember = 52, FirePunch = 7, ThunderPunch = 9, Absorb = 71, Peck = 64,
     PoisonSting = 40, StringShot = 81, Howl = 336, WingAttack = 17,
     MudSlap = 189, Waterfall = 127, ShadowBall = 247,
     Bind = 20, Wrap = 35, DefenseCurl = 111, MudSport = 300, RockThrow = 88, Harden = 106, RockTomb = 317, Block = 335,

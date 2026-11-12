@@ -20,23 +20,30 @@ public sealed partial class TraversalSession
     private void ResetWildOnMapEntry()=>_wildEncounters?.ResetOnEntry();
     private void TryWildOnCompletedStep(bool coordinateCandidate)
     {
-        if(!IsCampaign||coordinateCandidate||Events?.IsActive==true||Events?.RequiresNeutralInput==true||_lifecycle?.Snapshot.InputLocked==true||_warpTicks!=0||_warpNeutral||_wildNeutral||WildOwnsInput||Party.UsableSlots().Count==0)return;
-        // The aquatic tables are verified in isolation. Field encounters must
-        // wait for the original water battlefield and executable slot profiles.
-        if(IsSurfing002)return;
-        if(Party.Active is null||Party.Active.IsFainted)Party.SelectActive(Party.UsableSlots()[0]);
+        if(!IsCampaign||coordinateCandidate||Events?.IsActive==true||Events?.RequiresNeutralInput==true||_lifecycle?.Snapshot.InputLocked==true||_warpTicks!=0||_warpNeutral||_wildNeutral||WildOwnsInput)return;
+        var usable = Party.UsableSlots();
+        if (usable.Count == 0) return;
+        bool surfing = IsSurfing002;
+        int behavior = _world.EffectiveCell(_world.CurrentMap, _world.Position.X, _world.Position.Y)!.Behavior;
+        if (surfing && !SourceSurfRules002.IsOrdinaryWater(behavior)) return;
+
         _wildEncounters??=new(GameState);var before=GameState.CaptureBattleRollback();var checkpoint=_wildEncounters.CaptureCheckpoint104();
         try
         {
-            int behavior=_world.EffectiveCell(_world.CurrentMap,_world.Position.X,_world.Position.Y)!.Behavior;
             // Overworld abilities are read from the first party slot, including
             // a fainted lead. Battle still uses the first usable participant.
-            var result=_wildEncounters.Step(_world.CurrentMap,behavior,Party.Slots[0] ?? Party.Active!,
-                repelSteps:_world.GetVar("VAR_REPEL_STEP_COUNT"));
-            _wildObservations.Add(new(_tick,_step,_world.CurrentMap,_world.Position.X,_world.Position.Y,behavior,result));
-            if(result.Status==WildStepStatus.Unsupported){WildFailure=result.Reason;return;}
-            if(result.Opponent is null)return;
-            var opponent=result.Opponent;
+            var active = Party.Active is { IsFainted: false } member ? member : Party.Slots[usable[0]]!;
+            var result = _wildEncounters.Step(_world.CurrentMap, behavior, Party.Slots[0] ?? active,
+                repelSteps: _world.GetVar("VAR_REPEL_STEP_COUNT"), surfing: surfing);
+            var observation = new WildEncounterObservation001(_tick, _step, _world.CurrentMap, _world.Position.X,
+                _world.Position.Y, behavior, result);
+            if (result.Opponent is not { } opponent)
+            {
+                _wildObservations.Add(observation);
+                if (result.Status == WildStepStatus.Unsupported) WildFailure = result.Reason;
+                return;
+            }
+            if (Party.Active is null || Party.Active.IsFainted) Party.SelectActive(usable[0]);
             if(GameState.PlayerIdentity is not null && GameState.CampaignServices005 is not null)
             {
                 ushort section=LandWildEncounter067.RegionMapSection(_world.CurrentMap);
@@ -47,8 +54,14 @@ public sealed partial class TraversalSession
                 _world.HasFlag("FLAG_SYS_POKEDEX_GET") && _world.HasFlag("FLAG_ADVENTURE_STARTED");
             int badges=Enumerable.Range(1,8).Count(badge=>_world.HasFlag($"FLAG_BADGE{badge:00}_GET"));
             bool charm=GameState.Inventory.Snapshot().Keys.Any(item=>ItemCatalog.TryGet((ushort)item,out var data)&&data.Identifier=="ITEM_CATCHING_CHARM");
-            WildBattle=new("wild:"+(++_encounterSequence),GameState,opponent,new(badges,0,charm),captureAllowed:capture);
-            WildMenu=new(WildBattle,GameState.PlayerIdentity,PlayerName,(PlayerAvatar)PlayerGender);WildFailure=null;
+            var terrain = surfing ? CampaignBattleTerrainRules002.ForSurfTile(behavior) : CampaignBattleTerrain002.Grass;
+            var battle = new EncounterBattleSession067("wild:" + (_encounterSequence + 1), GameState, opponent,
+                new(badges, 0, charm), captureAllowed: capture, terrain: terrain);
+            WildMenu = new(battle, GameState.PlayerIdentity, PlayerName, (PlayerAvatar)PlayerGender);
+            WildBattle = battle;
+            _encounterSequence++;
+            WildFailure = null;
+            _wildObservations.Add(observation);
             _signals.Add(new(_tick,_step,"WildBattleStarted",_world.CurrentMap,_world.Position.X,_world.Position.Y,result.Opponent.Pokemon.Species.ToString()));
         }
         catch(Exception ex) when(ex is NotSupportedException or InvalidOperationException or KeyNotFoundException or InvalidDataException)

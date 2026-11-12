@@ -1212,6 +1212,27 @@
       "PrimaryEffect": "EFFECT_HIT"
     },
     {
+      "Id": 57,
+      "Identifier": "MOVE_SURF",
+      "Name": "Surf",
+      "Power": 90,
+      "Accuracy": 100,
+      "Pp": 15,
+      "Type": "TYPE_WATER",
+      "Category": "DAMAGE_CATEGORY_SPECIAL",
+      "Priority": 0,
+      "Target": "TARGET_FOES_AND_ALLY",
+      "CriticalStage": 0,
+      "AlwaysCritical": false,
+      "InteractionFlags": [
+        "damagesUnderwater",
+        "skyBattleBanned",
+        "validApprenticeMove"
+      ],
+      "SecondaryEffects": null,
+      "PrimaryEffect": "EFFECT_HIT"
+    },
+    {
       "Id": 58,
       "Identifier": "MOVE_ICE_BEAM",
       "Name": "Ice Beam",
@@ -12591,15 +12612,6 @@
       "AlreadyExecutable": false
     },
     {
-      "Identifier": "MOVE_SURF",
-      "Reason": "Requires additional move behavior: damagesUnderwater",
-      "Dependencies": [
-        "primary:EFFECT_HIT",
-        "target:B_UPDATED_MOVE_DATA >= GEN_4 ? TARGET_FOES_AND_ALLY : TARGET_BOTH"
-      ],
-      "AlreadyExecutable": false
-    },
-    {
       "Identifier": "MOVE_BLIZZARD",
       "Reason": "Requires additional move behavior: alwaysHitsInHailSnow",
       "Dependencies": [
@@ -18806,6 +18818,28 @@
         "test/battle/move_effect/semi_invulnerable.c": "e87ccae04cbb4ebe6ac7c1a6f191ad4d210d1bc5d495e6fc147b83a6d7839501"
       },
       "Scope": "Ordinary single Bounce charge/strike, semi-invulnerable target phase, Power Herb, no capture while airborne; original scene animation separate."
+    },
+    {
+      "Moves": [
+        "MOVE_SURF"
+      ],
+      "SourceHashes": {
+        "data/battle_anim_scripts.s": "99fb4f6ed6ad92a8d1eedb837cccf5d570116b38c408d5921d71b43522c2efb2",
+        "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0",
+        "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+        "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+        "include/config/wild_encounter.h": "026ea3f8608fc61c847df71d4042cd841a5523929a9eb3bc3e0c894fd7f6eaab",
+        "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+        "include/random.h": "fb4f0f9e9e288001c33c1c40c720eb98d0f91df7a89e5eec7852deefd23a964a",
+        "src/battle_anim_water.c": "ad4d31fae1088c3e97ba6937183a9158dfaccc5337750dd9a585d89b9a4ed8e5",
+        "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+        "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+        "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+        "src/field_control_avatar.c": "57b0d66868c3c574f798956871914a819a7ccafd4c9f1acee6900f5477d0251a",
+        "src/field_effect.c": "67549d0d53f110d1494119fe641382fe9aaddee9561ff9afe6601eeddb47c7c2"
+      },
+      "SourcePlanSha256": "1dd2b119470c9f2d954e8d93f7848db93e166b9deaaa05df3d70f838c816f0e7",
+      "Scope": "Ordinary singles and existing all-others doubles damage, PP, protection and target abilities. Underwater is unavailable while Dive has no executable primary handler. Field Surf permission remains separate."
     }
   ],
   "NonlethalUnsupportedAbilities": {
