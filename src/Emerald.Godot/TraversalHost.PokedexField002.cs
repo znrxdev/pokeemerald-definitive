@@ -8,7 +8,9 @@ public partial class TraversalHost
 
     private void PresentPokedexField002(CampaignMenuView001? view)
     {
-        if (view?.PokedexFieldTransition002 is not { } field)
+        var dex=view?.PokedexFieldTransition002;
+        var item=view?.KeyItemFieldTransition002;
+        if (dex is null && item is null)
         {
             RestorePokedexFieldPalette002();
             return;
@@ -23,8 +25,8 @@ public partial class TraversalHost
         if (_dexFieldMaterials002.Count == 0)
             foreach (var root in _viewport.GetChildren())
                 BindWorldPalette002(root, ReferenceEquals(root, _actorLayer) ? _dexFieldSprites002! : _dexFieldBackground002);
-        _dexFieldBackground002.SetShaderParameter("coefficient", field.BackgroundFade);
-        _dexFieldSprites002!.SetShaderParameter("coefficient", field.SpriteFade);
+        _dexFieldBackground002.SetShaderParameter("coefficient", dex?.BackgroundFade ?? item!.BackgroundFade);
+        _dexFieldSprites002!.SetShaderParameter("coefficient", dex?.SpriteFade ?? item!.SpriteFade);
     }
 
     private void BindWorldPalette002(Node node, Material palette)

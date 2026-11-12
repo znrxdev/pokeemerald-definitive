@@ -154,7 +154,8 @@ public sealed partial class TraversalSession : IEventWarpService
     }
     public bool TryCommand(Facing direction, bool runHeld = false)
     {
-        if (SurfOwnsInput002 || RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _lifecycle?.Snapshot.InputLocked==true || Truck?.Snapshot.InputLocked==true || !Enum.IsDefined(direction) || _remaining>0 || _warpTicks>0 || _warpNeutral || Events is{IsActive:true} || Events is{RequiresNeutralInput:true})return false;
+        if (FieldInputBlocked() || !Enum.IsDefined(direction) || Events is { IsActive:true } or { RequiresNeutralInput:true })
+            return false;
         _from=_world.Position;_to=_from;_fromBeforeStep=_from;
         if (direction!=_world.Facing)
         {
@@ -268,10 +269,13 @@ public sealed partial class TraversalSession : IEventWarpService
         return Snapshot;
     }
     private bool FieldInputBlocked() => SurfOwnsInput002 || RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining > 0 ||
-        _warpTicks > 0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true;
+        _warpTicks > 0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true ||
+        Events?.Menus001?.IsOpen == true;
     private bool TryTrainerSight002() => IsCampaign && !FieldInputBlocked() && Events?.TryTrainerSight002() == true;
     public EventCommandResult Interact() => TryTrainerSight002() ? new(true, "TrainerSight")
         : Events?.Interact(FieldInputBlocked()) ?? new(false, "NarrativeDisabledRegressionProfile");
+    public EventCommandResult UseRegisteredKeyItem002() => TryTrainerSight002() ? new(true, "TrainerSight")
+        : Events?.UseRegisteredKeyItem002(FieldInputBlocked()) ?? new(false, "NarrativeDisabledRegressionProfile");
     private bool HasCoordinateCandidate()=>Catalogue.Find(_world.CurrentMap)!.CoordEvents.Any(e=>e.X==_world.Position.X && e.Y==_world.Position.Y
         && (e.Elevation==0 || e.Elevation==_world.Elevation) && _world.GetVar(e.Variable)==e.Value);
     private void WarpSignal(string kind,string detail) => _signals.Add(new(_tick,_step,kind,_world.CurrentMap,_world.Position.X,_world.Position.Y,detail));

@@ -267,7 +267,10 @@ public partial class TraversalHost : Control
         if(_finishing)return;
         if(_productPause)
         {
+            bool keyItemHandoff=_session.Events?.Menus001?.Page=="KeyItemField002";
             AdvanceSourceSave008();_session.Events?.TickFieldMenuFrame005();UpdateServicesOverlay001();
+            if(keyItemHandoff && _session.Events?.Menus001 is {IsOpen:false})
+            { _productPause=false;_held.Clear(); }
             AnimatePokedexCry002();
             return;
         }

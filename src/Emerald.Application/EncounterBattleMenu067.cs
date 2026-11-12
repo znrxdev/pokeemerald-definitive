@@ -50,7 +50,7 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
                 PlayerStatus=state.PlayerPersistentStatus.Condition,OpponentStatus=state.OpponentPersistentStatus.Condition,
                 PlayerGender=BattleCardData001.Gender(battle.Party.Active.Personality,SpeciesCatalog.Get(state.Player.Species).GenderRatio),
                 OpponentGender=BattleCardData001.Gender(battle.OpponentPersonality,SpeciesCatalog.Get(state.Opponent.Species).GenderRatio),
-                Bag005=_phase=="Bag"?_bag.View(battle.Inventory):null,
+                Bag005=_phase=="Bag"?_bag.View(battle.Inventory,battle.RegisteredKeyItem002):null,
                 ItemTargetSlot005=_phase=="Target"?PartySlots[_selection]:null,
                 Party005=_phase is "Party" or "Forced"?_partyMenu005!.Snapshot(_revision):_phase=="CaptureParty"?_captureParty006!.Snapshot(_revision):null,
                 CaptureDex006=_phase=="CaptureDex"?_capture006?.Species:null,

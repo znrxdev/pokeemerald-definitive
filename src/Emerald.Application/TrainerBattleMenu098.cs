@@ -48,7 +48,7 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
                 PlayerExperience=BattleExperienceView001.From(campaign.Party.Active!.Pokemon),
                 PlayerGender=BattleCardData001.Gender(campaign.Party.Active!.Personality,SpeciesCatalog.Get(battle.Player.Species).GenderRatio),
                 OpponentGender=BattleCardData001.Gender(session.TrainerParty.Active!.Personality,SpeciesCatalog.Get(battle.Opponent.Species).GenderRatio),
-                Bag005=_phase=="Bag"?_bag.View(campaign.Inventory!):null,
+                Bag005=_phase=="Bag"?_bag.View(campaign.Inventory!,campaign.RegisteredKeyItem002):null,
                 ItemTargetSlot005=_phase=="ItemTarget"?ItemTargets[_selection]:null,
                 Party005=_phase is "Party" or "Forced"?_partyMenu005!.Snapshot(_revision):null
             };

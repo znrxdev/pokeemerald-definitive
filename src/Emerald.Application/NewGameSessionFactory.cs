@@ -23,6 +23,7 @@ public static class NewGameSessionFactory
         var state=new ApplicationGameState(new(),new Sfc32Random(seed).Capture(),new(3000),InventoryState.CreateSourcePockets133());
         state.CampaignServices005 = new(state.Party) { Acquisition006 = CampaignAcquisitionState006.Fresh() };
         state.RememberPokedexPreferences002(new()); // ResetPokedex: Hoenn / numerical.
+        state.RestoreRegisteredKeyItem002((ItemId)0); // new_game.c: registeredItem = ITEM_NONE.
         state.PcItems001.RestoreInPlace([new(ItemId.Potion,1)]);
         state.BeginNewGamePlayerIdentity(seed);state.CompleteNewGamePlayerIdentity();
         state.NewGameTrace=new(seed,state.RandomState,state.PlayerIdentity!.OriginalTrainerId,RngContract);

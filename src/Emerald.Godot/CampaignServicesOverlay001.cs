@@ -46,6 +46,7 @@ public partial class CampaignServicesOverlay001 : Control
     {
         if(DrawSourceNickname005(nickname))return;
         if(view is not{} v)return;
+        if(v.Page=="KeyItemField002")return;
         if (v.PokedexFieldTransition002?.Phase is PokedexFieldPhase002.LoadingDex or PokedexFieldPhase002.RestoringField)
         {
             base.DrawRect(new Rect2(0, 0, 240, 160), Colors.Black);

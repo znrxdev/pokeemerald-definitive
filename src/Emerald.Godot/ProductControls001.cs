@@ -30,5 +30,5 @@ public static class ProductControls001
         return action switch{GameAction001.Up=>Key.Up,GameAction001.Down=>Key.Down,GameAction001.Left=>Key.Left,GameAction001.Right=>Key.Right,GameAction001.A=>Key.Z,GameAction001.B=>Key.X,GameAction001.Start=>Key.Enter,GameAction001.Select=>Key.Shift,_=>Key.None};
     }
     public static Key Physical(GameKeyBindings001 bindings,Key logical)=>logical switch
-    {Key.Up=>Enum.Parse<Key>(bindings.Up),Key.Down=>Enum.Parse<Key>(bindings.Down),Key.Left=>Enum.Parse<Key>(bindings.Left),Key.Right=>Enum.Parse<Key>(bindings.Right),Key.Z=>Enum.Parse<Key>(bindings.A),Key.X=>Enum.Parse<Key>(bindings.B),Key.Enter=>Enum.Parse<Key>(bindings.Start),_=>logical};
+    {Key.Up=>Enum.Parse<Key>(bindings.Up),Key.Down=>Enum.Parse<Key>(bindings.Down),Key.Left=>Enum.Parse<Key>(bindings.Left),Key.Right=>Enum.Parse<Key>(bindings.Right),Key.Z=>Enum.Parse<Key>(bindings.A),Key.X=>Enum.Parse<Key>(bindings.B),Key.Enter=>Enum.Parse<Key>(bindings.Start),Key.Shift=>Enum.Parse<Key>(bindings.Select),_=>logical};
 }

@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "BerryTree_EventScript_ItemUseWailmerPail",
+      "program": {
+        "schemaVersion": 1,
+        "label": "BerryTree_EventScript_ItemUseWailmerPail",
+        "backend": "control-flow",
+        "sourcePath": "data/scripts/berry_tree.inc",
+        "sourceLine": 233,
+        "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionGetBerryTreeData",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "3",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionGetBerryName",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_WateredTheBerry",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "ObjectEventInteractionWaterBerryTree",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "DoWateringBerryTreeAnim",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "BerryTree_Text_PlantIsDelighted",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessageButton",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "EventScript_SelectWithoutRegisteredItem",
+      "program": {
+        "schemaVersion": 1,
+        "label": "EventScript_SelectWithoutRegisteredItem",
+        "backend": "linear-event",
+        "sourcePath": "data/event_scripts.s",
+        "sourceLine": 1554,
+        "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_SelectWithoutRegisteredItem",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "ItemUseOnField_DadsAdvice003",
+      "blockReason": null,
+      "program": {
+        "schemaVersion": 1,
+        "label": "ItemUseOnField_DadsAdvice003",
+        "backend": "linear-event",
+        "sourcePath": "src/item_use.c",
+        "sourceLine": 189,
+        "sourceSha256": "10118CEE1840BF8A93484088357E55AE0C6B8A3A84D4FCFF994CA965961FED8B",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_DadsAdvice",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      }
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_WateredTheBerry",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 338,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "{PLAYER} watered the {STR_VAR_1}.",
+      "displayText": "{PLAYER} watered the {STR_VAR_1}.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "BerryTree_Text_PlantIsDelighted",
+      "sourcePath": "data/scripts/berry_tree.inc",
+      "sourceLine": 341,
+      "sourceSha256": "499AEC4568A4416949498B28D8DFDF70CEBAB75ACA15B2E84EECF908A22996A5",
+      "rawText": "The plant seems to be delighted.",
+      "displayText": "The plant seems to be delighted.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_SelectWithoutRegisteredItem",
+      "sourcePath": "data/event_scripts.s",
+      "sourceLine": 1382,
+      "sourceSha256": "46FECFA3FDAB03D5A85574DC8100E5CE024EC3E4A24904F2A84149F933CCEC01",
+      "rawText": "An item in the BAG can be\\nregistered to SELECT for easy use.",
+      "displayText": "An item in the BAG can be\nregistered to SELECT for easy use.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_DadsAdvice",
+      "sourcePath": "src/strings.c",
+      "sourceLine": 105,
+      "sourceSha256": "81D68E1ABD6436210AF309BCBFC89F01D8E857E4237D74A90D8E02E949B679DE",
+      "rawText": "DAD's advice…\\n{PLAYER}, there's a time and place for\\leverything!",
+      "displayText": "DAD's advice…\n{PLAYER}, there's a time and place for\neverything!",
+      "controls": [
+        "PLAYER"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

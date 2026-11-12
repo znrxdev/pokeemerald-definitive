@@ -27,7 +27,7 @@ internal sealed class BattleBagMenu005
         return _selection[_pocket];
     }
 
-    public CampaignMenuView001 View(InventoryState inventory)
+    public CampaignMenuView001 View(InventoryState inventory, ItemId? registeredKeyItem = null)
     {
         var items = Items(inventory);
         int selection = Selection(items.Length);
@@ -39,7 +39,8 @@ internal sealed class BattleBagMenu005
         {
             Items = items,
             BagSelection = selection,
-            BagScroll = _scroll[_pocket]
+            BagScroll = _scroll[_pocket],
+            RegisteredKeyItem002 = registeredKeyItem
         };
     }
 

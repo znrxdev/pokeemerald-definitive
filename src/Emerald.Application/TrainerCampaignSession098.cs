@@ -32,6 +32,7 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
     { _state = state; _world = world; _dialogue = dialogue; _configuration = configuration; }
 
     public PartyState Party => _state.Party;
+    internal ItemId? RegisteredKeyItem002 => _state.RegisteredKeyItem002;
     public WalletState Wallet => _state.Wallet;
     public InventoryState Inventory => _state.Inventory;
     public Sfc32State RandomState => _state.RandomState;

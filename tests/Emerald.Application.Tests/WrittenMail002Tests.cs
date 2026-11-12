@@ -12,10 +12,11 @@ public sealed class WrittenMail002Tests
 {
     private static readonly ushort[] Words = [533, 4128, 65535, 65535, 526, 2611, 65535, 65535, 2601];
 
-    private static TraversalSession WithCarrier()
+    internal static TraversalSession WithCarrier(bool legacyRegistration=true)
     {
         var session = LegalNewGameTests.New();
         LegalNewGameTests.SettleTruck(session);
+        if(legacyRegistration)session.GameState.RestoreRegisteredKeyItem002(null); // Retain V7/V9 fixture coverage.
         var mon = new PersistentPokemon(SpeciesId.Treecko, 5, 135, NatureId.Hardy, default, default, 0);
         session.Party.Add(PartyPokemon.Create(1234, mon, [new((int)MoveId.Pound, 35, 35)], heldItem: ItemId.Potion));
         session.Party.SelectActive(0);
@@ -23,7 +24,7 @@ public sealed class WrittenMail002Tests
         return session;
     }
 
-    private static void WriteLetter(TraversalSession session)
+    internal static void WriteLetter(TraversalSession session)
     {
         var items = new CampaignItemServices001(session.GameState);
         var mon = session.Party.Slots[0]!;

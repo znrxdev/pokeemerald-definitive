@@ -31,6 +31,12 @@ public partial class TraversalHost
             }
             if(!menus.IsOpen)
             {
+                if(pressed && key==Key.Shift)
+                {
+                    bool accepted=_session.UseRegisteredKeyItem002().Accepted;
+                    if(accepted)_held.Clear();
+                    return true;
+                }
                 if(!pressed||key!=Key.Enter||_session.SaveBlockedReason is not null)return false;
                 menus.OpenField();_productPause=true;_held.Clear();
                 _sourceSounds005?.PlayUiCue013("SE_WIN_OPEN");

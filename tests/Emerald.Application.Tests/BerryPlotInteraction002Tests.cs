@@ -13,12 +13,15 @@ public sealed class BerryPlotInteraction002Tests
     private static readonly SourceEventBundle Source=JsonSerializer.Deserialize<SourceEventBundle>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Corpus/berry-tree-002.json")),EventContentCatalog.JsonOptions)!;
 
-    private static TraversalSession AtPlots(ushort x=25,ushort y=3,int? plantingPlot=null,ItemId? berry=null,bool pail=false,Facing facing=Facing.Up)
+    internal static TraversalSession AtPlots(ushort x=25,ushort y=3,int? plantingPlot=null,ItemId? berry=null,bool pail=false,Facing facing=Facing.Up,BerryStage002 stage=BerryStage002.Planted)
     {
         var original=LegalNewGameTests.New();
         LegalNewGameTests.SettleTruck(original);
         var catalogue=original.Catalogue;
-        var content=new EventContentCatalog(Source,movementEnabled:true,sourceObjectsEnabled:true,sceneServicesEnabled:true);
+        var keyItems=JsonSerializer.Deserialize<SourceEventBundle>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Corpus/key-item-field-003.json")),EventContentCatalog.JsonOptions)!;
+        var content=new EventContentCatalog(Source with {Events=Source.Events.Concat(keyItems.Events).ToArray(),
+            Dialogues=Source.Dialogues.Concat(keyItems.Dialogues).DistinctBy(d=>d.Id).ToArray()},
+            movementEnabled:true,sourceObjectsEnabled:true,sceneServicesEnabled:true);
         var shell=new TraversalSession(catalogue,Route,x,y,facing,eventContent:content,options:new(TextSpeed.Instant),
             clockState:original.Events!.ClockState.Fork002());
         if(berry is {} item) Assert.True(original.GameState.Inventory.TryAdd(item,1));
@@ -27,7 +30,7 @@ public sealed class BerryPlotInteraction002Tests
         var location=shell.CaptureGameSave();
         var world=location.World with{PlayerName=before.World.PlayerName,PlayerGender=before.World.PlayerGender,Variables=before.World.Variables};
         var campaign=original.CaptureCampaignStateV2();
-        if(plantingPlot is {} id) campaign.Scene.BerryPlots[id]=new(3,BerryStage002.Planted,180,0,0,0,false,100,0);
+        if(plantingPlot is {} id) campaign.Scene.BerryPlots[id]=new(3,stage,180,0,0,0,false,100,0);
         return shell.CreateGameSaveCandidate(before with{World=world,Actors=location.Actors},original.GameState.PlayerIdentity,
             services:original.CaptureCampaignServices005(),acquisition:original.GameState.CampaignServices005!.Acquisition006!.Capture(),
             stacks008:original.GameState.Inventory.StackSnapshot008().ToArray(),campaignBerries002:campaign);

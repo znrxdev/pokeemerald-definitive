@@ -256,7 +256,11 @@ public sealed class CampaignMenuSession001Tests
         Assert.True(new CampaignItemServices001(s.GameState).Withdraw(0,1).Accepted);
         var folder=Path.Combine(Path.GetTempPath(),"CampaignPc001",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(folder);Assert.True(store.Save("pc.json",s).Success);
         var loaded=store.Load("pc.json",s);Assert.True(loaded.Success,loaded.Reason);Assert.Empty(loaded.Candidate!.GameState.PcItems001.Snapshot());Assert.Equal(1,loaded.Candidate.GameState.Inventory.Count(ItemId.Potion));
-        Assert.Equal(r,loaded.Candidate.GameState.RandomState);Assert.Equal(id,loaded.Candidate.GameState.PlayerIdentity);Assert.Equal(CampaignPokedexSaveCodec002.Compatibility,JsonDocument.Parse(File.ReadAllBytes(Path.Combine(folder,"pc.json"))).RootElement.GetProperty("compatibility").GetString());
+        Assert.Equal(r,loaded.Candidate.GameState.RandomState);Assert.Equal(id,loaded.Candidate.GameState.PlayerIdentity);
+        using var json=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(folder,"pc.json")));
+        Assert.Equal(CampaignRegisteredItemCodec002.Compatibility,json.RootElement.GetProperty("compatibility").GetString());
+        Assert.Equal((ushort)0,json.RootElement.GetProperty("state").GetProperty("registeredItem").GetUInt16());
+        Assert.Equal(CampaignPokedexSaveCodec002.Compatibility,json.RootElement.GetProperty("state").GetProperty("baseSave").GetProperty("compatibility").GetString());
     }
     [Fact]
     public void PartyGiveReplaceMoveTakeAndSwitchUseOnePartyAndBag()

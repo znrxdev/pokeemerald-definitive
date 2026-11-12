@@ -70,7 +70,8 @@ public sealed class PokedexPreferencesSave002Tests
         var s=New();
         Assert.Equal(new PokedexSettings002(),s.GameState.PokedexPreferences002);
         var fresh=GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(s));
-        Assert.Equal(7,fresh.SchemaVersion);Assert.Equal(new PokedexSettings002(),fresh.PokedexPreferences002);
+        Assert.Equal(10,fresh.SchemaVersion);Assert.Equal(new PokedexSettings002(),fresh.PokedexPreferences002);
+        Assert.Equal((ItemId)0,fresh.RegisteredKeyItem002);
         var legacy=GameSaveIdentityCodec001.Decode(CampaignBerrySaveCodec002.Encode(s));
         Assert.Equal(6,legacy.SchemaVersion);Assert.Null(legacy.PokedexPreferences002);
         var copy=s.CreateGameSaveCandidate(legacy,advanceBerryTime002:false);
@@ -151,7 +152,8 @@ public sealed class PokedexPreferencesSave002Tests
     [InlineData("127-plots")][InlineData("missing-piles")][InlineData("unknown-history")]
     public void InvalidV7FailsClosedWithoutChangingCurrentOwnersEvenWhenResigned(string mutation)
     {
-        var s=New();var before=GameSaveIdentityCodec001.Encode(s);
+        var s=New();s.GameState.RestoreRegisteredKeyItem002(null); // Explicit V7 fixture, no inferred registration.
+        var before=GameSaveIdentityCodec001.Encode(s);
         var root=JsonNode.Parse(before)!;var payload=root["state"]!;
         var preferences=payload["pokedexPreferences"]!;var campaign=payload["campaign"]!;
         switch(mutation)

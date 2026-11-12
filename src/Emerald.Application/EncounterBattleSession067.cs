@@ -54,6 +54,7 @@ public sealed class EncounterBattleSession067
     public int EscapeAttempts {get;private set;}
     public PartyState Party {get;}
     public InventoryState Inventory {get;}
+    internal ItemId? RegisteredKeyItem002 => _state.RegisteredKeyItem002;
     public PokedexState Pokedex {get;}
     public PokemonStorageState067 Storage {get;}
     public PartyBattleSession Session {get;}

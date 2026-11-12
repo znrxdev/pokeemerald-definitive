@@ -74,6 +74,7 @@ public partial class CampaignServicesOverlay001 : INativePaletteCanvas005
     {
         if (_pcFade005 is { } pc) return sprite ? pc.Sprites : pc.Background;
         if (View?.PokedexFieldTransition002 is { } field) return sprite ? field.SpriteFade : field.BackgroundFade;
+        if (View?.KeyItemFieldTransition002 is { } item) return sprite ? item.SpriteFade : item.BackgroundFade;
         if (View?.Pokedex?.InfoTransition002 is { } dex) return sprite ? dex.OtherSpriteFade : dex.BackgroundFade;
         return View?.MailPreview002 is { } mail ? sprite ? mail.SpriteFade : mail.BackgroundFade : 0;
     }

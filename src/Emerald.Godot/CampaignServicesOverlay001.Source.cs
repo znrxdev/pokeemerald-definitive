@@ -31,7 +31,8 @@ public partial class CampaignServicesOverlay001
         ItemId.PremierBall=>"premier_ball",ItemId.GreatBall=>"great_ball",ItemId.SuperPotion=>"super_potion",
         ItemId.EscapeRope=>"escape_rope",ItemId.Repel=>"repel",ItemId.XSpeed=>"x_speed",
         ItemId.XAttack=>"x_attack",ItemId.XDefense=>"x_defense",ItemId.OrangeMail=>"orange_mail",
-        ItemId.MysticWater=>"mystic_water",ItemId.PoisonBarb=>"poison_barb",_=>null
+        ItemId.MysticWater=>"mystic_water",ItemId.PoisonBarb=>"poison_barb",
+        ItemId.WailmerPail=>"wailmer_pail",_=>null
     };
     private bool DrawSourceBag001(CampaignMenuView001 view,string? descriptionOverride=null)
     {
@@ -55,8 +56,16 @@ public partial class CampaignServicesOverlay001
             SourceText(name,120,y,"narrow");
             if(index<view.Items.Count)
             {
-                string quantity="×"+view.Items[index].Quantity.ToString().PadLeft(3,'\uE077');
-                SourceText(quantity,231-_source.Measure(quantity,"narrow"),y,"narrow");
+                if(view.Pocket==4)
+                {
+                    if(view.RegisteredKeyItem002==view.Items[index].Id)
+                        DrawTexture(_source.Texture("source-registered-key-"+gender+"-003"),new(208,y-1));
+                }
+                else
+                {
+                    string quantity="×"+view.Items[index].Quantity.ToString().PadLeft(3,'\uE077');
+                    SourceText(quantity,231-_source.Measure(quantity,"narrow"),y,"narrow");
+                }
             }
             if (moving ? index == view.BagMoveFrom : index == selection) SourceCursor(112,y,gray:context||moving);
         }

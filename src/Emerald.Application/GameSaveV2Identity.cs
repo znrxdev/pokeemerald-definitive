@@ -15,6 +15,7 @@ internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerI
     public PokedexSettings002? PokedexPreferences002 { get; init; }
     public EasyChatProfile002? EasyChatProfile002 { get; init; }
     public SavedCampaignMail002? WrittenMail002 { get; init; }
+    public Emerald.Core.ItemId? RegisteredKeyItem002 {get;init;}
 }
 
 internal static class GameSaveIdentityCodec001
@@ -22,6 +23,13 @@ internal static class GameSaveIdentityCodec001
     internal const string V2Compatibility = "canonical-domain-v2-player-identity-v1";
 
     internal static byte[] Encode(TraversalSession session)
+    {
+        if(session.GameState.RegisteredKeyItem002 is null)return EncodeWithoutRegistration002(session);
+        if(!session.IsCampaign)throw new NotSupportedException("Registered Key Items require a campaign save.");
+        return CampaignRegisteredItemCodec002.Encode(session);
+    }
+
+    internal static byte[] EncodeWithoutRegistration002(TraversalSession session)
     {
         if (CampaignWrittenMailCodec002.HasLetters(session))
             return CampaignWrittenMailCodec002.Encode(session);
@@ -52,6 +60,9 @@ internal static class GameSaveIdentityCodec001
         GameSaveJson.Shape(root, "format schemaVersion compatibility state integritySha256");
         int schema = root.GetProperty("schemaVersion").GetInt32();
         if (schema == 1) return new(GameSaveJson.Decode(bytes), null, 1);
+        if(schema==10 && root.GetProperty("format").GetString()==GameSaveJson.Format &&
+            root.GetProperty("compatibility").GetString()==CampaignRegisteredItemCodec002.Compatibility)
+            return CampaignRegisteredItemCodec002.Decode(bytes,root);
         if (schema == 9 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
             root.GetProperty("compatibility").GetString() == CampaignWrittenMailCodec002.Compatibility)
             return CampaignWrittenMailCodec002.Decode(bytes, root);

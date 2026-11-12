@@ -43,9 +43,9 @@ public sealed partial class TraversalSession
 
     internal TraversalSession CreateGameSaveCandidate(DecodedGameSave001 saved,bool advanceBerryTime002=true)
         => CreateGameSaveCandidate(saved.Domain,saved.PlayerIdentity,saved.Campaign,saved.Services,saved.Acquisition,
-            saved.BagStacks008,saved.CampaignBerries002,advanceBerryTime002,saved.PokedexPreferences002,saved.EasyChatProfile002,saved.WrittenMail002);
+            saved.BagStacks008,saved.CampaignBerries002,advanceBerryTime002,saved.PokedexPreferences002,saved.EasyChatProfile002,saved.WrittenMail002,saved.RegisteredKeyItem002);
 
-    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null, CampaignServicesState005? services=null, CampaignAcquisitionCheckpoint006? acquisition=null, InventoryStack008[]? stacks008=null,CampaignStateV2? campaignBerries002=null,bool advanceBerryTime002=true,PokedexSettings002? pokedexPreferences002=null,EasyChatProfile002? easyChatProfile002=null,SavedCampaignMail002? writtenMail002=null)
+    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null, CampaignServicesState005? services=null, CampaignAcquisitionCheckpoint006? acquisition=null, InventoryStack008[]? stacks008=null,CampaignStateV2? campaignBerries002=null,bool advanceBerryTime002=true,PokedexSettings002? pokedexPreferences002=null,EasyChatProfile002? easyChatProfile002=null,SavedCampaignMail002? writtenMail002=null,ItemId? registeredKeyItem002=null)
     {
         if (SaveBlockedReason is { } reason) throw new InvalidOperationException("Load unavailable: " + reason);
         GameSaveValidation.Validate(state, Catalogue, stacks008);
@@ -66,6 +66,9 @@ public sealed partial class TraversalSession
         var r = state.WorldRandom;
         var owned = new ApplicationGameState(party, new(r.A, r.B, r.C, r.Counter, r.Stream), new(state.Money), bag);
         owned.RestorePlayerIdentity(identity);
+        if(registeredKeyItem002 is not null && campaignBerries002 is null)
+            throw new InvalidDataException("Registered Key Items require the V10 campaign contract.");
+        owned.RestoreRegisteredKeyItem002(registeredKeyItem002);
         if(pokedexPreferences002 is not null)
         {
             if(campaignBerries002 is null || acquisition?.Pokedex is null)

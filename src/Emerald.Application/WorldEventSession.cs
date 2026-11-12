@@ -106,6 +106,7 @@ public sealed partial class WorldEventSession
             _specials = new(world, Clock, ClockState, StarterBattle, state, Sounds!, Fanfare,options,_movement,_dialogue);
         }
         _services=new(_dialogue,_host,_movement,new SourceWorldStateService(world),objects,TrainerBattles,Doors,Sounds,warps,_specials,Fanfare);
+        BindKeyItemUse002(state);
     }
     public void Tick(long tick,Facing? held)
     {

@@ -28,6 +28,8 @@ public sealed record CampaignMenuView001(string Page,string Title,IReadOnlyList<
     public int MailboxScroll002 { get; init; }
     public string? FullFieldNotice002 {get;init;}
     public PokedexFieldTransitionView002? PokedexFieldTransition002 { get; init; }
+    public ItemId? RegisteredKeyItem002 {get;init;}
+    public KeyItemFieldTransitionView002? KeyItemFieldTransition002 {get;init;}
 }
 public sealed record CampaignMenuItemView001(ItemId Id,string Name,ushort Quantity,string Description);
 
@@ -142,6 +144,8 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         "HeldItem"=>state.Party.Slots[_partySlot]!.HeldItem is null?["GIVE","CANCEL"]:["GIVE","TAKE","MOVE","CANCEL"],
         "Bag" or "GiveBag" or "StorageGiveBag" or "Deposit" or "Sell" or "MoveBag" or "BerryPlantBag002"=>BagStacks008.Select(stack=>$"{Definition(stack.Item).Name} x{stack.Quantity}").Append("CANCEL").ToArray(),
         "BagAction" when _item == ItemId.OrangeMail => ["CHECK", "GIVE", "TOSS", "CANCEL"],
+        "BagAction" when Pockets[_pocket]=="POCKET_KEY_ITEMS" =>
+            ["USE",state.RegisteredKeyItem002==_item?"DESELECT":"REGISTER","","CANCEL"],
         "BagAction"=>Pockets[_pocket]=="POCKET_POKE_BALLS"
             ?["GIVE","","TOSS","CANCEL"]:["USE","GIVE","TOSS","CANCEL"],
         "SortBag" => SortOptions005(),
@@ -221,6 +225,8 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 Commerce = CommerceView005(),
                 Pokedex = _page == "Pokedex" ? _pokedex002?.Snapshot : null,
                 PokedexFieldTransition002 = PokedexFieldTransition002,
+                KeyItemFieldTransition002 = KeyItemFieldTransition002,
+                RegisteredKeyItem002 = state.RegisteredKeyItem002,
                 Nickname = _page == "SummaryRename" ? NicknameEditor005?.Snapshot(state.Party.Slots[_partySlot]!) :
                     _page == "Storage" ? BoxNameEditor005?.BoxSnapshot005() : null
             };
@@ -238,7 +244,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     public bool Handle(long revision,CampaignMenuCommand001 command)
     {
         if(!IsOpen||revision!=_revision)return false;
-        if (_pokedexFieldPhase002 is not null) return false;
+        if (_pokedexFieldPhase002 is not null || _keyItemPhase002 is not null) return false;
         if (_mailDraft002 is not null) return false;
         if (_mailPreviewPhase002 != MailPreviewPhase002.Closed) return HandleMailPreview002(command);
         if (HandleMailbox002(command)) return true;
@@ -428,7 +434,13 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
             case "Bag":_givingFromParty=false;SelectBagItem008();Set("BagAction");break;
             case "SortBag":ApplyBagSort005(label);break;
             case "BagAction":
-                if (label == "CHECK" && _item == ItemId.OrangeMail) BeginMailPreview002();
+                if(label is "REGISTER" or "DESELECT")
+                {
+                    state.ToggleRegisteredKeyItem002(_item);
+                    Set("Bag");
+                }
+                else if(label=="USE" && _item==ItemId.WailmerPail) UseBagKeyItem002();
+                else if (label == "CHECK" && _item == ItemId.OrangeMail) BeginMailPreview002();
                 else if(label=="USE" && _item==ItemId.Repel)
                 {
                     string? message=(FieldItems002??throw new NotSupportedException("Field items require the World owner.")).BeginRepel();
@@ -437,6 +449,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 }
                 else if(label=="USE" && (_item==ItemId.EscapeRope || SourceFieldItemText002.IsBattleOnly(_item)))
                     FieldItemNotice002((FieldItems002??throw new NotSupportedException("Field items require the World owner.")).RejectUnavailableFieldUse(_item));
+                else if(label=="USE" && Pockets[_pocket]=="POCKET_KEY_ITEMS") UseBagKeyItem002();
                 else if(label is "USE" or "GIVE"&&state.Party.Count==0)Notice("There is no\nPOKéMON.","Bag");
                 else if(label=="USE")Set("ItemTarget");else if(label=="GIVE")Set("GiveTarget");else if(label=="TOSS")Quantity("TossBag",SelectedBagQuantity008,"Bag");break;
             case "ItemTarget":
