@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "PetalburgCity_Gym_EventScript_AccuracyRoomDoor",
+      "program": {
+        "schemaVersion": 4,
+        "label": "PetalburgCity_Gym_EventScript_AccuracyRoomDoor",
+        "backend": "control-flow-entry-domains-v1",
+        "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+        "sourceLine": 763,
+        "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_PETALBURG_GYM_STATE",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "3",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_DoorAppearsLocked",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "entryDomains": {
+          "VAR_PETALBURG_GYM_STATE": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "PetalburgCity_Gym_EventScript_SpeedRoomDoor",
+      "program": {
+        "schemaVersion": 4,
+        "label": "PetalburgCity_Gym_EventScript_SpeedRoomDoor",
+        "backend": "control-flow-entry-domains-v1",
+        "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+        "sourceLine": 735,
+        "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "compare",
+            "argument": "VAR_PETALBURG_GYM_STATE",
+            "value": 0,
+            "target": "6",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "3",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_DoorAppearsLocked",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "entryDomains": {
+          "VAR_PETALBURG_GYM_STATE": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "PetalburgCity_Gym_EventScript_LeftGymStatue",
+      "program": {
+        "schemaVersion": 1,
+        "label": "PetalburgCity_Gym_EventScript_LeftGymStatue",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+        "sourceLine": 1119,
+        "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_BADGE05_GET",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "7",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_GymStatueCertified",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_GymStatue",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "PetalburgCity_Gym_EventScript_RightGymStatue",
+      "program": {
+        "schemaVersion": 1,
+        "label": "PetalburgCity_Gym_EventScript_RightGymStatue",
+        "backend": "control-flow",
+        "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+        "sourceLine": 1125,
+        "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_BADGE05_GET",
+            "value": 0,
+            "target": "4",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "7",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_GymStatueCertified",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "PetalburgCity_Gym_Text_GymStatue",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_DoorAppearsLocked",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1504,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "This door appears to be locked\\nright now…",
+      "displayText": "This door appears to be locked\nright now…",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_GymStatueCertified",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1550,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "PETALBURG CITY POKéMON GYM\\pNORMAN'S CERTIFIED TRAINERS:\\n{PLAYER}",
+      "displayText": "PETALBURG CITY POKéMON GYM\fNORMAN'S CERTIFIED TRAINERS:\n{PLAYER}",
+      "controls": [
+        "\\p",
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "PetalburgCity_Gym_Text_GymStatue",
+      "sourcePath": "data/maps/PetalburgCity_Gym/scripts.inc",
+      "sourceLine": 1547,
+      "sourceSha256": "5BAB2ADCB65C0171B41E59C402BED5B20050A85CBE41BCD0E91A5414AFE3A765",
+      "rawText": "PETALBURG CITY POKéMON GYM",
+      "displayText": "PETALBURG CITY POKéMON GYM",
+      "controls": []
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

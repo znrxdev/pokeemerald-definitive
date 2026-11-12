@@ -6,7 +6,8 @@ using Godot;
 
 public partial class TraversalHost
 {
-    private sealed record PetalburgVisit002(string Map, string Script, int? X = null, int? Y = null, string? DefeatFlag = null);
+    private sealed record PetalburgVisit002(string Map, string Script, int? X = null, int? Y = null,
+        string? DefeatFlag = null, Facing? RequiredFacing = null);
     private static readonly PetalburgVisit002[] PetalburgVisits002 =
     [
         new("MAP_PETALBURG_CITY_HOUSE1", "PetalburgCity_House1_EventScript_Man"),
@@ -34,10 +35,23 @@ public partial class TraversalHost
     ];
     private static readonly PetalburgVisit002[] Route102ItemVisits002 =
         [new("MAP_ROUTE102", "Common_EventScript_FindItem")];
+    private static readonly PetalburgVisit002[] GymVisits002 =
+    [
+        new("MAP_PETALBURG_CITY_GYM", "PetalburgCity_Gym_EventScript_LeftGymStatue", 1, 110, RequiredFacing: Facing.Up),
+        new("MAP_PETALBURG_CITY_GYM", "PetalburgCity_Gym_EventScript_RightGymStatue", 7, 110, RequiredFacing: Facing.Up),
+        new("MAP_PETALBURG_CITY_GYM", "PetalburgCity_Gym_EventScript_SpeedRoomDoor", 1, 105),
+        new("MAP_PETALBURG_CITY_GYM", "PetalburgCity_Gym_EventScript_AccuracyRoomDoor", 7, 105)
+    ];
+    private bool GymVisitScope002 => _route102ProofMode is "petalburg-gym-visits" or "petalburg-gym-visits-read";
     private bool Route102ItemScope002 => _route102ProofMode is "route102-item" or "route102-item-read";
     private bool Route102VisitScope002 => Route102ItemScope002 || _route102ProofMode?.StartsWith("route102-visits", StringComparison.Ordinal) == true;
-    private PetalburgVisit002[] CurrentVisits002 => Route102ItemScope002 ? Route102ItemVisits002 :
-        Route102VisitScope002 ? Route102Visits002 : PetalburgVisits002;
+    private PetalburgVisit002[] CurrentVisits002 => _route102ProofMode switch
+    {
+        "petalburg-gym-visits" or "petalburg-gym-visits-read" => GymVisits002,
+        "route102-item" or "route102-item-read" => Route102ItemVisits002,
+        "route102-visits" or "route102-visits-read" => Route102Visits002,
+        _ => PetalburgVisits002
+    };
     private bool _route102VisitBattle002;
     private Emerald.Core.Sfc32State? _visitRandomBeforeInteraction002;
     private int _petalburgVisitIndex002, _petalburgVisitWait002;
@@ -58,7 +72,8 @@ public partial class TraversalHost
         _petalburgVisitsInitial002 ??= SurfResolutionState002();
         Inject(null);
         if (_petalburgVisitWait002 > 0) { _petalburgVisitWait002--; return; }
-        if (_route102ProofMode is "petalburg-visits-read" or "route102-visits-read" or "route102-item-read")
+        if (_route102ProofMode is "petalburg-visits-read" or "route102-visits-read" or "route102-item-read" or
+            "petalburg-gym-visits-read")
         {
             if (_session.SaveBlockedReason is null) FinishPetalburgVisitsProof002(read: true);
             return;
@@ -114,6 +129,7 @@ public partial class TraversalHost
             _petalburgVisitReceipts002.Add(new
             {
                 Target = CurrentVisits002[_petalburgVisitIndex002], World = _session.WorldSnapshot.Position,
+                Facing = world.Facing.ToString(),
                 Texts = _petalburgVisitTexts002.Values.ToArray(), Actors = _session.Actors,
                 events.Snapshot.LockCount, events.Snapshot.ReleaseCount,
                 _session.GameState.RandomState, SaveBlockedReason = _session.SaveBlockedReason,
@@ -163,6 +179,8 @@ public partial class TraversalHost
                      .OrderBy(side => Math.Abs(world.X - (targetX + (side == Facing.Left ? -1 : side == Facing.Right ? 1 : 0))) +
                                       Math.Abs(world.Y - (targetY + (side == Facing.Up ? -1 : side == Facing.Down ? 1 : 0)))))
         {
+            Facing face = TerrainRules.Opposite(side);
+            if (target.RequiredFacing is { } required && required != face) continue;
             int x = targetX + (side == Facing.Left ? -1 : side == Facing.Right ? 1 : 0);
             int y = targetY + (side == Facing.Up ? -1 : side == Facing.Down ? 1 : 0);
             if (_session.EffectiveCell(x, y) is not { Collision: 0 } || _session.Actors.Any(other => other.X == x && other.Y == y))
@@ -171,7 +189,6 @@ public partial class TraversalHost
             try { route = StoryReplay066.Toward(_session, x, y); }
             catch (InvalidOperationException) { continue; }
             if (world.X != x || world.Y != y) { Inject(route?.ToString()); return; }
-            Facing face = TerrainRules.Opposite(side);
             if (world.Facing != face) { Inject(face.ToString()); return; }
             if (press)
             {
@@ -221,7 +238,7 @@ public partial class TraversalHost
         JsonSerializer.Serialize(output, new
         {
             Status = "PASS_DIRECTED_LEGAL_CITY_VISITS", Read = read, Process = System.Environment.ProcessId,
-            Scope = Route102VisitScope002 ? "Route102" : "Petalburg",
+            Scope = GymVisitScope002 ? "PetalburgGym" : Route102VisitScope002 ? "Route102" : "Petalburg",
             CappedFps = Engine.MaxFps, Initial = _petalburgVisitsInitial002, Final = SurfResolutionState002(),
             World = _session.WorldSnapshot.Position, Fingerprint = PersistentFingerprint(_session),
             InputSHA256 = _petalburgVisitsInputHash002, SaveSHA256 = ProfileProofSaveHash002(),

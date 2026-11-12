@@ -73,7 +73,7 @@ public partial class TraversalHost
             if (_route102ProofMode is "surf-pc" or "surf-pc-read")
             { DriveWaterPcProof002(); return; }
             if (_route102ProofMode is "petalburg-visits" or "petalburg-visits-read" or "route102-visits" or "route102-visits-read" or
-                "route102-item" or "route102-item-read")
+                "route102-item" or "route102-item-read" or "petalburg-gym-visits" or "petalburg-gym-visits-read")
             { DrivePetalburgVisitsProof002(); return; }
             if (_route102ProofMode is "read" or "tiana-read")
             {

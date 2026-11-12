@@ -43,4 +43,5 @@
 <ItemGroup><None Include="../../src/Emerald.Godot/Events/surf-002.json" Link="Corpus/surf-002.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 <ItemGroup><None Update="Corpus/facing-source-vectors002.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 <ItemGroup><None Include="../../src/Emerald.Godot/Events/route102-accessible-002.json" Link="Corpus/route102-accessible002.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
-<ItemGroup><None Include="../../src/Emerald.Godot/Events/item-balls-002.json" Link="Corpus/item-balls002.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup></Project>
+<ItemGroup><None Include="../../src/Emerald.Godot/Events/item-balls-002.json" Link="Corpus/item-balls002.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+<ItemGroup><None Include="../../src/Emerald.Godot/Events/petalburg-gym-early-002.json" Link="Petalburg002/GymEarlyEvents.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup></Project>
