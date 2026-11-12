@@ -26,7 +26,8 @@ public sealed class DirectMoveFamily067Tests
             var turn=battle.ResolveTurn(move,ref random,MoveId.Growl);
             Assert.True(turn.Player.Executed);Assert.Equal(move,turn.Player.Move);
             if(row.Category!="DAMAGE_CATEGORY_STATUS")Assert.NotEqual(before,random.Capture());
-            int cost=ability==46&&row.Target is not("TARGET_USER" or "TARGET_USER_AND_ALLY")?2:1;
+            // TARGET_ALLY falls back to self in the supported singles profile.
+            int cost=ability==46&&row.Target is not("TARGET_USER" or "TARGET_USER_AND_ALLY" or "TARGET_ALLY")?2:1;
             Assert.Equal(Math.Max(0,row.Pp-cost),battle.PlayerPp[move]);
         }
     }
@@ -45,7 +46,7 @@ public sealed class DirectMoveFamily067Tests
         Assert.NotEmpty(SourceDirectMoveCatalog067.Rows);
         Assert.Equal(110,MoveCatalog.Get(MoveId.HydroPump).Power);Assert.Equal(80,MoveCatalog.Get(MoveId.HydroPump).Accuracy);
         Assert.Equal(0,MoveCatalog.Get(MoveId.AerialAce).Accuracy);Assert.Equal(-1,BattleSourceRules.Priority(MoveId.VitalThrow));
-        Assert.All(SourceDirectMoveCatalog067.Rows,row=>{Assert.True(BattleState.HasPrimaryHandler((MoveId)row.Id));Assert.Contains(BattleSourceRules.Target((MoveId)row.Id),new[]{"TARGET_SELECTED","TARGET_BOTH","TARGET_FOES_AND_ALLY","TARGET_USER","TARGET_USER_AND_ALLY"});});
+        Assert.All(SourceDirectMoveCatalog067.Rows,row=>{Assert.True(BattleState.HasPrimaryHandler((MoveId)row.Id));Assert.Contains(BattleSourceRules.Target((MoveId)row.Id),new[]{"TARGET_SELECTED","TARGET_BOTH","TARGET_FOES_AND_ALLY","TARGET_USER","TARGET_USER_AND_ALLY","TARGET_ALLY"});});
         Assert.True(BattleState.HasPrimaryHandler(MoveId.DoubleSlap)); // Explicit M65 ordinary multihit import.
         Assert.False(BattleState.HasPrimaryHandler((MoveId)594)); // Species override Water Shuriken remains excluded.
         Assert.False(BattleState.HasPrimaryHandler((MoveId)819));

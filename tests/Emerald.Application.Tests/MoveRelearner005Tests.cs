@@ -107,6 +107,30 @@ public sealed class MoveRelearner005Tests
     }
 
     [Fact]
+    public void MarillCanReplaceAMoveWithHelpingHandThroughTheOriginalReminder()
+    {
+        var member = PartyPokemon.Create(68608314,
+            new((SpeciesId)183, 8, 409, NatureId.Naughty, default, default, 47),
+            new[] { MoveId.WaterGun, MoveId.Rollout, MoveId.DefenseCurl, MoveId.BubbleBeam }
+                .Select(move => new MoveState((int)move, 2, MoveCatalog.Get(move).Pp)));
+        var (session, menus) = Open(member);
+        var rng = session.GameState.RandomState;
+        Press(menus, CampaignMenuCommand001.Down);
+        Assert.Equal(270, menus.Snapshot.Relearner!.Moves[menus.Snapshot.Relearner.Selection].Id);
+        Press(menus); Question(session); Press(menus);
+        FinishText(session); FinishText(session); Question(session); Press(menus); FinishText(session);
+        Assert.Equal("SummaryRelearnPick", menus.Page);
+        Press(menus);
+        Assert.Same(member, session.Party.Active);
+        FinishText(session); FinishText(session); FinishText(session);
+        Assert.Equal(new[] { 270, 205, 111, 61 }, session.Party.Active!.Moves.Select(move => move.MoveId));
+        Assert.Equal(new byte[] { 20, 2, 2, 2 }, session.Party.Active.Moves.Select(move => move.CurrentPp));
+        Assert.Equal(member.Personality, session.Party.Active.Personality);
+        Assert.Equal(member.CurrentHp, session.Party.Active.CurrentHp);
+        Assert.Equal(rng, session.GameState.RandomState);
+    }
+
+    [Fact]
     public void TextCueRespectsFiveExplicitPausesAndFailedLoadKeepsPriorPage()
     {
         var cues=new List<string>();var text=new SourceTextPlayback();var options=new GameOptions(TextSpeed.Instant);

@@ -144,6 +144,42 @@ public sealed class Route102Land002Tests
         Assert.Fail("Expected an encounter whose nature differs from the lead.");
     }
 
+    [Theory]
+    [InlineData(37)]
+    [InlineData(47)]
+    [InlineData(157)]
+    public void OriginalMarillAbilitiesDoNotBlockOrModifyAnOrdinaryLandEncounter(ushort ability)
+    {
+        var lead = PartyPokemon.Create(68608314,
+            new((SpeciesId)183, 8, 409, NatureId.Naughty, default, default, ability),
+            [new((int)MoveId.HelpingHand, 20, 20)]);
+        for (uint seed = 1; seed < 1000; seed++)
+        {
+            var before = new Sfc32State(0, 0, seed, 1, 1);
+            for (int i = 0; i < 16; i++) _ = ReferenceNext(ref before);
+            var expected = before;
+            int rate = Reference16(ref expected) % 2880;
+            if (rate >= 320) continue;
+            int slotRoll = Reference16(ref expected) % 100;
+            int slot = Array.FindIndex(Slots, row => slotRoll < row.Upper);
+            _ = Reference16(ref expected); // level, including fixed-level slots
+            uint pid = ReferenceNext(ref expected);
+            _ = ReferenceNext(ref expected); // IV
+            _ = Reference16(ref expected); // held item
+            var field = new LandWildEncounter067(new ApplicationGameState(new PartyState(), before));
+            for (int i = 0; i < 4; i++)
+                Assert.Equal(WildStepStatus.Immunity, field.Step("MAP_ROUTE102", 2, lead).Status);
+            var encounter = field.Step("MAP_ROUTE102", 2, lead);
+            Assert.Equal(WildStepStatus.Encountered, encounter.Status);
+            Assert.Equal((rate, slotRoll, slot), (encounter.RateRoll, encounter.SlotRoll, encounter.Slot));
+            Assert.Equal((Slots[slot].Species, Slots[slot].Level, pid),
+                (encounter.Opponent!.Pokemon.Species, encounter.Opponent.Pokemon.Level, encounter.Opponent.Personality));
+            Assert.Equal(expected, encounter.After);
+            return;
+        }
+        Assert.Fail("Expected the independent source encounter vector to admit a slot.");
+    }
+
     private static ItemId? ExpectedHeldItem(SpeciesId species, int roll)
         => (species, roll) switch
         {

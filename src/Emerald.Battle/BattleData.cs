@@ -93,7 +93,8 @@ public enum MoveId : ushort
     Psyshock = 473, Psystrike = 540, SecretSword = 548
 ,
     // Reviewed source family M91.
-    FoulPlay = 492, BodyPress = 704
+    FoulPlay = 492, BodyPress = 704,
+    HelpingHand = 270
 }
 public enum MoveCategory : byte { Physical, Special, Status }
 public enum SecondaryEffectKind : byte { Burn, Poison, Paralysis, StatStage, AccuracyStage, Flinch, Freeze, Toxic, StatGroup, Confusion, Binding }

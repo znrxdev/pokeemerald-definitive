@@ -233,7 +233,7 @@ public sealed partial class BattleState
     public static bool HasPrimaryHandler(MoveId move)
     {
         if(!MoveCatalog.TryGet(move,out var data))return false;
-        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing or MoveId.RainDance or MoveId.Stockpile or MoveId.Swallow or MoveId.Soak)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
+        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing or MoveId.RainDance or MoveId.Stockpile or MoveId.Swallow or MoveId.Soak or MoveId.HelpingHand)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
         return move is not(MoveId.SelfDestruct or MoveId.Rage);
     }
     /// <summary>Resolves one legal single battle turn. Wild policy chooses its first damaging move; this is not full trainer AI.</summary>
@@ -604,6 +604,13 @@ public sealed partial class BattleState
         if(SourceProtectionRules067.Contains(move))return ExecuteProtection067(player,move,targetHasActed,actedParticipants,ref random);
         if(IsEntryHazardMove067(move))return PlaceEntryHazard067(player?_attackerIndex:_defenderIndex,move);
         if(move==MoveId.AquaRing)return ExecuteAquaRing067(player?_attackerIndex:_defenderIndex);
+        if (move == MoveId.HelpingHand)
+        {
+            // trysethelpinghand fails before attackanimation in singles.
+            // Shared actor cancellation, move announcement and PP precede it.
+            LastMessage = "But it failed!";
+            return new(true, false, move, null, null);
+        }
         if (move == MoveId.Stockpile) return ExecuteStockpile067(player);
         if (move == MoveId.Swallow) return ExecuteSwallow067(player);
         if (move == MoveId.SpitUp && volatileState.Stockpiles == 0)

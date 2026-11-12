@@ -24,7 +24,9 @@ public static class SourcePpRules067
         bool targetsOpponent=rule.ForcePressure||rule.Target switch
         {
             "TARGET_SELECTED" or "TARGET_BOTH" or "TARGET_ALL_BATTLERS" or "TARGET_FIELD" or "TARGET_FOES_AND_ALLY"=>true,
-            "TARGET_USER" or "TARGET_USER_AND_ALLY" or "TARGET_OPPONENTS_FIELD"=>false,
+            // A single-battle ally move falls back to the user, so the foe's
+            // Pressure cannot affect its PP. Partner PP rules need doubles review.
+            "TARGET_USER" or "TARGET_USER_AND_ALLY" or "TARGET_OPPONENTS_FIELD" or "TARGET_ALLY"=>false,
             _=>throw new NotSupportedException("PP target requires explicit resolution: "+rule.Target)
         };
         return (byte)(targetsOpponent&&opposingAbility==Data.PressureAbility?2:1);

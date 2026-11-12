@@ -128,7 +128,7 @@ public sealed partial class CampaignMenuSession001
             {
                 ValidateRelearnMember005();
                 var selected=_relearnMoves005[_relearnSelection005];
-                if(!MoveCatalog.TryGet(selected,out _))
+                if(!BattleState.HasPrimaryHandler(selected))
                 {
                     string name=CampaignSummaryMetadata005.Instance.Move((int)selected).Name;
                     Notice("Battle support is missing\nfor "+name+".","Relearn");

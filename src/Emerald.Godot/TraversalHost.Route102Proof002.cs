@@ -42,6 +42,8 @@ public partial class TraversalHost
             { DriveBerryMedicineProof002(); return; }
             if (_route102ProofMode is "key-item-field" or "key-item-read")
             { DriveKeyItemProof003(); return; }
+            if (_route102ProofMode is "helping-hand" or "helping-hand-read")
+            { DriveHelpingHandProof002(); return; }
             if (_route102ProofMode is "written-mail" or "written-mail-read" or "written-mail-wild")
             { DriveWrittenMailProof002(); return; }
             if (!_session.WorldSnapshot.Flags.Contains("FLAG_SYS_B_DASH"))

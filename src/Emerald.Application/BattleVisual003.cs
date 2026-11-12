@@ -429,7 +429,14 @@ public sealed class BattleVisualPlayback003
                         if (twoTurn.Charging) continue;
                         current=player?current with{PlayerAirborne002=false}:current with{OpponentAirborne002=false};
                     }
-                    if (move == MoveId.Bounce && action.Hit && action.Damage is {TypeMultiplier:>0})
+                    if (move == MoveId.HelpingHand && !action.Hit)
+                    {
+                        // The failure takes the short wait before resultmessage
+                        // and the long wait before shared move-end effects.
+                        Add(BattleVisualKind003.Outcome,actor,32,current);
+                        Message("HelpingHandFailed",actor,current,"But it failed!",automatic002:true);
+                    }
+                    else if (move == MoveId.Bounce && action.Hit && action.Damage is {TypeMultiplier:>0})
                         Add(BattleVisualKind003.BounceStrike002,actor,SourceBouncePresentation002.StrikeTicks,current,move);
                     else if (action.AvoidedAirborne002 || move == MoveId.Bounce)
                         Add(BattleVisualKind003.Outcome,actor,30,current);
@@ -597,7 +604,7 @@ public sealed class BattleVisualPlayback003
             // Final authoritative snapshot restores status, HP/EXP, menu and
             // anchors after all intermediate presentation samples.
             var tail=_pending.Last();
-            if(tail.RequiresConfirmation || tail.Kind is BattleVisualKind003.Experience
+            if(tail.RequiresConfirmation || tail.Kind is BattleVisualKind003.Message or BattleVisualKind003.Experience
                 or BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002)
                 Add(BattleVisualKind003.Settle,-1,1,after);
             else

@@ -23,7 +23,10 @@ public sealed class LandWildEncounter067
     private static readonly Document Data=Load();
     private static readonly WaterDocument Water=LoadWater();
     // GEN_LATEST is GEN_9. sSynchronizeModes[WILDMON_ORIGIN] uses IsFalse.
-    private static readonly HashSet<ushort> SupportedLeadAbilities=[19,22,27,28,33,34,36,44,48,50,51,53,62,65,66,67,82,90,93,95,155];
+    // Marill's Huge Power (37), Thick Fat (47) and Sap Sipper (157) have
+    // no ordinary lead rate, slot, level, identity or held-item modifier.
+    private static readonly HashSet<ushort> SupportedLeadAbilities=
+        [19,22,27,28,33,34,36,37,44,47,48,50,51,53,62,65,66,67,82,90,93,95,155,157];
     private readonly ApplicationGameState _state;
     private ref Sfc32Random _random=>ref _state.Random;
     private int _steps;

@@ -1257,6 +1257,14 @@
       "Identifier": "MOVE_TAUNT"
     },
     {
+      "Id": 270,
+      "Identifier": "MOVE_HELPING_HAND",
+      "Flags": {
+        "makesContact": false,
+        "punchingMove": false
+      }
+    },
+    {
       "Flags": {
         "makesContact": true,
         "punchingMove": false
@@ -3602,6 +3610,28 @@
       },
       "SourcePlanSha256": "1dd2b119470c9f2d954e8d93f7848db93e166b9deaaa05df3d70f838c816f0e7",
       "Scope": "Ordinary singles and existing all-others doubles damage, PP, protection and target abilities. Underwater is unavailable while Dive has no executable primary handler. Field Surf permission remains separate."
+    },
+    {
+      "Moves": [
+        "MOVE_HELPING_HAND"
+      ],
+      "SourceHashes": {
+        "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0",
+        "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+        "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+        "include/config/pokemon.h": "e476277d082276ac078452c44482cf9b3b6fb076159fe4745f0774bc276b85ba",
+        "include/constants/battle.h": "56f3649dbd8bcae10cc2b43b868bc5a900e7a482ded422e7c0e26864cf00b0e8",
+        "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+        "src/battle_message.c": "07642f3fea1b7bea564c801a8ef8ec4a03e49a925b537579af814782ffc916a9",
+        "src/battle_move_resolution.c": "4d3cae5c145633a395e02f47e9c3ad88974ec75e3045666b50c8a81910b29c97",
+        "src/battle_script_commands.c": "824115556fd5affd22277e9e1a97c3c58bb147433fb11acb23f6a2fb2ae83fc4",
+        "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+        "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+        "src/data/pokemon/level_up_learnsets/gen_9.h": "c589a8fbc87fe6f1dc641321d2559926f82e218666bdcb3293c1e49c040af23a",
+        "test/battle/move_effect/helping_hand.c": "ab3c1b307286aff2e3ff0a7271eacb521a5f32313019dcb2051cc6024d45e42e"
+      },
+      "SourcePlanSha256": "6d0416b31977c5d53627f50a2d0107be5ca1a37da41bee017f01450b5f396af7",
+      "Scope": "GEN9 ordinary singles. PP and actor cancelers precede missing ally failure. Doubles remains guarded."
     }
   ]
 }

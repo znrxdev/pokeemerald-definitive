@@ -169,6 +169,22 @@ public sealed class BattleVisualPlayback003Tests
     }
 
     [Fact]
+    public void HelpingHandFailureHasTheSourceWaitsWithoutAnAttackAnimationOrImpact()
+    {
+        var before = Snapshot();
+        var visual = Ready(before);
+        visual.Commit(before, before, Turn(new(true, false, MoveId.HelpingHand, null, null), NoAction, 60, 60));
+        var announcement = visual.Pending[0];
+        Assert.Equal("Mudkip used Helping Hand!", announcement.After.Message);
+        Assert.Equal(32, announcement.Duration);
+        var failure = Assert.Single(visual.Pending, clip => clip.MessageTag008 == "HelpingHandFailed");
+        Assert.Equal("But it failed!", failure.After.Message);
+        Assert.Equal(64, failure.Duration);
+        Assert.False(failure.RequiresConfirmation);
+        Assert.DoesNotContain(visual.Pending, clip => clip.Kind is BattleVisualKind003.Move or BattleVisualKind003.Impact);
+    }
+
+    [Fact]
     public void TwoTurnVisibilityFollowsConfirmedResultsAndTheReleaseReturnsTheSprite()
     {
         var before=Snapshot();var charged=before with { PlayerAirborne002=true };
