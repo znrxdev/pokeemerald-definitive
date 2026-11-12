@@ -70,6 +70,8 @@ public partial class TraversalHost
             { DriveSurfResolutionProof002(); return; }
             if (_route102ProofMode is "surf-pc" or "surf-pc-read")
             { DriveWaterPcProof002(); return; }
+            if (_route102ProofMode is "petalburg-visits" or "petalburg-visits-read")
+            { DrivePetalburgVisitsProof002(); return; }
             if (_route102ProofMode is "read" or "tiana-read")
             {
                 if (_session.SaveBlockedReason is null) FinishRoute102Proof002();
