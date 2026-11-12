@@ -88,6 +88,8 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
     public int Query(string execution, string special)
     {
+        if (special is "SourceItemBallId002" or "SourceItemBallAmount002" or "SourceItemBallSpace002" or "SourceItemBallPocket002")
+            return QueryItemBall002(execution,special);
         if(special.StartsWith("CheckSourceItem002:",StringComparison.Ordinal) ||
             special.StartsWith("RemoveSourceItem002:",StringComparison.Ordinal))return SourceBagQuery002(special);
         return special switch
@@ -175,6 +177,8 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             _completedMenu005 = (execution, special, ObtainSourceGift008(special) ? 1 : 0);
             return true;
         }
+        if (special=="BufferSourceItemBall002") { BufferItemBall002(execution); return true; }
+        if (special=="CommitSourceItemBall002") { CommitItemBall002(execution); return true; }
         if (special == "SetUnlockedPokedexFlags")
         {
             if (world.CurrentMap != "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB" ||
@@ -291,6 +295,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
     }
     public void Cancel(string execution)
     {
+        ReleaseItemBall002(execution);
         CancelEasyChat002(execution);
         WallyTutorial002.Cancel(execution);
         if (_completedMenu005?.Owner == execution) _completedMenu005 = null;

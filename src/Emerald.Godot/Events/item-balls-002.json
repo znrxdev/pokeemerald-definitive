@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "Common_EventScript_FindItem",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Common_EventScript_FindItem",
+        "backend": "control-flow",
+        "sourcePath": "data/scripts/item_ball_scripts.inc",
+        "sourceLine": 2,
+        "sourceSha256": "97A2613D9B0572F361889DBFFB3B8404D65AE2A8B4CC68A958DBBD055F633890",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitSe",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "SourceItemBallId002",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "SourceItemBallAmount002",
+            "value": 0,
+            "target": "VAR_0x8009",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8000",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8001",
+            "value": 0,
+            "target": "VAR_0x8009",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8006",
+            "value": 0,
+            "target": "VAR_0x8000",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8004",
+            "value": 0,
+            "target": "VAR_0x8000",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8005",
+            "value": 0,
+            "target": "VAR_0x8001",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "SourceItemBallSpace002",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "copyVar",
+            "argument": "VAR_0x8007",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "BufferSourceItemBall002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "specialVar",
+            "argument": "SourceItemBallPocket002",
+            "value": 0,
+            "target": "VAR_RESULT",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIf",
+            "argument": "VAR_0x8007",
+            "value": 0,
+            "target": "29",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "playFanfare",
+            "argument": "MUS_OBTAIN_ITEM",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "special",
+            "argument": "CommitSourceItemBall002",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_0x8008",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "branchIfNot",
+            "argument": "VAR_0x8001",
+            "value": 1,
+            "target": "21",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PlayerFoundOneItem",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "jump",
+            "argument": "22",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PlayerFoundItems",
+            "value": 1,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "delay",
+            "argument": "",
+            "value": 10,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitFanfare",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "waitMessagePrinted",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_PutItemInPocket",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_ObtainedTheItem",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "gText_TooBadBagIsFull",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "setVar",
+            "argument": "VAR_RESULT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "gText_PlayerFoundOneItem",
+      "sourcePath": "data/text/obtain_item.inc",
+      "sourceLine": 11,
+      "sourceSha256": "24C734D68B3A3A91275362B158FBD56548F18914D29DADECA86F74DC58167A6B",
+      "rawText": "{PLAYER} found one {STR_VAR_2}!",
+      "displayText": "{PLAYER} found one {STR_VAR_2}!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_PlayerFoundItems",
+      "sourcePath": "data/text/obtain_item.inc",
+      "sourceLine": 36,
+      "sourceSha256": "24C734D68B3A3A91275362B158FBD56548F18914D29DADECA86F74DC58167A6B",
+      "rawText": "{PLAYER} found {STR_VAR_1} {STR_VAR_2}!",
+      "displayText": "{PLAYER} found {STR_VAR_1} {STR_VAR_2}!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_PutItemInPocket",
+      "sourcePath": "data/text/obtain_item.inc",
+      "sourceLine": 7,
+      "sourceSha256": "24C734D68B3A3A91275362B158FBD56548F18914D29DADECA86F74DC58167A6B",
+      "rawText": "{PLAYER} put away the {STR_VAR_2}\\nin the {STR_VAR_3} POCKET.",
+      "displayText": "{PLAYER} put away the {STR_VAR_2}\nin the {STR_VAR_3} POCKET.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_ObtainedTheItem",
+      "sourcePath": "data/text/obtain_item.inc",
+      "sourceLine": 1,
+      "sourceSha256": "24C734D68B3A3A91275362B158FBD56548F18914D29DADECA86F74DC58167A6B",
+      "rawText": "Obtained the {STR_VAR_2}!",
+      "displayText": "Obtained the {STR_VAR_2}!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gText_TooBadBagIsFull",
+      "sourcePath": "data/text/obtain_item.inc",
+      "sourceLine": 14,
+      "sourceSha256": "24C734D68B3A3A91275362B158FBD56548F18914D29DADECA86F74DC58167A6B",
+      "rawText": "Too bad!\\nThe BAG is full\u2026",
+      "displayText": "Too bad!\nThe BAG is full\u2026",
+      "controls": [
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

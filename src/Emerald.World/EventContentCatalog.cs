@@ -31,6 +31,10 @@ public sealed class EventContentCatalog
         DataDrivenEventProgramCodec.VerifyEntry(result,world);
         foreach(var op in result.Operations)
         {
+            if (SceneServicesEnabled && SourceObjectsEnabled && result.Label == SourceItemBallLowering002.Entry &&
+                result.SourcePath == SourceItemBallLowering002.PathInSource &&
+                result.SourceSha256.Equals(SourceItemBallLowering002.SourceHash,StringComparison.OrdinalIgnoreCase) &&
+                SourceItemBallLowering002.AllowsOperation(op)) continue;
             if(SceneServicesEnabled&&op.Code==EventOpCode.Special&&(op.Argument is "BedroomPC" or "PlayerPC" or "DoPCTurnOnEffect" or "DoPCTurnOffEffect" or "ScriptMenu_CreatePCMultichoice" or "ShowPokemonStorageSystemPC"||op.Argument.StartsWith("Pokemart:",StringComparison.Ordinal)))
             {
                 if(op.Argument.StartsWith("Pokemart:",StringComparison.Ordinal))SourceCampaignServiceLowering001.ValidatePublishedPokemart(op);

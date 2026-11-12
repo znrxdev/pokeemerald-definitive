@@ -20,6 +20,12 @@ public static class NativeSourceScriptCompiler
     public static UnifiedSourceProgram Compile(string label, string? repositoryRoot = null, bool timedMovements = false,IReadOnlyDictionary<string,int>? entryConditions=null,IReadOnlyDictionary<string,int[]>? entryDomains=null)
     {
         var root = SourceTextResolver.FindRepositoryRoot(repositoryRoot ?? Directory.GetCurrentDirectory());
+        if (label == SourceItemBallLowering002.Entry)
+        {
+            if (entryConditions is not null || entryDomains is not null)
+                throw new NotSupportedException("Item-ball operands belong to the selected original template, not an entry fixture.");
+            return SourceItemBallLowering002.Compile(root);
+        }
         var flow = entryDomains is not null||entryConditions is{Count:>0}||HasControlFlow(label, root);
         if (flow)
         {

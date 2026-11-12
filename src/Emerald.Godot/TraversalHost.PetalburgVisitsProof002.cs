@@ -32,9 +32,14 @@ public partial class TraversalHost
         new("MAP_ROUTE102", "Route102_EventScript_Allen", DefeatFlag: "FLAG_NATIVE_BIT_1613"),
         new("MAP_ROUTE102", "Route102_EventScript_Tiana", DefeatFlag: "FLAG_NATIVE_BIT_1883")
     ];
-    private bool Route102VisitScope002 => _route102ProofMode?.StartsWith("route102-visits", StringComparison.Ordinal) == true;
-    private PetalburgVisit002[] CurrentVisits002 => Route102VisitScope002 ? Route102Visits002 : PetalburgVisits002;
+    private static readonly PetalburgVisit002[] Route102ItemVisits002 =
+        [new("MAP_ROUTE102", "Common_EventScript_FindItem")];
+    private bool Route102ItemScope002 => _route102ProofMode is "route102-item" or "route102-item-read";
+    private bool Route102VisitScope002 => Route102ItemScope002 || _route102ProofMode?.StartsWith("route102-visits", StringComparison.Ordinal) == true;
+    private PetalburgVisit002[] CurrentVisits002 => Route102ItemScope002 ? Route102ItemVisits002 :
+        Route102VisitScope002 ? Route102Visits002 : PetalburgVisits002;
     private bool _route102VisitBattle002;
+    private Emerald.Core.Sfc32State? _visitRandomBeforeInteraction002;
     private int _petalburgVisitIndex002, _petalburgVisitWait002;
     private bool _petalburgVisitStarted002, _petalburgVisitsSaved002;
     private object? _petalburgVisitsInitial002;
@@ -53,7 +58,7 @@ public partial class TraversalHost
         _petalburgVisitsInitial002 ??= SurfResolutionState002();
         Inject(null);
         if (_petalburgVisitWait002 > 0) { _petalburgVisitWait002--; return; }
-        if (_route102ProofMode is "petalburg-visits-read" or "route102-visits-read")
+        if (_route102ProofMode is "petalburg-visits-read" or "route102-visits-read" or "route102-item-read")
         {
             if (_session.SaveBlockedReason is null) FinishPetalburgVisitsProof002(read: true);
             return;
@@ -86,10 +91,11 @@ public partial class TraversalHost
             if (text.TextComplete)
             {
                 string key = text.MessageId + ":" + text.Page;
-                _petalburgVisitTexts002.TryAdd(key, new { text.MessageId, text.Page, text.PageCount, text.VisibleText });
+                _petalburgVisitTexts002.TryAdd(key, new { text.MessageId, text.Page, text.PageCount, text.VisibleText,
+                    Random = _session.GameState.RandomState });
                 if (_petalburgVisitPhotos002.Add(key))
                 {
-                    Capture("petalburg-visit-" + _petalburgVisitIndex002 + "-" + text.Page);
+                    Capture("visit-" + _petalburgVisitIndex002 + "-" + text.MessageId + "-" + text.Page);
                     _petalburgVisitWait002 = 2;
                     return;
                 }
@@ -110,7 +116,8 @@ public partial class TraversalHost
                 Target = CurrentVisits002[_petalburgVisitIndex002], World = _session.WorldSnapshot.Position,
                 Texts = _petalburgVisitTexts002.Values.ToArray(), Actors = _session.Actors,
                 events.Snapshot.LockCount, events.Snapshot.ReleaseCount,
-                _session.GameState.RandomState, SaveBlockedReason = _session.SaveBlockedReason
+                _session.GameState.RandomState, SaveBlockedReason = _session.SaveBlockedReason,
+                RandomBeforeInteraction = _visitRandomBeforeInteraction002
             });
             _petalburgVisitTexts002.Clear();
             _petalburgVisitStarted002 = false;
@@ -168,6 +175,7 @@ public partial class TraversalHost
             if (world.Facing != face) { Inject(face.ToString()); return; }
             if (press)
             {
+                _visitRandomBeforeInteraction002 = _session.GameState.RandomState;
                 TrainerProofKey(Key.Z);
                 if (target.DefeatFlag is { } flag && !_session.WorldSnapshot.Flags.Contains(flag))
                 { _route102VisitBattle002 = true; return; }

@@ -234,6 +234,9 @@ public sealed partial class WorldEventSession
             var operations = prelude is null ? program.Operations : program.Operations.Concat(prelude).ToArray();
             _eventId=id;_executor=new(operations,$"event-{++_sequence:D4}",externalMovementClock:_content.MovementEnabled,
                 entryPoint:prelude is null ? 0 : program.Operations.Count);
+            if (program.Label==SourceItemBallLowering002.Entry && program.SourcePath==SourceItemBallLowering002.PathInSource)
+                (_specials??throw new InvalidOperationException("Source item-ball service unavailable."))
+                    .BindItemBall002(_executor.ExecutionId,selected??throw new InvalidOperationException("No selected source item ball."),_objects);
             if(program.SourcePath=="data/scripts/berry_tree.inc")
                 (_specials??throw new InvalidOperationException("Berry plot service unavailable."))
                     .BindBerryPlot002(_executor.ExecutionId,selected??throw new InvalidOperationException("No selected source berry plot."));
@@ -342,6 +345,7 @@ public sealed partial class WorldEventSession
         if(_executor!.Context.Phase==WorldEventPhase.Completed)_movement.FinishExecution(_executor.ExecutionId);else _movement.CancelExecution(_executor.ExecutionId);
         Doors?.ClearExecution(_executor.ExecutionId);
         _specials?.ReleaseBerryPlot002(_executor.ExecutionId);
+        _specials?.ReleaseItemBall002(_executor.ExecutionId);
         _specials?.ReleaseSurfMember002(_executor.ExecutionId);
         if(_executor.Context.Phase!=WorldEventPhase.Completed)_effects.Cancel(_executor.ExecutionId);
         _executor.Context.ClearSelectedObject();IsActive=false;RequiresNeutralInput=true;
