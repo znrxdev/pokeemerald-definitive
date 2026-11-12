@@ -13,8 +13,8 @@ public sealed class SourcePaletteFade005
 
     public SourcePaletteFade005(int start,int target,int delay=0)
     {
-        if(start is <0 or >16||target is <0 or >16||delay>0||delay< -1)
-            throw new ArgumentOutOfRangeException(nameof(start),"Only the verified zero/-1 PC fades are supported.");
+        if(start is <0 or >16||target is <0 or >16||delay>0||delay< -2)
+            throw new ArgumentOutOfRangeException(nameof(start),"Only the verified zero to -2 palette fades are supported.");
         Background=Sprites=_coefficient=start;
         _target=target;_delta=2-delay;
         // BeginNormalPaletteFade invokes the initial BG update synchronously.

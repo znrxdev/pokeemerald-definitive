@@ -5,7 +5,7 @@ public partial class BattleOverlay066 : INativePaletteCanvas005
 {
     private readonly NativePaletteCache008 _capturePalette008=new();
     public override void _ExitTree()
-    {_capturePalette008.Clear();_starterPalette008.Clear();_starterText008?.Dispose();}
+    {_capturePalette008.Clear();_starterPalette008.Clear();_starterText008?.Dispose();ClearRipplePlanes002();}
     private CaptureDexFrame008? DexFrame008=>Visual003?.Event?.Dex008 is {} clip?clip.Frames[Visual003.Tick]:null;
     public Texture2D PaletteTexture005(Texture2D texture,bool sprite=false)=>
         _capturePalette008.Texture(texture,DexFrame008 is {} frame?sprite?frame.Sprites:frame.Background:

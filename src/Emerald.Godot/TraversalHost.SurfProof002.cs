@@ -104,7 +104,7 @@ public partial class TraversalHost
                 throw new InvalidOperationException("The eight-tick Surf step did not reach the adjacent pond cell.");
             Inject(null);
             if (++_surfProofStep002 < 18) return;
-            if (OS.GetCmdlineUserArgs().Contains("--ripple-planes-proof002"))
+            if (OS.GetCmdlineUserArgs().Any(arg => arg is "--ripple-planes-proof002" or "--ripple-transition-proof002"))
             {
                 if (_locationTitle008?.Visible == true) return;
                 ProveRipplePlanes002();

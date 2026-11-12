@@ -26,7 +26,7 @@ public partial class BattleOverlay066 : Control
         set
         {
             if (ReferenceEquals(_worldBefore003, value)) return;
-            _waterWavePalette002.Clear();
+            ClearRipplePlanes002();
             _worldBefore003 = value;
         }
     }

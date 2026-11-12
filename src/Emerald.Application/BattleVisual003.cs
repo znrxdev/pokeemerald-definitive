@@ -2,7 +2,7 @@ using Emerald.Battle;
 using Emerald.Core;
 namespace Emerald.Application;
 
-public enum BattleTransition003 { Slice,WhiteBars,PokeballsTrail,AngledWipes,Wave }
+public enum BattleTransition003 { Slice,WhiteBars,PokeballsTrail,AngledWipes,Wave,Ripple }
 public static class BattleTransitionRules003
 {
     // Source battle_setup.c outdoor single comparison: strict lower, not <=.
@@ -260,7 +260,8 @@ public sealed class BattleVisualPlayback003
             }
         }
     }
-    public void Observe(CampaignBattleSnapshot? raw,bool trainer,string? trainerSymbol=null,int playerGender=0)
+    public void Observe(CampaignBattleSnapshot? raw,bool trainer,string? trainerSymbol=null,int playerGender=0,
+        bool worldRipple002=false)
     {
         _latest=raw;
         if(raw?.Player is not null&&raw.Opponent is not null&&_owner is null)
@@ -271,12 +272,14 @@ public sealed class BattleVisualPlayback003
             _waterIntroTick002=null;
             Transition = raw.CatchTutorial002 ? BattleTransition003.Slice
                 : SourceWaterWave002.Applies(raw, trainer) ? BattleTransition003.Wave
+                : worldRipple002 && SourceWaterRipple002.Applies(raw, trainer) ? BattleTransition003.Ripple
                 : BattleTransitionRules003.Select(trainer, raw.PlayerLevel, raw.OpponentLevel);
             _shown=Visual(raw);
             int transitionTicks = Transition switch
             {
                 BattleTransition003.Slice => 85, BattleTransition003.PokeballsTrail => 146,
-                BattleTransition003.WhiteBars => 105, BattleTransition003.Wave => SourceWaterWave002.Duration, _ => 100
+                BattleTransition003.WhiteBars => 105, BattleTransition003.Wave => SourceWaterWave002.Duration,
+                BattleTransition003.Ripple => SourceWaterRipple002.Duration, _ => 100
             };
             Add(BattleVisualKind003.Transition,-1,transitionTicks,Visual(raw));
             if(raw.CatchTutorial002)

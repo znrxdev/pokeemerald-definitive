@@ -57,6 +57,11 @@ public partial class BattleOverlay066
             DrawWaterWave002(t);
             return;
         }
+        if (sample.Transition == BattleTransition003.Ripple)
+        {
+            DrawWaterRipple002(t);
+            return;
+        }
         if(t>=e.Duration-2)
         {
             DrawRect(new(0,0,240,160),Colors.Black);

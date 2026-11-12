@@ -38,7 +38,7 @@ public sealed class SourcePaletteFade005Tests
     {
         Assert.Throws<ArgumentOutOfRangeException>(()=>new SourcePaletteFade005(17,0));
         Assert.Throws<ArgumentOutOfRangeException>(()=>new SourcePaletteFade005(16,0,1));
-        Assert.Throws<ArgumentOutOfRangeException>(()=>new SourcePaletteFade005(16,0,-2));
+        Assert.Throws<ArgumentOutOfRangeException>(()=>new SourcePaletteFade005(16,0,-3));
         Assert.Throws<ArgumentOutOfRangeException>(()=>SourcePaletteFade005.BlendChannel(255,17));
     }
 }

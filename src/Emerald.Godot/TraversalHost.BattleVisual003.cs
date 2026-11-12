@@ -59,7 +59,8 @@ public partial class TraversalHost
         }
         bool wasBusy=_battleVisual003.Busy;
         string? trainer=CurrentTrainerSymbol003();
-        _battleVisual003.Observe(raw,trainer is not null,trainer,_session.PlayerGender);
+        _battleVisual003.Observe(raw,trainer is not null,trainer,_session.PlayerGender,
+            worldRipple002:_session.IsSurfing002 && _session.WildMenu is not null);
         var sample=_battleVisual003.Sample;
         _cries001?.ObserveSendOut(sample,_productOptions);
         if(!wasBusy&&sample.Event?.Kind==BattleVisualKind003.Transition)
@@ -69,6 +70,8 @@ public partial class TraversalHost
             using var previous=_viewport.GetTexture().GetImage();
             _trainerOverlay.WorldBefore003?.Dispose();
             _trainerOverlay.WorldBefore003=ImageTexture.CreateFromImage(previous);
+            if (sample.Transition == BattleTransition003.Ripple && raw is not null)
+                CaptureRippleForBattle002(raw.ExecutionId);
         }
         if(_battleVisual003.Busy)_held.Clear();
         _trainerOverlay.CaptureWindowFrame006=_productOptions?.WindowFrame??0;
@@ -103,6 +106,10 @@ public partial class TraversalHost
         if(_visualLockedRandom003 is{} locked&&locked!=random)throw new InvalidOperationException("Battle RNG changed during presentation-only time.");
         _visualLockedRandom003=random;
         var sample=_battleVisual003.Sample;
+        bool waitingForRipple = _rippleCapturePending002 && sample is
+            { Transition: BattleTransition003.Ripple, Event.Kind: BattleVisualKind003.Transition };
+        if (waitingForRipple && sample.Tick >= SourceWaterWave002.IntroTicks - 1)
+            return true;
         if(sample is {Event.Kind:BattleVisualKind003.LevelFanfare,Tick:>0} &&
             sample.Tick+_visualAdvance003>=sample.Event.Duration && _sourceSounds005?.LevelFanfarePlaying013==true)
             return true;
@@ -122,6 +129,7 @@ public partial class TraversalHost
             &&_visualCapture003.Count<=48)
             Capture("visual003-"+current.Id+"-"+current.Kind+"-"+current.Move);
         int advance = _visualAdvance003;
+        if (waitingForRipple) advance = Math.Min(advance, SourceWaterWave002.IntroTicks - 1 - sample.Tick);
         if(sample is {Tick:0,Event.Kind:BattleVisualKind003.LevelFanfare}) advance=1;
         if(sample.Event is {} active)advance=Math.Min(advance,active.Duration-sample.Tick);
         if(sample.Event?.Capture006 is {} capture)
