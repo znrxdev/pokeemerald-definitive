@@ -26,6 +26,7 @@ public partial class TraversalHost
                 throw new InvalidOperationException("Route 102 proof requires normal Continue and private evidence.");
             var view = _session.Snapshot;
             if (++_route102ProofFrames > (_route102ProofMode.StartsWith("shared-pc",StringComparison.Ordinal) ||
+                _route102ProofMode.StartsWith("route102-visits",StringComparison.Ordinal) ||
                 OS.GetCmdlineUserArgs().Contains("--continue-wally002") ? 18000 : 7200))
                 throw new InvalidOperationException($"Route 102 proof stalled: {view} {events.Snapshot.LastResult}");
             if (_session.WildFailure is {} failure) throw new InvalidOperationException(failure);
@@ -71,7 +72,7 @@ public partial class TraversalHost
             { DriveSurfResolutionProof002(); return; }
             if (_route102ProofMode is "surf-pc" or "surf-pc-read")
             { DriveWaterPcProof002(); return; }
-            if (_route102ProofMode is "petalburg-visits" or "petalburg-visits-read")
+            if (_route102ProofMode is "petalburg-visits" or "petalburg-visits-read" or "route102-visits" or "route102-visits-read")
             { DrivePetalburgVisitsProof002(); return; }
             if (_route102ProofMode is "read" or "tiana-read")
             {

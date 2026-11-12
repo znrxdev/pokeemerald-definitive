@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "Route102_EventScript_Boy",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route102_EventScript_Boy",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route102/scripts.inc",
+        "sourceLine": 16,
+        "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route102_Text_CatchWholeBunchOfPokemon",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route102_EventScript_LittleBoy",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route102_EventScript_LittleBoy",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route102/scripts.inc",
+        "sourceLine": 4,
+        "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "facePlayer",
+            "argument": "",
+            "value": 0,
+            "target": "SELECTED",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route102_Text_ImNotVeryTall",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route102_EventScript_RouteSignOldale",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route102_EventScript_RouteSignOldale",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route102/scripts.inc",
+        "sourceLine": 8,
+        "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route102_Text_RouteSignOldale",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    },
+    {
+      "id": "Route102_EventScript_RouteSignPetalburg",
+      "program": {
+        "schemaVersion": 1,
+        "label": "Route102_EventScript_RouteSignPetalburg",
+        "backend": "linear-event",
+        "sourcePath": "data/maps/Route102/scripts.inc",
+        "sourceLine": 12,
+        "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "setFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "lockAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "message",
+            "argument": "Route102_Text_RouteSignPetalburg",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "clearFlag",
+            "argument": "FLAG_SAFE_FOLLOWER_MOVEMENT",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "value": 0,
+            "target": "PLAYER",
+            "value2": 0,
+            "argument2": ""
+          }
+        ],
+        "isSupported": true
+      },
+      "blockReason": null
+    }
+  ],
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_CatchWholeBunchOfPokemon",
+      "sourcePath": "data/maps/Route102/scripts.inc",
+      "sourceLine": 99,
+      "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+      "rawText": "I\u0027m going to catch a whole bunch of\\nPOK\u00E9MON!",
+      "displayText": "I\u0027m going to catch a whole bunch of\nPOK\u00E9MON!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_ImNotVeryTall",
+      "sourcePath": "data/maps/Route102/scripts.inc",
+      "sourceLine": 92,
+      "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+      "rawText": "I\u0027m\u2026not very tall, so I sink right\\ninto tall grass.\\pThe grass goes up my nose and\u2026\\nFwafwafwafwafwa\u2026\\pFwatchoo!",
+      "displayText": "I\u0027m\u2026not very tall, so I sink right\ninto tall grass.\fThe grass goes up my nose and\u2026\nFwafwafwafwafwa\u2026\fFwatchoo!",
+      "controls": [
+        "\\n",
+        "\\p"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_RouteSignOldale",
+      "sourcePath": "data/maps/Route102/scripts.inc",
+      "sourceLine": 103,
+      "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+      "rawText": "ROUTE 102\\n{RIGHT_ARROW} OLDALE TOWN",
+      "displayText": "ROUTE 102\n{RIGHT_ARROW} OLDALE TOWN",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "Route102_Text_RouteSignPetalburg",
+      "sourcePath": "data/maps/Route102/scripts.inc",
+      "sourceLine": 107,
+      "sourceSha256": "EFE5A40F52569FF61F91C2B2827694C941B50738AFF45F6954B17D1307305AEF",
+      "rawText": "ROUTE 102\\n{LEFT_ARROW} PETALBURG CITY",
+      "displayText": "ROUTE 102\n{LEFT_ARROW} PETALBURG CITY",
+      "controls": [
+        "\\n"
+      ]
+    }
+  ],
+  "macroSourceSha256": "0B4CAA814B0692355F4D69546D4534A30D457A1F273136FC937F3D3FFD4B0F7D"
+}

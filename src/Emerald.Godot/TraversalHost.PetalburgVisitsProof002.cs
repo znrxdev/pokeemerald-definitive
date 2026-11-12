@@ -6,7 +6,7 @@ using Godot;
 
 public partial class TraversalHost
 {
-    private sealed record PetalburgVisit002(string Map, string Script);
+    private sealed record PetalburgVisit002(string Map, string Script, int? X = null, int? Y = null, string? DefeatFlag = null);
     private static readonly PetalburgVisit002[] PetalburgVisits002 =
     [
         new("MAP_PETALBURG_CITY_HOUSE1", "PetalburgCity_House1_EventScript_Man"),
@@ -21,6 +21,20 @@ public partial class TraversalHost
         new("MAP_PETALBURG_CITY_POKEMON_CENTER_1F", "PetalburgCity_PokemonCenter_1F_EventScript_Woman"),
         new("MAP_PETALBURG_CITY", "PetalburgCity_EventScript_Gentleman")
     ];
+    private static readonly PetalburgVisit002[] Route102Visits002 =
+    [
+        new("MAP_ROUTE102", "Route102_EventScript_LittleBoy"),
+        new("MAP_ROUTE102", "Route102_EventScript_Boy"),
+        new("MAP_ROUTE102", "Route102_EventScript_RouteSignOldale", 40, 9),
+        new("MAP_ROUTE102", "Route102_EventScript_RouteSignPetalburg", 17, 2),
+        new("MAP_ROUTE102", "Route102_EventScript_Calvin", DefeatFlag: "FLAG_NATIVE_BIT_1598"),
+        new("MAP_ROUTE102", "Route102_EventScript_Rick", DefeatFlag: "FLAG_NATIVE_BIT_1895"),
+        new("MAP_ROUTE102", "Route102_EventScript_Allen", DefeatFlag: "FLAG_NATIVE_BIT_1613"),
+        new("MAP_ROUTE102", "Route102_EventScript_Tiana", DefeatFlag: "FLAG_NATIVE_BIT_1883")
+    ];
+    private bool Route102VisitScope002 => _route102ProofMode?.StartsWith("route102-visits", StringComparison.Ordinal) == true;
+    private PetalburgVisit002[] CurrentVisits002 => Route102VisitScope002 ? Route102Visits002 : PetalburgVisits002;
+    private bool _route102VisitBattle002;
     private int _petalburgVisitIndex002, _petalburgVisitWait002;
     private bool _petalburgVisitStarted002, _petalburgVisitsSaved002;
     private object? _petalburgVisitsInitial002;
@@ -39,12 +53,23 @@ public partial class TraversalHost
         _petalburgVisitsInitial002 ??= SurfResolutionState002();
         Inject(null);
         if (_petalburgVisitWait002 > 0) { _petalburgVisitWait002--; return; }
-        if (_route102ProofMode == "petalburg-visits-read")
+        if (_route102ProofMode is "petalburg-visits-read" or "route102-visits-read")
         {
             if (_session.SaveBlockedReason is null) FinishPetalburgVisitsProof002(read: true);
             return;
         }
-        if (_session.WildOwnsInput || _trainerMenu?.Snapshot is not null)
+        if (Route102VisitScope002)
+        {
+            if (events.IsActive && !_petalburgVisitStarted002 && Route102Visits002.Any(target =>
+                    target.Script == events.Snapshot.EventId && target.DefeatFlag is { } flag &&
+                    !_session.WorldSnapshot.Flags.Contains(flag)))
+                _route102VisitBattle002 = true;
+            if (_route102VisitBattle002 && !events.IsActive && !_battleVisual003.Busy && !_session.RecoveryOwnsInput)
+                _route102VisitBattle002 = false;
+            if (_route102VisitBattle002 || _session.WildOwnsInput || _battleVisual003.Busy)
+            { DrivePetalburgProof002(); return; }
+        }
+        else if (_session.WildOwnsInput || _trainerMenu?.Snapshot is not null)
             throw new InvalidOperationException("The Petalburg visit must stay in the accepted city.");
         if (events.IsActive && events.Snapshot.EventId == "EventScript_SprayWoreOff")
         {
@@ -56,7 +81,7 @@ public partial class TraversalHost
         }
         if (events.Snapshot.Dialogue is { } text)
         {
-            if (!_petalburgVisitStarted002 || events.Snapshot.EventId != PetalburgVisits002[_petalburgVisitIndex002].Script)
+            if (!_petalburgVisitStarted002 || events.Snapshot.EventId != CurrentVisits002[_petalburgVisitIndex002].Script)
                 throw new InvalidOperationException("Unexpected event during an ordinary NPC visit " + events.Snapshot.EventId);
             if (text.TextComplete)
             {
@@ -73,7 +98,8 @@ public partial class TraversalHost
             return;
         }
         if (events.IsActive || events.RequiresNeutralInput || _session.Lifecycle?.InputLocked == true ||
-            _session.WarpSnapshot.InputLocked || _session.WarpSnapshot.RequiresNeutralInput || world.RemainingTicks > 0)
+            _session.WarpSnapshot.InputLocked || _session.WarpSnapshot.RequiresNeutralInput ||
+            _session.WildRequiresNeutralInput || _session.RecoveryOwnsInput || world.RemainingTicks > 0)
             return;
         if (_petalburgVisitStarted002)
         {
@@ -81,7 +107,7 @@ public partial class TraversalHost
                 throw new InvalidOperationException("NPC did not return stable control " + events.Snapshot.LastResult);
             _petalburgVisitReceipts002.Add(new
             {
-                Target = PetalburgVisits002[_petalburgVisitIndex002], World = _session.WorldSnapshot.Position,
+                Target = CurrentVisits002[_petalburgVisitIndex002], World = _session.WorldSnapshot.Position,
                 Texts = _petalburgVisitTexts002.Values.ToArray(), Actors = _session.Actors,
                 events.Snapshot.LockCount, events.Snapshot.ReleaseCount,
                 _session.GameState.RandomState, SaveBlockedReason = _session.SaveBlockedReason
@@ -91,33 +117,47 @@ public partial class TraversalHost
             _petalburgVisitIndex002++;
             return;
         }
-        if (_petalburgVisitIndex002 == PetalburgVisits002.Length)
+        if (_petalburgVisitIndex002 == CurrentVisits002.Length)
         {
             DrivePetalburgVisitsSave002(press);
             return;
         }
-        var target = PetalburgVisits002[_petalburgVisitIndex002];
+        var target = CurrentVisits002[_petalburgVisitIndex002];
         var map = _session.Catalogue.Find(world.Map)!;
         if (world.Map != target.Map)
         {
+            if (Route102VisitScope002 && world.Map == "MAP_PETALBURG_CITY")
+            {
+                Inject(world is { X: 29, Y: 16 } ? Facing.Right.ToString() : StoryReplay066.Toward(_session, 29, 16)?.ToString());
+                return;
+            }
             string destination = world.Map == "MAP_PETALBURG_CITY" ? target.Map : "MAP_PETALBURG_CITY";
             var door = map.Warps.FirstOrDefault(warp => warp.DestinationMap == destination)
                 ?? throw new InvalidOperationException("Missing original city entrance " + destination);
             Inject(StoryReplay066.Toward(_session, door.X, door.Y)?.ToString());
             return;
         }
-        var definition = map.Objects.Single(obj =>
+        int targetX, targetY;
+        if (target.X is { } signX && target.Y is { } signY)
         {
-            using var raw = JsonDocument.Parse(obj.RawJson);
-            return raw.RootElement.TryGetProperty("script", out var script) && script.GetString() == target.Script;
-        });
-        var actor = _session.Actors.Single(actor => actor.LocalId == definition.LocalId && !actor.IsInvisible);
+            targetX = signX; targetY = signY;
+        }
+        else
+        {
+            var definition = map.Objects.Single(obj =>
+            {
+                using var raw = JsonDocument.Parse(obj.RawJson);
+                return raw.RootElement.TryGetProperty("script", out var script) && script.GetString() == target.Script;
+            });
+            var actor = _session.Actors.Single(actor => actor.LocalId == definition.LocalId && !actor.IsInvisible);
+            targetX = actor.X; targetY = actor.Y;
+        }
         foreach (var side in new[] { Facing.Down, Facing.Left, Facing.Right, Facing.Up }
-                     .OrderBy(side => Math.Abs(world.X - (actor.X + (side == Facing.Left ? -1 : side == Facing.Right ? 1 : 0))) +
-                                      Math.Abs(world.Y - (actor.Y + (side == Facing.Up ? -1 : side == Facing.Down ? 1 : 0)))))
+                     .OrderBy(side => Math.Abs(world.X - (targetX + (side == Facing.Left ? -1 : side == Facing.Right ? 1 : 0))) +
+                                      Math.Abs(world.Y - (targetY + (side == Facing.Up ? -1 : side == Facing.Down ? 1 : 0)))))
         {
-            int x = actor.X + (side == Facing.Left ? -1 : side == Facing.Right ? 1 : 0);
-            int y = actor.Y + (side == Facing.Up ? -1 : side == Facing.Down ? 1 : 0);
+            int x = targetX + (side == Facing.Left ? -1 : side == Facing.Right ? 1 : 0);
+            int y = targetY + (side == Facing.Up ? -1 : side == Facing.Down ? 1 : 0);
             if (_session.EffectiveCell(x, y) is not { Collision: 0 } || _session.Actors.Any(other => other.X == x && other.Y == y))
                 continue;
             Facing? route;
@@ -129,6 +169,8 @@ public partial class TraversalHost
             if (press)
             {
                 TrainerProofKey(Key.Z);
+                if (target.DefeatFlag is { } flag && !_session.WorldSnapshot.Flags.Contains(flag))
+                { _route102VisitBattle002 = true; return; }
                 _petalburgVisitStarted002 = events.IsActive && events.Snapshot.EventId == target.Script;
                 if (!_petalburgVisitStarted002) throw new InvalidOperationException("The ordinary interaction failed " + target.Script);
             }
@@ -164,13 +206,14 @@ public partial class TraversalHost
 
     private void FinishPetalburgVisitsProof002(bool read)
     {
-        if (!read && _petalburgVisitReceipts002.Count != PetalburgVisits002.Length ||
+        if (!read && _petalburgVisitReceipts002.Count != CurrentVisits002.Length ||
             read && ProfileProofSaveHash002() != _petalburgVisitsInputHash002)
             throw new InvalidOperationException("Incomplete city visit or changed read bytes.");
         using var output = System.IO.File.Open(Path.Combine(_evidence!, "petalburg-visits002.json"), FileMode.CreateNew);
         JsonSerializer.Serialize(output, new
         {
             Status = "PASS_DIRECTED_LEGAL_CITY_VISITS", Read = read, Process = System.Environment.ProcessId,
+            Scope = Route102VisitScope002 ? "Route102" : "Petalburg",
             CappedFps = Engine.MaxFps, Initial = _petalburgVisitsInitial002, Final = SurfResolutionState002(),
             World = _session.WorldSnapshot.Position, Fingerprint = PersistentFingerprint(_session),
             InputSHA256 = _petalburgVisitsInputHash002, SaveSHA256 = ProfileProofSaveHash002(),
