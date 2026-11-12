@@ -27,6 +27,7 @@ public partial class TraversalHost
         {
             _pokedexMenu002 = menu;
             _pokedexCrySequence002 = 0;
+            if (menu is not null) menu.ReadPokedexCryPlaying002 = () => _cries001?.PokedexCryPlaying002 == true;
         }
         if (_pokedexWasCryPage002 && !cryPage) _cries001?.ClearPokedexWaveform002();
         if (_sourceSounds005 is { } sounds)

@@ -12,6 +12,7 @@ public partial class CampaignServicesOverlay001 : Control
     public void Present(CampaignMenuView001? view,PokemonNicknameView005? nickname=null)
     {
         if (View?.MailPreview002 is not null && view?.MailPreview002 is null) _pcPalette005.Clear();
+        if (View?.Pokedex?.InfoOpening002 is not null && view?.Pokedex?.InfoOpening002 is null) _pcPalette005.Clear();
         ObservePcFade005(view,nickname??view?.Nickname);
         ObservePcPresentation005(view);
         if(view?.Page is "Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"or"BerryPlantBag002"&&View?.Page is not("Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"or"BerryPlantBag002"))_bagEpoch001=_sourceTicks;

@@ -8,6 +8,7 @@ public sealed partial class CampaignMenuSession001
     private PokedexSession002? _pokedex002;
 
     private PokedexState? PokedexHistory002 => state.CampaignServices005?.Acquisition006?.Pokedex;
+    public Func<bool>? ReadPokedexCryPlaying002 { get; set; }
 
     public void SetPokedexHeldInput002(bool up, bool down)
         => _pokedex002?.SetHeldListInput002(_page == "Pokedex" && up, _page == "Pokedex" && down);
@@ -40,7 +41,8 @@ public sealed partial class CampaignMenuSession001
             initialSettings: state.PokedexPreferences002,
             rememberSettings: state.RememberPokedexPreferences002,
             habitat: number => PokedexHabitat002.ForNationalNumber(number,
-                hasFlag ?? (_ => false), worldVar?.Invoke("VAR_ALTERING_CAVE_WILD_SET") ?? 0));
+                hasFlag ?? (_ => false), worldVar?.Invoke("VAR_ALTERING_CAVE_WILD_SET") ?? 0),
+            isCryPlaying: () => ReadPokedexCryPlaying002?.Invoke() == true);
         if (!_pokedex002.Open())
         {
             Notice("Pokédex records are unavailable\nin this save.", "Pause");

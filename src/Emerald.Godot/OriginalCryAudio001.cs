@@ -40,11 +40,13 @@ public partial class OriginalCryAudio001 : Node
     public void ObserveRegistration008(BattleVisualSample003 sample, GameOptions? options=null)
     { Play(_boundary.ObserveRegistration008(sample), options??new()); }
 
+    internal bool PokedexCryPlaying002 => _voice?.Playing == true;
+
     internal void PlayPokedex002(SpeciesId species, int national, long sequence, int sampleRate, bool cryPage, GameOptions options)
     {
         string resource = $"res://PokedexOriginal002/cries/{national}.wav";
         var cue = new SourceCryCue001("pokedex", "POKEDEX_CRY", sequence, species, resource, 0,
-            cryPage ? (byte)125 : (byte)120, cryPage ? "CRY_MODE_NORMAL_NO_DUCKING" : "CRY_MODE_NORMAL");
+            125, "CRY_MODE_NORMAL_NO_DUCKING");
         Play(new("pokedex", cue.Boundary, sequence, species, "REQUESTED", cue), options, sampleRate);
         if (!cryPage || !_resources.TryGetValue(resource, out var stream) || stream.Format != AudioStreamWav.FormatEnum.Format8Bits)
             return;

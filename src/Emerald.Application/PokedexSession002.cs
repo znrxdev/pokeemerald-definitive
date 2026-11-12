@@ -32,6 +32,7 @@ public sealed record PokedexView002(PokedexPage002 Page, PokedexSettings002 Sett
     public bool ScrollWaiting002 { get; init; }
     public PokedexSearchView002? Search { get; init; }
     public PokedexHabitatView002? Habitat { get; init; }
+    public PokedexInfoOpeningView002? InfoOpening002 { get; init; }
 }
 
 public sealed record PokedexSearchView002(int Top, int Field, int Option, bool Editing,
@@ -39,9 +40,10 @@ public sealed record PokedexSearchView002(int Top, int Field, int Option, bool E
 
 /// <summary>Transient view over the existing acquisition owner. Viewing, sorting
 /// and cries never mutate encounter/capture history, party, items or RNG.</summary>
-public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexState?> history,
+public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexState?> history,
     Func<bool> nationalUnlocked, PokedexSettings002? initialSettings = null,
-    Func<int, PokedexHabitatView002>? habitat = null, Action<PokedexSettings002>? rememberSettings = null)
+    Func<int, PokedexHabitatView002>? habitat = null, Action<PokedexSettings002>? rememberSettings = null,
+    Func<bool>? isCryPlaying = null)
 {
     private PokedexSettings002 _settings = initialSettings ?? new();
     private PokedexSettings002? _resultSettings;
@@ -76,7 +78,8 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
                 ScrollOffset = _scrollOffset, MenuOffset = _menuOffset, ListAnimationTick002 = _listAnimationTick002,
                 ScrollSpeed002 = _scrollSpeed002, ScrollTicks002 = _scrollTick, ScrollWaiting002 = _scrollWaiting002,
                 Search = _page == PokedexPage002.Search ? SearchView() : null,
-                Habitat = _page == PokedexPage002.Area ? _habitat : null
+                Habitat = _page == PokedexPage002.Area ? _habitat : null,
+                InfoOpening002 = InfoOpening002
             };
         }
     }
@@ -100,7 +103,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
 
     public void Configure(PokedexSettings002 settings)
     {
-        if (!IsOpen) throw new InvalidOperationException("The Pokédex is closed.");
+        if (!IsOpen || _infoOpeningPhase002 is not null) throw new InvalidOperationException("The Pokédex is not ready.");
         if (!Enum.IsDefined(settings.Mode) || !Enum.IsDefined(settings.Order) ||
             settings.Mode == PokedexMode002.National && !nationalUnlocked())
             throw new InvalidOperationException("National Pokédex is not unlocked or the setting is invalid.");
@@ -117,7 +120,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
 
     public int Search(PokedexSearch002 query)
     {
-        if (!IsOpen) throw new InvalidOperationException("The Pokédex is closed.");
+        if (!IsOpen || _infoOpeningPhase002 is not null) throw new InvalidOperationException("The Pokédex is not ready.");
         if (query.FirstLetterFrom is { } from && query.FirstLetterTo is { } to && from > to)
             throw new ArgumentException("Invalid source letter group.", nameof(query));
         _resultSettings ??= _settings;
@@ -136,6 +139,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
         bool up = _listUpHeld002 || _listUpPressed002;
         bool down = _listDownHeld002 || _listDownPressed002;
         _listUpPressed002 = _listDownPressed002 = false;
+        if (TickInfoOpening002()) return;
         if(_page is PokedexPage002.List or PokedexPage002.Results or PokedexPage002.StartMenu)
             _listAnimationTick002=(_listAnimationTick002+1)&31;
         int target = _page == PokedexPage002.StartMenu ? (_search is null ? 80 : 96) : 0;
@@ -196,7 +200,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
 
     public bool Handle(long revision, PokedexCommand002 command)
     {
-        if (!IsOpen || revision != _revision) return false;
+        if (!IsOpen || revision != _revision || _infoOpeningPhase002 is not null) return false;
         switch (_page)
         {
             case PokedexPage002.List:
@@ -226,10 +230,7 @@ public sealed class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexSta
                 else if (command == PokedexCommand002.Confirm)
                 {
                     if (_scrollTick > 0 || _rows.Length == 0 || !_rows[_selection].Seen) return false;
-                    _page = PokedexPage002.Info;
-                    _infoTab = 0;
-                    _crySequence++;
-                    Changed("SE_PIN");
+                    BeginInfoOpening002();
                     return true;
                 }
                 else if (command == PokedexCommand002.Cancel)

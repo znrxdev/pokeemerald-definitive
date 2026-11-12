@@ -46,12 +46,20 @@ public partial class CampaignServicesOverlay001
     private void DrawPokedex002(PlayerAvatar avatar, PokedexView002 dex)
     {
         string mode = dex.SearchResults ? "results" : dex.Settings.Mode == PokedexMode002.National ? "national" : "hoenn";
+        if (dex.InfoOpening002 is { Phase: PokedexInfoOpeningPhase002.Loading } loading)
+        {
+            base.DrawRect(new Rect2(0, 0, 240, 160), Colors.Black);
+            DrawDexOpeningMon002(dex, loading);
+            return;
+        }
         switch (dex.Page)
         {
             case PokedexPage002.List:
             case PokedexPage002.Results:
             case PokedexPage002.StartMenu:
                 DrawDexList(dex, mode);
+                if (dex.InfoOpening002 is { Phase: PokedexInfoOpeningPhase002.Moving } moving)
+                    DrawDexOpeningMon002(dex, moving);
                 break;
             case PokedexPage002.Search:
                 DrawDexSearch(dex.Search!, dex.NationalUnlocked);
@@ -72,6 +80,13 @@ public partial class CampaignServicesOverlay001
         }
     }
 
+    private void DrawDexOpeningMon002(PokedexView002 dex, PokedexInfoOpeningView002 opening)
+    {
+        // The selected OBJ moves in front of BG1 and keeps its palette.
+        int number = dex.Rows[dex.Selection].NationalNumber;
+        base.DrawTexture(DexTexture($"species/{number}"), new Vector2(opening.CenterX - 32, opening.CenterY - 32));
+    }
+
     private void DrawDexList(PokedexView002 dex, string mode)
     {
         DexArt("underlay-r34-" + mode, 0, 0);
@@ -87,6 +102,7 @@ public partial class CampaignServicesOverlay001
                 DexText(row.Name, dex.NationalUnlocked ? 181 : 176, y, dex.NationalUnlocked ? 44 : 50, narrow: true);
             }
 
+            if (i == dex.Selection && dex.InfoOpening002 is { Phase: PokedexInfoOpeningPhase002.Moving }) continue;
             var pose=SourcePokedexMotion002.Carousel(i-dex.Selection,dex.ScrollOffset);
             if(!pose.Visible)continue;
             float height=64*256f/pose.AffineY;
@@ -94,7 +110,7 @@ public partial class CampaignServicesOverlay001
             // Native BG1 masks the frame after OBJ3 and BG2 have been drawn.
             var visible = destination.Intersection(new Rect2(0, 0, 240, 160));
             if (!visible.HasArea()) continue;
-            DrawTextureRectRegion(DexTexture($"species/{(row.Seen ? row.NationalNumber : 0)}"), visible,
+            DrawObjRegion005(DexTexture($"species/{(row.Seen ? row.NationalNumber : 0)}"), visible,
                 new Rect2(0, (visible.Position.Y - destination.Position.Y) * 64 / height, 64, visible.Size.Y * 64 / height));
         }
         DexArt("frame-r34-" + mode, 0, 0);
@@ -161,7 +177,7 @@ public partial class CampaignServicesOverlay001
     {
         DexArt("info-" + mode, 0, 0);
         DexArt($"bar-main-{mode}-{tab}", 0, 0);
-        DexArt($"species/{info.NationalNumber}", 16, 24);
+        base.DrawTexture(DexTexture($"species/{info.NationalNumber}"), new Vector2(16, 24));
         if (info.Caught && DexAssets.Sprites[info.NationalNumber].Footprint is not null)
             DexArt($"footprints/{info.NationalNumber}", 197, 64);
         DexText("No " + info.DisplayNumber.ToString(national ? "D4" : "D3", CultureInfo.InvariantCulture), 96, 25);

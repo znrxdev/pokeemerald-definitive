@@ -12,6 +12,7 @@ public partial class TraversalHost
     private string? _pokedexProofDomain002, _pokedexProofSave002;
     private bool _pokedexProofCapturePending002;
     private readonly List<object> _pokedexProofReceipts002 = [];
+    private readonly List<object> _pokedexInfoOpeningSamples002 = [];
     private readonly Stopwatch _pokedexProofClock002 = new();
     private ulong _pokedexProofProcessFrames002;
 
@@ -23,7 +24,7 @@ public partial class TraversalHost
             DrivePokedexHeldScroll002();
             return;
         }
-        if (_pokedexProofEnabled002 != true || _pokedexProofCapturePending002) return;
+        if (_pokedexProofEnabled002 != true) return;
         try
         {
             if (++_pokedexProofFrame002 > 900) throw new InvalidOperationException("Pokédex proof exceeded its step budget.");
@@ -32,6 +33,7 @@ public partial class TraversalHost
             string? preferencesPhase=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--pokedex-preferences-phase002="))?.Split('=',2)[1];
             if(preferencesPhase is not null)
             {
+                if (_pokedexProofCapturePending002) return;
                 DrivePokedexPreferences002(preferencesPhase,menu);return;
             }
             string Domain() => JsonSerializer.Serialize(new
@@ -40,6 +42,18 @@ public partial class TraversalHost
                 Acquisition = _session.GameState.CampaignServices005!.Acquisition006!.Capture()
             });
             var dex = menu.Snapshot.Pokedex;
+            if (dex?.InfoOpening002 is { } opening)
+            {
+                string origin = dex.SearchResults ? "results" : "list";
+                _pokedexInfoOpeningSamples002.Add(new { Origin = origin, Phase = opening.Phase.ToString(),
+                    opening.Tick, opening.CenterX, opening.CenterY, opening.BackgroundFade, opening.OtherSpriteFade,
+                    dex.CrySequence, CryPlaying = _cries001?.PokedexCryPlaying002 == true });
+                // Stable black load interval and fixed center on both render caps.
+                if (opening.Tick == 50 && !_pokedexProofCapturePending002)
+                    CapturePokedexProof002("info-opening-" + origin, dex);
+                return;
+            }
+            if (_pokedexProofCapturePending002) return;
             if (_pokedexProofFrame002 % 12 != 0) return;
             switch (_pokedexProofStep002)
             {
@@ -61,7 +75,11 @@ public partial class TraversalHost
                     CapturePokedexProof002("hoenn-list", dex);
                     break;
                 case 2:
-                    TrainerProofKey(Key.Z);
+                    if (dex?.Page == PokedexPage002.List)
+                    {
+                        TrainerProofKey(Key.Z);
+                        return;
+                    }
                     Require(PokedexPage002.Info);
                     if (dex!.Info is not { Category: "Wood Gecko", HeightDecimeters: 5, WeightHectograms: 50 })
                         throw new InvalidOperationException("Treecko entry differs from the source fixture.");
@@ -117,13 +135,11 @@ public partial class TraversalHost
                     CapturePokedexProof002("search-results", dex);
                     break;
                 case 10:
-                    Require(PokedexPage002.Results);
-                    if (dex!.Rows[dex.Selection].NationalNumber != 261)
+                    if (dex?.Page == PokedexPage002.Results)
                     {
-                        TrainerProofKey(Key.Down);
+                        TrainerProofKey(dex.Rows[dex.Selection].NationalNumber == 261 ? Key.Z : Key.Down);
                         return;
                     }
-                    TrainerProofKey(Key.Z);
                     Require(PokedexPage002.Info);
                     TrainerProofKey(Key.Z);
                     Require(PokedexPage002.Area);
@@ -145,7 +161,7 @@ public partial class TraversalHost
                             DomainUnchanged = true, RngUnchanged = true, CappedFps = Engine.MaxFps,
                             ProcessFrames = Engine.GetProcessFrames() - _pokedexProofProcessFrames002,
                             Seconds = _pokedexProofClock002.Elapsed.TotalSeconds, Pages = _pokedexProofReceipts002,
-                            CryPlayback = _cries001?.Receipts001
+                            CryPlayback = _cries001?.Receipts001, InfoOpenings = _pokedexInfoOpeningSamples002
                         }, new JsonSerializerOptions { WriteIndented = true });
                     GD.Print("POKEDEX002 PASS normal Continue and menu inputs.");
                     FinishPokedexProcess002();
