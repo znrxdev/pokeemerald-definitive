@@ -23,6 +23,9 @@ public sealed partial class PokedexSession002
     private PokedexPage002 _searchScreenTo002;
     private bool _searchExitDelay002;
     private SourcePaletteFade005? _infoTransitionFade002;
+    private int _cryRepeatDelay002, _cryOverrideCountdown002;
+    private long _cryStopSequence002;
+    private bool? _cryArrowActive002;
 
     private PokedexInfoTransitionView002? InfoTransition002 => _infoTransitionPhase002 is { } phase
         ? new(_infoTransitionKind002, phase, _infoTransitionTick002,
@@ -96,6 +99,36 @@ public sealed partial class PokedexSession002
         _subPageTo002 == PokedexPage002.Cry &&
         _infoTransitionTick002 - _infoLoadStartTick002 >= SubPageFadeStart002 + 3;
 
+    private void TickCryPlayback002()
+    {
+        if (_page != PokedexPage002.Cry ||
+            _infoTransitionPhase002 is not null && !CryAcceptsPlaybackDuringFade002) return;
+        if (_cryRepeatDelay002 > 0) _cryRepeatDelay002--;
+        bool restarting = _cryOverrideCountdown002 > 0 && --_cryOverrideCountdown002 == 0;
+        if (restarting) _crySequence++;
+        bool active = restarting || isCryPlaying?.Invoke() == true;
+        if (!restarting && _cryArrowActive002 == active) return;
+        _cryArrowActive002 = active;
+        Changed(null);
+    }
+
+    private void PressCryPlayback002()
+    {
+        // The input callback lights the arrow even if the replay delay rejects A.
+        _cryArrowActive002 = true;
+        if (_cryRepeatDelay002 == 0 && _cryOverrideCountdown002 == 0)
+        {
+            _cryRepeatDelay002 = 4;
+            if (isCryPlaying?.Invoke() == true)
+            {
+                _cryStopSequence002++;
+                _cryOverrideCountdown002 = 2;
+            }
+            else _crySequence++;
+        }
+        Changed(null);
+    }
+
     private void StartInfoLoad002()
     {
         _infoTransitionPhase002 = PokedexInfoTransitionPhase002.Loading;
@@ -168,6 +201,11 @@ public sealed partial class PokedexSession002
                         if (_page != PokedexPage002.Info) _infoTab = _page - PokedexPage002.Area;
                         if (_page == PokedexPage002.Area)
                             _habitat = habitat?.Invoke(_rows[_selection].NationalNumber);
+                        if (_page == PokedexPage002.Cry)
+                        {
+                            _cryRepeatDelay002 = _cryOverrideCountdown002 = 0;
+                            _cryArrowActive002 = null; // The loader begins with the native BG palette.
+                        }
                     }
                     else if (_infoTransitionKind002 == PokedexInfoTransitionKind002.SearchScreen)
                         ShowSearchDestination002(_searchScreenTo002);

@@ -22,6 +22,10 @@ public partial class TraversalHost
     private readonly List<object> _pokedexSearchProgressSamples002 = [];
     private readonly HashSet<int> _pokedexSearchWaitCaptured002 = [];
     private int _pokedexSearchLeg002, _pokedexSearchStep002;
+    private readonly List<object> _pokedexCryReplaySamples002 = [];
+    private bool _pokedexCryIdleCaptured002;
+    private ulong _pokedexCryStartFrame002;
+    private ulong? _pokedexCryExitStopFrame002;
     private readonly Stopwatch _pokedexProofClock002 = new();
     private ulong _pokedexProofProcessFrames002;
 
@@ -45,6 +49,7 @@ public partial class TraversalHost
                 if (_pokedexProofCapturePending002) return;
                 DrivePokedexPreferences002(preferencesPhase,menu);return;
             }
+            bool replayCry = OS.GetCmdlineUserArgs().Contains("--pokedex-cry-replay002");
             string Domain() => JsonSerializer.Serialize(new
             {
                 Save = _session.CaptureGameSave(), Campaign = _session.CaptureCampaignState(),
@@ -107,7 +112,7 @@ public partial class TraversalHost
                 }
             }
             if (_pokedexProofCapturePending002) return;
-            if (_pokedexProofFrame002 % 12 != 0) return;
+            if (_pokedexProofFrame002 % 12 != 0 && !(replayCry && _pokedexProofStep002 is 5 or 6)) return;
             switch (_pokedexProofStep002)
             {
                 case 0:
@@ -174,10 +179,47 @@ public partial class TraversalHost
                         return;
                     }
                     Require(PokedexPage002.Cry);
+                    if (replayCry)
+                    {
+                        if (!_pokedexCryIdleCaptured002)
+                        {
+                            _pokedexCryIdleCaptured002 = true;
+                            CapturePokedexProof002("treecko-cry-idle", dex);
+                            return;
+                        }
+                        _pokedexCryStartFrame002 = Engine.GetPhysicsFrames();
+                        RecordCryReplay002("idle", menu);
+                    }
                     TrainerProofKey(Key.Z);
+                    if (replayCry) RecordCryReplay002("play", menu);
                     break;
                 case 5:
                     Require(PokedexPage002.Cry);
+                    if (replayCry)
+                    {
+                        ulong elapsed = Engine.GetPhysicsFrames() - _pokedexCryStartFrame002;
+                        switch (elapsed)
+                        {
+                            case 1:
+                            case 3:
+                                TrainerProofKey(Key.Z);
+                                RecordCryReplay002("cooldown", menu);
+                                break;
+                            case 4:
+                                TrainerProofKey(Key.Z);
+                                RecordCryReplay002("stop", menu);
+                                break;
+                            case 5:
+                                RecordCryReplay002("waiting", menu);
+                                TrainerProofKey(Key.Z);
+                                RecordCryReplay002("pending", menu);
+                                break;
+                            case 6:
+                                RecordCryReplay002("restart", menu);
+                                break;
+                        }
+                        if (elapsed < 9) return;
+                    }
                     if (_servicesOverlay001?.PokedexWaveform002.Any(x => x != 0) != true ||
                         _cries001?.Receipts001.Count < 2)
                         throw new InvalidOperationException("Original cry did not provide playback and a PCM waveform.");
@@ -186,10 +228,19 @@ public partial class TraversalHost
                 case 6:
                     if (dex?.Page == PokedexPage002.Cry)
                     {
+                        if (replayCry && _pokedexCryExitStopFrame002 is null)
+                        {
+                            TrainerProofKey(Key.Z);
+                            _pokedexCryExitStopFrame002 = Engine.GetPhysicsFrames();
+                            RecordCryReplay002("stop-before-exit", menu);
+                            return;
+                        }
                         TrainerProofKey(Key.Right);
+                        if (replayCry) RecordCryReplay002("exit", menu);
                         return;
                     }
                     Require(PokedexPage002.Size);
+                    if (replayCry) RecordCryReplay002("size", menu);
                     CapturePokedexProof002("treecko-size", dex);
                     break;
                 case 7:
@@ -301,7 +352,8 @@ public partial class TraversalHost
                             Seconds = _pokedexProofClock002.Elapsed.TotalSeconds, Pages = _pokedexProofReceipts002,
                             CryPlayback = _cries001?.Receipts001, InfoOpenings = _pokedexInfoOpeningSamples002,
                             InfoNavigation = _pokedexInfoNavigationSamples002, SubPages = _pokedexSubPageSamples002,
-                            SearchTransitions = _pokedexSearchTransitionSamples002, SearchProgress = _pokedexSearchProgressSamples002
+                            SearchTransitions = _pokedexSearchTransitionSamples002, SearchProgress = _pokedexSearchProgressSamples002,
+                            CryReplay = _pokedexCryReplaySamples002
                         }, new JsonSerializerOptions { WriteIndented = true });
                     GD.Print("POKEDEX002 PASS normal Continue and menu inputs.");
                     FinishPokedexProcess002();
@@ -316,6 +368,18 @@ public partial class TraversalHost
             }
         }
         catch (Exception ex) { Fail(ex); }
+    }
+
+    private void RecordCryReplay002(string step, CampaignMenuSession001 menu)
+    {
+        var view = menu.Snapshot.Pokedex!;
+        _pokedexCryReplaySamples002.Add(new
+        {
+            Step = step, Tick = Engine.GetPhysicsFrames() - _pokedexCryStartFrame002,
+            Page = view.Page.ToString(), view.CrySequence, view.CryStopSequence002, view.CryArrowActive002,
+            Playing = _cries001?.PokedexCryPlaying002 == true,
+            MusicPaused = _sourceSounds005?.PokedexBgmPaused002 == true
+        });
     }
 
     private void DrivePokedexPreferences002(string phase,CampaignMenuSession001 menu)

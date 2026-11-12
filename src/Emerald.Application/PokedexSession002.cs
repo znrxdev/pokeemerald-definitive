@@ -34,6 +34,8 @@ public sealed record PokedexView002(PokedexPage002 Page, PokedexSettings002 Sett
     public PokedexSearchView002? Search { get; init; }
     public PokedexHabitatView002? Habitat { get; init; }
     public PokedexInfoTransitionView002? InfoTransition002 { get; init; }
+    public long CryStopSequence002 { get; init; }
+    public bool? CryArrowActive002 { get; init; }
     public string? PrecedingSound { get; init; }
 }
 
@@ -84,7 +86,8 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
                 ScrollSpeed002 = _scrollSpeed002, ScrollTicks002 = _scrollTick, ScrollWaiting002 = _scrollWaiting002,
                 Search = _page == PokedexPage002.Search ? SearchView() : null,
                 Habitat = _page == PokedexPage002.Area ? _habitat : null,
-                InfoTransition002 = InfoTransition002, PrecedingSound = _precedingSound
+                InfoTransition002 = InfoTransition002, CryStopSequence002 = _cryStopSequence002,
+                CryArrowActive002 = _cryArrowActive002, PrecedingSound = _precedingSound
             };
         }
     }
@@ -158,7 +161,9 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
         bool up = _listUpHeld002 || _listUpPressed002;
         bool down = _listDownHeld002 || _listDownPressed002;
         _listUpPressed002 = _listDownPressed002 = false;
-        if (TickInfoTransition002() || TickSearchQuery002()) return;
+        bool transitioning = TickInfoTransition002();
+        TickCryPlayback002();
+        if (transitioning || TickSearchQuery002()) return;
         if(_page is PokedexPage002.List or PokedexPage002.Results or PokedexPage002.StartMenu)
             _listAnimationTick002=(_listAnimationTick002+1)&31;
         int target = _page == PokedexPage002.StartMenu ? (_search is null ? 80 : 96) : 0;
@@ -333,8 +338,7 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
             return OpenSubPage(PokedexPage002.Info, _page == PokedexPage002.Area ? "SE_DEX_PAGE" : "SE_PC_OFF");
         if (command == PokedexCommand002.Confirm && _page == PokedexPage002.Cry)
         {
-            _crySequence++;
-            Changed(null);
+            PressCryPlayback002();
             return true;
         }
         if (command == PokedexCommand002.Left)

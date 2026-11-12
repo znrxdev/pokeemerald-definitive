@@ -175,11 +175,14 @@ public sealed class PokedexSession002Tests
         for (int i = 0; i < 12; i++) dex.Tick();
         Assert.Equal(PokedexPage002.Cry, dex.Snapshot.Page);
         Assert.Equal(1, dex.Snapshot.CrySequence);
+        Assert.Null(dex.Snapshot.CryArrowActive002);
         Assert.False(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Confirm));
         dex.Tick();
         dex.Tick();
+        Assert.False(dex.Snapshot.CryArrowActive002);
         Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Confirm));
         Assert.Equal(2, dex.Snapshot.CrySequence);
+        Assert.True(dex.Snapshot.CryArrowActive002);
         Assert.False(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Cancel));
         for (int i = 0; i < 20; i++) dex.Tick();
         Assert.Null(dex.Snapshot.InfoTransition002);
@@ -187,6 +190,63 @@ public sealed class PokedexSession002Tests
         Assert.Equal(PokedexPage002.Info, dex.Snapshot.Page);
         Assert.Equal(1, dex.Snapshot.InfoTab);
         Assert.Equal(2, dex.Snapshot.CrySequence);
+    }
+
+    [Fact]
+    public void CryReplayStopsTheVoiceAfterFourTicksAndRestartsTwoTicksLater()
+    {
+        var history = new PokedexState();
+        history.Grant();
+        history.RegisterCaught((SpeciesId)110);
+        var before = history.CaptureCheckpoint105();
+        bool playing = false;
+        var dex = new PokedexSession002(PokedexCatalog002.Parse(Projection()), () => history, () => false,
+            isCryPlaying: () => playing);
+        Assert.True(dex.Open());
+        Press(dex, PokedexCommand002.Confirm);
+        Press(dex, PokedexCommand002.Right);
+        Press(dex, PokedexCommand002.Confirm);
+        Assert.False(dex.Snapshot.CryArrowActive002);
+
+        void A() => Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Confirm));
+        A();
+        playing = true;
+        for (int elapsed = 1; elapsed < 4; elapsed++)
+        {
+            dex.Tick();
+            A();
+            Assert.Equal((2, 0), (dex.Snapshot.CrySequence, dex.Snapshot.CryStopSequence002));
+        }
+        dex.Tick();
+        A();
+        Assert.Equal((2, 1), (dex.Snapshot.CrySequence, dex.Snapshot.CryStopSequence002));
+        Assert.True(dex.Snapshot.CryArrowActive002);
+        playing = false;
+        dex.Tick();
+        Assert.Equal(2, dex.Snapshot.CrySequence);
+        Assert.False(dex.Snapshot.CryArrowActive002);
+        A(); // The attempted A lights the arrow, but does not bypass the pending restart.
+        Assert.True(dex.Snapshot.CryArrowActive002);
+        Assert.Equal((2, 1), (dex.Snapshot.CrySequence, dex.Snapshot.CryStopSequence002));
+        dex.Tick();
+        Assert.Equal((3, 1), (dex.Snapshot.CrySequence, dex.Snapshot.CryStopSequence002));
+        Assert.True(dex.Snapshot.CryArrowActive002);
+
+        playing = true;
+        dex.Tick();
+        dex.Tick();
+        A();
+        Assert.Equal((3, 2), (dex.Snapshot.CrySequence, dex.Snapshot.CryStopSequence002));
+        playing = false;
+        dex.Tick();
+        Press(dex, PokedexCommand002.Cancel);
+        Assert.Equal(PokedexPage002.Info, dex.Snapshot.Page);
+        Assert.Equal((3, 2), (dex.Snapshot.CrySequence, dex.Snapshot.CryStopSequence002));
+        Press(dex, PokedexCommand002.Confirm);
+        Assert.False(dex.Snapshot.CryArrowActive002);
+        A();
+        Assert.Equal((4, 2), (dex.Snapshot.CrySequence, dex.Snapshot.CryStopSequence002));
+        Assert.Equal(JsonSerializer.Serialize(before), JsonSerializer.Serialize(history.CaptureCheckpoint105()));
     }
 
     [Fact]

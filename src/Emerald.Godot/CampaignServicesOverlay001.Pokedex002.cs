@@ -76,7 +76,7 @@ public partial class CampaignServicesOverlay001
                 DrawDexTabBar002(PokedexPage002.Area, mode, 0);
                 break;
             case PokedexPage002.Cry:
-                DrawDexCry(dex.Info!, mode);
+                DrawDexCry(dex, mode);
                 break;
             case PokedexPage002.Size:
                 DrawDexSize(dex.Info!, mode, avatar);
@@ -260,9 +260,20 @@ public partial class CampaignServicesOverlay001
             foreach (var marker in habitat.Markers) DexObjArt("area-marker", marker.X - 8, marker.Y - 8);
     }
 
-    private void DrawDexCry(PokedexInfo002 info, string mode)
+    private void DrawDexCry(PokedexView002 dex, string mode)
     {
+        var info = dex.Info!;
         DexArt("cry-" + mode, 0, 0);
+        if (dex.CryArrowActive002 is { } active)
+        {
+            Color color = active ? new("94e700") : new("7bad00");
+            // LoadPalette writes this BG entry before the alternating fade.
+            // A sprite-only fade update leaves the newly written color intact.
+            bool spriteFadeTick = dex.InfoTransition002 is { Phase: PokedexInfoTransitionPhase002.FadingIn } fade &&
+                fade.BackgroundFade == fade.OtherSpriteFade;
+            base.DrawTexture(DexTexture("cry-play-arrow-mask"), new Vector2(113, 74),
+                spriteFadeTick ? color : PaletteColor005(color));
+        }
         DrawDexTabBar002(PokedexPage002.Cry, mode, 0);
         DexObjArt($"species/{info.NationalNumber}", 16, 24);
         DexText("CRY OF", 82, 33, 70);

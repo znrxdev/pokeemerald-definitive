@@ -1,0 +1,37 @@
+{
+  "Schema": 1,
+  "SourceHashes": {
+    "include/config/pokedex_plus_hgss.h": "9b2663061b2c199e25a40fc51d8727ba01d972ab76b49aadc2f6ebcf7862d747",
+    "src/pokedex_cry_screen.c": "d622c617b6bfc87328cb84e65118843a8e5af172bd36474e11fa0876d90c5ce4",
+    "src/pokedex.c": "ebf954b41e66715bcffcf6235bd9c48cca4f4893f35c99ad929816647e66a700",
+    "src/palette.c": "b8c87b1d33b7079f3e982b88fd4fb09942debb070e60df6c0a7e7a35fcf985d0",
+    "include/constants/sound.h": "f304f178686da44755cf7f11a45f9fc69265318019141e2cd54e85ca73de6de0",
+    "graphics/pokedex/menu.png": "97ee8b2e9768fdcf99d226d888f304e4f77316fdc1d3f7822980bf8ae0ccc157",
+    "graphics/pokedex/cry_screen.bin": "61c6e9227283e438bee31caa90ee37c75ff799bcbf23cf51214436538b17fb74"
+  },
+  "PaletteBank": 5,
+  "PaletteIndex": 13,
+  "Bounds": [
+    113,
+    74,
+    130,
+    86
+  ],
+  "Pixels": 136,
+  "ActiveRGB5": [
+    18,
+    28,
+    0
+  ],
+  "IdleRGB5": [
+    15,
+    21,
+    0
+  ],
+  "Assets": {
+    "cry-play-arrow-mask.png": {
+      "Bytes": 130,
+      "Sha256": "cfc1009634f15bca2ec38500efe4572a4db8995bd50e8fbbe273672b23b3190b"
+    }
+  }
+}

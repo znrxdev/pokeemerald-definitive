@@ -5,7 +5,7 @@ using Godot;
 public partial class TraversalHost
 {
     private CampaignMenuSession001? _pokedexMenu002;
-    private long _pokedexCrySequence002;
+    private long _pokedexCrySequence002, _pokedexCryStopSequence002;
     private Dictionary<int, DexCry002>? _pokedexCries002;
     private bool _pokedexWasOpen002;
     private bool _pokedexWasCryPage002;
@@ -26,7 +26,7 @@ public partial class TraversalHost
         if (!ReferenceEquals(_pokedexMenu002, menu))
         {
             _pokedexMenu002 = menu;
-            _pokedexCrySequence002 = 0;
+            _pokedexCrySequence002 = _pokedexCryStopSequence002 = 0;
             if (menu is not null) menu.ReadPokedexCryPlaying002 = () => _cries001?.PokedexCryPlaying002 == true;
         }
         if (_pokedexWasCryPage002 && !cryPage) _cries001?.ClearPokedexWaveform002();
@@ -39,6 +39,11 @@ public partial class TraversalHost
             // The field is paused while the menu owns input. Drain this menu's
             // sound requests here, through the same presenter as other events.
             sounds.Observe(_session, null);
+        }
+        if (view is not null && view.CryStopSequence002 > _pokedexCryStopSequence002)
+        {
+            _pokedexCryStopSequence002 = view.CryStopSequence002;
+            _cries001?.StopPokedex002();
         }
         if (view is { Info: { } info } && view.CrySequence > _pokedexCrySequence002)
         {

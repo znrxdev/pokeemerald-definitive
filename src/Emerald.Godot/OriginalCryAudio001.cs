@@ -42,6 +42,8 @@ public partial class OriginalCryAudio001 : Node
 
     internal bool PokedexCryPlaying002 => _voice?.Playing == true;
 
+    internal void StopPokedex002() => _voice?.Stop();
+
     internal void PlayPokedex002(SpeciesId species, int national, long sequence, int sampleRate, bool cryPage, GameOptions options)
     {
         string resource = $"res://PokedexOriginal002/cries/{national}.wav";
