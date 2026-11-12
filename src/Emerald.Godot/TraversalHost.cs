@@ -117,9 +117,14 @@ public partial class TraversalHost : Control
             }
             else if(_normalCampaign)
             {
+#if DEBUG
+                var clock = CreateBerryProofClock002(args);
+#else
+                WorldClock? clock = null;
+#endif
                 // Only an unpublished load template. It never becomes a new party or invents an OTID.
                 _session=existingOwner?.Session??new(catalogue,"MAP_INSIDE_OF_TRUCK",2,2,eventContent:content,warpResources:ValidateWarpResources,
-                    gameState:ApplicationGameState.Empty(0),mapScripts:ReadCampaignScripts(),doors:ReadCampaignDoors(),options:existingOwner?.Options,deferLifecycle:true);
+                    gameState:ApplicationGameState.Empty(0),mapScripts:ReadCampaignScripts(),doors:ReadCampaignDoors(),options:existingOwner?.Options,deferLifecycle:true,clockState:clock);
                 if(existingOwner?.RequestedContinue==true){_requestedLoad=_saveSlot;existingOwner.RequestedContinue=false;}
             }
             else

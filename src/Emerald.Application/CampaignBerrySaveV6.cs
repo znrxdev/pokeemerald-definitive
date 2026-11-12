@@ -123,11 +123,11 @@ public sealed partial class TraversalSession
             GameState.PcItems001.Snapshot().Select(i=>new SavedItemV1((ushort)i.Item,i.Quantity)).ToArray(),
             Party.Slots.Select(p=>p?.OriginalTrainerId).ToArray());
     }
-    private void RestoreCampaignStateV2(CampaignStateV2 saved,GameSaveStateV1 domain)
+    private void RestoreCampaignStateV2(CampaignStateV2 saved,GameSaveStateV1 domain,long? lastBerryUpdateSeconds002)
     {
         CampaignBerrySaveCodec002.ValidateCampaign(saved,domain); _world.RestoreSceneStateV2(saved.Scene);
         GameState.PcItems001.RestoreInPlace(saved.PcItems.Select(i=>new PcItemStack001((ItemId)i.Id,i.Count)));
-        (Events?.ClockState??throw new InvalidDataException("Campaign clock service missing.")).Restore002(saved.Clock);
+        (Events?.ClockState??throw new InvalidDataException("Campaign clock service missing.")).Restore002(saved.Clock,lastBerryUpdateSeconds002);
         for(int i=0;i<PartyState.MaxPartySize;i++) if(Party.Slots[i] is not null)
             Party.UpdateSlot(i,p=>p with{OriginalTrainerId=saved.PartyOriginalTrainerIds[i]});
     }

@@ -91,13 +91,12 @@ public sealed partial class TraversalSession
         if(!IsCampaign || Events?.ClockState is not {} clock || !clock.Configured ||
             !_world.HasFlag("FLAG_SYS_CLOCK_SET") || BerryTimeDeferredMaps002.Contains(_world.CurrentMap)) return false;
         sampled??=clock.Capture002();
-        long minute=WorldClock.Minute002(sampled.AbsoluteSeconds);
-        if(clock.LastBerryUpdateMinute002 is not {} previous || minute<=previous) return false;
-        long elapsed=checked(minute-previous);
+        long elapsed=clock.ElapsedBerryMinutes002(sampled.AbsoluteSeconds);
+        if (elapsed<=0) return false;
         var random=GameState.Random;
         var next=BerryGrowthRules002.AdvanceAll(_world.BerryPlots002,elapsed,ref random);
         // All potentially failing calculation/validation precedes the commit.
-        _world.RestoreBerryPlots002(next); GameState.Random=random; clock.CommitBerryMinute002(minute);
+        _world.RestoreBerryPlots002(next); GameState.Random=random; clock.CommitBerryTime002(sampled.AbsoluteSeconds);
         return true;
     }
 }

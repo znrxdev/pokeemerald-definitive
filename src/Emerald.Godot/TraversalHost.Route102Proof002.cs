@@ -64,7 +64,7 @@ public partial class TraversalHost
             {DrivePetalburgProof002();return;}
             if(_route102ProofMode is "wally" or "wally-read")
             {DriveWallyProof002();return;}
-            if(_route102ProofMode is "berry-save" or "berry-read")
+            if(_route102ProofMode is "berry-save" or "berry-read" or "berry-time")
             {DriveBerryPersistenceProof002();return;}
             if(_route102ProofMode is "berry-plots" or "berry-plots-read" or "berry-water")
             {DriveBerryPlotsProof002();return;}

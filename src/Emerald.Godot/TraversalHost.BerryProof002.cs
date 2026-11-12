@@ -1,10 +1,23 @@
 #if DEBUG
+using Emerald.Application;
 using Godot;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 
 public partial class TraversalHost
 {
+    private static WorldClock? CreateBerryProofClock002(string[] args)
+    {
+        if (!args.Contains("--route102-proof002=berry-time")) return null;
+        const string prefix = "--berry-clock-host002=";
+        string[] samples = args.Where(arg => arg.StartsWith(prefix, StringComparison.Ordinal)).ToArray();
+        if (samples.Length != 1 || !long.TryParse(samples[0][prefix.Length..],
+                NumberStyles.None, CultureInfo.InvariantCulture, out long seconds))
+            throw new InvalidDataException("Berry time proof requires one controlled UTC sample.");
+        return new WorldClock(() => seconds);
+    }
+
     private string PlayerResourcesBerry002()=>JsonSerializer.Serialize(new{
         Party=_session.Party.Snapshot(),Inventory=_session.GameState.Inventory.CaptureCheckpoint104() with{
             SourceStacks008=_session.GameState.Inventory.StackSnapshot008().ToArray()},
@@ -15,11 +28,17 @@ public partial class TraversalHost
     {
         Inject(null);
         if(_route102ProofFrames<4 || _session.SaveBlockedReason is not null) return;
-        if(_route102ProofMode=="berry-save") TrainerProofKey(Key.F5);
+        if (_route102ProofMode == "berry-time" && !_route102Captured)
+        {
+            _route102Captured = true;
+            Capture("berry-persistence-world");
+            return;
+        }
+        if(_route102ProofMode is "berry-save" or "berry-time") TrainerProofKey(Key.F5);
         using var json=JsonDocument.Parse(System.IO.File.ReadAllBytes(SaveFile));
-        if(json.RootElement.GetProperty("schemaVersion").GetInt32()!=6 ||
-            json.RootElement.GetProperty("compatibility").GetString()!="canonical-domain-v6-campaign-berries-rtc-v1")
-            throw new InvalidDataException("Expected the explicit V6 campaign save.");
+        int schema = json.RootElement.GetProperty("schemaVersion").GetInt32();
+        if (_route102ProofMode == "berry-time" ? schema != 11 : schema is not (6 or 11))
+            throw new InvalidDataException("Expected the explicit campaign berry save.");
         var state=_session.CaptureCampaignStateV2();
         Directory.CreateDirectory(_evidence!);
         using(var file=System.IO.File.Open(Path.Combine(_evidence!,"berry-persistence.json"),FileMode.CreateNew))
@@ -27,10 +46,21 @@ public partial class TraversalHost
                 Process=System.Environment.ProcessId,CappedFps=Engine.MaxFps,
                 SaveSha256=Convert.ToHexString(SHA256.HashData(System.IO.File.ReadAllBytes(SaveFile))),
                 Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
-                World=_session.WorldSnapshot,Resources=PlayerResourcesBerry002(),Campaign=state,
+                World=_session.WorldSnapshot,Resources=PlayerResourcesBerry002(),Campaign=state,Schema=schema,
+                LastBerryUpdateSeconds=_session.Events!.ClockState.LastBerryUpdateSeconds002,
                 GameplayAutonomy="NOT_TESTED"},new JsonSerializerOptions{WriteIndented=true});
-        Capture("berry-persistence-world"); _finishing=true;
-        GD.Print("BERRY_PERSISTENCE002 PASS "+_route102ProofMode); GetTree().Quit();
+        if (_route102ProofMode != "berry-time") Capture("berry-persistence-world");
+        _finishing=true;
+        _ = FinishBerryPersistenceProof002();
+    }
+
+    private async Task FinishBerryPersistenceProof002()
+    {
+        _sourceSounds005?.PrepareProcessShutdown005();
+        await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+        GD.Print("BERRY_PERSISTENCE002 PASS "+_route102ProofMode);
+        GetTree().Quit();
     }
 }
 #endif

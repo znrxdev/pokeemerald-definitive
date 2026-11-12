@@ -16,6 +16,7 @@ internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerI
     public EasyChatProfile002? EasyChatProfile002 { get; init; }
     public SavedCampaignMail002? WrittenMail002 { get; init; }
     public Emerald.Core.ItemId? RegisteredKeyItem002 {get;init;}
+    public long? LastBerryUpdateSeconds002 { get; init; }
 }
 
 internal static class GameSaveIdentityCodec001
@@ -23,6 +24,15 @@ internal static class GameSaveIdentityCodec001
     internal const string V2Compatibility = "canonical-domain-v2-player-identity-v1";
 
     internal static byte[] Encode(TraversalSession session)
+    {
+        // The base capture settles elapsed growth using its one clock sample.
+        byte[] baseSave = EncodeWithoutBerryTime002(session);
+        return session.IsCampaign && session.Events?.ClockState.LastBerryUpdateSeconds002 is { } seconds
+            ? CampaignBerryTimeCodec002.Encode(baseSave, seconds)
+            : baseSave;
+    }
+
+    private static byte[] EncodeWithoutBerryTime002(TraversalSession session)
     {
         if(session.GameState.RegisteredKeyItem002 is null)return EncodeWithoutRegistration002(session);
         if(!session.IsCampaign)throw new NotSupportedException("Registered Key Items require a campaign save.");
@@ -60,6 +70,9 @@ internal static class GameSaveIdentityCodec001
         GameSaveJson.Shape(root, "format schemaVersion compatibility state integritySha256");
         int schema = root.GetProperty("schemaVersion").GetInt32();
         if (schema == 1) return new(GameSaveJson.Decode(bytes), null, 1);
+        if (schema == 11 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
+            root.GetProperty("compatibility").GetString() == CampaignBerryTimeCodec002.Compatibility)
+            return CampaignBerryTimeCodec002.Decode(bytes, root);
         if(schema==10 && root.GetProperty("format").GetString()==GameSaveJson.Format &&
             root.GetProperty("compatibility").GetString()==CampaignRegisteredItemCodec002.Compatibility)
             return CampaignRegisteredItemCodec002.Decode(bytes,root);
