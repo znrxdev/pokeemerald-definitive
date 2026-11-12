@@ -10,6 +10,7 @@ public partial class BattleAnimationGallery003 : Control
 {
     public string Output {get;set;}="";
     public bool WaterMechanics002 {get;set;}
+    private bool _waveProbe002;
     private BattleState? _twoTurnBattle002;
     private bool _bounceStrike002;
     private OriginalCampaignSound005? _waterSound002;
@@ -35,6 +36,7 @@ public partial class BattleAnimationGallery003 : Control
         try
         {
             if(Directory.Exists(Output))throw new IOException("Preserve previous gallery.");Directory.CreateDirectory(Output);
+            _waveProbe002 = WaterMechanics002 && OS.GetCmdlineUserArgs().Contains("--water-wave-proof002");
             float scale=Math.Max(1,MathF.Floor(Math.Min(Size.X/240,Size.Y/160)));
             _overlay=new(){Scale=new(scale,scale),Position=(Size-new Vector2(240,160)*scale)/2};AddChild(_overlay);_overlay.ClipContents=true;
             if(WaterMechanics002)
@@ -52,11 +54,12 @@ public partial class BattleAnimationGallery003 : Control
         if(_case==Cases.Length){BeginSourceAi003();return;}
         var move=Cases[_case];_tick=0;_playback.Cancel();_bounceStrike002=false;
         var mon=new PersistentPokemon(SpeciesId.Mudkip,30,ExperienceTables.For(GrowthRate.MediumSlow,30),NatureId.Hardy,IndividualValues.Max,new(),0);
-        var foe=mon with{Species=SpeciesId.Treecko,Experience=ExperienceTables.For(GrowthRate.MediumSlow,30)};
+        byte foeLevel = _waveProbe002 ? (byte)29 : (byte)30;
+        var foe=mon with{Species=SpeciesId.Treecko,Level=foeLevel,Experience=ExperienceTables.For(GrowthRate.MediumSlow,foeLevel)};
         var battle=new BattleState(mon,foe,[move],[MoveId.Withdraw],deferVictoryRewards:true);
         var member=PartyPokemon.Create(100,mon,[new((int)move,MoveCatalog.Get(move).Pp,MoveCatalog.Get(move).Pp)],currentHp:move is MoveId.Absorb or MoveId.Recover?(ushort)20:null);
         battle.SwitchPlayer(member);
-        CampaignBattleSnapshot Snapshot()=>new("gallery:"+move,1,"Actions",0,true,0,0,"Choose an action.",mon.Species,foe.Species,30,30,battle.PlayerHp,mon.CalculateStats().Hp,battle.OpponentHp,foe.CalculateStats().Hp,[new(move,MoveCatalog.Get(move).Name,battle.PlayerPp[move],MoveCatalog.Get(move).Pp)],null,_rng.Capture())
+        CampaignBattleSnapshot Snapshot()=>new("gallery:"+move,1,"Actions",0,true,0,0,"Choose an action.",mon.Species,foe.Species,mon.Level,foe.Level,battle.PlayerHp,mon.CalculateStats().Hp,battle.OpponentHp,foe.CalculateStats().Hp,[new(move,MoveCatalog.Get(move).Name,battle.PlayerPp[move],MoveCatalog.Get(move).Pp)],null,_rng.Capture())
             {PlayerIdentity003=100,OpponentIdentity003=200,PlayerName="MUDKIP",OpponentName="TREECKO",
                 PlayerAirborne002=battle.PlayerAirborne002,OpponentAirborne002=battle.OpponentAirborne002,
                 Terrain002=WaterMechanics002?move==MoveId.Soak?CampaignBattleTerrain002.Pond:CampaignBattleTerrain002.Water:CampaignBattleTerrain002.Grass};
@@ -125,6 +128,15 @@ public partial class BattleAnimationGallery003 : Control
                 throw new InvalidOperationException("Transient visual nodes accumulated in the overlay.");
             _playback.AdvanceSceneClock002();
             var sample=_playback.Sample;
+            if (_waveProbe002 && sample is { Transition: BattleTransition003.Wave, Event.Kind: BattleVisualKind003.Transition }
+                && sample.Tick is 0 or 7 or 47 or 48 or 64 or 81 or 82 or 83)
+            {
+                _finishing = true;
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                using var frame = GetViewport().GetTexture().GetImage();
+                frame.SavePng(Path.Combine(Output, $"{CaseName003}-wave-{sample.Tick:D3}.png"));
+                _finishing = false;
+            }
             if(WaterMechanics002&&sample.WaterIntroTick002 is {} intro
                 &&new[]{0,16,32,33,65,66,90,125,126,153,154}.Contains(intro)
                 &&_introCaptures002.Add(_case+":"+intro))

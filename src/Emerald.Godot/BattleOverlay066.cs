@@ -19,7 +19,17 @@ public partial class BattleOverlay066 : Control
     private readonly Dictionary<(SpeciesId Species, bool Player, bool Female), SpriteSource> _sprites = [];
     public bool ShowSafeAreas { get; set; }
     public BattleVisualSample003? Visual003 {get;set;}
-    public Texture2D? WorldBefore003 {get;set;}
+    private Texture2D? _worldBefore003;
+    public Texture2D? WorldBefore003
+    {
+        get => _worldBefore003;
+        set
+        {
+            if (ReferenceEquals(_worldBefore003, value)) return;
+            _waterWavePalette002.Clear();
+            _worldBefore003 = value;
+        }
+    }
     private readonly List<object> _geometry = [];
     public IReadOnlyList<object> Geometry => _geometry;
     private static Rect2 Rect(BattleRect r) => new(r.X, r.Y, r.Width, r.Height);

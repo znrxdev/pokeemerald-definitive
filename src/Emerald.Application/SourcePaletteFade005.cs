@@ -40,10 +40,11 @@ public sealed class SourcePaletteFade005
         return true;
     }
 
-    public static byte BlendChannel(byte component,int coefficient)
+    public static byte BlendChannel(byte component,int coefficient,byte target5=0)
     {
         if(coefficient is <0 or >16)throw new ArgumentOutOfRangeException(nameof(coefficient));
-        int rgb5=((component>>3)*(16-coefficient))>>4;
+        if (target5 > 31) throw new ArgumentOutOfRangeException(nameof(target5));
+        int rgb5=((component>>3)*(16-coefficient)+target5*coefficient)>>4;
         return (byte)((rgb5<<3)|(rgb5>>2));
     }
 }

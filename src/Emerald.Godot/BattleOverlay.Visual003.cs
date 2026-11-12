@@ -5,6 +5,7 @@ using Emerald.Battle;
 public partial class BattleOverlay066
 {
     private readonly Dictionary<string,Texture2D> _effects003=[];
+    private readonly NativePaletteCache008 _waterWavePalette002 = new();
     private Texture2D Effect003(string name)
     {
         if(!_effects003.TryGetValue(name,out var texture))_effects003[name]=texture=GD.Load<Texture2D>("res://BattleAnimations003/"+name+".png")??throw new InvalidDataException("Original battle effect missing: "+name);
@@ -51,6 +52,11 @@ public partial class BattleOverlay066
     private void DrawTransition003(BattleVisualSample003 sample)
     {
         var e=sample.Event!;int t=sample.Tick;
+        if (sample.Transition == BattleTransition003.Wave)
+        {
+            DrawWaterWave002(t);
+            return;
+        }
         if(t>=e.Duration-2)
         {
             DrawRect(new(0,0,240,160),Colors.Black);
@@ -89,6 +95,30 @@ public partial class BattleOverlay066
         else
         {
             for(int row=0;row<20;row++){int width=Math.Clamp(main*12-row*5,0,280);DrawRect(new(0,row*8,width,8),Colors.Black);DrawRect(new(240-width,152-row*8,width,8),Colors.Black);}
+        }
+    }
+
+    private void DrawWaterWave002(int tick)
+    {
+        var bounds = new Rect2(0, 0, SourceWaterWave002.Width, SourceWaterWave002.Height);
+        var world = WorldBefore003 ?? _background;
+        if (tick < SourceWaterWave002.IntroTicks)
+        {
+            var faded = _waterWavePalette002.Texture(world, SourceWaterWave002.GrayBlend(tick), SourceWaterWave002.IntroGray5);
+            DrawTextureRect(faded, bounds, false);
+            return;
+        }
+        int scanlineTick = tick - SourceWaterWave002.IntroTicks;
+        if (scanlineTick >= SourceWaterWave002.ScanlineTicks)
+        {
+            DrawRect(bounds, Colors.Black);
+            return;
+        }
+        DrawTextureRect(world, bounds, false);
+        for (int y = 0; y < SourceWaterWave002.Height; y++)
+        {
+            int width = SourceWaterWave002.LeftBoundary(scanlineTick, y);
+            if (width > 0) DrawRect(new(0, y, width, 1), Colors.Black);
         }
     }
     private void DrawBattleEffects003()
