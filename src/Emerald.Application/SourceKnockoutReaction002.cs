@@ -5,22 +5,22 @@ namespace Emerald.Application;
 
 public sealed record SourceKnockoutReactionView002(SourceKnockoutReaction002 Reaction, int Tick);
 
-/// <summary>Source requests for the surviving actor. The shared triangle
-/// callback is implemented. Other projected families retain an explicit gap.</summary>
+/// <summary>Source requests for the surviving actor. Verified back callbacks
+/// share their mechanism. Other projected families retain an explicit gap.</summary>
 public sealed class SourceKnockoutReaction002
 {
     private sealed record SpeciesFamily(ushort Species, string Front, string Back);
     private sealed record Document(int Schema, bool AfterKo, SpeciesFamily[] Species);
     private static readonly Document Data = Load();
-    private readonly SourceTriangleDown002? _triangle;
+    private readonly SourceBackMotion002? _motion;
     public readonly record struct Pose(int X, int Y, int CallbackCounter, bool CallbackEnded);
     public int Actor { get; }
     public SpeciesId Species { get; }
     public uint Personality { get; }
     public long Sequence { get; }
     public string Family { get; }
-    public string AnimationStatus => _triangle is null ? "SOURCE_FAMILY_PENDING" : "SOURCE_CALLBACK_AVAILABLE";
-    public int? CallbackCompleteTick => _triangle is null ? null : 66 + _triangle.Duration;
+    public string AnimationStatus => _motion is null ? "SOURCE_FAMILY_PENDING" : "SOURCE_CALLBACK_AVAILABLE";
+    public int? CallbackCompleteTick => _motion is null ? null : 66 + _motion.Duration;
     public int? WaitCompleteTick => CallbackCompleteTick + 1;
 
     private SourceKnockoutReaction002(int actor, SpeciesId species, uint personality, long sequence)
@@ -29,7 +29,7 @@ public sealed class SourceKnockoutReaction002
         var family = Data.Species.SingleOrDefault(row => row.Species == (ushort)species)
             ?? throw new NotSupportedException("Source KO reaction family unavailable for " + species);
         Family = actor == 0 ? family.Back : family.Front;
-        if (Family == "BACK_ANIM_TRIANGLE_DOWN") _triangle = new(personality);
+        if (actor == 0 && SourceBackMotion002.Supports(Family)) _motion = new(Family, personality);
     }
 
     public static SourceKnockoutReaction002? For(BattleVisualEvent003 clip)
@@ -47,14 +47,15 @@ public sealed class SourceKnockoutReaction002
     public Pose At(int tick)
     {
         if (tick < 0) throw new ArgumentOutOfRangeException(nameof(tick));
-        if (_triangle is null) throw new NotSupportedException("Unimplemented source KO family " + Family);
+        if (_motion is null) throw new NotSupportedException("Unimplemented source KO family " + Family);
         if (tick < 66) return new(0, 0, tick == 65 ? 1 : 0, false);
-        if (tick == 66) return new(_triangle.Step, _triangle.Step, 2, false);
-        var (x, y) = _triangle.At(tick - 67);
+        var initial = _motion.At(0);
+        if (tick == 66) return new(initial.X, initial.Y, 2, false);
+        var (x, y) = _motion.At(tick - 67);
         // The second Task_HandleMonAnimation clears the counters but keeps
         // the first callback's x2/y2. Preserve that source residual explicitly.
         bool ended = tick >= CallbackCompleteTick;
-        return new(x + _triangle.Step, y + _triangle.Step, ended ? 0 : 2, ended);
+        return new(x + initial.X, y + initial.Y, ended ? 0 : 2, ended);
     }
 
     private static Document Load()

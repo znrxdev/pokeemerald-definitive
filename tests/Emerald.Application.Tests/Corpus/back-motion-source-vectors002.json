@@ -1,0 +1,3867 @@
+{
+  "Schema": 1,
+  "SourceContract": "reports/source/R86-BACK-JUMPS-ARCS-CONTRACT.md",
+  "SourceSHA256": "2f653ee5615065dd91bc3552fea395aa9db4c148d20daf00590477abfd1015d5",
+  "Method": "Literal transcribed source vectors, independent of C# candidate",
+  "Cases": [
+    {
+      "Family": "BACK_ANIM_CONCAVE_ARC_LARGE",
+      "Personality": 2,
+      "Duration": 67,
+      "Complete": 133,
+      "Samples": [
+        {
+          "Tick": 64,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": false
+        },
+        {
+          "Tick": 65,
+          "X": 0,
+          "Y": 0,
+          "Counter": 1,
+          "Ended": false
+        },
+        {
+          "Tick": 66,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 67,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 68,
+          "X": -2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 69,
+          "X": -4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 70,
+          "X": -6,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 71,
+          "X": -8,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 72,
+          "X": -9,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 73,
+          "X": -11,
+          "Y": 7,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 74,
+          "X": -11,
+          "Y": 9,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 75,
+          "X": -12,
+          "Y": 12,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 76,
+          "X": -11,
+          "Y": 10,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 77,
+          "X": -11,
+          "Y": 8,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 78,
+          "X": -9,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 79,
+          "X": -8,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 80,
+          "X": -6,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 81,
+          "X": -4,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 82,
+          "X": -2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 83,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 84,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 85,
+          "X": 5,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 86,
+          "X": 7,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 87,
+          "X": 9,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 88,
+          "X": 10,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 89,
+          "X": 12,
+          "Y": 8,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 90,
+          "X": 12,
+          "Y": 10,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 91,
+          "X": 12,
+          "Y": 12,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 92,
+          "X": 12,
+          "Y": 9,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 93,
+          "X": 12,
+          "Y": 7,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 94,
+          "X": 10,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 95,
+          "X": 9,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 96,
+          "X": 7,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 97,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 98,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 99,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 100,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 101,
+          "X": -2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 102,
+          "X": -4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 103,
+          "X": -6,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 104,
+          "X": -8,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 105,
+          "X": -9,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 106,
+          "X": -11,
+          "Y": 7,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 107,
+          "X": -11,
+          "Y": 9,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 108,
+          "X": -12,
+          "Y": 12,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 109,
+          "X": -11,
+          "Y": 10,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 110,
+          "X": -11,
+          "Y": 8,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 111,
+          "X": -9,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 112,
+          "X": -8,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 113,
+          "X": -6,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 114,
+          "X": -4,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 115,
+          "X": -2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 116,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 117,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 118,
+          "X": 5,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 119,
+          "X": 7,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 120,
+          "X": 9,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 121,
+          "X": 10,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 122,
+          "X": 12,
+          "Y": 8,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 123,
+          "X": 12,
+          "Y": 10,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 124,
+          "X": 12,
+          "Y": 12,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 125,
+          "X": 12,
+          "Y": 9,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 126,
+          "X": 12,
+          "Y": 7,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 127,
+          "X": 10,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 128,
+          "X": 9,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 129,
+          "X": 7,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 130,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 131,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 132,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 133,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        },
+        {
+          "Tick": 134,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        }
+      ]
+    },
+    {
+      "Family": "BACK_ANIM_CONCAVE_ARC_SMALL",
+      "Personality": 2,
+      "Duration": 67,
+      "Complete": 133,
+      "Samples": [
+        {
+          "Tick": 64,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": false
+        },
+        {
+          "Tick": 65,
+          "X": 0,
+          "Y": 0,
+          "Counter": 1,
+          "Ended": false
+        },
+        {
+          "Tick": 66,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 67,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 68,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 69,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 70,
+          "X": -2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 71,
+          "X": -2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 72,
+          "X": -3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 73,
+          "X": -3,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 74,
+          "X": -3,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 75,
+          "X": -4,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 76,
+          "X": -3,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 77,
+          "X": -3,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 78,
+          "X": -3,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 79,
+          "X": -2,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 80,
+          "X": -2,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 81,
+          "X": -1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 82,
+          "X": 0,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 83,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 84,
+          "X": 1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 85,
+          "X": 2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 86,
+          "X": 3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 87,
+          "X": 3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 88,
+          "X": 4,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 89,
+          "X": 4,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 90,
+          "X": 4,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 91,
+          "X": 4,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 92,
+          "X": 4,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 93,
+          "X": 4,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 94,
+          "X": 4,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 95,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 96,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 97,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 98,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 99,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 100,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 101,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 102,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 103,
+          "X": -2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 104,
+          "X": -2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 105,
+          "X": -3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 106,
+          "X": -3,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 107,
+          "X": -3,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 108,
+          "X": -4,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 109,
+          "X": -3,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 110,
+          "X": -3,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 111,
+          "X": -3,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 112,
+          "X": -2,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 113,
+          "X": -2,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 114,
+          "X": -1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 115,
+          "X": 0,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 116,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 117,
+          "X": 1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 118,
+          "X": 2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 119,
+          "X": 3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 120,
+          "X": 3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 121,
+          "X": 4,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 122,
+          "X": 4,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 123,
+          "X": 4,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 124,
+          "X": 4,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 125,
+          "X": 4,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 126,
+          "X": 4,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 127,
+          "X": 4,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 128,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 129,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 130,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 131,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 132,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 133,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        },
+        {
+          "Tick": 134,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        }
+      ]
+    },
+    {
+      "Family": "BACK_ANIM_CONCAVE_ARC_LARGE",
+      "Personality": 5,
+      "Duration": 45,
+      "Complete": 111,
+      "Samples": [
+        {
+          "Tick": 64,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": false
+        },
+        {
+          "Tick": 65,
+          "X": 0,
+          "Y": 0,
+          "Counter": 1,
+          "Ended": false
+        },
+        {
+          "Tick": 66,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 67,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 68,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 69,
+          "X": -3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 70,
+          "X": -5,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 71,
+          "X": -6,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 72,
+          "X": -8,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 73,
+          "X": -9,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 74,
+          "X": -10,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 75,
+          "X": -11,
+          "Y": 7,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 76,
+          "X": -11,
+          "Y": 9,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 77,
+          "X": -11,
+          "Y": 10,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 78,
+          "X": -11,
+          "Y": 12,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 79,
+          "X": -11,
+          "Y": 10,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 80,
+          "X": -11,
+          "Y": 8,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 81,
+          "X": -10,
+          "Y": 7,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 82,
+          "X": -9,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 83,
+          "X": -8,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 84,
+          "X": -7,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 85,
+          "X": -5,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 86,
+          "X": -4,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 87,
+          "X": -2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 88,
+          "X": 0,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 89,
+          "X": 2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 90,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 91,
+          "X": 5,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 92,
+          "X": 7,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 93,
+          "X": 8,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 94,
+          "X": 9,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 95,
+          "X": 10,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 96,
+          "X": 11,
+          "Y": 7,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 97,
+          "X": 12,
+          "Y": 9,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 98,
+          "X": 12,
+          "Y": 11,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 99,
+          "X": 12,
+          "Y": 12,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 100,
+          "X": 12,
+          "Y": 10,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 101,
+          "X": 12,
+          "Y": 8,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 102,
+          "X": 11,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 103,
+          "X": 10,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 104,
+          "X": 9,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 105,
+          "X": 8,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 106,
+          "X": 7,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 107,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 108,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 109,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 110,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 111,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        },
+        {
+          "Tick": 112,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        }
+      ]
+    },
+    {
+      "Family": "BACK_ANIM_CONCAVE_ARC_SMALL",
+      "Personality": 5,
+      "Duration": 45,
+      "Complete": 111,
+      "Samples": [
+        {
+          "Tick": 64,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": false
+        },
+        {
+          "Tick": 65,
+          "X": 0,
+          "Y": 0,
+          "Counter": 1,
+          "Ended": false
+        },
+        {
+          "Tick": 66,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 67,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 68,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 69,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 70,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 71,
+          "X": -2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 72,
+          "X": -2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 73,
+          "X": -3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 74,
+          "X": -3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 75,
+          "X": -3,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 76,
+          "X": -3,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 77,
+          "X": -3,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 78,
+          "X": -3,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 79,
+          "X": -3,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 80,
+          "X": -3,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 81,
+          "X": -3,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 82,
+          "X": -3,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 83,
+          "X": -2,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 84,
+          "X": -2,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 85,
+          "X": -1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 86,
+          "X": -1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 87,
+          "X": 0,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 88,
+          "X": 0,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 89,
+          "X": 1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 90,
+          "X": 1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 91,
+          "X": 2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 92,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 93,
+          "X": 3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 94,
+          "X": 3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 95,
+          "X": 4,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 96,
+          "X": 4,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 97,
+          "X": 4,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 98,
+          "X": 4,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 99,
+          "X": 4,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 100,
+          "X": 4,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 101,
+          "X": 4,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 102,
+          "X": 4,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 103,
+          "X": 4,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 104,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 105,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 106,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 107,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 108,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 109,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 110,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 111,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        },
+        {
+          "Tick": 112,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        }
+      ]
+    },
+    {
+      "Family": "BACK_ANIM_CONCAVE_ARC_LARGE",
+      "Personality": 1,
+      "Duration": 66,
+      "Complete": 132,
+      "Samples": [
+        {
+          "Tick": 64,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": false
+        },
+        {
+          "Tick": 65,
+          "X": 0,
+          "Y": 0,
+          "Counter": 1,
+          "Ended": false
+        },
+        {
+          "Tick": 66,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 67,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 68,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 69,
+          "X": -2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 70,
+          "X": -3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 71,
+          "X": -4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 72,
+          "X": -5,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 73,
+          "X": -6,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 74,
+          "X": -7,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 75,
+          "X": -8,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 76,
+          "X": -9,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 77,
+          "X": -9,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 78,
+          "X": -10,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 79,
+          "X": -11,
+          "Y": 7,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 80,
+          "X": -11,
+          "Y": 8,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 81,
+          "X": -11,
+          "Y": 9,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 82,
+          "X": -11,
+          "Y": 10,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 83,
+          "X": -12,
+          "Y": 12,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 84,
+          "X": -11,
+          "Y": 11,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 85,
+          "X": -11,
+          "Y": 10,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 86,
+          "X": -11,
+          "Y": 9,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 87,
+          "X": -11,
+          "Y": 8,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 88,
+          "X": -10,
+          "Y": 7,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 89,
+          "X": -9,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 90,
+          "X": -9,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 91,
+          "X": -8,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 92,
+          "X": -7,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 93,
+          "X": -6,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 94,
+          "X": -5,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 95,
+          "X": -4,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 96,
+          "X": -3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 97,
+          "X": -2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 98,
+          "X": -1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 99,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 100,
+          "X": 2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 101,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 102,
+          "X": 4,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 103,
+          "X": 5,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 104,
+          "X": 6,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 105,
+          "X": 7,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 106,
+          "X": 8,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 107,
+          "X": 9,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 108,
+          "X": 10,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 109,
+          "X": 10,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 110,
+          "X": 11,
+          "Y": 7,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 111,
+          "X": 12,
+          "Y": 8,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 112,
+          "X": 12,
+          "Y": 9,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 113,
+          "X": 12,
+          "Y": 10,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 114,
+          "X": 12,
+          "Y": 11,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 115,
+          "X": 12,
+          "Y": 12,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 116,
+          "X": 12,
+          "Y": 10,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 117,
+          "X": 12,
+          "Y": 9,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 118,
+          "X": 12,
+          "Y": 8,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 119,
+          "X": 12,
+          "Y": 7,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 120,
+          "X": 11,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 121,
+          "X": 10,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 122,
+          "X": 10,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 123,
+          "X": 9,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 124,
+          "X": 8,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 125,
+          "X": 7,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 126,
+          "X": 6,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 127,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 128,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 129,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 130,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 131,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 132,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        },
+        {
+          "Tick": 133,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        }
+      ]
+    },
+    {
+      "Family": "BACK_ANIM_CONCAVE_ARC_SMALL",
+      "Personality": 1,
+      "Duration": 66,
+      "Complete": 132,
+      "Samples": [
+        {
+          "Tick": 64,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": false
+        },
+        {
+          "Tick": 65,
+          "X": 0,
+          "Y": 0,
+          "Counter": 1,
+          "Ended": false
+        },
+        {
+          "Tick": 66,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 67,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 68,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 69,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 70,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 71,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 72,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 73,
+          "X": -2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 74,
+          "X": -2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 75,
+          "X": -2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 76,
+          "X": -3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 77,
+          "X": -3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 78,
+          "X": -3,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 79,
+          "X": -3,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 80,
+          "X": -3,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 81,
+          "X": -3,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 82,
+          "X": -3,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 83,
+          "X": -4,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 84,
+          "X": -3,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 85,
+          "X": -3,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 86,
+          "X": -3,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 87,
+          "X": -3,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 88,
+          "X": -3,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 89,
+          "X": -3,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 90,
+          "X": -3,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 91,
+          "X": -2,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 92,
+          "X": -2,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 93,
+          "X": -2,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 94,
+          "X": -1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 95,
+          "X": -1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 96,
+          "X": -1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 97,
+          "X": 0,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 98,
+          "X": 0,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 99,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 100,
+          "X": 1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 101,
+          "X": 1,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 102,
+          "X": 2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 103,
+          "X": 2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 104,
+          "X": 2,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 105,
+          "X": 3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 106,
+          "X": 3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 107,
+          "X": 3,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 108,
+          "X": 4,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 109,
+          "X": 4,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 110,
+          "X": 4,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 111,
+          "X": 4,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 112,
+          "X": 4,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 113,
+          "X": 4,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 114,
+          "X": 4,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 115,
+          "X": 4,
+          "Y": 6,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 116,
+          "X": 4,
+          "Y": 5,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 117,
+          "X": 4,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 118,
+          "X": 4,
+          "Y": 4,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 119,
+          "X": 4,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 120,
+          "X": 4,
+          "Y": 3,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 121,
+          "X": 4,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 122,
+          "X": 4,
+          "Y": 2,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 123,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 124,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 125,
+          "X": 3,
+          "Y": 1,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 126,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 127,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 128,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 129,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 130,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 131,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 132,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        },
+        {
+          "Tick": 133,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        }
+      ]
+    },
+    {
+      "Family": "BACK_ANIM_H_SLIDE",
+      "Personality": 2,
+      "Duration": 23,
+      "Complete": 89,
+      "Samples": [
+        {
+          "Tick": 64,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": false
+        },
+        {
+          "Tick": 65,
+          "X": 0,
+          "Y": 0,
+          "Counter": 1,
+          "Ended": false
+        },
+        {
+          "Tick": 66,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 67,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 68,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 69,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 70,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 71,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 72,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 73,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 74,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 75,
+          "X": -4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 76,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 77,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 78,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 79,
+          "X": -4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 80,
+          "X": -2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 81,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 82,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 83,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 84,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 85,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 86,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 87,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 88,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 89,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        },
+        {
+          "Tick": 90,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        }
+      ]
+    },
+    {
+      "Family": "BACK_ANIM_H_SLIDE",
+      "Personality": 5,
+      "Duration": 43,
+      "Complete": 109,
+      "Samples": [
+        {
+          "Tick": 64,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": false
+        },
+        {
+          "Tick": 65,
+          "X": 0,
+          "Y": 0,
+          "Counter": 1,
+          "Ended": false
+        },
+        {
+          "Tick": 66,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 67,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 68,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 69,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 70,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 71,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 72,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 73,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 74,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 75,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 76,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 77,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 78,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 79,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 80,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 81,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 82,
+          "X": -3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 83,
+          "X": -4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 84,
+          "X": -5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 85,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 86,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 87,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 88,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 89,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 90,
+          "X": -5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 91,
+          "X": -4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 92,
+          "X": -3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 93,
+          "X": -2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 94,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 95,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 96,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 97,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 98,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 99,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 100,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 101,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 102,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 103,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 104,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 105,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 106,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 107,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 108,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 109,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        },
+        {
+          "Tick": 110,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        }
+      ]
+    },
+    {
+      "Family": "BACK_ANIM_H_SLIDE",
+      "Personality": 1,
+      "Duration": 83,
+      "Complete": 149,
+      "Samples": [
+        {
+          "Tick": 64,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": false
+        },
+        {
+          "Tick": 65,
+          "X": 0,
+          "Y": 0,
+          "Counter": 1,
+          "Ended": false
+        },
+        {
+          "Tick": 66,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 67,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 68,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 69,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 70,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 71,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 72,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 73,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 74,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 75,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 76,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 77,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 78,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 79,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 80,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 81,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 82,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 83,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 84,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 85,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 86,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 87,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 88,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 89,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 90,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 91,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 92,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 93,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 94,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 95,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 96,
+          "X": -2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 97,
+          "X": -3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 98,
+          "X": -3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 99,
+          "X": -4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 100,
+          "X": -5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 101,
+          "X": -5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 102,
+          "X": -5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 103,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 104,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 105,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 106,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 107,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 108,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 109,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 110,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 111,
+          "X": -6,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 112,
+          "X": -5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 113,
+          "X": -5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 114,
+          "X": -5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 115,
+          "X": -4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 116,
+          "X": -3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 117,
+          "X": -3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 118,
+          "X": -2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 119,
+          "X": -2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 120,
+          "X": -1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 121,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 122,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 123,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 124,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 125,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 126,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 127,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 128,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 129,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 130,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 131,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 132,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 133,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 134,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 135,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 136,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 137,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 138,
+          "X": 5,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 139,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 140,
+          "X": 4,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 141,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 142,
+          "X": 3,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 143,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 144,
+          "X": 2,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 145,
+          "X": 1,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 146,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 147,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 148,
+          "X": 0,
+          "Y": 0,
+          "Counter": 2,
+          "Ended": false
+        },
+        {
+          "Tick": 149,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        },
+        {
+          "Tick": 150,
+          "X": 0,
+          "Y": 0,
+          "Counter": 0,
+          "Ended": true
+        }
+      ]
+    }
+  ]
+}

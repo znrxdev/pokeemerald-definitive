@@ -1,5 +1,3 @@
-using Emerald.Core;
-
 namespace Emerald.Application;
 
 /// <summary>The existing source TRIANGLE_DOWN back callback, shared by release
@@ -14,11 +12,9 @@ public sealed class SourceTriangleDown002
 
     public SourceTriangleDown002(uint personality, bool enabled = true)
     {
-        var nature = (NatureId)(personality % 25);
-        Step = nature is NatureId.Lonely or NatureId.Timid or NatureId.Modest or NatureId.Mild
-            or NatureId.Quiet or NatureId.Bashful or NatureId.Gentle or NatureId.Careful ? 1 : 2;
-        _cycles = !enabled ? 0 : nature is NatureId.Hardy or NatureId.Brave or NatureId.Adamant or NatureId.Naughty
-            or NatureId.Impish or NatureId.Hasty or NatureId.Jolly or NatureId.Naive ? 2 : 1;
+        int variant = SourceBackMotion002.NatureVariant(personality);
+        Step = variant == 2 ? 1 : 2;
+        _cycles = !enabled ? 0 : variant == 0 ? 2 : 1;
     }
 
     public (int X, int Y) At(int age)

@@ -421,13 +421,15 @@ public sealed class BattleVisualPlayback003Tests
         visual.Commit(before,after,Turn(Damage(MoveId.Tackle,20),NoAction,60,0,BattleStatus.Won));
         var events=visual.Pending.ToArray();
         Assert.Equal(new[]{BattleVisualKind003.Move,BattleVisualKind003.Impact,
-            BattleVisualKind003.Hp,BattleVisualKind003.Faint,BattleVisualKind003.Message,BattleVisualKind003.SendOut,
+            BattleVisualKind003.Hp,BattleVisualKind003.Faint,BattleVisualKind003.Message,BattleVisualKind003.Settle,BattleVisualKind003.SendOut,
             BattleVisualKind003.Message,BattleVisualKind003.Settle},events.Select(e=>e.Kind));
         Assert.DoesNotContain(events,e=>e.Kind==BattleVisualKind003.Recall);
         var faint = events.Single(e=>e.Kind==BattleVisualKind003.Faint);
         Assert.Equal((uint)200,faint.Before.OpponentIdentity003);
         Assert.Equal((ushort)0,faint.Before.OpponentHp);
         Assert.Equal(84,faint.Duration); // Treecko front offset 8, source print at F84.
+        Assert.Equal(faint.Id, events[5].WaitForKnockout002);
+        Assert.Equal(90, SourceKnockoutReaction002.For(faint)!.WaitCompleteTick); // Mudkip H_SLIDE, variant0.
         Assert.Equal("SE_FAINT",faint.Sound.Cue);
         Assert.DoesNotContain("fainted!",faint.After.Message);
         Assert.Contains("fainted!",events.Single(e=>e.MessageTag008=="Faint").After.Message);
