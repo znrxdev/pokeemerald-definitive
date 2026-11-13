@@ -104,7 +104,7 @@ public partial class BattleOverlay066 : Control
             snapshot?.Phase is "Message" or "Result"?snapshot.ExecutionId+":"+snapshot.Revision+":"+snapshot.Phase:null;
         if(arrow!=_arrowOwner008){_arrowOwner008=arrow;_messageClock008=0;}
         ObserveStarter008(snapshot);_snapshot=snapshot;Visible=snapshot is not null;
-        if(DexFrame008 is null&&_starterEntry008 is null&&WallyRecallFrame002 is null)_capturePalette008.Clear();QueueRedraw();
+        if(DexFrame008 is null&&_starterEntry008 is null&&WallyRecallFrame002 is null&&WallySendOutFrame002 is null)_capturePalette008.Clear();QueueRedraw();
     }
     private void Text(string text, int x, int y, int width,bool light=false)
     {
@@ -134,31 +134,33 @@ public partial class BattleOverlay066 : Control
             return;
         }
         if(Visual003?.Event?.Kind==BattleVisualKind003.Transition){DrawTransition003(Visual003);return;}
+        var wallySendOut = WallySendOutFrame002;
         if(!DrawWaterBase002())
         {
-            var background=WallyRecallFrame002 is { } recall
-                ? _capturePalette008.Texture(_background,recall.BackgroundPalette,31) : _background;
-            DrawTexture(background, Vector2.Zero);
+            int blend = WallyRecallFrame002?.BackgroundPalette ?? wallySendOut?.BackgroundPalette ?? 0;
+            DrawTexture(_capturePalette008.Texture(_background, blend, 31), Vector2.Zero);
         }
         bool revealPlayer=Visual003 is null||Visual003.PlayerVisible||Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut or BattleVisualKind003.Faint};
         bool revealOpponent=Visual003 is null||Visual003.OpponentVisible||Visual003.Event is{Actor:1,Kind:BattleVisualKind003.SendOut or BattleVisualKind003.Faint or BattleVisualKind003.WildEntrance};
         revealPlayer=BounceParticipantVisible002(0,revealPlayer);
         revealOpponent=BounceParticipantVisible002(1,revealOpponent);
         if(s.Opponent is {} opponent&&revealOpponent&&CaptureFrame006?.MonVisible!=false)Battler(opponent,false);
-        if(s.Player is {} player&&revealPlayer&&WallyRecallFrame002?.MonVisible!=false)Battler(player,true);
+        if(s.Player is {} player&&revealPlayer&&WallyRecallFrame002?.MonVisible!=false&&wallySendOut is not { MonScale:0 })Battler(player,true);
         DrawBattleEffects003();
         DrawWaterForeground002();
         DrawCaptureBall006();
         bool showOpponentHud=s.OpponentAirborne002||Visual003 is null||Visual003.OpponentVisible||
             Visual003.Event is{Actor:1,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=BattleEntranceTiming008.SendOutCryTick||
             Visual003.Event is{Actor:1,Kind:BattleVisualKind003.WildEntrance}&&Visual003.Tick>=BattleEntranceTiming008.WildCryTickFor(s);
-        int cryTick=s.CatchTutorial002?SourceWallyPresentation002.SendOutCryTick:BattleEntranceTiming008.SendOutCryTick;
-        bool showPlayerHud=s.PlayerAirborne002||Visual003 is null||Visual003.PlayerVisible||Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=cryTick;
+        bool showPlayerHud = wallySendOut is { } wally
+            ? wally.HealthboxOffset.HasValue
+            : s.PlayerAirborne002||Visual003 is null||Visual003.PlayerVisible||
+                Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=BattleEntranceTiming008.SendOutCryTick;
         if(showOpponentHud)Hud(BattleLayout001.OpponentHud,s.OpponentName??DisplayName(s.Opponent),s.OpponentLevel,s.OpponentHp,s.OpponentMaxHp,s.OpponentStatus,false,s.OpponentGender,null);
         if(showPlayerHud)
         {
             var hud=BattleLayout001.PlayerHud;
-            Hud(hud with{X=hud.X+PlayerHudSlide002()},s.PlayerName??DisplayName(s.Player),s.PlayerLevel,s.PlayerHp,s.PlayerMaxHp,s.PlayerStatus,true,s.PlayerGender,s.PlayerExperience);
+            Hud(hud with{X=hud.X+(wallySendOut?.HealthboxOffset??0)},s.PlayerName??DisplayName(s.Player),s.PlayerLevel,s.PlayerHp,s.PlayerMaxHp,s.PlayerStatus,true,s.PlayerGender,s.PlayerExperience);
         }
         DrawTexture(_commands,new(BattleLayout001.Commands.X,BattleLayout001.Commands.Y));Menu(s);
         DrawLevelProgression013();
@@ -174,6 +176,15 @@ public partial class BattleOverlay066 : Control
         var source = SpriteFor(species, player);
         var placed=BattleLayout001.Place(source.Ink,player);
         int drawnHeight=player?Math.Clamp(BattleLayout001.Commands.Y-placed.DrawY,0,source.Texture.GetHeight()):source.Texture.GetHeight();
+        if (player && WallySendOutFrame002 is { } sendOut)
+        {
+            var texture = _capturePalette008.Texture(source.Texture, sendOut.MonPalette,
+                SourceWallyPresentation002.PokeBallRed5, SourceWallyPresentation002.PokeBallGreen5, SourceWallyPresentation002.PokeBallBlue5);
+            Vector2 nativeSize = source.Texture.GetSize(), scaled = nativeSize * (sendOut.MonScale / 256f);
+            var sendOutPosition = new Vector2(placed.DrawX + sendOut.MonX, placed.DrawY + sendOut.MonY) + (nativeSize - scaled) / 2;
+            base.DrawTextureRectRegion(texture, new(sendOutPosition.Round(), scaled), new(Vector2.Zero, nativeSize));
+            return;
+        }
         if (player && WallyRecallFrame002 is { MonVisible:true } recall)
         {
             float scale=256f/recall.Matrix;
@@ -184,7 +195,7 @@ public partial class BattleOverlay066 : Control
             int yOffset=(nativeHeight-(nativeHeight*256/recall.Matrix))/2;
             Vector2 center=new(placed.DrawX+width/2,placed.DrawY+height/2+yOffset);
             var tinted=_capturePalette008.Texture(source.Texture,recall.MonPalette,
-                SourceWallyPresentation002.RecallRed5,SourceWallyPresentation002.RecallGreen5,SourceWallyPresentation002.RecallBlue5);
+                SourceWallyPresentation002.PokeBallRed5,SourceWallyPresentation002.PokeBallGreen5,SourceWallyPresentation002.PokeBallBlue5);
             Vector2 scaled=new Vector2(width,height)*scale;
             base.DrawTextureRectRegion(tinted,new((center-scaled/2).Round(),scaled),new(0,0,width,height));
             return;

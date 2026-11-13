@@ -43,7 +43,7 @@ public partial class TraversalHost
     private void PresentBattle003()
     {
         if(_trainerOverlay is null)return;
-        _wallyPlayback002.Synchronize(_session.Events?.WallyTutorial002,_battleVisual003);
+        _wallyPlayback002.Synchronize(_session.Events?.WallyTutorial002,_battleVisual003,_productOptions?.BattleScenes??true);
         var raw=RawBattle003();
         if(_battleBagOverlay005 is {} menu)
         {

@@ -3,9 +3,8 @@ using System.Text.Json;
 namespace Emerald.Application;
 
 /// <summary>Original tutorial back, text controls and local controller constants.
-/// Shared mon effects are bounded adaptations; this does not certify a complete
-/// native animation scheduler or native per-frame RNG.</summary>
-public static class SourceWallyPresentation002
+/// This presentation contract does not own the native scheduler or battle RNG.</summary>
+public static partial class SourceWallyPresentation002
 {
     private sealed record Profile(int Schema,string TrainerSymbol,string Resource,string ResourceSha256,
         int Width,int Height,int Frames,int Idle,int[] ThrowFrames,int[] ThrowTicks,
@@ -31,14 +30,10 @@ public static class SourceWallyPresentation002
     }
     public static string Resource=>Data.Resource;
     public static int InitialSlideSteps=>Data.InitialSlideSteps;
-    public static int SendOutDelay=>Data.SendOutDelay;
-    public static int HealthboxSlideSteps=>Data.HealthboxSlideSteps;
     public static int ReturnSlideSteps=>Data.ReturnSlideSteps;
     public static int ThrowReleaseTick=>Data.ThrowReleaseTick;
     public static int ThrowTotalTicks=>Data.ThrowTicks.Sum();
     public static int TextPause=>Data.TextPause;
-    public static int SendOutTicks=>SendOutDelay+BattleEntranceTiming008.SendOutTicks+HealthboxSlideSteps;
-    public static int SendOutCryTick=>SendOutDelay+BattleEntranceTiming008.SendOutCryTick;
 
     // Special animation task passes after the initial 64-tick text wait.
     // The first script pass launches the particle and palette tasks. Delay 10
@@ -48,7 +43,7 @@ public static class SourceWallyPresentation002
     public const int RecallShrinkTick = 12;
     public const int RecallHideTick = 23;
     public const int RecallParticleX = 72, RecallParticleY = 112;
-    public const byte RecallRed5 = 31, RecallGreen5 = 22, RecallBlue5 = 30;
+    public const byte PokeBallRed5 = 31, PokeBallGreen5 = 22, PokeBallBlue5 = 30;
     public readonly record struct RecallFrame(int Matrix, int MonPalette, int BackgroundPalette)
     {
         public bool MonVisible => Matrix != 0;

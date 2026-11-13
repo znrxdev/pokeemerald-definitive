@@ -39,6 +39,8 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     public bool RequiresConfirmation => !Automatic002 && Kind is (BattleVisualKind003.AppearanceMessage or BattleVisualKind003.Message or BattleVisualKind003.LevelStats);
     [System.Text.Json.Serialization.JsonIgnore]
     public bool WallyRecall002 => Kind == BattleVisualKind003.Recall && Actor == 0 && Before.CatchTutorial002;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public SourceWallyPresentation002.SendOut? WallySendOut002 { get; init; }
     // Cue availability records source MIDI provenance separately from native
     // audiovisual equivalence and audible owner verification.
     public BattleSoundCue003 Sound => new(
@@ -268,7 +270,7 @@ public sealed class BattleVisualPlayback003
         }
     }
     public void Observe(CampaignBattleSnapshot? raw,bool trainer,string? trainerSymbol=null,int playerGender=0,
-        bool worldRipple002=false)
+        bool worldRipple002=false,bool battleScenes=true)
     {
         _latest=raw;
         if(raw?.Player is not null&&raw.Opponent is not null&&_owner is null)
@@ -296,7 +298,9 @@ public sealed class BattleVisualPlayback003
                 Add(BattleVisualKind003.SceneReveal,-1,17,Visual(raw,""));
                 Add(BattleVisualKind003.WildEntrance,1,SourceWallyPresentation002.InitialSlideSteps,Visual(raw,""));
                 TutorialMessage002("WallyWild",raw,SourceWallyPresentation002.Text("Wild"),SourceWallyPresentation002.TextPause);
-                Add(BattleVisualKind003.SendOut,0,SourceWallyPresentation002.SendOutTicks,Visual(raw,SourceWallyPresentation002.Text("Go")));
+                var sendOut = new SourceWallyPresentation002.SendOut(raw.PlayerIdentity003,battleScenes);
+                _pending.Enqueue(new(++_nextId,BattleVisualKind003.SendOut,0,sendOut.Duration,
+                    _pending.Last().After,Visual(raw,SourceWallyPresentation002.Text("Go"))) { WallySendOut002 = sendOut });
                 return;
             }
             const string trainerMessage = "A TRAINER challenges you!";

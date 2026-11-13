@@ -16,6 +16,7 @@ public partial class TraversalHost
     private string? _wallyBattleResult002;
     private readonly List<object> _wallyTerminalPrompts002=[];
     private readonly List<object> _wallyRecallFrames002=[];
+    private readonly List<object> _wallySendOutFrames002=[];
     private readonly HashSet<int> _wallyRecallTicks002=[];
     private bool _wallyRecallCapturePending002;
     private long _wallyPromptClip002;
@@ -53,9 +54,14 @@ public partial class TraversalHost
             int? frame=sample.Event?.WallyRecall002==true &&
                 sample.Tick is 0 or 10 or 13 or 22 or 23 or 32 or 43 ? sample.Tick :
                 sample.Event is {Kind:BattleVisualKind003.TrainerEntrance,Actor:0} && sample.Tick==24 ? 100 : null;
+            if (sample.Event?.WallySendOut002 is { } sendOut &&
+                (sample.Tick is 0 or 33 or 41 or 49 or 50 or 76 or 78 or 79 or 87 or 88 or 91 or 92 or 94 or 100
+                || sample.Tick == sendOut.HealthboxStart - 1 || sample.Tick == sendOut.HealthboxStart
+                || sample.Tick == sendOut.HealthboxStart + 1 || sample.Tick == sendOut.Duration - 1))
+                frame = 200 + sample.Tick;
             if(frame is {} index && _wallyRecallTicks002.Add(index))
             {
-                CaptureWallyRecallFrame002(index,sample);
+                CaptureWallyPresentationFrame002(index,sample);
                 return;
             }
             if(_battleVisual003.WaitingForConfirmation)
@@ -149,22 +155,25 @@ public partial class TraversalHost
             SaveSha256=Convert.ToHexString(SHA256.HashData(System.IO.File.ReadAllBytes(SaveFile))),
             Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
             world.Position,world.Vars,world.Flags,PlayerResources=PlayerResourcesWally002(),Steps=_wallyProofSteps002,
-            Visual=_visualReceipts003,RecallFrames=_wallyRecallFrames002,CappedFps=Engine.MaxFps,Process=System.Environment.ProcessId},new JsonSerializerOptions{WriteIndented=true});
+            Visual=_visualReceipts003,RecallFrames=_wallyRecallFrames002,SendOutFrames=_wallySendOutFrames002,
+            CryEvents=_cries001?.Receipts001,CappedFps=Engine.MaxFps,Process=System.Environment.ProcessId},new JsonSerializerOptions{WriteIndented=true});
         Capture("wally-source-final");GD.Print("WALLY002 PASS "+_route102ProofMode);FinishPokedexProcess002();
     }
 
-    private async void CaptureWallyRecallFrame002(int index, BattleVisualSample003 sample)
+    private async void CaptureWallyPresentationFrame002(int index, BattleVisualSample003 sample)
     {
         _wallyRecallCapturePending002=true;
         try
         {
             await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
             Directory.CreateDirectory(_evidence!);
-            string name=$"wally-recall-{index:D3}.png";
+            bool sendOut = sample.Event?.WallySendOut002 is not null;
+            string name = sendOut ? $"wally-send-out-{sample.Tick:D3}.png" : $"wally-recall-{index:D3}.png";
             using var image=_viewport.GetTexture().GetImage();
             if(image.SavePng(Path.Combine(_evidence!,name))!=Error.Ok)
-                throw new IOException("Unable to capture the source Wally recall.");
-            _wallyRecallFrames002.Add(new{Index=index,sample.Tick,Kind=sample.Event!.Kind.ToString(),Image=name,
+                throw new IOException("Unable to capture the Wally presentation.");
+            var frames = sendOut ? _wallySendOutFrames002 : _wallyRecallFrames002;
+            frames.Add(new{Index=sendOut?sample.Tick:index,sample.Tick,Kind=sample.Event!.Kind.ToString(),Image=name,
                 Geometry=JsonSerializer.SerializeToElement(_trainerOverlay!.Geometry),Random=_session.GameState.RandomState});
         }
         catch(Exception exception){Fail(exception);}

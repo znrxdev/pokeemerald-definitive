@@ -7,6 +7,8 @@ public partial class BattleOverlay066
     private Texture2D? _tutorialBack002;
     private SourceWallyPresentation002.RecallFrame? WallyRecallFrame002 =>
         Visual003 is { Event.WallyRecall002:true } sample ? SourceWallyPresentation002.RecallAt(sample.Tick) : null;
+    private SourceWallyPresentation002.SendOutFrame? WallySendOutFrame002 =>
+        Visual003 is { Event.WallySendOut002: { } sendOut } sample ? sendOut.At(sample.Tick) : null;
 
     private void DrawWallyRecall002()
     {
@@ -15,6 +17,15 @@ public partial class BattleOverlay066
             ItemId.PokeBall,sample.Tick-1);
         var frame=WallyRecallFrame002!.Value;
         _geometry.Add(new { kind="wallyRecall",sample.Tick,frame.Matrix,frame.MonPalette,frame.BackgroundPalette,frame.MonVisible });
+    }
+
+    private void DrawWallySendOut002(SourceWallyPresentation002.SendOutFrame frame)
+    {
+        Vector2 center = new(frame.BallX, frame.BallY);
+        if (frame.BallImage >= 0)
+            DrawCaptureBallSprite006("poke", center, frame.BallImage, -frame.BallRotation, Colors.White);
+        DrawCaptureOpenParticles006(center - new Vector2(0,5), ItemId.PokeBall, frame.ParticleAge);
+        _geometry.Add(new { kind = "wallySendOut", Frame = frame });
     }
     private void DrawTutorialTrainer002()
     {
@@ -25,8 +36,9 @@ public partial class BattleOverlay066
         else if(clip?.MessageTag008=="WallyWild") { }
         else if(clip is {Kind:BattleVisualKind003.SendOut,Actor:0})
         {
-            if(t>=50)return;
-            centerX-=t*120/50;frame=SourceWallyPresentation002.BackFrame(t);
+            if (SourceWallyPresentation002.SendingTrainerX(t) is not { } x) return;
+            centerX = x;
+            frame = SourceWallyPresentation002.BackFrame(t);
         }
         else if(clip is {Kind:BattleVisualKind003.TrainerEntrance,Actor:0})centerX-=96-Math.Min(48,t)*2;
         else if(clip?.Kind==BattleVisualKind003.SceneReveal)return;
@@ -37,11 +49,5 @@ public partial class BattleOverlay066
         DrawTextureRectRegion(_tutorialBack002,new(centerX-32,centerY-32,64,64),new(0,frame*64,64,64));
         _geometry.Add(new{kind="tutorialTrainer",symbol=view.PlayerTrainerSymbol002,frame,centerX,centerY,
             originalResource=SourceWallyPresentation002.Resource});
-    }
-    private int PlayerHudSlide002()
-    {
-        if(Visual003 is not {Snapshot.CatchTutorial002:true,Event:{Kind:BattleVisualKind003.SendOut,Actor:0}} sample)return 0;
-        int elapsed=sample.Tick-(SourceWallyPresentation002.SendOutTicks-SourceWallyPresentation002.HealthboxSlideSteps);
-        return Math.Clamp(115-Math.Max(0,elapsed)*5,0,115);
     }
 }

@@ -189,6 +189,11 @@ public partial class OriginalCampaignSound005
 
     public void ObserveBattleMove008(BattleVisualSample003 sample, int ticks)
     {
+        if (sample.Event?.WallySendOut002 is { } sendOut)
+        {
+            for (int tick = sample.Tick; tick < sample.Tick + ticks; tick++)
+                if (sendOut.At(tick).Sound is { } cue) Play(cue);
+        }
         if (sample.Event?.WallyRecall002 == true && sample.Tick == SourceWallyPresentation002.RecallSoundTick)
             Play(SourceWallyPresentation002.RecallSound);
         if (sample.Event is { Kind: BattleVisualKind003.ItemUse002 } && sample.Tick == 0)

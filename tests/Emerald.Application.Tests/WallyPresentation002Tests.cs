@@ -175,12 +175,56 @@ public sealed class WallyPresentation002Tests
         var state=Owner();var scenario=new WallyTutorialSession002(state);
         scenario.SavePlayerParty("cry");scenario.LoadWallyZigzagoon("cry");scenario.StartBattle("cry");
         var view=scenario.Snapshot!;
-        var e=new BattleVisualEvent003(1,BattleVisualKind003.SendOut,0,118,view,view);
+        var sendOut = new SourceWallyPresentation002.SendOut(view.PlayerIdentity003, true);
+        var e=new BattleVisualEvent003(1,BattleVisualKind003.SendOut,0,sendOut.Duration,view,view)
+            { WallySendOut002 = sendOut };
         var cries=new SourceCryBoundary001();
         var sample=new BattleVisualSample003(view,e,48,true,BattleTransition003.Slice,null,1,false,true);
         Assert.Null(cries.ObserveSendOut(sample));
-        var cue=cries.ObserveSendOut(sample with{Tick=79});
+        Assert.Null(cries.ObserveSendOut(sample with{Tick=91}));
+        var cue=cries.ObserveSendOut(sample with{Tick=92});
         Assert.NotNull(cue);Assert.Equal(SpeciesId.Zigzagoon,cue.Species);
-        Assert.Null(cries.ObserveSendOut(sample with{Tick=80}));
+        Assert.Null(cries.ObserveSendOut(sample with{Tick=93}));
+    }
+
+    [Theory]
+    [InlineData(33,24,68,0)]
+    [InlineData(34,25,66,0)]
+    [InlineData(40,37,59,0)]
+    [InlineData(41,38,58,25)]
+    [InlineData(58,48,63,194)]
+    [InlineData(70,61,88,238)]
+    [InlineData(76,72,121,132)]
+    public void IntroBallUsesTheSourceFixedPointArcAndMidairSpin(int tick, int x, int y, int rotation)
+    {
+        var sendOut = new SourceWallyPresentation002.SendOut(2, true);
+        var frame = sendOut.At(tick);
+        Assert.Equal((x,y,rotation,0,0), (frame.BallX,frame.BallY,frame.BallRotation,frame.BallImage,frame.MonScale));
+        Assert.Null(frame.HealthboxOffset);
+    }
+
+    [Theory]
+    [InlineData(2,true,131,154,2,2)]
+    [InlineData(5,true,112,135,2,2)]
+    [InlineData(1,true,130,153,1,1)]
+    [InlineData(2,false,92,115,0,0)]
+    public void IntroHealthboxWaitsForNatureMotionAndUsesAll23SourceSteps(
+        uint personality, bool scene, int firstHud, int duration, int firstX, int firstY)
+    {
+        var sendOut = new SourceWallyPresentation002.SendOut(personality, scene);
+        Assert.Equal(duration, sendOut.Duration);
+        Assert.Equal("SE_BALL_THROW", sendOut.At(32).Sound);
+        Assert.Equal("SE_BALL_OPEN", sendOut.At(78).Sound);
+        Assert.Equal((1,0,16), (sendOut.At(78).BallImage,sendOut.At(78).MonScale,sendOut.At(78).MonPalette));
+        Assert.Equal((58,14), (sendOut.At(79).MonScale,sendOut.At(79).MonY));
+        Assert.Equal(2, sendOut.At(83).BallImage);
+        Assert.Equal(-1, sendOut.At(88).BallImage);
+        Assert.Equal((256,firstX,firstY), (sendOut.At(92).MonScale,sendOut.At(92).MonX,sendOut.At(92).MonY));
+        Assert.Equal(16, sendOut.At(94).BackgroundPalette);
+        Assert.Equal(2, sendOut.At(114).BackgroundPalette);
+        if (scene) Assert.Equal(0, sendOut.At(115).BackgroundPalette);
+        Assert.Null(sendOut.At(firstHud-1).HealthboxOffset);
+        for (int i = 0; i < 23; i++)
+            Assert.Equal(110-5*i, sendOut.At(firstHud+i).HealthboxOffset);
     }
 }

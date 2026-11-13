@@ -45,7 +45,7 @@ public sealed class SourceCryBoundary001
     {
         if (sample?.Event is not { Kind: BattleVisualKind003.SendOut or BattleVisualKind003.WildEntrance } clip ||
             sample.Tick < (clip.Kind == BattleVisualKind003.WildEntrance ? BattleEntranceTiming008.WildCryTickFor(clip.After) :
-                clip.After.CatchTutorial002&&clip.Actor==0?SourceWallyPresentation002.SendOutCryTick:SendOutRevealTick001)) return null;
+                clip.WallySendOut002 is not null ? SourceWallyPresentation002.SendOutCryTick : SendOutRevealTick001)) return null;
         string key = clip.After.ExecutionId + ":" + clip.Id + ":" + clip.Actor;
         if (!_sendOuts.Add(key)) return null;
         if (clip.Actor is not (0 or 1)) return new(clip.After.ExecutionId, "send-out", clip.Id, null, "INVALID_ACTOR", null);

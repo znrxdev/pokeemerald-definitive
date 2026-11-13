@@ -75,12 +75,8 @@ public partial class BattleOverlay066
         };
         float shade = (16 - frame.Darken) / 16f;
         if (frame.BallAlpha > 0)
-        {
-            DrawSetTransform(center, frame.Rotation * Mathf.Tau / 256f);
-            DrawTextureRectRegion(CaptureTexture006(name), new(-8, -8, 16, 16),
-                new(frame.BallFrame * 16, 0, 16, 16), new Color(shade, shade, shade, frame.BallAlpha / 256f));
-            DrawSetTransform(Vector2.Zero);
-        }
+            DrawCaptureBallSprite006(name, center, frame.BallFrame, frame.Rotation,
+                new Color(shade, shade, shade, frame.BallAlpha / 256f));
         if (frame.StarAge is >= 0 and < 24 && (frame.StarAge & 1) == 0)
         {
             foreach (var star in new[] { (X: 10, Y: 2, Arc: -3), (X: 15, Y: 0, Arc: -4), (X: -10, Y: 2, Arc: -4) })
@@ -91,6 +87,13 @@ public partial class BattleOverlay066
             }
         }
         if (frame.ParticleAge >= 0) DrawCaptureOpenParticles006(center - new Vector2(0, 5), clip.Capture.Ball, frame.ParticleAge);
+    }
+
+    private void DrawCaptureBallSprite006(string name, Vector2 center, int frame, int rotation, Color tint)
+    {
+        DrawSetTransform(center, rotation * Mathf.Tau / 256f);
+        DrawTextureRectRegion(CaptureTexture006(name), new(-8,-8,16,16), new(frame*16,0,16,16), tint);
+        DrawSetTransform(Vector2.Zero);
     }
 
     private void DrawCaptureParticle006(Vector2 center, int frame, bool flip = false)
