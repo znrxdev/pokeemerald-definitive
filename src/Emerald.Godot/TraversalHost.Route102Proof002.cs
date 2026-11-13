@@ -26,6 +26,7 @@ public partial class TraversalHost
                 throw new InvalidOperationException("Route 102 proof requires normal Continue and private evidence.");
             var view = _session.Snapshot;
             if (++_route102ProofFrames > (_route102ProofMode.StartsWith("shared-pc",StringComparison.Ordinal) ||
+                _route102ProofMode.StartsWith("city-warps",StringComparison.Ordinal) ||
                 _route102ProofMode.StartsWith("route102-visits",StringComparison.Ordinal) ||
                 OS.GetCmdlineUserArgs().Contains("--continue-wally002") ? 18000 : 7200))
                 throw new InvalidOperationException($"Route 102 proof stalled: {view} {events.Snapshot.LastResult}");
@@ -36,6 +37,8 @@ public partial class TraversalHost
                 throw new InvalidOperationException(events.Snapshot.LastResult);
             if(_route102ProofMode is "shared-pc" or "shared-pc-read")
             {DriveSharedPcProof002();return;}
+            if (_route102ProofMode is "city-warps" or "city-warps-read")
+            { DriveCityWarpsProof002(); return; }
             if (_route102ProofMode is "easy-chat-profile" or "easy-chat-profile-read")
             { DriveEasyChatProfileProof002(); return; }
             if (_route102ProofMode is "questionnaire" or "questionnaire-read")
