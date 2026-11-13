@@ -44,6 +44,8 @@ public partial class TraversalHost
             { DriveOrangeMailProof002(); return; }
             if (_route102ProofMode is "berry-medicine" or "berry-medicine-read")
             { DriveBerryMedicineProof002(); return; }
+            if (_route102ProofMode == "stat-items")
+            { DriveStatItemProof002(); return; }
             if (_route102ProofMode is "key-item-field" or "key-item-read")
             { DriveKeyItemProof003(); return; }
             if (_route102ProofMode is "helping-hand" or "helping-hand-read")

@@ -1,0 +1,172 @@
+{
+  "Status": "SOURCE_PROJECTION_VERIFIED",
+  "SourcePlanSHA256": "cfb8b9847cb1a51552112965b313bd94210576415c85dda72ce35189787dd521",
+  "SourceManifestSHA256": "3dc67b79ac19724273b23eb9d7018bc2591c305efc26bcf651bbc94bb99ff4fe",
+  "ForgeModuleSHA256": {
+    "__init__.py": "886d4dc3d1ce2293f021d03cd51edb706006f0b503eb3ad0919970de2311ec0c",
+    "core.py": "df1fae4e973f980fdddccca66e56ad8054779fccd0a9ac9036d70d448ea4172a",
+    "source_assets.py": "4bc754bd08bf4352290568d286c2345daf39762643d17720823363b3f819d692",
+    "publication.py": "eaed305d31da18ecb93318b6e9a4035390abac4d619a5f020b9efd7fcdfb09c2",
+    "pilot_policy.py": "f6510eef8f6e0e5403a8a2bab2ad39f457d75db45d7a7f111501102f9400c87c"
+  },
+  "SourceSHA256": {
+    "data/battle_anim_scripts.s": "99fb4f6ed6ad92a8d1eedb837cccf5d570116b38c408d5921d71b43522c2efb2",
+    "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0",
+    "data/battle_scripts_2.s": "eb226224f08144e88a5cfefd4db796135bbf0e11bcf1679296f0dc79985b0dfc",
+    "graphics/battle_anims/stat_change/attack.pal": "bf8d09321368502faf5ad0ff9b46eee11cd630ab6024f38a799e29bc92d643b8",
+    "graphics/battle_anims/stat_change/decrease.bin": "dc18daf7d44bc10950ae84f0121c4f6e1d19aa5ee4d5f41f409013599a27ca62",
+    "graphics/battle_anims/stat_change/defense.pal": "afc9c909c46eef4e170315fb596e90a921da7bc712073534d35152d63a8822eb",
+    "graphics/battle_anims/stat_change/increase.bin": "f0a6a00cd8ecff5acbdfd15b59f0c95b189f0c5a74d0cb381b540cc03a0bb301",
+    "graphics/battle_anims/stat_change/speed.pal": "405e3e04ed17895931ecf1e19253c6dffad2bb89f1b1d32a3f5a3d3ce8a70f82",
+    "graphics/battle_anims/stat_change/tiles.png": "b7e7a329d3d4ac579b9fadefc00400f06ae6cafb4273ee4402b15cec02c50c55",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "include/constants/battle.h": "56f3649dbd8bcae10cc2b43b868bc5a900e7a482ded422e7c0e26864cf00b0e8",
+    "include/constants/item_effects.h": "264f2957eeb8bcfd26e24fd15d800f38a8e1418dd8688ed4155e40a5336e2139",
+    "sound/song_table.inc": "52b8fcce75712ab50632f9b51ad4197efc52e5cf6882735746ca989e891159c5",
+    "sound/songs/midi/midi.cfg": "2a8258360375a167c0f4c231b14d15e601d28afa79b145938bf37efd4e6eb2fa",
+    "sound/songs/midi/se_m_stat_decrease.mid": "f64a4413db5a3f43b456ca40ec5f49d97bb61bf3a307457b839d7f175970e8aa",
+    "sound/songs/midi/se_m_stat_increase.mid": "2a9920e2be46c74ee3552d057ae3c2cd0ebfd5bd63f79b194772429c933fc98b",
+    "sound/songs/midi/se_use_item.mid": "d06f92a9cd9b6941f9c2873a238df136220b13614302690cd4b51220e5f454bb",
+    "src/battle_anim.c": "0c039281d8f8bfb9dd377c6bc8a20b849f2411e11200a40bf6d1f80451063443",
+    "src/battle_anim_status_effects.c": "23cc399a1b6f76920c9a3bd8cff052c097a129dfc114fd9b163c11baa9c7b5c8",
+    "src/battle_anim_utility_funcs.c": "5e95e53b7714e2b23246f2cb974e04cc6c17e570e9e75d0f24e1eec51489c0fd",
+    "src/battle_controllers.c": "cc98d5d80bec2d02a1f74b21619cd5bf33e7c3974db3719f8d963f72572d8bd1",
+    "src/battle_gfx_sfx_util.c": "afe5bc764192b49af844b7c6bdcee3d97581a029b1d0eee2ff6dfa6f9c4fda32",
+    "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+    "src/battle_message.c": "07642f3fea1b7bea564c801a8ef8ec4a03e49a925b537579af814782ffc916a9",
+    "src/battle_stat_change.c": "d2a0b0a7c9be291955958f23eea8f99f7cb90f8925caf2b0e2e37091f609fd30",
+    "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+    "src/data/items.h": "107f1b78a457f3a9c48749f325d674b62fe559b0ebfc365db13e82b00b19ecd3",
+    "src/graphics.c": "2b291bcdad0cdc49cef6393a93f292fedf2b8a8bde8075df5b5387d7307ac5ec",
+    "src/item_use.c": "10118cee1840bf8a93484088357e55ae0c6b8a3a84d4fcff994ca965961fed8b",
+    "src/task.c": "a4b2802a408dd2a006bb60fae00f825d6e46da89adf18ecb1431c880494c4f47"
+  },
+  "Images": {
+    "attack-increase.png": {
+      "SHA256": "68f3729fd84a3842273622bdb5ee6aa534af1daa7b27507a846009df31fc6265",
+      "PixelSHA256": "84885295e5868ababea3eb6f68c31375cfdb7009b3b980f277673db53cff7e23"
+    },
+    "defense-increase.png": {
+      "SHA256": "7857fc5d38f484aeee08ee7a7bad2aee102ce75c3066b6b8e9188fa8cdbbb015",
+      "PixelSHA256": "993094befa7950ce671f61224299d2cc0be2abcad6a91a237f2a1b6142e212a0"
+    },
+    "speed-increase.png": {
+      "SHA256": "4d31b71b75b9f8d1494b92c1a95ad4857a4c3c77e00f6506c2b9ab66bd2bc23c",
+      "PixelSHA256": "0fd2c62b849d740a148686aeaceb4e6752cff1e19cc696db920ee587e984fb68"
+    },
+    "attack-decrease.png": {
+      "SHA256": "89780ef0d863aaf73361fd8fb3bfc6fc9899c993fc5ced1eb9d6ccf45018c893",
+      "PixelSHA256": "9c2f9fe8d2326791df11df0a8c0cea2c23d2d463da241f6371890852a1e5db0a"
+    },
+    "defense-decrease.png": {
+      "SHA256": "b9a90714c7cdf3331561f3f24d05bb45ffbf94483cbbc6128ef454ed6fcc116f",
+      "PixelSHA256": "b766e41fbb34f7575fcb1f91fff3d65000bb6026a18326b05f173f576101294f"
+    },
+    "speed-decrease.png": {
+      "SHA256": "2c284e81bcda2de66a19df41c3e62d4ce2a3a783625834cfd8679003757fd107",
+      "PixelSHA256": "6c5ef389d3f4814921965eb1532d06d6661619a7ea56c0602ce6486d53c8d723"
+    }
+  },
+  "Audio": {
+    "se_use_item.wav": {
+      "SHA256": "cc460b7529e8d1870d1b439998ec2d93190363a37890d422101d338d8643060b",
+      "Frames": 27545,
+      "Command": [
+        "C:\\Users\\PC\\Documents\\Codex\\opening-route103-full-campaign-001\\tools\\original-audio005\\build-a047cdef\\poryaaaa_render.exe",
+        "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+        "rs_sfx_1",
+        "--midi",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\r70-stat-items-source-r2\\forge-output\\source\\sound\\songs\\midi\\se_use_item.mid",
+        "--player",
+        "se1",
+        "--song-volume",
+        "100",
+        "--reverb",
+        "50",
+        "--quantize",
+        "--gba-tempo-grid",
+        "--pcm-mix-rate",
+        "42048",
+        "--polyphony",
+        "5",
+        "--sample-rate",
+        "44100",
+        "--loop-count",
+        "1",
+        "--fadeout",
+        "0",
+        "--tail",
+        "0.12",
+        "--output",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\r70-stat-items-source-r2\\projected\\se_use_item.wav"
+      ]
+    },
+    "se_m_stat_increase.wav": {
+      "SHA256": "b83ea77baa93ff5ae989352cfbce468e99a37bc8ecf2d24dc14b6d1ed5f1a98c",
+      "Frames": 57817,
+      "Command": [
+        "C:\\Users\\PC\\Documents\\Codex\\opening-route103-full-campaign-001\\tools\\original-audio005\\build-a047cdef\\poryaaaa_render.exe",
+        "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+        "rs_sfx_2",
+        "--midi",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\r70-stat-items-source-r2\\forge-output\\source\\sound\\songs\\midi\\se_m_stat_increase.mid",
+        "--player",
+        "se1",
+        "--song-volume",
+        "127",
+        "--reverb",
+        "50",
+        "--quantize",
+        "--gba-tempo-grid",
+        "--pcm-mix-rate",
+        "42048",
+        "--polyphony",
+        "5",
+        "--sample-rate",
+        "44100",
+        "--loop-count",
+        "1",
+        "--fadeout",
+        "0",
+        "--tail",
+        "0.12",
+        "--output",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\r70-stat-items-source-r2\\projected\\se_m_stat_increase.wav"
+      ]
+    },
+    "se_m_stat_decrease.wav": {
+      "SHA256": "2d495482ed87345a6a52d237c456a290e1bc011ef65e65687381e861f2ac894e",
+      "Frames": 57817,
+      "Command": [
+        "C:\\Users\\PC\\Documents\\Codex\\opening-route103-full-campaign-001\\tools\\original-audio005\\build-a047cdef\\poryaaaa_render.exe",
+        "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+        "rs_sfx_2",
+        "--midi",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\r70-stat-items-source-r2\\forge-output\\source\\sound\\songs\\midi\\se_m_stat_decrease.mid",
+        "--player",
+        "se1",
+        "--song-volume",
+        "127",
+        "--reverb",
+        "50",
+        "--quantize",
+        "--gba-tempo-grid",
+        "--pcm-mix-rate",
+        "42048",
+        "--polyphony",
+        "5",
+        "--sample-rate",
+        "44100",
+        "--loop-count",
+        "1",
+        "--fadeout",
+        "0",
+        "--tail",
+        "0.12",
+        "--output",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\r70-stat-items-source-r2\\projected\\se_m_stat_decrease.wav"
+      ]
+    }
+  },
+  "AudioRendererSHA256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4"
+}

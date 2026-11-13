@@ -10,6 +10,9 @@ internal sealed class BattleBagMenu005
     private readonly int[] _scroll = new int[CampaignMenuSession001.Pockets.Length];
     private int _pocket;
     private int? _context;
+    private string? _notice;
+
+    public void RejectUse(string message) => _notice = message;
 
     private static bool CanUse(ItemId item) => BattleItemEffects.StatBoost(item) is not null ||
         BattleItemEffects.IsBagMedicine(item) || CaptureMechanics.IsActiveBall(item);
@@ -33,7 +36,7 @@ internal sealed class BattleBagMenu005
         int selection = Selection(items.Length);
         string[] context = _context.HasValue && selection < items.Length && CanUse(items[selection].Id)
             ? ["USE", "CANCEL"] : ["CANCEL"];
-        return new(_context.HasValue ? "BattleBagAction" : "Bag", "BAG",
+        var view = new CampaignMenuView001(_context.HasValue ? "BattleBagAction" : "Bag", "BAG",
             _context.HasValue ? context : items.Select(item => item.Name).Append("CLOSE BAG").ToArray(),
             _context ?? selection, [], "", 0, _pocket)
         {
@@ -42,10 +45,16 @@ internal sealed class BattleBagMenu005
             BagScroll = _scroll[_pocket],
             RegisteredKeyItem002 = registeredKeyItem
         };
+        return _notice is { } message ? view with { Page = "Notice", ParentPage = "Bag", Details = [message] } : view;
     }
 
     public (bool Closed, ItemId? Used) Handle(InventoryState inventory, CampaignBattleCommand command)
     {
+        if (_notice is not null)
+        {
+            if (command is CampaignBattleCommand.Confirm or CampaignBattleCommand.Cancel) _notice = null;
+            return default;
+        }
         var items = Items(inventory);
         int selection = Selection(items.Length);
         if (_context.HasValue)

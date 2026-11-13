@@ -176,7 +176,11 @@ public partial class BattleOverlay066 : Control
         var position=new Vector2(placed.DrawX,placed.DrawY)+visual.Offset;
         var size=new Vector2(source.Texture.GetWidth(),crop)*visual.Scale;
         position+=new Vector2(source.Texture.GetWidth()*(1-visual.Scale)/2,drawnHeight*(1-visual.Scale));
-        if(crop>0&&visual.Scale>0)base.DrawTextureRectRegion(PaletteTexture005(source.Texture,true),new(position,size),new(0,0,source.Texture.GetWidth(),crop),new Color(1,1,1,visual.Alpha));
+        if(crop>0&&visual.Scale>0)
+        {
+            var texture=StatBattlerTexture002(PaletteTexture005(source.Texture,true),player?0:1,position);
+            base.DrawTextureRectRegion(texture,new(position,size),new(0,0,source.Texture.GetWidth(),crop),new Color(1,1,1,visual.Alpha));
+        }
         _geometry.Add(new{kind="battler",species,player,originalInk=source.Ink,placement=placed,
             withinSafeArea=(player?BattleLayout001.PlayerArea:BattleLayout001.OpponentArea).Contains(placed.Visible),
             intersectsCommands=placed.Visible.Intersects(BattleLayout001.Commands),nativeScale=1,

@@ -98,6 +98,11 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
                 _item=item;_selection=0;
                 if(CaptureMechanics.IsActiveBall(item))
                 {_phase="Message";_message="Cannot catch a TRAINER's POKéMON!";}
+                else if(BattleItemEffects.StatBoost(item) is not null)
+                {
+                    _itemTarget=campaign.Party.ActiveSlot;
+                    ApplyItem(owner);
+                }
                 else _phase="ItemTarget";
             }
         }
@@ -183,5 +188,10 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
     {
         var result=events.SubmitTrainerItem103(owner,_item,_itemTarget,moveSlot);
         _phase="Message";_message=result.Reason;_selection=0;
+        if(!result.Accepted && BattleItemEffects.StatBoost(_item) is not null)
+        {
+            _bag.RejectUse(result.Reason);
+            _phase="Bag";
+        }
     }
 }

@@ -35,21 +35,68 @@ public sealed class BattleVisualPlayback003Tests
         Assert.Equal(hpAfter,hp[^1].After.PlayerHp);
     }
 
-    [Fact]
-    public void StatItemMessageAndEffectPrecedeTheOpponentMoveWithoutInventingAPlayerMove()
+    [Theory]
+    [InlineData(Stat.Attack, ItemId.XAttack, 2, 6, 8, 86, "Attack rose sharply!", "SE_M_STAT_INCREASE")]
+    [InlineData(Stat.Defense, ItemId.XDefense, 2, 11, 12, 64, "Defense rose!", "SE_M_STAT_INCREASE")]
+    [InlineData(Stat.Speed, ItemId.XSpeed, -2, 6, 4, 86, "Speed harshly fell!", "SE_M_STAT_DECREASE")]
+    [InlineData(Stat.Attack, ItemId.XAttack, 4, 6, 10, 86, "Attack rose drastically!", "SE_M_STAT_INCREASE")]
+    [InlineData(Stat.Defense, ItemId.XDefense, -2, 1, 0, 64, "Defense fell!", "SE_M_STAT_DECREASE")]
+    public void StatItemMessageAndEffectPrecedeTheOpponentMoveWithoutInventingAPlayerMove(Stat stat, ItemId item,
+        sbyte delta, byte start, byte end, int duration, string suffix, string cue)
     {
         var before=Snapshot();
         var visual=Ready(before);
         var turn=Turn(NoAction,new(true,true,MoveId.Withdraw,null,null),60,60,order:[false]) with
         {
-            PlayerItem002=new(ItemId.XAttack,0,true,60,60,PrimaryStatusCondition.None,
-                PrimaryStatusCondition.None,new(Stat.Attack,null,2,6,8))
+            PlayerItem002=new(item,0,true,60,60,PrimaryStatusCondition.None,
+                PrimaryStatusCondition.None,new(stat,null,delta,start,end))
         };
         visual.Commit(before,before,turn);
-        var stat=Assert.Single(visual.Pending,clip=>clip.Kind==BattleVisualKind003.Status && clip.Actor==0);
-        Assert.Equal("Mudkip's ATTACK sharply rose!",stat.After.Message);
-        Assert.True(stat.Id<visual.Pending.Single(clip=>clip.Kind==BattleVisualKind003.Move).Id);
+        var clips = visual.Pending;
+        Assert.Equal(BattleVisualKind003.Outcome, clips[0].Kind);
+        Assert.Equal("", clips[0].After.Message);
+        Assert.Equal(48, clips[0].Duration);
+        Assert.Equal(BattleVisualKind003.ItemUse002, clips[1].Kind);
+        Assert.Equal("SE_USE_ITEM", clips[1].Sound.Cue);
+        Assert.Equal(64, clips[1].Duration);
+        var animation = clips[2];
+        Assert.Equal(BattleVisualKind003.StatChange002, animation.Kind);
+        Assert.Equal(0, animation.Actor);
+        Assert.Equal(clips[1].After.Message, animation.After.Message);
+        Assert.Equal(duration, animation.Duration);
+        Assert.Equal(cue, animation.Sound.Cue);
+        Assert.Equal(new SourceStatItemPresentation002(stat,end-start), animation.StatChange002);
+        Assert.Equal("Mudkip's "+suffix, clips[3].After.Message);
+        Assert.False(clips[3].RequiresConfirmation);
+        Assert.Equal(64, clips[3].Duration);
+        Assert.True(clips[3].Id<Assert.Single(clips,clip=>clip.Kind==BattleVisualKind003.Move).Id);
         Assert.DoesNotContain(visual.Pending,clip=>clip.Kind==BattleVisualKind003.Move && clip.Actor==0);
+        Assert.DoesNotContain(visual.Pending,clip=>clip.Kind==BattleVisualKind003.Status);
+    }
+
+    [Fact]
+    public void StatItemTaskPassesFollowTheNativeBlendAndScrollBoundaries()
+    {
+        var rise = new SourceStatItemPresentation002(Stat.Attack, 2);
+        Assert.Equal((0, 0, 0), rise.At(2));
+        Assert.Equal((0, 3, 0), rise.At(3));
+        Assert.Equal((0, 6, 1), rise.At(4));
+        Assert.Equal((0, 78, 13), rise.At(28));
+        Assert.Equal((0, 168, 13), rise.At(58));
+        Assert.Equal((0, 171, 13), rise.At(59));
+        Assert.Equal((0, 174, 12), rise.At(60));
+        Assert.Equal((0, 243, 1), rise.At(83));
+        Assert.Equal((0, 246, 0), rise.At(84));
+        Assert.Equal((0, 0, 0), rise.At(85));
+        var fall = new SourceStatItemPresentation002(Stat.Speed, -1);
+        Assert.Equal((64, -6, 1), fall.At(4));
+        Assert.Equal((64, -60, 10), fall.At(22));
+        Assert.Equal((64, -120, 10), fall.At(42));
+        Assert.Equal((64, -126, 9), fall.At(44));
+        Assert.Equal((64, -180, 0), fall.At(62));
+        Assert.Equal((0, 0, 0), fall.At(63));
+        Assert.Equal(206, SourceStatItemPresentation002.BlendChannel(255, 0, 13));
+        Assert.Equal(107, SourceStatItemPresentation002.BlendChannel(0, 255, 9));
     }
     [Theory]
     [InlineData(true, "AquaRingStarted", "Mudkip surrounded itself with a veil of water!")]

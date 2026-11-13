@@ -270,10 +270,11 @@ public partial class TraversalHost : Control
         if(_worldFixCapturePending)return;
         CompletePcMosaicConfirmation005();
 #if DEBUG
+        if(_statItemFramePending002)return;
         DrivePokedexProof002();
         DriveRunningProof002();
         DriveRoute102Proof002();
-        if(_finishing)return;
+        if(_finishing||_statItemFramePending002)return;
 #endif
         DriveStartupWorldValidation();
         if(_finishing)return;

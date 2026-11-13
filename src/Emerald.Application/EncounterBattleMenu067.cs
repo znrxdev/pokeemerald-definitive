@@ -104,6 +104,16 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
                 _item=item;_selection=0;
                 if(CaptureMechanics.IsActiveBall(item))
                     Execute(EncounterActionKind.Item,item:item);
+                else if(BattleItemEffects.StatBoost(item) is not null)
+                {
+                    // ITEM_USE_BATTLER dispatches directly to the active
+                    // battler in singles. Medicines still use the party menu.
+                    if (Execute(EncounterActionKind.Item,slot:battle.Party.ActiveSlot,item:item) is not { Accepted:true })
+                    {
+                        _bag.RejectUse(_message);
+                        _phase="Bag";
+                    }
+                }
                 else _phase="Target";
             }
         }
@@ -170,7 +180,7 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
         }
         _revision++;return true;
     }
-    private void Execute(EncounterActionKind kind,MoveId move=default,int slot=-1,ItemId item=default,int moveSlot=-1)
+    private EncounterActionResult? Execute(EncounterActionKind kind,MoveId move=default,int slot=-1,ItemId item=default,int moveSlot=-1)
     {
         try
         {
@@ -180,8 +190,11 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
             if(result.Accepted&&result.Turn is {} turn&&kind==EncounterActionKind.Move&&!turn.Player.Executed)
                 _message=turn.Player.PreventedByFlinch?$"{battle.Battle.Player.Species} flinched!":turn.Player.PreventedByDisable?"That move is disabled!":turn.Player.PreventedByTaunt?"Taunt prevented that move!":$"{battle.Battle.Player.Species} couldn't move!";
             if(result.Accepted&&kind is EncounterActionKind.SendCapturedToPc or EncounterActionKind.SwapCapturedIntoParty)_message="Caught POKéMON placed safely.";
+            _phase="Message";
+            return result;
         }
         catch(NotSupportedException exception){Diagnostic=exception.Message;_message="That action is not available in this build.";}
         _phase="Message";
+        return null;
     }
 }

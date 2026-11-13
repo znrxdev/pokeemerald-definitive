@@ -10,7 +10,7 @@ public static class BattleTransitionRules003
         =>trainer?enemyLevel<playerLevel?BattleTransition003.PokeballsTrail:BattleTransition003.AngledWipes
             :enemyLevel<playerLevel?BattleTransition003.Slice:BattleTransition003.WhiteBars;
 }
-public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats,BounceCharge002,BounceStrike002 }
+public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats,BounceCharge002,BounceStrike002,ItemUse002,StatChange002 }
 public sealed record BattleLevelView013(SpeciesId Species,string Name,byte Level,bool Active,DerivedStats Before,DerivedStats After);
 public static class BattleEntranceTiming008
 {
@@ -33,13 +33,17 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     public BattleLevelView013? Level013 { get; init; }
     public bool StatTotals013 { get; init; }
     public string? ReserveExperience013 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SourceStatItemPresentation002? StatChange002 { get; init; }
     public bool Automatic002 {get;init;}
     public bool RequiresConfirmation => !Automatic002 && Kind is (BattleVisualKind003.AppearanceMessage or BattleVisualKind003.Message or BattleVisualKind003.LevelStats);
     // Cue availability records source MIDI provenance separately from native
     // audiovisual equivalence and audible owner verification.
     public BattleSoundCue003 Sound => new(
-        Move is { } move ? $"move:{move}:{Kind}" : $"battle:{Kind}",
+        StatChange002?.Sound ?? (Kind == BattleVisualKind003.ItemUse002 ? "SE_USE_ITEM" :
+            Move is { } move ? $"move:{move}:{Kind}" : $"battle:{Kind}"),
         Kind is BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002
+            or BattleVisualKind003.ItemUse002 or BattleVisualKind003.StatChange002
             ? BattleSoundAvailability003.SourceMidiRendered : BattleSoundAvailability003.NotAvailable);
 }
 public sealed record BattleVisualSample003(CampaignBattleSnapshot? Snapshot,BattleVisualEvent003? Event,int Tick,bool Busy,BattleTransition003 Transition,string? TrainerSymbol,int PlayerGender,bool PlayerVisible=true,bool OpponentVisible=true)
@@ -374,22 +378,29 @@ public sealed class BattleVisualPlayback003
         {
             if(resolved.PlayerItem002 is {} item)
             {
-                string name=Name(current,0);
-                current=Visual(current,"You used "+CampaignItemServices001.Describe(item.Item).Name+"!");
-                Add(BattleVisualKind003.Outcome,0,30,current);
-                if(item.Active && item.HpBefore!=item.HpAfter)
+                string used="You used "+CampaignItemServices001.Describe(item.Item).Name+"!";
+                if(item.StatChange is {Stat:{} stat} change && change.After!=change.Before)
                 {
-                    current=current with{PlayerHp=item.HpAfter};
-                    Add(BattleVisualKind003.Hp,0,20,current);
+                    var animation=new SourceStatItemPresentation002(stat,change.After-change.Before);
+                    Add(BattleVisualKind003.Outcome,0,SourceStatItemPresentation002.UsePauseTicks,Visual(current,""));
+                    current=Visual(current,used);
+                    Add(BattleVisualKind003.ItemUse002,0,SourceStatItemPresentation002.MessageWaitTicks,current);
+                    _pending.Enqueue(new(++_nextId,BattleVisualKind003.StatChange002,0,animation.Duration,current,current)
+                        {StatChange002=animation});
+                    current=Visual(current,animation.Message(Name(current,0)));
+                    Message("PlayerStatItem",0,current,current.Message,automatic002:true);
                 }
-                if(item.Active && item.StatusBefore!=item.StatusAfter)
-                    current=current with{PlayerStatus=item.StatusAfter};
-                if(item.StatChange is {} change)
+                else
                 {
-                    string stat=change.Stat!.Value.ToString().ToUpperInvariant();
-                    string verb=change.Delta>=2?"sharply rose!":change.Delta>0?"rose!":change.Delta<=-2?"harshly fell!":"fell!";
-                    current=Visual(current,name+"'s "+stat+" "+verb);
-                    Add(BattleVisualKind003.Status,0,20,current);
+                    current=Visual(current,used);
+                    Add(BattleVisualKind003.Outcome,0,30,current);
+                    if(item.Active && item.HpBefore!=item.HpAfter)
+                    {
+                        current=current with{PlayerHp=item.HpAfter};
+                        Add(BattleVisualKind003.Hp,0,20,current);
+                    }
+                    if(item.Active && item.StatusBefore!=item.StatusAfter)
+                        current=current with{PlayerStatus=item.StatusAfter};
                 }
             }
             foreach(bool player in resolved.PlayerActionOrder003??new[]{true,false})

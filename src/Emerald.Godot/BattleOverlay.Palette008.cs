@@ -7,6 +7,7 @@ public partial class BattleOverlay066 : INativePaletteCanvas005
     public override void _ExitTree()
     {
         _capturePalette008.Clear();_starterPalette008.Clear();_starterText008?.Dispose();ClearRipplePlanes002();
+        _statTexture002?.Dispose();_statTexture002=null;
         _worldBefore003?.Dispose();_worldBefore003=null;
     }
     private CaptureDexFrame008? DexFrame008=>Visual003?.Event?.Dex008 is {} clip?clip.Frames[Visual003.Tick]:null;

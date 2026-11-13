@@ -113,6 +113,7 @@ public partial class TraversalHost
         if(sample is {Event.Kind:BattleVisualKind003.LevelFanfare,Tick:>0} &&
             sample.Tick+_visualAdvance003>=sample.Event.Duration && _sourceSounds005?.LevelFanfarePlaying013==true)
             return true;
+        if (_sourceSounds005?.WaitingForStatCue002(sample) == true) return true;
         _sourceSounds005?.ObserveExperience008(sample);
         if(_battleVisual003.WaitingForConfirmation)
         {
@@ -131,6 +132,8 @@ public partial class TraversalHost
         int advance = _visualAdvance003;
         if (waitingForRipple) advance = Math.Min(advance, SourceWaterWave002.IntroTicks - 1 - sample.Tick);
         if(sample is {Tick:0,Event.Kind:BattleVisualKind003.LevelFanfare}) advance=1;
+        if (sample.Event is { StatChange002: not null } stat)
+            advance = Math.Min(advance, Math.Max(1, stat.Duration - 1 - sample.Tick));
         if(sample.Event is {} active)advance=Math.Min(advance,active.Duration-sample.Tick);
         if(sample.Event?.Capture006 is {} capture)
             for(int i=sample.Tick;i<sample.Tick+advance;i++)
@@ -188,7 +191,15 @@ public partial class TraversalHost
         if(before?.Player is not null&&before.Opponent is not null)
         {
             bool changed=after is null||before.PlayerIdentity003!=after.PlayerIdentity003||before.OpponentIdentity003!=after.OpponentIdentity003;
-            bool resolved=random!=_session.GameState.RandomState;
+            // Read the owner captured before the input, including a turn that
+            // has already returned to World. A RUN result has no turn.
+            var candidate=wildOwnedBefore?wildBefore!.Results.LastOrDefault()?.Turn
+                :starterOwnedBefore?starterBefore!.Turns.LastOrDefault()?.Result
+                :trainerOwnedBefore?trainerBefore?.LastResolvedTurn:null;
+            TurnResult? turn=!Nullable.Equals(previousTurn,candidate)?candidate:null;
+            bool resolved=random!=_session.GameState.RandomState||turn?.PlayerItem002?.StatChange is not null;
+            if(before.Bag005 is { Page:"BattleBagAction" } && turn?.PlayerItem002?.StatChange is not null)
+                _sourceSounds005?.PlayCaptureCue006("SE_SELECT");
             if (before.CaptureYesNo006 && after is not null && before.Revision != after.Revision)
                 _sourceSounds005?.PlayCaptureCue006("SE_SELECT");
             if (after is not null && before.CaptureDex006 != after.CaptureDex006)
@@ -202,14 +213,7 @@ public partial class TraversalHost
                 old.Personality==member.Personality && old.Pokemon.Experience<member.Pokemon.Experience);
             if(changed||resolved||experienceChanged||capture is not null)
             {
-                // A successful RUN consumes RNG but has no resolved attack.
-                // Select only the owner captured before the command, including
-                // when it has just returned to World. Retained rescue/trainer
-                // history must never supply a turn for another battle.
-                var candidate=wildOwnedBefore?wildBefore!.Results.LastOrDefault()?.Turn
-                    :starterOwnedBefore?starterBefore!.Turns.LastOrDefault()?.Result
-                    :trainerOwnedBefore?trainerBefore?.LastResolvedTurn:null;
-                TurnResult? turn=resolved&&!Nullable.Equals(previousTurn,candidate)?candidate:null;
+                if (!resolved) turn=null;
                 CampaignBattleSnapshot? settled=null;
                 if(after is null && turn is {} result)
                 {
@@ -221,7 +225,8 @@ public partial class TraversalHost
                             PlayerMaxHp=member.MaxHp,PlayerExperience=BattleExperienceView001.From(member.Pokemon)};
                 }
                 _battleVisual003.Commit(before,after,turn,capture,settled,partyMembersBefore,_session.Party.Slots);
-                if(turn is not null && before.Phase is ("Moves" or "LockedMove") && after?.Phase=="Message")_resolvedTurnMenu008=after.ExecutionId;
+                if(turn is not null && (before.Phase is ("Moves" or "LockedMove") || turn.Value.PlayerItem002?.StatChange is not null)
+                    && after?.Phase=="Message")_resolvedTurnMenu008=after.ExecutionId;
                 _visualLockedRandom003=null;PresentBattle003();
             }
         }

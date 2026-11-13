@@ -189,6 +189,11 @@ public partial class OriginalCampaignSound005
 
     public void ObserveBattleMove008(BattleVisualSample003 sample, int ticks)
     {
+        if (sample.Event is { Kind: BattleVisualKind003.ItemUse002 } && sample.Tick == 0)
+            Play("SE_USE_ITEM");
+        if (sample.Event?.StatChange002 is { } stat && sample.Tick <= SourceStatItemPresentation002.SoundTick &&
+            sample.Tick + ticks > SourceStatItemPresentation002.SoundTick)
+            Play(stat.Sound);
         if(sample.Event?.Kind==BattleVisualKind003.Impact && sample.Tick==0)Play("SE_EFFECTIVE");
         if(sample.Event is {Kind:BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002} bounce)
         {
@@ -210,4 +215,8 @@ public partial class OriginalCampaignSound005
                 Play($"{move}_{species}".ToUpperInvariant());
         }
     }
+
+    internal bool WaitingForStatCue002(BattleVisualSample003 sample)
+        => sample.Event is { StatChange002: { } stat } clip && sample.Tick == clip.Duration - 1 &&
+           _cues.TryGetValue(stat.Sound, out var cue) && cue.Player.Stream == cue.Stream && cue.Player.Playing;
 }

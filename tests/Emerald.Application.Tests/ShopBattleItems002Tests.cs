@@ -32,7 +32,12 @@ public sealed class ShopBattleItems002Tests
         Press(menu,CampaignBattleCommand.Confirm);
         Assert.Equal(new[]{"USE","CANCEL"},menu.Snapshot.Bag005!.Entries);
         Press(menu,CampaignBattleCommand.Confirm);
-        Press(menu,CampaignBattleCommand.Confirm);
+        if (stat is null)
+        {
+            Assert.Equal("Target",menu.Phase);
+            Press(menu,CampaignBattleCommand.Confirm);
+        }
+        else Assert.Equal("Message",menu.Phase);
         var result=Assert.Single(menu.Results);
         Assert.True(result.Accepted,result.Reason);
         Assert.True(result.Turn!.Value.Opponent.Executed);
@@ -45,6 +50,43 @@ public sealed class ShopBattleItems002Tests
         Assert.Equal(20u,state.RandomState.Counter);
         if(stat is {} changed)Assert.Equal((byte)8,encounter.Battle.PlayerStages[changed]);
         Assert.Equal(item,result.Turn.Value.PlayerItem002!.Item);
+    }
+
+    [Fact]
+    public void CappedStatUseStaysInTheBagAndLeavesPartyInventoryAndRngUntouched()
+    {
+        var party=new PartyState([Member(1,MoveId.Tackle,20)]);
+        party.SelectActive(0);
+        var state=new ApplicationGameState(party,new Sfc32Random(1).Capture(),new(5000),InventoryState.CreateSourcePockets133());
+        Assert.True(state.Inventory.TryAdd(ItemId.XAttack,4));
+        var battle=new EncounterBattleSession067("capped-item002",state,Member(2,MoveId.Withdraw),new(0,0,false));
+        var menu=new EncounterBattleMenu067(battle);
+        Press(menu,CampaignBattleCommand.Right);
+        for(int i=0;i<3;i++)
+        {
+            Press(menu,CampaignBattleCommand.Confirm);
+            Press(menu,CampaignBattleCommand.Confirm);
+            Press(menu,CampaignBattleCommand.Confirm);
+            Assert.Equal("Message",menu.Phase);
+            Press(menu,CampaignBattleCommand.Confirm);
+        }
+        Assert.Equal(12,battle.Battle.PlayerStages[Stat.Attack]);
+        var random=state.RandomState;
+        var before=party.Active;
+        Press(menu,CampaignBattleCommand.Confirm);
+        Press(menu,CampaignBattleCommand.Confirm);
+        Press(menu,CampaignBattleCommand.Confirm);
+        Assert.Equal("Bag",menu.Phase);
+        var notice=menu.Snapshot.Bag005!;
+        Assert.Equal("Notice",notice.Page);
+        Assert.Equal("It won't have any effect.",Assert.Single(notice.Details));
+        Assert.False(menu.Results.Last().Accepted);
+        Assert.Equal(1,state.Inventory.Count(ItemId.XAttack));
+        Assert.Same(before,party.Active);
+        Assert.Equal(random,state.RandomState);
+        Assert.Equal(37,battle.Battle.OpponentPp[MoveId.Withdraw]);
+        Press(menu,CampaignBattleCommand.Cancel);
+        Assert.Equal("Bag",menu.Snapshot.Bag005!.Page);
     }
 
     [Fact]

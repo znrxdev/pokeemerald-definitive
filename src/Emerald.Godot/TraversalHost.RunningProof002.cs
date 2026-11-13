@@ -135,8 +135,7 @@ public partial class TraversalHost
             Event = _session.Events?.Snapshot.EventId, CappedFps = Engine.MaxFps
         }, new JsonSerializerOptions { WriteIndented = true });
         GD.Print("RUNNING002 PASS " + stage);
-        _finishing = true;
-        GetTree().Quit();
+        FinishPokedexProcess002();
     }
 
     private void DriveLegalRivalReturnForShoes002()
