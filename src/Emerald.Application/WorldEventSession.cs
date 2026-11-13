@@ -172,6 +172,8 @@ public sealed partial class WorldEventSession
             string? script=metatile.Behavior switch
             {
                 var behavior when behavior==SourcePcUi005.PcBehavior=>"EventScript_PC",
+                0xE0=>"EventScript_PictureBookShelf", // MB_PICTURE_BOOK_SHELF
+                0xE1=>"EventScript_BookShelf", // MB_BOOKSHELF
                 0xE2=>"EventScript_PokemonCenterBookShelf", // MB_POKEMON_CENTER_BOOKSHELF
                 0xE5=>"EventScript_ShopShelf", // MB_SHOP_SHELF
                 0x85=>"EventScript_RegionMap", // MB_REGION_MAP

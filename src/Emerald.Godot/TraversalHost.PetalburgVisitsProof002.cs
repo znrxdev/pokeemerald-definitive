@@ -35,6 +35,12 @@ public partial class TraversalHost
     ];
     private static readonly PetalburgVisit002[] Route102ItemVisits002 =
         [new("MAP_ROUTE102", "Common_EventScript_FindItem")];
+    private static readonly PetalburgVisit002[] FurnitureVisits002 =
+    [
+        new("MAP_PETALBURG_CITY_HOUSE2", "EventScript_PictureBookShelf", 1, 1),
+        new("MAP_PETALBURG_CITY_HOUSE2", "EventScript_BookShelf", 8, 1),
+        new("MAP_PETALBURG_CITY_HOUSE2", "EventScript_BookShelf", 9, 1)
+    ];
     private static readonly PetalburgVisit002[] GymVisits002 =
     [
         new("MAP_PETALBURG_CITY_GYM", "PetalburgCity_Gym_EventScript_LeftGymStatue", 1, 110, RequiredFacing: Facing.Up),
@@ -48,6 +54,7 @@ public partial class TraversalHost
     private PetalburgVisit002[] CurrentVisits002 => _route102ProofMode switch
     {
         "petalburg-gym-visits" or "petalburg-gym-visits-read" => GymVisits002,
+        "petalburg-furniture" or "petalburg-furniture-read" => FurnitureVisits002,
         "route102-item" or "route102-item-read" => Route102ItemVisits002,
         "route102-visits" or "route102-visits-read" => Route102Visits002,
         _ => PetalburgVisits002
@@ -60,7 +67,7 @@ public partial class TraversalHost
     private string? _petalburgVisitsInputHash002;
     private readonly List<object> _petalburgVisitReceipts002 = [];
     private readonly Dictionary<string, object> _petalburgVisitTexts002 = [];
-    private readonly HashSet<string> _petalburgVisitPhotos002 = [];
+    private readonly HashSet<(int Visit, string Page)> _petalburgVisitPhotos002 = [];
     private readonly HashSet<string> _petalburgVisitAncillary002 = [];
 
     private void DrivePetalburgVisitsProof002()
@@ -73,7 +80,7 @@ public partial class TraversalHost
         Inject(null);
         if (_petalburgVisitWait002 > 0) { _petalburgVisitWait002--; return; }
         if (_route102ProofMode is "petalburg-visits-read" or "route102-visits-read" or "route102-item-read" or
-            "petalburg-gym-visits-read")
+            "petalburg-gym-visits-read" or "petalburg-furniture-read")
         {
             if (_session.SaveBlockedReason is null) FinishPetalburgVisitsProof002(read: true);
             return;
@@ -108,7 +115,7 @@ public partial class TraversalHost
                 string key = text.MessageId + ":" + text.Page;
                 _petalburgVisitTexts002.TryAdd(key, new { text.MessageId, text.Page, text.PageCount, text.VisibleText,
                     Random = _session.GameState.RandomState });
-                if (_petalburgVisitPhotos002.Add(key))
+                if (_petalburgVisitPhotos002.Add((_petalburgVisitIndex002, key)))
                 {
                     Capture("visit-" + _petalburgVisitIndex002 + "-" + text.MessageId + "-" + text.Page);
                     _petalburgVisitWait002 = 2;
@@ -242,7 +249,7 @@ public partial class TraversalHost
             CappedFps = Engine.MaxFps, Initial = _petalburgVisitsInitial002, Final = SurfResolutionState002(),
             World = _session.WorldSnapshot.Position, Fingerprint = PersistentFingerprint(_session),
             InputSHA256 = _petalburgVisitsInputHash002, SaveSHA256 = ProfileProofSaveHash002(),
-            Visits = _petalburgVisitReceipts002, Captures = _petalburgVisitPhotos002.Order().ToArray(),
+            Visits = _petalburgVisitReceipts002, Captures = _petalburgVisitPhotos002.Select(photo => photo.Page).Distinct().Order().ToArray(),
             AncillaryTexts = _petalburgVisitAncillary002.Order().ToArray(),
             SoundRequests = _session.Events!.Sounds!.Requests,
             PrivateDomainMutations = false, AutonomousGameplay = "NOT_TESTED"
