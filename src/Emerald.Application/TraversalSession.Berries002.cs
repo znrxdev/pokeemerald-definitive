@@ -91,12 +91,67 @@ public sealed partial class TraversalSession
         if(!IsCampaign || Events?.ClockState is not {} clock || !clock.Configured ||
             !_world.HasFlag("FLAG_SYS_CLOCK_SET") || BerryTimeDeferredMaps002.Contains(_world.CurrentMap)) return false;
         sampled??=clock.Capture002();
+        WorldClock.Validate002(sampled);
+        TimeUpdateBlockedReason002=null;
+        int day=SourceDay002(sampled.AbsoluteSeconds);
+        int previousDay=_world.GetVar("VAR_DAYS");
+        if(previousDay is <0 or >65535)throw new InvalidDataException("The daily cursor must be a native u16.");
+        ushort days=day>previousDay?checked((ushort)(day-previousDay)):(ushort)0;
         long elapsed=clock.ElapsedBerryMinutes002(sampled.AbsoluteSeconds);
-        if (elapsed<=0) return false;
+        if(days==0&&elapsed<=0)return false;
+        if(days>0&&GameState.DailyState002 is null)
+        {
+            TimeUpdateBlockedReason002="Daily update needs the historical Dewford/RNG owner, absent from this save. Time-dependent state was left unchanged.";
+            return false;
+        }
+        if(days>0&&Party.Slots.Any(mon=>mon is not null&&mon.Pokerus is null))
+        {
+            TimeUpdateBlockedReason002="Daily update needs explicit party Pokerus bytes; unknown historical values were preserved.";
+            return false;
+        }
         var random=GameState.Random;
-        var next=BerryGrowthRules002.AdvanceAll(_world.BerryPlots002,elapsed,ref random);
+        var daily=days>0?GameState.DailyState002!.Advance(days,ref random):GameState.DailyState002;
+        uint lottery=0,mirage=0;
+        Dictionary<string,int>? dailyVariables=null;
+        if(days>0)
+        {
+            int Read16(string symbol)
+            {
+                int value=_world.GetVar(symbol);
+                return value is >=0 and <=65535?value:throw new InvalidDataException("Invalid daily source variable: "+symbol);
+            }
+            mirage=SourceDailyCalendarRules002.AdvanceLocal((uint)((Read16("VAR_MIRAGE_RND_H")<<16)|Read16("VAR_MIRAGE_RND_L")),days);
+            // TV updates have no RNG; weather/Pokerus/Birch/Frontier/Shoal
+            // precede Mirage/Lottery in clock.c. Its known scalar projection
+            // preserves that ordering. TV records retain a separate PARTIAL gate.
+            dailyVariables=new(StringComparer.Ordinal)
+            {
+                ["VAR_BIRCH_STATE"]=unchecked((ushort)(Read16("VAR_BIRCH_STATE")+days))%7,
+                ["VAR_FRONTIER_MANIAC_FACILITY"]=unchecked((ushort)(Read16("VAR_FRONTIER_MANIAC_FACILITY")+days))%10,
+                ["VAR_FRONTIER_GAMBLER_CHALLENGE"]=unchecked((ushort)(Read16("VAR_FRONTIER_GAMBLER_CHALLENGE")+days))%12,
+                ["VAR_DAYS"]=day,["VAR_MIRAGE_RND_H"]=(ushort)(mirage>>16),["VAR_MIRAGE_RND_L"]=(ushort)mirage
+            };
+            foreach(string variable in SourceDailyCalendarRules002.NumberOneThresholds.Keys)
+            { _=Read16(variable);dailyVariables.Add(variable,0); }
+            lottery=SourceDailyCalendarRules002.AdvanceLocal(random.Next16(),days);
+        }
+        var next=elapsed>0?BerryGrowthRules002.AdvanceAll(_world.BerryPlots002,elapsed,ref random):_world.BerryPlots002;
         // All potentially failing calculation/validation precedes the commit.
-        _world.RestoreBerryPlots002(next); GameState.Random=random; clock.CommitBerryTime002(sampled.AbsoluteSeconds);
+        _world.RestoreBerryPlots002(next);
+        if(days>0)
+        {
+            foreach(var pair in dailyVariables!)_world.SetVar(pair.Key,pair.Value);
+            SetLottery002(lottery);
+            foreach(string flag in SourceDailyCalendarRules002.DailyFlags)_world.ClearFlag(flag);
+            for(int bit=0x920;bit<=0x95f;bit++)_world.ClearFlag("FLAG_NATIVE_BIT_"+bit);
+            _world.SetFlag("FLAG_SYS_SHOAL_ITEM");
+            for(int slot=0;slot<PartyState.MaxPartySize;slot++)
+                if(Party.Slots[slot] is {} member)
+                    Party.UpdateSlot(slot,mon=>mon with{Pokerus=SourceDailyCalendarRules002.AdvancePokerus(member.Pokerus!.Value,days)});
+            GameState.DailyState002=daily;
+        }
+        GameState.Random=random;
+        if(elapsed>0)clock.CommitBerryTime002(sampled.AbsoluteSeconds);
         return true;
     }
 }

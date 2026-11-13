@@ -10,7 +10,7 @@ public sealed class RegisteredKeyItemSave002Tests
 {
     private static TraversalSession New()
     {
-        var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);return session;
+        var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);return LegacyDailyFixture002.PreDailyNewGame(session);
     }
     private static void Press(CampaignMenuSession001 menu,CampaignMenuCommand001 command)=>
         Assert.True(menu.Handle(menu.Snapshot.Revision,command));

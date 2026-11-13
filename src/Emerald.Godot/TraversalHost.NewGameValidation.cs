@@ -16,6 +16,19 @@ public partial class TraversalHost
     private uint? _newGamePid;
     private bool _typedStarterNickname;
     private static string LegalFingerprint(TraversalSession s)=>Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new{s.CaptureGameSave().World,s.CaptureGameSave().Party,s.CaptureGameSave().Inventory,s.CaptureGameSave().Money,s.CaptureGameSave().WorldRandom,identity=s.GameState.PlayerIdentity,campaign=s.CaptureCampaignState()})));
+    private void DriveNewGamePresentationValidation()
+    {
+        // World time deliberately stops during battle presentation. The normal
+        // input driver below cannot acknowledge those pages from a World tick.
+        if(_newGameProbe!="story"||_newGameEnding||!_battleVisual003.WaitingForConfirmation)return;
+        var before=_session.GameState.RandomState;
+        string party=JsonSerializer.Serialize(_session.Party.Snapshot());
+        var clip=_battleVisual003.Sample.Event;
+        TrainerProofKey(Key.Z);
+        if(before!=_session.GameState.RandomState||party!=JsonSerializer.Serialize(_session.Party.Snapshot()))
+            throw new InvalidOperationException("A presentation acknowledgement mutated party or RNG.");
+        _newGameObservations.Add(new{kind="VisualAcknowledgement",clip?.Id,clip?.Kind,random=before,worldTick=_session.Snapshot.Tick});
+    }
     private void DriveNewGameValidation(long tick)
     {
         _newGameProbe??=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--new-game-validation="))?.Split('=',2)[1];
@@ -108,11 +121,14 @@ public partial class TraversalHost
             {
                 status="PASS",kind="NORMAL_UI_PROGRAMMED_INPUTS_NOT_AUTONOMOUS_GAMEPLAY",phase=_newGameProbe,process=System.Environment.ProcessId,
                 maxFps=Engine.MaxFps,identity=_session.GameState.PlayerIdentity,origin=_session.GameState.IdentityOrigin,
-                state=_session.CaptureGameSave(),campaign=_session.CaptureCampaignState(),rng=_session.GameState.RandomState,partyOwners=_session.Party.Slots.Select(p=>p?.OriginalTrainerId),
+                state=_session.CaptureGameSave(),campaign=_session.CaptureCampaignState(),rng=_session.GameState.RandomState,
+                daily=_session.GameState.DailyState002,partyOwners=_session.Party.Slots.Select(p=>p?.OriginalTrainerId),
                 loadedFingerprint=_newGameInitialLoadedFingerprint,fingerprint=LegalFingerprint(_session),save=SaveFile,saveSha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))),
                 turns=_session.Events?.StarterBattle?.Turns,observations=_newGameObservations,inputEvents=_inputEvents
             },new JsonSerializerOptions{WriteIndented=true}));
             WriteWorldFixes001();
+            _sourceSounds005?.PrepareProcessShutdown005();
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             GD.Print("LEGAL_NEW_GAME001 PASS "+_newGameProbe);GetTree().Quit();
         }
         catch(Exception ex){Fail(ex);}

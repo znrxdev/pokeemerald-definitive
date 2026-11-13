@@ -2,6 +2,8 @@
   <PropertyGroup><AssemblyName>Emerald.Core</AssemblyName><RootNamespace>Emerald.Core</RootNamespace></PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../data/generated/questionnaire-rules-002.json" LogicalName="Emerald.Core.Data.questionnaire-rules-002.json" />
+    <EmbeddedResource Include="../../data/generated/daily-trends-rules-002.json" LogicalName="Emerald.Core.Data.daily-trends-rules-002.json" />
+    <EmbeddedResource Include="../../data/generated/daily-calendar-rules-002.json" LogicalName="Emerald.Core.Data.daily-calendar-rules-002.json" />
     <EmbeddedResource Include="../../data/generated/easy-chat-catalog-002.json" LogicalName="Emerald.Core.Data.easy-chat-catalog-002.json" />
     <EmbeddedResource Include="../../data/generated/berry-rules-002.json" LogicalName="Emerald.Core.Data.berry-rules-002.json" />
     <EmbeddedResource Include="../../data/generated/berry-items-002.json" LogicalName="Emerald.Core.Data.berry-items-002.json" />

@@ -89,6 +89,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
             // The preceding source boundary requires Route 101. MAPSEC_ROUTE_101 is 16.
             player = player with
             {
+                Pokerus = 0, // freshly created source mon, not an inferred legacy byte
                 Origin005 = new(world.PlayerName, checked((byte)world.PlayerGender), 5, 16,
                     3, 1, SpeciesCatalog.Get(species).Friendship, 0, 0, false, false)
             };

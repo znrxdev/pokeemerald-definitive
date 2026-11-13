@@ -18,6 +18,7 @@ internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerI
     public Emerald.Core.ItemId? RegisteredKeyItem002 {get;init;}
     public long? LastBerryUpdateSeconds002 { get; init; }
     public QuestionnaireAnswer002? Questionnaire002 { get; init; }
+    public CampaignDailyState002? DailyState002 {get;init;}
 }
 
 internal static class GameSaveIdentityCodec001
@@ -25,6 +26,14 @@ internal static class GameSaveIdentityCodec001
     internal const string V2Compatibility = "canonical-domain-v2-player-identity-v1";
 
     internal static byte[] Encode(TraversalSession session)
+    {
+        byte[] baseSave=EncodeWithoutDaily002(session);
+        if(session.GameState.DailyState002 is not {} daily)return baseSave;
+        if(!session.IsCampaign)throw new NotSupportedException("Daily state requires a campaign save.");
+        return CampaignDailyCodec002.Encode(baseSave,daily);
+    }
+
+    private static byte[] EncodeWithoutDaily002(TraversalSession session)
     {
         byte[] baseSave = EncodeWithoutQuestionnaire002(session);
         if (session.GameState.CampaignServices005?.Questionnaire002 is not null && !session.IsCampaign)
@@ -80,6 +89,9 @@ internal static class GameSaveIdentityCodec001
         GameSaveJson.Shape(root, "format schemaVersion compatibility state integritySha256");
         int schema = root.GetProperty("schemaVersion").GetInt32();
         if (schema == 1) return new(GameSaveJson.Decode(bytes), null, 1);
+        if(schema==13 && root.GetProperty("format").GetString()==GameSaveJson.Format &&
+            root.GetProperty("compatibility").GetString()==CampaignDailyCodec002.Compatibility)
+            return CampaignDailyCodec002.Decode(bytes,root);
         if (schema == 12 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
             root.GetProperty("compatibility").GetString() == CampaignQuestionnaireCodec002.Compatibility)
             return CampaignQuestionnaireCodec002.Decode(bytes,root);

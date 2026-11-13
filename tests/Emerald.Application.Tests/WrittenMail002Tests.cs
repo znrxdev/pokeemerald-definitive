@@ -16,6 +16,7 @@ public sealed class WrittenMail002Tests
     {
         var session = LegalNewGameTests.New();
         LegalNewGameTests.SettleTruck(session);
+        session=LegacyDailyFixture002.PreDailyNewGame(session); // Keep the independent V9/V10 corpus.
         if(legacyRegistration)session.GameState.RestoreRegisteredKeyItem002(null); // Retain V7/V9 fixture coverage.
         var mon = new PersistentPokemon(SpeciesId.Treecko, 5, 135, NatureId.Hardy, default, default, 0);
         session.Party.Add(PartyPokemon.Create(1234, mon, [new((int)MoveId.Pound, 35, 35)], heldItem: ItemId.Potion));

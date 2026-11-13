@@ -9,7 +9,7 @@ public partial class TraversalHost
 {
     private static WorldClock? CreateBerryProofClock002(string[] args)
     {
-        if (!args.Contains("--route102-proof002=berry-time")) return null;
+        if (!args.Contains("--route102-proof002=berry-time") && !args.Contains("--route102-proof002=daily-time")) return null;
         const string prefix = "--berry-clock-host002=";
         string[] samples = args.Where(arg => arg.StartsWith(prefix, StringComparison.Ordinal)).ToArray();
         if (samples.Length != 1 || !long.TryParse(samples[0][prefix.Length..],
@@ -28,16 +28,16 @@ public partial class TraversalHost
     {
         Inject(null);
         if(_route102ProofFrames<4 || _session.SaveBlockedReason is not null) return;
-        if (_route102ProofMode == "berry-time" && !_route102Captured)
+        if (_route102ProofMode is "berry-time" or "daily-time" && !_route102Captured)
         {
             _route102Captured = true;
             Capture("berry-persistence-world");
             return;
         }
-        if(_route102ProofMode is "berry-save" or "berry-time") TrainerProofKey(Key.F5);
+        if(_route102ProofMode is "berry-save" or "berry-time" or "daily-time") TrainerProofKey(Key.F5);
         using var json=JsonDocument.Parse(System.IO.File.ReadAllBytes(SaveFile));
         int schema = json.RootElement.GetProperty("schemaVersion").GetInt32();
-        if (_route102ProofMode == "berry-time" ? schema != 11 : schema is not (6 or 11))
+        if (_route102ProofMode == "daily-time" ? schema is not (11 or 13) : _route102ProofMode == "berry-time" ? schema != 11 : schema is not (6 or 11))
             throw new InvalidDataException("Expected the explicit campaign berry save.");
         var state=_session.CaptureCampaignStateV2();
         Directory.CreateDirectory(_evidence!);
@@ -48,8 +48,9 @@ public partial class TraversalHost
                 Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
                 World=_session.WorldSnapshot,Resources=PlayerResourcesBerry002(),Campaign=state,Schema=schema,
                 LastBerryUpdateSeconds=_session.Events!.ClockState.LastBerryUpdateSeconds002,
+                Daily=_session.GameState.DailyState002,TimeUpdateBlockedReason=_session.TimeUpdateBlockedReason002,
                 GameplayAutonomy="NOT_TESTED"},new JsonSerializerOptions{WriteIndented=true});
-        if (_route102ProofMode != "berry-time") Capture("berry-persistence-world");
+        if (_route102ProofMode is not ("berry-time" or "daily-time")) Capture("berry-persistence-world");
         _finishing=true;
         _ = FinishBerryPersistenceProof002();
     }

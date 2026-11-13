@@ -30,6 +30,8 @@ public partial class TraversalHost
                 OS.GetCmdlineUserArgs().Contains("--continue-wally002") ? 18000 : 7200))
                 throw new InvalidOperationException($"Route 102 proof stalled: {view} {events.Snapshot.LastResult}");
             if (_session.WildFailure is {} failure) throw new InvalidOperationException(failure);
+            if(_route102ProofMode=="daily-time")
+            {DriveBerryPersistenceProof002();return;}
             if (events.Snapshot.LastResult.StartsWith("EventFailed", StringComparison.Ordinal))
                 throw new InvalidOperationException(events.Snapshot.LastResult);
             if(_route102ProofMode is "shared-pc" or "shared-pc-read")
@@ -66,7 +68,7 @@ public partial class TraversalHost
             {DrivePetalburgProof002();return;}
             if(_route102ProofMode is "wally" or "wally-read")
             {DriveWallyProof002();return;}
-            if(_route102ProofMode is "berry-save" or "berry-read" or "berry-time")
+            if(_route102ProofMode is "berry-save" or "berry-read" or "berry-time" or "daily-time")
             {DriveBerryPersistenceProof002();return;}
             if(_route102ProofMode is "berry-plots" or "berry-plots-read" or "berry-water")
             {DriveBerryPlotsProof002();return;}

@@ -27,7 +27,12 @@ public static class NewGameSessionFactory
         state.PcItems001.RestoreInPlace([new(ItemId.Potion,1)]);
         state.BeginNewGamePlayerIdentity(seed);state.CompleteNewGamePlayerIdentity();
         state.NewGameTrace=new(seed,state.RandomState,state.PlayerIdentity!.OriginalTrainerId,RngContract);
-        return new(maps,map.Id,2,2,Facing.Down,eventContent:content,warpResources:resources,gameState:state,
+        var pending=state.Random;
+        var daily=CampaignDailyState002.Initialize(ref pending);
+        state.Random=pending;state.DailyState002=daily.State;
+        var session=new TraversalSession(maps,map.Id,2,2,Facing.Down,eventContent:content,warpResources:resources,gameState:state,
             trainers:TrainerCampaignConfiguration098.SemanticV1(),newGame:new(profile,reset),mapScripts:scripts,doors:doors,options:options,clockState:clockState);
+        session.InitializeDailyWorld002(daily.Lottery);
+        return session;
     }
 }

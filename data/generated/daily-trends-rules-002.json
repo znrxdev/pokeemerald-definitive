@@ -1,0 +1,33 @@
+{
+  "Schema": 1,
+  "Count": 5,
+  "Groups": {
+    "CONDITIONS": {
+      "Id": 10,
+      "Count": 69
+    },
+    "LIFESTYLE": {
+      "Id": 12,
+      "Count": 45
+    },
+    "HOBBIES": {
+      "Id": 13,
+      "Count": 54
+    }
+  },
+  "NativeWordOrder": "group packed index, never localized display Order",
+  "SourceHashes": {
+    "include/constants/easy_chat.h": "fd4a6eed76a00b83a52154a4e9ea6308218c782ac2f437fe3c1f82e4e8647392",
+    "include/constants/global.h": "ae810404d35462e58877f206d2df25bb0ac257279721f8b42e1ca327e49c5139",
+    "include/global.h": "57c01dd396a0e154b4cb729f4fbc4eeb3329235b1b28145af2835a584e074793",
+    "include/random.h": "fb4f0f9e9e288001c33c1c40c720eb98d0f91df7a89e5eec7852deefd23a964a",
+    "src/clock.c": "1ac1d8b687160b0f6f0cd9b420b4f614c35a37595d000e33a6d898526c17215d",
+    "src/dewford_trend.c": "b08a1c62534a666c29fb5a9e736458b28a70f10cb8992f53665b1b0b470f8f1b",
+    "src/easy_chat.c": "70a0caa17f0523bd58fe69044e136b2e4dfe660e5e9cb37a11b6b28382fba33b",
+    "src/lottery_corner.c": "be2071751c0aa6ebb2485102a0403a23305ba0b8f4d4eacdfff89ed05d256034",
+    "src/new_game.c": "b102f9b74714b8613e59f524508107e11f461ea703753b107568158b28701cea",
+    "src/random.c": "2a8f7396c9d2479ba0b02c6b60b67557122d89679efd4491022de07bc5aac45f"
+  },
+  "EasyChatSHA256": "fbb1e9c59720cf2712199af52d43bf03095c02643d47947ec7f3f0fed6300793",
+  "Scope": "Dewford initialization and daily sorting; not the whole NewGame or daily state"
+}

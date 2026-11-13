@@ -15,7 +15,7 @@ public sealed class PokedexPreferencesSave002Tests
         var session=NewGameSessionFactory.Create(c.Maps,c.Events,new("HOENN",PlayerAvatar.Brendan),c.Reset,c.Scripts,c.Doors,
             _=>new(true,"Imported test corpus"),new(TextSpeed.Instant),1,new WorldClock(()=>1000));
         LegalNewGameTests.SettleTruck(session);
-        return session;
+        return LegacyDailyFixture002.PreDailyNewGame(session); // Historical V6/V7 byte and adversarial corpus.
     }
     [Fact]
     public void V6WriterRetainsHistoricalBytes()

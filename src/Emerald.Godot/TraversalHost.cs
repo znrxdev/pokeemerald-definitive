@@ -281,6 +281,7 @@ public partial class TraversalHost : Control
         }
         try
         {
+            DriveNewGamePresentationValidation();
             if(AdvanceBattleVisual003())return;
             long next=_session.Snapshot.Tick+1;
             DriveWorldFixes001(next);

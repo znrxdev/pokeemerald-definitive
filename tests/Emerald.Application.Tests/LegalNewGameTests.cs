@@ -43,12 +43,14 @@ public sealed class LegalNewGameTests
         Assert.Throws<ArgumentException>(()=>NewGameSessionFactory.Create(c.Maps,c.Events,new("TOOLONGNAME",0),c.Reset,c.Scripts,c.Doors,_=>new(true,"test"),testEntropySeed:2));
         Assert.Equal(random,s.GameState.RandomState);Assert.Empty(s.Party.Slots.OfType<PartyPokemon>());
     }
-    [Fact]public void EmptyNewGameSaveUsesExplicitV10WithKnownRegistrationPreferencesAndAcquisition()
+    [Fact]public void EmptyNewGameSaveUsesExplicitV13WithDailyRegistrationPreferencesAndAcquisition()
     {
         var s=New();SettleTruck(s);string path=Path.Combine(Path.GetTempPath(),"NewGame001",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(path);
         Assert.True(store.Save("campaign.json",s).Success);var bytes=File.ReadAllBytes(Path.Combine(path,"campaign.json"));using var json=JsonDocument.Parse(bytes);
-        Assert.Equal(10,json.RootElement.GetProperty("schemaVersion").GetInt32());Assert.Equal(CampaignRegisteredItemCodec002.Compatibility,json.RootElement.GetProperty("compatibility").GetString());
-        Assert.Equal(7,json.RootElement.GetProperty("state").GetProperty("baseSave").GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(13,json.RootElement.GetProperty("schemaVersion").GetInt32());Assert.Equal(CampaignDailyCodec002.Compatibility,json.RootElement.GetProperty("compatibility").GetString());
+        var registration=json.RootElement.GetProperty("state").GetProperty("baseSave");
+        Assert.Equal(10,registration.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(7,registration.GetProperty("state").GetProperty("baseSave").GetProperty("schemaVersion").GetInt32());
         Assert.Equal((ItemId)0,GameSaveIdentityCodec001.Decode(bytes).RegisteredKeyItem002);
         Assert.Throws<InvalidDataException>(()=>GameSaveJson.Decode(bytes));
     }
@@ -118,8 +120,11 @@ public sealed class LegalNewGameTests
             Assert.True(plan.Complete(s),JsonSerializer.Serialize(s.Snapshot)+" "+s.Lifecycle+" "+s.Events!.Snapshot.LastResult);
             Assert.Single(s.Party.Slots.OfType<PartyPokemon>());Assert.Equal(new[]{SpeciesId.Treecko,SpeciesId.Torchic,SpeciesId.Mudkip}[starter],s.Party.Active!.Pokemon.Species);
             Assert.Equal(avatar==PlayerAvatar.May&&starter==0?"HOJA":null,s.Party.Active.Nickname);
-            Assert.Equal(4155912429u,s.Party.Active.Personality);
-            Assert.Equal(NatureId.Naughty,s.Party.Active.Pokemon.Nature);Assert.Equal(new IndividualValues(16,27,17,31,13,16),s.Party.Active.Pokemon.IVs);
+            // Independent scalar SFC32 + Dewford source calculation for seed1:
+            // 38 trend draws, lottery4228227292, dailySeed2116835178, then PID/IV.
+            Assert.Equal(1513403544u,s.Party.Active.Personality);
+            Assert.Equal((NatureId)19,s.Party.Active.Pokemon.Nature);Assert.Equal(new IndividualValues(24,4,7,12,30,6),s.Party.Active.Pokemon.IVs);
+            Assert.Equal((byte)0,s.Party.Active.Pokerus);
             Assert.Equal((ushort)(65+starter),s.Party.Active.Pokemon.AbilityId);
             Assert.InRange(s.Party.Active.Pokemon.Level,(byte)5,(byte)6);Assert.Equal(s.GameState.PlayerIdentity!.OriginalTrainerId,s.Party.Active.OriginalTrainerId);Assert.Equal(3000u,s.GameState.Wallet.Money);
             Assert.Contains("FLAG_SET_WALL_CLOCK",s.WorldSnapshot.Flags);Assert.Contains("FLAG_RESCUED_BIRCH",s.WorldSnapshot.Flags);Assert.Contains("FLAG_SYS_POKEMON_GET",s.WorldSnapshot.Flags);
@@ -142,6 +147,7 @@ public sealed class LegalNewGameTests
     public void ForgedCampaignExtensionsFailAtomicallyEvenWithRecomputedIntegrity(string mutation)
     {
         var s=New();SettleTruck(s);var original=s.GameState.RandomState;var identity=s.GameState.PlayerIdentity;
+        s.GameState.DailyState002=null; // Explicit historical V7 codec fixture, not a migration.
         s.GameState.RestoreRegisteredKeyItem002(null); // Explicit retained legacy V7 adversarial fixture.
         string dir=Path.Combine(Path.GetTempPath(),"NewGame001-bad",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(dir);Assert.True(store.Save("valid.json",s).Success);
         var root=System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"valid.json")))!.AsObject();var payload=root["state"]!.AsObject();var baseState=payload["campaign"]!.AsObject();var campaign=baseState["campaign"]!.AsObject();
