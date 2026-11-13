@@ -63,6 +63,27 @@ public partial class TraversalHost
         new("MAP_PETALBURG_CITY_WALLYS_HOUSE", "EventScript_TV", 2, 1, RequiredFacing: Facing.Up),
         new("MAP_PETALBURG_CITY_WALLYS_HOUSE", "EventScript_TV", 2, 1, RequiredFacing: Facing.Up)
     ];
+    private static readonly PetalburgVisit002[] CityFurnitureVisits002 =
+    [
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 3, 1),
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 4, 1),
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 5, 1),
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 6, 1),
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 7, 1),
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 8, 1),
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 9, 1),
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 6, 4),
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 7, 4),
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 7, 5),
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 10, 5),
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 6, 6),
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 7, 6),
+        new("MAP_PETALBURG_CITY_MART", "EventScript_ShopShelf", 10, 6),
+        new("MAP_PETALBURG_CITY_POKEMON_CENTER_1F", "EventScript_PokemonCenterBookShelf", 2, 1),
+        new("MAP_PETALBURG_CITY_POKEMON_CENTER_1F", "EventScript_PokemonCenterBookShelf", 3, 1),
+        new("MAP_PETALBURG_CITY_POKEMON_CENTER_1F", "EventScript_PC", 10, 1, RequiredFacing: Facing.Up),
+        new("MAP_PETALBURG_CITY_POKEMON_CENTER_1F", "EventScript_RegionMap", 12, 1, RequiredFacing: Facing.Up)
+    ];
     private static readonly PetalburgVisit002[] GymVisits002 =
     [
         new("MAP_PETALBURG_CITY_GYM", "PetalburgCity_Gym_EventScript_LeftGymStatue", 1, 110, RequiredFacing: Facing.Up),
@@ -80,6 +101,7 @@ public partial class TraversalHost
         "petalburg-gym-visits" or "petalburg-gym-visits-read" => GymVisits002,
         "petalburg-furniture" or "petalburg-furniture-read" => FurnitureVisits002,
         "petalburg-tv" or "petalburg-tv-read" => TelevisionVisits002,
+        "petalburg-furniture-all" or "petalburg-furniture-all-read" => CityFurnitureVisits002,
         "route102-item" or "route102-item-read" => Route102ItemVisits002,
         "route102-visits" or "route102-visits-read" => Route102Visits002,
         _ => PetalburgVisits002
@@ -92,6 +114,7 @@ public partial class TraversalHost
     private string? _petalburgVisitsInputHash002;
     private readonly List<object> _petalburgVisitReceipts002 = [];
     private readonly Dictionary<string, object> _petalburgVisitTexts002 = [];
+    private readonly Dictionary<string, object> _petalburgVisitWidgets002 = [];
     private readonly HashSet<(int Visit, string Page)> _petalburgVisitPhotos002 = [];
     private readonly HashSet<string> _petalburgVisitAncillary002 = [];
 
@@ -106,7 +129,7 @@ public partial class TraversalHost
         if (_petalburgVisitWait002 > 0) { _petalburgVisitWait002--; return; }
         if (_route102ProofMode is "petalburg-visits-read" or "route102-visits-read" or "route102-item-read" or
             "petalburg-gym-visits-read" or "petalburg-furniture-read" or "petalburg-tv-read" or
-            "petalburg-exterior-read" or "petalburg-exterior-post-read")
+            "petalburg-exterior-read" or "petalburg-exterior-post-read" or "petalburg-furniture-all-read")
         {
             if (_session.SaveBlockedReason is null) FinishPetalburgVisitsProof002(read: true);
             return;
@@ -136,6 +159,30 @@ public partial class TraversalHost
             CurrentVisits002[_petalburgVisitIndex002] is { StepTrigger: true } stepVisit &&
             events.IsActive && events.Snapshot.EventId == stepVisit.Script)
             _petalburgVisitStarted002 = true;
+        if (_petalburgVisitStarted002 && events.FieldRegionMap008 is { } region)
+        {
+            if (CurrentVisits002[_petalburgVisitIndex002].Script != "EventScript_RegionMap")
+                throw new InvalidOperationException("Unexpected region map during visit.");
+            if (region.Phase == "Ready")
+            {
+                if (_petalburgVisitWidgets002.TryAdd("RegionMap", region))
+                { Capture("visit-" + _petalburgVisitIndex002 + "-region-map"); _petalburgVisitWait002 = 2; return; }
+                if (press) TrainerProofKey(Key.X);
+            }
+            return;
+        }
+        if (_petalburgVisitStarted002 && events.Menus001 is { IsOpen: true } pc &&
+            CurrentVisits002[_petalburgVisitIndex002].Script == "EventScript_PC")
+        {
+            if (pc.Snapshot.Page == "PCMain")
+            {
+                if (_petalburgVisitWidgets002.TryAdd("PCMain", pc.Snapshot))
+                { Capture("visit-" + _petalburgVisitIndex002 + "-pc-main"); _petalburgVisitWait002 = 2; return; }
+                if (press) TrainerProofKey(Key.X);
+            }
+            else if (press) TrainerProofKey(Key.Z);
+            return;
+        }
         if (events.Snapshot.Dialogue is { } text)
         {
             if (!_petalburgVisitStarted002 || events.Snapshot.EventId != CurrentVisits002[_petalburgVisitIndex002].Script)
@@ -167,13 +214,15 @@ public partial class TraversalHost
             {
                 Target = CurrentVisits002[_petalburgVisitIndex002], World = _session.WorldSnapshot.Position,
                 Facing = world.Facing.ToString(),
-                Texts = _petalburgVisitTexts002.Values.ToArray(), Actors = _session.Actors,
+                Texts = _petalburgVisitTexts002.Values.ToArray(), Widgets = new Dictionary<string,object>(_petalburgVisitWidgets002),
+                Actors = _session.Actors,
                 events.Snapshot.LockCount, events.Snapshot.ReleaseCount,
                 _session.GameState.RandomState, SaveBlockedReason = _session.SaveBlockedReason,
                 RandomBeforeInteraction = _visitRandomBeforeInteraction002,
                 Variables = _session.WorldSnapshot.Vars
             });
             _petalburgVisitTexts002.Clear();
+            _petalburgVisitWidgets002.Clear();
             _petalburgVisitStarted002 = false;
             _petalburgVisitIndex002++;
             return;

@@ -516,6 +516,10 @@
     "MAPSEC_OLDALE_TOWN": [
       5,
       11
+    ],
+    "MAPSEC_PETALBURG_CITY": [
+      2,
+      11
     ]
   },
   "Sources": {

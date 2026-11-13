@@ -93,7 +93,7 @@ internal sealed class FieldRegionMapSession008
             ??throw new InvalidDataException("Missing source Hoenn map projection.");
         var data=JsonSerializer.Deserialize<SourceData>(stream)??throw new InvalidDataException("Empty source Hoenn map.");
         if(data.Schema!=1||data.Grid.Length!=15||data.Grid.Any(row=>row.Length!=28)||data.Sources.Count!=14||
-            data.Sources.Values.Any(hash=>hash.Length!=64)||data.Starts.Count!=2||
+            data.Sources.Values.Any(hash=>hash.Length!=64)||data.Starts.Count==0||
             data.Grid.SelectMany(row=>row).Any(key=>key!="MAPSEC_NONE"&&!data.Names.ContainsKey(key))||
             data.Starts.Any(pair=>pair.Value.Length!=2||pair.Value[0] is <1 or >28||pair.Value[1] is <2 or >16||
                 data.Grid[pair.Value[1]-2][pair.Value[0]-1]!=pair.Key))
