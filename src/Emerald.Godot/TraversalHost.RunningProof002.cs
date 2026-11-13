@@ -135,6 +135,17 @@ public partial class TraversalHost
             Event = _session.Events?.Snapshot.EventId, CappedFps = Engine.MaxFps
         }, new JsonSerializerOptions { WriteIndented = true });
         GD.Print("RUNNING002 PASS " + stage);
+        if (stage == "WRITE" && OS.GetCmdlineUserArgs().Contains("--continue-campaign002"))
+        {
+            string boundary = Path.Combine(_evidence!, "legal-shoes-before-route102-save.json");
+            using var saved = File.Open(boundary, FileMode.CreateNew);
+            saved.Write(File.ReadAllBytes(SaveFile));
+            _runningProofMode002 = "";
+            _route102ProofMode = "petalburg";
+            Inject(null);
+            GD.Print("RUNNING002_LEGAL_SHOES_CONTINUING_PETALBURG");
+            return;
+        }
         FinishPokedexProcess002();
     }
 
