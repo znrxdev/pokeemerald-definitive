@@ -17,6 +17,7 @@ public partial class BattleOverlay066 : Control
     private Texture2D _continueArrow008=null!;
     private string? _arrowOwner008;
     private readonly Dictionary<(SpeciesId Species, bool Player, bool Female, bool Shiny), SpriteSource> _sprites = [];
+    private readonly Dictionary<string, Texture2D> _reactionFrames002 = [];
     public bool ShowSafeAreas { get; set; }
     public BattleVisualSample003? Visual003 {get;set;}
     private Texture2D? _worldBefore003;
@@ -184,6 +185,19 @@ public partial class BattleOverlay066 : Control
     private void Battler(SpeciesId species,bool player)
     {
         var source = SpriteFor(species, player);
+        var reactionView = Visual003?.Knockout002?.LastOrDefault(view => view.Reaction.Actor == (player ? 0 : 1));
+        bool shiny = (player ? _snapshot?.PlayerShiny002 : _snapshot?.OpponentShiny002) == true;
+        if (reactionView?.Reaction.FrameResourceAt(reactionView.Tick, shiny) is { } resource)
+        {
+            if (!_reactionFrames002.TryGetValue(resource, out var texture))
+            {
+                texture = GD.Load<Texture2D>(resource) ?? throw new InvalidDataException("Source reaction frame absent: " + resource);
+                if (texture.GetWidth() != 64 || texture.GetHeight() != 64)
+                    throw new InvalidDataException("Source reaction frame must retain its native canvas.");
+                _reactionFrames002.Add(resource, texture);
+            }
+            source = source with { Texture = texture };
+        }
         var placed=BattleLayout001.Place(source.Ink,player);
         int drawnHeight=player?Math.Clamp(BattleLayout001.Commands.Y-placed.DrawY,0,source.Texture.GetHeight()):source.Texture.GetHeight();
         if (player && WallySendOutFrame002 is { } sendOut)
@@ -248,7 +262,8 @@ public partial class BattleOverlay066 : Control
             intentionalForegroundOcclusion=placed.HiddenBottomPixels,drawnSourceHeight=drawnHeight});
         if (Visual003?.Knockout002?.LastOrDefault(view => view.Reaction.Actor == (player ? 0 : 1)) is { } reaction)
             _geometry.Add(new { kind="ko-survivor", player, reaction.Tick, reaction.Reaction.Family,
-                reaction.Reaction.AnimationStatus, Pose=reaction.Reaction.WaitCompleteTick is null ?
+                reaction.Reaction.AnimationStatus, GraphicFrame=reaction.Reaction.GraphicFrameAt(reaction.Tick),
+                GraphicEnded=reaction.Reaction.GraphicEndedAt(reaction.Tick), Pose=reaction.Reaction.WaitCompleteTick is null ?
                     (SourceKnockoutReaction002.Pose?)null : reaction.Reaction.At(reaction.Tick) });
     }
     private void Hud(BattleRect rect,string name,byte level,ushort hp,ushort maximum,PrimaryStatusCondition status,bool player,BattleDisplayGender001? gender,BattleExperienceView001? experience)

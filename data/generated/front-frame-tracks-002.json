@@ -1,0 +1,35 @@
+{
+  "Schema": 1,
+  "Species": [
+    {
+      "Species": 263,
+      "Family": "ANIM_H_SLIDE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 27
+        },
+        {
+          "Frame": 1,
+          "Duration": 6
+        },
+        {
+          "Frame": 0,
+          "Duration": 6
+        },
+        {
+          "Frame": 1,
+          "Duration": 6
+        },
+        {
+          "Frame": 0,
+          "Duration": 1
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/263-normal-1.png",
+      "NormalSecondSHA256": "b4721819809e575b6aeb1be37db3054e443e33c8b1282b762a8c1f7810fed40a",
+      "ShinySecondResource": "res://BattleFrontFrames002/263-shiny-1.png",
+      "ShinySecondSHA256": "36694fd97d78c283f661190e820d6bb410375a178477f0353144c8bac0af0386"
+    }
+  ]
+}

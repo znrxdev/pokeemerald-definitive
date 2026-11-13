@@ -10,6 +10,9 @@ public partial class KnockoutPresentationGallery002 : Control
 {
     public string Output { get; set; } = "";
     public bool ExtendedBackFamilies002 { get; set; }
+    public bool TranslationFamilies002 { get; set; }
+    private sealed record Scenario(string Name, SpeciesId Species, uint Pid, bool Mono, bool Scenes,
+        bool Player = true, bool Shiny = false);
     public override async void _Ready()
     {
         OriginalCampaignSound005? sound = null;
@@ -25,37 +28,55 @@ public partial class KnockoutPresentationGallery002 : Control
             sound = new() { BattleCries002 = cries }; AddChild(sound);
             var rows = new List<object>();
             var cryObservations = new List<object>();
-            int[] observed = ExtendedBackFamilies002
+            int[] observed = TranslationFamilies002
+                ? [0,64,65,66,67,68,69,70,75,83,84,85,92,93,98,99,100,101,104,105,107,108,109,110,111,112,113,114,117,130,131,132,133,134,135,151,153,154,155,156,167,168,169,170,197,198,199,200,202]
+                : ExtendedBackFamilies002
                 ? [0,64,65,66,67,68,69,70,72,78,84,85,86,87,92,98,99,100,102,103,104,105,106,108,109,110,111,112,130,131,132,133,134,148,149,150,154]
                 : [0,64,65,66,67,72,78,84,85,86,87,92,99,102,103,104,105,106,110];
-            int lastTick=ExtendedBackFamilies002?154:110;
-            var cases = new List<(string Name,SpeciesId Species,uint Pid,bool Mono,bool Scenes)>();
-            if (ExtendedBackFamilies002)
+            int lastTick=TranslationFamilies002?202:ExtendedBackFamilies002?154:110;
+            var cases = new List<Scenario>();
+            if (TranslationFamilies002)
+            {
+                foreach (uint pid in new uint[] { 2,5,1 })
+                {
+                    cases.Add(new($"wingull-pid{pid}",(SpeciesId)278,pid,false,true));
+                    cases.Add(new($"zigzagoon-front-pid{pid}",SpeciesId.Zigzagoon,pid,false,true,false));
+                }
+                cases.Add(new("zigzagoon-front-shiny",SpeciesId.Zigzagoon,1,false,true,false,true));
+                cases.Add(new("zigzagoon-front-shiny-scenes-off-mono",SpeciesId.Zigzagoon,1,true,false,false,true));
+            }
+            else if (ExtendedBackFamilies002)
             {
                 foreach (var species in new[] { SpeciesId.Treecko, SpeciesId.Torchic, SpeciesId.Mudkip })
                     foreach (uint pid in new uint[] { 2,5,1 })
-                        cases.Add(($"{species.ToString().ToLowerInvariant()}-pid{pid}",species,pid,false,true));
-                cases.Add(("mudkip-pid1-scenes-off-mono",SpeciesId.Mudkip,1,true,false));
+                        cases.Add(new($"{species.ToString().ToLowerInvariant()}-pid{pid}",species,pid,false,true));
+                cases.Add(new("mudkip-pid1-scenes-off-mono",SpeciesId.Mudkip,1,true,false));
             }
-            else cases.AddRange([("normal",SpeciesId.Zigzagoon,5,false,true),
-                ("fast",SpeciesId.Zigzagoon,2,false,true),("slow",SpeciesId.Zigzagoon,1,false,true),
-                ("fast-scenes-off-mono",SpeciesId.Zigzagoon,2,true,false)]);
+            else cases.AddRange([new("normal",SpeciesId.Zigzagoon,5,false,true),
+                new("fast",SpeciesId.Zigzagoon,2,false,true),new("slow",SpeciesId.Zigzagoon,1,false,true),
+                new("fast-scenes-off-mono",SpeciesId.Zigzagoon,2,true,false)]);
             foreach (var scenario in cases)
             {
                 string name=SpeciesCatalog.Get(scenario.Species).Name.ToUpperInvariant();
+                int faintActor=scenario.Player?1:0;
                 var before = new CampaignBattleSnapshot("ko-fixture-" + scenario.Name,1,"Message",0,true,0,0,
-                    name+" used Tackle!",scenario.Species,SpeciesId.Ralts,5,5,1,20,0,20,[],null,new(1,2,3,4,1))
-                    { PlayerIdentity003=scenario.Pid,PlayerStatus=PrimaryStatusCondition.Poison };
-                var faint = new BattleVisualEvent003(1,BattleVisualKind003.Faint,1,84,before,before);
+                    name+" used Tackle!",scenario.Player?scenario.Species:SpeciesId.Ralts,
+                    scenario.Player?SpeciesId.Ralts:scenario.Species,5,5,(ushort)(scenario.Player?1:0),20,
+                    (ushort)(scenario.Player?0:1),20,[],null,new(1,2,3,4,1))
+                    { PlayerIdentity003=scenario.Pid,OpponentIdentity003=scenario.Pid,
+                      OpponentShiny002=scenario.Shiny,PlayerStatus=PrimaryStatusCondition.Poison };
+                int faintDuration=SourceFaintPresentation002.For(before,faintActor).Duration;
+                var faint = new BattleVisualEvent003(1,BattleVisualKind003.Faint,faintActor,faintDuration,before,before);
                 var reaction = SourceKnockoutReaction002.For(faint)!;
-                var after = before with { Message="Foe RALTS fainted!" };
-                var message = new BattleVisualEvent003(2,BattleVisualKind003.Message,1,1,after,after) { MessageTag008="Faint" };
+                var after = before with { Message=scenario.Player?"Foe RALTS fainted!":"RALTS fainted!" };
+                var message = new BattleVisualEvent003(2,BattleVisualKind003.Message,faintActor,1,after,after) { MessageTag008="Faint" };
                 var options = new GameOptions(MonoSound:scenario.Mono,BattleScenes:scenario.Scenes);
                 for (int tick=0; tick<=lastTick; tick++)
                 {
-                    var view = tick<84 ? before : after;
-                    var sample = new BattleVisualSample003(view,tick<84?faint:message,tick<84?tick:0,true,
-                        BattleTransition003.Slice,null,0,OpponentVisible:tick<84) { Knockout002=[new(reaction,tick)] };
+                    var view = tick<faintDuration ? before : after;
+                    var sample = new BattleVisualSample003(view,tick<faintDuration?faint:message,tick<faintDuration?tick:0,true,
+                        BattleTransition003.Slice,null,0,PlayerVisible:scenario.Player||tick<faintDuration,
+                        OpponentVisible:!scenario.Player||tick<faintDuration) { Knockout002=[new(reaction,tick)] };
                     int previousCries=cries.Receipts001.Count;
                     cries.ObserveFaint002(sample,options);
                     cries.ObserveKnockout002(sample,options);
@@ -69,7 +90,7 @@ public partial class KnockoutPresentationGallery002 : Control
                         await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                         string file=$"{scenario.Name}-f{tick:000}.png";
                         using var image=surface.GetTexture().GetImage();image.SavePng(Path.Combine(Output,file));
-                        rows.Add(new {scenario.Name,scenario.Species,scenario.Pid,scenario.Scenes,Tick=tick,Image=file,
+                        rows.Add(new {scenario.Name,scenario.Species,scenario.Pid,scenario.Scenes,scenario.Player,scenario.Shiny,Tick=tick,Image=file,
                             Geometry=overlay.Geometry.ToArray(),view.RandomState});
                     }
                     else await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);

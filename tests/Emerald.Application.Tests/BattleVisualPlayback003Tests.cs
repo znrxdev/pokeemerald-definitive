@@ -609,6 +609,36 @@ public sealed class BattleVisualPlayback003Tests
     }
 
     [Fact]
+    public void FrontSurvivorKeepsItsImageTrackDuringTheMessageAndBlocksUntilTheSourceTaskFinishes()
+    {
+        var before = Snapshot(hp: 10, foeHp: 10) with { Player = SpeciesId.Ralts, Opponent = SpeciesId.Zigzagoon,
+            PlayerName = "RALTS", OpponentName = "ZIGZAGOON", OpponentIdentity003 = 1 };
+        var after = before with { Revision = 2, PlayerHp = 0, Outcome = "Lost" };
+        var visual = Ready(before);
+        visual.Commit(before, after, Turn(NoAction, Damage(MoveId.Tackle, 10), 0, 10, BattleStatus.Lost));
+        for (int i = 0; i < 200 && visual.Sample.Event?.Kind != BattleVisualKind003.Faint; i++) visual.Advance();
+        Assert.Equal(BattleVisualKind003.Faint, visual.Sample.Event!.Kind);
+        Assert.Equal(82, visual.Sample.Event.Duration); // Ralts backYOffset15,14fall steps, destroy80 then print82.
+        visual.Advance(82);
+        Assert.Equal("Faint", visual.Sample.Event!.MessageTag008);
+        Assert.True(visual.ConfirmMessage());
+        Assert.NotNull(visual.Sample.Event!.WaitForKnockout002);
+        visual.AdvanceSceneClock002(11); visual.Advance();
+        var reaction = Assert.Single(visual.Sample.Knockout002!);
+        Assert.Equal(93, reaction.Tick);
+        Assert.Equal(1, reaction.Reaction.GraphicFrameAt(reaction.Tick));
+        visual.AdvanceSceneClock002(20); visual.Advance();
+        Assert.NotNull(visual.Sample.Event!.WaitForKnockout002);
+        Assert.Equal(113, Assert.Single(visual.Sample.Knockout002!).Tick);
+        visual.AdvanceSceneClock002(); visual.Advance();
+        Assert.Null(visual.Sample.Event?.WaitForKnockout002);
+        Assert.Equal(before.RandomState, visual.Sample.Snapshot!.RandomState);
+        visual.CompleteForTest();
+        Assert.Equal(after, visual.Sample.Snapshot);
+        visual.Cancel(); Assert.Null(visual.Sample.Knockout002);
+    }
+
+    [Fact]
     public void CommandsCannotCommitWhileAnEntranceOrAnotherPresentationIsPending()
     {
         var before=Snapshot();var visual=new BattleVisualPlayback003();visual.Observe(before,false);

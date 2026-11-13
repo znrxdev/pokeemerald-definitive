@@ -12,7 +12,8 @@ public sealed class SourceBackMotion002
     public int Duration { get; }
     public int Variant { get; }
     public static bool Supports(string family) => family is "BACK_ANIM_TRIANGLE_DOWN"
-        or "BACK_ANIM_CONCAVE_ARC_LARGE" or "BACK_ANIM_CONCAVE_ARC_SMALL" or "BACK_ANIM_H_SLIDE";
+        or "BACK_ANIM_CONCAVE_ARC_LARGE" or "BACK_ANIM_CONCAVE_ARC_SMALL" or "BACK_ANIM_H_SLIDE"
+        or "BACK_ANIM_CONVEX_DOUBLE_ARC";
 
     public SourceBackMotion002(string family, uint personality)
     {
@@ -32,8 +33,9 @@ public sealed class SourceBackMotion002
         else
         {
             _step = Variant == 0 ? 8 : Variant == 1 ? 6 : 4;
-            _cycles = Variant == 0 ? 2 : 1;
-            _samples = (255 / _step) + 1;
+            bool convex = family == "BACK_ANIM_CONVEX_DOUBLE_ARC";
+            _cycles = convex ? Variant == 0 ? 3 : 2 : Variant == 0 ? 2 : 1;
+            _samples = ((convex ? 256 : 255) / _step) + 1;
             Duration = _cycles * (_samples + 1) + 1;
         }
     }
@@ -52,9 +54,19 @@ public sealed class SourceBackMotion002
         if (_triangle is not null) return _triangle.At(age);
         if (age < 0 || age >= Duration - 1) return (0, 0);
         if (_family == "BACK_ANIM_H_SLIDE")
-            return age > _samples ? (0, 0) : (CaptureVisual006.Sin(age * 384 / _samples, 6), 0);
+            return HorizontalSlideAt(age, _samples);
         int cycle = age / (_samples + 1);
         int sample = age % (_samples + 1);
+        if (_family == "BACK_ANIM_CONVEX_DOUBLE_ARC")
+        {
+            if (sample == _samples) return (0, 0);
+            int convexPhase = sample * _step;
+            int x = -CaptureVisual006.Sin(convexPhase / 2, 16);
+            int y = convexPhase > 159 ? -CaptureVisual006.Sin(convexPhase, 8)
+                : convexPhase > 95 ? CaptureVisual006.Sin(96, 6) - CaptureVisual006.Sin((convexPhase - 96) * 2, 4)
+                : CaptureVisual006.Sin(convexPhase, 6);
+            return (cycle % 2 == 0 ? x : -x, y);
+        }
         if (sample == _samples && cycle == _cycles - 1) return (0, 0);
         // The inter-cycle callback wraps data7 and keeps the preceding pose.
         int phase = Math.Min(sample, _samples - 1) * _step;
@@ -64,4 +76,9 @@ public sealed class SourceBackMotion002
         return (-CaptureVisual006.Sin(phase, amplitudeX),
             amplitudeY - Math.Abs(CaptureVisual006.Sin(phase + 192, amplitudeY)));
     }
+
+    // Shared by the source front and back HorizontalSlide callbacks. The
+    // graphics track determines readiness separately from this movement.
+    public static (int X, int Y) HorizontalSlideAt(int age, int samples) =>
+        age < 0 || age > samples ? (0, 0) : (CaptureVisual006.Sin(age * 384 / samples, 6), 0);
 }
