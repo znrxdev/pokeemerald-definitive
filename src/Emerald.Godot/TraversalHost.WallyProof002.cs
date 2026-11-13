@@ -122,7 +122,21 @@ public partial class TraversalHost
                 TrainerProofKey(Key.F5);FinishWallyProof002();return;
             }
             if(_wallyProofStage002==2)
-            {Inject(StoryReplay066.Toward(_session,4,11)?.ToString());return;}
+            {
+                string? selected = OS.GetCmdlineUserArgs().FirstOrDefault(arg => arg.StartsWith("--scott-row002=", StringComparison.Ordinal))?.Split('=',2)[1];
+                if (selected is not null)
+                {
+                    int row = int.Parse(selected, System.Globalization.CultureInfo.InvariantCulture);
+                    if (row is < 0 or > 3) throw new InvalidDataException("Unreviewed Scott branch.");
+                    var avoid = _session.Catalogue.Find(view.Map)!.CoordEvents
+                        .Where(e => e.Script.StartsWith("PetalburgCity_EventScript_Scott", StringComparison.Ordinal))
+                        .Select(e => (e.X,e.Y)).ToHashSet();
+                    Inject(view.X == 5 && view.Y == 10 + row ? Facing.Left.ToString() :
+                        StoryReplay066.Toward(_session,5,10+row,avoid)?.ToString());
+                }
+                else Inject(StoryReplay066.Toward(_session,4,11)?.ToString());
+                return;
+            }
         }
         if(view.Map=="MAP_PETALBURG_CITY_MART")
         {Inject(StoryReplay066.Toward(_session,3,7)?.ToString());return;}

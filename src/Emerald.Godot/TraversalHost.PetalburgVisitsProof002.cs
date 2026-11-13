@@ -94,9 +94,19 @@ public partial class TraversalHost
     private bool GymVisitScope002 => _route102ProofMode is "petalburg-gym-visits" or "petalburg-gym-visits-read";
     private bool Route102ItemScope002 => _route102ProofMode is "route102-item" or "route102-item-read";
     private bool Route102VisitScope002 => Route102ItemScope002 || _route102ProofMode?.StartsWith("route102-visits", StringComparison.Ordinal) == true;
+    private PetalburgVisit002[]? _petalburgExteriorBranchVisits002;
+    private PetalburgVisit002[] ExteriorBranchVisits002()
+    {
+        if (_petalburgExteriorBranchVisits002 is not null) return _petalburgExteriorBranchVisits002;
+        string? value = OS.GetCmdlineUserArgs().FirstOrDefault(arg => arg.StartsWith("--petalburg-guide-row002=", StringComparison.Ordinal))?.Split('=',2)[1];
+        int row = value is null ? 2 : int.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+        if (row is < 0 or > 3) throw new InvalidDataException("Unreviewed gym guide branch.");
+        return _petalburgExteriorBranchVisits002 = [.. PetalburgExteriorVisits002.Select(target => target.StepTrigger
+            ? target with { Script = "PetalburgCity_EventScript_ShowGymToPlayer" + row, Y = 10 + row } : target)];
+    }
     private PetalburgVisit002[] CurrentVisits002 => _route102ProofMode switch
     {
-        "petalburg-exterior" or "petalburg-exterior-read" => PetalburgExteriorVisits002,
+        "petalburg-exterior" or "petalburg-exterior-read" => ExteriorBranchVisits002(),
         "petalburg-exterior-post" or "petalburg-exterior-post-read" => PetalburgExteriorPostVisits002,
         "petalburg-gym-visits" or "petalburg-gym-visits-read" => GymVisits002,
         "petalburg-furniture" or "petalburg-furniture-read" => FurnitureVisits002,

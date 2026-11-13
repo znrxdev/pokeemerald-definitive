@@ -156,6 +156,12 @@ public sealed partial class NativeObjectRegistry
         foreach (var key in _active.Keys.ToArray()) world.RemoveDynamicObject(key);
         _active.Clear();
         _definitions.Clear();
+        // LoadObjEventTemplatesFromHeader replaces the current map's saved
+        // templates at a map load. A stable save restores its own template
+        // through RestorePersistentState; these edits do not belong to every
+        // future visit to the old map.
+        _permanentPositions.Clear();
+        _movementTypes.Clear();
         _persistedRemoved.Clear();
         world.SetSourceObjectsActive(false);
         CurrentMap = null;
