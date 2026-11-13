@@ -43,6 +43,11 @@ public partial class OriginalCryAudio001 : Node
     public void ObserveFaint002(BattleVisualSample003? sample, GameOptions? options = null)
     { Play(_boundary.ObserveFaint(sample), options ?? new()); }
 
+    public void ObserveKnockout002(BattleVisualSample003? sample, GameOptions? options = null)
+    {
+        foreach (var attempt in _boundary.ObserveKnockout002(sample)) Play(attempt, options ?? new());
+    }
+
     public void ObserveRegistration008(BattleVisualSample003 sample, GameOptions? options=null)
     { Play(_boundary.ObserveRegistration008(sample), options??new()); }
 

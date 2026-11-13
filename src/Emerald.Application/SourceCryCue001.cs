@@ -6,7 +6,7 @@ public sealed record SourceCryCue001(string Owner, string Boundary, long Sequenc
     string Resource, int SourcePan, byte SourceVolume = 120, string Mode = "CRY_MODE_NORMAL")
 {
     public bool VolumeRendered => Mode is "CRY_MODE_WEAK" or "CRY_MODE_FAINT";
-    public bool DucksBattleMusic => Boundary is "send-out" or "faint";
+    public bool DucksBattleMusic => Boundary is "send-out" or "faint" or "ko-survivor";
 }
 public sealed record SourceCryAttempt001(string Owner, string Boundary, long Sequence, SpeciesId? Species,
     string Status, SourceCryCue001? Cue);
@@ -17,6 +17,7 @@ public sealed class SourceCryBoundary001
 {
     private readonly HashSet<string> _sendOuts = new(StringComparer.Ordinal);
     private readonly HashSet<string> _faints = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _knockouts = new(StringComparer.Ordinal);
     private readonly HashSet<string> _registrations008 = new(StringComparer.Ordinal);
     private string? _starterOwner;
     private bool _starterConfirm;
@@ -82,6 +83,25 @@ public sealed class SourceCryBoundary001
         bool wally = player && clip.After.CatchTutorial002;
         return Create(clip.After.ExecutionId, "faint", clip.Id, player ? clip.After.Player : clip.After.Opponent,
             player && !wally ? -25 : 25, wally ? "CRY_MODE_NORMAL" : "CRY_MODE_FAINT");
+    }
+
+    public IReadOnlyList<SourceCryAttempt001> ObserveKnockout002(BattleVisualSample003? sample)
+    {
+        if (sample?.Snapshot is not { } snapshot || sample.Knockout002 is null) return [];
+        var attempts = new List<SourceCryAttempt001>();
+        foreach (var view in sample.Knockout002)
+        {
+            for (int phase = 0; phase < 2; phase++)
+            {
+                if (view.Tick < FaintFallTick + phase) continue;
+                long sequence = checked(view.Reaction.Sequence * 2 + phase);
+                if (!_knockouts.Add(snapshot.ExecutionId + ":" + sequence)) continue;
+                // LaunchKOAnimation passes CRY_PRIORITY_NORMAL (literal10)
+                // as the pan argument of PlayCry_Normal in this revision.
+                attempts.Add(Create(snapshot.ExecutionId, "ko-survivor", sequence, view.Reaction.Species, 10));
+            }
+        }
+        return attempts;
     }
 
     public SourceCryAttempt001? ObserveRegistration008(BattleVisualSample003? sample)

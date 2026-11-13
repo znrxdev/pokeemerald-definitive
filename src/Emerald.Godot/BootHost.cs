@@ -25,6 +25,8 @@ public partial class BootHost : Control
         {
             var args=OS.GetCmdlineUserArgs();
 #if DEBUG
+            if(args.Contains("--knockout-gallery002"))
+            { AddChild(new KnockoutPresentationGallery002{Output=args.First(a=>a.StartsWith("--evidence-dir="))[15..]});return; }
             if(args.Contains("--faint-gallery002"))
             { AddChild(new FaintPresentationGallery002{Output=args.First(a=>a.StartsWith("--evidence-dir="))[15..]});return; }
             if(args.Contains("--shiny-gallery002"))

@@ -64,6 +64,7 @@ public partial class TraversalHost
         var sample=_battleVisual003.Sample;
         _cries001?.ObserveSendOut(sample,_productOptions);
         _cries001?.ObserveFaint002(sample,_productOptions);
+        _cries001?.ObserveKnockout002(sample,_productOptions);
         if(!wasBusy&&sample.Event?.Kind==BattleVisualKind003.Transition)
         {
             // Previous rendered viewport still contains the world at this

@@ -1,0 +1,116 @@
+{
+  "Schema": 1,
+  "AfterKo": true,
+  "Species": [
+    {
+      "Species": 72,
+      "Front": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Back": "BACK_ANIM_H_SLIDE"
+    },
+    {
+      "Species": 100,
+      "Front": "ANIM_SWING_CONCAVE",
+      "Back": "BACK_ANIM_JOLT_RIGHT"
+    },
+    {
+      "Species": 118,
+      "Front": "ANIM_H_SLIDE_WOBBLE",
+      "Back": "BACK_ANIM_CONVEX_DOUBLE_ARC"
+    },
+    {
+      "Species": 183,
+      "Front": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Back": "BACK_ANIM_CONCAVE_ARC_SMALL"
+    },
+    {
+      "Species": 252,
+      "Front": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Back": "BACK_ANIM_CONCAVE_ARC_LARGE"
+    },
+    {
+      "Species": 255,
+      "Front": "ANIM_V_JUMPS_SMALL",
+      "Back": "BACK_ANIM_CONCAVE_ARC_SMALL"
+    },
+    {
+      "Species": 258,
+      "Front": "ANIM_CIRCULAR_STRETCH_TWICE",
+      "Back": "BACK_ANIM_H_SLIDE"
+    },
+    {
+      "Species": 259,
+      "Front": "ANIM_V_STRETCH",
+      "Back": "BACK_ANIM_CONCAVE_ARC_SMALL"
+    },
+    {
+      "Species": 261,
+      "Front": "ANIM_V_SHAKE",
+      "Back": "BACK_ANIM_CONCAVE_ARC_SMALL"
+    },
+    {
+      "Species": 263,
+      "Front": "ANIM_H_SLIDE",
+      "Back": "BACK_ANIM_TRIANGLE_DOWN"
+    },
+    {
+      "Species": 265,
+      "Front": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Back": "BACK_ANIM_V_STRETCH"
+    },
+    {
+      "Species": 270,
+      "Front": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Back": "BACK_ANIM_H_SLIDE"
+    },
+    {
+      "Species": 273,
+      "Front": "ANIM_V_JUMPS_H_JUMPS",
+      "Back": "BACK_ANIM_DIP_RIGHT_SIDE"
+    },
+    {
+      "Species": 276,
+      "Front": "ANIM_V_JUMPS_BIG",
+      "Back": "BACK_ANIM_CONCAVE_ARC_SMALL"
+    },
+    {
+      "Species": 278,
+      "Front": "ANIM_H_PIVOT",
+      "Back": "BACK_ANIM_CONVEX_DOUBLE_ARC"
+    },
+    {
+      "Species": 279,
+      "Front": "ANIM_V_SLIDE_WOBBLE",
+      "Back": "BACK_ANIM_CONVEX_DOUBLE_ARC"
+    },
+    {
+      "Species": 280,
+      "Front": "ANIM_V_SQUISH_AND_BOUNCE_SLOW",
+      "Back": "BACK_ANIM_SHRINK_GROW_VIBRATE"
+    },
+    {
+      "Species": 285,
+      "Front": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Back": "BACK_ANIM_DIP_RIGHT_SIDE"
+    },
+    {
+      "Species": 313,
+      "Front": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Back": "BACK_ANIM_CONVEX_DOUBLE_ARC"
+    },
+    {
+      "Species": 316,
+      "Front": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Back": "BACK_ANIM_V_STRETCH"
+    },
+    {
+      "Species": 318,
+      "Front": "ANIM_BOUNCE_ROTATE_TO_SIDES_SLOW",
+      "Back": "BACK_ANIM_H_SPRING_REPEATED"
+    },
+    {
+      "Species": 355,
+      "Front": "ANIM_ZIGZAG_FAST",
+      "Back": "BACK_ANIM_H_VIBRATE"
+    }
+  ]
+}

@@ -20,7 +20,11 @@ public partial class BattleOverlay066
     }
     private (Vector2 Offset,float Scale,float Alpha,float Crop) BattlerTransform003(int actor)
     {
-        if(Visual003?.Event is not{} e)return(Vector2.Zero,1,1,1);
+        var reaction = Visual003?.Knockout002?.LastOrDefault(view => view.Reaction.Actor == actor &&
+            view.Reaction.AnimationStatus == "SOURCE_CALLBACK_AVAILABLE");
+        var pose = reaction?.Reaction.At(reaction.Tick);
+        var reactionOffset = pose is { } native ? new Vector2(native.X, native.Y) : Vector2.Zero;
+        if(Visual003?.Event is not{} e)return(reactionOffset,1,1,1);
         float p=(float)Visual003.Tick/e.Duration;int t=Visual003.Tick;var offset=Vector2.Zero;float scale=1,alpha=1,crop=1;
         if(e.Actor==actor)
         {
@@ -45,6 +49,7 @@ public partial class BattleOverlay066
             offset.Y+=SourceBouncePresentation002.Strike(t,(int)center.Y).ShakeY;
         }
         if(e.Kind==BattleVisualKind003.Move&&e.Move==MoveId.Confusion&&e.Actor!=actor)offset=new((int)(Math.Sin(t*.7)*3),(int)(Math.Cos(t*.5)*2));
+        offset += reactionOffset;
         return(offset,scale,alpha,crop);
     }
     private void DrawTransition003(BattleVisualSample003 sample)

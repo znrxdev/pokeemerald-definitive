@@ -36,6 +36,8 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SourceStatItemPresentation002? StatChange002 { get; init; }
     public bool Automatic002 {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public long? WaitForKnockout002 { get; init; }
     public bool RequiresConfirmation => !Automatic002 && Kind is (BattleVisualKind003.AppearanceMessage or BattleVisualKind003.Message or BattleVisualKind003.LevelStats);
     [System.Text.Json.Serialization.JsonIgnore]
     public bool WallyRecall002 => Kind == BattleVisualKind003.Recall && Actor == 0 && Before.CatchTutorial002;
@@ -66,6 +68,8 @@ public sealed record BattleVisualSample003(CampaignBattleSnapshot? Snapshot,Batt
     public int? WaterIntroTick002 {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<SourceShinyEffectView002>? Shiny002 {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<SourceKnockoutReactionView002>? Knockout002 { get; init; }
 }
 
 /// <summary>Ephemeral Application presentation sequence. It consumes confirmed
@@ -79,12 +83,17 @@ public sealed class BattleVisualPlayback003
     private bool _waterIntroEnabled002;
     private int? _waterIntroTick002;
     private long _sceneClock002;
+    private bool _sceneAdvancedForPlayback002;
     private sealed record ShinyTail002(int Actor,long Epoch);
     private readonly List<ShinyTail002> _shinyTails002=[];
+    private sealed record KnockoutTail002(SourceKnockoutReaction002 Reaction, long Epoch);
+    private readonly List<KnockoutTail002> _knockoutTails002 = [];
     public void AdvanceSceneClock002(int ticks=1)
     {
         if(ticks<0)throw new ArgumentOutOfRangeException(nameof(ticks));
+        if(ticks==0)return;
         _sceneClock002=checked(_sceneClock002+ticks);
+        _sceneAdvancedForPlayback002=true;
         _shinyTails002.RemoveAll(tail=>_sceneClock002-tail.Epoch>=SourceShinyPresentation002.RenderEndFrame());
         if(!_waterIntroEnabled002)return;
         if(_waterIntroTick002 is {} current)
@@ -136,10 +145,20 @@ public sealed class BattleVisualPlayback003
                 if (clip?.ShinyStartTick002 is { } start) effects.Add(new(clip.Actor, _tick - start));
                 shiny = effects.AsReadOnly();
             }
+            var knockout = new List<SourceKnockoutReactionView002>();
+            foreach (var tail in _knockoutTails002)
+            {
+                uint? personality = tail.Reaction.Actor == 0 ? view?.PlayerIdentity003 : view?.OpponentIdentity003;
+                var species = tail.Reaction.Actor == 0 ? view?.Player : view?.Opponent;
+                if (tail.Reaction.Personality == personality && tail.Reaction.Species == species)
+                    knockout.Add(new(tail.Reaction, checked((int)(_sceneClock002 - tail.Epoch))));
+            }
+            if (clip is not null && SourceKnockoutReaction002.For(clip) is { } reaction)
+                knockout.Add(new(reaction, _tick));
             return new(view,clip,_tick,Busy,Transition,TrainerSymbol,PlayerGender,
                 _playerVisible && view?.PlayerAirborne002 != true,
                 _opponentVisible && view?.OpponentAirborne002 != true)
-                { WaterIntroTick002=_waterIntroTick002,Shiny002=shiny };
+                { WaterIntroTick002=_waterIntroTick002,Shiny002=shiny, Knockout002=knockout.Count == 0 ? null : knockout.AsReadOnly() };
         }
     }
     public void CommitCaptureDexFade006(CampaignBattleSnapshot before,CampaignBattleSnapshot after)
@@ -319,6 +338,7 @@ public sealed class BattleVisualPlayback003
         if(raw?.Player is not null&&raw.Opponent is not null&&_owner is null)
         {
             _owner=raw.ExecutionId;_returning=false;TrainerSymbol=trainerSymbol;PlayerGender=playerGender;
+            _knockoutTails002.Clear();
             _playerVisible=_opponentVisible=false;
             _waterIntroEnabled002=!trainer&&SourceWaterIntro002.Applies(raw);
             _waterIntroTick002=null;
@@ -430,10 +450,14 @@ public sealed class BattleVisualPlayback003
             // and fall. The native printstring follows the faint controller.
             int duration = SourceFaintPresentation002.For(current, actor).Duration;
             Add(BattleVisualKind003.Faint,actor,duration,current);
+            var reaction = SourceKnockoutReaction002.For(_pending.Last());
             current=Visual(current,(actor==1?"Foe ":"")+name+" fainted!");
             if(actor==1 && final.Outcome=="Won")current=current with{Outcome="Won"};
             if(actor==0 && final.Outcome=="Lost")current=current with{Outcome="Lost"};
             Message("Faint",actor,current,current.Message,automatic002:false);
+            if (reaction?.WaitCompleteTick is not null)
+                _pending.Enqueue(new(++_nextId, BattleVisualKind003.Settle, -1, 1, current, current)
+                    { WaitForKnockout002 = reaction.Sequence });
         }
         if(turn is{} resolved)
         {
@@ -690,9 +714,18 @@ public sealed class BattleVisualPlayback003
     public void Advance(int ticks=1)
     {
         if(ticks<0)throw new ArgumentOutOfRangeException(nameof(ticks));
+        if(ticks==0)return;
+        // Render hosts advance this same clock even while text waits. A
+        // headless caller can keep driving the public Advance entry point.
+        if(!_sceneAdvancedForPlayback002)AdvanceSceneClock002(ticks);
+        _sceneAdvancedForPlayback002=false;
         while(ticks>0&&_pending.TryPeek(out var current))
         {
             if (current.RequiresConfirmation) break;
+            if (current.WaitForKnockout002 is { } wait && _knockoutTails002.FirstOrDefault(t => t.Reaction.Sequence == wait) is { } tail &&
+                _sceneClock002 - tail.Epoch < tail.Reaction.WaitCompleteTick) break;
+            if (current.Actor is 0 or 1 && current.Kind is BattleVisualKind003.Move or BattleVisualKind003.Recall or BattleVisualKind003.SendOut or BattleVisualKind003.Faint)
+                _knockoutTails002.RemoveAll(t => t.Reaction.Actor == current.Actor);
             int advance=Math.Min(ticks,current.Duration-_tick);_tick+=advance;ticks-=advance;
             if(current.Kind==BattleVisualKind003.Hp)
             {
@@ -706,6 +739,11 @@ public sealed class BattleVisualPlayback003
             if(_tick<current.Duration)break;
             if(current.ShinyStartTick002 is {} shinyStart && current.Duration-shinyStart<SourceShinyPresentation002.RenderEndFrame())
                 _shinyTails002.Add(new(current.Actor,_sceneClock002-(current.Duration-shinyStart)));
+            if (SourceKnockoutReaction002.For(current) is { } reaction)
+            {
+                _knockoutTails002.RemoveAll(t => t.Reaction.Actor == reaction.Actor);
+                _knockoutTails002.Add(new(reaction, _sceneClock002 - current.Duration));
+            }
             _shown=current.After;_pending.Dequeue();_tick=0;CompletedEvents++;
             if(current.Kind is BattleVisualKind003.SendOut or BattleVisualKind003.WildEntrance){if(current.Actor==0)_playerVisible=true;else _opponentVisible=true;}
             if(current.Kind is BattleVisualKind003.Recall or BattleVisualKind003.Faint){if(current.Actor==0)_playerVisible=false;else _opponentVisible=false;}
@@ -718,7 +756,7 @@ public sealed class BattleVisualPlayback003
         }
     }
     public void CompleteForTest(){while(Busy){if(!ConfirmMessage())Advance(4096);}}
-    public void Cancel(){_pending.Clear();_owner=null;_shown=null;_latest=null;_tick=0;_returning=false;_waterIntroEnabled002=false;_waterIntroTick002=null;_shinyTails002.Clear();}
+    public void Cancel(){_pending.Clear();_owner=null;_shown=null;_latest=null;_tick=0;_returning=false;_waterIntroEnabled002=false;_waterIntroTick002=null;_shinyTails002.Clear();_knockoutTails002.Clear();_sceneAdvancedForPlayback002=false;}
 }
 
 public static class MoveVisualRules003

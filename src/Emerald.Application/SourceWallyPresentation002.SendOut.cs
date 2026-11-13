@@ -33,24 +33,14 @@ public static partial class SourceWallyPresentation002
     /// Healthbox motion follows the release and battler callbacks.</summary>
     public sealed class SendOut
     {
-        private readonly int _step, _cycles;
-        private int TriangleSteps => 12 / _step;
-        private int TriangleLength => 3 * TriangleSteps;
+        private readonly SourceTriangleDown002 _motion;
         public int HealthboxStart { get; }
         public int Duration => HealthboxStart + Data.HealthboxSlideSteps;
 
         public SendOut(uint personality, bool animateBack)
         {
-            // gNaturesInfo.backAnim maps Zigzagoon's BACK_ANIM_TRIANGLE_DOWN
-            // to two fast cycles, one normal cycle, or one slow cycle.
-            var nature = (NatureId)(personality % 25);
-            _step = nature is NatureId.Lonely or NatureId.Timid or NatureId.Modest or NatureId.Mild
-                or NatureId.Quiet or NatureId.Bashful or NatureId.Gentle or NatureId.Careful ? 1 : 2;
-            _cycles = nature is NatureId.Hardy or NatureId.Brave or NatureId.Adamant or NatureId.Naughty
-                or NatureId.Impish or NatureId.Hasty or NatureId.Jolly or NatureId.Naive ? 2 : 1;
-            if (!animateBack) _cycles = 0;
-            int motionTicks = _cycles == 0 ? 0 : _cycles * (TriangleLength + 1) + 1;
-            HealthboxStart = FirstBackMotionTick + motionTicks;
+            _motion = new(personality, animateBack);
+            HealthboxStart = FirstBackMotionTick + _motion.Duration;
         }
 
         public SendOutFrame At(int tick)
@@ -60,7 +50,7 @@ public static partial class SourceWallyPresentation002
             var ball = Flight[Math.Clamp(tick - FirstBallTick, 0, Flight.Length - 1)];
             int image = tick < FirstBallTick || age >= 10 ? -1 : age < 0 ? 0 : age < 5 ? 1 : 2;
             var palettes = age < 0 ? default : ReleasePalettes[Math.Min(age, ReleasePalettes.Length - 1)];
-            var (x, y) = BackOffset(tick - FirstBackMotionTick);
+            var (x, y) = _motion.At(tick - FirstBackMotionTick);
             int scale = age <= 0 ? 0 : Math.Min(256, 0x28 + 0x12 * age);
             if (age is > 0 and < 14) y += (0x1000 - 288 * age) >> 8;
             // The healthbox is made visible at x+115, then its sprite
@@ -72,15 +62,6 @@ public static partial class SourceWallyPresentation002
                 age - 1, scale, x, y, palettes.Mon, palettes.Background, hud, sound);
         }
 
-        private (int X, int Y) BackOffset(int age)
-        {
-            if (age < 0 || age >= _cycles * (TriangleLength + 1)) return (0, 0);
-            int step = age % (TriangleLength + 1) + 1;
-            int down = Math.Min(step, TriangleSteps);
-            int across = Math.Clamp(step - TriangleSteps, 0, TriangleSteps);
-            int up = Math.Clamp(step - 2 * TriangleSteps, 0, TriangleSteps);
-            return ((down - 2 * across + up) * _step, (down - up) * _step);
-        }
     }
 
     public static int? SendingTrainerX(int tick)

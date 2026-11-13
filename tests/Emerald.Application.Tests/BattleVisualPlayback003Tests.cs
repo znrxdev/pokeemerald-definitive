@@ -427,7 +427,7 @@ public sealed class BattleVisualPlayback003Tests
         var faint = events.Single(e=>e.Kind==BattleVisualKind003.Faint);
         Assert.Equal((uint)200,faint.Before.OpponentIdentity003);
         Assert.Equal((ushort)0,faint.Before.OpponentHp);
-        Assert.Equal(84,faint.Duration); // Zigzagoon front offset 12, source print at F84.
+        Assert.Equal(84,faint.Duration); // Treecko front offset 8, source print at F84.
         Assert.Equal("SE_FAINT",faint.Sound.Cue);
         Assert.DoesNotContain("fainted!",faint.After.Message);
         Assert.Contains("fainted!",events.Single(e=>e.MessageTag008=="Faint").After.Message);
@@ -569,6 +569,41 @@ public sealed class BattleVisualPlayback003Tests
         FinishCurrent(visual);
         Assert.False(visual.Busy);Assert.Empty(visual.Pending);Assert.Null(visual.Sample.Snapshot);
         visual.Observe(null,false);Assert.False(visual.Busy);Assert.Empty(visual.Pending);
+    }
+
+    [Fact]
+    public void SurvivorContinuesDuringTheFaintPromptAndTheFollowingWaitUsesTheSameClock()
+    {
+        var before = Snapshot(foeHp: 10) with { Player = SpeciesId.Zigzagoon, PlayerIdentity003 = 2,
+            Opponent = SpeciesId.Ralts, PlayerName = "ZIGZAGOON", OpponentName = "RALTS" };
+        var after = before with { Revision = 2, OpponentHp = 0, Outcome = "Won" };
+        var visual = Ready(before);
+        visual.Commit(before, after, Turn(Damage(MoveId.Tackle, 10), NoAction, 60, 0, BattleStatus.Won));
+        // Exercise the existing headless Advance entry point with no render
+        // clock supplied. Presentation still drives the one native clock.
+        for (int i = 0; i < 200 && visual.Sample.Event?.Kind != BattleVisualKind003.Faint; i++) visual.Advance();
+        Assert.Equal(BattleVisualKind003.Faint, visual.Sample.Event!.Kind);
+        for (int i = 0; i < 84; i++) visual.Advance();
+        Assert.Equal("Faint", visual.Sample.Event!.MessageTag008);
+        var reaction = Assert.Single(visual.Sample.Knockout002!);
+        Assert.Equal(84, reaction.Tick);
+        Assert.Equal(new SourceKnockoutReaction002.Pose(2, 2, 2, false), reaction.Reaction.At(reaction.Tick));
+        Assert.True(visual.ConfirmMessage());
+        Assert.NotNull(visual.Sample.Event!.WaitForKnockout002);
+        visual.AdvanceSceneClock002(20);
+        visual.Advance();
+        Assert.Equal(104, Assert.Single(visual.Sample.Knockout002!).Tick);
+        Assert.NotNull(visual.Sample.Event!.WaitForKnockout002);
+        visual.AdvanceSceneClock002(); visual.Advance();
+        Assert.Equal(105, Assert.Single(visual.Sample.Knockout002!).Tick);
+        Assert.NotNull(visual.Sample.Event!.WaitForKnockout002);
+        visual.AdvanceSceneClock002(); visual.Advance();
+        Assert.Null(visual.Sample.Event?.WaitForKnockout002);
+        Assert.Equal(before.RandomState, visual.Sample.Snapshot!.RandomState);
+        visual.CompleteForTest();
+        Assert.Equal(after, visual.Sample.Snapshot);
+        visual.Cancel();
+        Assert.Null(visual.Sample.Knockout002);
     }
 
     [Fact]
