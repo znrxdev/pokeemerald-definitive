@@ -88,10 +88,10 @@ public sealed class SourceTranslationReaction002Tests
     }
 
     [Fact]
-    public void TheAffineLifecycleGapDoesNotBecomeAnApproximateTranslation()
+    public void AStillUnverifiedAffineFamilyDoesNotBecomeAnApproximateTranslation()
     {
-        var reaction = SourceKnockoutReaction002.For(Clip(true, 100, 2))!;
-        Assert.Equal("BACK_ANIM_JOLT_RIGHT", reaction.Family);
+        var reaction = SourceKnockoutReaction002.For(Clip(true, 273, 2))!;
+        Assert.Equal("BACK_ANIM_DIP_RIGHT_SIDE", reaction.Family);
         Assert.Equal("SOURCE_FAMILY_PENDING", reaction.AnimationStatus);
         Assert.Null(reaction.CallbackCompleteTick);
         Assert.Throws<NotSupportedException>(() => reaction.At(65));

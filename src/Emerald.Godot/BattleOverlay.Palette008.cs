@@ -6,6 +6,7 @@ public partial class BattleOverlay066 : INativePaletteCanvas005
     private readonly NativePaletteCache008 _capturePalette008=new();
     public override void _ExitTree()
     {
+        ClearAffineReactions002();
         _capturePalette008.Clear();_starterPalette008.Clear();_starterText008?.Dispose();ClearRipplePlanes002();
         _statTexture002?.Dispose();_statTexture002=null;
         _worldBefore003?.Dispose();_worldBefore003=null;

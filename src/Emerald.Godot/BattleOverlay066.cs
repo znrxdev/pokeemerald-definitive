@@ -99,6 +99,7 @@ public partial class BattleOverlay066 : Control
 
     public void Present(CampaignBattleSnapshot? snapshot)
     {
+        if(_snapshot?.ExecutionId!=snapshot?.ExecutionId)ClearAffineReactions002();
         if (snapshot is not null)
             _background = _terrainTextures002.TryGetValue(snapshot.Terrain002, out var terrain) ? terrain
                 : throw new NotSupportedException("Unreviewed battle terrain " + snapshot.Terrain002);
@@ -241,6 +242,8 @@ public partial class BattleOverlay066 : Control
             _geometry.Add(new { kind="faint-sprite", player, frame.OffsetY, frame.EraseFrom, frame.EraseTo,
                 frame.Visible, faint.DestroyTick, faint.Duration });
         }
+        else if (reactionView?.Reaction.AffineAt(reactionView.Tick) is { DoubleSize:true } affine)
+            DrawAffineReaction002(source.Texture,placed.DrawX,placed.DrawY,affine,player);
         else
         {
             var visual=BattlerTransform003(player?0:1);int crop=(int)Math.Clamp(drawnHeight*visual.Crop,0,drawnHeight);
@@ -263,7 +266,7 @@ public partial class BattleOverlay066 : Control
         if (Visual003?.Knockout002?.LastOrDefault(view => view.Reaction.Actor == (player ? 0 : 1)) is { } reaction)
             _geometry.Add(new { kind="ko-survivor", player, reaction.Tick, reaction.Reaction.Family,
                 reaction.Reaction.AnimationStatus, GraphicFrame=reaction.Reaction.GraphicFrameAt(reaction.Tick),
-                GraphicEnded=reaction.Reaction.GraphicEndedAt(reaction.Tick), Pose=reaction.Reaction.WaitCompleteTick is null ?
+                GraphicEnded=reaction.Reaction.GraphicEndedAt(reaction.Tick),Affine=reaction.Reaction.AffineAt(reaction.Tick), Pose=reaction.Reaction.WaitCompleteTick is null ?
                     (SourceKnockoutReaction002.Pose?)null : reaction.Reaction.At(reaction.Tick) });
     }
     private void Hud(BattleRect rect,string name,byte level,ushort hp,ushort maximum,PrimaryStatusCondition status,bool player,BattleDisplayGender001? gender,BattleExperienceView001? experience)

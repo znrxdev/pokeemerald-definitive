@@ -11,6 +11,7 @@ public partial class KnockoutPresentationGallery002 : Control
     public string Output { get; set; } = "";
     public bool ExtendedBackFamilies002 { get; set; }
     public bool TranslationFamilies002 { get; set; }
+    public bool AffineFamilies002 { get; set; }
     private sealed record Scenario(string Name, SpeciesId Species, uint Pid, bool Mono, bool Scenes,
         bool Player = true, bool Shiny = false);
     public override async void _Ready()
@@ -28,14 +29,27 @@ public partial class KnockoutPresentationGallery002 : Control
             sound = new() { BattleCries002 = cries }; AddChild(sound);
             var rows = new List<object>();
             var cryObservations = new List<object>();
-            int[] observed = TranslationFamilies002
+            int[] observed = AffineFamilies002
+                ? [0,64,65,66,67,68,69,70,71,72,73,75,76,77,78,79,80,81,84,85,87,88,89,90,91,93,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,114,116]
+                : TranslationFamilies002
                 ? [0,64,65,66,67,68,69,70,75,83,84,85,92,93,98,99,100,101,104,105,107,108,109,110,111,112,113,114,117,130,131,132,133,134,135,151,153,154,155,156,167,168,169,170,197,198,199,200,202]
                 : ExtendedBackFamilies002
                 ? [0,64,65,66,67,68,69,70,72,78,84,85,86,87,92,98,99,100,102,103,104,105,106,108,109,110,111,112,130,131,132,133,134,148,149,150,154]
                 : [0,64,65,66,67,72,78,84,85,86,87,92,99,102,103,104,105,106,110];
-            int lastTick=TranslationFamilies002?202:ExtendedBackFamilies002?154:110;
+            int lastTick=AffineFamilies002?116:TranslationFamilies002?202:ExtendedBackFamilies002?154:110;
             var cases = new List<Scenario>();
-            if (TranslationFamilies002)
+            if (AffineFamilies002)
+            {
+                foreach(uint pid in new uint[] {2,5,1})
+                {
+                    cases.Add(new($"wurmple-pid{pid}",(SpeciesId)265,pid,false,true));
+                    cases.Add(new($"voltorb-pid{pid}",(SpeciesId)100,pid,false,true));
+                    cases.Add(new($"marshtomp-front-pid{pid}",(SpeciesId)259,pid,false,true,false));
+                }
+                cases.Add(new("marshtomp-front-shiny",(SpeciesId)259,1,false,true,false,true));
+                cases.Add(new("marshtomp-front-shiny-scenes-off-mono",(SpeciesId)259,1,true,false,false,true));
+            }
+            else if (TranslationFamilies002)
             {
                 foreach (uint pid in new uint[] { 2,5,1 })
                 {

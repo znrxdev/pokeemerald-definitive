@@ -42,6 +42,7 @@
 <ItemGroup><None Update="Corpus/water-encounter-oracles002-v2.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 <ItemGroup><None Update="Corpus/back-motion-source-vectors002.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
   <ItemGroup><None Update="Corpus/translation-source-vectors002.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup><None Update="Corpus/affine-source-vectors002.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 <ItemGroup><None Include="../../src/Emerald.Godot/Events/surf-002.json" Link="Corpus/surf-002.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 <ItemGroup><None Update="Corpus/facing-source-vectors002.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 <ItemGroup><None Include="../../src/Emerald.Godot/Events/route102-accessible-002.json" Link="Corpus/route102-accessible002.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>

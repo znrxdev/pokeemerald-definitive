@@ -14,19 +14,23 @@ public sealed class SourceKnockoutReaction002
     private static readonly Document Data = Load();
     private readonly SourceBackMotion002? _motion;
     private readonly SourceFrontFrameTrack002? _frontTrack;
+    private readonly SourceAffineMotion002? _affine;
     public readonly record struct Pose(int X, int Y, int CallbackCounter, bool CallbackEnded);
     public int Actor { get; }
     public SpeciesId Species { get; }
     public uint Personality { get; }
     public long Sequence { get; }
     public string Family { get; }
-    public string AnimationStatus => _motion is null && _frontTrack is null ? "SOURCE_FAMILY_PENDING" : "SOURCE_CALLBACK_AVAILABLE";
-    public int? CallbackCompleteTick => _frontTrack is { } track ? Math.Max(109, track.EndTick + 1)
-        : _motion is null ? null : 66 + _motion.Duration;
+    public string AnimationStatus => _motion is null && _frontTrack is null && _affine is null ? "SOURCE_FAMILY_PENDING" : "SOURCE_CALLBACK_AVAILABLE";
+    public int? CallbackCompleteTick => _affine is not null ? Math.Max(66 + _affine.Duration, (_frontTrack?.EndTick ?? 0) + 1)
+        : _frontTrack is { } track ? Math.Max(109, track.EndTick + 1) : _motion is null ? null : 66 + _motion.Duration;
     public int? WaitCompleteTick => CallbackCompleteTick + 1;
     public int GraphicFrameAt(int tick) => _frontTrack?.FrameAt(tick) ?? 0;
     public bool GraphicEndedAt(int tick) => _frontTrack is null || tick >= _frontTrack.EndTick;
     public string? FrameResourceAt(int tick, bool shiny) => _frontTrack?.ResourceAt(tick, shiny);
+    public SourceAffinePose002? AffineAt(int tick) => _affine is null ? null : tick < 66
+        ? SourceAffinePose002.Identity : tick == 66 ? SourceAffinePose002.Identity with { DoubleSize = true }
+        : _affine.At(tick - 67);
 
     private SourceKnockoutReaction002(int actor, SpeciesId species, uint personality, long sequence)
     {
@@ -36,6 +40,9 @@ public sealed class SourceKnockoutReaction002
         Family = actor == 0 ? family.Back : family.Front;
         if (actor == 0 && SourceBackMotion002.Supports(Family)) _motion = new(Family, personality);
         if (actor == 1) _frontTrack = SourceFrontFrameTrack002.For(species, Family);
+        if ((actor == 0 && Family is ("BACK_ANIM_V_STRETCH" or "BACK_ANIM_JOLT_RIGHT")) ||
+            (actor == 1 && Family == "ANIM_V_STRETCH" && _frontTrack is not null))
+            _affine = new(Family, personality);
     }
 
     public static SourceKnockoutReaction002? For(BattleVisualEvent003 clip)
@@ -53,11 +60,12 @@ public sealed class SourceKnockoutReaction002
     public Pose At(int tick)
     {
         if (tick < 0) throw new ArgumentOutOfRangeException(nameof(tick));
-        if (_motion is null && _frontTrack is null) throw new NotSupportedException("Unimplemented source KO family " + Family);
+        if (_motion is null && _frontTrack is null && _affine is null) throw new NotSupportedException("Unimplemented source KO family " + Family);
         if (tick < 66) return new(0, 0, tick == 65 ? 1 : 0, false);
         (int X, int Y) initial = _motion?.At(0) ?? (0, 0);
         if (tick == 66) return new(initial.X, initial.Y, 2, false);
         var (x, y) = _motion?.At(tick - 67) ?? SourceBackMotion002.HorizontalSlideAt(tick - 67, 40);
+        if (AffineAt(tick) is { } affine) { x = affine.X; y = affine.Y; }
         // The second Task_HandleMonAnimation clears the counters but keeps
         // the first callback's x2/y2. Preserve that source residual explicitly.
         bool ended = tick >= CallbackCompleteTick;

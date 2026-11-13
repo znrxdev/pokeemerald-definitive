@@ -22,13 +22,8 @@ public partial class CampaignServicesOverlay001
                 {
                     // Sprite ConvertScaleParam plus native affine OAM sampling.
                     // Keep the original 32x32 footprint; no interpolated HD texture.
-                    using var original=texture.GetImage();using var image=Image.CreateEmpty(32,32,false,Image.Format.Rgba8);
-                    image.Fill(Colors.Transparent);int inverse=65536/release.ScaleQ8;
-                    for(int py=0;py<32;py++)for(int px=0;px<32;px++)
-                    {
-                        int sx=((px-16)*inverse>>8)+16,sy=((py-16)*inverse>>8)+16;
-                        if(sx is >=0 and <32&&sy is >=0 and <32)image.SetPixel(px,py,original.GetPixel(sx,sy));
-                    }
+                    using var original=texture.GetImage();int inverse=65536/release.ScaleQ8;
+                    using var image=NativeObjAffineSampler002.Raster(original,32,32,32,32,inverse,inverse);
                     _storageReleaseTextures005[key]=scaled=ImageTexture.CreateFromImage(image);
                 }
                 DrawObjTexture005(scaled,new(x,y));return;

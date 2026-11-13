@@ -30,6 +30,52 @@
       "NormalSecondSHA256": "b4721819809e575b6aeb1be37db3054e443e33c8b1282b762a8c1f7810fed40a",
       "ShinySecondResource": "res://BattleFrontFrames002/263-shiny-1.png",
       "ShinySecondSHA256": "36694fd97d78c283f661190e820d6bb410375a178477f0353144c8bac0af0386"
+    },
+    {
+      "Species": 259,
+      "Family": "ANIM_V_STRETCH",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 5
+        },
+        {
+          "Frame": 1,
+          "Duration": 5
+        },
+        {
+          "Frame": 0,
+          "Duration": 5
+        },
+        {
+          "Frame": 1,
+          "Duration": 5
+        },
+        {
+          "Frame": 0,
+          "Duration": 5
+        },
+        {
+          "Frame": 1,
+          "Duration": 5
+        },
+        {
+          "Frame": 0,
+          "Duration": 5
+        },
+        {
+          "Frame": 1,
+          "Duration": 5
+        },
+        {
+          "Frame": 0,
+          "Duration": 1
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/259-normal-1.png",
+      "NormalSecondSHA256": "48bee07008ea844f2b0baa0a3cc70b9b98ab60ab99da08efa2e46b86eceb1182",
+      "ShinySecondResource": "res://BattleFrontFrames002/259-shiny-1.png",
+      "ShinySecondSHA256": "5ea02f7a386befba00c79d79bdbec1794bfa1a40c6e488f88db105bfcffe771b"
     }
   ]
 }
