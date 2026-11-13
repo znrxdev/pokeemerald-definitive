@@ -141,7 +141,7 @@ public partial class TraversalHost
         if(sample.Event?.Dex008 is not null)
             for(int i=sample.Tick;i<sample.Tick+advance;i++)
                 _cries001?.ObserveRegistration008(sample with{Tick=i},_productOptions);
-        _sourceSounds005?.ObserveBattleMove008(sample,advance);
+        _sourceSounds005?.ObserveBattleMove008(sample,advance,_productOptions?.MonoSound??true);
         _battleVisual003.Advance(advance);_visualTicks003+=advance;
         if(_session.GameState.RandomState!=random)throw new InvalidOperationException("Visual playback mutated the domain RNG.");
         PresentBattle003();

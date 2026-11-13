@@ -16,9 +16,10 @@ public static partial class SourceWallyPresentation002
     private static int ThrowTick => Data.SendOutDelay + 1;
     private static int FirstBallTick => ThrowTick + 1;
     public static int SendOutOpenTick => FirstBallTick + Flight.Length + 1;
-    // The affine end command follows 12 relative updates. The cry task
-    // observes that end, then plays on its following pass.
-    public static int SendOutCryTick => SendOutOpenTick + 14;
+    // The controller observes ballAnimActive cleared on the frame after the
+    // affine END command. The cry task independently reaches the same tick.
+    public static int BallReleaseCompleteTick => SendOutOpenTick + 14;
+    public static int SendOutCryTick => BallReleaseCompleteTick;
     private static int FirstBackMotionTick => SendOutCryTick;
 
     private readonly record struct FlightFrame(int X, int Y, int Rotation);
@@ -54,7 +55,7 @@ public static partial class SourceWallyPresentation002
 
         public SendOutFrame At(int tick)
         {
-            if (tick < 0 || tick >= Duration) throw new ArgumentOutOfRangeException(nameof(tick));
+            if (tick < 0) throw new ArgumentOutOfRangeException(nameof(tick));
             int age = tick - SendOutOpenTick;
             var ball = Flight[Math.Clamp(tick - FirstBallTick, 0, Flight.Length - 1)];
             int image = tick < FirstBallTick || age >= 10 ? -1 : age < 0 ? 0 : age < 5 ? 1 : 2;
@@ -65,7 +66,7 @@ public static partial class SourceWallyPresentation002
             // The healthbox is made visible at x+115, then its sprite
             // callback moves it by five before that frame's OAM is built.
             int? hud = tick < HealthboxStart ? null
-                : (Data.HealthboxSlideSteps - 1 - (tick - HealthboxStart)) * HealthboxStep;
+                : Math.Max(0, Data.HealthboxSlideSteps - 1 - (tick - HealthboxStart)) * HealthboxStep;
             string? sound = tick == ThrowTick ? "SE_BALL_THROW" : age == 0 ? "SE_BALL_OPEN" : null;
             return new(ball.X, ball.Y, image, tick >= FirstBallTick + Flight.Length ? 0 : ball.Rotation,
                 age - 1, scale, x, y, palettes.Mon, palettes.Background, hud, sound);

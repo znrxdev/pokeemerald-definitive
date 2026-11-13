@@ -41,6 +41,8 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     public bool WallyRecall002 => Kind == BattleVisualKind003.Recall && Actor == 0 && Before.CatchTutorial002;
     [System.Text.Json.Serialization.JsonIgnore]
     public SourceWallyPresentation002.SendOut? WallySendOut002 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? ShinyStartTick002 {get;init;}
     // Cue availability records source MIDI provenance separately from native
     // audiovisual equivalence and audible owner verification.
     public BattleSoundCue003 Sound => new(
@@ -55,6 +57,8 @@ public sealed record BattleVisualSample003(CampaignBattleSnapshot? Snapshot,Batt
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? WaterIntroTick002 {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<SourceShinyEffectView002>? Shiny002 {get;init;}
 }
 
 /// <summary>Ephemeral Application presentation sequence. It consumes confirmed
@@ -67,9 +71,14 @@ public sealed class BattleVisualPlayback003
     private bool _playerVisible,_opponentVisible;
     private bool _waterIntroEnabled002;
     private int? _waterIntroTick002;
+    private long _sceneClock002;
+    private sealed record ShinyTail002(int Actor,long Epoch);
+    private readonly List<ShinyTail002> _shinyTails002=[];
     public void AdvanceSceneClock002(int ticks=1)
     {
         if(ticks<0)throw new ArgumentOutOfRangeException(nameof(ticks));
+        _sceneClock002=checked(_sceneClock002+ticks);
+        _shinyTails002.RemoveAll(tail=>_sceneClock002-tail.Epoch>=SourceShinyPresentation002.RenderEndFrame());
         if(!_waterIntroEnabled002)return;
         if(_waterIntroTick002 is {} current)
             _waterIntroTick002=Math.Min(SourceWaterIntro002.LastTick,checked(current+ticks));
@@ -111,10 +120,19 @@ public sealed class BattleVisualPlayback003
                     ? clip.Before.Message : clip.After.Message,
                 Phase="Message", Choices=null, CaptureYesNo006=false, CaptureDex006=null
             };
+            IReadOnlyList<SourceShinyEffectView002>? shiny = null;
+            if (_shinyTails002.Count > 0 || clip?.ShinyStartTick002 is not null)
+            {
+                var effects = new List<SourceShinyEffectView002>(_shinyTails002.Count + 1);
+                foreach (var tail in _shinyTails002)
+                    effects.Add(new(tail.Actor, checked((int)(_sceneClock002 - tail.Epoch))));
+                if (clip?.ShinyStartTick002 is { } start) effects.Add(new(clip.Actor, _tick - start));
+                shiny = effects.AsReadOnly();
+            }
             return new(view,clip,_tick,Busy,Transition,TrainerSymbol,PlayerGender,
                 _playerVisible && view?.PlayerAirborne002 != true,
                 _opponentVisible && view?.OpponentAirborne002 != true)
-                { WaterIntroTick002=_waterIntroTick002 };
+                { WaterIntroTick002=_waterIntroTick002,Shiny002=shiny };
         }
     }
     public void CommitCaptureDexFade006(CampaignBattleSnapshot before,CampaignBattleSnapshot after)
@@ -134,10 +152,28 @@ public sealed class BattleVisualPlayback003
         SpeciesId? species=actor==0?view.Player:view.Opponent;
         return !string.IsNullOrWhiteSpace(name)?name:species is {} id?SpeciesCatalog.Get(id).Name:"POKéMON";
     }
-    private void Add(BattleVisualKind003 kind,int actor,int duration,CampaignBattleSnapshot after,MoveId? move=null,bool hit=true,int impact=0)
+    private void Add(BattleVisualKind003 kind,int actor,int duration,CampaignBattleSnapshot after,MoveId? move=null,bool hit=true,int impact=0,int shinyIntroDelay002=0)
     {
         var before=_pending.Count==0?_shown!:_pending.Last().After;
-        _pending.Enqueue(new(++_nextId,kind,actor,duration,before,after,move,hit,impact));
+        _pending.Enqueue(WithShinyEntry002(new(++_nextId,kind,actor,duration,before,after,move,hit,impact),shinyIntroDelay002));
+    }
+    private static BattleVisualEvent003 WithShinyEntry002(BattleVisualEvent003 clip,int introDelay=0)
+    {
+        if (clip.Kind is not (BattleVisualKind003.SendOut or BattleVisualKind003.WildEntrance)) return clip;
+        bool player = clip.Actor == 0;
+        bool? shiny = player ? clip.After.PlayerShiny002 : clip.After.OpponentShiny002;
+        ushort hp = player ? clip.After.PlayerHp : clip.After.OpponentHp;
+        if (shiny != true || hp == 0) return clip;
+        // Wally: first CB1 after the affine END clears ballAnimActive, Open+14.
+        // Other entries compose at their existing presentation boundary; the
+        // generic64/36-tick adapters are not new native absolute-frame claims.
+        int start = clip.WallySendOut002 is not null ? SourceWallyPresentation002.BallReleaseCompleteTick :
+            clip.Kind == BattleVisualKind003.WildEntrance ? clip.Duration : BattleEntranceTiming008.SendOutCryTick;
+        return clip with
+        {
+            ShinyStartTick002 = start,
+            Duration = Math.Max(clip.Duration, start + SourceShinyPresentation002.ControllerReadyFrame() + introDelay)
+        };
     }
     private void Message(string tag,int actor,CampaignBattleSnapshot view,string text,bool? automatic002=null)
     {
@@ -299,8 +335,8 @@ public sealed class BattleVisualPlayback003
                 Add(BattleVisualKind003.WildEntrance,1,SourceWallyPresentation002.InitialSlideSteps,Visual(raw,""));
                 TutorialMessage002("WallyWild",raw,SourceWallyPresentation002.Text("Wild"),SourceWallyPresentation002.TextPause);
                 var sendOut = new SourceWallyPresentation002.SendOut(raw.PlayerIdentity003,battleScenes);
-                _pending.Enqueue(new(++_nextId,BattleVisualKind003.SendOut,0,sendOut.Duration,
-                    _pending.Last().After,Visual(raw,SourceWallyPresentation002.Text("Go"))) { WallySendOut002 = sendOut });
+                _pending.Enqueue(WithShinyEntry002(new(++_nextId,BattleVisualKind003.SendOut,0,sendOut.Duration,
+                    _pending.Last().After,Visual(raw,SourceWallyPresentation002.Text("Go"))) { WallySendOut002 = sendOut }));
                 return;
             }
             const string trainerMessage = "A TRAINER challenges you!";
@@ -317,10 +353,10 @@ public sealed class BattleVisualPlayback003
                 Add(BattleVisualKind003.TrainerExit,1,35,Visual(raw,foeSendOut));
             }
             Add(trainer?BattleVisualKind003.SendOut:BattleVisualKind003.WildEntrance,1,
-                trainer?BattleEntranceTiming008.SendOutTicks:BattleEntranceTiming008.WildTicksFor(raw),Visual(raw,trainer?foeSendOut:_waterIntroEnabled002?"":wildMessage));
+                trainer?BattleEntranceTiming008.SendOutTicks:BattleEntranceTiming008.WildTicksFor(raw),Visual(raw,trainer?foeSendOut:_waterIntroEnabled002?"":wildMessage),shinyIntroDelay002:trainer?4:0);
             if (!trainer) Add(BattleVisualKind003.AppearanceMessage,1,1,Visual(raw,wildMessage));
             else Message("TrainerSendOut",1,raw,foeSendOut);
-            Add(BattleVisualKind003.SendOut,0,BattleEntranceTiming008.SendOutTicks,Visual(raw,"Go! "+Name(raw,0)+"!"));return;
+            Add(BattleVisualKind003.SendOut,0,BattleEntranceTiming008.SendOutTicks,Visual(raw,"Go! "+Name(raw,0)+"!"),shinyIntroDelay002:4);return;
         }
         if(raw is null&&_owner is not null&&!_returning)
         {
@@ -650,6 +686,8 @@ public sealed class BattleVisualPlayback003
                 _shown=current.Before with{PlayerLevel=experience.Level,PlayerExperience=BattleExperiencePlayback008.Sample(experience,_tick)};
             else _shown=current.Before;
             if(_tick<current.Duration)break;
+            if(current.ShinyStartTick002 is {} shinyStart && current.Duration-shinyStart<SourceShinyPresentation002.RenderEndFrame())
+                _shinyTails002.Add(new(current.Actor,_sceneClock002-(current.Duration-shinyStart)));
             _shown=current.After;_pending.Dequeue();_tick=0;CompletedEvents++;
             if(current.Kind is BattleVisualKind003.SendOut or BattleVisualKind003.WildEntrance){if(current.Actor==0)_playerVisible=true;else _opponentVisible=true;}
             if(current.Kind is BattleVisualKind003.Recall or BattleVisualKind003.Faint){if(current.Actor==0)_playerVisible=false;else _opponentVisible=false;}
@@ -662,7 +700,7 @@ public sealed class BattleVisualPlayback003
         }
     }
     public void CompleteForTest(){while(Busy){if(!ConfirmMessage())Advance(4096);}}
-    public void Cancel(){_pending.Clear();_owner=null;_shown=null;_latest=null;_tick=0;_returning=false;_waterIntroEnabled002=false;_waterIntroTick002=null;}
+    public void Cancel(){_pending.Clear();_owner=null;_shown=null;_latest=null;_tick=0;_returning=false;_waterIntroEnabled002=false;_waterIntroTick002=null;_shinyTails002.Clear();}
 }
 
 public static class MoveVisualRules003

@@ -187,12 +187,17 @@ public partial class OriginalCampaignSound005
         _experienceEvent008=sample.Event.Id;Play("SE_EXP");
     }
 
-    public void ObserveBattleMove008(BattleVisualSample003 sample, int ticks)
+    public void ObserveBattleMove008(BattleVisualSample003 sample, int ticks, bool mono = false)
     {
         if (sample.Event?.WallySendOut002 is { } sendOut)
         {
-            for (int tick = sample.Tick; tick < sample.Tick + ticks; tick++)
+            for (int tick = sample.Tick; tick < Math.Min(sample.Tick + ticks,sendOut.Duration); tick++)
                 if (sendOut.At(tick).Sound is { } cue) Play(cue);
+        }
+        if(sample.Event is {ShinyStartTick002:{} shinyStart} shiny)
+        {
+            int soundTick=shinyStart+SourceShinyPresentation002.FirstSpawn();
+            if(sample.Tick<=soundTick&&sample.Tick+ticks>soundTick)PlayShiny002(shiny,soundTick,mono);
         }
         if (sample.Event?.WallyRecall002 == true && sample.Tick == SourceWallyPresentation002.RecallSoundTick)
             Play(SourceWallyPresentation002.RecallSound);

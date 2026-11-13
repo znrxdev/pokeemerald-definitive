@@ -82,6 +82,7 @@ public partial class OriginalCampaignSound005 : Node
         AddCue("SE_FAILURE", _se1);
         AddCue("SE_SHOP", _se1);
         AddCue("SE_REPEL", _se1, "FieldItemsOriginal002");
+        AddCue("SE_SHINY", _se1, "ShinyOriginal002");
         foreach (string cue in new[] { "SE_USE_ITEM", "SE_M_STAT_INCREASE", "SE_M_STAT_DECREASE" })
             AddCue(cue, _se1, "StatChangeOriginal002");
         AddCue("SE_WIN_OPEN", _se1);
@@ -347,6 +348,7 @@ public partial class OriginalCampaignSound005 : Node
         _ownedMusic005 = null;
         foreach(var stream in _cues.Values.Select(cue=>cue.Stream).Distinct())stream.Dispose();
         _cues.Clear();
+        RetireShinyBus002();
         if (_cueBus is not null)
         {
             int index = AudioServer.GetBusIndex(_cueBus);
@@ -360,9 +362,15 @@ public partial class OriginalCampaignSound005 : Node
         _cueRecorder = null;
     }
 
-    private void Play(string identity)
+    private void Play(string identity, string? bus = null)
     {
         if (!_cues.TryGetValue(identity, out var cue)) return;
+        string route = bus ?? _cueBus!;
+        if (cue.Player.Bus != route)
+        {
+            cue.Player.Stop();
+            cue.Player.Bus = route;
+        }
         cue.Player.Stream = cue.Stream;
         cue.Player.Play();
         GD.Print($"ORIGINAL_CAMPAIGN_CUE {identity} playing={cue.Player.Playing}");

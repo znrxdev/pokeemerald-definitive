@@ -152,6 +152,7 @@ public partial class BattleOverlay066 : Control
         DrawBattleEffects003();
         DrawWaterForeground002();
         DrawCaptureBall006();
+        DrawShinyStars002();
         bool showOpponentHud=s.OpponentAirborne002||Visual003 is null||Visual003.OpponentVisible||
             Visual003.Event is{Actor:1,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=BattleEntranceTiming008.SendOutCryTick||
             Visual003.Event is{Actor:1,Kind:BattleVisualKind003.WildEntrance}&&Visual003.Tick>=BattleEntranceTiming008.WildCryTickFor(s);
