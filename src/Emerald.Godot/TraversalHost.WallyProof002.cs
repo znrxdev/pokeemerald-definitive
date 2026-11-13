@@ -60,7 +60,8 @@ public partial class TraversalHost
                 || sample.Tick == sendOut.HealthboxStart - 1 || sample.Tick == sendOut.HealthboxStart
                 || sample.Tick == sendOut.HealthboxStart + 1 || sample.Tick == sendOut.Duration - 1))
                 frame = 200 + sample.Tick;
-            if (sample.Event?.Kind == BattleVisualKind003.Faint && sample.Tick is 0 or 64 or 65 or 66 or 96)
+            if (sample.Event?.Faint002 is { } faint && (sample.Tick is 0 or 64 or 65 or 66 or 67 or 68 or 69 ||
+                sample.Tick == faint.DestroyTick - 1 || sample.Tick == faint.DestroyTick || sample.Tick == faint.Duration - 1))
                 frame = 400 + sample.Tick;
             if(frame is {} index && _wallyRecallTicks002.Add(index))
             {

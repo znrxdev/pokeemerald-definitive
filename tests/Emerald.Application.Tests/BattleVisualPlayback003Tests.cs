@@ -427,7 +427,7 @@ public sealed class BattleVisualPlayback003Tests
         var faint = events.Single(e=>e.Kind==BattleVisualKind003.Faint);
         Assert.Equal((uint)200,faint.Before.OpponentIdentity003);
         Assert.Equal((ushort)0,faint.Before.OpponentHp);
-        Assert.Equal(97,faint.Duration);
+        Assert.Equal(84,faint.Duration); // Zigzagoon front offset 12, source print at F84.
         Assert.Equal("SE_FAINT",faint.Sound.Cue);
         Assert.DoesNotContain("fainted!",faint.After.Message);
         Assert.Contains("fainted!",events.Single(e=>e.MessageTag008=="Faint").After.Message);

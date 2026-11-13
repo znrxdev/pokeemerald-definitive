@@ -210,7 +210,8 @@ public partial class TraversalHost
             SaveSHA256 = ProfileProofSaveHash002(), _session.Whiteout,
             Encounter = _session.WildObservations.LastOrDefault(row => row.Result.Status == WildStepStatus.Encountered),
             Transition = _surfEncounterTransition002?.ToString(), Entry = _surfEncounterEntry002,
-            Phases = _surfResolutionPhases002, Actions = results, Captures = _surfProofFrames002.Order().ToArray()
+            Phases = _surfResolutionPhases002, Actions = results, Captures = _surfProofFrames002.Order().ToArray(),
+            CryEvents = _cries001?.Receipts001
         }, new JsonSerializerOptions { WriteIndented = true });
         GD.Print("SURF_RESOLUTION002 PASS " + _route102ProofMode);
         FinishPokedexProcess002();

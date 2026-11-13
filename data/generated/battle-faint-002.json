@@ -1,0 +1,121 @@
+{
+  "Schema": 1,
+  "PlayerBaseY": 80,
+  "DisplayHeight": 160,
+  "FrameHeight": 64,
+  "PlayerStep": 5,
+  "OpponentStep": 8,
+  "OpponentPeriod": 2,
+  "Species": [
+    {
+      "Species": 72,
+      "FrontYOffset": 7,
+      "BackYOffset": 9
+    },
+    {
+      "Species": 100,
+      "FrontYOffset": 15,
+      "BackYOffset": 14
+    },
+    {
+      "Species": 118,
+      "FrontYOffset": 13,
+      "BackYOffset": 9
+    },
+    {
+      "Species": 183,
+      "FrontYOffset": 14,
+      "BackYOffset": 13
+    },
+    {
+      "Species": 252,
+      "FrontYOffset": 8,
+      "BackYOffset": 8
+    },
+    {
+      "Species": 255,
+      "FrontYOffset": 12,
+      "BackYOffset": 10
+    },
+    {
+      "Species": 258,
+      "FrontYOffset": 13,
+      "BackYOffset": 10
+    },
+    {
+      "Species": 259,
+      "FrontYOffset": 7,
+      "BackYOffset": 3
+    },
+    {
+      "Species": 261,
+      "FrontYOffset": 11,
+      "BackYOffset": 11
+    },
+    {
+      "Species": 263,
+      "FrontYOffset": 12,
+      "BackYOffset": 6
+    },
+    {
+      "Species": 265,
+      "FrontYOffset": 12,
+      "BackYOffset": 6
+    },
+    {
+      "Species": 270,
+      "FrontYOffset": 13,
+      "BackYOffset": 12
+    },
+    {
+      "Species": 273,
+      "FrontYOffset": 12,
+      "BackYOffset": 10
+    },
+    {
+      "Species": 276,
+      "FrontYOffset": 11,
+      "BackYOffset": 15
+    },
+    {
+      "Species": 278,
+      "FrontYOffset": 11,
+      "BackYOffset": 13
+    },
+    {
+      "Species": 279,
+      "FrontYOffset": 2,
+      "BackYOffset": 6
+    },
+    {
+      "Species": 280,
+      "FrontYOffset": 12,
+      "BackYOffset": 13
+    },
+    {
+      "Species": 285,
+      "FrontYOffset": 14,
+      "BackYOffset": 9
+    },
+    {
+      "Species": 313,
+      "FrontYOffset": 8,
+      "BackYOffset": 3
+    },
+    {
+      "Species": 316,
+      "FrontYOffset": 15,
+      "BackYOffset": 9
+    },
+    {
+      "Species": 318,
+      "FrontYOffset": 6,
+      "BackYOffset": 10
+    },
+    {
+      "Species": 355,
+      "FrontYOffset": 12,
+      "BackYOffset": 8
+    }
+  ]
+}

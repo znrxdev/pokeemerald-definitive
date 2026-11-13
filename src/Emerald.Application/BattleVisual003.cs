@@ -42,6 +42,9 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     [System.Text.Json.Serialization.JsonIgnore]
     public bool WallyFaint002 => Kind == BattleVisualKind003.Faint && Actor == 0 && Before.CatchTutorial002;
     [System.Text.Json.Serialization.JsonIgnore]
+    public SourceFaintPresentation002? Faint002 => Kind == BattleVisualKind003.Faint
+        ? SourceFaintPresentation002.For(Before, Actor) : null;
+    [System.Text.Json.Serialization.JsonIgnore]
     public SourceWallyPresentation002.SendOut? WallySendOut002 { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? ShinyStartTick002 {get;init;}
@@ -425,7 +428,7 @@ public sealed class BattleVisualPlayback003
             string name=Name(current,actor);
             // Keep the preceding text on screen during the cry, script pause
             // and fall. The native printstring follows the faint controller.
-            int duration = SourceCryBoundary001.FaintFallTick + (actor==0 && current.CatchTutorial002 ? 1 : 32);
+            int duration = SourceFaintPresentation002.For(current, actor).Duration;
             Add(BattleVisualKind003.Faint,actor,duration,current);
             current=Visual(current,(actor==1?"Foe ":"")+name+" fainted!");
             if(actor==1 && final.Outcome=="Won")current=current with{Outcome="Won"};

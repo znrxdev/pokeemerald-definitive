@@ -34,13 +34,6 @@ public partial class BattleOverlay066
                     ?-240+Math.Min(240,t*2)
                     :Mathf.Round(70*Math.Max(0,1-t/(float)BattleEntranceTiming008.WildCryTick));
             if(e.Kind==BattleVisualKind003.Recall && !e.WallyRecall002){scale=Math.Max(0,1-p);alpha=1-p;}
-            if (e.Kind == BattleVisualKind003.Faint && !e.WallyFaint002)
-            {
-                int duration = e.Duration - SourceCryBoundary001.FaintFallTick - 1;
-                float fall = Math.Clamp((t - SourceCryBoundary001.FaintSoundTick + 1) / (float)duration, 0, 1);
-                offset.Y = (int)(fall * 40);
-                crop = 1 - fall;
-            }
             if(e.Kind==BattleVisualKind003.Impact)offset.X=(t%4<2?-3:3);
             if(e.Kind==BattleVisualKind003.Move&&e.Move is{} move&&MoveVisualRules003.Family(move)=="Contact")
             {int reach=move==MoveId.QuickAttack?24:move==MoveId.Tackle?8:3;offset.X=(int)(MathF.Sin(p*MathF.PI)*reach)*(actor==0?1:-1);}

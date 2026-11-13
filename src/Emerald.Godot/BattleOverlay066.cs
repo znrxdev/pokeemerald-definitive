@@ -210,17 +210,37 @@ public partial class BattleOverlay066 : Control
             base.DrawTextureRectRegion(tinted,new((center-scaled/2).Round(),scaled),new(0,0,width,height));
             return;
         }
-        var visual=BattlerTransform003(player?0:1);int crop=(int)Math.Clamp(drawnHeight*visual.Crop,0,drawnHeight);
-        if(!player&&CaptureFrame006 is {} capture)
-            visual=(new Vector2(0,capture.MonY-drawnHeight*(1-capture.MonScale/256f)/2),
-                capture.MonScale/256f,1,1);
-        var position=new Vector2(placed.DrawX,placed.DrawY)+visual.Offset;
-        var size=new Vector2(source.Texture.GetWidth(),crop)*visual.Scale;
-        position+=new Vector2(source.Texture.GetWidth()*(1-visual.Scale)/2,drawnHeight*(1-visual.Scale));
-        if(crop>0&&visual.Scale>0)
+        if (Visual003?.Event?.Faint002 is { WallyPlayer:false } faint && faint.Player == player)
         {
-            var texture=StatBattlerTexture002(PaletteTexture005(source.Texture,true),player?0:1,position);
-            base.DrawTextureRectRegion(texture,new(position,size),new(0,0,source.Texture.GetWidth(),crop),new Color(1,1,1,visual.Alpha));
+            var frame = faint.At(Visual003.Tick);
+            var position = new Vector2(placed.DrawX, placed.DrawY + frame.OffsetY);
+            var texture = PaletteTexture005(source.Texture, true);
+            void DrawRows(int first, int last)
+            {
+                last = Math.Min(last, drawnHeight);
+                if (!frame.Visible || last <= first) return;
+                base.DrawTextureRectRegion(texture, new(position + new Vector2(0, first), new(source.Texture.GetWidth(), last - first)),
+                    new(0, first, source.Texture.GetWidth(), last - first));
+            }
+            DrawRows(0, frame.EraseFrom);
+            DrawRows(frame.EraseTo, source.Texture.GetHeight());
+            _geometry.Add(new { kind="faint-sprite", player, frame.OffsetY, frame.EraseFrom, frame.EraseTo,
+                frame.Visible, faint.DestroyTick, faint.Duration });
+        }
+        else
+        {
+            var visual=BattlerTransform003(player?0:1);int crop=(int)Math.Clamp(drawnHeight*visual.Crop,0,drawnHeight);
+            if(!player&&CaptureFrame006 is {} capture)
+                visual=(new Vector2(0,capture.MonY-drawnHeight*(1-capture.MonScale/256f)/2),
+                    capture.MonScale/256f,1,1);
+            var position=new Vector2(placed.DrawX,placed.DrawY)+visual.Offset;
+            var size=new Vector2(source.Texture.GetWidth(),crop)*visual.Scale;
+            position+=new Vector2(source.Texture.GetWidth()*(1-visual.Scale)/2,drawnHeight*(1-visual.Scale));
+            if(crop>0&&visual.Scale>0)
+            {
+                var texture=StatBattlerTexture002(PaletteTexture005(source.Texture,true),player?0:1,position);
+                base.DrawTextureRectRegion(texture,new(position,size),new(0,0,source.Texture.GetWidth(),crop),new Color(1,1,1,visual.Alpha));
+            }
         }
         _geometry.Add(new{kind="battler",species,player,originalInk=source.Ink,placement=placed,
             withinSafeArea=(player?BattleLayout001.PlayerArea:BattleLayout001.OpponentArea).Contains(placed.Visible),
