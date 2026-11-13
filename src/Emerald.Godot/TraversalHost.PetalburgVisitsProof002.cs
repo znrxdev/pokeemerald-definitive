@@ -7,7 +7,7 @@ using Godot;
 public partial class TraversalHost
 {
     private sealed record PetalburgVisit002(string Map, string Script, int? X = null, int? Y = null,
-        string? DefeatFlag = null, Facing? RequiredFacing = null);
+        string? DefeatFlag = null, Facing? RequiredFacing = null, bool StepTrigger = false);
     private static readonly PetalburgVisit002[] PetalburgVisits002 =
     [
         new("MAP_PETALBURG_CITY_HOUSE1", "PetalburgCity_House1_EventScript_Man"),
@@ -21,6 +21,23 @@ public partial class TraversalHost
         new("MAP_PETALBURG_CITY_POKEMON_CENTER_1F", "PetalburgCity_PokemonCenter_1F_EventScript_Youngster"),
         new("MAP_PETALBURG_CITY_POKEMON_CENTER_1F", "PetalburgCity_PokemonCenter_1F_EventScript_Woman"),
         new("MAP_PETALBURG_CITY", "PetalburgCity_EventScript_Gentleman")
+    ];
+    private static readonly PetalburgVisit002[] PetalburgExteriorVisits002 =
+    [
+        new("MAP_PETALBURG_CITY", "PetalburgCity_EventScript_WallysMom"),
+        new("MAP_PETALBURG_CITY", "PetalburgCity_EventScript_Boy"),
+        new("MAP_PETALBURG_CITY", "PetalburgCity_EventScript_ShowGymToPlayer2", 8, 12, StepTrigger: true)
+    ];
+    private static readonly PetalburgVisit002[] PetalburgExteriorPostVisits002 =
+    [
+        new("MAP_PETALBURG_CITY", "PetalburgCity_EventScript_GymBoy"),
+        new("MAP_PETALBURG_CITY", "PetalburgCity_EventScript_GymSign", 17, 10),
+        new("MAP_PETALBURG_CITY", "PetalburgCity_EventScript_CitySign", 17, 16),
+        new("MAP_PETALBURG_CITY", "PetalburgCity_EventScript_WallyHouseSign", 8, 9),
+        new("MAP_PETALBURG_CITY", "Common_EventScript_ShowPokemonCenterSign", 21, 16, RequiredFacing: Facing.Up),
+        new("MAP_PETALBURG_CITY", "Common_EventScript_ShowPokemonCenterSign", 22, 16, RequiredFacing: Facing.Up),
+        new("MAP_PETALBURG_CITY", "Common_EventScript_ShowPokemartSign", 26, 12, RequiredFacing: Facing.Up),
+        new("MAP_PETALBURG_CITY", "Common_EventScript_ShowPokemartSign", 27, 12, RequiredFacing: Facing.Up)
     ];
     private static readonly PetalburgVisit002[] Route102Visits002 =
     [
@@ -58,6 +75,8 @@ public partial class TraversalHost
     private bool Route102VisitScope002 => Route102ItemScope002 || _route102ProofMode?.StartsWith("route102-visits", StringComparison.Ordinal) == true;
     private PetalburgVisit002[] CurrentVisits002 => _route102ProofMode switch
     {
+        "petalburg-exterior" or "petalburg-exterior-read" => PetalburgExteriorVisits002,
+        "petalburg-exterior-post" or "petalburg-exterior-post-read" => PetalburgExteriorPostVisits002,
         "petalburg-gym-visits" or "petalburg-gym-visits-read" => GymVisits002,
         "petalburg-furniture" or "petalburg-furniture-read" => FurnitureVisits002,
         "petalburg-tv" or "petalburg-tv-read" => TelevisionVisits002,
@@ -86,7 +105,8 @@ public partial class TraversalHost
         Inject(null);
         if (_petalburgVisitWait002 > 0) { _petalburgVisitWait002--; return; }
         if (_route102ProofMode is "petalburg-visits-read" or "route102-visits-read" or "route102-item-read" or
-            "petalburg-gym-visits-read" or "petalburg-furniture-read" or "petalburg-tv-read")
+            "petalburg-gym-visits-read" or "petalburg-furniture-read" or "petalburg-tv-read" or
+            "petalburg-exterior-read" or "petalburg-exterior-post-read")
         {
             if (_session.SaveBlockedReason is null) FinishPetalburgVisitsProof002(read: true);
             return;
@@ -112,6 +132,10 @@ public partial class TraversalHost
                 TrainerProofKey(events.Choice is { Yes: true } ? Key.Down : Key.Z);
             return;
         }
+        if (!_petalburgVisitStarted002 && _petalburgVisitIndex002 < CurrentVisits002.Length &&
+            CurrentVisits002[_petalburgVisitIndex002] is { StepTrigger: true } stepVisit &&
+            events.IsActive && events.Snapshot.EventId == stepVisit.Script)
+            _petalburgVisitStarted002 = true;
         if (events.Snapshot.Dialogue is { } text)
         {
             if (!_petalburgVisitStarted002 || events.Snapshot.EventId != CurrentVisits002[_petalburgVisitIndex002].Script)
@@ -161,6 +185,10 @@ public partial class TraversalHost
         }
         var target = CurrentVisits002[_petalburgVisitIndex002];
         var map = _session.Catalogue.Find(world.Map)!;
+        IReadOnlySet<(int X,int Y)>? avoid = _route102ProofMode?.StartsWith("petalburg-exterior", StringComparison.Ordinal) == true
+            ? map.CoordEvents.Where(e => _session.WorldSnapshot.Vars.GetValueOrDefault(e.Variable) == e.Value &&
+                !(target.StepTrigger && e.Script == target.Script))
+                .Select(e => (e.X,e.Y)).ToHashSet() : null;
         if (world.Map != target.Map)
         {
             if (Route102VisitScope002 && world.Map == "MAP_PETALBURG_CITY")
@@ -189,6 +217,12 @@ public partial class TraversalHost
             var actor = _session.Actors.Single(actor => actor.LocalId == definition.LocalId && !actor.IsInvisible);
             targetX = actor.X; targetY = actor.Y;
         }
+        if (target.StepTrigger)
+        {
+            _visitRandomBeforeInteraction002 = _session.GameState.RandomState;
+            Inject(StoryReplay066.Toward(_session, targetX, targetY, avoid)?.ToString());
+            return;
+        }
         foreach (var side in new[] { Facing.Down, Facing.Left, Facing.Right, Facing.Up }
                      .OrderBy(side => Math.Abs(world.X - (targetX + (side == Facing.Left ? -1 : side == Facing.Right ? 1 : 0))) +
                                       Math.Abs(world.Y - (targetY + (side == Facing.Up ? -1 : side == Facing.Down ? 1 : 0)))))
@@ -200,7 +234,7 @@ public partial class TraversalHost
             if (_session.EffectiveCell(x, y) is not { Collision: 0 } || _session.Actors.Any(other => other.X == x && other.Y == y))
                 continue;
             Facing? route;
-            try { route = StoryReplay066.Toward(_session, x, y); }
+            try { route = StoryReplay066.Toward(_session, x, y, avoid); }
             catch (InvalidOperationException) { continue; }
             if (world.X != x || world.Y != y) { Inject(route?.ToString()); return; }
             if (world.Facing != face) { Inject(face.ToString()); return; }

@@ -55,7 +55,7 @@ public sealed class StoryReplay066(PlayerAvatar avatar,bool rescue=false,bool ba
         var warp=s.Catalogue.Find(s.Snapshot.Map)!.Warps.First(w=>w.DestinationMap==destination);
         return Toward(s,warp.X,warp.Y);
     }
-    public static Facing? Toward(TraversalSession s,int x,int y)
+    public static Facing? Toward(TraversalSession s,int x,int y,IReadOnlySet<(int X,int Y)>? avoid=null)
     {
         var state=s.Snapshot;var map=s.Catalogue.Find(state.Map)!;
         if(state.X==x&&state.Y==y)return WorldWarpResolver.ArrowDirection(s.EffectiveCell(x,y)!.Behavior);
@@ -63,6 +63,7 @@ public sealed class StoryReplay066(PlayerAvatar avatar,bool rescue=false,bool ba
         while(queue.TryDequeue(out var node))foreach(var direction in new[]{Facing.Up,Facing.Down,Facing.Left,Facing.Right})
         {
             int nx=node.X+(direction==Facing.Left?-1:direction==Facing.Right?1:0),ny=node.Y+(direction==Facing.Up?-1:direction==Facing.Down?1:0);
+            if(avoid?.Contains((nx,ny))==true)continue;
             if(seen.Contains((nx,ny))||s.EffectiveCell(nx,ny) is not {} target)continue;
             if(s.Actors.Any(a=>a.X==nx&&a.Y==ny))continue;
             var origin=s.EffectiveCell(node.X,node.Y)!;
