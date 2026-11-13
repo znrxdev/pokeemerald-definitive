@@ -42,6 +42,10 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
             {
                 PlayerAirborne002=battle.PlayerAirborne002,OpponentAirborne002=battle.OpponentAirborne002,
                 PlayerIdentity003=campaign.Party.Active!.Personality,OpponentIdentity003=session.TrainerParty.Active!.Personality,
+                PlayerShiny002=PokemonAppearanceRules002.IsShiny(campaign.Party.Active!),
+                // Reviewed normal trainer profiles use the source default isShiny=FALSE;
+                // trainer_util.c explicitly overrides the no-shiny OTID creation value.
+                OpponentShiny002=false,
                 PlayerName=campaign.Party.Active!.Nickname??SpeciesCatalog.Get(battle.Player.Species).Name,
                 OpponentName=session.TrainerParty.Active!.Nickname??SpeciesCatalog.Get(battle.Opponent.Species).Name,
                 PlayerStatus=battle.PlayerPersistentStatus.Condition,OpponentStatus=battle.OpponentPersistentStatus.Condition,

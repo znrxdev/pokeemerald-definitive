@@ -4,7 +4,11 @@ using Emerald.World;
 namespace Emerald.Application;
 
 public sealed record SurfFieldEffectSnapshot002(string Owner,string Phase,int Elapsed,int PartySlot,
-    SpeciesId Species,uint Personality,int BannerX,int BannerTop,int BannerBottom,int MonX,bool MonVisible,int StreakOffset);
+    SpeciesId Species,uint Personality,int BannerX,int BannerTop,int BannerBottom,int MonX,bool MonVisible,int StreakOffset)
+{
+    public bool? Shiny002 {get;init;}
+    public BattleDisplayGender001 Gender002 {get;init;}
+}
 
 public sealed partial class TraversalSession
 {
@@ -33,7 +37,11 @@ public sealed partial class TraversalSession
             if(fx.Phase=="MonExit")monX=120-Math.Min(10,fx.Elapsed)*20;
             bool show=fx.Phase is "MonEnter" or "MonHold" or "MonExit";
             return new(fx.Owner,fx.Phase,fx.Elapsed,fx.Slot,fx.Member.Pokemon.Species,fx.Member.Personality,
-                x,top,bottom,monX,show,fx.StreakX);
+                x,top,bottom,monX,show,fx.StreakX)
+            {
+                Shiny002=PokemonAppearanceRules002.IsShiny(fx.Member),
+                Gender002=BattleCardData001.Gender(fx.Member.Personality,SpeciesCatalog.Get(fx.Member.Pokemon.Species).GenderRatio)
+            };
         }
     }
 

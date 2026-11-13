@@ -29,6 +29,7 @@ public sealed partial class EncounterBattleSession067
     public PokerusExitResult122? PokerusExit {get;private set;}
     private readonly PartyPokemon _opponent;
     public uint OpponentPersonality=>_opponent.Personality;
+    public bool? OpponentShiny002=>PokemonAppearanceRules002.IsShiny(_opponent);
     private readonly CaptureContext _captureContext;
     private readonly HashSet<int> _participants=[];
     private readonly Dictionary<int,MoveLearningSession> _learning=[];

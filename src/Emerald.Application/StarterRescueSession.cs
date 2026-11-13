@@ -11,6 +11,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
     private ref Sfc32Random Random => ref state.Random;
     private string? _owner;private string _phase="Idle",_message="";private int _starter=1,_action,_move;private bool _yes=true;private long _revision;
     private PartyBattleSession? _battle;
+    private bool? _opponentShiny002;
     private readonly List<CampaignTurn066> _turns=[];
     public PartyState Party => state.Party;
     public string? LastOutcome {get;private set;}
@@ -22,7 +23,9 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
             if(_owner is null)return null;var b=_battle?.Battle;
             var moves=b?.PlayerMoves.Select(m=>new CampaignMoveView(m,MoveCatalog.Get(m).Name,b.PlayerPp[m],MoveCatalog.Get(m).Pp){Type=MoveCatalog.Get(m).Type}).ToArray()??[];
             return new(_owner,_revision,_phase,_starter,_yes,_action,_move,_message,b?.Player.Species,b?.Opponent.Species,b?.Player.Level??0,b?.Opponent.Level??0,b?.PlayerHp??0,b?.Player.CalculateStats().Hp??0,b?.OpponentHp??0,b?.Opponent.CalculateStats().Hp??0,moves,LastOutcome,state.RandomState)
-            { PlayerIdentity003=Party.Active?.Personality??0,PlayerGender=Party.Active is {} mon?BattleCardData001.Gender(mon.Personality,SpeciesCatalog.Get(mon.Pokemon.Species).GenderRatio):null,PlayerExperience=Party.Active is {} active?BattleExperienceView001.From(active.Pokemon):null };
+            { PlayerIdentity003=Party.Active?.Personality??0,PlayerShiny002=Party.Active is {} displayed?PokemonAppearanceRules002.IsShiny(displayed):null,
+                OpponentShiny002=_opponentShiny002,
+                PlayerGender=Party.Active is {} mon?BattleCardData001.Gender(mon.Personality,SpeciesCatalog.Get(mon.Pokemon.Species).GenderRatio):null,PlayerExperience=Party.Active is {} active?BattleExperienceView001.From(active.Pokemon):null };
         }
     }
     public bool ExecuteChooseStarter(string execution)
@@ -95,9 +98,12 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
             };
         }
         var opponent=CampaignBattleRules066.Create(SpeciesId.Zigzagoon,2,ref pending);
+        // The scripted wild creation uses OTID_STRUCT_PLAYER_ID and the fresh
+        // zero modifier. This presentation projection never draws another PID.
+        bool opponentShiny=PokemonAppearanceRules002.IsShiny(opponent.Personality,state.PlayerIdentity!.OriginalTrainerId,false);
         var candidate=new PartyState();candidate.Add(player);candidate.SelectActive(0);
         _=new PartyBattleSession(candidate,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),deferVictoryRewards:true,criticalOptions:new(FirstBattle:true));
-        Random=pending;
+        Random=pending;_opponentShiny002=opponentShiny;
         Party.Add(player);Party.SelectActive(0);world.SetVar("VAR_STARTER_MON",_starter);world.SetVar("VAR_RESULT",_starter);
         state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterCaught(species);
         state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterSeen(opponent.Pokemon.Species);

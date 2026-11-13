@@ -16,7 +16,7 @@ public partial class BattleOverlay066 : Control
     private long _messageClock008;
     private Texture2D _continueArrow008=null!;
     private string? _arrowOwner008;
-    private readonly Dictionary<(SpeciesId Species, bool Player, bool Female), SpriteSource> _sprites = [];
+    private readonly Dictionary<(SpeciesId Species, bool Player, bool Female, bool Shiny), SpriteSource> _sprites = [];
     public bool ShowSafeAreas { get; set; }
     public BattleVisualSample003? Visual003 {get;set;}
     private Texture2D? _worldBefore003;
@@ -68,28 +68,31 @@ public partial class BattleOverlay066 : Control
             foreach(bool player in new[]{false,true})
             {
                 var id=(SpeciesId)asset.Species;
-                if (!_sprites.ContainsKey((id, player, false)))
+                if (!_sprites.ContainsKey((id, player, false, false)))
                     AddSprite(id, player, false, player ? asset.BackResource : asset.FrontResource);
                 string? female = player ? asset.FemaleBackResource : asset.FemaleFrontResource;
                 if (female is not null) AddSprite(id, player, true, female);
             }
+        foreach(var asset in SourceBattleAppearance002.Original)
+            AddSprite((SpeciesId)asset.Species,asset.Player,asset.Female,asset.ShinyResource,shiny:true);
     }
-    private void AddSprite(SpeciesId species, bool player, bool female, string resource)
+    private void AddSprite(SpeciesId species, bool player, bool female, string resource, bool shiny=false)
     {
         var texture = GD.Load<Texture2D>(resource)
             ?? throw new InvalidDataException("Missing verified original battle resource: " + resource);
         using var image = texture.GetImage();
         var ink = image.GetUsedRect();
-        _sprites.Add((species, player, female), new(texture,
+        _sprites.Add((species, player, female, shiny), new(texture,
             new(ink.Position.X, ink.Position.Y, ink.Size.X, ink.Size.Y)));
     }
 
     private SpriteSource SpriteFor(SpeciesId species, bool player)
     {
         var gender = player ? _snapshot?.PlayerGender : _snapshot?.OpponentGender;
-        if (gender == BattleDisplayGender001.Female && _sprites.TryGetValue((species, player, true), out var female))
+        bool shiny=(player?_snapshot?.PlayerShiny002:_snapshot?.OpponentShiny002)==true;
+        if (gender == BattleDisplayGender001.Female && _sprites.TryGetValue((species, player, true, shiny), out var female))
             return female;
-        return _sprites.TryGetValue((species, player, false), out var original) ? original
+        return _sprites.TryGetValue((species, player, false, shiny), out var original) ? original
             : throw new NotSupportedException("Original battle sprite unavailable for " + species);
     }
 

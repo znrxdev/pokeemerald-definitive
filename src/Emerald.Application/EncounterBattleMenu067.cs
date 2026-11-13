@@ -44,6 +44,7 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
                 Terrain002=battle.Terrain002,
                 PlayerAirborne002=state.PlayerAirborne002,OpponentAirborne002=state.OpponentAirborne002,
                 PlayerIdentity003=battle.Party.Active!.Personality,OpponentIdentity003=battle.OpponentPersonality,
+                PlayerShiny002=PokemonAppearanceRules002.IsShiny(battle.Party.Active!),OpponentShiny002=battle.OpponentShiny002,
                 PlayerName=battle.Party.Active!.Nickname??SpeciesCatalog.Get(state.Player.Species).Name,
                 OpponentName=SpeciesCatalog.Get(state.Opponent.Species).Name,
                 PlayerExperience=BattleExperienceView001.From(battle.Party.Active.Pokemon),

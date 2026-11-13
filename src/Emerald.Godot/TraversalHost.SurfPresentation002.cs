@@ -12,7 +12,7 @@ public partial class TraversalHost
     private int _surfBlobGender002 = -1;
     private long _surfBobStart002 = -1;
     private Dictionary<int, DexCry002>? _surfCries002;
-    private readonly Dictionary<int, Texture2D> _surfMonTextures002 = [];
+    private readonly Dictionary<string, Texture2D> _surfMonTextures002 = [];
 
     private bool PresentSurf002(TraversalSnapshot world, Facing facing, bool walking)
     {
@@ -146,11 +146,15 @@ public partial class TraversalHost
         if (!PokedexCatalog002.Original.TrySpecies(effect.Species, out var species))
             throw new InvalidDataException("Surf Pokémon has no source presentation identity.");
         int national = species.NationalNumber;
-        if (!_surfMonTextures002.TryGetValue(national, out var texture))
+        string resource=effect.Shiny002==true
+            ? SourceBattleAppearance002.ShinyResource(effect.Species,false,effect.Gender002)
+            : effect.Gender002==BattleDisplayGender001.Female&&SourceBattleSpecies002.Find(effect.Species)?.FemaleFrontResource is {} female
+                ? female : $"res://PokedexOriginal002/species/{national}.png";
+        if (!_surfMonTextures002.TryGetValue(resource, out var texture))
         {
-            texture = GD.Load<Texture2D>($"res://PokedexOriginal002/species/{national}.png")
+            texture = GD.Load<Texture2D>(resource)
                 ?? throw new InvalidDataException("Original Surf Pokémon sprite missing.");
-            _surfMonTextures002.Add(national, texture);
+            _surfMonTextures002.Add(resource, texture);
         }
         _surfMon002.Texture = texture;
         _surfMon002.Position = new(effect.MonX, 80);

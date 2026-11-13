@@ -177,10 +177,10 @@ public sealed class BattleVisualPlayback003
     private static CampaignBattleSnapshot Participant(CampaignBattleSnapshot view,CampaignBattleSnapshot source,int actor)
         =>actor==0?view with{Player=source.Player,PlayerIdentity003=source.PlayerIdentity003,PlayerName=source.PlayerName,
             PlayerLevel=source.PlayerLevel,PlayerHp=source.PlayerHp,PlayerMaxHp=source.PlayerMaxHp,
-            PlayerStatus=source.PlayerStatus,PlayerGender=source.PlayerGender,PlayerExperience=source.PlayerExperience}
+            PlayerStatus=source.PlayerStatus,PlayerGender=source.PlayerGender,PlayerExperience=source.PlayerExperience,PlayerShiny002=source.PlayerShiny002}
         :view with{Opponent=source.Opponent,OpponentIdentity003=source.OpponentIdentity003,OpponentName=source.OpponentName,
             OpponentLevel=source.OpponentLevel,OpponentHp=source.OpponentHp,OpponentMaxHp=source.OpponentMaxHp,
-            OpponentStatus=source.OpponentStatus,OpponentGender=source.OpponentGender};
+            OpponentStatus=source.OpponentStatus,OpponentGender=source.OpponentGender,OpponentShiny002=source.OpponentShiny002};
     private void DamageMessages(ActionResult action,int actor,CampaignBattleSnapshot current)
     {
         if(action.Damage is not {} damage || !action.Hit)return;
@@ -361,7 +361,7 @@ public sealed class BattleVisualPlayback003
         if(playerChanged)
         {
             if(before.PlayerHp>0)Add(BattleVisualKind003.Recall,0,24,Visual(before));
-            var entered=Visual(before with{Player=final.Player,PlayerIdentity003=final.PlayerIdentity003,PlayerHp=final.PlayerEntryHp003??final.PlayerHp,PlayerMaxHp=final.PlayerMaxHp,PlayerLevel=final.PlayerLevel,PlayerName=final.PlayerName,PlayerStatus=final.PlayerStatus,PlayerExperience=final.PlayerExperience,PlayerGender=final.PlayerGender});
+            var entered=Visual(before with{Player=final.Player,PlayerIdentity003=final.PlayerIdentity003,PlayerHp=final.PlayerEntryHp003??final.PlayerHp,PlayerMaxHp=final.PlayerMaxHp,PlayerLevel=final.PlayerLevel,PlayerName=final.PlayerName,PlayerStatus=final.PlayerStatus,PlayerExperience=final.PlayerExperience,PlayerGender=final.PlayerGender,PlayerShiny002=final.PlayerShiny002});
             Add(BattleVisualKind003.SendOut,0,BattleEntranceTiming008.SendOutTicks,entered);
         }
         if(opponentChanged&&!deferredOpponent)

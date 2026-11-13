@@ -115,6 +115,10 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
                 b.Player.Species,b.Opponent.Species,b.Player.Level,b.Opponent.Level,b.PlayerHp,b.Player.CalculateStats().Hp,b.OpponentHp,b.Opponent.CalculateStats().Hp,
                 moves,Phase==WallyTutorialPhase002.Capture?"Captured":_session.Phase==PartyBattlePhase.Won?"Won":null,state.RandomState)
             { PlayerIdentity003=_zigzagoon!.Personality,OpponentIdentity003=_ralts!.Personality,
+                // These freshly generated temporary NPC mons have a known zero
+                // shinyModifier, although no player acquisition origin is attached.
+                PlayerShiny002=PokemonAppearanceRules002.IsShiny(_zigzagoon.Personality,_zigzagoon.OriginalTrainerId!.Value,false),
+                OpponentShiny002=PokemonAppearanceRules002.IsShiny(_ralts.Personality,_ralts.OriginalTrainerId!.Value,false),
                 PlayerTrainerSymbol002="TRAINER_PIC_WALLY",CatchTutorial002=true,
                 PlayerTrainerStanding002=Phase is WallyTutorialPhase002.Recall or WallyTutorialPhase002.ChooseBag or WallyTutorialPhase002.OpenBag or WallyTutorialPhase002.Bag or WallyTutorialPhase002.Capture,
                 PlayerName="ZIGZAGOON",OpponentName="RALTS",PlayerStatus=b.PlayerPersistentStatus.Condition,OpponentStatus=b.OpponentPersistentStatus.Condition,

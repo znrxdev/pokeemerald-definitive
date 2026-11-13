@@ -11,6 +11,7 @@ public partial class TraversalHost
     private readonly List<string> _surfProofPhases002 = [];
     private int _surfProofStep002;
     private string? _surfSavedFingerprint002;
+    private object? _surfAppearanceProof002;
 
     private void CaptureSurf002(string tag)
     {
@@ -31,7 +32,11 @@ public partial class TraversalHost
             Inject(null);
             if (!_surfProofPhases002.Contains(effect.Phase)) _surfProofPhases002.Add(effect.Phase);
             if (effect.Phase == "MonHold" && effect.Elapsed is >= 12 and < 25 && _surfMon002?.Visible == true)
+            {
+                _surfAppearanceProof002 ??= new{effect.Species,effect.Personality,effect.Gender002,effect.Shiny002,
+                    Resource=_surfMon002.Texture.ResourcePath,effect.MonX,CenterY=80};
                 CaptureSurf002("surf-original-field-move");
+            }
             if (view.Phase == "SurfMount" && view.RemainingTicks is > 9 and < 21 && _surfBlob002?.Visible == true)
                 CaptureSurf002("surf-original-mount");
             return;
@@ -167,6 +172,7 @@ public partial class TraversalHost
                 Fingerprint = PersistentFingerprint(_session), LoadedOnWaterFingerprint = _surfSavedFingerprint002,
                 SaveSha256 = Convert.ToHexString(SHA256.HashData(System.IO.File.ReadAllBytes(SaveFile))),
                 Phases = _surfProofPhases002, Captures = _surfProofFrames002.Order().ToArray(),
+                Appearance = _surfAppearanceProof002,
                 Cry = _cries001?.Receipts001, GameplayAutonomy = "NOT_TESTED"
             }, new JsonSerializerOptions { WriteIndented = true });
         _finishing = true;
