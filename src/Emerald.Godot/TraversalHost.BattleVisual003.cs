@@ -63,6 +63,7 @@ public partial class TraversalHost
             worldRipple002:_session.IsSurfing002 && _session.WildMenu is not null);
         var sample=_battleVisual003.Sample;
         _cries001?.ObserveSendOut(sample,_productOptions);
+        _cries001?.ObserveFaint002(sample,_productOptions);
         if(!wasBusy&&sample.Event?.Kind==BattleVisualKind003.Transition)
         {
             // Previous rendered viewport still contains the world at this
@@ -187,7 +188,17 @@ public partial class TraversalHost
         var capture=!ReferenceEquals(previousWildResult,wildResult)&&wildResult is {Accepted:true}
             ?wildResult.Presentation006:null;
         var after=RawBattle003();
-        if(after is not null)after=after with{PlayerEntryHp003=partyBefore.Slots.FirstOrDefault(p=>p?.Personality==after.PlayerIdentity003)?.Hp,OpponentEntryHp003=foeBefore?.Slots.FirstOrDefault(p=>p?.Personality==after.OpponentIdentity003)?.Hp};
+        if (after is not null)
+        {
+            var playerEntry = partyBefore.Slots.FirstOrDefault(member => member?.Personality == after.PlayerIdentity003);
+            var foeEntry = foeBefore?.Slots.FirstOrDefault(member => member?.Personality == after.OpponentIdentity003);
+            after = after with
+            {
+                PlayerEntryHp003 = playerEntry?.Hp, OpponentEntryHp003 = foeEntry?.Hp,
+                PlayerEntryStatus002 = playerEntry?.Status.Condition,
+                OpponentEntryStatus002 = foeEntry?.Status.Condition
+            };
+        }
         if(before?.Player is not null&&before.Opponent is not null)
         {
             bool changed=after is null||before.PlayerIdentity003!=after.PlayerIdentity003||before.OpponentIdentity003!=after.OpponentIdentity003;

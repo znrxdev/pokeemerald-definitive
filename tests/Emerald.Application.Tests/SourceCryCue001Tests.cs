@@ -37,7 +37,7 @@ public sealed class SourceCryCue001Tests
         var b = new SourceCryBoundary001();
         var invalid = b.ObserveStarter(View("ConfirmStarter") with { StarterSelection = 99 });
         Assert.Null(invalid!.Cue); Assert.Equal("SOURCE_PCM_UNAVAILABLE", invalid.Status);
-        var absent = b.ObserveSendOut(Send(View() with { Opponent = SpeciesId.Duskull }, 1, 48));
+        var absent = b.ObserveSendOut(Send(View() with { Opponent = (SpeciesId)65535 }, 1, 48));
         Assert.Null(absent!.Cue); Assert.Equal("SOURCE_PCM_UNAVAILABLE", absent.Status);
         Assert.Null(SourceCryBoundary001.Resource((SpeciesId)65535));
     }
@@ -96,23 +96,68 @@ public sealed class SourceCryCue001Tests
     }
 
     [Theory]
-    [InlineData(10, 21, PrimaryStatusCondition.None, "MODE_WEAK_UNSUPPORTED")]
-    [InlineData(0, 21, PrimaryStatusCondition.None, "MODE_WEAK_UNSUPPORTED")]
-    [InlineData(21, 21, PrimaryStatusCondition.Poison, "MODE_WEAK_UNSUPPORTED")]
+    [InlineData(10, 20, PrimaryStatusCondition.None, "SOURCE_PCM_MODE_AVAILABLE")]
+    [InlineData(10, 21, PrimaryStatusCondition.None, "SOURCE_PCM_MODE_AVAILABLE")]
+    [InlineData(0, 21, PrimaryStatusCondition.None, "INVALID_HP")]
+    [InlineData(21, 21, PrimaryStatusCondition.Poison, "SOURCE_PCM_MODE_AVAILABLE")]
     [InlineData(22, 21, PrimaryStatusCondition.None, "INVALID_HP")]
     [InlineData(0, 0, PrimaryStatusCondition.None, "INVALID_HP")]
-    public void WeakStatusKoAndInvalidHpNeverPlayTheNormalCry(ushort hp, ushort max, PrimaryStatusCondition status, string expected)
+    public void WeakSendOutUsesTheModeResourceAndInvalidHpRemainsSilent(ushort hp, ushort max, PrimaryStatusCondition status, string expected)
     {
         var b = new SourceCryBoundary001();
         var result = b.ObserveSendOut(Send(View() with { PlayerHp = hp, PlayerMaxHp = max, PlayerStatus = status }, 0, 48))!;
-        Assert.Null(result.Cue); Assert.Equal(expected, result.Status);
+        Assert.Equal(expected, result.Status);
+        if (expected == "INVALID_HP") { Assert.Null(result.Cue); return; }
+        Assert.Equal("CRY_MODE_WEAK", result.Cue!.Mode);
+        Assert.Equal("res://BattleCriesOriginal002/252-weak.wav", result.Cue.Resource);
+        Assert.True(result.Cue.VolumeRendered);
+        Assert.True(result.Cue.DucksBattleMusic);
     }
 
     [Fact]
     public void FirstGreenHpAboveIntegerHalfThresholdIsNormal()
     {
         var b = new SourceCryBoundary001();
-        Assert.NotNull(b.ObserveSendOut(Send(View() with { PlayerHp = 11, PlayerMaxHp = 21 }, 0, 48))!.Cue);
+        Assert.Equal("CRY_MODE_NORMAL", b.ObserveSendOut(Send(View() with { PlayerHp = 11, PlayerMaxHp = 21 }, 0, 48))!.Cue!.Mode);
+    }
+
+    [Fact]
+    public void WildAppearanceIgnoresTheBallReleaseModePredicate()
+    {
+        var b = new SourceCryBoundary001();
+        var view = View() with { OpponentHp = 4, OpponentStatus = PrimaryStatusCondition.Sleep, Opponent=SpeciesId.Duskull };
+        var clip = new BattleVisualEvent003(7, BattleVisualKind003.WildEntrance, 1, 36, view, view);
+        var sample = new BattleVisualSample003(view, clip, 24, true, BattleTransition003.Slice, null, 0);
+        Assert.Null(b.ObserveSendOut(sample));
+        var cry = b.ObserveSendOut(sample with { Tick = 25 })!.Cue!;
+        Assert.Equal("CRY_MODE_NORMAL", cry.Mode);
+        Assert.Equal("res://PokedexOriginal002/cries/355.wav", cry.Resource);
+        Assert.Equal(25, cry.SourcePan);
+        Assert.Null(b.ObserveSendOut(sample with { Tick = 30 }));
+    }
+
+    [Theory]
+    [InlineData(0,false,"CRY_MODE_FAINT",-25)]
+    [InlineData(1,false,"CRY_MODE_FAINT",25)]
+    [InlineData(0,true,"CRY_MODE_NORMAL",25)]
+    [InlineData(1,true,"CRY_MODE_FAINT",25)]
+    public void FaintCrySelectsTheCorrectControllerAndOnlyPlaysOnce(int actor,bool wally,string mode,int pan)
+    {
+        var b = new SourceCryBoundary001();
+        var view = View() with { CatchTutorial002 = wally, PlayerHp = (ushort)(actor == 0 ? 0 : 20),
+            OpponentHp = (ushort)(actor == 1 ? 0 : 14) };
+        var clip = new BattleVisualEvent003(7, BattleVisualKind003.Faint, actor, 97, view, view);
+        var sample = new BattleVisualSample003(view, clip, 0, true, BattleTransition003.Slice, null, 0);
+        var cry = b.ObserveFaint(sample)!.Cue!;
+        Assert.Equal(mode, cry.Mode);
+        Assert.Equal(pan, cry.SourcePan);
+        Assert.Equal(actor==0?SpeciesId.Treecko:SpeciesId.Zigzagoon,cry.Species);
+        Assert.Equal(mode=="CRY_MODE_FAINT",cry.VolumeRendered);
+        Assert.True(cry.DucksBattleMusic);
+        Assert.Equal(120,cry.SourceVolume);
+        Assert.Null(b.ObserveFaint(sample with{Tick=64}));
+        Assert.Null(b.ObserveFaint(sample with{Tick=66}));
+        Assert.Null(b.ObserveSendOut(sample));
     }
 
     [Fact]

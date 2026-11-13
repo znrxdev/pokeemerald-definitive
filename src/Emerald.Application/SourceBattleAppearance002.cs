@@ -12,6 +12,7 @@ public static class SourceBattleAppearance002
 {
     private sealed record Document(int Schema,SourceBattleAppearanceAsset002[] Species);
     public static IReadOnlyList<SourceBattleAppearanceAsset002> Original {get;}=Load();
+    public static bool SupportsSpecies(SpeciesId species) => Original.Any(row => row.Species == (ushort)species);
 
     private static IReadOnlyList<SourceBattleAppearanceAsset002> Load()
     {

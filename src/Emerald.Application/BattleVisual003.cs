@@ -40,6 +40,8 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     [System.Text.Json.Serialization.JsonIgnore]
     public bool WallyRecall002 => Kind == BattleVisualKind003.Recall && Actor == 0 && Before.CatchTutorial002;
     [System.Text.Json.Serialization.JsonIgnore]
+    public bool WallyFaint002 => Kind == BattleVisualKind003.Faint && Actor == 0 && Before.CatchTutorial002;
+    [System.Text.Json.Serialization.JsonIgnore]
     public SourceWallyPresentation002.SendOut? WallySendOut002 { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? ShinyStartTick002 {get;init;}
@@ -47,9 +49,11 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     // audiovisual equivalence and audible owner verification.
     public BattleSoundCue003 Sound => new(
         StatChange002?.Sound ?? (WallyRecall002 ? SourceWallyPresentation002.RecallSound :
+            Kind == BattleVisualKind003.Faint && !WallyFaint002 ? "SE_FAINT" :
             Kind == BattleVisualKind003.ItemUse002 ? "SE_USE_ITEM" :
             Move is { } move ? $"move:{move}:{Kind}" : $"battle:{Kind}"),
-        WallyRecall002 || Kind is BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002
+        WallyRecall002 || Kind == BattleVisualKind003.Faint && !WallyFaint002 ||
+            Kind is BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002
             or BattleVisualKind003.ItemUse002 or BattleVisualKind003.StatChange002
             ? BattleSoundAvailability003.SourceMidiRendered : BattleSoundAvailability003.NotAvailable);
 }
@@ -397,13 +401,21 @@ public sealed class BattleVisualPlayback003
         if(playerChanged)
         {
             if(before.PlayerHp>0)Add(BattleVisualKind003.Recall,0,24,Visual(before));
-            var entered=Visual(before with{Player=final.Player,PlayerIdentity003=final.PlayerIdentity003,PlayerHp=final.PlayerEntryHp003??final.PlayerHp,PlayerMaxHp=final.PlayerMaxHp,PlayerLevel=final.PlayerLevel,PlayerName=final.PlayerName,PlayerStatus=final.PlayerStatus,PlayerExperience=final.PlayerExperience,PlayerGender=final.PlayerGender,PlayerShiny002=final.PlayerShiny002});
+            var entered = Visual(Participant(before,final,0) with
+            {
+                PlayerHp = final.PlayerEntryHp003 ?? final.PlayerHp,
+                PlayerStatus = final.PlayerEntryStatus002 ?? final.PlayerStatus
+            });
             Add(BattleVisualKind003.SendOut,0,BattleEntranceTiming008.SendOutTicks,entered);
         }
         if(opponentChanged&&!deferredOpponent)
         {
             if(before.OpponentHp>0)Add(BattleVisualKind003.Recall,1,24,Visual(before));
-            Add(BattleVisualKind003.SendOut,1,BattleEntranceTiming008.SendOutTicks,Visual(final));
+            Add(BattleVisualKind003.SendOut,1,BattleEntranceTiming008.SendOutTicks,Visual(final with
+            {
+                OpponentHp = final.OpponentEntryHp003 ?? final.OpponentHp,
+                OpponentStatus = final.OpponentEntryStatus002 ?? final.OpponentStatus
+            }));
         }
         var current=_pending.Count>0?_pending.Last().After:_shown!;
         bool[] fainted=[false,false];
@@ -411,8 +423,11 @@ public sealed class BattleVisualPlayback003
         {
             if(fainted[actor])return;fainted[actor]=true;
             string name=Name(current,actor);
+            // Keep the preceding text on screen during the cry, script pause
+            // and fall. The native printstring follows the faint controller.
+            int duration = SourceCryBoundary001.FaintFallTick + (actor==0 && current.CatchTutorial002 ? 1 : 32);
+            Add(BattleVisualKind003.Faint,actor,duration,current);
             current=Visual(current,(actor==1?"Foe ":"")+name+" fainted!");
-            Add(BattleVisualKind003.Faint,actor,32,current);
             if(actor==1 && final.Outcome=="Won")current=current with{Outcome="Won"};
             if(actor==0 && final.Outcome=="Lost")current=current with{Outcome="Lost"};
             Message("Faint",actor,current,current.Message,automatic002:false);

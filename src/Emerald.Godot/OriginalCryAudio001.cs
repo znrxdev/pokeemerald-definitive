@@ -17,6 +17,8 @@ public partial class OriginalCryAudio001 : Node
     private string? _bus;
     private byte[] _pokedexPcm002 = [];
     private int _pokedexRate002;
+    private bool _duckBattleMusic002;
+    internal bool DucksBattleMusic002 => _duckBattleMusic002 && _voice?.Playing == true;
     internal int PokedexSampleCursor002 { get; private set; }
     internal int PokedexSampleMixRate002 => (int)AudioServer.GetMixRate();
     public IReadOnlyList<object> Receipts001 => _receipts.ToArray();
@@ -37,6 +39,9 @@ public partial class OriginalCryAudio001 : Node
 
     public void ObserveSendOut(BattleVisualSample003? sample, GameOptions? options = null)
     { Play(_boundary.ObserveSendOut(sample), options ?? new()); }
+
+    public void ObserveFaint002(BattleVisualSample003? sample, GameOptions? options = null)
+    { Play(_boundary.ObserveFaint(sample), options ?? new()); }
 
     public void ObserveRegistration008(BattleVisualSample003 sample, GameOptions? options=null)
     { Play(_boundary.ObserveRegistration008(sample), options??new()); }
@@ -91,22 +96,25 @@ public partial class OriginalCryAudio001 : Node
             stream = GD.Load<AudioStreamWav>(cue.Resource);
             if (stream is null)
             { _receipts.Add(new { cue.Owner, cue.Boundary, cue.Sequence, cue.Species, Status = "RESOURCE_LOAD_FAILED", cue.Resource }); return; }
-            if (stream.MixRate != sampleRate || stream.Stereo || stream.LoopMode != AudioStreamWav.LoopModeEnum.Disabled)
+            if (stream.MixRate != (cue.VolumeRendered ? 44100 : sampleRate) || stream.Stereo != cue.VolumeRendered ||
+                cue.VolumeRendered && stream.Format != AudioStreamWav.FormatEnum.Format16Bits ||
+                stream.LoopMode != AudioStreamWav.LoopModeEnum.Disabled)
                 throw new InvalidDataException("Original cry resource import changed sample rate, channels or looping.");
             _resources.Add(cue.Resource, stream);
         }
         _voice.Stop(); _voice.Stream = stream; _voice.PitchScale = 1;
-        _voice.VolumeDb = Mathf.LinearToDb(cue.SourceVolume / 127f);
+        _voice.VolumeDb = cue.VolumeRendered ? 0 : Mathf.LinearToDb(cue.SourceVolume / 127f);
         _panner.Pan = options.MonoSound ? 0 : cue.SourcePan / 64f;
+        _duckBattleMusic002 = cue.DucksBattleMusic;
         _voice.Play();
         _receipts.Add(new
         {
             cue.Owner, cue.Boundary, cue.Sequence, cue.Species, cue.Mode, cue.Resource,
             Status = _voice.Playing ? "PLAYBACK_STARTED" : "PLAYBACK_START_FAILED",
             SampleRate = stream.MixRate, stream.Stereo, stream.Format, Seconds = stream.GetLength(),
-            Volume = cue.SourceVolume, Pan = _panner.Pan, options.MonoSound,
+            Volume = cue.SourceVolume, cue.VolumeRendered, Pan = _panner.Pan, options.MonoSound,
             DataSha256 = Convert.ToHexString(SHA256.HashData(stream.Data)), PhysicsFrame = Engine.GetPhysicsFrames(),
-            EvidenceBoundary = "Playback flag is not captured output or audible acceptance; normal source PCM, no GBA mixer/ADPCM parity claim"
+            EvidenceBoundary = "Original PCM and playback state. Host mixing and audible acceptance require separate evidence."
         });
     }
 

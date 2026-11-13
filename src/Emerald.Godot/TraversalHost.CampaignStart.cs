@@ -78,7 +78,7 @@ public partial class TraversalHost
         BindCampaignActor(_avatar,_campaignActors.Find(_session.PlayerGender==0?"OBJ_EVENT_GFX_BRENDAN_NORMAL":"OBJ_EVENT_GFX_MAY_NORMAL")!);
         SetupProductUi();
         _cries001=new();AddChild(_cries001);
-        _sourceSounds005 = new();
+        _sourceSounds005 = new() { BattleCries002 = _cries001 };
         AddChild(_sourceSounds005);
         _centerHeal005 = new() { ZIndex = 14, Visible = false };
         _viewport.AddChild(_centerHeal005);

@@ -160,6 +160,12 @@ public partial class BattleOverlay066 : Control
             ? wally.HealthboxOffset.HasValue
             : s.PlayerAirborne002||Visual003 is null||Visual003.PlayerVisible||
                 Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut}&&Visual003.Tick>=BattleEntranceTiming008.SendOutCryTick;
+        if (Visual003 is { Event: { Kind: BattleVisualKind003.Faint, WallyFaint002: false } faint } faintView &&
+            faintView.Tick >= SourceCryBoundary001.FaintFallTick)
+        {
+            if (faint.Actor == 0) showPlayerHud = false;
+            else showOpponentHud = false;
+        }
         if(showOpponentHud)Hud(BattleLayout001.OpponentHud,s.OpponentName??DisplayName(s.Opponent),s.OpponentLevel,s.OpponentHp,s.OpponentMaxHp,s.OpponentStatus,false,s.OpponentGender,null);
         if(showPlayerHud)
         {

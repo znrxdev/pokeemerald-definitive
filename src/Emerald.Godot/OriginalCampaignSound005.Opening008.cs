@@ -25,6 +25,7 @@ public partial class OriginalCampaignSound005
     private AudioStreamPlayer _moveCry008 = null!;
     private SourceSoundRequest? _fieldCry008;
     private bool _fieldCryBusy008;
+    internal OriginalCryAudio001? BattleCries002 { get; set; }
     private float _fieldCryReleaseSeconds008;
     private float MusicFadeProgress008 => (float)Math.Clamp(_musicFadeElapsed008 / _musicFadeSeconds008, 0, 1);
     private float MusicFadeWeight008
@@ -57,6 +58,7 @@ public partial class OriginalCampaignSound005
     private void ApplyMusicGain008()
     {
         float duck = (_fieldCry008 is null ? _moveCry008.Playing : _fieldCryBusy008) ? 85f / 256 : 1;
+        if (BattleCries002?.DucksBattleMusic002 == true) duck = 85f / 256;
         if (PokedexOpen002) duck *= 0.5f;
         float fade = _outgoingTrack008 is null ? 1 : MusicFadeWeight008;
         _music.VolumeLinear = IncomingMusicGain012 * duck;
@@ -199,6 +201,10 @@ public partial class OriginalCampaignSound005
             int soundTick=shinyStart+SourceShinyPresentation002.FirstSpawn();
             if(sample.Tick<=soundTick&&sample.Tick+ticks>soundTick)PlayShiny002(shiny,soundTick,mono);
         }
+        if (sample.Event is { Kind: BattleVisualKind003.Faint, WallyFaint002: false } faint &&
+            sample.Tick <= SourceCryBoundary001.FaintSoundTick &&
+            sample.Tick + ticks > SourceCryBoundary001.FaintSoundTick)
+            PlayPannedBattleCue002(faint.Sound.Cue, faint.Actor, mono);
         if (sample.Event?.WallyRecall002 == true && sample.Tick == SourceWallyPresentation002.RecallSoundTick)
             Play(SourceWallyPresentation002.RecallSound);
         if (sample.Event is { Kind: BattleVisualKind003.ItemUse002 } && sample.Tick == 0)

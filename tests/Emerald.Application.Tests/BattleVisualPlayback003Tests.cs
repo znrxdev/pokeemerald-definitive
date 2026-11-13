@@ -424,9 +424,32 @@ public sealed class BattleVisualPlayback003Tests
             BattleVisualKind003.Hp,BattleVisualKind003.Faint,BattleVisualKind003.Message,BattleVisualKind003.SendOut,
             BattleVisualKind003.Message,BattleVisualKind003.Settle},events.Select(e=>e.Kind));
         Assert.DoesNotContain(events,e=>e.Kind==BattleVisualKind003.Recall);
-        Assert.Equal((uint)200,events.Single(e=>e.Kind==BattleVisualKind003.Faint).Before.OpponentIdentity003);
+        var faint = events.Single(e=>e.Kind==BattleVisualKind003.Faint);
+        Assert.Equal((uint)200,faint.Before.OpponentIdentity003);
+        Assert.Equal((ushort)0,faint.Before.OpponentHp);
+        Assert.Equal(97,faint.Duration);
+        Assert.Equal("SE_FAINT",faint.Sound.Cue);
+        Assert.DoesNotContain("fainted!",faint.After.Message);
+        Assert.Contains("fainted!",events.Single(e=>e.MessageTag008=="Faint").After.Message);
         Assert.Equal((uint)201,events.Last().After.OpponentIdentity003);
         visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
+    }
+
+    [Fact]
+    public void SwitchInUsesTheEntryStatusBeforeAnOpponentCanInflictPoison()
+    {
+        var before = Snapshot();
+        var after = before with { Revision = 2, PlayerIdentity003 = 101, PlayerHp = 25,
+            PlayerEntryHp003 = 60, PlayerEntryStatus002 = PrimaryStatusCondition.None,
+            PlayerStatus = PrimaryStatusCondition.Poison };
+        var visual = Ready(before);
+        visual.Commit(before,after,Turn(NoAction,Damage(MoveId.Tackle,35),25,60));
+        var send = Assert.Single(visual.Pending,e=>e.Kind==BattleVisualKind003.SendOut);
+        Assert.Equal((ushort)60,send.After.PlayerHp);
+        Assert.Equal(PrimaryStatusCondition.None,send.After.PlayerStatus);
+        visual.CompleteForTest();
+        Assert.Equal(after,visual.Sample.Snapshot);
+        Assert.Equal(PrimaryStatusCondition.Poison,visual.Sample.Snapshot!.PlayerStatus);
     }
 
     [Fact]

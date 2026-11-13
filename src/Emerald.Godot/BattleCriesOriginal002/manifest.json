@@ -1,0 +1,304 @@
+{
+  "Schema": 1,
+  "Assets": [
+    {
+      "Species": 72,
+      "Mode": "weak",
+      "Frames": 42631,
+      "Sha256": "032c52032ecff81749cd5a7759432bbc555089df9f5d31f77b2e7ba3b07d9c19"
+    },
+    {
+      "Species": 72,
+      "Mode": "faint",
+      "Frames": 45620,
+      "Sha256": "48ce1fdd6c3e25c95b513ac9eda429495c9889a1df092d0fe32f178eca397a70"
+    },
+    {
+      "Species": 100,
+      "Mode": "weak",
+      "Frames": 62017,
+      "Sha256": "4a66e18f1ce3a147110e6a4b1e381fb7411be5d878ef2d9f61eaf9c9d96f53d3"
+    },
+    {
+      "Species": 100,
+      "Mode": "faint",
+      "Frames": 66477,
+      "Sha256": "ab118d63a55554c2862978122afe81b95125094b7f9c7f8ea110808395941da5"
+    },
+    {
+      "Species": 118,
+      "Mode": "weak",
+      "Frames": 28507,
+      "Sha256": "b903af0a3b029158c22d66931805cb72f7fe4e8f4ff943d4a5941e213526d4a5"
+    },
+    {
+      "Species": 118,
+      "Mode": "faint",
+      "Frames": 30363,
+      "Sha256": "0d09e54b7750f7092c14d0ef5bb1d62b965431178f84bb064c9e5c40ed78c113"
+    },
+    {
+      "Species": 183,
+      "Mode": "weak",
+      "Frames": 35726,
+      "Sha256": "8e3746eded40dbef620bb602a8abe729f0f14bd68c7984cbb2c184a271015175"
+    },
+    {
+      "Species": 183,
+      "Mode": "faint",
+      "Frames": 38149,
+      "Sha256": "98a9b9b8697230e2b59d0cb05c58070316001e0ec83d71da6f2ecce00f1335d8"
+    },
+    {
+      "Species": 252,
+      "Mode": "weak",
+      "Frames": 32645,
+      "Sha256": "aaceb2c3937ddfa1808aa279b3ee7899c8ea0255148d92e4cc11d5344a7401b9"
+    },
+    {
+      "Species": 252,
+      "Mode": "faint",
+      "Frames": 34898,
+      "Sha256": "5d1b3f8f12c86e0b3f8ae540d0249060c5b9038152134e3d3a17646e96912e63"
+    },
+    {
+      "Species": 255,
+      "Mode": "weak",
+      "Frames": 27901,
+      "Sha256": "926b82cb22184829e1b62170827d64b6281bd80e2590b6ff224de4021d96d38e"
+    },
+    {
+      "Species": 255,
+      "Mode": "faint",
+      "Frames": 29685,
+      "Sha256": "f226bdce1017d42f26e0f3f65b3601efcc9b86df661a84cd0f4d49e396353dba"
+    },
+    {
+      "Species": 258,
+      "Mode": "weak",
+      "Frames": 23106,
+      "Sha256": "f0e7c953c5d884baa2c120e821baef41d6ffb63fb6a67df12966e8d3b280704b"
+    },
+    {
+      "Species": 258,
+      "Mode": "faint",
+      "Frames": 24520,
+      "Sha256": "9f427293a382aa58726104a960242dc62cc921911582acb50c3cf833170debf2"
+    },
+    {
+      "Species": 259,
+      "Mode": "weak",
+      "Frames": 44997,
+      "Sha256": "7f86a8a9e0dc817cb09a35175dd8a350e4e8149504836a7847a1cd1439689525"
+    },
+    {
+      "Species": 259,
+      "Mode": "faint",
+      "Frames": 48215,
+      "Sha256": "5055af48b3a9585addccfb37fe1a167a30406ef2b400bd8c37fab6849041a726"
+    },
+    {
+      "Species": 261,
+      "Mode": "weak",
+      "Frames": 26897,
+      "Sha256": "1fd239708f5c3a301e2e5e408bdc45a32adff431ee63fb70961a92d59760935e"
+    },
+    {
+      "Species": 261,
+      "Mode": "faint",
+      "Frames": 28647,
+      "Sha256": "1fadaf072fbe15e501cd073190a17dc403ad51635e5f91b3a73a6dcdd7839e2c"
+    },
+    {
+      "Species": 263,
+      "Mode": "weak",
+      "Frames": 31925,
+      "Sha256": "9101bfb207977509c8554c5d26df7436e08abb7cb787337fcd1a16f34d33cfca"
+    },
+    {
+      "Species": 263,
+      "Mode": "faint",
+      "Frames": 34091,
+      "Sha256": "a3f0596a0d31fae406686734432e9b4bd47cd81f675d16b22223b021e9a8294c"
+    },
+    {
+      "Species": 265,
+      "Mode": "weak",
+      "Frames": 26069,
+      "Sha256": "a57279b3479b70b4a2ae69a4a583a10c6c9705514537e50313c7d070e45b4efa"
+    },
+    {
+      "Species": 265,
+      "Mode": "faint",
+      "Frames": 27734,
+      "Sha256": "4115efe2b0f0b9f858568e1c362eb4f82570f165dc05adbc68b93cf27d11b3cd"
+    },
+    {
+      "Species": 270,
+      "Mode": "weak",
+      "Frames": 15683,
+      "Sha256": "b185c86ba0f951fa8476c6d3bb9886fe5e6fcd1da04b0fb571697640e11c805e"
+    },
+    {
+      "Species": 270,
+      "Mode": "faint",
+      "Frames": 16486,
+      "Sha256": "059590b19c7b7d4ac847db3e4da901a5a97ec339cb5e1542278144b876605378"
+    },
+    {
+      "Species": 273,
+      "Mode": "weak",
+      "Frames": 24414,
+      "Sha256": "82498037d0760a55cf06c5e58a308cbc53b4f45e3f6ffbe38c7fea82db6e2629"
+    },
+    {
+      "Species": 273,
+      "Mode": "faint",
+      "Frames": 25979,
+      "Sha256": "458fe6c63cae1c8c6513863d968c49c001c5db23138112de6f07aa3d70e80191"
+    },
+    {
+      "Species": 276,
+      "Mode": "weak",
+      "Frames": 19646,
+      "Sha256": "c60db1e8aeadfc55db9a75dc7d5db73164b9d71d13b160fbff761f9f7e08c029"
+    },
+    {
+      "Species": 276,
+      "Mode": "faint",
+      "Frames": 20769,
+      "Sha256": "212c7b081e17fdb12e8bceaf796d3de7aa6981ef710d8efdc7679332889aeb7f"
+    },
+    {
+      "Species": 278,
+      "Mode": "weak",
+      "Frames": 33701,
+      "Sha256": "804da79ebe2b73d17fe52bc59041158a4c98a1fb1cde5db9a032794b1a79b6e0"
+    },
+    {
+      "Species": 278,
+      "Mode": "faint",
+      "Frames": 36021,
+      "Sha256": "bad59db48655e4d906972e52a156208302b615f69aba68796c2ccb0e227cb9d8"
+    },
+    {
+      "Species": 279,
+      "Mode": "weak",
+      "Frames": 32500,
+      "Sha256": "33cf613e37905e5789100f3d946958912d61954f4ad4ceff2322bdcd31c5829d"
+    },
+    {
+      "Species": 279,
+      "Mode": "faint",
+      "Frames": 34743,
+      "Sha256": "86ec9fbb6e7afb1ad93c49def66c8bedd06412831bfa65a6ed1c84c080cc8a44"
+    },
+    {
+      "Species": 280,
+      "Mode": "weak",
+      "Frames": 28806,
+      "Sha256": "a154b9b36e434070d2eddd6b45666231ccc142286df1568d66fb9200a10bea6d"
+    },
+    {
+      "Species": 280,
+      "Mode": "faint",
+      "Frames": 30715,
+      "Sha256": "840cfac36b63748be4005109fff968faad1a43adfb9c4f0e4e5f7391d26447f2"
+    },
+    {
+      "Species": 285,
+      "Mode": "weak",
+      "Frames": 26022,
+      "Sha256": "6faea0466f82515027bbd00788a6da15b083eff933489fba8bfa2ff7b80c00fc"
+    },
+    {
+      "Species": 285,
+      "Mode": "faint",
+      "Frames": 27677,
+      "Sha256": "1480c336334e2c442021acc444c06ea66d8f1d42d9661e852b6df0cbfa7612b7"
+    },
+    {
+      "Species": 313,
+      "Mode": "weak",
+      "Frames": 32228,
+      "Sha256": "41275968791914e8524872271fcec3d8d07d7b0ecd6766cbb0e53536f8fd5c6b"
+    },
+    {
+      "Species": 313,
+      "Mode": "faint",
+      "Frames": 34405,
+      "Sha256": "01e002ee878839f03b5099f2e66735d453f56d25554e26940b936de53ce55169"
+    },
+    {
+      "Species": 316,
+      "Mode": "weak",
+      "Frames": 24100,
+      "Sha256": "e369b33bf25986dc1d5f679fce028651fe1a958f7866cacfd7dd685ddbf6d8f8"
+    },
+    {
+      "Species": 316,
+      "Mode": "faint",
+      "Frames": 25657,
+      "Sha256": "512c60153687cd9618782ce02644fa67b6cb8b8b82b0e722842b62d1b532d533"
+    },
+    {
+      "Species": 318,
+      "Mode": "weak",
+      "Frames": 28944,
+      "Sha256": "ec40a04889a3c0964c2eb1407331cbc2b9e68d6b0fcb6f21e7485ad56fd04087"
+    },
+    {
+      "Species": 318,
+      "Mode": "faint",
+      "Frames": 30849,
+      "Sha256": "d43eeb1810d256e19dd08d43a44dfffdb245401fa077a69ab7cde5774d59615c"
+    },
+    {
+      "Species": 355,
+      "Mode": "weak",
+      "Frames": 30078,
+      "Sha256": "e65cc56a0279787735915d247fcfd4f3413095c20b042e34cdbf2fb16e690321"
+    },
+    {
+      "Species": 355,
+      "Mode": "faint",
+      "Frames": 32072,
+      "Sha256": "9a628d48b09b0d84c367e57d71e796aeaeb9041b6638fd8b2dc541f5b3b3fd85"
+    }
+  ],
+  "Effect": {
+    "se_faint.wav": {
+      "SHA256": "ab0b0995530fed2061b4ddf4b15eff0c86a2ee69653229075e09ccbe2af47586",
+      "Frames": 42312,
+      "Command": [
+        "C:\\Users\\PC\\Documents\\Codex\\opening-route103-full-campaign-001\\tools\\original-audio005\\build-a047cdef\\poryaaaa_render.exe",
+        "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+        "rs_sfx_1",
+        "--midi",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\battle-cries002-r83-r2\\forge-output\\source\\sound\\songs\\midi\\se_faint.mid",
+        "--player",
+        "se1",
+        "--song-volume",
+        "110",
+        "--reverb",
+        "50",
+        "--quantize",
+        "--gba-tempo-grid",
+        "--pcm-mix-rate",
+        "42048",
+        "--polyphony",
+        "5",
+        "--sample-rate",
+        "44100",
+        "--loop-count",
+        "1",
+        "--fadeout",
+        "0",
+        "--tail",
+        "0.12",
+        "--output",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\battle-cries002-r83-r2\\projected\\se_faint.wav"
+      ]
+    }
+  }
+}
