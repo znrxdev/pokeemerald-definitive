@@ -110,7 +110,8 @@ public sealed partial class TrainerBattleSession
         return result;
     }
 
-    public TrainerItemTurn103 UsePlayerItem(InventoryState inventory,ItemId item,int slot,int moveSlot,ref Sfc32Random random)
+    public TrainerItemTurn103 UsePlayerItem(InventoryState inventory,ItemId item,int slot,int moveSlot,ref Sfc32Random random,
+        ushort? regionMapSection=null)
     {
         EnsureActive();TrainerAiDecision? decision=null;var actionRandom=random;
         if(SelectTrainerSwitch002() is not null)throw new NotSupportedException("Trainer switch combined with player item requires a reviewed action pair; no command committed.");
@@ -118,7 +119,7 @@ public sealed partial class TrainerBattleSession
         {
             var intent=SelectOpponentIntent107(ref actionRandom);decision=intent.Decision;
             return Battle.PrepareOpponentMove(intent.Move);
-        });
+        },regionMapSection);
         if(!committed.Applied)return new(false,committed.Reason);
         LastTrainerDecision=decision;
         var turn=Battle.ResolveOpponentResponse(committed.OpponentMove!.Value,ref actionRandom) with {PlayerItem002=committed.Presentation};

@@ -23,6 +23,7 @@ public sealed record CaptureThrowOrigin002(int X,int Y,int PreparationTicks);
 public sealed partial class EncounterBattleSession067
 {
     private readonly ApplicationGameState _state;
+    private readonly ushort? _regionMapSection;
     private ref Sfc32Random _random=>ref _state.Random;
     private readonly bool _sourcePokerusExit123;
     public PokerusExitResult122? PokerusExit {get;private set;}
@@ -75,10 +76,13 @@ public sealed partial class EncounterBattleSession067
         PartyBattlePhase.Escaped=>EncounterOutcome.Escaped,PartyBattlePhase.OpponentFled=>EncounterOutcome.OpponentEscaped,
         PartyBattlePhase.Captured=>EncounterOutcome.Captured,_=>EncounterOutcome.Interrupted
     };
-    public EncounterBattleSession067(string id,ApplicationGameState state,PartyPokemon opponent,CaptureContext context,bool captureAllowed=false,bool runAllowed=true,CampaignBattleTerrain002 terrain=CampaignBattleTerrain002.Grass)
+    public EncounterBattleSession067(string id,ApplicationGameState state,PartyPokemon opponent,CaptureContext context,
+        bool captureAllowed=false,bool runAllowed=true,CampaignBattleTerrain002 terrain=CampaignBattleTerrain002.Grass,
+        ushort? regionMapSection=null)
     {
         if(!Enum.IsDefined(terrain))throw new ArgumentOutOfRangeException(nameof(terrain));
         Terrain002=terrain;
+        _regionMapSection=regionMapSection;
         _state=state;var party=state.Party;var inventory=state.Inventory;
         var services=state.CampaignServices005;
         var pokedex=services?.Acquisition006?.Pokedex??new PokedexState();bool sourcePokerusExit123=false;
@@ -228,7 +232,8 @@ public sealed partial class EncounterBattleSession067
                 }
                 else
                 {
-                    var committed=BattleItemEffects.CommitPlayerItem(action.Item,action.Slot,action.MoveSlot,Party,Inventory,Battle,()=>Battle.PrepareOpponentMove());
+                    var committed=BattleItemEffects.CommitPlayerItem(action.Item,action.Slot,action.MoveSlot,Party,Inventory,
+                        Battle,()=>Battle.PrepareOpponentMove(),_regionMapSection);
                     if(!committed.Applied)return Reject(committed.Reason);
                     turn=Session.ResolveOpponentResponse(committed.OpponentMove!.Value,ref _random) with {PlayerItem002=committed.Presentation};
                     reason=committed.Reason;

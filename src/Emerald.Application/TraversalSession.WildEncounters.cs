@@ -64,7 +64,8 @@ public sealed partial class TraversalSession
             bool charm=GameState.Inventory.Snapshot().Keys.Any(item=>ItemCatalog.TryGet((ushort)item,out var data)&&data.Identifier=="ITEM_CATCHING_CHARM");
             var terrain = surfing ? CampaignBattleTerrainRules002.ForSurfTile(behavior) : CampaignBattleTerrain002.Grass;
             var battle = new EncounterBattleSession067("wild:" + (_encounterSequence + 1), GameState, opponent,
-                new(badges, 0, charm), captureAllowed: capture, terrain: terrain);
+                new(badges, 0, charm), captureAllowed: capture, terrain: terrain,
+                regionMapSection: CampaignSummaryMetadata005.Instance.LocationId(_world.Maps.Find(_world.CurrentMap)));
             WildMenu = new(battle, GameState.PlayerIdentity, PlayerName, (PlayerAvatar)PlayerGender);
             WildBattle = battle;
             RecordWildTelevisionStart002();

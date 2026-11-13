@@ -116,7 +116,9 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
     public TrainerItemTurn103 SubmitItem(string execution, ItemId item, int slot, int moveSlot = -1)
     {
         Require(execution, TrainerCampaignPhase098.Active);
-        var result = ActiveSession!.UsePlayerItem(Inventory, item, slot, moveSlot, ref _state.Random);
+        ushort? section = BattleItemEffects.StatBoost(item) is not null
+            ? CampaignSummaryMetadata005.Instance.LocationId(_world.Maps.Find(_world.CurrentMap)) : null;
+        var result = ActiveSession!.UsePlayerItem(Inventory, item, slot, moveSlot, ref _state.Random, section);
         if (result.Accepted) { ActiveSession.PrepareEntryEvents109(ref _state.Random); ObserveOutcome(); }
         return result;
     }

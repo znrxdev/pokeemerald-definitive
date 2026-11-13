@@ -78,21 +78,54 @@ public sealed class TrainerBag103Tests
         Assert.False(result.Turn.Value.Player.Executed);
     }
 
+    [Theory]
+    [InlineData(50, 1, 16, (ushort)17, 51)]
+    [InlineData(50, 14, 16, (ushort)17, 52)]
+    [InlineData(50, 1, 17, (ushort)17, 52)]
+    [InlineData(199, 14, 17, (ushort)17, 202)]
+    [InlineData(200, 14, 17, (ushort)17, 200)]
+    [InlineData(255, 14, 17, (ushort)17, 255)]
+    [InlineData(50, 14, 17, null, 50)]
+    [InlineData(50, 1, 0, (ushort)0, 52)]
+    public void AcceptedXItemKeepsNativeFriendshipThresholdAndBonusesInTheActiveParty(
+        byte friendship, byte ball, ushort metSection, ushort? section, byte expected)
+    {
+        var active=Member(1) with { OriginalTrainerId=9, Origin005=new("HOENN",0,5,metSection,3,ball,friendship,0,0,false,false) };
+        var reserve=Member(3) with { OriginalTrainerId=9, Origin005=active.Origin005 };
+        var (session,policy)=Session(active,reserve);
+        var bag=InventoryState.CreateSourcePockets133();
+        Assert.True(bag.TryAdd(ItemId.XDefense,2));
+        var random=new Sfc32Random(1);
+        var result=session.UsePlayerItem(bag,ItemId.XDefense,0,-1,ref random,section);
+        Assert.True(result.Accepted);
+        var updated=session.PlayerParty.Active!;
+        Assert.Equal(active.Origin005 with { Friendship=expected },updated.Origin005);
+        Assert.Equal(active.Personality,updated.Personality);
+        Assert.Equal(active.OriginalTrainerId,updated.OriginalTrainerId);
+        Assert.Equal(active.Moves,updated.Moves);
+        Assert.Same(reserve,session.PlayerParty.Slots[1]);
+        Assert.Equal(1,bag.Count(ItemId.XDefense));
+        Assert.Equal(1,policy.Selections);
+        Assert.Equal(20u,random.Capture().Counter);
+    }
+
     [Fact]
     public void CappedOrInactiveStatTargetsRejectBeforeInventoryOpponentChoiceAndRng()
     {
-        var (session,policy)=Session(reserve:Member(3));
+        var active=Member(1) with { OriginalTrainerId=9, Origin005=new("HOENN",0,5,17,3,14,100,0,0,false,false) };
+        var (session,policy)=Session(active,reserve:Member(3));
         var inventory=InventoryState.CreateSourcePockets133();
         inventory.TryAdd(ItemId.XSpeed,2);
         var random=new Sfc32Random(1);
         var rng=random.Capture();
         session.Battle.PlayerStages[Stat.Speed]=12;
-        Assert.False(session.UsePlayerItem(inventory,ItemId.XSpeed,0,-1,ref random).Accepted);
-        Assert.False(session.UsePlayerItem(inventory,ItemId.XSpeed,1,-1,ref random).Accepted);
+        Assert.False(session.UsePlayerItem(inventory,ItemId.XSpeed,0,-1,ref random,17).Accepted);
+        Assert.False(session.UsePlayerItem(inventory,ItemId.XSpeed,1,-1,ref random,17).Accepted);
         Assert.Equal(2,inventory.Count(ItemId.XSpeed));
         Assert.Equal(rng,random.Capture());
         Assert.Equal(0,policy.Selections);
         Assert.Equal((byte)12,session.Battle.PlayerStages[Stat.Speed]);
+        Assert.Same(active.Origin005,session.PlayerParty.Active!.Origin005);
     }
 
     [Fact]

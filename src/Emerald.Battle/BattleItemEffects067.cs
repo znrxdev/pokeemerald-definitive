@@ -12,7 +12,8 @@ public static class BattleItemEffects
 {
     /// <summary>Shared player bag transaction. The caller owns its session/revision
     /// and resolves the prepared opposing action through that session's lifecycle.</summary>
-    public static BattleItemCommit103 CommitPlayerItem(ItemId item,int slot,int moveSlot,PartyState party,InventoryState inventory,BattleState battle,Func<MoveId> prepareResponse)
+    public static BattleItemCommit103 CommitPlayerItem(ItemId item,int slot,int moveSlot,PartyState party,InventoryState inventory,
+        BattleState battle,Func<MoveId> prepareResponse,ushort? regionMapSection=null)
     {
         if (battle.RequiredMove(true) is not null)
             return new(false,"The current move must finish before using an item.");
@@ -34,7 +35,22 @@ public static class BattleItemEffects
         // The response preflight must precede inventory/HP/PP/status mutation.
         var response=prepareResponse();
         if(!inventory.TryRemove(item,1))return new(false,"Item became unavailable before confirmation");
-        if(stat is not null)battle.ApplyPlayerStatItem002(stat);
+        if(stat is not null)
+        {
+            battle.ApplyPlayerStatItem002(stat);
+            // The source applies its threshold before the gain. Soothe Bell's
+            // integer 150 * 1 / 100 is also 1 for this particular event.
+            // A legacy origin or unresolved section cannot certify this gain.
+            if (regionMapSection is { } section && member.Origin005 is { Friendship: < 200 } origin)
+            {
+                const byte LuxuryBall = 14; // BALL_LUXURY, the saved ball identity
+                int gain = 1 + (origin.BallId == LuxuryBall ? 1 : 0) + (origin.MetLocationId == section ? 1 : 0);
+                party.UpdateSlot(slot, current => current with
+                {
+                    Origin005 = origin with { Friendship = (byte)(origin.Friendship + gain) }
+                });
+            }
+        }
         else party.UpdateSlot(slot,_=>effect.Pokemon);
         if(stat is null && slot==party.ActiveSlot)
         {

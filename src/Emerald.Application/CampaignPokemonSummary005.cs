@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Emerald.Battle;
 using Emerald.Core;
+using Emerald.World;
 
 namespace Emerald.Application;
 
@@ -101,6 +102,7 @@ public sealed class CampaignSummaryMetadata005
     private readonly Dictionary<int, SummaryAbilityText005> _abilities;
     private readonly Dictionary<int, SummaryNatureText005> _natures;
     private readonly Dictionary<int, string?> _locations;
+    private readonly Dictionary<string, ushort> _locationIds;
     private readonly Dictionary<string, int> _dex;
     private readonly Dictionary<string, string> _text;
     public int MoveCount => _moves.Count;
@@ -120,6 +122,8 @@ public sealed class CampaignSummaryMetadata005
         _abilities = data.Abilities.ToDictionary(ability => ability.Id);
         _natures = data.Natures.ToDictionary(nature => nature.Id);
         _locations = data.MapSections.ToDictionary(location => location.Id, location => location.Name);
+        _locationIds = data.MapSections.ToDictionary(location => location.Identifier, location => checked((ushort)location.Id),
+            StringComparer.Ordinal);
         _dex = data.HoennDex;
         _text = data.Text;
     }
@@ -130,12 +134,20 @@ public sealed class CampaignSummaryMetadata005
         throw new NotSupportedException($"Original Summary text is not projected for ability {id}.");
     public SummaryNatureText005 Nature(NatureId id) => _natures[checked((int)id)];
     public string? Location(int id) => _locations.GetValueOrDefault(id);
+    internal ushort? LocationId(WorldMap? map)
+    {
+        if (map is null) return null;
+        using var header = JsonDocument.Parse(map.OriginalHeaderJson);
+        return header.RootElement.TryGetProperty("region_map_section", out var section) &&
+               section.GetString() is { } symbol && _locationIds.TryGetValue(symbol, out ushort id)
+            ? id : null;
+    }
     public int? Dex(string identifier) => _dex.TryGetValue(identifier.Replace("SPECIES_", "", StringComparison.Ordinal), out var number)
         ? number : null;
     public string Text(string key) => _text.TryGetValue(key, out var text) ? text :
         throw new NotSupportedException("Original Summary text is absent: " + key);
 
-    private sealed record LocationRow(int Id, string? Name);
+    private sealed record LocationRow(int Id, string Identifier, string? Name);
     private sealed class Document
     {
         public int SchemaVersion { get; init; }
