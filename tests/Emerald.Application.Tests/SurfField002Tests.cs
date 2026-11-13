@@ -8,6 +8,13 @@ namespace Emerald.Application.Tests;
 
 public sealed class SurfField002Tests
 {
+    [Fact]
+    public void SpecialShoreJumpUsesOnePixelOnEvenSourceTimerValues()
+    {
+        int[] displacements = [0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,14,14,15,15,16,16];
+        Assert.Equal(displacements, Enumerable.Range(0, 33).Select(SourceMovementRules.SpecialJumpPixels).ToArray());
+    }
+
     private static TraversalSession AtShore(PlayerAvatar avatar, bool badge, bool learned,
         string map = "MAP_ROUTE102", ushort x = 39, ushort y = 2, uint seed = 1, Sfc32State? encounterRandom = null)
     {
@@ -97,16 +104,26 @@ public sealed class SurfField002Tests
         var member = session.Party.Active;
         AnswerShore(session, true);
         var durations = new Dictionary<string, int>();
+        var windows = new Dictionary<(string Phase,int Elapsed),SurfFieldEffectSnapshot002>();
         while (session.SurfOwnsInput002)
         {
-            string phase = session.SurfEffect002!.Phase;
+            var effect = session.SurfEffect002!;
+            string phase = effect.Phase;
+            if (phase != "Jump") windows.Add((phase,effect.Elapsed),effect);
             durations[phase] = durations.GetValueOrDefault(phase) + 1;
             Assert.True(durations.Values.Sum() < 200);
             Assert.False(session.TryCommand(Facing.Left));
             Assert.NotNull(session.SaveBlockedReason);
             session.Tick(null);
         }
-        Assert.Equal(new[]{24,2,20,10,30,11,7,2,32}, durations.Values);
+        Assert.Equal(new[]{24,2,20,10,30,12,7,2,32}, durations.Values);
+        Assert.Equal(0, windows[("BannerOpen",0)].StreakOffset);
+        var opened = windows[("MonEnter",0)];
+        Assert.Equal((0,40,120,320,-320),(opened.BannerX,opened.BannerTop,opened.BannerBottom,opened.MonX,opened.StreakOffset));
+        Assert.Equal(120, windows[("MonHold",0)].MonX);
+        Assert.Equal(-80, windows[("MonExit",10)].MonX);
+        Assert.Equal(-80, windows[("MonExit",11)].MonX);
+        Assert.Equal(windows[("BannerRestore",0)].StreakOffset, windows[("BannerRestore",1)].StreakOffset);
         Assert.Equal((40, 2, 1), (session.Snapshot.X, session.Snapshot.Y, (int)session.Snapshot.Elevation));
         Assert.True(session.IsSurfing002);
         Assert.Equal("MUS_SURF", session.SourceMapMusic005);
@@ -157,7 +174,7 @@ public sealed class SurfField002Tests
         Assert.False(menu.IsOpen);
         Assert.Null(session.Events.Choice);
         Assert.Equal(SpeciesId.Mudkip, session.SurfEffect002?.Species);
-        for (int i = 0; i < 138; i++) session.Tick(null);
+        for (int i = 0; i < 139; i++) session.Tick(null);
         Assert.True(session.IsSurfing002);
         Assert.Equal((22, 8), (session.Snapshot.X, session.Snapshot.Y));
         Assert.True(session.TryCommand(Facing.Right, runHeld: true));
@@ -176,7 +193,7 @@ public sealed class SurfField002Tests
         var before = session.GameState.RandomState;
         var member = session.Party.Active;
         AnswerShore(session, true);
-        for (int i = 0; i < 138; i++) session.Tick(null);
+        for (int i = 0; i < 139; i++) session.Tick(null);
         Assert.True(session.IsSurfing002);
         Assert.Empty(session.WildObservations);
         Assert.Equal(before, session.GameState.RandomState);

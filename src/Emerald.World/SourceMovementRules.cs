@@ -14,6 +14,13 @@ public static class SourceMovementRules
  // event_object_movement.c10855 high arc; FAR32ticks maps timer>>1 and forces y2=0 on finish.
  private static readonly int[] FarHigh=[-4,-6,-8,-10,-11,-12,-12,-12,-11,-10,-9,-8,-6,-4,0,0];
  public static int FarJumpOffsetY(int elapsed)=>elapsed is >=1 and <=32?elapsed==32?0:FarHigh[(elapsed-1)/2]:throw new ArgumentOutOfRangeException(nameof(elapsed));
+ // DoJumpSpecialSpriteMovement steps on even source timer values. The
+ // ordinary-distance jump covers one tile in 32 updates.
+ public static int SpecialJumpPixels(int elapsed)
+ {
+  if(elapsed is <0 or >32)throw new ArgumentOutOfRangeException(nameof(elapsed));
+  return (elapsed+1)/2;
+ }
  // DoJumpSpriteMovement: distance IN_PLACE consumes16ticks, high arc with no
  // horizontal Step1. Reuse the exact high table already required by FAR.
  public static int InPlaceJumpOffsetY008(int elapsed)=>elapsed is >=1 and <=16?FarHigh[elapsed-1]:throw new ArgumentOutOfRangeException(nameof(elapsed));

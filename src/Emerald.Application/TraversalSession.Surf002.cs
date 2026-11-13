@@ -14,7 +14,7 @@ public sealed partial class TraversalSession
         internal readonly int Slot=slot;
         internal readonly PartyPokemon Member=member;
         internal string Phase="FieldPose";
-        internal int Elapsed,Total;
+        internal int Elapsed,StreakX;
     }
     private SurfAction002? _surfAction002;
     public bool IsSurfing002=>_world.IsSurfing002;
@@ -30,10 +30,10 @@ public sealed partial class TraversalSession
             {x=Math.Max(0,240-fx.Elapsed*16);top=Math.Max(40,80-fx.Elapsed*2);bottom=Math.Min(120,81+fx.Elapsed*2);}
             if(fx.Phase=="BannerClose") {top=Math.Min(80,40+fx.Elapsed*6);bottom=Math.Max(81,120-fx.Elapsed*6);}
             if(fx.Phase=="MonEnter")monX=320-fx.Elapsed*20;
-            if(fx.Phase=="MonExit")monX=120-fx.Elapsed*20;
+            if(fx.Phase=="MonExit")monX=120-Math.Min(10,fx.Elapsed)*20;
             bool show=fx.Phase is "MonEnter" or "MonHold" or "MonExit";
             return new(fx.Owner,fx.Phase,fx.Elapsed,fx.Slot,fx.Member.Pokemon.Species,fx.Member.Personality,
-                x,top,bottom,monX,show,-16*fx.Total);
+                x,top,bottom,monX,show,fx.StreakX);
         }
     }
 
@@ -55,11 +55,15 @@ public sealed partial class TraversalSession
     {
         if(_surfAction002 is not {} fx)return false;
         if(fx.Phase=="Jump")return false; // The ordinary traversal clock owns the jump.
-        fx.Elapsed++;fx.Total++;
+        fx.Elapsed++;
+        // BG0 scrolls only while the outdoor task opens the window, waits
+        // for the sprite, or closes the window. Init and restore keep HOFS.
+        if(fx.Phase is "BannerOpen" or "MonEnter" or "MonHold" or "MonExit" or "BannerClose")
+            fx.StreakX-=16;
         int duration=fx.Phase switch
         {
             "FieldPose"=>24,"BannerInit"=>2,"BannerOpen"=>20,"MonEnter"=>10,
-            "MonHold"=>30,"MonExit"=>11,"BannerClose"=>7,"BannerRestore"=>2,
+            "MonHold"=>30,"MonExit"=>12,"BannerClose"=>7,"BannerRestore"=>2,
             _=>throw new InvalidOperationException("Unknown Surf effect phase.")
         };
         if(fx.Elapsed<duration)return true;

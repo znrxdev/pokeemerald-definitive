@@ -92,11 +92,12 @@ public partial class TraversalHost
         {
             if (_surfBobStart002 < 0) _surfBobStart002 = world.Tick;
             int cycle = (int)((world.Tick - _surfBobStart002) % 32);
-            int interval = dismounting ||
-                _session.EffectiveCell(world.X + 1, world.Y)?.Elevation == 3 ||
-                _session.EffectiveCell(world.X - 1, world.Y)?.Elevation == 3 ||
-                _session.EffectiveCell(world.X, world.Y + 1)?.Elevation == 3 ||
-                _session.EffectiveCell(world.X, world.Y - 1)?.Elevation == 3 ? 8 : 4;
+            var cell = dismounting ? world.From : world.To;
+            int interval =
+                _session.EffectiveCell(cell.X + 1, cell.Y)?.Elevation == 3 ||
+                _session.EffectiveCell(cell.X - 1, cell.Y)?.Elevation == 3 ||
+                _session.EffectiveCell(cell.X, cell.Y + 1)?.Elevation == 3 ||
+                _session.EffectiveCell(cell.X, cell.Y - 1)?.Elevation == 3 ? 8 : 4;
             bob = cycle < 16 ? -(cycle / interval) : -16 / interval + (cycle - 16) / interval;
         }
         if (!mounting && !dismounting) _avatar.Position += new Vector2(0, bob);
