@@ -253,8 +253,15 @@ public partial class TraversalHost : Control
     private static Key KeyFor(string d)=>d switch{"Up"=>Key.Up,"Down"=>Key.Down,"Left"=>Key.Left,_=>Key.Right};
     private void Inject(string? d)
     {
-        if(_replayDirection is not null){var code=ProductControls001.Physical(_productBindings,KeyFor(_replayDirection));Input.ParseInputEvent(new InputEventKey{PhysicalKeycode=code,Keycode=code,Pressed=false});}
-        if(d is not null){var code=ProductControls001.Physical(_productBindings,KeyFor(d));Input.ParseInputEvent(new InputEventKey{PhysicalKeycode=code,Keycode=code,Pressed=true});}
+        InputEventKey Create(string direction,bool pressed)
+        {
+            var code=ProductControls001.Physical(_productBindings,KeyFor(direction));
+            return new InputEventKey{PhysicalKeycode=code,Keycode=code,Pressed=pressed};
+        }
+        using var released=_replayDirection is {} previous?Create(previous,false):null;
+        using var held=d is not null?Create(d,true):null;
+        if(released is not null)Input.ParseInputEvent(released);
+        if(held is not null)Input.ParseInputEvent(held);
         Input.FlushBufferedEvents();_replayDirection=d;
     }
     public override void _PhysicsProcess(double delta)
@@ -432,8 +439,13 @@ public partial class TraversalHost : Control
         if(_evidence is null)return;
         await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
         System.IO.Directory.CreateDirectory(_evidence);
-        _viewport.GetTexture().GetImage().SavePng(System.IO.Path.Combine(_evidence,label+"-view.png"));
-        if(_trainerProofMode is not null || _gameSaveProof is not null)GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(_evidence,label+"-window.png"));
+        using var view=_viewport.GetTexture().GetImage();
+        view.SavePng(System.IO.Path.Combine(_evidence,label+"-view.png"));
+        if(_trainerProofMode is not null || _gameSaveProof is not null)
+        {
+            using var window=GetViewport().GetTexture().GetImage();
+            window.SavePng(System.IO.Path.Combine(_evidence,label+"-window.png"));
+        }
         _visualChecks.Add(new{tick=_session.Snapshot.Tick,map=_session.Snapshot.Map,avatar=new[]{_avatar.Position.X,_avatar.Position.Y},camera=new[]{_camera.GetScreenCenterPosition().X,_camera.GetScreenCenterPosition().Y},frame=(int)(_avatar.RegionRect.Position.X/16),visible=_avatar.Visible});
     }
     private async void FinishReplay()

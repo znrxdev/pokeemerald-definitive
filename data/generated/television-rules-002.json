@@ -1,0 +1,39 @@
+{
+  "Schema": 1,
+  "Profile": "pre-champion-tv-records-v1",
+  "Slots": 25,
+  "TemporarySlot": 24,
+  "Constants": {
+    "NUM_NORMAL_TVSHOW_SLOTS": 5,
+    "SMARTSHOPPER_NUM_ITEMS": 3,
+    "TVSHOW_POKEMON_TODAY_CAUGHT": 21,
+    "TVSHOW_SMART_SHOPPER": 22,
+    "TVSHOW_POKEMON_TODAY_FAILED": 23,
+    "TVSHOW_WORLD_OF_MASTERS": 25,
+    "TVSHOW_NUMBER_ONE": 37
+  },
+  "SourceHashes": {
+    "data/maps/OldaleTown_Mart/map.json": "0d800f3f5c41f93adb1ac5c7abdb43c758869fc9523c8b0ccd4f991d7e524818",
+    "data/maps/PetalburgCity_Mart/map.json": "108bf671add37b4d8b906b89dae0357fb7cf3e088db0898d898a7bd2cb645b23",
+    "include/constants/battle.h": "56f3649dbd8bcae10cc2b43b868bc5a900e7a482ded422e7c0e26864cf00b0e8",
+    "include/constants/game_stat.h": "aeaff5a26cdc8c579887c378a185660020e69817498f1b491b3954be997e20ef",
+    "include/constants/global.h": "ae810404d35462e58877f206d2df25bb0ac257279721f8b42e1ca327e49c5139",
+    "include/constants/region_map_sections.h": "3214e94b51671225329951661df5c11a28d6a76f11d92222e0fda741c7c2e531",
+    "include/constants/tv.h": "8ceba9c62cb30533859942c95ac9696f6c9ce28631755c910dabfa4cce1f6e80",
+    "include/global.tv.h": "877de9e8a6d3968ba1339894a35a927730ac3529da9fde4d6160534f477af45e",
+    "include/random.h": "fb4f0f9e9e288001c33c1c40c720eb98d0f91df7a89e5eec7852deefd23a964a",
+    "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+    "src/battle_setup.c": "a6d765b5c9c1ccd1814a48312d582c76c77dc0c6e375fc94cebb959836c21e11",
+    "src/clock.c": "1ac1d8b687160b0f6f0cd9b420b4f614c35a37595d000e33a6d898526c17215d",
+    "src/field_control_avatar.c": "57b0d66868c3c574f798956871914a819a7ccafd4c9f1acee6900f5477d0251a",
+    "src/new_game.c": "b102f9b74714b8613e59f524508107e11f461ea703753b107568158b28701cea",
+    "src/random.c": "2a8f7396c9d2479ba0b02c6b60b67557122d89679efd4491022de07bc5aac45f",
+    "src/shop.c": "8d5995e9e06ab4234fb1788f6f637d0995682cd8c154d57540bfc869ed00e81a",
+    "src/tv.c": "b776e416dd5d95ec287ced576f8504ea3e8ab4ffb18bc85b5e4e84145cc0e0d4"
+  },
+  "ShopSections": {
+    "MAP_OLDALE_TOWN_MART": 1,
+    "MAP_PETALBURG_CITY_MART": 7
+  },
+  "Scope": "Known NewGame-cleared records, capture, shopping and daily NumberOne/WorldOfMasters. No record mixing, post-Champion news or broadcast UI."
+}

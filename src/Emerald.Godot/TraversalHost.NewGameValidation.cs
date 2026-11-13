@@ -116,13 +116,15 @@ public partial class TraversalHost
                 if(!File.Exists(SaveFile))throw new InvalidOperationException("F5 did not publish a save.");
             }
             await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-            Directory.CreateDirectory(_evidence!);_viewport.GetTexture().GetImage().SavePng(Path.Combine(_evidence!,"new-game-final.png"));
+            Directory.CreateDirectory(_evidence!);
+            using(var image=_viewport.GetTexture().GetImage())image.SavePng(Path.Combine(_evidence!,"new-game-final.png"));
             File.WriteAllText(Path.Combine(_evidence!,"new-game-result.json"),JsonSerializer.Serialize(new
             {
                 status="PASS",kind="NORMAL_UI_PROGRAMMED_INPUTS_NOT_AUTONOMOUS_GAMEPLAY",phase=_newGameProbe,process=System.Environment.ProcessId,
                 maxFps=Engine.MaxFps,identity=_session.GameState.PlayerIdentity,origin=_session.GameState.IdentityOrigin,
                 state=_session.CaptureGameSave(),campaign=_session.CaptureCampaignState(),rng=_session.GameState.RandomState,
                 daily=_session.GameState.DailyState002,partyOwners=_session.Party.Slots.Select(p=>p?.OriginalTrainerId),
+                television=_session.GameState.Television002,
                 loadedFingerprint=_newGameInitialLoadedFingerprint,fingerprint=LegalFingerprint(_session),save=SaveFile,saveSha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))),
                 turns=_session.Events?.StarterBattle?.Turns,observations=_newGameObservations,inputEvents=_inputEvents
             },new JsonSerializerOptions{WriteIndented=true}));

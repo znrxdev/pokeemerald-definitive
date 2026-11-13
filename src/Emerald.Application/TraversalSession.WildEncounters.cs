@@ -30,6 +30,14 @@ public sealed partial class TraversalSession
         _wildEncounters??=new(GameState);var before=GameState.CaptureBattleRollback();var checkpoint=_wildEncounters.CaptureCheckpoint104();
         try
         {
+            if(GameState.Television002 is not null)
+            {
+                if(_world.HasFlag("FLAG_SYS_GAME_CLEAR"))
+                    throw new NotSupportedException("Post-Champion wild news/outbreaks need their verified TV context before encounter RNG.");
+                _=SourceSteps002();
+                if(_world.GetVar("VAR_DAILY_WILDS") is <0 or >65535)
+                    throw new InvalidDataException("Invalid native daily wild counter.");
+            }
             // Overworld abilities are read from the first party slot, including
             // a fainted lead. Battle still uses the first usable participant.
             var active = Party.Active is { IsFainted: false } member ? member : Party.Slots[usable[0]]!;
@@ -59,6 +67,7 @@ public sealed partial class TraversalSession
                 new(badges, 0, charm), captureAllowed: capture, terrain: terrain);
             WildMenu = new(battle, GameState.PlayerIdentity, PlayerName, (PlayerAvatar)PlayerGender);
             WildBattle = battle;
+            RecordWildTelevisionStart002();
             _encounterSequence++;
             WildFailure = null;
             _wildObservations.Add(observation);
@@ -75,6 +84,7 @@ public sealed partial class TraversalSession
         if(WildMenu is null||!WildMenu.Handle(owner,revision,command))return false;
         if(WildMenu.ReturnRequested)
         {
+            FinishWildTelevision002();
             if(WildBattle!.Outcome==EncounterOutcome.Lost){BeginWildWhiteout();return true;}
             LastWildResults=WildMenu.Results.ToArray();WildBattle.CompleteNormalReturn123();
             if(WildBattle.FatalFailure006 is {} failure)WildFailure="Capture transaction aborted: "+failure;

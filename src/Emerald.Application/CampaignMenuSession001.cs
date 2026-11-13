@@ -52,6 +52,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     private readonly int[] _bagScrolls=new int[5];
     private long _revision;
     private readonly CampaignItemServices001 _items=new(state);
+    private TvPurchase002[] _tvPurchases002=[new(0,0),new(0,0),new(0,0)];
     internal SourceFieldItemUse002? FieldItems002 {get;init;}
     internal Func<int,SurfEligibility002>? SurfPermission002 {get;set;}
     internal Action<int>? SurfRequest002 {get;set;}
@@ -101,11 +102,19 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
             if(IsOpen)throw new InvalidOperationException("A field menu already owns controls.");
             if(service is "Mart" or "Sprays")
             {
+                if(service=="Mart"&&state.Television002 is not null)
+                {
+                    if(currentMap is null||playerName is null||hasFlag is null||state.PlayerIdentity is null)
+                        throw new InvalidOperationException("A native TV shop needs the real world/name/identity context.");
+                    if(hasFlag("FLAG_SYS_GAME_CLEAR"))throw new NotSupportedException("Post-Champion shop news require their source contract.");
+                    _=SourceTelevisionRules002.ShopSection(currentMap());
+                }
                 var items=stock?.ToArray() ?? (service=="Mart"?CampaignItemServices001.StockOldale(adventureStarted()).Select(row=>row.Item).ToArray():[]);
                 if(items.Length==0 || items.Distinct().Count()!=items.Length)
                     throw new InvalidDataException("The source shop has empty or duplicate stock.");
                 foreach(var item in items)_=Definition(item);
                 _martStock002=items;
+                _tvPurchases002=[new(0,0),new(0,0),new(0,0)];
             }
             SaveRequested=ControlsRequested=OptionsRequested008=false;
             if(service=="BerryPlantBag002")
@@ -134,7 +143,12 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         _revision++;
     }
     private void Notice(string text,string destination){_fieldNoticeText002=null;_notice=text;_return=destination;Set("Notice");}
-    private void Close(){_page="Closed";_revision++;if(_eventOwner is not null)_eventDone=true;}
+    private void Close()
+    {
+        if(_page!="Closed"&&_origin=="Mart")
+            state.QuitSourceShop002(_tvPurchases002,currentMap?.Invoke()??"",playerName?.Invoke()??"",hasFlag?.Invoke("FLAG_SYS_GAME_CLEAR")==true);
+        _page="Closed";_revision++;if(_eventOwner is not null)_eventDone=true;
+    }
     private string[] Entries=>_page switch
     {
         "Pause"=>FieldEntries002(),
@@ -510,6 +524,8 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
             "Sell"=>_items.Sell(_item,(ushort)_quantity,_bagItemSlot008),"TossBag"=>CampaignItemServices001.CanTransferLooseItem002(_item)&&state.Inventory.TryRemovePocketStack008(Pockets[_pocket],_bagItemSlot008,(ushort)_quantity)?new(true,"Items discarded."):new(false,"This item cannot be discarded."),
             _=>new(false,"Unreviewed transaction.")
         };
+        if(result.Accepted&&_transaction=="Buy")
+            _tvPurchases002=SourceTelevisionRules002.RecordPurchase(_tvPurchases002,(ushort)_item,(ushort)_quantity);
         if (result.Accepted && _transaction is "Buy" or "Sell")
             SourceSounds005?.Play(_eventOwner ?? "mart", "SE_SHOP");
         _pendingPremierBonus = result.PendingPremierBonus;

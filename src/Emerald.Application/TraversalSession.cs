@@ -237,6 +237,7 @@ public sealed partial class TraversalSession : IEventWarpService
             if (_phase is "Walking" or "Transition" or "LedgeJump" or "SurfMount" or "SurfDismount")
             {
                 _completed++;
+                RecordTelevisionStep002();
                 _signals.Add(new(_tick,_step,"PositionEntered",_to.Map,_to.X,_to.Y,"Completed logical step"));
                 if(_phase=="Transition")_signals.Add(new(_tick,_step,"MapTransitioned",_to.Map,_to.X,_to.Y,"Imported edge connection; once per completed step"));
                 foreach(var e in Catalogue.Find(_to.Map)!.CoordEvents.Where(e=>e.X==_to.X && e.Y==_to.Y && (e.Elevation==0 || e.Elevation==_world.Elevation) && _world.GetVar(e.Variable)==e.Value))

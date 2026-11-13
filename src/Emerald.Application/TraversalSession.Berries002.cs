@@ -109,10 +109,16 @@ public sealed partial class TraversalSession
             TimeUpdateBlockedReason002="Daily update needs explicit party Pokerus bytes; unknown historical values were preserved.";
             return false;
         }
+        if(days>0&&(GameState.Television002 is null||_world.HasFlag("FLAG_SYS_GAME_CLEAR")))
+        {
+            TimeUpdateBlockedReason002="Daily TV records are absent or outside the verified opening profile; no daily state or counters were discarded.";
+            return false;
+        }
         var random=GameState.Random;
         var daily=days>0?GameState.DailyState002!.Advance(days,ref random):GameState.DailyState002;
         uint lottery=0,mirage=0;
         Dictionary<string,int>? dailyVariables=null;
+        var television=GameState.Television002;
         if(days>0)
         {
             int Read16(string symbol)
@@ -121,9 +127,11 @@ public sealed partial class TraversalSession
                 return value is >=0 and <=65535?value:throw new InvalidDataException("Invalid daily source variable: "+symbol);
             }
             mirage=SourceDailyCalendarRules002.AdvanceLocal((uint)((Read16("VAR_MIRAGE_RND_H")<<16)|Read16("VAR_MIRAGE_RND_L")),days);
-            // TV updates have no RNG; weather/Pokerus/Birch/Frontier/Shoal
-            // precede Mirage/Lottery in clock.c. Its known scalar projection
-            // preserves that ordering. TV records retain a separate PARTIAL gate.
+            // TV resolves WorldOfMasters, then NumberOne before the counters
+            // reset. This opening profile has known-empty news/outbreaks.
+            television=SourceTelevisionRules002.Daily(television!,SourceDailyCalendarRules002.NumberOneThresholds.Keys
+                .Select(name=>checked((ushort)Read16(name))).ToArray(),SourceSteps002(),
+                GameState.PlayerIdentity!.OriginalTrainerId,PlayerName);
             dailyVariables=new(StringComparer.Ordinal)
             {
                 ["VAR_BIRCH_STATE"]=unchecked((ushort)(Read16("VAR_BIRCH_STATE")+days))%7,
@@ -149,6 +157,7 @@ public sealed partial class TraversalSession
                 if(Party.Slots[slot] is {} member)
                     Party.UpdateSlot(slot,mon=>mon with{Pokerus=SourceDailyCalendarRules002.AdvancePokerus(member.Pokerus!.Value,days)});
             GameState.DailyState002=daily;
+            GameState.Television002=television;
         }
         GameState.Random=random;
         if(elapsed>0)clock.CommitBerryTime002(sampled.AbsoluteSeconds);

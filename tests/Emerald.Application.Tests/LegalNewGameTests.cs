@@ -47,8 +47,9 @@ public sealed class LegalNewGameTests
     {
         var s=New();SettleTruck(s);string path=Path.Combine(Path.GetTempPath(),"NewGame001",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(path);
         Assert.True(store.Save("campaign.json",s).Success);var bytes=File.ReadAllBytes(Path.Combine(path,"campaign.json"));using var json=JsonDocument.Parse(bytes);
-        Assert.Equal(13,json.RootElement.GetProperty("schemaVersion").GetInt32());Assert.Equal(CampaignDailyCodec002.Compatibility,json.RootElement.GetProperty("compatibility").GetString());
-        var registration=json.RootElement.GetProperty("state").GetProperty("baseSave");
+        Assert.Equal(14,json.RootElement.GetProperty("schemaVersion").GetInt32());Assert.Equal(CampaignTelevisionCodec002.Compatibility,json.RootElement.GetProperty("compatibility").GetString());
+        var daily=json.RootElement.GetProperty("state").GetProperty("baseSave");Assert.Equal(13,daily.GetProperty("schemaVersion").GetInt32());
+        var registration=daily.GetProperty("state").GetProperty("baseSave");
         Assert.Equal(10,registration.GetProperty("schemaVersion").GetInt32());
         Assert.Equal(7,registration.GetProperty("state").GetProperty("baseSave").GetProperty("schemaVersion").GetInt32());
         Assert.Equal((ItemId)0,GameSaveIdentityCodec001.Decode(bytes).RegisteredKeyItem002);
@@ -147,7 +148,7 @@ public sealed class LegalNewGameTests
     public void ForgedCampaignExtensionsFailAtomicallyEvenWithRecomputedIntegrity(string mutation)
     {
         var s=New();SettleTruck(s);var original=s.GameState.RandomState;var identity=s.GameState.PlayerIdentity;
-        s.GameState.DailyState002=null; // Explicit historical V7 codec fixture, not a migration.
+        s.GameState.DailyState002=null;s.GameState.Television002=null; // Explicit historical V7 codec fixture, not a migration.
         s.GameState.RestoreRegisteredKeyItem002(null); // Explicit retained legacy V7 adversarial fixture.
         string dir=Path.Combine(Path.GetTempPath(),"NewGame001-bad",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(dir);Assert.True(store.Save("valid.json",s).Success);
         var root=System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"valid.json")))!.AsObject();var payload=root["state"]!.AsObject();var baseState=payload["campaign"]!.AsObject();var campaign=baseState["campaign"]!.AsObject();

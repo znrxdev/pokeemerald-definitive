@@ -12,14 +12,16 @@ public sealed class DailyCalendar002Tests
 {
     private static CampaignDailyState002 Tied()=>CampaignDailyState002.Restore(42,3,
         Enumerable.Range(0,5).Select(i=>new DewfordTrendState002(30,30,false,(ushort)i,5120,6656)).ToArray());
-    private static TraversalSession New(Func<long> seconds,uint seed=0)
+    internal static TraversalSession New(Func<long> seconds,uint seed=0)
     {
         var data=LegalNewGameTests.Content();
         var s=NewGameSessionFactory.Create(data.Maps,data.Events,new("HOENN",PlayerAvatar.Brendan),data.Reset,
             data.Scripts,data.Doors,_=>new(true,"Component corpus"),new(TextSpeed.Instant),seed,new WorldClock(seconds));
-        LegalNewGameTests.SettleTruck(s);return s;
+        LegalNewGameTests.SettleTruck(s);
+        // Retained V13 component corpus: the later TV envelope is not inferred.
+        s.GameState.Television002=null;return s;
     }
-    private static TraversalSession AtMidnight(TraversalSession s,bool legacy=false,byte? pokerus=null,bool member=false,
+    internal static TraversalSession AtMidnight(TraversalSession s,bool legacy=false,byte? pokerus=null,bool member=false,
         string map="MAP_OLDALE_TOWN")
     {
         s.Events!.ClockState.Configure(23,59);
@@ -41,7 +43,8 @@ public sealed class DailyCalendar002Tests
         var result=shell.CreateGameSaveCandidate(domain,s.GameState.PlayerIdentity,services:s.CaptureCampaignServices005(),
             acquisition:s.GameState.CampaignServices005!.Acquisition006!.Capture(),stacks008:s.GameState.Inventory.StackSnapshot008().ToArray(),
             campaignBerries002:campaign with{Scene=campaign.Scene with{BerryPlots=plots}},advanceBerryTime002:false,
-            lastBerryUpdateSeconds002:s.Events.ClockState.LastBerryUpdateSeconds002,dailyState002:legacy?null:Tied());
+            lastBerryUpdateSeconds002:s.Events.ClockState.LastBerryUpdateSeconds002,dailyState002:legacy?null:Tied(),
+            television002:legacy?null:TelevisionState002.NewGame());
         if(member)
         {
             var pokemon=new PersistentPokemon(SpeciesId.Mudkip,5,135,NatureId.Hardy,IndividualValues.Max,new(),67);

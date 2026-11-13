@@ -19,6 +19,7 @@ internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerI
     public long? LastBerryUpdateSeconds002 { get; init; }
     public QuestionnaireAnswer002? Questionnaire002 { get; init; }
     public CampaignDailyState002? DailyState002 {get;init;}
+    public Emerald.Core.TelevisionState002? Television002 {get;init;}
 }
 
 internal static class GameSaveIdentityCodec001
@@ -28,9 +29,12 @@ internal static class GameSaveIdentityCodec001
     internal static byte[] Encode(TraversalSession session)
     {
         byte[] baseSave=EncodeWithoutDaily002(session);
-        if(session.GameState.DailyState002 is not {} daily)return baseSave;
-        if(!session.IsCampaign)throw new NotSupportedException("Daily state requires a campaign save.");
-        return CampaignDailyCodec002.Encode(baseSave,daily);
+        if(session.GameState.DailyState002 is {} daily)
+        {
+            if(!session.IsCampaign)throw new NotSupportedException("Daily state requires a campaign save.");
+            baseSave=CampaignDailyCodec002.Encode(baseSave,daily);
+        }
+        return session.GameState.Television002 is {} television?CampaignTelevisionCodec002.Encode(baseSave,television):baseSave;
     }
 
     private static byte[] EncodeWithoutDaily002(TraversalSession session)
@@ -89,6 +93,9 @@ internal static class GameSaveIdentityCodec001
         GameSaveJson.Shape(root, "format schemaVersion compatibility state integritySha256");
         int schema = root.GetProperty("schemaVersion").GetInt32();
         if (schema == 1) return new(GameSaveJson.Decode(bytes), null, 1);
+        if(schema==14 && root.GetProperty("format").GetString()==GameSaveJson.Format &&
+            root.GetProperty("compatibility").GetString()==CampaignTelevisionCodec002.Compatibility)
+            return CampaignTelevisionCodec002.Decode(bytes,root);
         if(schema==13 && root.GetProperty("format").GetString()==GameSaveJson.Format &&
             root.GetProperty("compatibility").GetString()==CampaignDailyCodec002.Compatibility)
             return CampaignDailyCodec002.Decode(bytes,root);

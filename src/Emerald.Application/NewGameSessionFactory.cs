@@ -24,6 +24,7 @@ public static class NewGameSessionFactory
         state.CampaignServices005 = new(state.Party) { Acquisition006 = CampaignAcquisitionState006.Fresh() };
         state.RememberPokedexPreferences002(new()); // ResetPokedex: Hoenn / numerical.
         state.RestoreRegisteredKeyItem002((ItemId)0); // new_game.c: registeredItem = ITEM_NONE.
+        state.Television002=TelevisionState002.NewGame(); // ClearTVShowData, no RNG.
         state.PcItems001.RestoreInPlace([new(ItemId.Potion,1)]);
         state.BeginNewGamePlayerIdentity(seed);state.CompleteNewGamePlayerIdentity();
         state.NewGameTrace=new(seed,state.RandomState,state.PlayerIdentity!.OriginalTrainerId,RngContract);
@@ -33,6 +34,7 @@ public static class NewGameSessionFactory
         var session=new TraversalSession(maps,map.Id,2,2,Facing.Down,eventContent:content,warpResources:resources,gameState:state,
             trainers:TrainerCampaignConfiguration098.SemanticV1(),newGame:new(profile,reset),mapScripts:scripts,doors:doors,options:options,clockState:clockState);
         session.InitializeDailyWorld002(daily.Lottery);
+        session.InitializeTelevisionWorld002();
         return session;
     }
 }

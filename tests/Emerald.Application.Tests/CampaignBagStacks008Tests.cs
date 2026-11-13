@@ -51,7 +51,8 @@ public sealed class CampaignBagStacks008Tests
         var session = Session();
         var state = session.GameState;
         state.Inventory.TryAdd(ItemId.Potion,1000);
-        var menu = new CampaignMenuSession001(state,()=>true);
+        var menu = new CampaignMenuSession001(state,()=>true,hasFlag:_=>false,
+            playerName:()=>session.PlayerName,currentMap:()=>"MAP_OLDALE_TOWN_MART");
         void Press(CampaignMenuCommand001 c) => Assert.True(menu.Handle(menu.Snapshot.Revision,c));
         if (sell)
         {

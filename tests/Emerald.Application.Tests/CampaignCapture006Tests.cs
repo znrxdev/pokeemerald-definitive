@@ -8,7 +8,7 @@ namespace Emerald.Application.Tests;
 public sealed class CampaignCapture006Tests
 {
     // Controlled transaction fixtures, not campaign acquisition evidence.
-    private static (ApplicationGameState State, PartyPokemon Wild) Fixture(int count=1, bool obtained=true)
+    internal static (ApplicationGameState State, PartyPokemon Wild) Fixture(int count=1, bool obtained=true)
     {
         var shell=LegalNewGameTests.New(); var state=shell.GameState;
         var random=new Sfc32Random(42);

@@ -20,7 +20,7 @@ public sealed record CaptureThrowOrigin002(int X,int Y,int PreparationTicks);
 
 /// <summary>Application transaction boundary for ordinary wild singles. The same BattleState resolves every move/response.
 /// It borrows the session's Party/Inventory/Pokedex and borrows Application's one SFC32 stream; rendering never advances it.</summary>
-public sealed class EncounterBattleSession067
+public sealed partial class EncounterBattleSession067
 {
     private readonly ApplicationGameState _state;
     private ref Sfc32Random _random=>ref _state.Random;
@@ -38,7 +38,8 @@ public sealed class EncounterBattleSession067
     public bool CapturePlacementPending=>_pendingCaught is not null;
     public StorageSlot067? CapturedBoxSlot {get;private set;}
     public int? CapturedPartySlot {get;private set;}
-    public PartyPokemon? CaughtPokemon006 => _pendingCaught ?? (CapturedPartySlot is {} slot ? Party.Slots[slot] : null);
+    public PartyPokemon? CaughtPokemon006 => _pendingCaught ?? (CapturedPartySlot is {} slot ? Party.Slots[slot] :
+        CapturedBoxSlot is {} box?Storage.Get(box):null);
     private bool _captureNamed006;
     public bool RenameCaptured006(string owner, long revision, string? nickname)
     {
@@ -204,6 +205,7 @@ public sealed class EncounterBattleSession067
                         if(!Inventory.TryRemove(action.Item,1))return Reject("Item became unavailable before confirmation");
                         CaptureCommitProbe006?.Invoke();
                         turn=Session.CommitCaptureTurn(prepared,ref _random);
+                        RecordCaptureAttemptTv002(action.Item);
                         if(capture.Value.Success)
                         {
                             if(Party.Count<PartyState.MaxPartySize)CapturedPartySlot=Party.Add(captured);
