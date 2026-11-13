@@ -113,7 +113,7 @@ public partial class TraversalHost
         if(sample is {Event.Kind:BattleVisualKind003.LevelFanfare,Tick:>0} &&
             sample.Tick+_visualAdvance003>=sample.Event.Duration && _sourceSounds005?.LevelFanfarePlaying013==true)
             return true;
-        if (_sourceSounds005?.WaitingForStatCue002(sample) == true) return true;
+        if (_sourceSounds005?.WaitingForBattleEffectCue002(sample) == true) return true;
         _sourceSounds005?.ObserveExperience008(sample);
         if(_battleVisual003.WaitingForConfirmation)
         {
@@ -132,8 +132,8 @@ public partial class TraversalHost
         int advance = _visualAdvance003;
         if (waitingForRipple) advance = Math.Min(advance, SourceWaterWave002.IntroTicks - 1 - sample.Tick);
         if(sample is {Tick:0,Event.Kind:BattleVisualKind003.LevelFanfare}) advance=1;
-        if (sample.Event is { StatChange002: not null } stat)
-            advance = Math.Min(advance, Math.Max(1, stat.Duration - 1 - sample.Tick));
+        if (sample.Event is { StatChange002: not null } or { WallyRecall002: true })
+            advance = Math.Min(advance, Math.Max(1, sample.Event.Duration - 1 - sample.Tick));
         if(sample.Event is {} active)advance=Math.Min(advance,active.Duration-sample.Tick);
         if(sample.Event?.Capture006 is {} capture)
             for(int i=sample.Tick;i<sample.Tick+advance;i++)

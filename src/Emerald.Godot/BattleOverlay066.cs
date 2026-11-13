@@ -104,7 +104,7 @@ public partial class BattleOverlay066 : Control
             snapshot?.Phase is "Message" or "Result"?snapshot.ExecutionId+":"+snapshot.Revision+":"+snapshot.Phase:null;
         if(arrow!=_arrowOwner008){_arrowOwner008=arrow;_messageClock008=0;}
         ObserveStarter008(snapshot);_snapshot=snapshot;Visible=snapshot is not null;
-        if(DexFrame008 is null&&_starterEntry008 is null)_capturePalette008.Clear();QueueRedraw();
+        if(DexFrame008 is null&&_starterEntry008 is null&&WallyRecallFrame002 is null)_capturePalette008.Clear();QueueRedraw();
     }
     private void Text(string text, int x, int y, int width,bool light=false)
     {
@@ -134,13 +134,18 @@ public partial class BattleOverlay066 : Control
             return;
         }
         if(Visual003?.Event?.Kind==BattleVisualKind003.Transition){DrawTransition003(Visual003);return;}
-        if(!DrawWaterBase002())DrawTexture(_background, Vector2.Zero);
+        if(!DrawWaterBase002())
+        {
+            var background=WallyRecallFrame002 is { } recall
+                ? _capturePalette008.Texture(_background,recall.BackgroundPalette,31) : _background;
+            DrawTexture(background, Vector2.Zero);
+        }
         bool revealPlayer=Visual003 is null||Visual003.PlayerVisible||Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut or BattleVisualKind003.Faint};
         bool revealOpponent=Visual003 is null||Visual003.OpponentVisible||Visual003.Event is{Actor:1,Kind:BattleVisualKind003.SendOut or BattleVisualKind003.Faint or BattleVisualKind003.WildEntrance};
         revealPlayer=BounceParticipantVisible002(0,revealPlayer);
         revealOpponent=BounceParticipantVisible002(1,revealOpponent);
         if(s.Opponent is {} opponent&&revealOpponent&&CaptureFrame006?.MonVisible!=false)Battler(opponent,false);
-        if(s.Player is {} player&&revealPlayer)Battler(player,true);
+        if(s.Player is {} player&&revealPlayer&&WallyRecallFrame002?.MonVisible!=false)Battler(player,true);
         DrawBattleEffects003();
         DrawWaterForeground002();
         DrawCaptureBall006();
@@ -169,6 +174,21 @@ public partial class BattleOverlay066 : Control
         var source = SpriteFor(species, player);
         var placed=BattleLayout001.Place(source.Ink,player);
         int drawnHeight=player?Math.Clamp(BattleLayout001.Commands.Y-placed.DrawY,0,source.Texture.GetHeight()):source.Texture.GetHeight();
+        if (player && WallyRecallFrame002 is { MonVisible:true } recall)
+        {
+            float scale=256f/recall.Matrix;
+            int height=source.Texture.GetHeight(),width=source.Texture.GetWidth();
+            // Use the original Zigzagoon back-pic Y offset (6) for the
+            // affine correction and the current approved battle placement.
+            const int nativeHeight=64-2*6;
+            int yOffset=(nativeHeight-(nativeHeight*256/recall.Matrix))/2;
+            Vector2 center=new(placed.DrawX+width/2,placed.DrawY+height/2+yOffset);
+            var tinted=_capturePalette008.Texture(source.Texture,recall.MonPalette,
+                SourceWallyPresentation002.RecallRed5,SourceWallyPresentation002.RecallGreen5,SourceWallyPresentation002.RecallBlue5);
+            Vector2 scaled=new Vector2(width,height)*scale;
+            base.DrawTextureRectRegion(tinted,new((center-scaled/2).Round(),scaled),new(0,0,width,height));
+            return;
+        }
         var visual=BattlerTransform003(player?0:1);int crop=(int)Math.Clamp(drawnHeight*visual.Crop,0,drawnHeight);
         if(!player&&CaptureFrame006 is {} capture)
             visual=(new Vector2(0,capture.MonY-drawnHeight*(1-capture.MonScale/256f)/2),

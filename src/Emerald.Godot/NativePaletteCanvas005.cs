@@ -19,11 +19,13 @@ public static class NativePaletteCanvas005
 internal sealed class NativePaletteCache008
 {
     private readonly Dictionary<ulong,(byte[] Pixels,int Width,int Height)> _pixels=[];
-    private readonly Dictionary<(ulong Id,int Coefficient,byte Target5),Texture2D> _textures=[];
-    public Texture2D Texture(Texture2D texture,int coefficient,byte target5=0)
+    private readonly Dictionary<(ulong Id,int Coefficient,byte Red,byte Green,byte Blue),Texture2D> _textures=[];
+    public Texture2D Texture(Texture2D texture,int coefficient,byte target5=0) =>
+        Texture(texture,coefficient,target5,target5,target5);
+    public Texture2D Texture(Texture2D texture,int coefficient,byte red,byte green,byte blue)
     {
         if(coefficient==0)return texture;
-        ulong id=texture.GetInstanceId();var key=(id,coefficient,target5);
+        ulong id=texture.GetInstanceId();var key=(id,coefficient,red,green,blue);
         if(_textures.TryGetValue(key,out var cached))return cached;
         if(!_pixels.TryGetValue(id,out var raw))
         {
@@ -33,7 +35,11 @@ internal sealed class NativePaletteCache008
         }
         var pixels=(byte[])raw.Pixels.Clone();
         for(int i=0;i<pixels.Length;i+=4)
-            for(int channel=0;channel<3;channel++)pixels[i+channel]=Emerald.Application.SourcePaletteFade005.BlendChannel(pixels[i+channel],coefficient,target5);
+        {
+            pixels[i]=Emerald.Application.SourcePaletteFade005.BlendChannel(pixels[i],coefficient,red);
+            pixels[i+1]=Emerald.Application.SourcePaletteFade005.BlendChannel(pixels[i+1],coefficient,green);
+            pixels[i+2]=Emerald.Application.SourcePaletteFade005.BlendChannel(pixels[i+2],coefficient,blue);
+        }
         using var picture=Image.CreateFromData(raw.Width,raw.Height,false,Image.Format.Rgba8,pixels);
         return _textures[key]=ImageTexture.CreateFromImage(picture);
     }

@@ -189,6 +189,8 @@ public partial class OriginalCampaignSound005
 
     public void ObserveBattleMove008(BattleVisualSample003 sample, int ticks)
     {
+        if (sample.Event?.WallyRecall002 == true && sample.Tick == SourceWallyPresentation002.RecallSoundTick)
+            Play(SourceWallyPresentation002.RecallSound);
         if (sample.Event is { Kind: BattleVisualKind003.ItemUse002 } && sample.Tick == 0)
             Play("SE_USE_ITEM");
         if (sample.Event?.StatChange002 is { } stat && sample.Tick <= SourceStatItemPresentation002.SoundTick &&
@@ -216,7 +218,8 @@ public partial class OriginalCampaignSound005
         }
     }
 
-    internal bool WaitingForStatCue002(BattleVisualSample003 sample)
-        => sample.Event is { StatChange002: { } stat } clip && sample.Tick == clip.Duration - 1 &&
-           _cues.TryGetValue(stat.Sound, out var cue) && cue.Player.Stream == cue.Stream && cue.Player.Playing;
+    internal bool WaitingForBattleEffectCue002(BattleVisualSample003 sample)
+        => sample.Event is { StatChange002: not null } or { WallyRecall002: true } &&
+           sample.Tick == sample.Event.Duration - 1 && _cues.TryGetValue(sample.Event.Sound.Cue, out var cue) &&
+           cue.Player.Stream == cue.Stream && cue.Player.Playing;
 }

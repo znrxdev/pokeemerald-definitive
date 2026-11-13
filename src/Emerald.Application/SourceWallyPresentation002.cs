@@ -39,6 +39,39 @@ public static class SourceWallyPresentation002
     public static int TextPause=>Data.TextPause;
     public static int SendOutTicks=>SendOutDelay+BattleEntranceTiming008.SendOutTicks+HealthboxSlideSteps;
     public static int SendOutCryTick=>SendOutDelay+BattleEntranceTiming008.SendOutCryTick;
+
+    // Special animation task passes after the initial 64-tick text wait.
+    // The first script pass launches the particle and palette tasks. Delay 10
+    // then yields through WaitAnimFrameCount before the shrink initializer.
+    public const int RecallSoundTick = 0;
+    public const string RecallSound = "SE_BALL_OPEN";
+    public const int RecallShrinkTick = 12;
+    public const int RecallHideTick = 23;
+    public const int RecallParticleX = 72, RecallParticleY = 112;
+    public const byte RecallRed5 = 31, RecallGreen5 = 22, RecallBlue5 = 30;
+    public readonly record struct RecallFrame(int Matrix, int MonPalette, int BackgroundPalette)
+    {
+        public bool MonVisible => Matrix != 0;
+    }
+    private static readonly RecallFrame[] RecallFrames = BuildRecall();
+    public static int RecallTicks => RecallFrames.Length;
+    public static RecallFrame RecallAt(int tick) => RecallFrames[tick];
+
+    private static RecallFrame[] BuildRecall()
+    {
+        var frames = new List<RecallFrame>();
+        var fade = new SourcePaletteFade005(0,16);
+        for (int tick = 0; ; tick++)
+        {
+            if (tick != 0) fade.Tick();
+            int matrix = tick >= RecallHideTick ? 0 : 0x100 + Math.Max(0,tick - RecallShrinkTick) * 0x30;
+            frames.Add(new(matrix,Math.Min(16,tick),fade.Background));
+            if (fade.Active) continue;
+            if (fade.Background == 0) return frames.ToArray();
+            fade = new SourcePaletteFade005(16,0);
+        }
+    }
+
     public static int BackFrame(int tick)
     {
         if(tick<0)throw new ArgumentOutOfRangeException(nameof(tick));

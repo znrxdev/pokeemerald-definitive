@@ -80,7 +80,9 @@ public sealed class WallyPresentation002Tests
         Assert.Null(playback.TrainerSymbol);
         Assert.Single(clips.Values,c=>c.Kind==BattleVisualKind003.Transition);
         Assert.DoesNotContain(clips.Values,c=>c.Kind==BattleVisualKind003.TrainerEntrance&&c.Actor==1);
-        Assert.Single(clips.Values,c=>c.Kind==BattleVisualKind003.Recall&&c.Actor==0);
+        var recall=Assert.Single(clips.Values,c=>c.Kind==BattleVisualKind003.Recall&&c.Actor==0);
+        Assert.Equal(45,recall.Duration);
+        Assert.Equal("SE_BALL_OPEN",recall.Sound.Cue);
         Assert.Single(clips.Values,c=>c.Kind==BattleVisualKind003.TrainerEntrance&&c.Actor==0&&c.Duration==48);
         Assert.Single(clips.Values,c=>c.MessageTag008=="WallyRecall"&&c.Duration==64);
         Assert.Single(clips.Values,c=>c.MessageTag008=="WallyThrow"&&c.Duration==64);
@@ -90,6 +92,28 @@ public sealed class WallyPresentation002Tests
         Assert.NotNull(capture);Assert.Equal("WALLY used POKé BALL!",clips.Values.Single(c=>c.Capture006 is not null).Before.Message);
         Assert.False(playback.Busy);Assert.Null(playback.Sample.Snapshot);
         scenario.LoadPlayerParty("source");Assert.False(scenario.IsActive);Assert.Equal(resources,Resources(state));
+    }
+
+    [Fact]
+    public void SourceRecallKeepsPaletteAndMatrixCallbacksInOrderBeforeTheTrainerReturns()
+    {
+        static void Frame(int tick,int matrix,int mon,int background)
+        {
+            Assert.Equal(new SourceWallyPresentation002.RecallFrame(matrix,mon,background),
+                SourceWallyPresentation002.RecallAt(tick));
+        }
+        Assert.Equal(45,SourceWallyPresentation002.RecallTicks);
+        Frame(0,0x100,0,0);
+        Frame(10,0x100,10,10);
+        Frame(12,0x100,12,12);
+        Frame(13,0x130,13,12);
+        Frame(21,0x2b0,16,16);
+        Frame(22,0x2e0,16,16);
+        Frame(23,0,16,16);
+        Frame(24,0,16,14);
+        Frame(32,0,16,6);
+        Frame(43,0,16,0);
+        Assert.False(SourceWallyPresentation002.RecallAt(23).MonVisible);
     }
     [Fact]
     public void CaptureUsesOriginalStandingOriginAndReleasesOnlyAtSecondTrainerCommand()

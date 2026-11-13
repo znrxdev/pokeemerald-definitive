@@ -37,12 +37,15 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     public SourceStatItemPresentation002? StatChange002 { get; init; }
     public bool Automatic002 {get;init;}
     public bool RequiresConfirmation => !Automatic002 && Kind is (BattleVisualKind003.AppearanceMessage or BattleVisualKind003.Message or BattleVisualKind003.LevelStats);
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool WallyRecall002 => Kind == BattleVisualKind003.Recall && Actor == 0 && Before.CatchTutorial002;
     // Cue availability records source MIDI provenance separately from native
     // audiovisual equivalence and audible owner verification.
     public BattleSoundCue003 Sound => new(
-        StatChange002?.Sound ?? (Kind == BattleVisualKind003.ItemUse002 ? "SE_USE_ITEM" :
+        StatChange002?.Sound ?? (WallyRecall002 ? SourceWallyPresentation002.RecallSound :
+            Kind == BattleVisualKind003.ItemUse002 ? "SE_USE_ITEM" :
             Move is { } move ? $"move:{move}:{Kind}" : $"battle:{Kind}"),
-        Kind is BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002
+        WallyRecall002 || Kind is BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002
             or BattleVisualKind003.ItemUse002 or BattleVisualKind003.StatChange002
             ? BattleSoundAvailability003.SourceMidiRendered : BattleSoundAvailability003.NotAvailable);
 }
@@ -154,8 +157,8 @@ public sealed class BattleVisualPlayback003
             throw new InvalidOperationException("Invalid source tutorial recall boundary.");
         _shown=before;_latest=after;
         TutorialMessage002("WallyRecall",before,SourceWallyPresentation002.Text("Recall"),64);
-        // Existing shared withdrawal effect remains a bounded visual adaptation.
-        Add(BattleVisualKind003.Recall,0,24,Visual(before,SourceWallyPresentation002.Text("Recall")));
+        Add(BattleVisualKind003.Recall,0,SourceWallyPresentation002.RecallTicks,
+            Visual(before,SourceWallyPresentation002.Text("Recall")));
         Add(BattleVisualKind003.TrainerEntrance,0,SourceWallyPresentation002.ReturnSlideSteps,Visual(after,SourceWallyPresentation002.Text("Recall")));
         TutorialMessage002("WallyThrow",after,SourceWallyPresentation002.Text("Throw"),64);
     }

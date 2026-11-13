@@ -1,9 +1,21 @@
 using Emerald.Application;
+using Emerald.Core;
 using Godot;
 
 public partial class BattleOverlay066
 {
     private Texture2D? _tutorialBack002;
+    private SourceWallyPresentation002.RecallFrame? WallyRecallFrame002 =>
+        Visual003 is { Event.WallyRecall002:true } sample ? SourceWallyPresentation002.RecallAt(sample.Tick) : null;
+
+    private void DrawWallyRecall002()
+    {
+        var sample=Visual003!;
+        DrawCaptureOpenParticles006(new(SourceWallyPresentation002.RecallParticleX,SourceWallyPresentation002.RecallParticleY),
+            ItemId.PokeBall,sample.Tick-1);
+        var frame=WallyRecallFrame002!.Value;
+        _geometry.Add(new { kind="wallyRecall",sample.Tick,frame.Matrix,frame.MonPalette,frame.BackgroundPalette,frame.MonVisible });
+    }
     private void DrawTutorialTrainer002()
     {
         if(_snapshot is not {CatchTutorial002:true,PlayerTrainerSymbol002:"TRAINER_PIC_WALLY"} view)return;

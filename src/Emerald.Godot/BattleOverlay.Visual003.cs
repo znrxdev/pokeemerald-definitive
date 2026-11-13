@@ -34,7 +34,7 @@ public partial class BattleOverlay066
                 offset.X=SourceWaterIntro002.Applies(e.After)
                     ?-240+Math.Min(240,t*2)
                     :Mathf.Round(70*Math.Max(0,1-t/(float)BattleEntranceTiming008.WildCryTick));
-            if(e.Kind==BattleVisualKind003.Recall){scale=Math.Max(0,1-p);alpha=1-p;}
+            if(e.Kind==BattleVisualKind003.Recall && !e.WallyRecall002){scale=Math.Max(0,1-p);alpha=1-p;}
             if(e.Kind==BattleVisualKind003.Faint){offset.Y=(int)(p*40);crop=1-p;}
             if(e.Kind==BattleVisualKind003.Impact)offset.X=(t%4<2?-3:3);
             if(e.Kind==BattleVisualKind003.Move&&e.Move is{} move&&MoveVisualRules003.Family(move)=="Contact")
@@ -133,6 +133,7 @@ public partial class BattleOverlay066
         int t=Visual003.Tick;float p=(float)t/e.Duration;int actor=e.Actor;
         if(DrawBounce002(e,t))return;
         if (DrawSurfAttack002(e, t)) return;
+        if (e.WallyRecall002){DrawWallyRecall002();return;}
         Vector2 user=Anchor003(Math.Max(0,actor)),target=Anchor003(Math.Max(0,actor)^1);
         if(e.Kind is BattleVisualKind003.TrainerEntrance or BattleVisualKind003.TrainerExit || e.MessageTag008=="TrainerChallenge")
         {
