@@ -163,7 +163,11 @@ public sealed class EventScriptExecutor
                     if(warp.Length!=3||!ushort.TryParse(warp[1],out var wx)||!ushort.TryParse(warp[2],out var wy))throw new InvalidDataException("Invalid source warp operands.");
                     (services?.Warps??throw new NotSupportedException("Script warp service unavailable.")).Request(ExecutionId,warp[0],wx,wy,op.Code==EventOpCode.WarpSilent);_pc++;break;
                 case EventOpCode.SpecialVar when services?.Specials is not null:
-                    ApplyVariableArithmetic(op.Target, services.Specials.Query(ExecutionId, op.Argument), world, services);
+                    int queryResult = services.Specials.Query(ExecutionId, op.Argument);
+                    ApplyVariableArithmetic(op.Target, queryResult, world, services);
+                    if (services.Specials.ResolveObjectResult(op.Argument, queryResult) is { } objectResult)
+                        Context.ObjectVars[op.Target] = objectResult;
+                    else Context.ObjectVars.Remove(op.Target);
                     _pc++;
                     break;
                 case EventOpCode.Special when op.Argument=="CheckPlayerGender":
@@ -580,6 +584,14 @@ public sealed class EventScriptExecutor
                     if (world is null || services?.Movement is null || services.Objects is null)
                         throw new InvalidOperationException("FacePlayer requires world, movement and object services.");
                     var facePlayerTarget = ResolveObjectTarget(op.Target);
+                    if (facePlayerTarget == "PLAYER")
+                    {
+                        var opposite = world.Facing switch { Facing.Up => Facing.Down, Facing.Down => Facing.Up,
+                            Facing.Left => Facing.Right, _ => Facing.Left };
+                        services.Movement.Face(ExecutionId, "PLAYER", opposite);
+                        _pc++;
+                        break;
+                    }
                     if (services.Objects.Find(facePlayerTarget) is not { } npc)
                         throw new InvalidOperationException($"Object '{facePlayerTarget}' is not registered for FacePlayer.");
                     var dx = world.Position.X - npc.X;

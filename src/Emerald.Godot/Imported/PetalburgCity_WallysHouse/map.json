@@ -816,6 +816,71 @@
   ],
   "Metatiles": [
     {
+      "Id": 2,
+      "Tileset": "gTileset_Building",
+      "RawAttributes": 134,
+      "Behavior": 134,
+      "LayerType": 0,
+      "Tiles": [
+        {
+          "Raw": 19,
+          "TileId": 19,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 20,
+          "TileId": 20,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 35,
+          "TileId": 35,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 36,
+          "TileId": 36,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 0,
+          "TileId": 0,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 0,
+          "TileId": 0,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 0,
+          "TileId": 0,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        },
+        {
+          "Raw": 0,
+          "TileId": 0,
+          "Palette": 0,
+          "FlipH": false,
+          "FlipV": false
+        }
+      ]
+    },
+    {
       "Id": 517,
       "Tileset": "gTileset_GenericBuilding",
       "RawAttributes": 0,

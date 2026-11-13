@@ -34,21 +34,37 @@ internal sealed partial class SourceSceneSpecials
                     throw new InvalidOperationException("The source multichoice continuation changed owners.");
                 return false;
             case "ShowEasyChatScreen":
-                if (world.GetVar("VAR_0x8004") != 0)
-                    throw new NotSupportedException("Only the source profile purpose is connected to field events.");
+                int purpose = world.GetVar("VAR_0x8004");
+                bool questionnaire = purpose == SourceQuestionnaireRules002.Purpose;
+                if (purpose != 0 && !questionnaire)
+                    throw new NotSupportedException("Unreviewed field Easy Chat purpose.");
                 if (_easyChatEditor002 is null)
                 {
-                    var initial = services.EasyChatProfile002?.Words() ??
+                    var initial = questionnaire
+                        ? services.Questionnaire002?.Words() ?? Enumerable.Repeat(SourceEasyChatCatalog002.EmptyWord,4).ToArray()
+                        : services.EasyChatProfile002?.Words() ??
                         (world.HasFlag(CampaignEasyChatSaveCodec002.ProfileFlag)
                             ? Enumerable.Repeat(SourceEasyChatCatalog002.EmptyWord, 4).ToArray()
                             : SourceEasyChatCatalog002.Original.DefaultProfile.ToArray());
-                    _easyChatEditor002 = new(owner, EasyChatPurpose002.Profile, initial, EasyChatUnlocksFor(services, world.HasFlag));
+                    _easyChatEditor002 = new(owner, questionnaire ? EasyChatPurpose002.Questionnaire : EasyChatPurpose002.Profile,
+                        initial, EasyChatUnlocksFor(services, world.HasFlag));
                     return false;
                 }
                 if (_easyChatEditor002.Owner != owner)
                     throw new InvalidOperationException("The Easy Chat continuation changed owners.");
                 if (!_easyChatEditor002.Finished) return false;
-                if (_easyChatEditor002.Result == 1)
+                if (questionnaire)
+                {
+                    if (_easyChatEditor002.PhraseConfirmed)
+                        services.Questionnaire002 = QuestionnaireAnswer002.FromPhrase(_easyChatEditor002.ConfirmedPhrase);
+                    // Native SetSpecialEasyChatResult resets the type to 0 and
+                    // returns 2 for the exact four-word Mystery Gift password.
+                    // Cancelling does not invoke that callback (type stays 20).
+                    if (_easyChatEditor002.PhraseConfirmed)
+                        world.SetVar("VAR_0x8004", _easyChatEditor002.ConfirmedPhrase.SequenceEqual(
+                            SourceQuestionnaireRules002.MysteryGiftPhrase) ? 2 : 0);
+                }
+                else if (_easyChatEditor002.Result == 1)
                 {
                     var profile = EasyChatProfile002.FromPhrase(_easyChatEditor002.ConfirmedPhrase);
                     world.SetFlag(CampaignEasyChatSaveCodec002.ProfileFlag);

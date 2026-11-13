@@ -49,5 +49,7 @@
   <ItemGroup>
     <None Include="../../src/Emerald.Godot/Imported/PetalburgCity_House2/map.json" Link="Petalburg002/House2.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Events/petalburg-furniture-002.json" Link="Petalburg002/FurnitureEvents.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Events/petalburg-tv-002.json" Link="Petalburg002/TelevisionEvents.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Events/questionnaire-002.json" Link="Petalburg002/QuestionnaireEvents.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

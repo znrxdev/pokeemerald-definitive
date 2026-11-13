@@ -125,5 +125,6 @@ public interface ISourceSpecialService
     bool Execute(string execution,string special,string argument) => Execute(execution,special);
     int? TakeCompletedResult(string execution,string special) => null;
     int Query(string execution, string special) => throw new NotSupportedException("Unavailable source query: " + special);
+    string? ResolveObjectResult(string special, int result) => null;
     void Cancel(string execution);
 }

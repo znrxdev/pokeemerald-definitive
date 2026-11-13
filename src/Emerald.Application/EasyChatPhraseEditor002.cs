@@ -2,7 +2,7 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public enum EasyChatPurpose002 { Profile, Mail }
+public enum EasyChatPurpose002 { Profile, Mail, Questionnaire }
 public enum EasyChatPage002 { Phrase, Footer, Keyboard, Words, ExitPrompt, DeleteAllPrompt, ConfirmPrompt }
 public enum EasyChatMotion002
 {
@@ -48,7 +48,7 @@ internal sealed class EasyChatPhraseEditor002
         Purpose = purpose;
         _phraseRows = purpose switch
         {
-            EasyChatPurpose002.Profile => 2,
+            EasyChatPurpose002.Profile or EasyChatPurpose002.Questionnaire => 2,
             EasyChatPurpose002.Mail => 5,
             _ => throw new ArgumentOutOfRangeException(nameof(purpose))
         };
@@ -65,8 +65,9 @@ internal sealed class EasyChatPhraseEditor002
     public string Owner { get; }
     public EasyChatPurpose002 Purpose { get; }
     public int? Result { get; private set; }
+    public bool PhraseConfirmed { get; private set; }
     public bool Finished => Result.HasValue && _motion == EasyChatMotion002.None;
-    public IReadOnlyList<ushort> ConfirmedPhrase => Result == 1
+    public IReadOnlyList<ushort> ConfirmedPhrase => PhraseConfirmed
         ? Array.AsReadOnly(_draft.ToArray()) : throw new InvalidOperationException("No confirmed phrase.");
     public EasyChatEditorView002 Snapshot => new(Owner, Purpose, _page, Array.AsReadOnly(_draft.ToArray()),
         _phraseColumn, _phraseRow, _alphabet, _groupNames, _words,
@@ -137,7 +138,8 @@ internal sealed class EasyChatPhraseEditor002
                 return true;
             case CampaignMenuCommand001.Start:
             case CampaignMenuCommand001.Confirm:
-                bool publish = _draft.Any(word => word != SourceEasyChatCatalog002.EmptyWord) && !_draft.SequenceEqual(_initial);
+                bool publish = Purpose == EasyChatPurpose002.Questionnaire ||
+                    _draft.Any(word => word != SourceEasyChatCatalog002.EmptyWord) && !_draft.SequenceEqual(_initial);
                 OpenPrompt(publish ? EasyChatPage002.ConfirmPrompt : EasyChatPage002.ExitPrompt, publish);
                 return true;
             case CampaignMenuCommand001.Up:
@@ -326,7 +328,8 @@ internal sealed class EasyChatPhraseEditor002
             Animate(EasyChatMotion002.Prompt, 2);
             return true;
         }
-        Result = _page == EasyChatPage002.ConfirmPrompt ? 1 : 0;
+        PhraseConfirmed = _page == EasyChatPage002.ConfirmPrompt;
+        Result = PhraseConfirmed && (Purpose != EasyChatPurpose002.Questionnaire || !_draft.SequenceEqual(_initial)) ? 1 : 0;
         Animate(EasyChatMotion002.FadeOut, 16);
         return true;
     }

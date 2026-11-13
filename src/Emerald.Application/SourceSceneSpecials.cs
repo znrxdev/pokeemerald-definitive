@@ -110,6 +110,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             special.StartsWith("RemoveSourceItem002:",StringComparison.Ordinal))return SourceBagQuery002(special);
         return special switch
         {
+            "GetMartEmployeeObjectEventId" => QuestionnaireClerk002(),
             "CheckSurfParty002"=>CheckSurfParty002(),
             "PlayerHasBerries" or "PlayerHasMulch" or "CanWaterBerryPlot"=>QueryBerryPlot002(execution,special),
             "GetLastUsedSprayType"=>world.GetVar("VAR_REPEL_STEP_COUNT")<0x8000?114:
@@ -163,6 +164,8 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
     public bool Execute(string execution,string special,string argument)
     {
+        if (special is "IncrementWatchedTv002" or "GetMomOrDadStringForTVMessage")
+            return ExecuteTelevision002(special);
         if (special is "ScriptMultichoiceYesNoInfo002" or "ShowEasyChatScreen" or "ShowEasyChatProfile")
             return ExecuteEasyChat002(execution, special);
         if(special is "BufferSurfMember002" or "BindSurfMember002" or "UseSurf002")return ExecuteSurf002(execution,special);

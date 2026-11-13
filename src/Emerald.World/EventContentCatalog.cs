@@ -29,8 +29,21 @@ public sealed class EventContentCatalog
         if(entry.BlockReason is not null || entry.Program is null)throw new NotSupportedException(entry.BlockReason??"No compiled program.");
         var result=DataDrivenEventProgramCodec.ToCompiled(entry.Program);
         DataDrivenEventProgramCodec.VerifyEntry(result,world);
+        if (SceneServicesEnabled && result.Label == SourceTelevisionLowering002.Entry &&
+            result.SourcePath == SourceTelevisionLowering002.PathInSource &&
+            result.SourceSha256.Equals(SourceTelevisionLowering002.SourceHash,StringComparison.OrdinalIgnoreCase))
+            SourceTelevisionLowering002.ValidateContext(world);
         foreach(var op in result.Operations)
         {
+            if (SceneServicesEnabled && result.Label == SourceQuestionnaireLowering002.Entry &&
+                result.SourcePath == SourceQuestionnaireLowering002.PathInSource &&
+                result.SourceSha256.Equals(SourceQuestionnaireLowering002.SourceHash,StringComparison.OrdinalIgnoreCase) &&
+                (op.Code == EventOpCode.Special && op.Argument == "ShowEasyChatScreen" ||
+                 op.Code == EventOpCode.SpecialVar && op.Argument == "GetMartEmployeeObjectEventId")) continue;
+            if (SceneServicesEnabled && result.Label == SourceTelevisionLowering002.Entry &&
+                result.SourcePath == SourceTelevisionLowering002.PathInSource &&
+                result.SourceSha256.Equals(SourceTelevisionLowering002.SourceHash,StringComparison.OrdinalIgnoreCase) &&
+                SourceTelevisionLowering002.AllowsOperation(op)) continue;
             if (SceneServicesEnabled && SourceObjectsEnabled && result.Label == SourceItemBallLowering002.Entry &&
                 result.SourcePath == SourceItemBallLowering002.PathInSource &&
                 result.SourceSha256.Equals(SourceItemBallLowering002.SourceHash,StringComparison.OrdinalIgnoreCase) &&

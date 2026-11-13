@@ -81,7 +81,8 @@ public partial class EasyChatOverlay002 : Control
         }
         else
         {
-            _art.Text(this, "PROFILE", (240 - _art.Measure("PROFILE")) / 2, 1, "normal", TitleInk, TitleShadow);
+            string title = view.Purpose == EasyChatPurpose002.Questionnaire ? SourceQuestionnaireRules002.Text("Questionnaire") : "PROFILE";
+            _art.Text(this, title, (240 - _art.Measure(title)) / 2, 1, "normal", TitleInk, TitleShadow);
             DrawFrame(new(2,3,26,6), "frame-orange");
         }
         int rows = (view.Draft.Count + 1) / 2;
@@ -253,6 +254,14 @@ public partial class EasyChatOverlay002 : Control
             _ => mail ? ("Combine nine words or phrases", "and make a message.")
                 : ("Combine four words or phrases", "and make your profile.")
         };
+        if (view.Purpose == EasyChatPurpose002.Questionnaire)
+            (first, second) = view.Page switch
+            {
+                EasyChatPage002.ExitPrompt => (SourceQuestionnaireRules002.Text("QuitEditing"), ""),
+                EasyChatPage002.DeleteAllPrompt => (first,second),
+                EasyChatPage002.ConfirmPrompt => (SourceQuestionnaireRules002.Text("TheAnswer"), SourceQuestionnaireRules002.Text("IsAsShownOkay")),
+                _ => (SourceQuestionnaireRules002.Text("CombineFourWordsOrPhrases"), SourceQuestionnaireRules002.Text("AndFillOutTheQuestionnaire"))
+            };
         Text(first, 24, 121);
         Text(second, 24, 137);
         if (view.Page is not (EasyChatPage002.ExitPrompt or EasyChatPage002.DeleteAllPrompt or EasyChatPage002.ConfirmPrompt)) return;

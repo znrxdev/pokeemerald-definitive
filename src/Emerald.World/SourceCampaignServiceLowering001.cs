@@ -23,9 +23,10 @@ public static class SourceCampaignServiceLowering001
     internal static bool TryEasyChatProfileType002(string root, string token, out int value)
     {
         value = 0;
-        if (token != "EASY_CHAT_TYPE_PROFILE") return false;
+        if (token is not ("EASY_CHAT_TYPE_PROFILE" or "EASY_CHAT_TYPE_QUESTIONNAIRE")) return false;
+        value = token == "EASY_CHAT_TYPE_PROFILE" ? 0 : 20;
         string types = File.ReadAllText(Path.Combine(root, "include/constants/easy_chat.h"));
-        if (!Regex.IsMatch(types, @"(?m)^#define\s+EASY_CHAT_TYPE_PROFILE\s+0[ \t\r]*$"))
+        if (!Regex.IsMatch(types, @"(?m)^#define\s+" + token + @"\s+" + value + @"[ \t\r]*$"))
             throw new NotSupportedException("Unreviewed Easy Chat profile type.");
         return true;
     }

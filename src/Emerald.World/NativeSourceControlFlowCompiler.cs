@@ -43,7 +43,7 @@ public static partial class NativeSourceControlFlowCompiler
                 SourceCampaignServiceLowering001.ProjectCenterResume002(root,lines);
             bool berryScript = SourceBerryLowering002.IsEntry(label) && relative == SourceBerryLowering002.PathInSource;
             if (berryScript) SourceBerryLowering002.Project(root, lines);
-            bool sourceMessageTiming = relative is "data/scripts/pkmn_center_nurse.inc" or "data/scripts/pc.inc" or SourceCampaignServiceLowering001.EasyChatProfilePath002 ||
+            bool sourceMessageTiming = relative is "data/scripts/pkmn_center_nurse.inc" or "data/scripts/pc.inc" or "data/scripts/questionnaire.inc" or SourceCampaignServiceLowering001.EasyChatProfilePath002 ||
                 label=="EventScript_SprayWoreOff" && relative=="data/scripts/repel.inc" ||
                 relative.EndsWith("_PokemonCenter_1F/scripts.inc", StringComparison.Ordinal) || berryScript;
             var blocks = ParseBlocks(lines, sourceMessageTiming);

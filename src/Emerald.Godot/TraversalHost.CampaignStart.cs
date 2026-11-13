@@ -28,7 +28,8 @@ public partial class TraversalHost
         "walda-events-005.json","rustboro-center-pc-events-005.json","opening-vigoroth008.json","running-shoes-002.json","route102-trainers-002.json","petalburg-center-002.json","petalburg-mart-002.json","repel-events-002.json","center-resume-002.json","petalburg-world-002.json",
         "norman-early-002.json","petalburg-gym-entry-002.json","wally-tutorial-002.json","berry-tree-002.json","wally-house-002.json","surf-002.json","petalburg-profile-002.json","route102-accessible-002.json","item-balls-002.json","petalburg-gym-early-002.json"];
     private static SourceEventBundle[] ReadCampaignBundles()=>CampaignBundles.Append("key-item-field-003.json")
-        .Append("petalburg-furniture-002.json").Select(f=>JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/"+f),EventContentCatalog.JsonOptions)!).ToArray();
+        .Append("petalburg-furniture-002.json").Append("petalburg-tv-002.json").Append("questionnaire-002.json")
+        .Select(f=>JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/"+f),EventContentCatalog.JsonOptions)!).ToArray();
     private static EventContentCatalog ReadCampaignContent()
     {
         var bundles=ReadCampaignBundles().Append(PokemonCenterMaintenance001.Content()).ToArray();

@@ -36,6 +36,8 @@ public partial class TraversalHost
             {DriveSharedPcProof002();return;}
             if (_route102ProofMode is "easy-chat-profile" or "easy-chat-profile-read")
             { DriveEasyChatProfileProof002(); return; }
+            if (_route102ProofMode is "questionnaire" or "questionnaire-read")
+            { DriveQuestionnaireProof002(); return; }
             if (_route102ProofMode == "orange-mail-preview")
             { DriveOrangeMailProof002(); return; }
             if (_route102ProofMode is "berry-medicine" or "berry-medicine-read")
@@ -80,7 +82,7 @@ public partial class TraversalHost
             { DriveWaterPcProof002(); return; }
             if (_route102ProofMode is "petalburg-visits" or "petalburg-visits-read" or "route102-visits" or "route102-visits-read" or
                 "route102-item" or "route102-item-read" or "petalburg-gym-visits" or "petalburg-gym-visits-read" or
-                "petalburg-furniture" or "petalburg-furniture-read")
+                "petalburg-furniture" or "petalburg-furniture-read" or "petalburg-tv" or "petalburg-tv-read")
             { DrivePetalburgVisitsProof002(); return; }
             if (_route102ProofMode is "read" or "tiana-read")
             {

@@ -17,6 +17,7 @@ internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerI
     public SavedCampaignMail002? WrittenMail002 { get; init; }
     public Emerald.Core.ItemId? RegisteredKeyItem002 {get;init;}
     public long? LastBerryUpdateSeconds002 { get; init; }
+    public QuestionnaireAnswer002? Questionnaire002 { get; init; }
 }
 
 internal static class GameSaveIdentityCodec001
@@ -24,6 +25,15 @@ internal static class GameSaveIdentityCodec001
     internal const string V2Compatibility = "canonical-domain-v2-player-identity-v1";
 
     internal static byte[] Encode(TraversalSession session)
+    {
+        byte[] baseSave = EncodeWithoutQuestionnaire002(session);
+        if (session.GameState.CampaignServices005?.Questionnaire002 is not null && !session.IsCampaign)
+            throw new NotSupportedException("Questionnaire answers require a campaign save.");
+        return session.GameState.CampaignServices005?.Questionnaire002 is { } answer
+            ? CampaignQuestionnaireCodec002.Encode(baseSave,answer) : baseSave;
+    }
+
+    private static byte[] EncodeWithoutQuestionnaire002(TraversalSession session)
     {
         // The base capture settles elapsed growth using its one clock sample.
         byte[] baseSave = EncodeWithoutBerryTime002(session);
@@ -70,6 +80,9 @@ internal static class GameSaveIdentityCodec001
         GameSaveJson.Shape(root, "format schemaVersion compatibility state integritySha256");
         int schema = root.GetProperty("schemaVersion").GetInt32();
         if (schema == 1) return new(GameSaveJson.Decode(bytes), null, 1);
+        if (schema == 12 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
+            root.GetProperty("compatibility").GetString() == CampaignQuestionnaireCodec002.Compatibility)
+            return CampaignQuestionnaireCodec002.Decode(bytes,root);
         if (schema == 11 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
             root.GetProperty("compatibility").GetString() == CampaignBerryTimeCodec002.Compatibility)
             return CampaignBerryTimeCodec002.Decode(bytes, root);

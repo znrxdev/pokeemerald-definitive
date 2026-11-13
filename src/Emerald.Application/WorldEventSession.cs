@@ -172,6 +172,8 @@ public sealed partial class WorldEventSession
             string? script=metatile.Behavior switch
             {
                 var behavior when behavior==SourcePcUi005.PcBehavior=>"EventScript_PC",
+                0x86 when _world.Facing==Facing.Up=>"EventScript_TV", // MB_TELEVISION
+                0x8F=>"EventScript_Questionnaire", // MB_QUESTIONNAIRE
                 0xE0=>"EventScript_PictureBookShelf", // MB_PICTURE_BOOK_SHELF
                 0xE1=>"EventScript_BookShelf", // MB_BOOKSHELF
                 0xE2=>"EventScript_PokemonCenterBookShelf", // MB_POKEMON_CENTER_BOOKSHELF
@@ -229,6 +231,8 @@ public sealed partial class WorldEventSession
         try
         {
             var program=_content.GetExecutable(id,_world);
+            if (program.Label == SourceQuestionnaireLowering002.Entry && program.SourcePath == SourceQuestionnaireLowering002.PathInSource)
+                (_specials ?? throw new InvalidOperationException("Questionnaire services unavailable.")).BindQuestionnaire002(_objects);
             if (selected?.GraphicsId == "OBJ_EVENT_GFX_NURSE" &&
                 program.Operations.Any(operation => operation is { Code: EventOpCode.Special, Argument: "StartPokemonCenterHeal" }))
                 _specials?.ValidateOpeningNurse();

@@ -20,6 +20,18 @@ public static class NativeSourceScriptCompiler
     public static UnifiedSourceProgram Compile(string label, string? repositoryRoot = null, bool timedMovements = false,IReadOnlyDictionary<string,int>? entryConditions=null,IReadOnlyDictionary<string,int[]>? entryDomains=null)
     {
         var root = SourceTextResolver.FindRepositoryRoot(repositoryRoot ?? Directory.GetCurrentDirectory());
+        if (label == SourceQuestionnaireLowering002.Entry)
+        {
+            if (entryConditions is not null || entryDomains is not null)
+                throw new NotSupportedException("The questionnaire uses its source branches without entry fixtures.");
+            return SourceQuestionnaireLowering002.Compile(root);
+        }
+        if (label == SourceTelevisionLowering002.Entry)
+        {
+            if (entryConditions is not null || entryDomains is not null)
+                throw new NotSupportedException("The ordinary television profile validates its source context.");
+            return SourceTelevisionLowering002.Compile(root);
+        }
         if (label == SourceItemBallLowering002.Entry)
         {
             if (entryConditions is not null || entryDomains is not null)

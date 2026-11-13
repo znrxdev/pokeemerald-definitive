@@ -1,0 +1,81 @@
+{
+  "Schema": 1,
+  "Purpose": 20,
+  "Words": 4,
+  "MysteryGiftPhrase": [
+    521,
+    5131,
+    4144,
+    4138
+  ],
+  "Clerks": {
+    "MAP_OLDALE_TOWN_MART": {
+      "Symbol": "LOCALID_OLDALE_MART_CLERK",
+      "Id": 1
+    },
+    "MAP_LAVARIDGE_TOWN_MART": {
+      "Symbol": "LOCALID_LAVARIDGE_MART_CLERK",
+      "Id": 1
+    },
+    "MAP_FALLARBOR_TOWN_MART": {
+      "Symbol": "LOCALID_FALLARBOR_MART_CLERK",
+      "Id": 1
+    },
+    "MAP_VERDANTURF_TOWN_MART": {
+      "Symbol": "LOCALID_VERDANTURF_MART_CLERK",
+      "Id": 1
+    },
+    "MAP_PETALBURG_CITY_MART": {
+      "Symbol": "LOCALID_PETALBURG_MART_CLERK",
+      "Id": 1
+    },
+    "MAP_SLATEPORT_CITY_MART": {
+      "Symbol": "LOCALID_SLATEPORT_MART_CLERK",
+      "Id": 1
+    },
+    "MAP_MAUVILLE_CITY_MART": {
+      "Symbol": "LOCALID_MAUVILLE_MART_CLERK",
+      "Id": 1
+    },
+    "MAP_RUSTBORO_CITY_MART": {
+      "Symbol": "LOCALID_RUSTBORO_MART_CLERK",
+      "Id": 1
+    },
+    "MAP_FORTREE_CITY_MART": {
+      "Symbol": "LOCALID_FORTREE_MART_CLERK",
+      "Id": 1
+    },
+    "MAP_MOSSDEEP_CITY_MART": {
+      "Symbol": "LOCALID_MOSSDEEP_MART_CLERK",
+      "Id": 1
+    },
+    "MAP_SOOTOPOLIS_CITY_MART": {
+      "Symbol": "LOCALID_SOOTOPOLIS_MART_CLERK",
+      "Id": 1
+    },
+    "MAP_BATTLE_FRONTIER_MART": {
+      "Symbol": "LOCALID_FRONTIER_MART_CLERK",
+      "Id": 1
+    }
+  },
+  "Strings": {
+    "Questionnaire": "QUESTIONNAIRE",
+    "CombineFourWordsOrPhrases": "Combine four words or phrases",
+    "AndFillOutTheQuestionnaire": "and fill out the questionnaire.",
+    "TheAnswer": "The answer",
+    "IsAsShownOkay": "is as shown. Okay?",
+    "QuitEditing": "Quit editing?"
+  },
+  "SourceHashes": {
+    "data/event_scripts.s": "46fecfa3fdab03d5a85574dc8100e5ce024ec3e4a24904f2a84149f933ccec01",
+    "data/scripts/questionnaire.inc": "bbe18065368dfdb5c0bc6ecffc56fc9e464912641b58343bfaac927fe98a6923",
+    "include/config/save.h": "cdad2f5dcd783f59b6b53e0ab9649659e683ef61cb07efe79727dd9fdac9dd45",
+    "include/constants/easy_chat.h": "fd4a6eed76a00b83a52154a4e9ea6308218c782ac2f437fe3c1f82e4e8647392",
+    "include/constants/map_event_ids.h": "97407f74b98cc3819165a5080f2edd660118bc719a6d1db89588dd9c6011fa49",
+    "src/easy_chat.c": "70a0caa17f0523bd58fe69044e136b2e4dfe660e5e9cb37a11b6b28382fba33b",
+    "src/field_specials.c": "2e339c26eff16861888faeb20d4360bd848f85878e8ccd3a3d032eda4f86e3f5",
+    "src/mystery_gift.c": "987aabaae0d401d4119e4817c93345cf46919f8be4f48fc4550793947dae780a",
+    "src/strings.c": "81d68e1abd6436210af309bcbfc89f01d8e857e4237d74a90d8e02e949b679de"
+  },
+  "VocabularySHA256": "fbb1e9c59720cf2712199af52d43bf03095c02643d47947ec7f3f0fed6300793"
+}
