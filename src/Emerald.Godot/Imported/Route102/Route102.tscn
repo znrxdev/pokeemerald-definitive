@@ -1,6 +1,7 @@
 [gd_scene format=4]
 
 [ext_resource type="TileSet" path="res://Imported/Route102/tileset.tres" id="r0"]
+[ext_resource type="Script" path="res://AmbientMapAnimation136.cs" id="r1"]
 
 [node name="Route102" type="Node2D"]
 texture_filter = 1
@@ -34,3 +35,7 @@ tile_set = ExtResource("r0")
 occlusion_enabled = false
 collision_enabled = false
 navigation_enabled = false
+
+[node name="AmbientAnimation136" type="Node" parent="."]
+script = ExtResource("r1")
+MapName = "Route102"

@@ -64,6 +64,8 @@ public partial class BattleOverlay066
     {
         if (CaptureFrame006 is not {} frame || Visual003?.Event?.Capture006 is not {} clip) return;
         var center = new Vector2(frame.BallX, frame.BallY);
+        _geometry.Add(new { kind = "captureBall101", frame.Phase, frame.BallX, frame.BallY,
+            frame.BallFrame, frame.Rotation, frame.BallAlpha });
         var name = clip.Capture.Ball switch
         {
             ItemId.PokeBall => "poke",

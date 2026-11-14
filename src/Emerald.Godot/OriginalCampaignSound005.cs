@@ -82,6 +82,7 @@ public partial class OriginalCampaignSound005 : Node
         AddCue("SE_FAILURE", _se1);
         AddCue("SE_SHOP", _se1);
         AddCue("SE_REPEL", _se1, "FieldItemsOriginal002");
+        AddCue("SE_FLEE", _se1, "EscapeOriginal101");
         AddCue("SE_SHINY", _se1, "ShinyOriginal002");
         AddCue("SE_FAINT", _se1, "BattleCriesOriginal002");
         AddCue("SE_BALL_TRAY_ENTER", _se1, "TrainerIntroOriginal002");
@@ -382,6 +383,7 @@ public partial class OriginalCampaignSound005 : Node
     }
 
     internal void PlayUiCue013(string identity) => Play(identity);
+    internal void PlayEscapeCue101() => Play("SE_FLEE");
     internal bool LevelFanfarePlaying013 => _levelFanfare013 && _fanfare.Playing;
 
     private void FinishLevelFanfare013()

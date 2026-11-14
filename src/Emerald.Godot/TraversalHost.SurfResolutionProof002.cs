@@ -8,6 +8,7 @@ using Godot;
 
 public partial class TraversalHost
 {
+    private bool _ownerCaptureRecorded101;
     private object? _surfResolutionInitial002;
     private readonly List<string> _surfResolutionPhases002 = [];
     private readonly List<object> _surfDefeatReactionBoundaries002 = [];
@@ -83,7 +84,15 @@ public partial class TraversalHost
             }
             if (visual.Event?.Capture006 is { } capture)
             {
-                string phase = capture.Frames[Math.Min(visual.Tick, capture.Frames.Count - 1)].Phase;
+                var frame = capture.Frames[Math.Min(visual.Tick, capture.Frames.Count - 1)];
+                string phase = frame.Phase;
+                if (!_ownerCaptureRecorded101 && phase == "Captured" &&
+                    OS.GetCmdlineUserArgs().Contains("--owner-capture101"))
+                {
+                    _ownerCaptureRecorded101 = true;
+                    CaptureOwnerFrame101("capture-ball-centered", frame);
+                    return;
+                }
                 if (phase is "Throw" or "Bounce" or "NextShake" or "Caught")
                     CaptureSurf002("surf-resolution-capture-" + phase);
             }
@@ -245,7 +254,8 @@ public partial class TraversalHost
             Encounter = _session.WildObservations.LastOrDefault(row => row.Result.Status == WildStepStatus.Encountered),
             Transition = _surfEncounterTransition002?.ToString(), Entry = _surfEncounterEntry002,
             Phases = _surfResolutionPhases002, Actions = results, Captures = _surfProofFrames002.Order().ToArray(),
-            CryEvents = _cries001?.Receipts001, SurvivorReactionBoundaries = _surfDefeatReactionBoundaries002
+            CryEvents = _cries001?.Receipts001, SurvivorReactionBoundaries = _surfDefeatReactionBoundaries002,
+            OwnerSamples101 = _ownerFrames101
         }, new JsonSerializerOptions { WriteIndented = true });
         GD.Print("SURF_RESOLUTION002 PASS " + _route102ProofMode);
         FinishPokedexProcess002();

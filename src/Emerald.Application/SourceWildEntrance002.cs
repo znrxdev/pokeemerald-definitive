@@ -9,6 +9,7 @@ public readonly record struct SourceWildFrame002(int X,int Y,int Palette,int? He
 public sealed class SourceWildEntrance002
 {
     public const int SlideEnd=120,HealthboxStart=121,ShinyStart=121,CryTick=137,FirstMotion=138;
+    public const int PlayerTrainerRestX=80;
     private static readonly int[] Fade=BuildFade();
     private readonly SourceEntryMotion002 _motion;
     public SpeciesId Species {get;}
@@ -16,6 +17,12 @@ public sealed class SourceWildEntrance002
     public int Duration=>Math.Max(HealthboxStart+23,MotionEnd+1);
     public SourceWildEntrance002(SpeciesId species,uint personality,bool scenes)
     {Species=species;_motion=new(species,false,personality,scenes);}
+
+    public static int PlayerTrainerX(int tick,int slideEnd=SlideEnd)
+    {
+        if(tick<0||slideEnd<=0)throw new ArgumentOutOfRangeException();
+        return PlayerTrainerRestX+240-240*Math.Min(tick,slideEnd)/slideEnd;
+    }
 
     public SourceWildFrame002 At(int tick)
     {

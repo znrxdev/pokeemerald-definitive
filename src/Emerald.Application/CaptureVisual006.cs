@@ -9,11 +9,20 @@ public sealed record CaptureVisualClip006(CapturePresentation006 Capture,
 
 /// <summary>Finite visual projection of the active battle_anim_throw.c callbacks.
 /// No party, item, catch decision or RNG lives here. Coordinates are the existing
-/// approved battle anchor; all GBA arithmetic and timing uses 60Hz logical ticks.</summary>
+/// battle layout; callback arithmetic and timing use 60Hz logical ticks.</summary>
 public static partial class CaptureVisual006
 {
     public static int Sin(int angle, int amplitude) => (Sine[angle & 255] * amplitude) >> 8;
-    public static CaptureVisualClip006 Build(CapturePresentation006 capture, int targetX = 184, int targetY = 48)
+    public static CaptureVisualClip006 Build(CapturePresentation006 capture)
+    {
+        var (x,y)=BattleLayout001.CaptureRestingCenter101;
+        return capture.ThrowOrigin002 is null ? Build(capture,x,48,y) : Build(capture,184,48);
+    }
+
+    public static CaptureVisualClip006 Build(CapturePresentation006 capture, int targetX, int targetY)
+        => Build(capture,targetX,targetY,null);
+
+    private static CaptureVisualClip006 Build(CapturePresentation006 capture, int targetX, int targetY, int? restingY)
     {
         if (!capture.Result.Eligible || capture.Result.Checks > 4)
             throw new ArgumentException("Only confirmed eligible throws have a presentation.", nameof(capture));
@@ -23,6 +32,9 @@ public static partial class CaptureVisual006
         if(origin is not null && (origin.X is <0 or >239 || origin.Y is <0 or >159 || origin.PreparationTicks is <0 or >600))
             throw new ArgumentException("Invalid reviewed throw origin.",nameof(capture));
         int startX=origin?.X??32,startY=origin?.Y??80;
+        // The standing tutorial keeps its source anchor. For ordinary captures,
+        // the backing platform determines where the closed ball rests.
+        bool centerOnPlatform = restingY.HasValue;
         int x = startX, y = startY;
         void Add(string phase, int frame = 0, int rotation = 0, int scale = 256, int monY = 0,
             bool visible = true, int alpha = 256, int darken = 0, int particles = -1,
@@ -46,7 +58,11 @@ public static partial class CaptureVisual006
             y = startY + ((dy & 1) != 0 ? -(ay >> 8) : ay >> 8) + Sin(phase >> 8, -40);
             Add("Throw");
         }
-        int openX = x, openY = y;
+        // Q8.8 travel can finish one pixel short. The ordinary throw snaps to
+        // its actual target as it opens, preserving the source opening height.
+        int openX = centerOnPlatform ? targetX : x;
+        int openY = centerOnPlatform ? endY : y;
+        x=openX;y=openY;
         for (int i = 0; i < 10; i++) Add("Open", i < 5 ? 1 : 2, particles: i,
             cue: i == 0 ? "SE_BALL_OPEN" : null);
         Add("ShrinkInit", 2, particles: 10);
@@ -59,7 +75,8 @@ public static partial class CaptureVisual006
         }
         Add("ShrinkHide", 2, visible: false); Add("ShrinkFree", 2, visible: false);
         for (int i = 0; i < 10; i++) Add("Close", i < 5 ? 1 : 0, visible: false);
-        int floor = openY + 40;
+        int floor = restingY ?? openY + 40;
+        int bounceHeight = floor - openY;
         if (critical)
         {
             // CB_CriticalCaptureThrownBallMovement, six air oscillations.
@@ -81,15 +98,16 @@ public static partial class CaptureVisual006
             }
         }
         x = openX;
-        int bounce = 0, amplitude = 40, angle = 0; bool rising = false;
+        int bounce = 0, angle = 0; bool rising = false;
         while (true)
         {
-            y = floor - Sin(angle + 64, amplitude);
+            // Sample the original four relative heights on the reviewed layout.
+            y = floor - Sin(angle + 64, bounceHeight * (4 - bounce) / 4);
             string? cue = null; bool last = false;
             if (!rising)
             {
                 angle += bounce + 4;
-                if (angle >= 64) { amplitude -= 10; bounce++; rising = true;
+                if (angle >= 64) { bounce++; rising = true;
                     cue = "SE_BALL_BOUNCE_" + bounce; last = bounce == 4; }
             }
             else { angle -= bounce + 4; if (angle <= 0) { angle = 0; rising = false; } }
@@ -119,6 +137,7 @@ public static partial class CaptureVisual006
             Roll(5, "Roll3"); directionX = -directionX;
             Add("NextShake", rotation: rotation, visible: false);
         }
+        if (centerOnPlatform) x = targetX;
         int controllerTicks;
         if (capture.Result.Success)
         {

@@ -193,6 +193,10 @@ public partial class TraversalHost
         var capture=!ReferenceEquals(previousWildResult,wildResult)&&wildResult is {Accepted:true}
             ?wildResult.Presentation006:null;
         var after=RawBattle003();
+        // The source text contains PLAY_SE SE_FLEE. Observe the accepted result,
+        // even for guaranteed escapes that consume no RNG and produce no turn.
+        if(wildOwnedBefore && before is {Outcome:not "Escaped"} && after is {Outcome:"Escaped"})
+            _sourceSounds005?.PlayEscapeCue101();
         if (after is not null)
         {
             var playerEntry = partyBefore.Slots.FirstOrDefault(member => member?.Personality == after.PlayerIdentity003);

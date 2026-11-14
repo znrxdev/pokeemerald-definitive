@@ -1,0 +1,51 @@
+{
+  "Status": "SOURCE_AND_PIXEL_VERIFIED_128_PIXELS",
+  "Schema": 1,
+  "Before": {
+    "Size": [
+      8,
+      16
+    ],
+    "Bytes": 151,
+    "SHA256": "f8e02bff1c97c82da9eda97a504f1427ae5d9578429c8091bc04a7b31ab6a836"
+  },
+  "After": {
+    "Size": [
+      16,
+      8
+    ],
+    "Bytes": 134,
+    "SHA256": "6bb557853300203a9c650a092073bb5f3a2e701bb7d822014507684c32284f55",
+    "RGBASHA256": "054a44dbff85dd206c7c0e3bf569506e81d8f9327abbe705bd1b43d050f66bf0"
+  },
+  "SourceHashes": {
+    "graphics/pokedex/interface.png": "6bfd082eb21980a1a84ed375dbce6b9b08156f5ed8016a21203b83942f5aefcf",
+    "graphics/pokedex/bg_hoenn.pal": "548db4498a45058814444255d20e4acf24e92564910b51f988204173f70d7738",
+    "src/pokedex.c": "ebf954b41e66715bcffcf6235bd9c48cca4f4893f35c99ad929816647e66a700"
+  },
+  "SourceOAM": "sOamData_ScrollArrow",
+  "SourceFrameTile": 1,
+  "SourceCenters": [
+    [
+      184,
+      4
+    ],
+    [
+      184,
+      156
+    ]
+  ],
+  "TopLeftUp": [
+    176,
+    0
+  ],
+  "DownFlipOrigin": [
+    176,
+    160
+  ],
+  "Motion": "Existing source sine offset retained; clipping only at physical viewport edge",
+  "ManifestChange": "Only current manifest-source Assets.arrow.png; historical manifests retained",
+  "OriginalManifestSHA256": "154f6384b7de22f92fa019d03f706a31f551c23697d89be431efa366b0101306",
+  "CurrentManifestSHA256": "0a220884155ffd0c8d870da4d5dd0b0e61a4ce271e4c982d48a8b93e65c094b4",
+  "FrozenCExecution": false
+}

@@ -42,6 +42,8 @@ public static class BattleLayout001
     public static BattleRect OpponentArea => new(128, 4, 104, PlayerHud.Y - 8);
     public static BattleRect PlayerPlatform => new(0, 104, 128, 24);
     public static BattleRect OpponentPlatform => new(112, 49, 128, 31);
+    public static (int X,int Y) CaptureRestingCenter101 =>
+        (OpponentPlatform.X+OpponentPlatform.Width/2,OpponentPlatform.Y+OpponentPlatform.Height/2);
 
     public static BattleSpritePlacement Place(BattleRect ink, bool player)
     {

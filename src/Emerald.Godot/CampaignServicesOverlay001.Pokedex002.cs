@@ -161,15 +161,17 @@ public partial class CampaignServicesOverlay001
         }
         if (dex.MenuOffset == 0 && dex.Page!=PokedexPage002.StartMenu)
         {
-            if (dex.Selection > 0) DexObjArt("arrow", 180, -4 + SourcePokedexMotion002.ArrowOffset(dex.ListAnimationTick002,false));
+            // Keep the original 16x8 sprites within the 12-pixel strips above and below the list.
+            int offset = SourcePokedexMotion002.ArrowOffset(dex.ListAnimationTick002, false) / 2;
+            if (dex.Selection > 0) DexObjArt("arrow", 176, 2 + offset);
             if (dex.Selection < dex.Rows.Count - 1)
             {
-                DrawSetTransform(new(180, 164 + SourcePokedexMotion002.ArrowOffset(dex.ListAnimationTick002,true)), 0, new(1, -1));
+                DrawSetTransform(new(176, 158 - offset), 0, new(1, -1));
                 DexObjArt("arrow", 0, 0);
                 DrawSetTransform(Vector2.Zero);
             }
         }
-        DexObjArt("scroll", 226, 12 + dex.Selection * 120 / Math.Max(1, dex.Rows.Count - 1));
+        DexObjArt("scroll", 226, 16 + dex.Selection * 120 / Math.Max(1, dex.Rows.Count - 1));
         if (dex.MenuOffset > 0)
         {
             int y = 160 - dex.MenuOffset;

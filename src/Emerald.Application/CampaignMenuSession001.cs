@@ -39,6 +39,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
 {
     private PlayerAvatar CurrentAvatar005 => currentAvatar?.Invoke() ?? avatar;
     private string _page="Closed",_return="Pause",_origin="Pause",_transaction="",_notice="";
+    private string? _pauseReturnEntry001;
     private string? _eventOwner;
     private bool _eventDone;
     private int _selected,_pocket,_partySlot,_swapSlot=-1,_summaryPage,_quantity=1,_quantityMax=1;
@@ -88,7 +89,10 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     public void OpenField()
     {
         if(IsOpen||_eventOwner is not null)throw new InvalidOperationException("A menu already owns the controls.");
-        SaveRequested=ControlsRequested=OptionsRequested008=false;_origin="Pause";Set("Pause");
+        SaveRequested=ControlsRequested=OptionsRequested008=false;
+        _origin="Pause";
+        _pauseReturnEntry001=null;
+        Set("Pause");
     }
     public void ReturnFromFieldOptions008()
     {
@@ -132,13 +136,21 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     }
     private void Set(string page)
     {
+        // The field menu and its child pages share this session, not their cursor.
+        // Remember the action by identity so conditional entries cannot shift it.
+        if (_page == "Pause" && page != "Pause") _pauseReturnEntry001 = Entries.ElementAtOrDefault(_selected);
         bool returnToCommerce = page == _return && _page is "Quantity" or "Confirm" or "Notice" &&
             page is "Buy" or "Withdraw" or "TossPc";
         if (IsBagList) _bagSelections[_pocket] = _selected;
         _page = page;
         if(page=="Buy" && !returnToCommerce)_martScroll002=0;
         if (page is not ("Withdraw" or "TossPc")) _pcItemMoveFrom005=null;
-        _selected = IsBagList ? Math.Min(_bagSelections[_pocket], Bag.Length) : 0;
+        _selected = page switch
+        {
+            "Pause" => Math.Max(0, Array.IndexOf(Entries, _pauseReturnEntry001)),
+            _ when IsBagList => Math.Min(_bagSelections[_pocket], Bag.Length),
+            _ => 0
+        };
         if (returnToCommerce) _selected = Math.Min(_commerceListSelection005,Entries.Length-1);
         _revision++;
     }

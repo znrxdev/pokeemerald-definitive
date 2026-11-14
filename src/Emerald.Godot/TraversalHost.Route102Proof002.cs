@@ -35,6 +35,10 @@ public partial class TraversalHost
             {DriveBerryPersistenceProof002();return;}
             if (events.Snapshot.LastResult.StartsWith("EventFailed", StringComparison.Ordinal))
                 throw new InvalidOperationException(events.Snapshot.LastResult);
+            if (_route102ProofMode == "owner-playtest-wild")
+            { DriveOwnerWildProof101(); return; }
+            if (_route102ProofMode == "trainer" && OS.GetCmdlineUserArgs().Contains("--owner-trainer-skip101") &&
+                ObserveOwnerTrainerSkip101()) return;
             if(_route102ProofMode is "shared-pc" or "shared-pc-read")
             {DriveSharedPcProof002();return;}
             if (_route102ProofMode is "city-warps" or "city-warps-read")

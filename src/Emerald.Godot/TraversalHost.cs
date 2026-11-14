@@ -222,7 +222,12 @@ public partial class TraversalHost : Control
         if(_battleVisual003.Busy)
         {
             _held.Clear();
-            if(key.Pressed && !key.Echo && code is Key.Z or Key.X or Key.Escape or Key.Enter or Key.Space && _battleVisual003.ConfirmMessage())
+            if(key.Pressed && !key.Echo && code==Key.Z && _battleVisual003.TrySkipEntrance101())
+            {
+                GetViewport().SetInputAsHandled();
+                PresentBattle003();
+            }
+            else if(key.Pressed && !key.Echo && code is Key.Z or Key.X or Key.Escape or Key.Enter or Key.Space && _battleVisual003.ConfirmMessage())
             {
                 _sourceSounds005?.PlayCaptureCue006("SE_SELECT");
                 PresentBattle003();
@@ -270,11 +275,11 @@ public partial class TraversalHost : Control
         if(_worldFixCapturePending)return;
         CompletePcMosaicConfirmation005();
 #if DEBUG
-        if(_statItemFramePending002||_wallyRecallCapturePending002)return;
+        if(_statItemFramePending002||_wallyRecallCapturePending002||_ownerFramePending101)return;
         DrivePokedexProof002();
         DriveRunningProof002();
         DriveRoute102Proof002();
-        if(_finishing||_statItemFramePending002||_wallyRecallCapturePending002)return;
+        if(_finishing||_statItemFramePending002||_wallyRecallCapturePending002||_ownerFramePending101)return;
 #endif
         DriveStartupWorldValidation();
         if(_finishing)return;

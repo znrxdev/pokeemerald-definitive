@@ -122,6 +122,27 @@ public sealed class BattleVisualPlayback003
     }
     public bool Busy=>_pending.Count>0;
     public bool WaitingForConfirmation => _pending.TryPeek(out var clip) && clip.RequiresConfirmation;
+    public static int EntranceSlideEnd101(BattleVisualEvent003 clip) => clip.Kind switch
+    {
+        BattleVisualKind003.TrainerEntrance when clip.Actor == 1 => clip.Duration,
+        BattleVisualKind003.WildEntrance when clip.Before.CatchTutorial002 => clip.Duration,
+        BattleVisualKind003.WildEntrance when clip.NativeWild002 is not null => SourceWildEntrance002.SlideEnd,
+        BattleVisualKind003.WildEntrance => Math.Min(clip.Duration - 1, BattleEntranceTiming008.WildCryTickFor(clip.After)),
+        _ => -1
+    };
+
+    /// <summary>Owner-requested input shortcut. Only the initial slide is skipped;
+    /// cries, entry motion, send-outs and confirmation messages keep their owners.</summary>
+    public bool TrySkipEntrance101()
+    {
+        if (!_pending.TryPeek(out var clip)) return false;
+        int end = EntranceSlideEnd101(clip);
+        if (_tick >= end) return false;
+        int skipped = end - _tick;
+        AdvanceSceneClock002(skipped);
+        Advance(skipped);
+        return true;
+    }
     public bool ConfirmMessage()
     {
         if (!WaitingForConfirmation) return false;

@@ -36,7 +36,7 @@ public partial class BattleOverlay066
             if(e.Kind==BattleVisualKind003.WildEntrance)
                 offset.X=SourceWaterIntro002.Applies(e.After)
                     ?-240+Math.Min(240,t*2)
-                    :Mathf.Round(70*Math.Max(0,1-t/(float)BattleEntranceTiming008.WildCryTick));
+                    :Mathf.Round(70*Math.Max(0,1-t/(float)BattleVisualPlayback003.EntranceSlideEnd101(e)));
             if(e.Kind==BattleVisualKind003.Recall && !e.WallyRecall002){scale=Math.Max(0,1-p);alpha=1-p;}
             if(e.Kind==BattleVisualKind003.Impact)offset.X=(t%4<2?-3:3);
             if(e.Kind==BattleVisualKind003.Move&&e.Move is{} move&&MoveVisualRules003.Family(move)=="Contact")
@@ -132,6 +132,7 @@ public partial class BattleOverlay066
     private void DrawBattleEffects003()
     {
         DrawTutorialTrainer002();
+        DrawWildPlayerEntrance101();
         bool trainerDrawn=DrawTrainerIntroduction002();
         if(NativeSendOut002 is not null){DrawNativeSendOut002();return;}
         if(trainerDrawn)return;

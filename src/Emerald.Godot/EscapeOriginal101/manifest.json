@@ -1,0 +1,58 @@
+{
+  "Status": "SOURCE_PCM_PROJECTION_VERIFIED",
+  "ForgePlanSHA256": "07b4bda7e694e11942990c9d58fc71e1c0e082c98bc0d534cfe2f513e7077dc2",
+  "ForgeManifestSHA256": "1eea058a2b9f1735d49aa45cf6ebbdc5d0f5dc863d28e0012cd09ea5229b0dba",
+  "ForgeModules": {
+    "__init__.py": "886d4dc3d1ce2293f021d03cd51edb706006f0b503eb3ad0919970de2311ec0c",
+    "core.py": "df1fae4e973f980fdddccca66e56ad8054779fccd0a9ac9036d70d448ea4172a",
+    "source_assets.py": "4bc754bd08bf4352290568d286c2345daf39762643d17720823363b3f819d692",
+    "publication.py": "eaed305d31da18ecb93318b6e9a4035390abac4d619a5f020b9efd7fcdfb09c2",
+    "pilot_policy.py": "f6510eef8f6e0e5403a8a2bab2ad39f457d75db45d7a7f111501102f9400c87c"
+  },
+  "SourceHashes": {
+    "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0",
+    "data/battle_scripts_2.s": "eb226224f08144e88a5cfefd4db796135bbf0e11bcf1679296f0dc79985b0dfc",
+    "sound/song_table.inc": "52b8fcce75712ab50632f9b51ad4197efc52e5cf6882735746ca989e891159c5",
+    "sound/songs/midi/midi.cfg": "2a8258360375a167c0f4c231b14d15e601d28afa79b145938bf37efd4e6eb2fa",
+    "sound/songs/midi/se_flee.mid": "ee880ce09d9eca2b00003c8b874137cef1a7a508ba1140abbc205ac7dfe3d618",
+    "src/battle_message.c": "07642f3fea1b7bea564c801a8ef8ec4a03e49a925b537579af814782ffc916a9"
+  },
+  "Audio": {
+    "se_flee.wav": {
+      "SHA256": "b7fcaaf884a4cff639cedcc90e42429a3e0450a38e68d45393c1bc9f21c98806",
+      "Frames": 36405,
+      "Command": [
+        "C:\\Users\\PC\\Documents\\Codex\\opening-route103-full-campaign-001\\tools\\original-audio005\\build-a047cdef\\poryaaaa_render.exe",
+        "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+        "rs_sfx_1",
+        "--midi",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\escape-audio101-r1\\forge-output\\source\\sound\\songs\\midi\\se_flee.mid",
+        "--player",
+        "se1",
+        "--song-volume",
+        "90",
+        "--reverb",
+        "50",
+        "--quantize",
+        "--gba-tempo-grid",
+        "--pcm-mix-rate",
+        "42048",
+        "--polyphony",
+        "5",
+        "--sample-rate",
+        "44100",
+        "--loop-count",
+        "1",
+        "--fadeout",
+        "0",
+        "--tail",
+        "0.12",
+        "--output",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\escape-audio101-r1\\projected\\se_flee.wav"
+      ]
+    }
+  },
+  "RendererSHA256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+  "FrozenExecution": false,
+  "Playback": "Requires runtime gate; source render is not human listening"
+}

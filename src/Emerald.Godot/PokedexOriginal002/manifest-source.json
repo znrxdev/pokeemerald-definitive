@@ -21311,12 +21311,12 @@
       "Sha256": "ace754088c44c5c1dd754b526fd40e66a42122f6a3bcdfe002732dd84664b3f0"
     },
     "scroll.png": {
-      "Bytes": 159,
-      "Sha256": "19b3160e84297486f90d442211f3b405a2e01102065c7d23862543c46a560ef7"
+      "Bytes": 104,
+      "Sha256": "557a0d8100e21f8cd5bb791631de623a36ddad6e06ddcd5f622b1be3b8209694"
     },
     "arrow.png": {
-      "Bytes": 151,
-      "Sha256": "f8e02bff1c97c82da9eda97a504f1427ae5d9578429c8091bc04a7b31ab6a836"
+      "Bytes": 134,
+      "Sha256": "6bb557853300203a9c650a092073bb5f3a2e701bb7d822014507684c32284f55"
     },
     "wheel.png": {
       "Bytes": 120,

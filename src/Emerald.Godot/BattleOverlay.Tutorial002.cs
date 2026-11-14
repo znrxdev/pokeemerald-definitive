@@ -31,8 +31,8 @@ public partial class BattleOverlay066
     {
         if(_snapshot is not {CatchTutorial002:true,PlayerTrainerSymbol002:"TRAINER_PIC_WALLY"} view)return;
         var clip=Visual003?.Event;int t=Visual003?.Tick??0;
-        int centerX=80,centerY=80,frame=3;
-        if(clip?.Kind==BattleVisualKind003.WildEntrance)centerX+=240-Math.Min(120,t)*2;
+        int centerX=SourceWildEntrance002.PlayerTrainerRestX,centerY=80,frame=3;
+        if(clip?.Kind==BattleVisualKind003.WildEntrance)centerX=SourceWildEntrance002.PlayerTrainerX(t);
         else if(clip?.MessageTag008=="WallyWild") { }
         else if(clip is {Kind:BattleVisualKind003.SendOut,Actor:0})
         {

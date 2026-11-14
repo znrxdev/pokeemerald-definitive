@@ -52371,7 +52371,98 @@
         "data/tilesets/primary/general/anim/flower/0.png",
         "data/tilesets/primary/general/anim/flower/2.png"
       ],
-      "Policy": "First frame frozen; source sequence retained."
+      "Policy": "Increment before callback; source indexed uploads",
+      "Program": {
+        "CounterMax": 256,
+        "Uploads": [
+          {
+            "Tick": 0,
+            "Frame": 0,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 16,
+            "Frame": 1,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 32,
+            "Frame": 2,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 48,
+            "Frame": 3,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 64,
+            "Frame": 0,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 80,
+            "Frame": 1,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 96,
+            "Frame": 2,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 112,
+            "Frame": 3,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 128,
+            "Frame": 0,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 144,
+            "Frame": 1,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 160,
+            "Frame": 2,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 176,
+            "Frame": 3,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 192,
+            "Frame": 0,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 208,
+            "Frame": 1,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 224,
+            "Frame": 2,
+            "DestinationTile": 508
+          },
+          {
+            "Tick": 240,
+            "Frame": 3,
+            "DestinationTile": 508
+          }
+        ],
+        "IndexedFrames": [
+          "DQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NAwMJDQ0NDQMJCQsMDQMEBAkJCw0DAgICBAQJDQMCAgMDAwQNDQMJCQQDAw0NDQ0NDQ0NDQ0NDQ0MDQ0JAw0NDQ0NDQsJCQMNDQ0NCwkJBAMDAw0JBAQDAgICAwQDCQkDAgIECQkLCwkJBA8PCQkLCwkJBA8JCQsLCQkEDQ8ECQkEBAMNAwMEBAMEDw0EAgIDBA8EDwQCAwQPDw8NDwQEDw8NDQ0NDw8NDQ0NCQkLCwkJBA8EBAkJBAQPDQ8EBAQEBA8NAgQDAwMCAw0EDwQDAgIEDQ8PDwQCAwQNDQ8PDwQEDw0NDQ0NDw8ODQ==",
+          "DQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQMDDQ0NDQ0DCQkMDQMEBAQJCQ0DAgICBAQEDQMCAgMDAwMNDwMDCQkEAw0NDQ0NDQ0NDQ0NDQ0MDQ0JCQMNDQ0NDQsLCQkDDQ0NCwsJCQQDAw0JCQQEAgICAwQEAwkJAgIDBAkJCwsJCQQNDwkJCwsJCQ0OCQkLCwkJDQ0PBAkJBAQNDQQCBAQEDw0DAgIDBA8EDwQCAwQPDw8NDwQEDw8NDQ0NDw8NDQ0NBAkJCwsJCQQEBAQJCQQEDw8EAwQEBA8NAgQDAwMCAw0EDwQDAgIEDQ8PDwQCAwQNDQ8PDwQEDw0NDQ0NDw8ODQ==",
+          "DQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NAwMJDQ0NDQMJCQsMDQMEBAkJCw0DAgICBAQJDQMCAgMDAwQNDQMJCQQDAw0NDQ0NDQ0NDQ0NDQ0MDQ0JAw0NDQ0NDQsJCQMNDQ0NCwkJBAMDAw0JBAQDAgICAwQDCQkDAgIECQkLCwkJBA8PCQkLCwkJBA8JCQsLCQkEDQ8ECQkEBAMNAwMEBAMEDw0EAgIDBA8EDwQCAwQPDw8NDwQEDw8NDQ0NDw8NDQ0NCQkLCwkJBA8EBAkJBAQPDQ8EBAQEBA8NAgQDAwMCAw0EDwQDAgIEDQ8PDwQCAwQNDQ8PDwQEDw0NDQ0NDw8ODQ==",
+          "DQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0DAwkJDQ0NAwkJCwsMDQMECQkLCw0DAgIEBAkJDQMCAgMDAwQDAwkJBAMDCQ0NDQ0NDQ0NDQ0NDQ0MDQ0DDQ0NDQ0NDQkJAw0NDQ0NCQkEDQMDAw0EBAMEAgICAwMJCQMDAwIECQsLCQkDBA8JCQsLCQkECQkJCwsJCQQEDwQJCQQEBAQNBAMEBAMEDw0EAgIDBA8EDwQCAwQPDw8NDwQEDw8NDQ0NDw8NDQ0NCQsLCQkEBA8ECQkEBA8PDQ8EBAQDBA8NAgQDAwMCAw0EDwQDAgIEDQ8PDwQCAwQNDQ8PDwQEDw0NDQ0NDw8ODQ=="
+        ]
+      }
     },
     {
       "Callback": "TilesetAnim_General",
@@ -52740,6 +52831,6 @@
     }
   ],
   "SourceGaps": [],
-  "AnimationPolicy": "Static first declared frame per imported animation track; frame order and timing retained, not played.",
+  "AnimationPolicy": "Source flower uploads at fixed60Hz; other imported tracks retain their existing static policy.",
   "ColorPolicy": "JASC \u2192 BGR555 \u2192 replicated RGB5; palette index 0 transparent on all BG; backdrop black."
 }

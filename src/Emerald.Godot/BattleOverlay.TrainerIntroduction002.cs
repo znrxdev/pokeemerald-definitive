@@ -7,6 +7,12 @@ public partial class BattleOverlay066
     private readonly Dictionary<ulong, Image> _summaryBackgrounds002 = [];
     private Texture2D? _summaryBar002, _summaryBalls002;
 
+    private void DrawPlayerTrainerBack002(int gender,int centerX,int frame)
+    {
+        var back=Effect003(gender==0?"player-brendan-back":"player-may-back");
+        DrawTextureRectRegion(back,new(centerX-32,48,64,64),new(0,frame*64,64,64));
+    }
+
     private bool DrawTrainerIntroduction002()
     {
         if (Visual003 is not { Event: { } clip } sample ||
@@ -31,7 +37,7 @@ public partial class BattleOverlay066
                 CenterX=centers.OpponentX,CenterY=40,Resource=source.FrontResource });
         }
         string name = sample.PlayerGender == 0 ? "player-brendan-back" : "player-may-back";
-        DrawTextureRectRegion(Effect003(name),new(centers.PlayerX-32,48,64,64),new(0,192,64,64));
+        DrawPlayerTrainerBack002(sample.PlayerGender,centers.PlayerX,3);
         _geometry.Add(new { kind="sourceTrainer",player=true,Frame=3,
             CenterX=centers.PlayerX,CenterY=80,Resource="res://BattleAnimations003/"+name+".png" });
         return entrance || waiting || leaving;

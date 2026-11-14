@@ -14,9 +14,8 @@ public partial class BattleOverlay066
         var (source,frame,tick)=current;
         if(source.Player&&source.InitialTrainer&&SourceWallyPresentation002.SendingTrainerX(tick) is { } x)
         {
-            var back=Effect003(Visual003!.PlayerGender==0?"player-brendan-back":"player-may-back");
             int image=SourceWallyPresentation002.BackFrame(tick);
-            DrawTextureRectRegion(back,new(x-32,48,64,64),new(0,image*64,64,64));
+            DrawPlayerTrainerBack002(Visual003!.PlayerGender,x,image);
             _geometry.Add(new{kind="sendingTrainer",source.Player,Frame=image,CenterX=x,CenterY=80});
         }
         var ball=frame.Ball;
