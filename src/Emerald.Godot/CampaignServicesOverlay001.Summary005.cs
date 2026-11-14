@@ -21,7 +21,8 @@ public partial class CampaignServicesOverlay001
     private Texture2D SummaryTexture005(string name)
     {
         if (!_summaryTextures005.TryGetValue(name, out var texture))
-            _summaryTextures005[name] = texture = GD.Load<Texture2D>(SummaryRoot005 + name + ".png")
+            _summaryTextures005[name] = texture = GD.Load<Texture2D>(name.StartsWith("portrait-",StringComparison.Ordinal)
+                ? SourceEvolutionResources105.PortraitResource(name) : SummaryRoot005 + name + ".png")
                 ?? throw new InvalidDataException("Original Summary art is absent: " + name);
         return texture;
     }

@@ -58,6 +58,8 @@ public sealed class SourceSendOut002
         using var stream=typeof(SourceSendOut002).Assembly.GetManifestResourceStream("Emerald.Application.Data.send-out-002.json")
             ??throw new InvalidDataException("Source send-out profile absent.");
         var data=JsonSerializer.Deserialize<Document>(stream)??throw new InvalidDataException("Empty source send-out profile.");
+        data = data with { Species = [..data.Species,
+            ..SourceEvolutionResources105.ConsumerRows<SpeciesProfile>("SendOutProfiles")] };
         if(data.Schema!=1||!data.EnemyThrows||!data.PlayerThrowSound||!data.EnemyThrowSound||
             data.Species.Any(row=>row.FrontDelay!=0||row.BackYOffset is <0 or >32)||
             data.Species.Select(row=>row.Species).Distinct().Count()!=data.Species.Length||

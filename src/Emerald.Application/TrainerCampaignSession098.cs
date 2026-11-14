@@ -4,7 +4,7 @@ using Emerald.World;
 
 namespace Emerald.Application;
 
-public enum TrainerCampaignPhase098 { Idle, Intro, Active, DefeatText, Completed, Lost, Cancelled }
+public enum TrainerCampaignPhase098 { Idle, Intro, Active, DefeatText, Completed, Lost, Cancelled, Evolving105 }
 
 /// <summary>Explicit source-team inputs. This does not claim native CRC/OTID seed generation.</summary>
 public sealed record TrainerCampaignConfiguration098(Func<string, Sfc32State>? LocalPartyState,
@@ -26,6 +26,9 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
     private SourceTrainerReward098? _reward;
     private BattleRollback? _rollback;
     private string? _sceneRewardKey;
+    private IReadOnlyList<EvolutionEntry105> _evolutionEntry105 = [];
+    public BattleEvolutionBatch105? Evolutions105 { get; private set; }
+    public IReadOnlyList<EvolutionEntry105> EvolutionEntry105 => _evolutionEntry105;
 
     public TrainerCampaignSession098(ApplicationGameState state, WorldState world, IDialogueService dialogue,
         TrainerCampaignConfiguration098 configuration)
@@ -51,7 +54,7 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
             if (_request != request) throw new InvalidDataException("Trainer continuation identity changed.");
             return Phase == TrainerCampaignPhase098.Completed;
         }
-        if (Phase is TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.Active or TrainerCampaignPhase098.DefeatText)
+        if (Phase is TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.Active or TrainerCampaignPhase098.DefeatText or TrainerCampaignPhase098.Evolving105)
             throw new InvalidOperationException("A different event already owns trainer Battle.");
         if(request.NoIntroContinue131&&!string.IsNullOrEmpty(request.IntroText)||string.IsNullOrWhiteSpace(request.DefeatText))throw new InvalidDataException("Source trainer entry text profile differs.");
         var reward = SourceTrainerRewards098.GetNormalSingle(request.TrainerSymbol);
@@ -77,6 +80,8 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
         // Construction/preflight precedes ownership and does not consume the world stream.
         _rollback = rollback;_state.Random=candidateRandom;GenerationTrace=generation;
         _reward = reward; _request = request; ActiveSession = session;
+        _evolutionEntry105 = BattleEvolutionBatch105.Capture(Party);
+        Evolutions105 = null;
         _sceneRewardKey=request.NoIntroContinue131?"trainer-scene:"+DefeatFlagKey(reward.DefeatFlagIndex)+":"+rollback.Random.A+":"+rollback.Random.B+":"+rollback.Random.C+":"+rollback.Random.Counter:null;
         if(request.NoIntroContinue131){ActiveSession.PrepareEntryEvents109(ref _state.Random);Phase=TrainerCampaignPhase098.Active;ObserveOutcome();}
         else{_dialogue.Show(request.IntroText); Phase = TrainerCampaignPhase098.Intro;}
@@ -94,7 +99,16 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
         }
         if (ActiveSession!.Phase != TrainerBattlePhase.Won) throw new InvalidOperationException("Unconfirmed trainer outcome.");
         CommitConfirmedReward();
-        _dialogue.Close(); Phase = TrainerCampaignPhase098.Completed; _rollback = null;
+        _dialogue.Close(); _rollback = null;
+        Evolutions105 = new(_state, _evolutionEntry105);
+        Phase = Evolutions105.Complete ? TrainerCampaignPhase098.Completed : TrainerCampaignPhase098.Evolving105;
+    }
+
+    public void CompleteEvolutions105()
+    {
+        if (Phase != TrainerCampaignPhase098.Evolving105 || Evolutions105?.Complete != true)
+            throw new InvalidOperationException("Trainer evolution is unsettled.");
+        Phase = TrainerCampaignPhase098.Completed;
     }
 
     public TurnResult SubmitMove(string execution, MoveId move)

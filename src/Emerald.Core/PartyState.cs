@@ -27,12 +27,18 @@ public sealed record PartyPokemon(
     public WrittenMail002? HeldMail002 { get; init; }
     /// <summary>Native packed strain/days byte. Null preserves absent legacy ownership.</summary>
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]public byte? Pokerus {get;init;}
+    /// <summary>Explicit native ability slot recorded prospectively. Legacy identity keeps null.</summary>
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+    public byte? AbilitySlot105 { get; init; }
 
     public ushort MaxHp => Pokemon.CalculateStats().Hp;
     public bool IsFainted => CurrentHp == 0;
 
     public PartyPokemon Validate()
     {
+        if (AbilitySlot105 is { } slot &&
+            !SourceEvolutionRules105.ValidateAbilitySlot(Pokemon.Species, Pokemon.AbilityId, slot))
+            throw new InvalidDataException("The explicit ability slot disagrees with its species and ability.");
         if (Moves.Count > 4) throw new ArgumentOutOfRangeException(nameof(Moves), "Expansion parties have at most four moves per Pokémon.");
         if (CurrentHp > MaxHp) throw new ArgumentOutOfRangeException(nameof(CurrentHp));
         if (Moves.Any(move => move.CurrentPp > move.MaxPp)) throw new ArgumentException("Current PP cannot exceed max PP.", nameof(Moves));

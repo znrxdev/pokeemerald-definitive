@@ -66,6 +66,7 @@ public sealed partial class EncounterBattleSession067
     public bool CaptureAllowed {get;}
     public bool RunAllowed {get;}
     public Sfc32State RandomState=>_random.Capture();
+    public IReadOnlyList<EvolutionEntry105> EvolutionEntry105 { get; }
     public bool RewardsPending=>FatalFailure006 is null&&((!_rewardsSettled&&Session.Phase is PartyBattlePhase.Won or PartyBattlePhase.Captured)||_learning.Count>0||CapturePlacementPending);
     public string? ProgressionGap {get;private set;}
     public int? PendingLearnerSlot=>_learning.Count==0?null:_learning.Keys.Min();
@@ -100,6 +101,7 @@ public sealed partial class EncounterBattleSession067
         context.Validate();opponent.Validate();
         if(opponent.IsFainted)throw new ArgumentException("Encounter target is fainted.",nameof(opponent));
         Id=id;Party=party;Inventory=inventory;Pokedex=pokedex;Storage=services?.Storage??new();_opponent=opponent;_captureContext=context;
+        EvolutionEntry105 = BattleEvolutionBatch105.Capture(party);
         CaptureAllowed=captureAllowed;RunAllowed=runAllowed;_sourcePokerusExit123=sourcePokerusExit123;
         Session=new(party,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),deferVictoryRewards:true);
         Battle.SwitchOpponent(opponent);Session.ResolveEntryEvents067(ref _random);Pokedex.RegisterSeen(opponent.Pokemon.Species);_participants.Add(party.ActiveSlot);

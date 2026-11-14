@@ -62,6 +62,8 @@ public sealed class SourceFaintPresentation002
             ?? throw new InvalidDataException("Source faint coordinates are absent.");
         var data = JsonSerializer.Deserialize<Document>(stream)
             ?? throw new InvalidDataException("Empty source faint coordinates.");
+        data = data with { Species = [..data.Species,
+            ..SourceEvolutionResources105.ConsumerRows<SpeciesOffset>("FaintProfiles")] };
         if (data.Schema != 1 || data.PlayerBaseY != 80 || data.DisplayHeight != 160 || data.FrameHeight != 64 ||
             data.PlayerStep != 5 || data.OpponentStep != 8 || data.OpponentPeriod != 2 ||
             data.Species.Any(row => row.Species == 0 || row.FrontYOffset is < 0 or > 56 || row.BackYOffset is < 0 or > 56) ||

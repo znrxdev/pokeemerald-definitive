@@ -8,7 +8,7 @@ public sealed partial class TraversalSession
     private EventContentCatalog? _persistentContent;
     private TrainerCampaignConfiguration098? _persistentTrainers;
 
-    public string? SaveBlockedReason => SurfOwnsInput002?"A source Surf field effect is unsettled.": Events?.Menus001?.IsOpen==true ? "A campaign menu owns the controls." : RecoveryOwnsInput ? "Original whiteout recovery is unsettled." : WildOwnsInput||_wildNeutral ? "A wild battle or its input return boundary is unsettled." : Events?.Fanfare?.Snapshot?.TaskActive==true ? "A source fanfare task is still active." : _lifecycle?.Snapshot.InputLocked==true||Truck?.Snapshot.InputLocked==true
+    public string? SaveBlockedReason => EvolutionOwnsInput105 ? "A postbattle evolution is unsettled." : SurfOwnsInput002?"A source Surf field effect is unsettled.": Events?.Menus001?.IsOpen==true ? "A campaign menu owns the controls." : RecoveryOwnsInput ? "Original whiteout recovery is unsettled." : WildOwnsInput||_wildNeutral ? "A wild battle or its input return boundary is unsettled." : Events?.Fanfare?.Snapshot?.TaskActive==true ? "A source fanfare task is still active." : _lifecycle?.Snapshot.InputLocked==true||Truck?.Snapshot.InputLocked==true
         ? "A campaign entry callback or truck scene is unsettled."
         : _objects.RetainedConnectedActors002.Count!=0 ? "A connected source scene still owns actors from its original map."
         : Events?.WallyTutorial002?.IsActive==true ? "Wally's temporary tutorial resources have not returned."
@@ -42,8 +42,12 @@ public sealed partial class TraversalSession
         => CreateGameSaveCandidate(state, null);
 
     internal TraversalSession CreateGameSaveCandidate(DecodedGameSave001 saved,bool advanceBerryTime002=true)
-        => CreateGameSaveCandidate(saved.Domain,saved.PlayerIdentity,saved.Campaign,saved.Services,saved.Acquisition,
+    {
+        var candidate = CreateGameSaveCandidate(saved.Domain,saved.PlayerIdentity,saved.Campaign,saved.Services,saved.Acquisition,
             saved.BagStacks008,saved.CampaignBerries002,advanceBerryTime002,saved.PokedexPreferences002,saved.EasyChatProfile002,saved.WrittenMail002,saved.RegisteredKeyItem002,saved.LastBerryUpdateSeconds002,saved.Questionnaire002,saved.DailyState002,saved.Television002);
+        if (saved.AbilitySlots105 is { } slots) CampaignEvolutionCodec105.Restore(candidate, slots);
+        return candidate;
+    }
 
     internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity,CampaignStateV1? campaign=null, CampaignServicesState005? services=null, CampaignAcquisitionCheckpoint006? acquisition=null, InventoryStack008[]? stacks008=null,CampaignStateV2? campaignBerries002=null,bool advanceBerryTime002=true,PokedexSettings002? pokedexPreferences002=null,EasyChatProfile002? easyChatProfile002=null,SavedCampaignMail002? writtenMail002=null,ItemId? registeredKeyItem002=null,long? lastBerryUpdateSeconds002=null,QuestionnaireAnswer002? questionnaire002=null,CampaignDailyState002? dailyState002=null,TelevisionState002? television002=null)
     {

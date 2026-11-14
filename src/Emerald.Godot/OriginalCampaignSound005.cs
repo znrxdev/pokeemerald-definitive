@@ -107,6 +107,7 @@ public partial class OriginalCampaignSound005 : Node
         AddCue("MUS_RG_CAUGHT_INTRO", _se2, "CaptureOriginal006");
         AddCue("SE_BALL_TRADE", _se2, "CaptureOriginal006");
         ReadOpeningCues008();
+        ReadEvolutionCues105();
         SourceCuesReady002=true;
     }
 
@@ -196,6 +197,12 @@ public partial class OriginalCampaignSound005 : Node
         }
         if (battleMusic is null) _captureMusicStopped006 = _captureMusicReady006 = false;
         if (_captureMusicStopped006 && !_se2.Playing) _captureMusicReady006 = true;
+        if (session.Evolution105 is { } evolution)
+        {
+            ObserveEvolution105(evolution);
+            return;
+        }
+        _evolution105 = null;
         SetMusic(_captureMusicReady006 ? "MUS_CAUGHT" : battleMusic ?? _fieldMusic,
             immediate: _captureMusicReady006, mapTransition: changedMap && battleMusic is null);
         var snapshot = fanfare?.Snapshot;
@@ -294,7 +301,8 @@ public partial class OriginalCampaignSound005 : Node
     private AudioStreamWav PrepareMusic102(string id,MusicTrack track)
     {
         if(_preparedMusic102.TryGetValue(id,out var prepared))return prepared;
-        var stream=(AudioStreamWav)ReadPcm(id,id=="MUS_CAUGHT"?"CaptureOriginal006":"AudioMusicOriginal005").Duplicate();
+        var stream=(AudioStreamWav)ReadPcm(id,id=="MUS_EVOLUTION"?"EvolutionOriginal105":
+            id=="MUS_CAUGHT"?"CaptureOriginal006":"AudioMusicOriginal005").Duplicate();
         if (stream.MixRate != track.SampleRate || stream.GetLength() <= 0 ||
             Math.Abs(stream.GetLength() * stream.MixRate - track.Frames) > 0.5)
             throw new InvalidDataException($"Original music sample count differs: {id}.");

@@ -10,7 +10,7 @@ internal static class GameSaveJson
     internal const string Compatibility = "canonical-domain-v1";
     internal const int MaximumBytes = 2 * 1024 * 1024;
     internal static readonly JsonSerializerOptions Options = new()
-    { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, MaxDepth = 32 };
+    { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, MaxDepth = 40 };
 
     internal static byte[] Encode(GameSaveStateV1 state)
     {

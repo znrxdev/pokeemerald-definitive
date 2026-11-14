@@ -16,7 +16,9 @@ public partial class CampaignServicesOverlay001
     private Texture2D NicknameTexture005(string name)
     {
         if(!_nicknameTextures005.TryGetValue(name,out var texture))
-            _nicknameTextures005[name]=texture=GD.Load<Texture2D>(NicknameRoot005+name+".png")
+            _nicknameTextures005[name]=texture=GD.Load<Texture2D>(
+                name.StartsWith("icon-",StringComparison.Ordinal) && ushort.TryParse(name[5..],out var species)
+                    ? SourceEvolutionResources105.IconResource((Emerald.Core.SpeciesId)species) : NicknameRoot005+name+".png")
                 ??throw new InvalidDataException("Original nickname art is absent: "+name);
         return texture;
     }

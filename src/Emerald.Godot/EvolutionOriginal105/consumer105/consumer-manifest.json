@@ -1,0 +1,1552 @@
+{
+  "Schema": 1,
+  "Status": "SOURCE_PROJECTED",
+  "RuntimeStatus": "NOT_TESTED",
+  "Species": [
+    {
+      "Species": 266,
+      "Symbol": "SPECIES_SILCOON",
+      "FrontPicSize": [
+        56,
+        48
+      ],
+      "FrontPicYOffset": 10,
+      "FemaleFrontPicSize": null,
+      "FemaleFrontPicYOffset": null,
+      "FrontAnimId": "ANIM_V_SQUISH_AND_BOUNCE",
+      "FrontAnimDelay": 0,
+      "FrontAnimFrames": [
+        {
+          "Frame": 0,
+          "Duration": 15
+        },
+        {
+          "Frame": 1,
+          "Duration": 25
+        },
+        {
+          "Frame": 0,
+          "Duration": 15
+        }
+      ],
+      "BackPicSize": [
+        64,
+        40
+      ],
+      "BackPicYOffset": 13,
+      "FemaleBackPicSize": null,
+      "FemaleBackPicYOffset": null,
+      "BackAnimId": "BACK_ANIM_H_SHAKE",
+      "IconPaletteIndex": 2,
+      "NoFlip": true,
+      "IconResource": "res://EvolutionOriginal105/266-icon.png",
+      "IconFrameSize": [
+        32,
+        32
+      ],
+      "PortraitResources": {
+        "portrait-silcoon-shiny0": "res://EvolutionOriginal105/consumer105/portrait-silcoon-shiny0.png",
+        "portrait-silcoon-shiny1": "res://EvolutionOriginal105/consumer105/portrait-silcoon-shiny1.png"
+      },
+      "CryResources": {
+        "Normal": "res://EvolutionOriginal105/consumer105/266-normal.wav",
+        "NormalRendered": "res://EvolutionOriginal105/consumer105/266-normal-rendered.wav",
+        "Weak": "res://EvolutionOriginal105/consumer105/266-weak.wav",
+        "Faint": "res://EvolutionOriginal105/consumer105/266-faint.wav"
+      },
+      "NativeNormalFrames": 7992,
+      "NativeNormalRate": 10512,
+      "FrontTrack": {
+        "Species": 266,
+        "Family": "ANIM_V_SQUISH_AND_BOUNCE",
+        "Steps": [
+          {
+            "Frame": 0,
+            "Duration": 15
+          },
+          {
+            "Frame": 1,
+            "Duration": 25
+          },
+          {
+            "Frame": 0,
+            "Duration": 15
+          }
+        ],
+        "NormalSecondResource": "res://EvolutionOriginal105/266-front-2.png",
+        "ShinySecondResource": "res://EvolutionOriginal105/266-shiny-front-2.png",
+        "NormalSecondSHA256": "0407e3642a1af05d552389d27c9071e2cb46b52dd57812c0d407680f820d076d",
+        "ShinySecondSHA256": "34be90e449170f4e8b41ba193533a51478ebd82d1b7890a1e1ca8c32b2de10d8"
+      }
+    },
+    {
+      "Species": 268,
+      "Symbol": "SPECIES_CASCOON",
+      "FrontPicSize": [
+        56,
+        48
+      ],
+      "FrontPicYOffset": 10,
+      "FemaleFrontPicSize": null,
+      "FemaleFrontPicYOffset": null,
+      "FrontAnimId": "ANIM_V_SLIDE",
+      "FrontAnimDelay": 0,
+      "FrontAnimFrames": [
+        {
+          "Frame": 0,
+          "Duration": 10
+        },
+        {
+          "Frame": 1,
+          "Duration": 10
+        },
+        {
+          "Frame": 0,
+          "Duration": 10
+        },
+        {
+          "Frame": 1,
+          "Duration": 10
+        },
+        {
+          "Frame": 0,
+          "Duration": 20
+        }
+      ],
+      "BackPicSize": [
+        56,
+        40
+      ],
+      "BackPicYOffset": 15,
+      "FemaleBackPicSize": null,
+      "FemaleBackPicYOffset": null,
+      "BackAnimId": "BACK_ANIM_H_SHAKE",
+      "IconPaletteIndex": 2,
+      "NoFlip": true,
+      "IconResource": "res://EvolutionOriginal105/268-icon.png",
+      "IconFrameSize": [
+        32,
+        32
+      ],
+      "PortraitResources": {
+        "portrait-cascoon-shiny0": "res://EvolutionOriginal105/consumer105/portrait-cascoon-shiny0.png",
+        "portrait-cascoon-shiny1": "res://EvolutionOriginal105/consumer105/portrait-cascoon-shiny1.png"
+      },
+      "CryResources": {
+        "Normal": "res://EvolutionOriginal105/consumer105/268-normal.wav",
+        "NormalRendered": "res://EvolutionOriginal105/consumer105/268-normal-rendered.wav",
+        "Weak": "res://EvolutionOriginal105/consumer105/268-weak.wav",
+        "Faint": "res://EvolutionOriginal105/consumer105/268-faint.wav"
+      },
+      "NativeNormalFrames": 8044,
+      "NativeNormalRate": 10512,
+      "FrontTrack": {
+        "Species": 268,
+        "Family": "ANIM_V_SLIDE",
+        "Steps": [
+          {
+            "Frame": 0,
+            "Duration": 10
+          },
+          {
+            "Frame": 1,
+            "Duration": 10
+          },
+          {
+            "Frame": 0,
+            "Duration": 10
+          },
+          {
+            "Frame": 1,
+            "Duration": 10
+          },
+          {
+            "Frame": 0,
+            "Duration": 20
+          }
+        ],
+        "NormalSecondResource": "res://EvolutionOriginal105/268-front-2.png",
+        "ShinySecondResource": "res://EvolutionOriginal105/268-shiny-front-2.png",
+        "NormalSecondSHA256": "ba48b0eb2effc9ceb4bc6d94243bfab130a413ad000f76be88d2955ff3b121bd",
+        "ShinySecondSHA256": "ff08878dbb6ff7b59a0d76c19a6c327651db8080ef15d0ad32d6451fbfb79cd9"
+      }
+    }
+  ],
+  "CryAssets": [
+    {
+      "Species": 266,
+      "Mode": "normal-rendered",
+      "Resource": "res://EvolutionOriginal105/consumer105/266-normal-rendered.wav",
+      "Sha256": "3a6371446a7f1d2857fdc2e7f0af1d080189433d3742b7e99e269b880931d1ac",
+      "SampleRate": 44100,
+      "Channels": 2,
+      "Bits": 16,
+      "Frames": 39483,
+      "RenderedFrames": 162618,
+      "Source": "CRY_SILCOON",
+      "Symbol": "Cry_Silcoon",
+      "RawIndex": 339,
+      "Binary": "sound/direct_sound_samples/cries/silcoon.bin",
+      "Sample": "sound/direct_sound_samples/cries/silcoon.wav",
+      "SampleSha256": "533d7ede84d490e6f15705542c4ce25b5df6090a7e18612a9601663f32425e94",
+      "BinarySha256": "83ef194f72f9e13f55a1bbff055c604213ecb92221fbd1598e1da4a7b86df2f4",
+      "Pitch": 15360,
+      "Release": 0,
+      "Length": 210,
+      "Pan": 0,
+      "Volume": 120,
+      "Chorus": 0,
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "RuntimePans": [
+        -25,
+        25
+      ],
+      "VolumeRendered": true,
+      "RuntimeStatus": "NOT_TESTED"
+    },
+    {
+      "Species": 266,
+      "Mode": "weak",
+      "Resource": "res://EvolutionOriginal105/consumer105/266-weak.wav",
+      "Sha256": "dda7e215afbe40200bd4a9d0b4e852868683251cf2f91ff18b6d3f60f303ccdc",
+      "SampleRate": 44100,
+      "Channels": 2,
+      "Bits": 16,
+      "Frames": 43155,
+      "RenderedFrames": 162618,
+      "Source": "CRY_SILCOON",
+      "Symbol": "Cry_Silcoon",
+      "RawIndex": 339,
+      "Binary": "sound/direct_sound_samples/cries/silcoon.bin",
+      "Sample": "sound/direct_sound_samples/cries/silcoon.wav",
+      "SampleSha256": "533d7ede84d490e6f15705542c4ce25b5df6090a7e18612a9601663f32425e94",
+      "BinarySha256": "83ef194f72f9e13f55a1bbff055c604213ecb92221fbd1598e1da4a7b86df2f4",
+      "Pitch": 15000,
+      "Release": 0,
+      "Length": 210,
+      "Pan": 0,
+      "Volume": 120,
+      "Chorus": 0,
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "RuntimePans": [
+        -25,
+        25
+      ],
+      "VolumeRendered": true,
+      "RuntimeStatus": "NOT_TESTED"
+    },
+    {
+      "Species": 266,
+      "Mode": "faint",
+      "Resource": "res://EvolutionOriginal105/consumer105/266-faint.wav",
+      "Sha256": "21f16b16251c9e75f6f53778430cdacc84a5ec0cfa4a58433f744092e1c81382",
+      "SampleRate": 44100,
+      "Channels": 2,
+      "Bits": 16,
+      "Frames": 46260,
+      "RenderedFrames": 162618,
+      "Source": "CRY_SILCOON",
+      "Symbol": "Cry_Silcoon",
+      "RawIndex": 339,
+      "Binary": "sound/direct_sound_samples/cries/silcoon.bin",
+      "Sample": "sound/direct_sound_samples/cries/silcoon.wav",
+      "SampleSha256": "533d7ede84d490e6f15705542c4ce25b5df6090a7e18612a9601663f32425e94",
+      "BinarySha256": "83ef194f72f9e13f55a1bbff055c604213ecb92221fbd1598e1da4a7b86df2f4",
+      "Pitch": 14440,
+      "Release": 200,
+      "Length": 210,
+      "Pan": 0,
+      "Volume": 120,
+      "Chorus": 0,
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "RuntimePans": [
+        -25,
+        25
+      ],
+      "VolumeRendered": true,
+      "RuntimeStatus": "NOT_TESTED"
+    },
+    {
+      "Species": 268,
+      "Mode": "normal-rendered",
+      "Resource": "res://EvolutionOriginal105/consumer105/268-normal-rendered.wav",
+      "Sha256": "a5de52c4fb76c7dd938afed1f3f2a65f7486768f4179a31ceef21d2cdc09c308",
+      "SampleRate": 44100,
+      "Channels": 2,
+      "Bits": 16,
+      "Frames": 39432,
+      "RenderedFrames": 162618,
+      "Source": "CRY_CASCOON",
+      "Symbol": "Cry_Cascoon",
+      "RawIndex": 341,
+      "Binary": "sound/direct_sound_samples/cries/cascoon.bin",
+      "Sample": "sound/direct_sound_samples/cries/cascoon.wav",
+      "SampleSha256": "2190de35c921a3fb255b4a819bcb9b3b0d91d05fd7b0593b548337a05c7722a4",
+      "BinarySha256": "54b4ab2a1044c14e5fe82b0d4991cb6a7c9902e15fd8bb06fc6fad47337b43ea",
+      "Pitch": 15360,
+      "Release": 0,
+      "Length": 210,
+      "Pan": 0,
+      "Volume": 120,
+      "Chorus": 0,
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "RuntimePans": [
+        -25,
+        25
+      ],
+      "VolumeRendered": true,
+      "RuntimeStatus": "NOT_TESTED"
+    },
+    {
+      "Species": 268,
+      "Mode": "weak",
+      "Resource": "res://EvolutionOriginal105/consumer105/268-weak.wav",
+      "Sha256": "000a08b5b047dbae813d058a3540ddda7c41d646c1b118625b6962c1610acbfa",
+      "SampleRate": 44100,
+      "Channels": 2,
+      "Bits": 16,
+      "Frames": 43159,
+      "RenderedFrames": 162618,
+      "Source": "CRY_CASCOON",
+      "Symbol": "Cry_Cascoon",
+      "RawIndex": 341,
+      "Binary": "sound/direct_sound_samples/cries/cascoon.bin",
+      "Sample": "sound/direct_sound_samples/cries/cascoon.wav",
+      "SampleSha256": "2190de35c921a3fb255b4a819bcb9b3b0d91d05fd7b0593b548337a05c7722a4",
+      "BinarySha256": "54b4ab2a1044c14e5fe82b0d4991cb6a7c9902e15fd8bb06fc6fad47337b43ea",
+      "Pitch": 15000,
+      "Release": 0,
+      "Length": 210,
+      "Pan": 0,
+      "Volume": 120,
+      "Chorus": 0,
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "RuntimePans": [
+        -25,
+        25
+      ],
+      "VolumeRendered": true,
+      "RuntimeStatus": "NOT_TESTED"
+    },
+    {
+      "Species": 268,
+      "Mode": "faint",
+      "Resource": "res://EvolutionOriginal105/consumer105/268-faint.wav",
+      "Sha256": "6453820d17a4a4f43d1d7bc2a173e2d2e678dc488a4c3cf67c6c1de238c28199",
+      "SampleRate": 44100,
+      "Channels": 2,
+      "Bits": 16,
+      "Frames": 46226,
+      "RenderedFrames": 162618,
+      "Source": "CRY_CASCOON",
+      "Symbol": "Cry_Cascoon",
+      "RawIndex": 341,
+      "Binary": "sound/direct_sound_samples/cries/cascoon.bin",
+      "Sample": "sound/direct_sound_samples/cries/cascoon.wav",
+      "SampleSha256": "2190de35c921a3fb255b4a819bcb9b3b0d91d05fd7b0593b548337a05c7722a4",
+      "BinarySha256": "54b4ab2a1044c14e5fe82b0d4991cb6a7c9902e15fd8bb06fc6fad47337b43ea",
+      "Pitch": 14440,
+      "Release": 200,
+      "Length": 210,
+      "Pan": 0,
+      "Volume": 120,
+      "Chorus": 0,
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "RuntimePans": [
+        -25,
+        25
+      ],
+      "VolumeRendered": true,
+      "RuntimeStatus": "NOT_TESTED"
+    }
+  ],
+  "ReusedResources": {
+    "res://EvolutionOriginal105/266-back.png": "e1f8f2813db7aee0562c2c011fc794a7c0e6adc1ec6eaa059fe1ef96a27619ac",
+    "res://EvolutionOriginal105/266-shiny-front.png": "9799e3a0d7906bacd87480c7ffe1e748008a1d0ea0275deb95ceb0f43cede7eb",
+    "res://EvolutionOriginal105/266-shiny-back.png": "c2215e28533022440f3644b5ab06b8060481857aeba32c8f3bfa434800288f46",
+    "res://EvolutionOriginal105/266-icon.png": "8d10ecca87f7ca3b688e9dc97ced5c7d280ff40d1d18c9ca4700d3c72127f678",
+    "res://EvolutionOriginal105/266-front-2.png": "0407e3642a1af05d552389d27c9071e2cb46b52dd57812c0d407680f820d076d",
+    "res://EvolutionOriginal105/266-shiny-front-2.png": "34be90e449170f4e8b41ba193533a51478ebd82d1b7890a1e1ca8c32b2de10d8",
+    "res://EvolutionOriginal105/268-back.png": "54b3879b1321c2570f3b5edeb900a46798326c1c9609fc714e3618dc19e56579",
+    "res://EvolutionOriginal105/268-shiny-front.png": "43b190d6b613978b83107d81bf05de457a7d3ebf096a09e0a53f860f9828537e",
+    "res://EvolutionOriginal105/268-shiny-back.png": "3d96f505dbb6cc80dbfd86c0da03fc8b6a0c729c7a0190bb47aa116035378899",
+    "res://EvolutionOriginal105/268-icon.png": "7f076ada9796e9f22af9e21c76fd9256f73db12ed3c4e50f7df589c679b225f0",
+    "res://EvolutionOriginal105/268-front-2.png": "ba48b0eb2effc9ceb4bc6d94243bfab130a413ad000f76be88d2955ff3b121bd",
+    "res://EvolutionOriginal105/268-shiny-front-2.png": "ff08878dbb6ff7b59a0d76c19a6c327651db8080ef15d0ad32d6451fbfb79cd9"
+  },
+  "BaseEvolutionManifestSha256": "96f5b3d04aca1aeab80499427687caa5456db8b820c1eb7665e298afc327f1aa",
+  "Catalogs": {
+    "battle-evolution-species-105.json": "1df1e0bb3e27e60590d55592ba6faac7a98d478d17164920e1e570867e618da7",
+    "battle-evolution-appearance-105.json": "58548545d819d94e1d502c838c6e057c8479425973f56e80108385cc5d1af908"
+  },
+  "FaintProfiles": {
+    "Schema": 1,
+    "PlayerBaseY": 80,
+    "DisplayHeight": 160,
+    "FrameHeight": 64,
+    "PlayerStep": 5,
+    "OpponentStep": 8,
+    "OpponentPeriod": 2,
+    "Species": [
+      {
+        "Species": 266,
+        "FrontYOffset": 10,
+        "BackYOffset": 13
+      },
+      {
+        "Species": 268,
+        "FrontYOffset": 10,
+        "BackYOffset": 15
+      }
+    ]
+  },
+  "SendOutProfiles": {
+    "Species": [
+      {
+        "Species": 266,
+        "BackYOffset": 13,
+        "FrontDelay": 0
+      },
+      {
+        "Species": 268,
+        "BackYOffset": 15,
+        "FrontDelay": 0
+      }
+    ]
+  },
+  "KnockoutReactions": {
+    "Schema": 1,
+    "AfterKo": true,
+    "Species": [
+      {
+        "Species": 266,
+        "Front": "ANIM_V_SQUISH_AND_BOUNCE",
+        "Back": "BACK_ANIM_H_SHAKE"
+      },
+      {
+        "Species": 268,
+        "Front": "ANIM_V_SLIDE",
+        "Back": "BACK_ANIM_H_SHAKE"
+      }
+    ]
+  },
+  "FrontFrameTracks": {
+    "Schema": 1,
+    "Species": [
+      {
+        "Species": 266,
+        "Family": "ANIM_V_SQUISH_AND_BOUNCE",
+        "Steps": [
+          {
+            "Frame": 0,
+            "Duration": 15
+          },
+          {
+            "Frame": 1,
+            "Duration": 25
+          },
+          {
+            "Frame": 0,
+            "Duration": 15
+          }
+        ],
+        "NormalSecondResource": "res://EvolutionOriginal105/266-front-2.png",
+        "ShinySecondResource": "res://EvolutionOriginal105/266-shiny-front-2.png",
+        "NormalSecondSHA256": "0407e3642a1af05d552389d27c9071e2cb46b52dd57812c0d407680f820d076d",
+        "ShinySecondSHA256": "34be90e449170f4e8b41ba193533a51478ebd82d1b7890a1e1ca8c32b2de10d8"
+      },
+      {
+        "Species": 268,
+        "Family": "ANIM_V_SLIDE",
+        "Steps": [
+          {
+            "Frame": 0,
+            "Duration": 10
+          },
+          {
+            "Frame": 1,
+            "Duration": 10
+          },
+          {
+            "Frame": 0,
+            "Duration": 10
+          },
+          {
+            "Frame": 1,
+            "Duration": 10
+          },
+          {
+            "Frame": 0,
+            "Duration": 20
+          }
+        ],
+        "NormalSecondResource": "res://EvolutionOriginal105/268-front-2.png",
+        "ShinySecondResource": "res://EvolutionOriginal105/268-shiny-front-2.png",
+        "NormalSecondSHA256": "ba48b0eb2effc9ceb4bc6d94243bfab130a413ad000f76be88d2955ff3b121bd",
+        "ShinySecondSHA256": "ff08878dbb6ff7b59a0d76c19a6c327651db8080ef15d0ad32d6451fbfb79cd9"
+      }
+    ]
+  },
+  "MotionProfiles": {
+    "Status": "SOURCE_DERIVED",
+    "RuntimeStatus": "NOT_TESTED",
+    "CascoonFront": {
+      "Family": "ANIM_V_SLIDE",
+      "MotionDuration": 43,
+      "SampleFields": [
+        "Age",
+        "X",
+        "Y"
+      ],
+      "Samples": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          -1
+        ],
+        [
+          2,
+          0,
+          -2
+        ],
+        [
+          3,
+          0,
+          -3
+        ],
+        [
+          4,
+          0,
+          -4
+        ],
+        [
+          5,
+          0,
+          -5
+        ],
+        [
+          6,
+          0,
+          -5
+        ],
+        [
+          7,
+          0,
+          -5
+        ],
+        [
+          8,
+          0,
+          -5
+        ],
+        [
+          9,
+          0,
+          -5
+        ],
+        [
+          10,
+          0,
+          -4
+        ],
+        [
+          11,
+          0,
+          -3
+        ],
+        [
+          12,
+          0,
+          -1
+        ],
+        [
+          13,
+          0,
+          0
+        ],
+        [
+          14,
+          0,
+          1
+        ],
+        [
+          15,
+          0,
+          3
+        ],
+        [
+          16,
+          0,
+          4
+        ],
+        [
+          17,
+          0,
+          5
+        ],
+        [
+          18,
+          0,
+          6
+        ],
+        [
+          19,
+          0,
+          6
+        ],
+        [
+          20,
+          0,
+          6
+        ],
+        [
+          21,
+          0,
+          6
+        ],
+        [
+          22,
+          0,
+          6
+        ],
+        [
+          23,
+          0,
+          5
+        ],
+        [
+          24,
+          0,
+          4
+        ],
+        [
+          25,
+          0,
+          3
+        ],
+        [
+          26,
+          0,
+          2
+        ],
+        [
+          27,
+          0,
+          0
+        ],
+        [
+          28,
+          0,
+          -1
+        ],
+        [
+          29,
+          0,
+          -3
+        ],
+        [
+          30,
+          0,
+          -4
+        ],
+        [
+          31,
+          0,
+          -5
+        ],
+        [
+          32,
+          0,
+          -5
+        ],
+        [
+          33,
+          0,
+          -5
+        ],
+        [
+          34,
+          0,
+          -5
+        ],
+        [
+          35,
+          0,
+          -5
+        ],
+        [
+          36,
+          0,
+          -4
+        ],
+        [
+          37,
+          0,
+          -3
+        ],
+        [
+          38,
+          0,
+          -2
+        ],
+        [
+          39,
+          0,
+          -1
+        ],
+        [
+          40,
+          0,
+          0
+        ],
+        [
+          41,
+          0,
+          0
+        ],
+        [
+          42,
+          0,
+          0
+        ]
+      ],
+      "IntegrationStatus": "SOURCE_CALLBACK_PENDING",
+      "WaitAnimEndRequiresGraphicTrack": true
+    },
+    "SharedBack": {
+      "Family": "BACK_ANIM_H_SHAKE",
+      "Variants": [
+        {
+          "Variant": 0,
+          "Step": 70,
+          "Amplitude": 6,
+          "MotionDuration": 35,
+          "SampleFields": [
+            "Age",
+            "X",
+            "Y"
+          ],
+          "Samples": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              5,
+              0
+            ],
+            [
+              2,
+              -2,
+              0
+            ],
+            [
+              3,
+              -6,
+              0
+            ],
+            [
+              4,
+              3,
+              0
+            ],
+            [
+              5,
+              4,
+              0
+            ],
+            [
+              6,
+              -5,
+              0
+            ],
+            [
+              7,
+              -4,
+              0
+            ],
+            [
+              8,
+              5,
+              0
+            ],
+            [
+              9,
+              1,
+              0
+            ],
+            [
+              10,
+              -6,
+              0
+            ],
+            [
+              11,
+              0,
+              0
+            ],
+            [
+              12,
+              5,
+              0
+            ],
+            [
+              13,
+              -3,
+              0
+            ],
+            [
+              14,
+              -6,
+              0
+            ],
+            [
+              15,
+              3,
+              0
+            ],
+            [
+              16,
+              4,
+              0
+            ],
+            [
+              17,
+              -5,
+              0
+            ],
+            [
+              18,
+              -3,
+              0
+            ],
+            [
+              19,
+              5,
+              0
+            ],
+            [
+              20,
+              1,
+              0
+            ],
+            [
+              21,
+              -6,
+              0
+            ],
+            [
+              22,
+              0,
+              0
+            ],
+            [
+              23,
+              5,
+              0
+            ],
+            [
+              24,
+              -3,
+              0
+            ],
+            [
+              25,
+              -6,
+              0
+            ],
+            [
+              26,
+              3,
+              0
+            ],
+            [
+              27,
+              4,
+              0
+            ],
+            [
+              28,
+              -5,
+              0
+            ],
+            [
+              29,
+              -3,
+              0
+            ],
+            [
+              30,
+              5,
+              0
+            ],
+            [
+              31,
+              0,
+              0
+            ],
+            [
+              32,
+              -6,
+              0
+            ],
+            [
+              33,
+              0,
+              0
+            ],
+            [
+              34,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "Variant": 1,
+          "Step": 60,
+          "Amplitude": 3,
+          "MotionDuration": 41,
+          "SampleFields": [
+            "Age",
+            "X",
+            "Y"
+          ],
+          "Samples": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              2,
+              0
+            ],
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              3,
+              -3,
+              0
+            ],
+            [
+              4,
+              -2,
+              0
+            ],
+            [
+              5,
+              2,
+              0
+            ],
+            [
+              6,
+              1,
+              0
+            ],
+            [
+              7,
+              -3,
+              0
+            ],
+            [
+              8,
+              -3,
+              0
+            ],
+            [
+              9,
+              1,
+              0
+            ],
+            [
+              10,
+              2,
+              0
+            ],
+            [
+              11,
+              -2,
+              0
+            ],
+            [
+              12,
+              -3,
+              0
+            ],
+            [
+              13,
+              0,
+              0
+            ],
+            [
+              14,
+              2,
+              0
+            ],
+            [
+              15,
+              -1,
+              0
+            ],
+            [
+              16,
+              -3,
+              0
+            ],
+            [
+              17,
+              -1,
+              0
+            ],
+            [
+              18,
+              2,
+              0
+            ],
+            [
+              19,
+              0,
+              0
+            ],
+            [
+              20,
+              -3,
+              0
+            ],
+            [
+              21,
+              -2,
+              0
+            ],
+            [
+              22,
+              2,
+              0
+            ],
+            [
+              23,
+              1,
+              0
+            ],
+            [
+              24,
+              -3,
+              0
+            ],
+            [
+              25,
+              -3,
+              0
+            ],
+            [
+              26,
+              1,
+              0
+            ],
+            [
+              27,
+              2,
+              0
+            ],
+            [
+              28,
+              -2,
+              0
+            ],
+            [
+              29,
+              -3,
+              0
+            ],
+            [
+              30,
+              0,
+              0
+            ],
+            [
+              31,
+              2,
+              0
+            ],
+            [
+              32,
+              0,
+              0
+            ],
+            [
+              33,
+              -3,
+              0
+            ],
+            [
+              34,
+              -1,
+              0
+            ],
+            [
+              35,
+              2,
+              0
+            ],
+            [
+              36,
+              1,
+              0
+            ],
+            [
+              37,
+              -3,
+              0
+            ],
+            [
+              38,
+              -2,
+              0
+            ],
+            [
+              39,
+              0,
+              0
+            ],
+            [
+              40,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "Variant": 2,
+          "Step": 30,
+          "Amplitude": 3,
+          "MotionDuration": 79,
+          "SampleFields": [
+            "Age",
+            "X",
+            "Y"
+          ],
+          "Samples": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              2,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ],
+            [
+              3,
+              2,
+              0
+            ],
+            [
+              4,
+              0,
+              0
+            ],
+            [
+              5,
+              -2,
+              0
+            ],
+            [
+              6,
+              -3,
+              0
+            ],
+            [
+              7,
+              -3,
+              0
+            ],
+            [
+              8,
+              -2,
+              0
+            ],
+            [
+              9,
+              1,
+              0
+            ],
+            [
+              10,
+              2,
+              0
+            ],
+            [
+              11,
+              2,
+              0
+            ],
+            [
+              12,
+              1,
+              0
+            ],
+            [
+              13,
+              -1,
+              0
+            ],
+            [
+              14,
+              -3,
+              0
+            ],
+            [
+              15,
+              -3,
+              0
+            ],
+            [
+              16,
+              -3,
+              0
+            ],
+            [
+              17,
+              -1,
+              0
+            ],
+            [
+              18,
+              1,
+              0
+            ],
+            [
+              19,
+              2,
+              0
+            ],
+            [
+              20,
+              2,
+              0
+            ],
+            [
+              21,
+              0,
+              0
+            ],
+            [
+              22,
+              -2,
+              0
+            ],
+            [
+              23,
+              -3,
+              0
+            ],
+            [
+              24,
+              -3,
+              0
+            ],
+            [
+              25,
+              -2,
+              0
+            ],
+            [
+              26,
+              0,
+              0
+            ],
+            [
+              27,
+              2,
+              0
+            ],
+            [
+              28,
+              2,
+              0
+            ],
+            [
+              29,
+              1,
+              0
+            ],
+            [
+              30,
+              -1,
+              0
+            ],
+            [
+              31,
+              -3,
+              0
+            ],
+            [
+              32,
+              -3,
+              0
+            ],
+            [
+              33,
+              -3,
+              0
+            ],
+            [
+              34,
+              -1,
+              0
+            ],
+            [
+              35,
+              1,
+              0
+            ],
+            [
+              36,
+              2,
+              0
+            ],
+            [
+              37,
+              2,
+              0
+            ],
+            [
+              38,
+              0,
+              0
+            ],
+            [
+              39,
+              -2,
+              0
+            ],
+            [
+              40,
+              -3,
+              0
+            ],
+            [
+              41,
+              -3,
+              0
+            ],
+            [
+              42,
+              -2,
+              0
+            ],
+            [
+              43,
+              0,
+              0
+            ],
+            [
+              44,
+              2,
+              0
+            ],
+            [
+              45,
+              2,
+              0
+            ],
+            [
+              46,
+              1,
+              0
+            ],
+            [
+              47,
+              -1,
+              0
+            ],
+            [
+              48,
+              -3,
+              0
+            ],
+            [
+              49,
+              -3,
+              0
+            ],
+            [
+              50,
+              -3,
+              0
+            ],
+            [
+              51,
+              -1,
+              0
+            ],
+            [
+              52,
+              1,
+              0
+            ],
+            [
+              53,
+              2,
+              0
+            ],
+            [
+              54,
+              2,
+              0
+            ],
+            [
+              55,
+              1,
+              0
+            ],
+            [
+              56,
+              -2,
+              0
+            ],
+            [
+              57,
+              -3,
+              0
+            ],
+            [
+              58,
+              -3,
+              0
+            ],
+            [
+              59,
+              -2,
+              0
+            ],
+            [
+              60,
+              0,
+              0
+            ],
+            [
+              61,
+              2,
+              0
+            ],
+            [
+              62,
+              2,
+              0
+            ],
+            [
+              63,
+              2,
+              0
+            ],
+            [
+              64,
+              0,
+              0
+            ],
+            [
+              65,
+              -3,
+              0
+            ],
+            [
+              66,
+              -3,
+              0
+            ],
+            [
+              67,
+              -3,
+              0
+            ],
+            [
+              68,
+              -1,
+              0
+            ],
+            [
+              69,
+              1,
+              0
+            ],
+            [
+              70,
+              2,
+              0
+            ],
+            [
+              71,
+              2,
+              0
+            ],
+            [
+              72,
+              1,
+              0
+            ],
+            [
+              73,
+              -2,
+              0
+            ],
+            [
+              74,
+              -3,
+              0
+            ],
+            [
+              75,
+              -3,
+              0
+            ],
+            [
+              76,
+              -2,
+              0
+            ],
+            [
+              77,
+              0,
+              0
+            ],
+            [
+              78,
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "IntegrationStatus": "SOURCE_CALLBACK_PENDING",
+      "BackIdleAnimEndedPrecondition": true
+    },
+    "SilcoonFront": {
+      "Family": "ANIM_V_SQUISH_AND_BOUNCE",
+      "IntegrationStatus": "EXISTING_CALLBACK_REQUIRES_SPECIES_ADMISSION",
+      "RuntimeStatus": "NOT_TESTED"
+    }
+  },
+  "NormalCryContract": "Mono8 10512 Hz native sample for the current shared adapter. Runtime applies volume and pan.",
+  "RenderedCryContract": "Stereo16 44100 Hz source mixer. Pan zero permits the shared runtime panner.",
+  "SendOutCryContract": "Source Task_PlayCryWhenReleasedFromBall chooses normal only for HP above half and no primary status, else weak.",
+  "IntegrationStatus": "CONSUMER_ADAPTATION_PENDING"
+}

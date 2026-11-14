@@ -69,7 +69,8 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
         var species=SpeciesCatalog.Get(SpeciesId.Zigzagoon);
         if(species.Abilities[1]!=82)throw new NotSupportedException("Unreviewed source Wally second ability.");
         var move=new MoveState((int)MoveId.Tackle,MoveCatalog.Get(MoveId.Tackle).Pp,MoveCatalog.Get(MoveId.Tackle).Pp);
-        _zigzagoon=generated with{Pokemon=generated.Pokemon with{AbilityId=82},Moves=[move],OriginalTrainerId=state.PlayerIdentity!.OriginalTrainerId};
+        _zigzagoon=generated with{Pokemon=generated.Pokemon with{AbilityId=82},AbilitySlot105=1,
+            Moves=[move],OriginalTrainerId=state.PlayerIdentity!.OriginalTrainerId};
         _party=new();_party.Add(_zigzagoon);_party.SelectActive(0);
         Random=pending;Phase=WallyTutorialPhase002.Borrowed;
         _trace.Add(new("CreateRandomMon:Zigzagoon7",before,state.RandomState));

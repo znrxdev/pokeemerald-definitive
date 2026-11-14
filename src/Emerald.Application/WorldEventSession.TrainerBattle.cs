@@ -1,11 +1,21 @@
 using Emerald.Battle;
 using Emerald.Core;
+using Emerald.World;
 
 namespace Emerald.Application;
 
 public sealed partial class WorldEventSession
 {
     public TrainerCampaignSession098? TrainerBattles { get; }
+
+    internal void CompleteTrainerEvolution105()
+    {
+        if (!IsActive || _executor?.Context.Phase != WorldEventPhase.SuspendedForBattle ||
+            TrainerBattles?.Phase != TrainerCampaignPhase098.Evolving105)
+            throw new InvalidOperationException("The original trainer continuation is unavailable.");
+        TrainerBattles.CompleteEvolutions105();
+        Resume(false);
+    }
 
     public TurnResult? SubmitTrainerMove098(string executionId, MoveId move)
     {

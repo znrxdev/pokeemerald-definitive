@@ -23,6 +23,8 @@ public sealed partial class TraversalSession
     {
         if(RecoveryOwnsInput||Events is not{IsActive:true,TrainerBattles:{Phase:TrainerCampaignPhase098.Lost,Request:{} request}}||
             Events.Snapshot.ExecutionId!=executionId||request.ExecutionId!=executionId)return false;
+        if (QueueEvolution105(new(GameState, Events.TrainerBattles!.EvolutionEntry105),
+            () => BeginWhiteout(executionId, () => Events.ReleaseTrainerForWhiteout098(executionId)))) return true;
         return BeginWhiteout(executionId,()=>Events.ReleaseTrainerForWhiteout098(executionId));
     }
     private bool BeginWhiteout(string owner,Action releaseOwner)

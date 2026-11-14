@@ -1,0 +1,41 @@
+{
+  "Schema": 1,
+  "Species": [
+    {
+      "Species": 266,
+      "Player": false,
+      "Female": false,
+      "NormalResource": "res://EvolutionOriginal105/consumer105/266-front-normal.png",
+      "ShinyResource": "res://EvolutionOriginal105/266-shiny-front.png",
+      "NormalSha256": "8ea66783109c805849a75a47551b7badfeac8b13752bdd2d714ac064701b382d",
+      "ShinySha256": "9799e3a0d7906bacd87480c7ffe1e748008a1d0ea0275deb95ceb0f43cede7eb"
+    },
+    {
+      "Species": 266,
+      "Player": true,
+      "Female": false,
+      "NormalResource": "res://EvolutionOriginal105/266-back.png",
+      "ShinyResource": "res://EvolutionOriginal105/266-shiny-back.png",
+      "NormalSha256": "e1f8f2813db7aee0562c2c011fc794a7c0e6adc1ec6eaa059fe1ef96a27619ac",
+      "ShinySha256": "c2215e28533022440f3644b5ab06b8060481857aeba32c8f3bfa434800288f46"
+    },
+    {
+      "Species": 268,
+      "Player": false,
+      "Female": false,
+      "NormalResource": "res://EvolutionOriginal105/consumer105/268-front-normal.png",
+      "ShinyResource": "res://EvolutionOriginal105/268-shiny-front.png",
+      "NormalSha256": "b75e1be4c084885eb66de47e728bdf53fc171d43e2e2b351f5860c60b85a9b62",
+      "ShinySha256": "43b190d6b613978b83107d81bf05de457a7d3ebf096a09e0a53f860f9828537e"
+    },
+    {
+      "Species": 268,
+      "Player": true,
+      "Female": false,
+      "NormalResource": "res://EvolutionOriginal105/268-back.png",
+      "ShinyResource": "res://EvolutionOriginal105/268-shiny-back.png",
+      "NormalSha256": "54b3879b1321c2570f3b5edeb900a46798326c1c9609fc714e3618dc19e56579",
+      "ShinySha256": "3d96f505dbb6cc80dbfd86c0da03fc8b6a0c729c7a0190bb47aa116035378899"
+    }
+  ]
+}

@@ -201,6 +201,12 @@ public sealed partial class TraversalSession : IEventWarpService
     public TraversalSnapshot Tick(Facing? held, bool runHeld = false)
     {
         _tick++;
+        if (EvolutionOwnsInput105) return Snapshot;
+        if (Events?.TrainerBattles is { Phase: TrainerCampaignPhase098.Evolving105, Evolutions105: { } evolution } trainer)
+        {
+            QueueEvolution105(evolution, Events.CompleteTrainerEvolution105);
+            return Snapshot;
+        }
         if(_wildNeutral&&held is null)_wildNeutral=false;
         if(WildOwnsInput)return Snapshot;
         bool scriptedOwner=Events?.IsActive==true;
@@ -269,7 +275,7 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         return Snapshot;
     }
-    private bool FieldInputBlocked() => SurfOwnsInput002 || RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining > 0 ||
+    private bool FieldInputBlocked() => EvolutionOwnsInput105 || SurfOwnsInput002 || RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining > 0 ||
         _warpTicks > 0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true ||
         Events?.Menus001?.IsOpen == true;
     private bool TryTrainerSight002() => IsCampaign && !FieldInputBlocked() && Events?.TryTrainerSight002() == true;

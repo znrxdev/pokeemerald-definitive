@@ -244,7 +244,7 @@ public sealed class CampaignCapture006Tests
         {
             var (state,wild)=Fixture();
             var mon=new PersistentPokemon(SpeciesId.Nosepass,30,ExperienceTables.For(SpeciesCatalog.Get(SpeciesId.Nosepass).GrowthRate,30),NatureId.Hardy,new(),new(),0);
-            wild=wild with{Pokemon=mon,CurrentHp=mon.CalculateStats().Hp,Moves=[new((int)MoveId.WorkUp,30,30)],
+            wild=wild with{Pokemon=mon,AbilitySlot105=null,CurrentHp=mon.CalculateStats().Hp,Moves=[new((int)MoveId.WorkUp,30,30)],
                 Origin005=wild.Origin005! with{MetLevel=30}};
             state.Random=new Sfc32Random(seed);state.Inventory.TryAdd(ItemId.PokeBall,1);
             var expected=state.RandomState;_=Next(ref expected);_=Next(ref expected);

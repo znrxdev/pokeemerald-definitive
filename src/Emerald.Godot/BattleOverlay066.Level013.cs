@@ -24,7 +24,7 @@ public partial class BattleOverlay066
         if(!level.Active)
         {
             _battleSelectionWindow008.Draw(this,new(141,0,99,34),CaptureWindowFrame006);
-            string iconPath="res://NicknameOriginal005/icon-"+(int)level.Species+".png";
+            string iconPath=SourceEvolutionResources105.IconResource(level.Species);
             bool hasIcon=ResourceLoader.Exists(iconPath);
             if(hasIcon)DrawTextureRectRegion(GD.Load<Texture2D>(iconPath),new(144,1,32,32),new(0,0,32,32));
             Text(level.Name,hasIcon?174:150,8,hasIcon?57:81);

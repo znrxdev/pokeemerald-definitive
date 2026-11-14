@@ -99,6 +99,8 @@ public sealed class SourceKnockoutReaction002
             ?? throw new InvalidDataException("Source KO families are absent.");
         var data = JsonSerializer.Deserialize<Document>(stream)
             ?? throw new InvalidDataException("Empty source KO families.");
+        data = data with { Species = [..data.Species,
+            ..SourceEvolutionResources105.ConsumerRows<SpeciesFamily>("KnockoutReactions")] };
         if (data.Schema != 1 || !data.AfterKo || data.Species.Any(row => row.Species == 0 ||
             !row.Front.StartsWith("ANIM_", StringComparison.Ordinal) || !row.Back.StartsWith("BACK_ANIM_", StringComparison.Ordinal)) ||
             data.Species.Select(row => row.Species).Distinct().Count() != data.Species.Length ||

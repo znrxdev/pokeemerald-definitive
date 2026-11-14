@@ -61,6 +61,8 @@ public sealed record SourceFrontFrameTrack002(ushort Species, string Family,
             ?? throw new InvalidDataException("Source front frame tracks are absent.");
         var document = JsonSerializer.Deserialize<Document>(stream)
             ?? throw new InvalidDataException("Empty source front frame tracks.");
+        document = document with { Species = [..document.Species,
+            ..SourceEvolutionResources105.ConsumerRows<SourceFrontFrameTrack002>("FrontFrameTracks")] };
         if (document.Schema != 1 || document.Species.Length == 0 ||
             document.Species.Select(row => row.Species).Distinct().Count() != document.Species.Length ||
             document.Species.Any(row => row.Species == 0 ||

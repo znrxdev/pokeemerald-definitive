@@ -10,7 +10,7 @@ public sealed class SourceFrontMotion002
     public int Duration { get; }
 
     public static bool Supports(string family) => family is
-        "ANIM_H_SLIDE" or "ANIM_V_SHAKE" or "ANIM_V_JUMPS_SMALL" or "ANIM_V_JUMPS_BIG" or
+        "ANIM_H_SLIDE" or "ANIM_V_SLIDE" or "ANIM_V_SHAKE" or "ANIM_V_JUMPS_SMALL" or "ANIM_V_JUMPS_BIG" or
         "ANIM_V_JUMPS_H_JUMPS" or "ANIM_ZIGZAG_FAST";
 
     public SourceFrontMotion002(string family)
@@ -18,7 +18,7 @@ public sealed class SourceFrontMotion002
         _family = family;
         Duration = family switch
         {
-            "ANIM_H_SLIDE" => 43,
+            "ANIM_H_SLIDE" or "ANIM_V_SLIDE" => 43,
             "ANIM_V_SHAKE" => 41,
             "ANIM_V_JUMPS_SMALL" or "ANIM_V_JUMPS_BIG" => 35,
             "ANIM_V_JUMPS_H_JUMPS" => 67,
@@ -35,6 +35,7 @@ public sealed class SourceFrontMotion002
         return _family switch
         {
             "ANIM_H_SLIDE" => SourceBackMotion002.HorizontalSlideAt(age, 40),
+            "ANIM_V_SLIDE" => (0, -CaptureVisual006.Sin(age * 384 / 40 % 256, 6)),
             "ANIM_V_SHAKE" => (0, CaptureVisual006.Sin(age * 60 % 256, 3)),
             "ANIM_V_JUMPS_SMALL" => (0, VerticalJump(age * 12, 3)),
             "ANIM_V_JUMPS_BIG" => (0, VerticalJump(age * 12, 4)),

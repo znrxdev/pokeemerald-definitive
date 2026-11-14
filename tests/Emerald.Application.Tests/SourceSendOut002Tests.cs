@@ -123,7 +123,7 @@ public sealed class SourceSendOut002Tests
     public void EveryScopedSpeciesSupportsOneEntryInBothDirectionsAndScenesOff()
     {
         var species=SourceBattleAppearance002.Original.Select(row=>(SpeciesId)row.Species).Distinct().ToArray();
-        Assert.Equal(22,species.Length);
+        Assert.Equal(24,species.Length);
         foreach(var id in species)
         foreach(bool player in new[]{true,false})
         foreach(uint nature in new uint[]{0,1,3})

@@ -1,0 +1,1405 @@
+{
+  "Schema": 1,
+  "Scene": {
+    "InnerResource": "res://EvolutionOriginal105/bg-inner-indices.png",
+    "OuterResource": "res://EvolutionOriginal105/bg-outer-indices.png",
+    "PaletteResource": "res://EvolutionOriginal105/palette.json",
+    "SparkleResource": "res://EvolutionOriginal105/sparkle.png",
+    "SparkleMatrices": [
+      960,
+      896,
+      832,
+      768,
+      704,
+      640,
+      576,
+      512,
+      448,
+      384,
+      320,
+      256
+    ],
+    "PlainResource": "res://EvolutionOriginal105/plain-background.png",
+    "MessageFrameResource": "res://BattleOriginal008/message-frame.png",
+    "Viewport": [
+      240,
+      160
+    ],
+    "PokemonCenter": [
+      120,
+      64
+    ],
+    "Blend": {
+      "Inner": 8,
+      "Outer": 8,
+      "Divisor": 16
+    },
+    "Scroll": {
+      "AngleStep": 5,
+      "OuterPhase": 128,
+      "Amplitude": 4,
+      "Offset": [
+        8,
+        16
+      ],
+      "SineQ8_8": [
+        0,
+        6,
+        12,
+        18,
+        25,
+        31,
+        37,
+        43,
+        49,
+        56,
+        62,
+        68,
+        74,
+        80,
+        86,
+        92,
+        97,
+        103,
+        109,
+        115,
+        120,
+        126,
+        131,
+        136,
+        142,
+        147,
+        152,
+        157,
+        162,
+        167,
+        171,
+        176,
+        181,
+        185,
+        189,
+        193,
+        197,
+        201,
+        205,
+        209,
+        212,
+        216,
+        219,
+        222,
+        225,
+        228,
+        231,
+        234,
+        236,
+        238,
+        241,
+        243,
+        244,
+        246,
+        248,
+        249,
+        251,
+        252,
+        253,
+        254,
+        254,
+        255,
+        255,
+        255,
+        256,
+        255,
+        255,
+        255,
+        254,
+        254,
+        253,
+        252,
+        251,
+        249,
+        248,
+        246,
+        244,
+        243,
+        241,
+        238,
+        236,
+        234,
+        231,
+        228,
+        225,
+        222,
+        219,
+        216,
+        212,
+        209,
+        205,
+        201,
+        197,
+        193,
+        189,
+        185,
+        181,
+        176,
+        171,
+        167,
+        162,
+        157,
+        152,
+        147,
+        142,
+        136,
+        131,
+        126,
+        120,
+        115,
+        109,
+        103,
+        97,
+        92,
+        86,
+        80,
+        74,
+        68,
+        62,
+        56,
+        49,
+        43,
+        37,
+        31,
+        25,
+        18,
+        12,
+        6,
+        0,
+        -6,
+        -12,
+        -18,
+        -25,
+        -31,
+        -37,
+        -43,
+        -49,
+        -56,
+        -62,
+        -68,
+        -74,
+        -80,
+        -86,
+        -92,
+        -97,
+        -103,
+        -109,
+        -115,
+        -120,
+        -126,
+        -131,
+        -136,
+        -142,
+        -147,
+        -152,
+        -157,
+        -162,
+        -167,
+        -171,
+        -176,
+        -181,
+        -185,
+        -189,
+        -193,
+        -197,
+        -201,
+        -205,
+        -209,
+        -212,
+        -216,
+        -219,
+        -222,
+        -225,
+        -228,
+        -231,
+        -234,
+        -236,
+        -238,
+        -241,
+        -243,
+        -244,
+        -246,
+        -248,
+        -249,
+        -251,
+        -252,
+        -253,
+        -254,
+        -254,
+        -255,
+        -255,
+        -255,
+        -256,
+        -255,
+        -255,
+        -255,
+        -254,
+        -254,
+        -253,
+        -252,
+        -251,
+        -249,
+        -248,
+        -246,
+        -244,
+        -243,
+        -241,
+        -238,
+        -236,
+        -234,
+        -231,
+        -228,
+        -225,
+        -222,
+        -219,
+        -216,
+        -212,
+        -209,
+        -205,
+        -201,
+        -197,
+        -193,
+        -189,
+        -185,
+        -181,
+        -176,
+        -171,
+        -167,
+        -162,
+        -157,
+        -152,
+        -147,
+        -142,
+        -136,
+        -131,
+        -126,
+        -120,
+        -115,
+        -109,
+        -103,
+        -97,
+        -92,
+        -86,
+        -80,
+        -74,
+        -68,
+        -62,
+        -56,
+        -49,
+        -43,
+        -37,
+        -31,
+        -25,
+        -18,
+        -12,
+        -6,
+        0,
+        6,
+        12,
+        18,
+        25,
+        31,
+        37,
+        43,
+        49,
+        56,
+        62,
+        68,
+        74,
+        80,
+        86,
+        92,
+        97,
+        103,
+        109,
+        115,
+        120,
+        126,
+        131,
+        136,
+        142,
+        147,
+        152,
+        157,
+        162,
+        167,
+        171,
+        176,
+        181,
+        185,
+        189,
+        193,
+        197,
+        201,
+        205,
+        209,
+        212,
+        216,
+        219,
+        222,
+        225,
+        228,
+        231,
+        234,
+        236,
+        238,
+        241,
+        243,
+        244,
+        246,
+        248,
+        249,
+        251,
+        252,
+        253,
+        254,
+        254,
+        255,
+        255,
+        255
+      ]
+    }
+  },
+  "Tracks": [
+    {
+      "Id": "MUS_EVOLUTION_INTRO",
+      "Resource": "res://EvolutionOriginal105/mus_evolution_intro.wav",
+      "Player": "se2",
+      "Bank": "evolution",
+      "Volume": 80,
+      "Priority": 0,
+      "Looping": false,
+      "LoopBeginFrame": 0,
+      "LoopEndFrame": 0,
+      "Frames": 53420,
+      "SampleRate": 44100,
+      "Source": "sound/songs/midi/mus_evolution_intro.s",
+      "SourceSha256": "5d6f429e27a3c45d328d66c66f90f1602e073bf4838b70c7c4dde3507fdeab08",
+      "Sha256": "45bd5ea0fa15c4ad9caeaa5bc4cf951b4eda42f3dcc8f1024f3d248465bf6b74",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 5,
+        "space64": 1
+      },
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "LoopMarkers": []
+    },
+    {
+      "Id": "MUS_EVOLUTION",
+      "Resource": "res://EvolutionOriginal105/mus_evolution.wav",
+      "Player": "bgm",
+      "Bank": "evolution",
+      "Volume": 80,
+      "Priority": 0,
+      "Looping": true,
+      "LoopBeginFrame": 1419959,
+      "LoopEndFrame": 2128778,
+      "Frames": 2128778,
+      "SampleRate": 44100,
+      "Source": "sound/songs/midi/mus_evolution.s",
+      "SourceSha256": "d037dce9701e72011d19d94d3f7b88e71d12abb177b1427f1870cb9c583bbbe6",
+      "Sha256": "5435d11d9cd74fb9c04c0820f1df5042b6c04bae50e59eb0403af5ba3709856b",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 81,
+        "space64": 1
+      },
+      "RendererSha256": "5ec831bbd6f5eb47deb037cd6137a16b3460e1383c4ba19bb2245e3f48e3c4d8",
+      "LoopMarkers": [
+        [
+          1,
+          1419959,
+          1536
+        ],
+        [
+          2,
+          2128778,
+          2304
+        ]
+      ]
+    },
+    {
+      "Id": "MUS_EVOLVED",
+      "Resource": "res://EvolutionOriginal105/mus_evolved.wav",
+      "Player": "se2",
+      "Bank": "fanfare",
+      "Volume": 90,
+      "Priority": 5,
+      "Looping": false,
+      "LoopBeginFrame": 0,
+      "LoopEndFrame": 0,
+      "Frames": 230060,
+      "SampleRate": 44100,
+      "Source": "sound/songs/midi/mus_evolved.s",
+      "SourceSha256": "4914e0ba6a29727a6cb912c9ebb82920c0d46b8173174da684c05e95363b2f1d",
+      "Sha256": "59740f47d01b4a66e6ef984d66c99305b98cb7e4716c655bec63d69b01defd0a",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 8,
+        "space64": 1
+      },
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "LoopMarkers": []
+    },
+    {
+      "Id": "SE_M_BUBBLE_BEAM2",
+      "Resource": "res://EvolutionOriginal105/se_m_bubble_beam2.wav",
+      "Player": "se1",
+      "Bank": "rs_sfx_2",
+      "Volume": 127,
+      "Priority": 4,
+      "Looping": false,
+      "LoopBeginFrame": 0,
+      "LoopEndFrame": 0,
+      "Frames": 34988,
+      "SampleRate": 44100,
+      "Source": "sound/songs/midi/se_m_bubble_beam2.s",
+      "SourceSha256": "9ddf0c57c2cf4feb12d30221941bf75cfb189d1138e1d06c269a31b2d3fcf2f5",
+      "Sha256": "d754e2e599fef50fbb09741acd28d8ceb278db2fb1c85af6e4f423449092f17e",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 2,
+        "space64": 1
+      },
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "LoopMarkers": []
+    },
+    {
+      "Id": "SE_M_PETAL_DANCE",
+      "Resource": "res://EvolutionOriginal105/se_m_petal_dance.wav",
+      "Player": "se1",
+      "Bank": "rs_sfx_2",
+      "Volume": 127,
+      "Priority": 4,
+      "Looping": false,
+      "LoopBeginFrame": 0,
+      "LoopEndFrame": 0,
+      "Frames": 108204,
+      "SampleRate": 44100,
+      "Source": "sound/songs/midi/se_m_petal_dance.s",
+      "SourceSha256": "b530e1cb3cdc412b53d868114b54f9e30a0175e4c80f2236fe5e3ea6bea4ac34",
+      "Sha256": "32414477f7aad2ae4c787728baa84b16b533bcb15953919a560d51f8b778e544",
+      "AssemblyProjection": {
+        "ptr_align": 2,
+        "ptrvalue": 3,
+        "space64": 1
+      },
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "LoopMarkers": []
+    }
+  ],
+  "Species": [
+    {
+      "Species": 265,
+      "Symbol": "SPECIES_WURMPLE",
+      "Name": "Wurmple",
+      "FrontPicSize": [
+        40,
+        40
+      ],
+      "FrontPicYOffset": 12,
+      "FemaleFrontPicSize": null,
+      "FemaleFrontPicYOffset": null,
+      "FrontAnimId": "ANIM_V_SQUISH_AND_BOUNCE",
+      "FrontAnimDelay": 0,
+      "FrontAnimFrames": [
+        {
+          "Frame": 0,
+          "Duration": 22
+        },
+        {
+          "Frame": 1,
+          "Duration": 35
+        },
+        {
+          "Frame": 0,
+          "Duration": 10
+        }
+      ],
+      "BackPicSize": [
+        64,
+        56
+      ],
+      "BackPicYOffset": 6,
+      "FemaleBackPicSize": null,
+      "FemaleBackPicYOffset": null,
+      "BackAnimId": "BACK_ANIM_V_STRETCH",
+      "IconPaletteIndex": 0,
+      "NoFlip": false,
+      "PokedexCryResource": "res://PokedexOriginal002/cries/265.wav",
+      "PokedexCrySha256": "d5a4ad46f3c6125f6d4791145d34e4f8b002c217a1518e1a48c7f6b519a2344f",
+      "CrySource": {
+        "Id": "CRY_WURMPLE",
+        "SampleSymbol": "Cry_Wurmple",
+        "Index": 338,
+        "Binary": "sound/direct_sound_samples/cries/wurmple.bin",
+        "Sample": "sound/direct_sound_samples/cries/wurmple.wav",
+        "Mode": "CRY_MODE_NORMAL",
+        "SampleRate": 44100,
+        "Frames": 24107,
+        "RenderedFrames": 162618,
+        "BgmDuckVolume": 85,
+        "SourceSha256": "d5a4ad46f3c6125f6d4791145d34e4f8b002c217a1518e1a48c7f6b519a2344f",
+        "BinarySha256": "2cfe09c1a02293bcae20de744adda5dd4c8d88339fcff984dafedb89f198938c",
+        "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+        "Pitch": 15360,
+        "Pan": -25,
+        "Length": 210,
+        "Release": 0,
+        "Chorus": 0,
+        "Volume": 120,
+        "Priority": 10
+      },
+      "FrontResource": "res://PokedexOriginal002/species/265.png",
+      "FrontSecondResource": "res://EvolutionOriginal105/265-front-2.png",
+      "BackResource": "res://Battle066/wurmple-back.png",
+      "ShinyFrontResource": "res://BattleAppearance002/265-front-shiny.png",
+      "ShinyFrontSecondResource": "res://EvolutionOriginal105/265-shiny-front-2.png",
+      "ShinyBackResource": "res://BattleAppearance002/265-back-shiny.png",
+      "IconResource": "res://NicknameOriginal005/icon-265.png",
+      "IconFrameSize": [
+        32,
+        32
+      ],
+      "IconPalette": [
+        [
+          99,
+          156,
+          132
+        ],
+        [
+          132,
+          132,
+          115
+        ],
+        [
+          189,
+          189,
+          189
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          189,
+          165,
+          66
+        ],
+        [
+          247,
+          247,
+          41
+        ],
+        [
+          214,
+          99,
+          66
+        ],
+        [
+          247,
+          148,
+          41
+        ],
+        [
+          140,
+          123,
+          255
+        ],
+        [
+          99,
+          74,
+          206
+        ],
+        [
+          239,
+          115,
+          156
+        ],
+        [
+          255,
+          181,
+          165
+        ],
+        [
+          165,
+          198,
+          255
+        ],
+        [
+          107,
+          173,
+          156
+        ],
+        [
+          99,
+          99,
+          90
+        ],
+        [
+          66,
+          66,
+          66
+        ]
+      ],
+      "CryResource": "res://EvolutionOriginal105/265-evolution-cry.wav",
+      "CrySha256": "a48020ee91b7386486b4cc69ea0753e361b6c663e052d1069b1705ea34502709"
+    },
+    {
+      "Species": 266,
+      "Symbol": "SPECIES_SILCOON",
+      "Name": "Silcoon",
+      "FrontPicSize": [
+        56,
+        48
+      ],
+      "FrontPicYOffset": 10,
+      "FemaleFrontPicSize": null,
+      "FemaleFrontPicYOffset": null,
+      "FrontAnimId": "ANIM_V_SQUISH_AND_BOUNCE",
+      "FrontAnimDelay": 0,
+      "FrontAnimFrames": [
+        {
+          "Frame": 0,
+          "Duration": 15
+        },
+        {
+          "Frame": 1,
+          "Duration": 25
+        },
+        {
+          "Frame": 0,
+          "Duration": 15
+        }
+      ],
+      "BackPicSize": [
+        64,
+        40
+      ],
+      "BackPicYOffset": 13,
+      "FemaleBackPicSize": null,
+      "FemaleBackPicYOffset": null,
+      "BackAnimId": "BACK_ANIM_H_SHAKE",
+      "IconPaletteIndex": 2,
+      "NoFlip": true,
+      "PokedexCryResource": "res://PokedexOriginal002/cries/266.wav",
+      "PokedexCrySha256": "533d7ede84d490e6f15705542c4ce25b5df6090a7e18612a9601663f32425e94",
+      "CrySource": {
+        "Id": "CRY_SILCOON",
+        "SampleSymbol": "Cry_Silcoon",
+        "Index": 339,
+        "Binary": "sound/direct_sound_samples/cries/silcoon.bin",
+        "Sample": "sound/direct_sound_samples/cries/silcoon.wav",
+        "Mode": "CRY_MODE_NORMAL",
+        "SampleRate": 44100,
+        "Frames": 39562,
+        "RenderedFrames": 162618,
+        "BgmDuckVolume": 85,
+        "SourceSha256": "533d7ede84d490e6f15705542c4ce25b5df6090a7e18612a9601663f32425e94",
+        "BinarySha256": "83ef194f72f9e13f55a1bbff055c604213ecb92221fbd1598e1da4a7b86df2f4",
+        "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+        "Pitch": 15360,
+        "Pan": -25,
+        "Length": 210,
+        "Release": 0,
+        "Chorus": 0,
+        "Volume": 120,
+        "Priority": 10
+      },
+      "FrontResource": "res://PokedexOriginal002/species/266.png",
+      "FrontSecondResource": "res://EvolutionOriginal105/266-front-2.png",
+      "BackResource": "res://EvolutionOriginal105/266-back.png",
+      "ShinyFrontResource": "res://EvolutionOriginal105/266-shiny-front.png",
+      "ShinyFrontSecondResource": "res://EvolutionOriginal105/266-shiny-front-2.png",
+      "ShinyBackResource": "res://EvolutionOriginal105/266-shiny-back.png",
+      "IconResource": "res://EvolutionOriginal105/266-icon.png",
+      "IconFrameSize": [
+        32,
+        32
+      ],
+      "IconPalette": [
+        [
+          99,
+          156,
+          132
+        ],
+        [
+          123,
+          123,
+          123
+        ],
+        [
+          189,
+          189,
+          181
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          115,
+          115,
+          206
+        ],
+        [
+          165,
+          173,
+          247
+        ],
+        [
+          181,
+          132,
+          90
+        ],
+        [
+          239,
+          198,
+          140
+        ],
+        [
+          198,
+          173,
+          41
+        ],
+        [
+          247,
+          247,
+          41
+        ],
+        [
+          247,
+          99,
+          82
+        ],
+        [
+          148,
+          123,
+          206
+        ],
+        [
+          198,
+          165,
+          206
+        ],
+        [
+          189,
+          41,
+          156
+        ],
+        [
+          99,
+          99,
+          90
+        ],
+        [
+          66,
+          66,
+          66
+        ]
+      ],
+      "CryResource": "res://EvolutionOriginal105/266-evolution-cry.wav",
+      "CrySha256": "7828486b73c46531be9b7903c2ec29e1a2d8bd8d77b02f9edae0d9a550ec0692"
+    },
+    {
+      "Species": 267,
+      "Symbol": "SPECIES_BEAUTIFLY",
+      "Name": "Beautifly",
+      "FrontPicSize": [
+        64,
+        56
+      ],
+      "FrontPicYOffset": 9,
+      "FemaleFrontPicSize": [
+        64,
+        56
+      ],
+      "FemaleFrontPicYOffset": null,
+      "FrontAnimId": "ANIM_V_SLIDE",
+      "FrontAnimDelay": 0,
+      "FrontAnimFrames": [
+        {
+          "Frame": 0,
+          "Duration": 2
+        },
+        {
+          "Frame": 1,
+          "Duration": 2
+        },
+        {
+          "Frame": 0,
+          "Duration": 2
+        },
+        {
+          "Frame": 1,
+          "Duration": 2
+        },
+        {
+          "Frame": 0,
+          "Duration": 2
+        },
+        {
+          "Frame": 1,
+          "Duration": 2
+        },
+        {
+          "Frame": 0,
+          "Duration": 2
+        },
+        {
+          "Frame": 1,
+          "Duration": 2
+        },
+        {
+          "Frame": 0,
+          "Duration": 2
+        }
+      ],
+      "BackPicSize": [
+        64,
+        64
+      ],
+      "BackPicYOffset": 0,
+      "FemaleBackPicSize": [
+        64,
+        64
+      ],
+      "FemaleBackPicYOffset": null,
+      "BackAnimId": "BACK_ANIM_CONVEX_DOUBLE_ARC",
+      "IconPaletteIndex": 0,
+      "NoFlip": false,
+      "PokedexCryResource": "res://PokedexOriginal002/cries/267.wav",
+      "PokedexCrySha256": "9429d49300ef5d549e3d8b8a5cb0d10faaa7fccc296ac6eb2ce64c3580d6d16c",
+      "CrySource": {
+        "Id": "CRY_BEAUTIFLY",
+        "SampleSymbol": "Cry_Beautifly",
+        "Index": 340,
+        "Binary": "sound/direct_sound_samples/cries/beautifly.bin",
+        "Sample": "sound/direct_sound_samples/cries/beautifly.wav",
+        "Mode": "CRY_MODE_NORMAL",
+        "SampleRate": 44100,
+        "Frames": 22811,
+        "RenderedFrames": 162618,
+        "BgmDuckVolume": 85,
+        "SourceSha256": "9429d49300ef5d549e3d8b8a5cb0d10faaa7fccc296ac6eb2ce64c3580d6d16c",
+        "BinarySha256": "f41a2856d28363d313c0879d988e9073fce83843e154c9a356795eca923069b8",
+        "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+        "Pitch": 15360,
+        "Pan": -25,
+        "Length": 210,
+        "Release": 0,
+        "Chorus": 0,
+        "Volume": 120,
+        "Priority": 10
+      },
+      "FrontResource": "res://PokedexOriginal002/species/267.png",
+      "FrontSecondResource": "res://EvolutionOriginal105/267-front-2.png",
+      "BackResource": "res://EvolutionOriginal105/267-back.png",
+      "ShinyFrontResource": "res://EvolutionOriginal105/267-shiny-front.png",
+      "ShinyFrontSecondResource": "res://EvolutionOriginal105/267-shiny-front-2.png",
+      "ShinyBackResource": "res://EvolutionOriginal105/267-shiny-back.png",
+      "FemaleFrontResource": "res://EvolutionOriginal105/267-female-front.png",
+      "FemaleFrontSecondResource": "res://EvolutionOriginal105/267-female-front-2.png",
+      "FemaleBackResource": "res://EvolutionOriginal105/267-female-back.png",
+      "ShinyFemaleFrontResource": "res://EvolutionOriginal105/267-female-shiny-front.png",
+      "ShinyFemaleFrontSecondResource": "res://EvolutionOriginal105/267-female-shiny-front-2.png",
+      "ShinyFemaleBackResource": "res://EvolutionOriginal105/267-female-shiny-back.png",
+      "IconResource": "res://EvolutionOriginal105/267-icon.png",
+      "IconFrameSize": [
+        32,
+        32
+      ],
+      "IconPalette": [
+        [
+          99,
+          156,
+          132
+        ],
+        [
+          132,
+          132,
+          115
+        ],
+        [
+          189,
+          189,
+          189
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          189,
+          165,
+          66
+        ],
+        [
+          247,
+          247,
+          41
+        ],
+        [
+          214,
+          99,
+          66
+        ],
+        [
+          247,
+          148,
+          41
+        ],
+        [
+          140,
+          123,
+          255
+        ],
+        [
+          99,
+          74,
+          206
+        ],
+        [
+          239,
+          115,
+          156
+        ],
+        [
+          255,
+          181,
+          165
+        ],
+        [
+          165,
+          198,
+          255
+        ],
+        [
+          107,
+          173,
+          156
+        ],
+        [
+          99,
+          99,
+          90
+        ],
+        [
+          66,
+          66,
+          66
+        ]
+      ],
+      "CryResource": "res://EvolutionOriginal105/267-evolution-cry.wav",
+      "CrySha256": "c6471afd35695f99ddd3ccb82640add4068fe541e8488c136666dba87bf2fb4f"
+    },
+    {
+      "Species": 268,
+      "Symbol": "SPECIES_CASCOON",
+      "Name": "Cascoon",
+      "FrontPicSize": [
+        56,
+        48
+      ],
+      "FrontPicYOffset": 10,
+      "FemaleFrontPicSize": null,
+      "FemaleFrontPicYOffset": null,
+      "FrontAnimId": "ANIM_V_SLIDE",
+      "FrontAnimDelay": 0,
+      "FrontAnimFrames": [
+        {
+          "Frame": 0,
+          "Duration": 10
+        },
+        {
+          "Frame": 1,
+          "Duration": 10
+        },
+        {
+          "Frame": 0,
+          "Duration": 10
+        },
+        {
+          "Frame": 1,
+          "Duration": 10
+        },
+        {
+          "Frame": 0,
+          "Duration": 20
+        }
+      ],
+      "BackPicSize": [
+        56,
+        40
+      ],
+      "BackPicYOffset": 15,
+      "FemaleBackPicSize": null,
+      "FemaleBackPicYOffset": null,
+      "BackAnimId": "BACK_ANIM_H_SHAKE",
+      "IconPaletteIndex": 2,
+      "NoFlip": true,
+      "PokedexCryResource": "res://PokedexOriginal002/cries/268.wav",
+      "PokedexCrySha256": "2190de35c921a3fb255b4a819bcb9b3b0d91d05fd7b0593b548337a05c7722a4",
+      "CrySource": {
+        "Id": "CRY_CASCOON",
+        "SampleSymbol": "Cry_Cascoon",
+        "Index": 341,
+        "Binary": "sound/direct_sound_samples/cries/cascoon.bin",
+        "Sample": "sound/direct_sound_samples/cries/cascoon.wav",
+        "Mode": "CRY_MODE_NORMAL",
+        "SampleRate": 44100,
+        "Frames": 39506,
+        "RenderedFrames": 162618,
+        "BgmDuckVolume": 85,
+        "SourceSha256": "2190de35c921a3fb255b4a819bcb9b3b0d91d05fd7b0593b548337a05c7722a4",
+        "BinarySha256": "54b4ab2a1044c14e5fe82b0d4991cb6a7c9902e15fd8bb06fc6fad47337b43ea",
+        "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+        "Pitch": 15360,
+        "Pan": -25,
+        "Length": 210,
+        "Release": 0,
+        "Chorus": 0,
+        "Volume": 120,
+        "Priority": 10
+      },
+      "FrontResource": "res://PokedexOriginal002/species/268.png",
+      "FrontSecondResource": "res://EvolutionOriginal105/268-front-2.png",
+      "BackResource": "res://EvolutionOriginal105/268-back.png",
+      "ShinyFrontResource": "res://EvolutionOriginal105/268-shiny-front.png",
+      "ShinyFrontSecondResource": "res://EvolutionOriginal105/268-shiny-front-2.png",
+      "ShinyBackResource": "res://EvolutionOriginal105/268-shiny-back.png",
+      "IconResource": "res://EvolutionOriginal105/268-icon.png",
+      "IconFrameSize": [
+        32,
+        32
+      ],
+      "IconPalette": [
+        [
+          99,
+          156,
+          132
+        ],
+        [
+          123,
+          123,
+          123
+        ],
+        [
+          189,
+          189,
+          181
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          115,
+          115,
+          206
+        ],
+        [
+          165,
+          173,
+          247
+        ],
+        [
+          181,
+          132,
+          90
+        ],
+        [
+          239,
+          198,
+          140
+        ],
+        [
+          198,
+          173,
+          41
+        ],
+        [
+          247,
+          247,
+          41
+        ],
+        [
+          247,
+          99,
+          82
+        ],
+        [
+          148,
+          123,
+          206
+        ],
+        [
+          198,
+          165,
+          206
+        ],
+        [
+          189,
+          41,
+          156
+        ],
+        [
+          99,
+          99,
+          90
+        ],
+        [
+          66,
+          66,
+          66
+        ]
+      ],
+      "CryResource": "res://EvolutionOriginal105/268-evolution-cry.wav",
+      "CrySha256": "52c7c35d81cd5a1347d8c3f3cf840981520abc233da5f79b6b42d2a1472f78f6"
+    },
+    {
+      "Species": 269,
+      "Symbol": "SPECIES_DUSTOX",
+      "Name": "Dustox",
+      "FrontPicSize": [
+        64,
+        48
+      ],
+      "FrontPicYOffset": 12,
+      "FemaleFrontPicSize": [
+        64,
+        48
+      ],
+      "FemaleFrontPicYOffset": null,
+      "FrontAnimId": "ANIM_V_JUMPS_H_JUMPS",
+      "FrontAnimDelay": 0,
+      "FrontAnimFrames": [
+        {
+          "Frame": 0,
+          "Duration": 1
+        },
+        {
+          "Frame": 1,
+          "Duration": 1
+        },
+        {
+          "Frame": 0,
+          "Duration": 1
+        },
+        {
+          "Frame": 1,
+          "Duration": 1
+        },
+        {
+          "Frame": 0,
+          "Duration": 2
+        },
+        {
+          "Frame": 1,
+          "Duration": 2
+        },
+        {
+          "Frame": 0,
+          "Duration": 3
+        },
+        {
+          "Frame": 1,
+          "Duration": 3
+        },
+        {
+          "Frame": 0,
+          "Duration": 4
+        },
+        {
+          "Frame": 1,
+          "Duration": 4
+        },
+        {
+          "Frame": 0,
+          "Duration": 8
+        },
+        {
+          "Frame": 1,
+          "Duration": 8
+        },
+        {
+          "Frame": 0,
+          "Duration": 12
+        },
+        {
+          "Frame": 1,
+          "Duration": 20
+        },
+        {
+          "Frame": 0,
+          "Duration": 20
+        }
+      ],
+      "BackPicSize": [
+        64,
+        64
+      ],
+      "BackPicYOffset": 1,
+      "FemaleBackPicSize": [
+        64,
+        64
+      ],
+      "FemaleBackPicYOffset": null,
+      "BackAnimId": "BACK_ANIM_TRIANGLE_DOWN",
+      "IconPaletteIndex": 5,
+      "NoFlip": false,
+      "PokedexCryResource": "res://PokedexOriginal002/cries/269.wav",
+      "PokedexCrySha256": "a71f681a578df0ed9f584da946121d77617e7426796a57104b5ea3d91b7bc4ca",
+      "CrySource": {
+        "Id": "CRY_DUSTOX",
+        "SampleSymbol": "Cry_Dustox",
+        "Index": 342,
+        "Binary": "sound/direct_sound_samples/cries/dustox.bin",
+        "Sample": "sound/direct_sound_samples/cries/dustox.wav",
+        "Mode": "CRY_MODE_NORMAL",
+        "SampleRate": 44100,
+        "Frames": 31952,
+        "RenderedFrames": 162618,
+        "BgmDuckVolume": 85,
+        "SourceSha256": "a71f681a578df0ed9f584da946121d77617e7426796a57104b5ea3d91b7bc4ca",
+        "BinarySha256": "2fa04901707ff5e6800e32dd5b372c8aae0ae0df725e08427672068b44589719",
+        "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+        "Pitch": 15360,
+        "Pan": -25,
+        "Length": 210,
+        "Release": 0,
+        "Chorus": 0,
+        "Volume": 120,
+        "Priority": 10
+      },
+      "FrontResource": "res://PokedexOriginal002/species/269.png",
+      "FrontSecondResource": "res://EvolutionOriginal105/269-front-2.png",
+      "BackResource": "res://EvolutionOriginal105/269-back.png",
+      "ShinyFrontResource": "res://EvolutionOriginal105/269-shiny-front.png",
+      "ShinyFrontSecondResource": "res://EvolutionOriginal105/269-shiny-front-2.png",
+      "ShinyBackResource": "res://EvolutionOriginal105/269-shiny-back.png",
+      "FemaleFrontResource": "res://EvolutionOriginal105/269-female-front.png",
+      "FemaleFrontSecondResource": "res://EvolutionOriginal105/269-female-front-2.png",
+      "FemaleBackResource": "res://EvolutionOriginal105/269-female-back.png",
+      "ShinyFemaleFrontResource": "res://EvolutionOriginal105/269-female-shiny-front.png",
+      "ShinyFemaleFrontSecondResource": "res://EvolutionOriginal105/269-female-shiny-front-2.png",
+      "ShinyFemaleBackResource": "res://EvolutionOriginal105/269-female-shiny-back.png",
+      "IconResource": "res://EvolutionOriginal105/269-icon.png",
+      "IconFrameSize": [
+        32,
+        32
+      ],
+      "IconPalette": [
+        [
+          99,
+          156,
+          132
+        ],
+        [
+          123,
+          123,
+          123
+        ],
+        [
+          189,
+          189,
+          181
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          123,
+          156,
+          74
+        ],
+        [
+          156,
+          206,
+          74
+        ],
+        [
+          181,
+          132,
+          90
+        ],
+        [
+          239,
+          198,
+          140
+        ],
+        [
+          198,
+          173,
+          41
+        ],
+        [
+          247,
+          247,
+          41
+        ],
+        [
+          214,
+          99,
+          66
+        ],
+        [
+          148,
+          123,
+          206
+        ],
+        [
+          198,
+          165,
+          206
+        ],
+        [
+          247,
+          148,
+          41
+        ],
+        [
+          99,
+          99,
+          90
+        ],
+        [
+          66,
+          66,
+          66
+        ]
+      ],
+      "CryResource": "res://EvolutionOriginal105/269-evolution-cry.wav",
+      "CrySha256": "58748552493e2adece32019d33571e1287116ccfa0b8af033a9ee9ea6c75412d"
+    }
+  ],
+  "ExistingResources": {
+    "res://Battle066/wurmple-back.png": "ba0624cc96f016cbc730f5e44bc2d4305a8bcccf179c33f52af5e3031032013d",
+    "res://BattleAppearance002/265-back-shiny.png": "22672dec01151f4a28b836bfb56b03cd331604ed72bb38c32c07de7f83751fdf",
+    "res://BattleAppearance002/265-front-shiny.png": "723c709cab88f44a8f846a02d6783c48a6977a8e54b72949f8cd9f2aaf5b6aa3",
+    "res://BattleOriginal008/message-frame.png": "fb500aab06184994fe013c5b4c06790c37a60b8b2051a7fd373925421c53c6e6",
+    "res://NicknameOriginal005/icon-265.png": "7502049485b4ca8f243fb36a2da2687c3259cfe60a90db9a88d85383827aeffb",
+    "res://PokedexOriginal002/cries/265.wav": "d5a4ad46f3c6125f6d4791145d34e4f8b002c217a1518e1a48c7f6b519a2344f",
+    "res://PokedexOriginal002/cries/266.wav": "533d7ede84d490e6f15705542c4ce25b5df6090a7e18612a9601663f32425e94",
+    "res://PokedexOriginal002/cries/267.wav": "9429d49300ef5d549e3d8b8a5cb0d10faaa7fccc296ac6eb2ce64c3580d6d16c",
+    "res://PokedexOriginal002/cries/268.wav": "2190de35c921a3fb255b4a819bcb9b3b0d91d05fd7b0593b548337a05c7722a4",
+    "res://PokedexOriginal002/cries/269.wav": "a71f681a578df0ed9f584da946121d77617e7426796a57104b5ea3d91b7bc4ca",
+    "res://PokedexOriginal002/species/265.png": "d15d18e5a48797201bb33a85294a32e46eeb467181d3422dee56be39993008f6",
+    "res://PokedexOriginal002/species/266.png": "7bac01879ba0312a0f67806bb52d3af815f157115f46d2427b781d197b35fd42",
+    "res://PokedexOriginal002/species/267.png": "fb98681f902602a99394111b175741b8b509228ecc13c4ae90aefbc9fc757b0c",
+    "res://PokedexOriginal002/species/268.png": "d107e3a2a75aee6a1dad29e1d495b53365322bcfaa2c44a8117c304307b3f17b",
+    "res://PokedexOriginal002/species/269.png": "8387eef1c1583d6f2aa3176e6d0eaed721302b7431a59cad4be07b08677fd8bb"
+  }
+}

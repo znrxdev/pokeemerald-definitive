@@ -214,6 +214,7 @@ public partial class TraversalHost : Control
         Key physical=key.PhysicalKeycode!=Key.None?key.PhysicalKeycode:key.Keycode;
         if(HandleFieldOptions008(key,physical)){GetViewport().SetInputAsHandled();return;}
         Key code=ProductControls001.Normalize(_productBindings,physical,_productOptions);
+        if (HandleEvolutionInput105(key, code)) { GetViewport().SetInputAsHandled(); return; }
         if(HandleEasyChatInput002(key,code)){GetViewport().SetInputAsHandled();return;}
         if(HandleFieldRegionMap008(code,key.Pressed)){GetViewport().SetInputAsHandled();return;}
         if(HandlePcPresentationInput005(key,code)){GetViewport().SetInputAsHandled();return;}
@@ -298,6 +299,7 @@ public partial class TraversalHost : Control
         {
             DriveNewGamePresentationValidation();
             if(AdvanceBattleVisual003())return;
+            if(AdvanceEvolution105())return;
             if(PerformanceEnabled103&&DrivePerformance103())return;
             long next=_session.Snapshot.Tick+1;
             DriveWorldFixes001(next);

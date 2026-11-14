@@ -304,6 +304,7 @@ public sealed partial class WorldEventSession
             {
                 TrainerBattles.ConfirmDialogue(executionId);
                 if(TrainerBattles.Phase==TrainerCampaignPhase098.Active)return Result(true,"TrainerBattleActive");
+                if(TrainerBattles.Phase==TrainerCampaignPhase098.Evolving105)return Result(true,"TrainerEvolutionPending");
                 Resume(false);
             }
             else Resume(true);return Result(true,IsActive?(_executor!.Context.Phase==WorldEventPhase.SuspendedForChoice?"DialogueSuspended":_executor.Context.Phase.ToString()):"EventCompleted");

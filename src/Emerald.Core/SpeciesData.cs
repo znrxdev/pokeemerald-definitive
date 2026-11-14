@@ -64,11 +64,13 @@ public static class SpeciesCatalog
 
     public static bool TryGetMetadata(ushort speciesId, out ValidatedSpeciesMetadata metadata)
         => GeneratedWildSpeciesMetadata.Entries.TryGetValue(speciesId, out metadata!)
-            || GeneratedSpeciesMetadata.Entries.TryGetValue(speciesId, out metadata!);
+            || GeneratedSpeciesMetadata.Entries.TryGetValue(speciesId, out metadata!)
+            || SourceEvolutionRules105.TryGetMetadata(speciesId, out metadata!);
 
     public static SpeciesData Get(SpeciesId species)
     {
         if(SourceSpeciesFacts.Entries.TryGetValue(species,out var verified))return verified;
+        if(SourceEvolutionRules105.TryGetMetadata((ushort)species,out var evolution))return FromMetadata(evolution,(ushort)species);
         if(TryGetMetadata((ushort)species,out var metadata))return FromMetadata(metadata,(ushort)species);
         throw new KeyNotFoundException($"Unknown source species ID {(ushort)species}.");
     }

@@ -86,19 +86,27 @@ public sealed partial class TraversalSession
         if(WildMenu.ReturnRequested)
         {
             FinishWildTelevision002();
-            if(WildBattle!.Outcome==EncounterOutcome.Lost){BeginWildWhiteout();return true;}
-            LastWildResults=WildMenu.Results.ToArray();WildBattle.CompleteNormalReturn123();
-            if(WildBattle.FatalFailure006 is {} failure)WildFailure="Capture transaction aborted: "+failure;
-            _signals.Add(new(_tick,_step,"WildBattleReturned",_world.CurrentMap,_world.Position.X,_world.Position.Y,WildBattle.Outcome.ToString()));
-            WildBattle=null;WildMenu=null;_wildEncounters!.ResetOnEntry();_wildNeutral=true;
+            LastWildResults=WildMenu.Results.ToArray();
+            if (WildBattle!.Outcome != EncounterOutcome.Interrupted &&
+                QueueEvolution105(new(GameState, WildBattle.EvolutionEntry105), FinishWildReturn105))
+            { WildMenu = null; return true; }
+            FinishWildReturn105();
         }
         return true;
+    }
+    private void FinishWildReturn105()
+    {
+        if(WildBattle!.Outcome==EncounterOutcome.Lost){BeginWildWhiteout();return;}
+        WildBattle.CompleteNormalReturn123();
+        if(WildBattle.FatalFailure006 is {} failure)WildFailure="Capture transaction aborted: "+failure;
+        _signals.Add(new(_tick,_step,"WildBattleReturned",_world.CurrentMap,_world.Position.X,_world.Position.Y,WildBattle.Outcome.ToString()));
+        WildBattle=null;WildMenu=null;_wildEncounters!.ResetOnEntry();_wildNeutral=true;
     }
     private void BeginWildWhiteout()
     {
         try
         {
-            LastWildResults=WildMenu!.Results.ToArray();
+            if (WildMenu is not null) LastWildResults=WildMenu.Results.ToArray();
             if(!BeginWhiteout(WildBattle!))WildFailure="Whiteout recovery unavailable.";
         }
         catch(NotSupportedException ex){WildFailure=ex.Message;}

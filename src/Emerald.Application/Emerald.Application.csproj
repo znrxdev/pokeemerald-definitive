@@ -24,4 +24,10 @@
   <ItemGroup><EmbeddedResource Include="../../data/generated/bounce-presentation-002.json" LogicalName="Emerald.Application.Data.bounce-presentation-002.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/water-intro-presentation-002.json" LogicalName="Emerald.Application.Data.water-intro-presentation-002.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/surf-attack-002.json" LogicalName="Emerald.Application.Data.surf-attack-002.json" /></ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../data/generated/battle-evolution-species-105.json" LogicalName="Emerald.Application.Data.battle-evolution-species-105.json" />
+    <EmbeddedResource Include="../../data/generated/battle-evolution-appearance-105.json" LogicalName="Emerald.Application.Data.battle-evolution-appearance-105.json" />
+    <EmbeddedResource Include="../Emerald.Godot/EvolutionOriginal105/manifest.json" LogicalName="Emerald.Application.Data.evolution-scene-105.json" />
+    <EmbeddedResource Include="../Emerald.Godot/EvolutionOriginal105/consumer105/consumer-manifest.json" LogicalName="Emerald.Application.Data.evolution-consumers-105.json" />
+  </ItemGroup>
 </Project>

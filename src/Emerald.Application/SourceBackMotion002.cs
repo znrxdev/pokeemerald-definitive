@@ -13,7 +13,7 @@ public sealed class SourceBackMotion002
     public int Variant { get; }
     public static bool Supports(string family) => family is "BACK_ANIM_TRIANGLE_DOWN"
         or "BACK_ANIM_CONCAVE_ARC_LARGE" or "BACK_ANIM_CONCAVE_ARC_SMALL" or "BACK_ANIM_H_SLIDE"
-        or "BACK_ANIM_CONVEX_DOUBLE_ARC" or "BACK_ANIM_H_VIBRATE";
+        or "BACK_ANIM_CONVEX_DOUBLE_ARC" or "BACK_ANIM_H_VIBRATE" or "BACK_ANIM_H_SHAKE";
 
     public SourceBackMotion002(string family, uint personality)
     {
@@ -26,6 +26,12 @@ public sealed class SourceBackMotion002
             Duration = _triangle.Duration;
         }
         else if (family == "BACK_ANIM_H_VIBRATE") Duration = 43;
+        else if (family == "BACK_ANIM_H_SHAKE")
+        {
+            _step = Variant == 0 ? 70 : Variant == 1 ? 60 : 30;
+            _samples = 2304 / _step + 1;
+            Duration = _samples + 2;
+        }
         else if (family == "BACK_ANIM_H_SLIDE")
         {
             _samples = 20 << Variant;
@@ -59,6 +65,8 @@ public sealed class SourceBackMotion002
                 Variant == 0 ? 12 : Variant == 1 ? 9 : 6) * (age % 2 == 0 ? 1 : -1),0);
         if (_family == "BACK_ANIM_H_SLIDE")
             return HorizontalSlideAt(age, _samples);
+        if (_family == "BACK_ANIM_H_SHAKE")
+            return age < _samples ? (CaptureVisual006.Sin(age * _step % 256, Variant == 0 ? 6 : 3), 0) : (0, 0);
         int cycle = age / (_samples + 1);
         int sample = age % (_samples + 1);
         if (_family == "BACK_ANIM_CONVEX_DOUBLE_ARC")

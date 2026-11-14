@@ -61,9 +61,14 @@ public static class SourceProgressionRules067
             throw new InvalidDataException("Invalid Emerald starter learnset projection.");
         return data.Learnsets;
     }
-    public static IReadOnlyList<LevelUpMove> Learnset(SpeciesId species)=>
-        (StarterLearnsets.TryGetValue(species,out var starter)?starter:Species[species].Moves)
-            .Select(m=>new LevelUpMove(m.Level,(MoveId)m.Id)).ToArray();
+    public static IReadOnlyList<LevelUpMove> Learnset(SpeciesId species)
+    {
+        if (StarterLearnsets.TryGetValue(species, out var starter))
+            return starter.Select(move => new LevelUpMove(move.Level, (MoveId)move.Id)).ToArray();
+        if (SourceEvolutionRules105.Learnset(species) is { } evolution)
+            return evolution.Select(move => new LevelUpMove((byte)move.Level, (MoveId)move.MoveId)).ToArray();
+        return Species[species].Moves.Select(move => new LevelUpMove(move.Level, (MoveId)move.Id)).ToArray();
+    }
     public static IReadOnlyList<MoveId> InitialMoves(SpeciesId species,byte level)
     {
         if(level is <1 or >100)throw new ArgumentOutOfRangeException(nameof(level));
@@ -89,10 +94,12 @@ public static class SourceProgressionRules067
         var values=new IndividualValues((byte)(ivs&31),(byte)(ivs>>5&31),(byte)(ivs>>10&31),(byte)(ivs>>16&31),(byte)(ivs>>21&31),(byte)(ivs>>26&31));
         int abilityIndex=data.Abilities[1]!=0?(int)(personality&1):0;
         var pokemon=new PersistentPokemon(species,level,ExperienceTables.For(data.GrowthRate,level),(NatureId)(personality%25),values,new(),checked((ushort)data.Abilities[abilityIndex]));
-        return PartyPokemon.Create(personality,pokemon,moves.Select(move=>new MoveState((int)move,MoveCatalog.Get(move).Pp,MoveCatalog.Get(move).Pp)));
+        return PartyPokemon.Create(personality,pokemon,moves.Select(move=>new MoveState((int)move,MoveCatalog.Get(move).Pp,MoveCatalog.Get(move).Pp)))
+            with { AbilitySlot105 = checked((byte)abilityIndex) };
     }
     public static EffortValues Yield(SpeciesId species)
     {
+        if (SourceEvolutionRules105.EffortYield(species) is { } evolution) return evolution;
         var v=Species[species].Effort;return new(v[0],v[1],v[2],v[3],v[4],v[5]);
     }
     public static uint Experience(PersistentPokemon defeated,PersistentPokemon recipient,bool sharedOnly=false)
@@ -102,7 +109,8 @@ public static class SourceProgressionRules067
         // GEN_LATEST split rules grant the held item recipient half the base
         // amount before applying level scaling. A participant already gets full EXP.
         if(sharedOnly)value=Math.Max(1,value/2);
-        int evolution=Species[recipient.Species].UnevolvedBonusLevel;
+        int evolution=SourceEvolutionRules105.UnevolvedBonusLevel(recipient.Species) ??
+            Species[recipient.Species].UnevolvedBonusLevel;
         if(evolution>0&&recipient.Level>=evolution)value=value*4915/4096;
         value=value*Data.ScalingFactors[defeated.Level*2+10]/Data.ScalingFactors[defeated.Level+recipient.Level+10]+1;
         uint maximum=ExperienceTables.For(SpeciesCatalog.Get(recipient.Species).GrowthRate,100);

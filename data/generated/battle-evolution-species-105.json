@@ -1,0 +1,25 @@
+{
+  "Schema": 1,
+  "Species": [
+    {
+      "Species": 266,
+      "Symbol": "SPECIES_SILCOON",
+      "FrontResource": "res://EvolutionOriginal105/consumer105/266-front-normal.png",
+      "BackResource": "res://EvolutionOriginal105/266-back.png",
+      "CryResource": "res://EvolutionOriginal105/consumer105/266-normal.wav",
+      "FrontSha256": "8ea66783109c805849a75a47551b7badfeac8b13752bdd2d714ac064701b382d",
+      "BackSha256": "e1f8f2813db7aee0562c2c011fc794a7c0e6adc1ec6eaa059fe1ef96a27619ac",
+      "CrySha256": "533d7ede84d490e6f15705542c4ce25b5df6090a7e18612a9601663f32425e94"
+    },
+    {
+      "Species": 268,
+      "Symbol": "SPECIES_CASCOON",
+      "FrontResource": "res://EvolutionOriginal105/consumer105/268-front-normal.png",
+      "BackResource": "res://EvolutionOriginal105/268-back.png",
+      "CryResource": "res://EvolutionOriginal105/consumer105/268-normal.wav",
+      "FrontSha256": "b75e1be4c084885eb66de47e728bdf53fc171d43e2e2b351f5860c60b85a9b62",
+      "BackSha256": "54b3879b1321c2570f3b5edeb900a46798326c1c9609fc714e3618dc19e56579",
+      "CrySha256": "2190de35c921a3fb255b4a819bcb9b3b0d91d05fd7b0593b548337a05c7722a4"
+    }
+  ]
+}

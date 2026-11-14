@@ -20,6 +20,7 @@ internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerI
     public QuestionnaireAnswer002? Questionnaire002 { get; init; }
     public CampaignDailyState002? DailyState002 {get;init;}
     public Emerald.Core.TelevisionState002? Television002 {get;init;}
+    public SavedAbilitySlot105[]? AbilitySlots105 {get;init;}
 }
 
 internal static class GameSaveIdentityCodec001
@@ -34,7 +35,10 @@ internal static class GameSaveIdentityCodec001
             if(!session.IsCampaign)throw new NotSupportedException("Daily state requires a campaign save.");
             baseSave=CampaignDailyCodec002.Encode(baseSave,daily);
         }
-        return session.GameState.Television002 is {} television?CampaignTelevisionCodec002.Encode(baseSave,television):baseSave;
+        if (session.GameState.Television002 is {} television)
+            baseSave = CampaignTelevisionCodec002.Encode(baseSave,television);
+        return CampaignEvolutionCodec105.Capture(session).Count > 0
+            ? CampaignEvolutionCodec105.Encode(baseSave, session) : baseSave;
     }
 
     private static byte[] EncodeWithoutDaily002(TraversalSession session)
@@ -87,12 +91,13 @@ internal static class GameSaveIdentityCodec001
     internal static DecodedGameSave001 Decode(byte[] bytes)
     {
         if (bytes.Length > GameSaveJson.MaximumBytes) throw new InvalidDataException("Save exceeds the supported size limit.");
-        using var document = JsonDocument.Parse(bytes, new() { MaxDepth = 32 });
+        using var document = JsonDocument.Parse(bytes, new() { MaxDepth = GameSaveJson.Options.MaxDepth });
         var root = document.RootElement;
         GameSaveJson.RejectDuplicates(root);
         GameSaveJson.Shape(root, "format schemaVersion compatibility state integritySha256");
         int schema = root.GetProperty("schemaVersion").GetInt32();
         if (schema == 1) return new(GameSaveJson.Decode(bytes), null, 1);
+        if (schema == 15) return CampaignEvolutionCodec105.Decode(bytes, root);
         if(schema==14 && root.GetProperty("format").GetString()==GameSaveJson.Format &&
             root.GetProperty("compatibility").GetString()==CampaignTelevisionCodec002.Compatibility)
             return CampaignTelevisionCodec002.Decode(bytes,root);

@@ -19,6 +19,13 @@ public static class SourceBattleAppearance002
         using var stream=typeof(SourceBattleAppearance002).Assembly.GetManifestResourceStream("Emerald.Application.Data.battle-appearance-002.json")
             ??throw new InvalidDataException("Source appearance catalog is absent.");
         var data=JsonSerializer.Deserialize<Document>(stream)??throw new InvalidDataException("Empty source appearance catalog.");
+        using var supplement = typeof(SourceBattleAppearance002).Assembly
+            .GetManifestResourceStream("Emerald.Application.Data.battle-evolution-appearance-105.json")
+            ?? throw new InvalidDataException("Missing evolution appearance supplement.");
+        var evolution = JsonSerializer.Deserialize<Document>(supplement)
+            ?? throw new InvalidDataException("Empty evolution appearance supplement.");
+        if (evolution.Schema != 1) throw new InvalidDataException("Unreviewed evolution appearances.");
+        data = data with { Species = [..data.Species, ..evolution.Species] };
         if(data.Schema!=1||data.Species.Length==0||data.Species.Any(row=>row.Species==0||
             !Resource(row.NormalResource,row.NormalSha256)||!Resource(row.ShinyResource,row.ShinySha256))||
             data.Species.Select(row=>(row.Species,row.Player,row.Female)).Distinct().Count()!=data.Species.Length)

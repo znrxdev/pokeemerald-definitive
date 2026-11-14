@@ -119,8 +119,10 @@ public sealed class SourceCryBoundary001
         if (string.IsNullOrWhiteSpace(owner)) return new(owner, boundary, sequence, species, "INVALID_OWNER", null);
         string? resource = species is { } id ? mode switch
         {
-            "CRY_MODE_WEAK" when SourceBattleAppearance002.SupportsSpecies(id) => $"res://BattleCriesOriginal002/{(ushort)id}-weak.wav",
-            "CRY_MODE_FAINT" when SourceBattleAppearance002.SupportsSpecies(id) => $"res://BattleCriesOriginal002/{(ushort)id}-faint.wav",
+            "CRY_MODE_WEAK" when SourceBattleAppearance002.SupportsSpecies(id) =>
+                SourceEvolutionResources105.CryResource(id, "Weak") ?? $"res://BattleCriesOriginal002/{(ushort)id}-weak.wav",
+            "CRY_MODE_FAINT" when SourceBattleAppearance002.SupportsSpecies(id) =>
+                SourceEvolutionResources105.CryResource(id, "Faint") ?? $"res://BattleCriesOriginal002/{(ushort)id}-faint.wav",
             "CRY_MODE_NORMAL" => Resource(id),
             _ => null
         } : null;
