@@ -5,6 +5,9 @@ config/name="Pokémon Esmeralda · Beta Frontend 003"
 run/main_scene="res://BootHost.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 
+[autoload]
+PerformanceOverlay102="*res://PerformanceOverlay102.cs"
+
 [display]
 window/size/viewport_width=1240
 window/size/viewport_height=900

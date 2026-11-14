@@ -6,6 +6,9 @@ namespace Emerald.World;
 /// event_object_movement.c. Sprite callback state is deliberately transient.</summary>
 public static class SourceNpcFacing002
 {
+    public static bool IsWander(string type) => type is "MOVEMENT_TYPE_WANDER_AROUND" or
+        "MOVEMENT_TYPE_WANDER_UP_AND_DOWN" or "MOVEMENT_TYPE_WANDER_DOWN_AND_UP" or
+        "MOVEMENT_TYPE_WANDER_LEFT_AND_RIGHT" or "MOVEMENT_TYPE_WANDER_RIGHT_AND_LEFT";
     public static bool IsPair(string type) => type is
         "MOVEMENT_TYPE_FACE_DOWN_AND_UP" or "MOVEMENT_TYPE_FACE_LEFT_AND_RIGHT" or
         "MOVEMENT_TYPE_FACE_UP_AND_LEFT" or "MOVEMENT_TYPE_FACE_UP_AND_RIGHT" or
@@ -31,6 +34,12 @@ public static class SourceNpcFacing002
 
     public static Facing Direction(string type, ushort draw) => (type, draw & 1) switch
     {
+        ("MOVEMENT_TYPE_LOOK_AROUND" or "MOVEMENT_TYPE_WANDER_AROUND", _) =>
+            (draw&3) switch { 0=>Facing.Down,1=>Facing.Up,2=>Facing.Left,_=>Facing.Right },
+        ("MOVEMENT_TYPE_WANDER_UP_AND_DOWN" or "MOVEMENT_TYPE_WANDER_DOWN_AND_UP",0)=>Facing.Up,
+        ("MOVEMENT_TYPE_WANDER_UP_AND_DOWN" or "MOVEMENT_TYPE_WANDER_DOWN_AND_UP",_)=>Facing.Down,
+        ("MOVEMENT_TYPE_WANDER_LEFT_AND_RIGHT" or "MOVEMENT_TYPE_WANDER_RIGHT_AND_LEFT",0)=>Facing.Left,
+        ("MOVEMENT_TYPE_WANDER_LEFT_AND_RIGHT" or "MOVEMENT_TYPE_WANDER_RIGHT_AND_LEFT",_)=>Facing.Right,
         ("MOVEMENT_TYPE_FACE_DOWN_AND_UP", 0) => Facing.Down,
         ("MOVEMENT_TYPE_FACE_DOWN_AND_UP", _) => Facing.Up,
         ("MOVEMENT_TYPE_FACE_LEFT_AND_RIGHT", 0) => Facing.Left,
@@ -69,7 +78,10 @@ public sealed partial class NativeNpcState
     private bool _facingDelayReady002;
     private int _facingDelay002;
 
-    internal void ResetFacingCallback002() { _facingDelayReady002 = false; _facingDelay002 = 0; }
+    internal void ResetFacingCallback002()
+    {
+        _facingDelayReady002=false;_facingDelay002=0;
+    }
 
     public void ResetFacingForRespawn002()
     {

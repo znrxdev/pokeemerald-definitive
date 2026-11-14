@@ -122,7 +122,7 @@ public sealed partial class WorldEventSession
         {
             _movement.AdvanceClock(_executor!.ExecutionId,tick);
             _effects.Tick(tick,_world.CurrentMap,_objects,_movement.Signals);
-            Doors?.AdvanceClock(_executor.ExecutionId,tick);
+            if(Doors?.OwnedBy102(_executor.ExecutionId)==true)Doors.AdvanceClock(_executor.ExecutionId,tick);
             if(_executor.Context.Phase is WorldEventPhase.SuspendedForMovement or WorldEventPhase.SuspendedForDelay or WorldEventPhase.SuspendedForDoor or WorldEventPhase.SuspendedForWarp or WorldEventPhase.SuspendedForSpecial or WorldEventPhase.SuspendedForFanfare or WorldEventPhase.SuspendedForText or WorldEventPhase.SuspendedForSound)Resume(false);
         }
         catch(Exception ex){Recover(ex);}
@@ -192,7 +192,7 @@ public sealed partial class WorldEventSession
         if(IsActive)return;
         if(_triggers.Resolve(_world) is not {} match)return;
         _signals.Add(new(_tick,"CoordinateCandidate",match.Script,"",$"{match.Map}({match.X},{match.Y}) {match.Variable}={match.ExpectedValue}"));
-        _=Begin(match.Script,null,"Coordinate event");
+        _=BeginFieldCallback102(match.Script,"Coordinate event");
     }
     public void NavigateChoice(){if(Choice is not null){_choiceYes=!_choiceYes;_choiceRevision++;}}
     public EventCommandResult SelectChoice(string owner,long revision,bool? yes=null)
@@ -209,13 +209,17 @@ public sealed partial class WorldEventSession
     internal EventCommandResult RunMapCallback(string map, string id, string? healer)
     {
         if(map!=_world.CurrentMap)return Result(false,"StaleMapCallback");
-        bool priorNeutral=RequiresNeutralInput;int priorLocks=_host.LockCount;
         if (healer is not null && _objects.Find(healer) is null)
             return Result(false, "SourceHealerUnavailable");
-        var result=Begin(id,null,"Map callback",healer);
+        return BeginFieldCallback102(id,"Map callback",healer);
+    }
+    private EventCommandResult BeginFieldCallback102(string id,string speaker,string? healer=null)
+    {
+        bool priorNeutral=RequiresNeutralInput,priorLocked=_host.InputLocked;
+        var result=Begin(id,null,speaker,healer);
         // Synchronous housekeeping callbacks do not take player control. A
-        // dialogue, movement, battle, error or explicit lock retains its gate.
-        if(result.Accepted&&!IsActive&&_lastResult=="EventCompleted"&&_host.LockCount==priorLocks)
+        // dialogue, movement, battle, error or outstanding lock retains its gate.
+        if(result.Accepted&&!IsActive&&_lastResult=="EventCompleted"&&_host.InputLocked==priorLocked)
             RequiresNeutralInput=priorNeutral;
         return result;
     }

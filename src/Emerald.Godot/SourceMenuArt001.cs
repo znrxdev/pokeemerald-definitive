@@ -61,12 +61,13 @@ public sealed class SourceMenuArt001
         {
             if(c=='\n'){x=left;y+=16;continue;}
             int index=Index(c);
-            var destination=new Rect2(x,y,16,16);
+            int width=Width(font,index);
+            var destination=new Rect2(x,y,width,16);
             var visible=clip is {} bounds?destination.Intersection(bounds):destination;
             if(visible.HasArea())
                 canvas.DrawTextureRectRegion(texture,visible,
                     new Rect2(new Vector2(index%16*16,index/16*16)+visible.Position-destination.Position,visible.Size));
-            x+=Width(font,index);
+            x+=width;
         }
     }
     public void Selector(CanvasItem canvas,int x,int y,Color foreground,Color shadow)

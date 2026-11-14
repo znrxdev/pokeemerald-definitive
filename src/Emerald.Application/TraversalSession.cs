@@ -136,7 +136,7 @@ public sealed partial class TraversalSession : IEventWarpService
         ResetWildOnMapEntry();
         _ambientWalks008.Clear();
         _ambientFacingInView002.Clear();
-        _ambientEntry008 = _tick;
+        _ambientEntry008=_tick;
         _world.ResetMapMetatiles(_world.CurrentMap);
         var map=Catalogue.Find(_world.CurrentMap)!;
         var definitions=ObjectDefinitions002(map);
@@ -287,11 +287,11 @@ public sealed partial class TraversalSession : IEventWarpService
         _pendingWarp=resolution.Warp;
         _warpSequence++;
         _warpPhase="Preparing";_warpResult=resolution.Reason;_warpTicks=6;
-        if(resolution.Accepted&&CanAnimateWarpDoor(_world.Position))
+        if(resolution.Accepted&&AnimatedWarpDoor102(_world.Position) is {} definition)
         {
             _warpDoorOwner="warp-door-"+_warpSequence;
             Events!.Doors!.Start(_warpDoorOwner,_world.Position.X,_world.Position.Y,true);
-            Events.Sounds?.Play(_warpDoorOwner,"SE_DOOR");
+            Events.Sounds?.Play(_warpDoorOwner,definition.Sound);
             _warpPhase="OpeningDoor";_warpTicks=20;
             WarpSignal("DoorOpening",_warpDoorOwner);
         }
@@ -299,10 +299,13 @@ public sealed partial class TraversalSession : IEventWarpService
         WarpSignal("WarpPreparing",resolution.Reason);
     }
     private bool CanAnimateWarpDoor(MapPosition p)
+        =>AnimatedWarpDoor102(p) is not null;
+    private SourceDoorDefinition? AnimatedWarpDoor102(MapPosition p)
     {
         var map=Catalogue.Find(p.Map);var cell=map?.Cell(p.X,p.Y);
         return Events?.Doors is not null&&_doors is not null&&cell?.Behavior==0x69
-            &&_doors.Definitions.Any(d=>d.MetatileId==cell.MetatileId&&map!.OriginalLayoutJson.Contains(d.Tileset,StringComparison.Ordinal));
+            ?_doors.Definitions.SingleOrDefault(d=>d.MetatileId==cell.MetatileId&&map!.OriginalLayoutJson.Contains(d.Tileset,StringComparison.Ordinal))
+            :null;
     }
     private void AdvanceWarp()
     {

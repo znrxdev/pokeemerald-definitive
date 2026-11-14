@@ -43,6 +43,7 @@ public partial class TraversalHost
     private void PresentBattle003()
     {
         if(_trainerOverlay is null)return;
+        bool wasBusy=_battleVisual003.Busy;
         _wallyPlayback002.Synchronize(_session.Events?.WallyTutorial002,_battleVisual003,_productOptions?.BattleScenes??true);
         var raw=RawBattle003();
         if(_battleBagOverlay005 is {} menu)
@@ -57,7 +58,6 @@ public partial class TraversalHost
             menu.WindowFrame=_productOptions?.WindowFrame??0;
             menu.Present(view is null?null:raw?.CatchTutorial002==true?view:view with {Avatar=(PlayerAvatar)_session.PlayerGender},raw?.CaptureNickname006);
         }
-        bool wasBusy=_battleVisual003.Busy;
         string? trainer=CurrentTrainerSymbol003();
         _battleVisual003.Observe(raw,trainer is not null,trainer,_session.PlayerGender,
             worldRipple002:_session.IsSurfing002 && _session.WildMenu is not null,

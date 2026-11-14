@@ -21,7 +21,7 @@ public static class SourceTextVariables
     }
 }
 
-public sealed record SourceDoorDefinition(string Id,string Tileset,int MetatileId,string Size,int[] PaletteIds,string Texture,string TextureSha256);
+public sealed record SourceDoorDefinition(string Id,string Tileset,int MetatileId,string Size,int[] PaletteIds,string Texture,string TextureSha256,string Sound="SE_DOOR");
 public sealed record SourceDoorCatalog(int Schema,SourceDoorDefinition[] Definitions,int EffectiveTicks,int[] DrawTicks);
 public sealed record DoorPose(string ExecutionId,string Map,int X,int Y,SourceDoorDefinition Definition,bool Opening,int Elapsed,int FrameOffset,bool Active);
 /// <summary>One source door task, four frames, counter 0..4; presentation replaces metatile layers.</summary>
@@ -34,6 +34,7 @@ public sealed class SourceDoorService
     private long _tick=-1;
     public IReadOnlyList<DoorPose> Poses=>_poses.Values.ToArray();
     public bool IsActive=>_active is not null;
+    public bool OwnedBy102(string execution)=>_active?.ExecutionId==execution;
     public SourceDoorService(WorldState world,SourceDoorCatalog catalog)
     {
         if(catalog.Schema!=1||catalog.EffectiveTicks!=20||!catalog.DrawTicks.SequenceEqual([1,6,11,16])||catalog.Definitions.Any(d=>d.Size!="1x2"||d.PaletteIds.Length!=8||d.TextureSha256.Length!=64))throw new InvalidDataException("Unreviewed door source contract.");

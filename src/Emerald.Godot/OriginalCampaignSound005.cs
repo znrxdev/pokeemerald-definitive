@@ -13,6 +13,7 @@ public partial class OriginalCampaignSound005 : Node
     private sealed record MusicManifest(int SchemaVersion, MusicTrack[] Tracks);
 
     private Dictionary<string, MusicTrack> _tracks = null!;
+    private readonly Dictionary<string,AudioStreamWav> _preparedMusic102 = new(StringComparer.Ordinal);
     private TraversalSession? _session;
     private string? _map;
     private string? _fieldMusic;
@@ -75,6 +76,7 @@ public partial class OriginalCampaignSound005 : Node
         AddCue("SE_BALL", _se1);
         AddCue("SE_BALL_BOUNCE_1", _se1);
         AddCue("SE_DOOR", _se1);
+        AddCue("SE_SLIDING_DOOR", _se1, "DoorAudio102");
         AddCue("SE_PC_ON", _se1);
         AddCue("SE_PC_LOGIN", _se1);
         AddCue("SE_PC_OFF", _se1);
@@ -257,7 +259,6 @@ public partial class OriginalCampaignSound005 : Node
         {
             _music.Stop();
             _music.Stream = null;
-            _ownedMusic005?.Dispose();
         }
         _ownedMusic005 = null;
         _musicFadeElapsed008 = _outgoingTrack008 is null ? _musicFadeSeconds008 : 0;
@@ -271,8 +272,29 @@ public partial class OriginalCampaignSound005 : Node
 
         // Godot retains decoded PCM for the active track. Loop bounds are
         // derived from consecutive rendered source GOTO boundaries.
-        var stream = (AudioStreamWav)ReadPcm(id, id == "MUS_CAUGHT" ? "CaptureOriginal006" : "AudioMusicOriginal005").Duplicate();
+        var stream = PrepareMusic102(id,track);
         _ownedMusic005 = stream;
+        _music.Stream = stream;
+        _music.Play();
+        if (_outgoingTrack008 is not null)
+            GD.Print($"ORIGINAL_CAMPAIGN_MUSIC_FADE {id} seconds={_musicFadeSeconds008:F2}");
+        GD.Print($"ORIGINAL_CAMPAIGN_MUSIC {id} playing={_music.Playing} loop={track.LoopBeginFrame}..{track.LoopEndFrame}");
+    }
+
+    internal void PrepareMapMusic102(WorldMapCatalogue maps)
+    {
+        foreach(var map in maps.Maps)
+        {
+            using var header=JsonDocument.Parse(map.OriginalHeaderJson);
+            string id=header.RootElement.GetProperty("music").GetString()!;
+            if(_tracks.TryGetValue(id,out var track))PrepareMusic102(id,track);
+        }
+    }
+
+    private AudioStreamWav PrepareMusic102(string id,MusicTrack track)
+    {
+        if(_preparedMusic102.TryGetValue(id,out var prepared))return prepared;
+        var stream=(AudioStreamWav)ReadPcm(id,id=="MUS_CAUGHT"?"CaptureOriginal006":"AudioMusicOriginal005").Duplicate();
         if (stream.MixRate != track.SampleRate || stream.GetLength() <= 0 ||
             Math.Abs(stream.GetLength() * stream.MixRate - track.Frames) > 0.5)
             throw new InvalidDataException($"Original music sample count differs: {id}.");
@@ -285,11 +307,8 @@ public partial class OriginalCampaignSound005 : Node
             stream.LoopEnd = track.LoopEndFrame;
             stream.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
         }
-        _music.Stream = stream;
-        _music.Play();
-        if (_outgoingTrack008 is not null)
-            GD.Print($"ORIGINAL_CAMPAIGN_MUSIC_FADE {id} seconds={_musicFadeSeconds008:F2}");
-        GD.Print($"ORIGINAL_CAMPAIGN_MUSIC {id} playing={_music.Playing} loop={track.LoopBeginFrame}..{track.LoopEndFrame}");
+        _preparedMusic102.Add(id,stream);
+        return stream;
     }
 
     public void BeginCueCapture005()
@@ -349,8 +368,9 @@ public partial class OriginalCampaignSound005 : Node
             player.Stop();
             player.Stream = null;
         }
-        _ownedMusic005?.Dispose();
         _ownedMusic005 = null;
+        foreach(var stream in _preparedMusic102.Values)stream.Dispose();
+        _preparedMusic102.Clear();
         foreach(var stream in _cues.Values.Select(cue=>cue.Stream).Distinct())stream.Dispose();
         _cues.Clear();
         RetirePannedBattleBus002();

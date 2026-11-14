@@ -35,6 +35,9 @@ public partial class TraversalHost
             {DriveBerryPersistenceProof002();return;}
             if (events.Snapshot.LastResult.StartsWith("EventFailed", StringComparison.Ordinal))
                 throw new InvalidOperationException(events.Snapshot.LastResult);
+            if(ObserveReview102())return;
+            if(_route102ProofMode is "owner-truck102" or "owner-seam102" or "owner-npcs102")
+            {DriveOwnerField102();return;}
             if (_route102ProofMode == "owner-playtest-wild")
             { DriveOwnerWildProof101(); return; }
             if (_route102ProofMode == "trainer" && OS.GetCmdlineUserArgs().Contains("--owner-trainer-skip101") &&

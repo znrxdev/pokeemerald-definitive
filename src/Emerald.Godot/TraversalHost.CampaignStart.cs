@@ -80,6 +80,7 @@ public partial class TraversalHost
         _cries001=new();AddChild(_cries001);
         _sourceSounds005 = new() { BattleCries002 = _cries001 };
         AddChild(_sourceSounds005);
+        _sourceSounds005.PrepareMapMusic102(_session.Catalogue);
         _centerHeal005 = new() { ZIndex = 14, Visible = false };
         _viewport.AddChild(_centerHeal005);
         _clockOverlay=new(){Size=new(240,160),Visible=false};var layer=new CanvasLayer{Layer=101};_viewport.AddChild(layer);layer.AddChild(_clockOverlay);
@@ -119,20 +120,25 @@ public partial class TraversalHost
         var moving=_session.Events?.MovementPoses.FirstOrDefault(p=>p.ObjectId=="PLAYER");
         bool playerWalking=moving?.Command.StartsWith("walk",StringComparison.Ordinal)==true||world.Phase is "Walking" or "Transition";
         var playerFacing=moving?.Facing??world.Facing;
-        bool continuingStep=moving is null&&world.Phase=="Idle"&&HeldDirection()==playerFacing;
+        bool continuingStep=moving is null&&world.Phase=="Idle"&&HeldDirection()==playerFacing&&
+            world.CompletedSteps>0&&world.DurationTicks is TraversalSession.WalkTicks or TraversalSession.RunTicks002&&
+            world.LastOutcome is "Moved" or "Warped"&&_session.SaveBlockedReason is null&&
+            _session.Events is not { RequiresNeutralInput:true };
         bool running=moving is null&&(_session.IsRunningStep002||
-            continuingStep&&_held.Contains(Key.X)&&world.DurationTicks==TraversalSession.RunTicks002);
+            continuingStep&&world.DurationTicks==TraversalSession.RunTicks002);
         if(!PresentSurf002(world,playerFacing,playerWalking))
         {
             BindWateringAvatar002();
             int playerElapsed=_campaignActorClocks[_avatar].Sample(world.Tick,playerFacing,playerWalking,continuingStep,running);
-            PoseCampaignActor(_avatar,_campaignActorDefinitions[_avatar],playerFacing,playerWalking,playerElapsed,running&&playerWalking);
+#if DEBUG
+            _renderPlayerClock102=playerElapsed;
+#endif
+            PoseCampaignActor(_avatar,_campaignActorDefinitions[_avatar],playerFacing,playerWalking||continuingStep,playerElapsed,running);
         }
         foreach(var pair in _npcs)
         {
             if(!pair.Value.Visible||_departingActorSprites008.Contains(pair.Key))continue;
-            var actor=_session.Actors.FirstOrDefault(a=>pair.Key==a.Map+":"+a.LocalId);
-            if(actor is null)continue;
+            if(!_renderActors102.TryGetValue(pair.Key,out var actor))continue;
             var map=_session.Catalogue.Find(actor.Map)!;
             var definition=map.Objects.Single(o=>o.LocalId==actor.LocalId);
             if(definition.BerryPlotId002.HasValue) continue;

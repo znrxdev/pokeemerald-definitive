@@ -175,6 +175,7 @@ public partial class TraversalHost
             world.Position,world.Vars,world.Flags,PlayerResources=PlayerResourcesWally002(),Steps=_wallyProofSteps002,
             Visual=_visualReceipts003,RecallFrames=_wallyRecallFrames002,SendOutFrames=_wallySendOutFrames002,FaintFrames=_wallyFaintFrames002,
             CryEvents=_cries001?.Receipts001,CappedFps=Engine.MaxFps,Process=System.Environment.ProcessId},new JsonSerializerOptions{WriteIndented=true});
+        WriteReview102();
         Capture("wally-source-final");GD.Print("WALLY002 PASS "+_route102ProofMode);FinishPokedexProcess002();
     }
 

@@ -19,6 +19,11 @@ public partial class CampaignOverlay001 : Control
     private SourceBitmapFont066 _font=null!;private NativeWindow001 _window=null!;
     public override void _Ready(){Size=new(240,160);MouseFilter=MouseFilterEnum.Ignore;TextureFilter=TextureFilterEnum.Nearest;_font=new();_window=new();}
     private void Text(string value,int x,int y,int width)=>_font.Draw(this,BattleLayout001.Fit(value,width,_font.Measure),x,y);
+    private void Cursor102(int x,int y)
+    {
+        var art=_recoveryFont005??=new();
+        art.Selector(this,x,y,art.Color("StandardMenuPalette",2),art.Color("StandardMenuPalette",3));
+    }
     public override void _Draw()
     {
         if(_font is null)return;
@@ -41,7 +46,12 @@ public partial class CampaignOverlay001 : Control
             {string line="";foreach(string word in paragraph.Split(' ',StringSplitOptions.RemoveEmptyEntries)){if(_font.Measure(line.Length==0?word:line+" "+word)>220){lines.Add(line);line="";}line=line.Length==0?word:line+" "+word;}lines.Add(line);}
             var visible=lines.TakeLast(2).ToArray();int count=Math.Clamp(FrontendCanvas001.Wrap(DialogueLayoutText.Length==0?Dialogue:DialogueLayoutText,220,_font.Measure).Length,1,2);
             int top=120+(32-count*16)/2;for(int i=0;i<visible.Length;i++)Text(visible[i],9,top+i*16,222);
-            if(ChoiceYes is {} yes){_window.Draw(this,new(162,65,76,44),Options.WindowFrame);Text((yes?">":" ")+"YES",173,70,56);Text((!yes?">":" ")+"NO",173,86,56);}
+            if(ChoiceYes is {} yes)
+            {
+                _window.Draw(this,new(162,65,76,44),Options.WindowFrame);
+                Text("YES",183,70,46);Text("NO",183,86,46);
+                Cursor102(171,yes?70:86);
+            }
         }
         if(!MenuVisible)return;
         if(ShowControls)
@@ -50,6 +60,6 @@ public partial class CampaignOverlay001 : Control
             var actions=Enum.GetValues<GameAction001>();for(int i=0;i<actions.Length;i++){int y=24+i*12;Text(actions[i].ToString().ToUpperInvariant(),36,y,96);Text(Bindings.KeyFor(actions[i]).ToUpperInvariant(),142,y,78);}return;
         }
         _window.Draw(this,new(109,5,129,79),Options.WindowFrame);string[] choices=["CONTINUE","SAVE","CONTROLS"];
-        for(int i=0;i<choices.Length;i++){if(i==Selection)Text(">",119,12+i*21,8);Text(choices[i],131,12+i*21,96);}
+        for(int i=0;i<choices.Length;i++){if(i==Selection)Cursor102(119,12+i*21);Text(choices[i],131,12+i*21,96);}
     }
 }

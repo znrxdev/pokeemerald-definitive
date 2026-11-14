@@ -40,6 +40,12 @@ public partial class OriginalCampaignSound005
     private float IncomingMusicGain012 => _outgoingTrack008 is null ? 1
         : _incomingStartGain012 + (1 - _incomingStartGain012) * MusicFadeWeight008;
     internal float MusicGain008 => _music.VolumeLinear;
+#if DEBUG
+    internal object ReviewMusic102=>new {Incoming=_activeMusic,Outgoing=_outgoingMusicId012,
+        IncomingPlaying=_music.Playing,OutgoingPlaying=_outgoingMusic008.Playing,
+        IncomingGain=_music.VolumeLinear,OutgoingGain=_outgoingMusic008.VolumeLinear,
+        FadeSeconds=_musicFadeSeconds008,Progress=MusicFadeProgress008,Prepared=_preparedMusic102.Count};
+#endif
 
     public override void _Process(double delta)
     {
@@ -99,7 +105,6 @@ public partial class OriginalCampaignSound005
         _outgoingMusic008.Stop();
         _outgoingMusic008.Stream = null;
         _outgoingMusic008.StreamPaused = false;
-        _outgoingTrack008?.Dispose();
         _outgoingTrack008 = null;
         _outgoingMusicId012 = null;
     }

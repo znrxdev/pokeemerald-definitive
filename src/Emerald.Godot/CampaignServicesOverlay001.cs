@@ -66,7 +66,7 @@ public partial class CampaignServicesOverlay001 : Control
             _window.Draw(this,new(4,25,232,count*16+8),WindowFrame);
             for(int i=start;i<Math.Min(v.Entries.Count,start+count);i++)
             {
-                int y=29+(i-start)*16;if(i==v.Selection)Text(">",10,y,8);
+                int y=29+(i-start)*16;if(i==v.Selection)SourceCursor(10,y,standard:true);
                 Text(v.Entries[i],21,y,209);
             }
             if(start>0)Text("^",225,26,9);

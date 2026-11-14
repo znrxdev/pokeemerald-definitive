@@ -18,6 +18,8 @@ public partial class TraversalHost : Control
     private readonly Dictionary<string,Node2D> _nodes=[];
     private readonly Dictionary<string,ImportedMap> _maps=[];
     private readonly Dictionary<string,Sprite2D> _npcs=[];
+    private readonly Dictionary<string,ActorSnapshot> _renderActors102=[];
+    private readonly HashSet<string> _renderOccupants102=[];
     private readonly HashSet<string> _departingActorSprites008=[];
     private readonly HashSet<Key> _held=[];
     private GameKeyBindings001 _productBindings=new();
@@ -345,7 +347,17 @@ public partial class TraversalHost : Control
     public override void _Process(double delta)
     {
         if(!_ready)return;
+#if DEBUG
+        long reviewStarted102=ReviewEnabled102?System.Diagnostics.Stopwatch.GetTimestamp():0;
+#endif
         float fraction=(float)Engine.GetPhysicsInterpolationFraction();UpdateVisual(fraction);
+#if DEBUG
+        if(reviewStarted102!=0&&_reviewCpu102.Count<18000)
+        {
+            _reviewCpu102.Add(System.Diagnostics.Stopwatch.GetElapsedTime(reviewStarted102).TotalMilliseconds);
+            _reviewDelta102.Add(delta);
+        }
+#endif
         if(_replay is not null)_renderFrames.Add(new{tick=_session.Snapshot.Tick,map=_session.Snapshot.Map,avatar=new[]{_avatar.Position.X,_avatar.Position.Y},camera=new[]{_camera.GetScreenCenterPosition().X,_camera.GetScreenCenterPosition().Y},frame=(int)(_avatar.RegionRect.Position.X/16)});
         if(_movementReplay is not null)_movementVisualFrames.Add(new{tick=_session.Snapshot.Tick,fraction,avatar=new[]{_avatar.Position.X,_avatar.Position.Y},
             camera=new[]{_camera.GetScreenCenterPosition().X,_camera.GetScreenCenterPosition().Y},actors=_npcs.Where(p=>p.Value.Visible).Select(p=>new{id=p.Key,position=new[]{p.Value.Position.X,p.Value.Position.Y},diagnostic_marker=p.Value.Texture is null}).ToArray()});
@@ -354,6 +366,14 @@ public partial class TraversalHost : Control
     private void UpdateVisual(float fraction)
     {
         var s=_session.Snapshot;
+        _renderActors102.Clear();
+        foreach(var actor in _session.Actors)_renderActors102.Add(actor.Map+":"+actor.LocalId,actor);
+        _renderOccupants102.Clear();
+        foreach(var occupant in _session.Occupants)
+        {
+            _renderOccupants102.Add(occupant.Map+":"+occupant.LocalId);
+            _renderOccupants102.Add(occupant.LocalId);
+        }
         if(_visibleMap!=s.Map)
         {
             _departingActorSprites008.Clear();
@@ -391,7 +411,6 @@ public partial class TraversalHost : Control
         _avatar.Position=surfJump
             ? Pixel(s.From).MoveToward(Pixel(s.To),SourceMovementRules.SpecialJumpPixels(stepElapsed))
             : Pixel(s.From).Lerp(Pixel(s.To),progress).Round();
-        _camera.Position=_avatar.Position;_camera.ForceUpdateScroll();
         var playerMotion=_session.Events?.MovementPoses.FirstOrDefault(p=>p.ObjectId=="PLAYER");
         if(playerMotion is not null)_avatar.Position=MotionPixel(playerMotion,fraction);
         int stand=s.Facing==Facing.Down?0:s.Facing==Facing.Up?1:2;
@@ -412,8 +431,9 @@ public partial class TraversalHost : Control
             if(_departingActorSprites008.Contains(pair.Key))continue;
             bool activeMap=pair.Key.StartsWith(s.Map+":",StringComparison.Ordinal) ||
                 _session.Events?.RetainedConnectedActors002.Contains(pair.Key)==true;
-            pair.Value.Visible=activeMap && _session.Occupants.Any(o=>$"{o.Map}:{o.LocalId}"==pair.Key || o.LocalId==pair.Key);
-            var actor=_session.Actors.FirstOrDefault(a=>$"{a.Map}:{a.LocalId}"==pair.Key);
+            pair.Value.Visible=activeMap && _renderOccupants102.Contains(pair.Key);
+            if(!activeMap)continue;
+            _renderActors102.TryGetValue(pair.Key,out var actor);
             if(actor is not null)
             {
                 var motion=ActorMovementPose008(actor.LocalId);
@@ -423,12 +443,16 @@ public partial class TraversalHost : Control
             if(actor is not null && pair.Value.Texture is not null)
             {int standing=actor.Facing==Facing.Up?1:actor.Facing is Facing.Left or Facing.Right?2:0;pair.Value.RegionRect=new Rect2(standing*16,0,16,32);pair.Value.FlipH=actor.Facing==Facing.Right;}
         }
-        _status.Text=$"{_maps[s.Map].Name}\nCelda ({s.X}, {s.Y}) · {s.Facing}\nElevación {s.Elevation} · {s.Phase}";
-        _details.Text=$"Tick {s.Tick} · paso {s.StepId}\nPasos completos {s.CompletedSteps}\nTransiciones {s.Transitions}\nResultado: {s.LastOutcome}\n\nPosición: Emerald.World\nCámara: presentación\nTriggers detectados: {_session.Signals.Count(e=>e.Kind=="CoordTriggerRecognized")}";
+        if(!_normalCampaign)
+        {
+            _status.Text=$"{_maps[s.Map].Name}\nCelda ({s.X}, {s.Y}) · {s.Facing}\nElevación {s.Elevation} · {s.Phase}";
+            _details.Text=$"Tick {s.Tick} · paso {s.StepId}\nPasos completos {s.CompletedSteps}\nTransiciones {s.Transitions}\nResultado: {s.LastOutcome}\n\nPosición: Emerald.World\nCámara: presentación\nTriggers detectados: {_session.Signals.Count(e=>e.Kind=="CoordTriggerRecognized")}";
+        }
         PresentBattle003();
         if(_session.Events is {} events)
         {
-            var e=events.Snapshot;_details.Text+=$"\n\nEvento: {e.Phase}\nControl: {(e.InputLocked?"bloqueado":"libre")}\n{e.LastResult}";
+            var e=events.Snapshot;
+            if(!_normalCampaign)_details.Text+=$"\n\nEvento: {e.Phase}\nControl: {(e.InputLocked?"bloqueado":"libre")}\n{e.LastResult}";
             var d=e.Dialogue;_dialoguePanel.Visible=d is not null;
             if(d is not null){_dialogueSpeaker.Text=$"{(d.Speaker=="LOCALID_3"?"Niño de Villa Raíz":d.Speaker=="Sign"?"Cartel":d.Speaker)}";_dialogueText.Text=d.VisibleText??d.Text;_dialogueHint.Text=$"Z / Enter: continuar     {d.Page} / {d.PageCount}";}
         }

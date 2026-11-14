@@ -78,6 +78,110 @@
         256,
         512
       ]
+    },
+    {
+      "Id": "general",
+      "Tileset": "gTileset_General",
+      "MetatileId": 33,
+      "MetatileSymbol": "METATILE_General_Door",
+      "Size": "1x2",
+      "PaletteIds": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "Texture": "general.png",
+      "TextureSha256": "7fcb45f56024de12a09e9878c2442ace4e1f9a949dfd3d6a845656596a0c66d3",
+      "Sound": "SE_DOOR",
+      "SourceImage": "graphics/door_anims/general.png",
+      "FrameOffsets": [
+        0,
+        256,
+        512
+      ]
+    },
+    {
+      "Id": "poke_center",
+      "Tileset": "gTileset_General",
+      "MetatileId": 97,
+      "MetatileSymbol": "METATILE_General_Door_PokeCenter",
+      "Size": "1x2",
+      "PaletteIds": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "Texture": "poke_center.png",
+      "TextureSha256": "d88da05a2f1ff28a62816c61c733da31794f4f8a73c8ba49c403f5109c270ef5",
+      "Sound": "SE_SLIDING_DOOR",
+      "SourceImage": "graphics/door_anims/poke_center.png",
+      "FrameOffsets": [
+        0,
+        256,
+        512
+      ]
+    },
+    {
+      "Id": "gym",
+      "Tileset": "gTileset_General",
+      "MetatileId": 461,
+      "MetatileSymbol": "METATILE_General_Door_Gym",
+      "Size": "1x2",
+      "PaletteIds": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "Texture": "gym.png",
+      "TextureSha256": "7c58f8434a8fec9086b9c56645b347f0acba3cfd291ac602a2505b4b397aae13",
+      "Sound": "SE_SLIDING_DOOR",
+      "SourceImage": "graphics/door_anims/gym.png",
+      "FrameOffsets": [
+        0,
+        256,
+        512
+      ]
+    },
+    {
+      "Id": "poke_mart",
+      "Tileset": "gTileset_General",
+      "MetatileId": 65,
+      "MetatileSymbol": "METATILE_General_Door_PokeMart",
+      "Size": "1x2",
+      "PaletteIds": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "Texture": "poke_mart.png",
+      "TextureSha256": "dd2218f86cad87edaaa94553a998cdcc029a74d600e2800c43be1d87c09cc3bf",
+      "Sound": "SE_SLIDING_DOOR",
+      "SourceImage": "graphics/door_anims/poke_mart.png",
+      "FrameOffsets": [
+        0,
+        256,
+        512
+      ]
     }
   ],
   "Open1x2": [
@@ -193,5 +297,75 @@
   },
   "PixelRule": "Original indexed pixels modulo16 per original gbagfx ConvertBitDepth8to4, per-source-tile palettes, BGR555 replicated; index0 transparent. No repaint.",
   "RenderContract": "Native sentinel restores original metatiles. Animated frame uses covered layer: BG3 door tiles, BG2 tile0 per palette, BG1 tile0. Do not overlay on unchanged closed-door layers.",
-  "Scope": "SOURCE_VERIFIED preparation only; no runtime door service or script capability enabled."
+  "Scope": "Original shared 1x2 door resources; runtime gate recorded independently.",
+  "SourceSupplement102": {
+    "Status": "SOURCE_PROJECTED",
+    "PlanSHA256": "7fc2355fc92aa457da4ce3c4f27b9cc2c83b598f6b718dabb7990b71767923b2",
+    "ManifestSHA256": "7359200a2d988849e5ce735e399d3b07a5c6346deea180e3c5c41e64c3bf2ddf",
+    "ForgeModules": {
+      "__init__.py": "886d4dc3d1ce2293f021d03cd51edb706006f0b503eb3ad0919970de2311ec0c",
+      "core.py": "df1fae4e973f980fdddccca66e56ad8054779fccd0a9ac9036d70d448ea4172a",
+      "source_assets.py": "4bc754bd08bf4352290568d286c2345daf39762643d17720823363b3f819d692",
+      "publication.py": "eaed305d31da18ecb93318b6e9a4035390abac4d619a5f020b9efd7fcdfb09c2",
+      "pilot_policy.py": "f6510eef8f6e0e5403a8a2bab2ad39f457d75db45d7a7f111501102f9400c87c"
+    },
+    "SourceHashes": {
+      "data/tilesets/primary/general/palettes/00.pal": "e7fec32eef41a79d6d45e7f5af9dc74717a1d40ce07aa7cef37eeb7edd47f579",
+      "data/tilesets/primary/general/palettes/01.pal": "c17687ece4bb432d345b43b4e806ebba741553b1ed83b0f46207ce537db5d25c",
+      "data/tilesets/primary/general/palettes/05.pal": "8356b54b4d39ed880b83f39c82b61699dd720e28eb2ebc2d80a4bd360d8720e2",
+      "graphics/door_anims/general.png": "77ac8995e4910bda4f80056cbe613534da36cf65303c925676bcca829fdc07fc",
+      "graphics/door_anims/gym.png": "79a7d039061063c0c5c9865c13307393b096d14cdac838c0011ed6a142dafa99",
+      "graphics/door_anims/poke_center.png": "acc7b0a5d42d37597a34e247eba76a4391b772986a1436946faf4c11b64e129d",
+      "graphics/door_anims/poke_mart.png": "5228893b4dcdc8363e44a3036708e31123021cec76e38ca0e25543bf0031dd88",
+      "include/constants/metatile_labels.h": "ca6a9a7c86477910653817361bf852d3c5545956f3c57395b83137e57a323aab",
+      "sound/song_table.inc": "52b8fcce75712ab50632f9b51ad4197efc52e5cf6882735746ca989e891159c5",
+      "sound/songs/midi/midi.cfg": "2a8258360375a167c0f4c231b14d15e601d28afa79b145938bf37efd4e6eb2fa",
+      "sound/songs/midi/se_sliding_door.mid": "5a807843a4a2036707eaeb0757ab8671a3062dee55724d1d26672398b63256c9",
+      "src/field_door.c": "4f5220d57c9806d8f3078452b07abd0163be18c68ac78419e0c6f3a409896eca",
+      "src/field_screen_effect.c": "e269275ff957afd64d2fc561ffca20056e8858ac807049fd450ded7665e0f036"
+    },
+    "DoorImages": {
+      "general": "7fcb45f56024de12a09e9878c2442ace4e1f9a949dfd3d6a845656596a0c66d3",
+      "poke_center": "d88da05a2f1ff28a62816c61c733da31794f4f8a73c8ba49c403f5109c270ef5",
+      "gym": "7c58f8434a8fec9086b9c56645b347f0acba3cfd291ac602a2505b4b397aae13",
+      "poke_mart": "dd2218f86cad87edaaa94553a998cdcc029a74d600e2800c43be1d87c09cc3bf"
+    },
+    "Audio": {
+      "se_sliding_door.wav": {
+        "SHA256": "4540f990a190401240e9477c916cb65ba3211f5e9a5ccf5de52584ba281d7f9b",
+        "Frames": 18685,
+        "Command": [
+          "C:\\Users\\PC\\Documents\\Codex\\opening-route103-full-campaign-001\\tools\\original-audio005\\build-a047cdef\\poryaaaa_render.exe",
+          "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+          "rs_sfx_2",
+          "--midi",
+          "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\shared-doors102-r1\\forge-output\\source\\sound\\songs\\midi\\se_sliding_door.mid",
+          "--player",
+          "se1",
+          "--song-volume",
+          "95",
+          "--reverb",
+          "50",
+          "--quantize",
+          "--gba-tempo-grid",
+          "--pcm-mix-rate",
+          "42048",
+          "--polyphony",
+          "5",
+          "--sample-rate",
+          "44100",
+          "--loop-count",
+          "1",
+          "--fadeout",
+          "0",
+          "--tail",
+          "0.12",
+          "--output",
+          "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\shared-doors102-r1\\projected\\se_sliding_door.wav"
+        ]
+      }
+    },
+    "RendererSHA256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+    "FrozenCExecution": false
+  }
 }

@@ -98,6 +98,7 @@ public partial class TraversalHost
             PrivateDomainMutations=false, SaveBoundary="Existing private F5 store after stable normal traversal",
             AutonomousGameplay="NOT_TESTED" },new JsonSerializerOptions { WriteIndented=true });
         GD.Print("CITY_WARPS002 PASS");
+        WriteReview102();
         FinishPokedexProcess002();
     }
 }

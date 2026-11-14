@@ -301,7 +301,7 @@ public sealed partial class NativeNpcState
     public static bool IsSupportedMovementType(string movementType)
         => movementType is "MOVEMENT_TYPE_FACE_UP" or "MOVEMENT_TYPE_FACE_DOWN" or "MOVEMENT_TYPE_FACE_LEFT" or "MOVEMENT_TYPE_FACE_RIGHT"
             or "MOVEMENT_TYPE_WANDER_AROUND" or "MOVEMENT_TYPE_LOOK_AROUND" or "MOVEMENT_TYPE_INVISIBLE"
-            || SourceNpcFacing002.IsPair(movementType);
+            || SourceNpcFacing002.IsPair(movementType) || SourceNpcFacing002.IsWander(movementType);
     public bool TryMove(WorldState world, Facing direction)
     {
         if (MovementLocked || world.CurrentMap != Definition.Map) return false;
@@ -315,9 +315,13 @@ public sealed partial class NativeNpcState
     }
     public bool Tick(WorldState world, MapPosition? playerFrom = null)
     {
-        if (MovementLocked || MovementType != "MOVEMENT_TYPE_WANDER_AROUND") return false;
-        var direction = WanderCycle[_cycleIndex++ % WanderCycle.Length];
+        if (MovementLocked || !SourceNpcFacing002.IsWander(MovementType) &&
+            MovementType!="MOVEMENT_TYPE_LOOK_AROUND") return false;
+        var direction = MovementType=="MOVEMENT_TYPE_WANDER_AROUND"
+            ?WanderCycle[_cycleIndex++ % WanderCycle.Length]
+            :SourceNpcFacing002.Direction(MovementType,unchecked((ushort)_cycleIndex++));
         Facing = direction;
+        if(MovementType=="MOVEMENT_TYPE_LOOK_AROUND")return false;
         var nx = direction == Emerald.World.Facing.Left ? X - 1 : direction == Emerald.World.Facing.Right ? X + 1 : X;
         var ny = direction == Emerald.World.Facing.Up ? Y - 1 : direction == Emerald.World.Facing.Down ? Y + 1 : Y;
         var minX = Definition.X - Definition.MovementRangeX;
