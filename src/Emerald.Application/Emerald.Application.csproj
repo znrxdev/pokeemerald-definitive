@@ -18,6 +18,7 @@
   <ItemGroup><EmbeddedResource Include="../../data/generated/battle-faint-002.json" LogicalName="Emerald.Application.Data.battle-faint-002.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/knockout-reactions-002.json" LogicalName="Emerald.Application.Data.knockout-reactions-002.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/front-frame-tracks-002.json" LogicalName="Emerald.Application.Data.front-frame-tracks-002.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../data/generated/trainer-intro-002.json" LogicalName="Emerald.Application.Data.trainer-intro-002.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/whiteout-rules-067.json" LogicalName="Emerald.Application.Data.whiteout-rules-067.json" /><EmbeddedResource Include="../../data/generated/whiteout-reset-067.json" LogicalName="Emerald.Application.Data.whiteout-reset-067.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/bounce-presentation-002.json" LogicalName="Emerald.Application.Data.bounce-presentation-002.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/water-intro-presentation-002.json" LogicalName="Emerald.Application.Data.water-intro-presentation-002.json" /></ItemGroup>

@@ -25,6 +25,8 @@ public partial class BootHost : Control
         {
             var args=OS.GetCmdlineUserArgs();
 #if DEBUG
+            if(args.Contains("--trainer-intro-gallery002"))
+            { AddChild(new TrainerIntroductionGallery002 { Output=args.First(a=>a.StartsWith("--evidence-dir="))[15..] });return; }
             if(args.Contains("--affine-sampling002"))
             { AddChild(new AffineSamplingGallery002{Output=args.First(a=>a.StartsWith("--evidence-dir="))[15..],CrossMatrices002=args.Contains("--cross-matrices002")});return; }
             if(args.Contains("--knockout-gallery002"))

@@ -132,6 +132,7 @@ public partial class BattleOverlay066
     private void DrawBattleEffects003()
     {
         DrawTutorialTrainer002();
+        if(DrawTrainerIntroduction002())return;
         if(Visual003?.Event is not{} e)return;
         int t=Visual003.Tick;float p=(float)t/e.Duration;int actor=e.Actor;
         if(DrawBounce002(e,t))return;
@@ -139,7 +140,8 @@ public partial class BattleOverlay066
         if (e.WallyRecall002){DrawWallyRecall002();return;}
         if (WallySendOutFrame002 is { } sendOut){DrawWallySendOut002(sendOut);return;}
         Vector2 user=Anchor003(Math.Max(0,actor)),target=Anchor003(Math.Max(0,actor)^1);
-        if(e.Kind is BattleVisualKind003.TrainerEntrance or BattleVisualKind003.TrainerExit || e.MessageTag008=="TrainerChallenge")
+        if((e.Kind is BattleVisualKind003.TrainerEntrance or BattleVisualKind003.TrainerExit || e.MessageTag008=="TrainerChallenge")
+            &&SourceTrainerIntroduction002.For(Visual003.TrainerSymbol) is null)
         {
             if(e.Actor==0&&e.Before.CatchTutorial002)return;
             string? name=Visual003.TrainerSymbol switch{"TRAINER_RICK"=>"trainer-rick","TRAINER_ALLEN" or "TRAINER_CALVIN_1"=>"trainer-allen","TRAINER_TIANA"=>"trainer-tiana",{} symbol when symbol.Contains("BRENDAN")=>"player-brendan-front",{} symbol when symbol.Contains("MAY")=>"player-may-front",_=>null};
@@ -155,7 +157,15 @@ public partial class BattleOverlay066
             float arc=Math.Clamp(t/(float)BattleEntranceTiming008.ThrowTicks,0,1);
             Vector2 ball=start.Lerp(end,arc)+new Vector2(0,-30*MathF.Sin(arc*MathF.PI));
             if(opened<12)Particle003(opened>=5?"ball-open":"poke-ball",ball,16,16,opened is >=0 and <5?1:0);
-            if(actor==0&&t<25){var back=Effect003(Visual003.PlayerGender==0?"player-brendan-back":"player-may-back");DrawTextureRectRegion(back,new(8,52,64,64),new(0,Math.Min(3,t/7)*64,64,64));}
+            if(actor==0&&SourceTrainerIntroduction002.For(Visual003.TrainerSymbol) is not null)
+            {
+                if(SourceWallyPresentation002.SendingTrainerX(t) is {} center)
+                {
+                    var back=Effect003(Visual003.PlayerGender==0?"player-brendan-back":"player-may-back");
+                    DrawTextureRectRegion(back,new(center-32,48,64,64),new(0,SourceWallyPresentation002.BackFrame(t)*64,64,64));
+                }
+            }
+            else if(actor==0&&t<25){var back=Effect003(Visual003.PlayerGender==0?"player-brendan-back":"player-may-back");DrawTextureRectRegion(back,new(8,52,64,64),new(0,Math.Min(3,t/7)*64,64,64));}
             if(opened is >=0 and <20)for(int i=0;i<8;i++){float a=i*MathF.Tau/8;Vector2 point=end+new Vector2(MathF.Cos(a),MathF.Sin(a))*opened;DrawRect(new(point,new(2,2)),new Color(1,.75f,.85f,1-opened/20f));}
             return;
         }

@@ -108,6 +108,7 @@ public partial class TraversalHost
         if(_visualLockedRandom003 is{} locked&&locked!=random)throw new InvalidOperationException("Battle RNG changed during presentation-only time.");
         _visualLockedRandom003=random;
         var sample=_battleVisual003.Sample;
+        _sourceSounds005?.ObservePartySummaryAudio002(sample,_productOptions?.MonoSound??true);
         bool waitingForRipple = _rippleCapturePending002 && sample is
             { Transition: BattleTransition003.Ripple, Event.Kind: BattleVisualKind003.Transition };
         if (waitingForRipple && sample.Tick >= SourceWaterWave002.IntroTicks - 1)

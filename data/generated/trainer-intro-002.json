@@ -1,0 +1,101 @@
+{
+  "Schema": 1,
+  "Trainers": [
+    {
+      "Symbol": "TRAINER_CALVIN_1",
+      "Name": "CALVIN",
+      "ClassSymbol": "TRAINER_CLASS_YOUNGSTER",
+      "ClassName": "YOUNGSTER",
+      "FrontResource": "res://BattleAnimations003/trainer-allen.png"
+    },
+    {
+      "Symbol": "TRAINER_RICK",
+      "Name": "RICK",
+      "ClassSymbol": "TRAINER_CLASS_BUG_CATCHER",
+      "ClassName": "BUG CATCHER",
+      "FrontResource": "res://BattleAnimations003/trainer-rick.png"
+    },
+    {
+      "Symbol": "TRAINER_ALLEN",
+      "Name": "ALLEN",
+      "ClassSymbol": "TRAINER_CLASS_YOUNGSTER",
+      "ClassName": "YOUNGSTER",
+      "FrontResource": "res://BattleAnimations003/trainer-allen.png"
+    },
+    {
+      "Symbol": "TRAINER_TIANA",
+      "Name": "TIANA",
+      "ClassSymbol": "TRAINER_CLASS_LASS",
+      "ClassName": "LASS",
+      "FrontResource": "res://BattleAnimations003/trainer-tiana.png"
+    },
+    {
+      "Symbol": "TRAINER_BRENDAN_ROUTE_103_MUDKIP",
+      "Name": "BRENDAN",
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassName": "\ue053\ue054 TRAINER",
+      "FrontResource": "res://BattleAnimations003/player-brendan-front.png"
+    },
+    {
+      "Symbol": "TRAINER_BRENDAN_ROUTE_103_TREECKO",
+      "Name": "BRENDAN",
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassName": "\ue053\ue054 TRAINER",
+      "FrontResource": "res://BattleAnimations003/player-brendan-front.png"
+    },
+    {
+      "Symbol": "TRAINER_BRENDAN_ROUTE_103_TORCHIC",
+      "Name": "BRENDAN",
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassName": "\ue053\ue054 TRAINER",
+      "FrontResource": "res://BattleAnimations003/player-brendan-front.png"
+    },
+    {
+      "Symbol": "TRAINER_MAY_ROUTE_103_MUDKIP",
+      "Name": "MAY",
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassName": "\ue053\ue054 TRAINER",
+      "FrontResource": "res://BattleAnimations003/player-may-front.png"
+    },
+    {
+      "Symbol": "TRAINER_MAY_ROUTE_103_TREECKO",
+      "Name": "MAY",
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassName": "\ue053\ue054 TRAINER",
+      "FrontResource": "res://BattleAnimations003/player-may-front.png"
+    },
+    {
+      "Symbol": "TRAINER_MAY_ROUTE_103_TORCHIC",
+      "Name": "MAY",
+      "ClassSymbol": "TRAINER_CLASS_RIVAL",
+      "ClassName": "\ue053\ue054 TRAINER",
+      "FrontResource": "res://BattleAnimations003/player-may-front.png"
+    }
+  ],
+  "Text": {
+    "Challenge": "You are challenged by {B_TRAINER1_NAME_WITH_CLASS}!",
+    "SendOut": "{B_TRAINER1_NAME_WITH_CLASS} sent out {B_OPPONENT_MON1_NAME}!"
+  },
+  "SourceHashes": {
+    "charmap.txt": "8fb1f15ada8fe2b961d5bcbe17a0d0f75053770083ba9492dc24ce9cfba86ac2",
+    "graphics/battle_interface/ball_display.png": "ae1723f4e5ff4d36b8769e90d3246e3c083e405f6b89e759d068007571814ad3",
+    "graphics/battle_interface/ball_status_bar.png": "d974b5ef0bf274d28898432e58b847e9c81f689c65780f236b635426d990e643",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "include/constants/battle_anim.h": "e264098a4574f1a1e3c67dfce3aaf9d2f06ce7f9ab980ff60cbc400b7feb7ef8",
+    "sound/song_table.inc": "52b8fcce75712ab50632f9b51ad4197efc52e5cf6882735746ca989e891159c5",
+    "sound/songs/midi/midi.cfg": "2a8258360375a167c0f4c231b14d15e601d28afa79b145938bf37efd4e6eb2fa",
+    "sound/songs/midi/se_ball_tray_ball.mid": "5b455b2c3cce832733e380db6d4c093ba036c6bde7a1af290da761141cb7faae",
+    "sound/songs/midi/se_ball_tray_enter.mid": "7d6a220377a383258e65d833b60b9e9d0dca11056e17444750e0e70bef12531e",
+    "sound/songs/midi/se_ball_tray_exit.mid": "004136ecf31ad4ee3674c7f22c5145d7ec159b59def2965eb7f0152717c17eab",
+    "src/battle_controller_opponent.c": "24a2c27d12305566b04b6b848a1665066f11226f589697c063828161c0c9b938",
+    "src/battle_controller_player.c": "91c094106cb57b6d6da53bd0eedf77310144b8715714ecb7715976f8737bc432",
+    "src/battle_controllers.c": "cc98d5d80bec2d02a1f74b21619cd5bf33e7c3974db3719f8d963f72572d8bd1",
+    "src/battle_gfx_sfx_util.c": "afe5bc764192b49af844b7c6bdcee3d97581a029b1d0eee2ff6dfa6f9c4fda32",
+    "src/battle_interface.c": "c5bdfd432712ef5b9e28ffffa5fce7744a77cd279a1b1d1da69d30554df1ed70",
+    "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+    "src/battle_message.c": "07642f3fea1b7bea564c801a8ef8ec4a03e49a925b537579af814782ffc916a9",
+    "src/data/graphics/trainers.h": "06e756d6108c64667d7ba9fa56c0e9093f531e7663d88a8e8afabc81bbf12ae1",
+    "src/data/trainers.h": "8d25aea99562eccee044c1430ac46e27a1f0689a48878ce4efc659f28f658b65",
+    "src/sprite.c": "d0f247ae8465ad2b61e7fbcdcda418533f9e824431588feb4217124e48a8a82c"
+  }
+}

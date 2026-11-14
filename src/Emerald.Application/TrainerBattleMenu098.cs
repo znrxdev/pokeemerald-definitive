@@ -46,6 +46,8 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
                 // Reviewed normal trainer profiles use the source default isShiny=FALSE;
                 // trainer_util.c explicitly overrides the no-shiny OTID creation value.
                 OpponentShiny002=false,
+                TrainerSummary002=new(SourcePartySummary002.Icons(campaign.Party,true),
+                    SourcePartySummary002.Icons(session.TrainerParty,false)),
                 PlayerName=campaign.Party.Active!.Nickname??SpeciesCatalog.Get(battle.Player.Species).Name,
                 OpponentName=session.TrainerParty.Active!.Nickname??SpeciesCatalog.Get(battle.Opponent.Species).Name,
                 PlayerStatus=battle.PlayerPersistentStatus.Condition,OpponentStatus=battle.OpponentPersistentStatus.Condition,

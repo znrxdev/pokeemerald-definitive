@@ -10,7 +10,7 @@ public static class BattleTransitionRules003
         =>trainer?enemyLevel<playerLevel?BattleTransition003.PokeballsTrail:BattleTransition003.AngledWipes
             :enemyLevel<playerLevel?BattleTransition003.Slice:BattleTransition003.WhiteBars;
 }
-public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats,BounceCharge002,BounceStrike002,ItemUse002,StatChange002 }
+public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats,BounceCharge002,BounceStrike002,ItemUse002,StatChange002,TrainerPartySummary002 }
 public sealed record BattleLevelView013(SpeciesId Species,string Name,byte Level,bool Active,DerivedStats Before,DerivedStats After);
 public static class BattleEntranceTiming008
 {
@@ -70,6 +70,8 @@ public sealed record BattleVisualSample003(CampaignBattleSnapshot? Snapshot,Batt
     public IReadOnlyList<SourceShinyEffectView002>? Shiny002 {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<SourceKnockoutReactionView002>? Knockout002 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<PartySummaryView002>? PartySummary002 { get; init; }
 }
 
 /// <summary>Ephemeral Application presentation sequence. It consumes confirmed
@@ -88,6 +90,16 @@ public sealed class BattleVisualPlayback003
     private readonly List<ShinyTail002> _shinyTails002=[];
     private sealed record KnockoutTail002(SourceKnockoutReaction002 Reaction, long Epoch);
     private readonly List<KnockoutTail002> _knockoutTails002 = [];
+    private TrainerPartySummary002? _trainerSummary002;
+    private long? _summaryEpoch002, _summaryPlayerExit002, _summaryOpponentExit002;
+    private void ObservePartySummaryPhase002()
+    {
+        if (_trainerSummary002 is null || !_pending.TryPeek(out var clip)) return;
+        if (clip.Kind == BattleVisualKind003.TrainerPartySummary002) _summaryEpoch002 ??= _sceneClock002;
+        if (_summaryEpoch002 is null) return;
+        if (clip.Kind == BattleVisualKind003.TrainerExit) _summaryOpponentExit002 ??= _sceneClock002;
+        if (clip.Kind == BattleVisualKind003.SendOut && clip.Actor == 0) _summaryPlayerExit002 ??= _sceneClock002;
+    }
     public void AdvanceSceneClock002(int ticks=1)
     {
         if(ticks<0)throw new ArgumentOutOfRangeException(nameof(ticks));
@@ -108,6 +120,7 @@ public sealed class BattleVisualPlayback003
         if (!WaitingForConfirmation) return false;
         var clip = _pending.Dequeue();
         _shown = clip.After; _tick = 0; CompletedEvents++;
+        ObservePartySummaryPhase002();
         return true;
     }
     public long CompletedEvents {get;private set;}
@@ -155,10 +168,25 @@ public sealed class BattleVisualPlayback003
             }
             if (clip is not null && SourceKnockoutReaction002.For(clip) is { } reaction)
                 knockout.Add(new(reaction, _tick));
+            IReadOnlyList<PartySummaryView002>? summary = null;
+            if (_trainerSummary002 is { } teams && _summaryEpoch002 is { } epoch)
+            {
+                var rows = new List<PartySummaryView002>();
+                foreach (bool player in new[] { true, false })
+                {
+                    long? exitEpoch = player ? _summaryPlayerExit002 : _summaryOpponentExit002;
+                    int? exit = exitEpoch is { } start ? checked((int)(_sceneClock002 - start)) : null;
+                    if (exit < SourcePartySummary002.ExitTicks || exit is null)
+                        rows.Add(new(player, checked((int)(_sceneClock002 - epoch)), exit,
+                            player ? teams.Player : teams.Opponent));
+                }
+                if (rows.Count > 0) summary = rows.AsReadOnly();
+            }
             return new(view,clip,_tick,Busy,Transition,TrainerSymbol,PlayerGender,
                 _playerVisible && view?.PlayerAirborne002 != true,
                 _opponentVisible && view?.OpponentAirborne002 != true)
-                { WaterIntroTick002=_waterIntroTick002,Shiny002=shiny, Knockout002=knockout.Count == 0 ? null : knockout.AsReadOnly() };
+                { WaterIntroTick002=_waterIntroTick002,Shiny002=shiny,
+                  PartySummary002=summary, Knockout002=knockout.Count == 0 ? null : knockout.AsReadOnly() };
         }
     }
     public void CommitCaptureDexFade006(CampaignBattleSnapshot before,CampaignBattleSnapshot after)
@@ -339,6 +367,8 @@ public sealed class BattleVisualPlayback003
         {
             _owner=raw.ExecutionId;_returning=false;TrainerSymbol=trainerSymbol;PlayerGender=playerGender;
             _knockoutTails002.Clear();
+            _trainerSummary002 = trainer ? raw.TrainerSummary002 : null;
+            _summaryEpoch002 = _summaryPlayerExit002 = _summaryOpponentExit002 = null;
             _playerVisible=_opponentVisible=false;
             _waterIntroEnabled002=!trainer&&SourceWaterIntro002.Applies(raw);
             _waterIntroTick002=null;
@@ -366,16 +396,19 @@ public sealed class BattleVisualPlayback003
                     _pending.Last().After,Visual(raw,SourceWallyPresentation002.Text("Go"))) { WallySendOut002 = sendOut }));
                 return;
             }
-            const string trainerMessage = "A TRAINER challenges you!";
+            var trainerIntro = SourceTrainerIntroduction002.For(trainerSymbol);
+            string trainerMessage = trainerIntro?.Challenge ?? "A TRAINER challenges you!";
             string wildMessage = $"Wild {raw.OpponentName ?? SpeciesCatalog.Get(raw.Opponent.Value).Name} appeared!";
             // The field wipe ends at black. Load the actual battle layers under
             // the black cover, then reveal before either send-out can advance.
             Add(BattleVisualKind003.SceneReveal,-1,_waterIntroEnabled002?SourceWaterIntro002.SpriteReleaseTick:17,
-                Visual(raw,_waterIntroEnabled002?"":trainer?trainerMessage:wildMessage));
-            string foeSendOut = "The foe sent out "+Name(raw,1)+"!";
+                Visual(raw,_waterIntroEnabled002||trainer?"":wildMessage));
+            string foeSendOut = trainerIntro?.SendOut(Name(raw,1)) ?? "The foe sent out "+Name(raw,1)+"!";
             if(trainer)
             {
-                Add(BattleVisualKind003.TrainerEntrance,1,42,Visual(raw,trainerMessage));
+                Add(BattleVisualKind003.TrainerEntrance,1,SourcePartySummary002.EntranceTicks,Visual(raw,""));
+                if (_trainerSummary002 is not null)
+                    Add(BattleVisualKind003.TrainerPartySummary002,-1,SourcePartySummary002.SetupTicks,Visual(raw,""));
                 Message("TrainerChallenge",1,raw,trainerMessage);
                 Add(BattleVisualKind003.TrainerExit,1,35,Visual(raw,foeSendOut));
             }
@@ -692,7 +725,8 @@ public sealed class BattleVisualPlayback003
         {
             var entered=Participant(_pending.Last().After,final,1);
             Add(BattleVisualKind003.SendOut,1,BattleEntranceTiming008.SendOutTicks,Visual(entered));
-            Message("TrainerSendOut",1,entered,"The foe sent out "+Name(entered,1)+"!");
+            Message("TrainerSendOut",1,entered,SourceTrainerIntroduction002.For(TrainerSymbol)?.SendOut(Name(entered,1))
+                ?? "The foe sent out "+Name(entered,1)+"!");
         }
         if(_pending.Count==0&&after is not null)_shown=after;
         if(after is not null&&_pending.Count>0)
@@ -745,6 +779,7 @@ public sealed class BattleVisualPlayback003
                 _knockoutTails002.Add(new(reaction, _sceneClock002 - current.Duration));
             }
             _shown=current.After;_pending.Dequeue();_tick=0;CompletedEvents++;
+            ObservePartySummaryPhase002();
             if(current.Kind is BattleVisualKind003.SendOut or BattleVisualKind003.WildEntrance){if(current.Actor==0)_playerVisible=true;else _opponentVisible=true;}
             if(current.Kind is BattleVisualKind003.Recall or BattleVisualKind003.Faint){if(current.Actor==0)_playerVisible=false;else _opponentVisible=false;}
             if(current.Capture006 is {Capture.Result.Success:true}) _opponentVisible=false;
@@ -756,7 +791,8 @@ public sealed class BattleVisualPlayback003
         }
     }
     public void CompleteForTest(){while(Busy){if(!ConfirmMessage())Advance(4096);}}
-    public void Cancel(){_pending.Clear();_owner=null;_shown=null;_latest=null;_tick=0;_returning=false;_waterIntroEnabled002=false;_waterIntroTick002=null;_shinyTails002.Clear();_knockoutTails002.Clear();_sceneAdvancedForPlayback002=false;}
+    public void Cancel(){_pending.Clear();_owner=null;_shown=null;_latest=null;_tick=0;_returning=false;_waterIntroEnabled002=false;_waterIntroTick002=null;_shinyTails002.Clear();_knockoutTails002.Clear();_sceneAdvancedForPlayback002=false;
+        _trainerSummary002=null;_summaryEpoch002=_summaryPlayerExit002=_summaryOpponentExit002=null;}
 }
 
 public static class MoveVisualRules003

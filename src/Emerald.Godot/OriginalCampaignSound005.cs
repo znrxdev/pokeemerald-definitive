@@ -84,6 +84,9 @@ public partial class OriginalCampaignSound005 : Node
         AddCue("SE_REPEL", _se1, "FieldItemsOriginal002");
         AddCue("SE_SHINY", _se1, "ShinyOriginal002");
         AddCue("SE_FAINT", _se1, "BattleCriesOriginal002");
+        AddCue("SE_BALL_TRAY_ENTER", _se1, "TrainerIntroOriginal002");
+        AddCue("SE_BALL_TRAY_BALL", _se1, "TrainerIntroOriginal002");
+        AddCue("SE_BALL_TRAY_EXIT", _se2, "TrainerIntroOriginal002");
         foreach (string cue in new[] { "SE_USE_ITEM", "SE_M_STAT_INCREASE", "SE_M_STAT_DECREASE" })
             AddCue(cue, _se1, "StatChangeOriginal002");
         AddCue("SE_WIN_OPEN", _se1);
@@ -350,6 +353,7 @@ public partial class OriginalCampaignSound005 : Node
         foreach(var stream in _cues.Values.Select(cue=>cue.Stream).Distinct())stream.Dispose();
         _cues.Clear();
         RetirePannedBattleBus002();
+        RetireSummaryChannels002();
         if (_cueBus is not null)
         {
             int index = AudioServer.GetBusIndex(_cueBus);

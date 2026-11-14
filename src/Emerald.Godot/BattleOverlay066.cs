@@ -104,7 +104,7 @@ public partial class BattleOverlay066 : Control
 
     public void Present(CampaignBattleSnapshot? snapshot)
     {
-        if(_snapshot?.ExecutionId!=snapshot?.ExecutionId)ClearAffineReactions002();
+        if(_snapshot?.ExecutionId!=snapshot?.ExecutionId){ClearAffineReactions002();ClearTrainerSummary002();}
         if (snapshot is not null)
             _background = _terrainTextures002.TryGetValue(snapshot.Terrain002, out var terrain) ? terrain
                 : throw new NotSupportedException("Unreviewed battle terrain " + snapshot.Terrain002);
@@ -157,6 +157,7 @@ public partial class BattleOverlay066 : Control
         if(s.Opponent is {} opponent&&revealOpponent&&CaptureFrame006?.MonVisible!=false)Battler(opponent,false);
         if(s.Player is {} player&&revealPlayer&&WallyRecallFrame002?.MonVisible!=false&&wallySendOut is not { MonScale:0 })Battler(player,true);
         DrawBattleEffects003();
+        DrawPartySummary002();
         DrawWaterForeground002();
         DrawCaptureBall006();
         DrawShinyStars002();
