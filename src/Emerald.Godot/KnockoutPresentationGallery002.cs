@@ -12,6 +12,7 @@ public partial class KnockoutPresentationGallery002 : Control
     public bool ExtendedBackFamilies002 { get; set; }
     public bool TranslationFamilies002 { get; set; }
     public bool AffineFamilies002 { get; set; }
+    public bool RemainingBackFamilies002 {get;set;}
     private sealed record Scenario(string Name, SpeciesId Species, uint Pid, bool Mono, bool Scenes,
         bool Player = true, bool Shiny = false);
     public override async void _Ready()
@@ -29,16 +30,25 @@ public partial class KnockoutPresentationGallery002 : Control
             sound = new() { BattleCries002 = cries }; AddChild(sound);
             var rows = new List<object>();
             var cryObservations = new List<object>();
-            int[] observed = AffineFamilies002
+            int[] observed = RemainingBackFamilies002
+                ? [0,64,65,66,67,68,69,70,71,72,75,80,87,88,89,90,97,98,99,100,107,108,109,110,111,112,117,127,128,129,130,131,132,133,134,137,147,148,149,150,151,157,158,159,160,162]
+                : AffineFamilies002
                 ? [0,64,65,66,67,68,69,70,71,72,73,75,76,77,78,79,80,81,84,85,87,88,89,90,91,93,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,114,116]
                 : TranslationFamilies002
                 ? [0,64,65,66,67,68,69,70,75,83,84,85,92,93,98,99,100,101,104,105,107,108,109,110,111,112,113,114,117,130,131,132,133,134,135,151,153,154,155,156,167,168,169,170,197,198,199,200,202]
                 : ExtendedBackFamilies002
                 ? [0,64,65,66,67,68,69,70,72,78,84,85,86,87,92,98,99,100,102,103,104,105,106,108,109,110,111,112,130,131,132,133,134,148,149,150,154]
                 : [0,64,65,66,67,72,78,84,85,86,87,92,99,102,103,104,105,106,110];
-            int lastTick=AffineFamilies002?116:TranslationFamilies002?202:ExtendedBackFamilies002?154:110;
+            int lastTick=RemainingBackFamilies002?162:AffineFamilies002?116:TranslationFamilies002?202:ExtendedBackFamilies002?154:110;
             var cases = new List<Scenario>();
-            if (AffineFamilies002)
+            if(RemainingBackFamilies002)
+            {
+                foreach(var (label,species) in new (string,ushort)[] {("duskull",355),("carvanha",318),("ralts",280),("seedot",273),("shroomish",285)})
+                    foreach(uint pid in new uint[] {2,5,1})
+                        cases.Add(new($"{label}-pid{pid}",(SpeciesId)species,pid,false,true));
+                cases.Add(new("seedot-pid2-shiny-scenes-off-mono",(SpeciesId)273,2,true,false,true,true));
+            }
+            else if (AffineFamilies002)
             {
                 foreach(uint pid in new uint[] {2,5,1})
                 {
@@ -78,7 +88,8 @@ public partial class KnockoutPresentationGallery002 : Control
                     scenario.Player?SpeciesId.Ralts:scenario.Species,5,5,(ushort)(scenario.Player?1:0),20,
                     (ushort)(scenario.Player?0:1),20,[],null,new(1,2,3,4,1))
                     { PlayerIdentity003=scenario.Pid,OpponentIdentity003=scenario.Pid,
-                      OpponentShiny002=scenario.Shiny,PlayerStatus=PrimaryStatusCondition.Poison };
+                      PlayerShiny002=scenario.Player&&scenario.Shiny,
+                      OpponentShiny002=!scenario.Player&&scenario.Shiny,PlayerStatus=PrimaryStatusCondition.Poison };
                 int faintDuration=SourceFaintPresentation002.For(before,faintActor).Duration;
                 var faint = new BattleVisualEvent003(1,BattleVisualKind003.Faint,faintActor,faintDuration,before,before);
                 var reaction = SourceKnockoutReaction002.For(faint)!;

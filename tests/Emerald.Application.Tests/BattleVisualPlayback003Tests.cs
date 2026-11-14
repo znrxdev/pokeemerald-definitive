@@ -609,6 +609,43 @@ public sealed class BattleVisualPlayback003Tests
     }
 
     [Fact]
+    public void RotatingBackSurvivorFinishesBothDipsBeforeTheFaintContinuation()
+    {
+        var before = Snapshot(foeHp: 10) with
+        {
+            Player = (SpeciesId)273, PlayerIdentity003 = 2, PlayerName = "SEEDOT",
+            Opponent = SpeciesId.Ralts, OpponentName = "RALTS"
+        };
+        var after = before with { Revision = 2, OpponentHp = 0, Outcome = "Won" };
+        var visual = Ready(before);
+        visual.Commit(before, after, Turn(Damage(MoveId.Tackle, 10), NoAction, 60, 0, BattleStatus.Won));
+        for (int i = 0; i < 200 && visual.Sample.Event?.Kind != BattleVisualKind003.Faint; i++)
+            visual.Advance();
+        Assert.Equal(BattleVisualKind003.Faint, visual.Sample.Event!.Kind);
+        Assert.Equal(84, visual.Sample.Event.Duration);
+        visual.Advance(84);
+        Assert.Equal("Faint", visual.Sample.Event!.MessageTag008);
+        Assert.True(visual.ConfirmMessage());
+        var wait = visual.Sample.Event!;
+        Assert.NotNull(wait.WaitForKnockout002);
+        visual.Advance(14);
+        var halfway = Assert.Single(visual.Sample.Knockout002!);
+        Assert.Equal(98, halfway.Tick);
+        Assert.Equal(SourceAffinePose002.Identity with { DoubleSize = true }, halfway.Reaction.AffineAt(98));
+        Assert.Equal(wait.Id, visual.Sample.Event!.Id);
+        visual.Advance(32);
+        var complete = Assert.Single(visual.Sample.Knockout002!);
+        Assert.Equal(130, complete.Tick);
+        Assert.True(complete.Reaction.At(130).CallbackEnded);
+        Assert.Equal(wait.Id, visual.Sample.Event!.Id);
+        visual.Advance();
+        Assert.Null(visual.Sample.Event?.WaitForKnockout002);
+        Assert.Equal(before.RandomState, visual.Sample.Snapshot!.RandomState);
+        visual.CompleteForTest();
+        Assert.Equal(after, visual.Sample.Snapshot);
+    }
+
+    [Fact]
     public void FrontSurvivorKeepsItsImageTrackDuringTheMessageAndBlocksUntilTheSourceTaskFinishes()
     {
         var before = Snapshot(hp: 10, foeHp: 10) with { Player = SpeciesId.Ralts, Opponent = SpeciesId.Zigzagoon,

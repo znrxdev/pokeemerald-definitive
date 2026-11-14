@@ -45,4 +45,16 @@ public sealed class SourceObjAffine002Tests
         Assert.Equal((32,16),SourceObjAffine002.Sample(8,0,512,512,32,32));
         Assert.Equal((0,32),SourceObjAffine002.Sample(-30,0,272,173,64,64));
     }
+
+    [Theory]
+    [InlineData(255,7,-7,255,7,1,39,32)]
+    [InlineData(255,13,-13,255,7,1,39,32)]
+    [InlineData(251,50,-50,251,10,1,42,31)]
+    [InlineData(251,50,-50,251,-35,16,0,54)]
+    [InlineData(251,50,-50,251,35,-16,63,9)]
+    [InlineData(251,50,-50,251,-32,-32,-6,6)]
+    [InlineData(251,50,-50,251,32,32,69,57)]
+    public void BiosQ14CrossTermsRetainSignedArithmeticAndTheSourcePixelBoundary(
+        int pa,int pb,int pc,int pd,int dx,int dy,int x,int y)
+        => Assert.Equal((x,y),SourceObjAffine002.Sample(dx,dy,pa,pb,pc,pd,64,64));
 }

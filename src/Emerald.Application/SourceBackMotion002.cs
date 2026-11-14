@@ -13,7 +13,7 @@ public sealed class SourceBackMotion002
     public int Variant { get; }
     public static bool Supports(string family) => family is "BACK_ANIM_TRIANGLE_DOWN"
         or "BACK_ANIM_CONCAVE_ARC_LARGE" or "BACK_ANIM_CONCAVE_ARC_SMALL" or "BACK_ANIM_H_SLIDE"
-        or "BACK_ANIM_CONVEX_DOUBLE_ARC";
+        or "BACK_ANIM_CONVEX_DOUBLE_ARC" or "BACK_ANIM_H_VIBRATE";
 
     public SourceBackMotion002(string family, uint personality)
     {
@@ -25,6 +25,7 @@ public sealed class SourceBackMotion002
             _triangle = new(personality);
             Duration = _triangle.Duration;
         }
+        else if (family == "BACK_ANIM_H_VIBRATE") Duration = 43;
         else if (family == "BACK_ANIM_H_SLIDE")
         {
             _samples = 20 << Variant;
@@ -53,6 +54,9 @@ public sealed class SourceBackMotion002
     {
         if (_triangle is not null) return _triangle.At(age);
         if (age < 0 || age >= Duration - 1) return (0, 0);
+        if (_family == "BACK_ANIM_H_VIBRATE")
+            return age > 40 ? (0,0) : (CaptureVisual006.Sin(age * 128 / 40,
+                Variant == 0 ? 12 : Variant == 1 ? 9 : 6) * (age % 2 == 0 ? 1 : -1),0);
         if (_family == "BACK_ANIM_H_SLIDE")
             return HorizontalSlideAt(age, _samples);
         int cycle = age / (_samples + 1);

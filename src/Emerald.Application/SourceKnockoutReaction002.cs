@@ -40,7 +40,8 @@ public sealed class SourceKnockoutReaction002
         Family = actor == 0 ? family.Back : family.Front;
         if (actor == 0 && SourceBackMotion002.Supports(Family)) _motion = new(Family, personality);
         if (actor == 1) _frontTrack = SourceFrontFrameTrack002.For(species, Family);
-        if ((actor == 0 && Family is ("BACK_ANIM_V_STRETCH" or "BACK_ANIM_JOLT_RIGHT")) ||
+        if ((actor == 0 && Family is ("BACK_ANIM_V_STRETCH" or "BACK_ANIM_JOLT_RIGHT" or
+            "BACK_ANIM_H_SPRING_REPEATED" or "BACK_ANIM_SHRINK_GROW_VIBRATE" or "BACK_ANIM_DIP_RIGHT_SIDE")) ||
             (actor == 1 && Family == "ANIM_V_STRETCH" && _frontTrack is not null))
             _affine = new(Family, personality);
     }

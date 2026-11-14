@@ -2,6 +2,8 @@ namespace Emerald.Application;
 
 public readonly record struct SourceAffinePose002(int X, int Y, int PA, int PD, bool DoubleSize)
 {
+    public int PB {get;init;}
+    public int PC {get;init;}
     public static SourceAffinePose002 Identity => new(0,0,256,256,false);
 }
 
@@ -10,21 +12,28 @@ public readonly record struct SourceAffinePose002(int X, int Y, int PA, int PD, 
 public sealed class SourceAffineMotion002
 {
     private readonly bool _front;
+    private readonly string _family;
+    private readonly int _variant;
     private readonly int _samples, _amplitude, _cycles;
-    private readonly SourceAffinePose002[]? _jolt;
+    private readonly SourceAffinePose002[]? _frames;
     public int Duration { get; }
 
     public SourceAffineMotion002(string family, uint personality)
     {
-        if (family is not ("BACK_ANIM_V_STRETCH" or "ANIM_V_STRETCH" or "BACK_ANIM_JOLT_RIGHT"))
+        if (family is not ("BACK_ANIM_V_STRETCH" or "ANIM_V_STRETCH" or "BACK_ANIM_JOLT_RIGHT"
+            or "BACK_ANIM_H_SPRING_REPEATED" or "BACK_ANIM_SHRINK_GROW_VIBRATE" or "BACK_ANIM_DIP_RIGHT_SIDE"))
             throw new NotSupportedException("Unimplemented source affine callback " + family);
         _front = family == "ANIM_V_STRETCH";
+        _family = family;
         int variant = _front ? 2 : SourceBackMotion002.NatureVariant(personality);
-        if (family == "BACK_ANIM_JOLT_RIGHT")
+        _variant = variant;
+        if (family is "BACK_ANIM_JOLT_RIGHT" or "BACK_ANIM_DIP_RIGHT_SIDE")
         {
-            _jolt = Jolt(variant);
-            Duration = _jolt.Length + 1;
+            _frames = family == "BACK_ANIM_JOLT_RIGHT" ? Jolt(variant) : Dip(variant);
+            Duration = _frames.Length + 1;
         }
+        else if (family == "BACK_ANIM_H_SPRING_REPEATED") Duration = 67;
+        else if (family == "BACK_ANIM_SHRINK_GROW_VIBRATE") Duration = variant == 1 ? 43 : 83;
         else
         {
             _samples = variant == 0 ? 20 : variant == 1 ? 30 : 40;
@@ -37,7 +46,24 @@ public sealed class SourceAffineMotion002
     public SourceAffinePose002 At(int age)
     {
         if (age < 0 || age >= Duration - 1) return SourceAffinePose002.Identity;
-        if (_jolt is not null) return _jolt[age];
+        if (_frames is not null) return _frames[age];
+        if (_family == "BACK_ANIM_H_SPRING_REPEATED")
+        {
+            if (age > 64) return SourceAffinePose002.Identity;
+            int step = _variant == 2 ? 4 : 8;
+            int x = CaptureVisual006.Sin(age * step, _variant == 1 ? 8 : 16);
+            // BeginAffineAnim publishes identity over the wrapper's first PA.
+            int springPa = age == 0 ? 256 : 256 + CaptureVisual006.Sin(((age + 1) * step % 64) * 2,128);
+            return new(x,0,springPa,256,true);
+        }
+        if (_family == "BACK_ANIM_SHRINK_GROW_VIBRATE")
+        {
+            int maximum = _variant == 1 ? 40 : 80;
+            if (age > maximum) return SourceAffinePose002.Identity;
+            int period = _variant == 2 ? 80 : 40;
+            int sine = CaptureVisual006.Sin((age % period) * 256 / period,age % 2 == 0 ? 32 : 8);
+            return new(0,sine / 8,256 + sine,256 + sine,true);
+        }
         int cycle = age / (_samples + 2), n = age % (_samples + 2);
         if (n > _samples)
             return SourceAffinePose002.Identity with { DoubleSize = cycle < _cycles - 1 };
@@ -47,6 +73,28 @@ public sealed class SourceAffineMotion002
         int pa = 256 + CaptureVisual006.Sin(phase, 16);
         int pd = 256 - CaptureVisual006.Sin(phase, _amplitude) - CaptureVisual006.Sin(wobble, _amplitude / 5);
         return new(0, _front ? -(256 - pd) / 8 : 0, pa, pd, true);
+    }
+
+    private static SourceAffinePose002[] Dip(int variant)
+    {
+        // Folded source BIOS Q14 matrices for theta=(-j)&255, j0..8.
+        // Callback Q8 sine is a different table and would change PB by one.
+        int[] diagonal = [256,255,255,255,254,254,253,252,251];
+        int[] cross = [0,7,13,19,26,32,38,44,50];
+        int samples = variant == 0 ? 30 : variant == 1 ? 60 : 90;
+        int cycles = variant == 0 ? 2 : 1;
+        var frames = new List<SourceAffinePose002>();
+        for (int cycle = 0; cycle < cycles; cycle++)
+        {
+            for (int n = cycle == 0 ? 0 : 1; n <= samples; n++)
+            {
+                int j = CaptureVisual006.Sin(n * 128 / samples,8);
+                frames.Add(new(CaptureVisual006.Sin(j + 64,32) - 32,CaptureVisual006.Sin(j,32),
+                    diagonal[j],diagonal[j],true) {PB=cross[j],PC=-cross[j]});
+            }
+            frames.Add(SourceAffinePose002.Identity with {DoubleSize=cycle < cycles - 1});
+        }
+        return frames.ToArray();
     }
 
     private static SourceAffinePose002[] Jolt(int variant)

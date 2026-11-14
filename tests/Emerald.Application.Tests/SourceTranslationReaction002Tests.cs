@@ -88,10 +88,10 @@ public sealed class SourceTranslationReaction002Tests
     }
 
     [Fact]
-    public void AStillUnverifiedAffineFamilyDoesNotBecomeAnApproximateTranslation()
+    public void AStillUnverifiedFrontFamilyDoesNotBecomeAnApproximateTranslation()
     {
-        var reaction = SourceKnockoutReaction002.For(Clip(true, 273, 2))!;
-        Assert.Equal("BACK_ANIM_DIP_RIGHT_SIDE", reaction.Family);
+        var reaction = SourceKnockoutReaction002.For(Clip(false, 280, 2))!;
+        Assert.Equal("ANIM_V_SQUISH_AND_BOUNCE_SLOW", reaction.Family);
         Assert.Equal("SOURCE_FAMILY_PENDING", reaction.AnimationStatus);
         Assert.Null(reaction.CallbackCompleteTick);
         Assert.Throws<NotSupportedException>(() => reaction.At(65));
