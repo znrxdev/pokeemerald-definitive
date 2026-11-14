@@ -8,6 +8,8 @@ public partial class AmbientMapAnimation136 : Node
     public MapAnimationState State { get; private set; } = null!;
     private ImageTexture _texture = null!;
     private Image _image = null!;
+    internal bool SuppressUpload103 {get;set;}
+    internal long UploadedFrames103 {get;private set;}
     public override void _Ready()
     {
         var map = MapResourceBuilder.Read(MapName);
@@ -25,12 +27,22 @@ public partial class AmbientMapAnimation136 : Node
     }
     public void AdvanceTick()
     {
-        State.Advance(); Refresh();
+        if(State.Advance().Length>0)Refresh();
     }
     private void Refresh()
     {
+        if(SuppressUpload103)return;
         _image.SetData(_image.GetWidth(), _image.GetHeight(), false, Image.Format.Rgba8, State.AtlasRgba);
-        _texture.Update(_image);
+        // Pixel-only update: keep the TileSet resource and its geometry caches.
+        // ImageTexture.Update also emits Changed, invalidating every tile layer.
+        // Dimensions, format and mipmaps remain the validated initial values.
+        RenderingServer.Texture2DUpdate(_texture.GetRid(),_image,0);
+        UploadedFrames103++;
+    }
+    internal byte[] ReadGpuAtlas103()
+    {
+        using var image=_texture.GetImage();
+        return image.GetData();
     }
     public override void _PhysicsProcess(double delta) => AdvanceTick();
     public override void _ExitTree()

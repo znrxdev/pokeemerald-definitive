@@ -298,6 +298,7 @@ public partial class TraversalHost : Control
         {
             DriveNewGamePresentationValidation();
             if(AdvanceBattleVisual003())return;
+            if(PerformanceEnabled103&&DrivePerformance103())return;
             long next=_session.Snapshot.Tick+1;
             DriveWorldFixes001(next);
             if(_finishing)return;
@@ -313,9 +314,13 @@ public partial class TraversalHost : Control
             {var code=Enum.Parse<Key>(i.Key);Input.ParseInputEvent(new InputEventKey{PhysicalKeycode=code,Keycode=code,Pressed=i.Pressed});Input.FlushBufferedEvents();}
             if(_interiorReplay is not null)foreach(var i in _interiorReplay.Inputs.Where(i=>i.Tick==next))
             {var code=Enum.Parse<Key>(i.Key);Input.ParseInputEvent(new InputEventKey{PhysicalKeycode=code,Keycode=code,Pressed=i.Pressed});Input.FlushBufferedEvents();}
+            long logicStart103=PerformanceEnabled103?System.Diagnostics.Stopwatch.GetTimestamp():0;
             var snapshot=_session.Tick(HeldDirection(),_normalCampaign&&_held.Contains(Key.X));if(_replay is not null)_frames.Add(snapshot);
+            if(logicStart103!=0)RecordLogic103(logicStart103);
+            long atlasStart103=PerformanceEnabled103?System.Diagnostics.Stopwatch.GetTimestamp():0;
             if (_nodes[snapshot.Map].GetNodeOrNull<AmbientMapAnimation136>("AmbientAnimation136") is { } ambient)
                 ambient.AdvanceTick();
+            if(atlasStart103!=0)RecordAtlas103(atlasStart103);
             if(_eventReplay is not null)
             {
                 _eventFrames.Add(new(snapshot,_session.Events!.Snapshot));
@@ -347,10 +352,12 @@ public partial class TraversalHost : Control
     public override void _Process(double delta)
     {
         if(!_ready)return;
+        long visualStart103=PerformanceEnabled103?System.Diagnostics.Stopwatch.GetTimestamp():0;
 #if DEBUG
         long reviewStarted102=ReviewEnabled102?System.Diagnostics.Stopwatch.GetTimestamp():0;
 #endif
         float fraction=(float)Engine.GetPhysicsInterpolationFraction();UpdateVisual(fraction);
+        if(visualStart103!=0)RecordFrame103(delta,visualStart103);
 #if DEBUG
         if(reviewStarted102!=0&&_reviewCpu102.Count<18000)
         {

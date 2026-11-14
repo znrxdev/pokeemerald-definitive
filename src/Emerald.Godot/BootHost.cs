@@ -59,6 +59,12 @@ public partial class BootHost : Control
             if(args.Contains("--battle-animation-gallery003")){AddChild(new BattleAnimationGallery003{WaterMechanics002=args.Contains("--water-mechanics-gallery002"),Output=args.First(a=>a.StartsWith("--evidence-dir="))[15..],Size=Size});return;}
             if(args.Any(Legacy)){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://TraversalHost.tscn");return;}
             _replay=args.Any(a=>a.StartsWith("--new-game-validation=")||a.StartsWith("--wild-campaign-validation=")||a.StartsWith("--startup-world-validation=")||a.StartsWith("--world-fixes-validation="));_female=args.Contains("--new-game-may");
+            if(args.Contains("--performance103"))
+            {
+                if(!args.Any(a=>a.StartsWith("--save-dir="))||!args.Any(a=>a.StartsWith("--evidence-dir=")))
+                    throw new InvalidOperationException("Performance review requires explicit private save and evidence directories.");
+                _replay=true;
+            }
 #if DEBUG
             if (args.Contains("--pokedex-proof002") || args.Any(a =>
                 a.StartsWith("--running-proof002=", StringComparison.Ordinal) ||
