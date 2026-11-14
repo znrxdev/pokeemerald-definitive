@@ -20,7 +20,7 @@ public sealed class ShinyPlayback002Tests
 
     [Theory]
     [InlineData(false,0,92,190)][InlineData(true,0,92,190)]
-    [InlineData(true,1,26,124)][InlineData(false,1,36,130)]
+    [InlineData(true,1,26,124)][InlineData(false,1,121,215)]
     public void SinglesEntriesComposeTheVerifiedEffectWithoutChangingTheDomain(
         bool trainer,int actor,int firstTick,int duration)
     {
@@ -68,7 +68,7 @@ public sealed class ShinyPlayback002Tests
     {
         var playback=new BattleVisualPlayback003();playback.Observe(Snapshot(opponent:true),false);
         while(playback.Sample.Event?.Kind!=BattleVisualKind003.WildEntrance)Tick(playback);
-        for(int i=0;i<130;i++)Tick(playback);
+        for(int i=0;i<215;i++)Tick(playback);
         Assert.True(playback.WaitingForConfirmation);
         for(int frame=94;frame<=97;frame++)
         {

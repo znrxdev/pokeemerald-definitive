@@ -50,6 +50,8 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     public SourceWallyPresentation002.SendOut? WallySendOut002 { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public SourceSendOut002? NativeSendOut002 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public SourceWildEntrance002? NativeWild002 {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int NativeSendOutOffset002 {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -229,7 +231,8 @@ public sealed class BattleVisualPlayback003
         // Wally: first CB1 after the affine END clears ballAnimActive, Open+14.
         // Other entries compose at their existing presentation boundary; the
         // generic64/36-tick adapters are not new native absolute-frame claims.
-        int start = clip.NativeSendOut002 is { } native ? native.CryTick-clip.NativeSendOutOffset002 :
+        int start = clip.NativeWild002 is not null?SourceWildEntrance002.ShinyStart:
+            clip.NativeSendOut002 is { } native ? native.CryTick-clip.NativeSendOutOffset002 :
             clip.WallySendOut002 is not null ? SourceWallyPresentation002.BallReleaseCompleteTick :
             clip.Kind == BattleVisualKind003.WildEntrance ? clip.Duration : BattleEntranceTiming008.SendOutCryTick;
         return clip with
@@ -439,7 +442,13 @@ public sealed class BattleVisualPlayback003
                 else _pending.Enqueue(new(++_nextId,BattleVisualKind003.TrainerExit,1,35,_pending.Last().After,
                     Visual(raw,foeSendOut)){NativeSendOut002=opponentRelease});
             }
-            if(opponentRelease is not null)AddInitialSendOut002(opponentRelease,1,Visual(raw,foeSendOut),35);
+            if(!trainer&&!SourceWaterIntro002.Applies(raw)&&SourceSendOut002.Supports(raw.Opponent.Value))
+            {
+                var wild=new SourceWildEntrance002(raw.Opponent.Value,raw.OpponentIdentity003,battleScenes);
+                _pending.Enqueue(WithShinyEntry002(new(++_nextId,BattleVisualKind003.WildEntrance,1,wild.Duration,
+                    _pending.Last().After,Visual(raw,wildMessage)){NativeWild002=wild}));
+            }
+            else if(opponentRelease is not null)AddInitialSendOut002(opponentRelease,1,Visual(raw,foeSendOut),35);
             else Add(trainer?BattleVisualKind003.SendOut:BattleVisualKind003.WildEntrance,1,
                 trainer?BattleEntranceTiming008.SendOutTicks:BattleEntranceTiming008.WildTicksFor(raw),Visual(raw,trainer?foeSendOut:_waterIntroEnabled002?"":wildMessage),shinyIntroDelay002:trainer?4:0);
             if (!trainer) Add(BattleVisualKind003.AppearanceMessage,1,1,Visual(raw,wildMessage));

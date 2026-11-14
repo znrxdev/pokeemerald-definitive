@@ -114,7 +114,7 @@ public partial class BattleOverlay066 : Control
             snapshot?.Phase is "Message" or "Result"?snapshot.ExecutionId+":"+snapshot.Revision+":"+snapshot.Phase:null;
         if(arrow!=_arrowOwner008){_arrowOwner008=arrow;_messageClock008=0;}
         ObserveStarter008(snapshot);_snapshot=snapshot;Visible=snapshot is not null;
-        if(DexFrame008 is null&&_starterEntry008 is null&&WallyRecallFrame002 is null&&WallySendOutFrame002 is null&&NativeSendOut002 is null)_capturePalette008.Clear();QueueRedraw();
+        if(DexFrame008 is null&&_starterEntry008 is null&&WallyRecallFrame002 is null&&WallySendOutFrame002 is null&&NativeSendOut002 is null&&NativeWild002 is null)_capturePalette008.Clear();QueueRedraw();
     }
     private void Text(string text, int x, int y, int width,bool light=false)
     {
@@ -174,6 +174,7 @@ public partial class BattleOverlay066 : Control
             if(release.Animation.Player)showPlayerHud=release.Frame.HealthboxOffset.HasValue;
             else showOpponentHud=release.Frame.HealthboxOffset.HasValue;
         }
+        if(NativeWild002 is { } wildEntrance)showOpponentHud=wildEntrance.Frame.HealthboxOffset.HasValue;
         if (Visual003 is { Event: { Kind: BattleVisualKind003.Faint, WallyFaint002: false } faint } faintView &&
             faintView.Tick >= SourceCryBoundary001.FaintFallTick)
         {
@@ -184,6 +185,7 @@ public partial class BattleOverlay066 : Control
         {
             var hud=BattleLayout001.OpponentHud;
             int offset=nativeSendOut is {Animation.Player:false} opponentRelease?opponentRelease.Frame.HealthboxOffset??0:0;
+            if(NativeWild002 is { } wild)offset=wild.Frame.HealthboxOffset??0;
             Hud(hud with{X=hud.X+offset},s.OpponentName??DisplayName(s.Opponent),s.OpponentLevel,s.OpponentHp,s.OpponentMaxHp,s.OpponentStatus,false,s.OpponentGender,null);
         }
         if(showPlayerHud)
@@ -209,6 +211,8 @@ public partial class BattleOverlay066 : Control
         bool female = (player ? _snapshot?.PlayerGender : _snapshot?.OpponentGender) == BattleDisplayGender001.Female;
         string? entryResource=NativeSendOut002 is { } entry&&entry.Animation.Player==player
             ?entry.Animation.FrameResourceAt(entry.Tick,shiny,female):null;
+        if(!player&&NativeWild002 is { } wildEntry)
+            entryResource=wildEntry.Animation.FrameResourceAt(wildEntry.Tick,shiny,female);
         if ((entryResource??reactionView?.Reaction.FrameResourceAt(reactionView.Tick, shiny, female)) is { } resource)
         {
             if (!_reactionFrames002.TryGetValue(resource, out var texture))
@@ -223,6 +227,7 @@ public partial class BattleOverlay066 : Control
         var placed=BattleLayout001.Place(source.Ink,player);
         int drawnHeight=player?Math.Clamp(BattleLayout001.Commands.Y-placed.DrawY,0,source.Texture.GetHeight()):source.Texture.GetHeight();
         if(DrawNativeSendOutBattler002(source.Texture,placed.DrawX,placed.DrawY,player))return;
+        if(DrawNativeWild002(source.Texture,placed.DrawX,placed.DrawY,player))return;
         if (player && WallySendOutFrame002 is { } sendOut)
         {
             var texture = _capturePalette008.Texture(source.Texture, sendOut.MonPalette,
