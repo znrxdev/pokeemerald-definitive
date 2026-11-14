@@ -668,6 +668,18 @@
       "NormalSha256": "9f8b2e6b6878b86d8b668bf92db4c944c8a606f717ca6414f1f18d1c423017e1",
       "ShinyResource": "res://BattleAppearance002/316-back-female-shiny.png",
       "ShinySha256": "48d3c3e8295a99ab7eaf0b8b0f189b8538f3599f9c57b564ad1d6e84fb3da3c6"
+    },
+    {
+      "Species": 255,
+      "Player": true,
+      "Female": true,
+      "Source": "graphics/pokemon/torchic/backf.png",
+      "Palette": "graphics/pokemon/torchic/normal.pal",
+      "ShinyPalette": "graphics/pokemon/torchic/shiny.pal",
+      "NormalResource": "res://BattleAppearance002/255-back-female-normal.png",
+      "NormalSha256": "59df846c15d562c5ad58ed5a48102025a7665c311a081a723788a424d402782b",
+      "ShinyResource": "res://BattleAppearance002/255-back-female-shiny.png",
+      "ShinySha256": "be82763a36a53de95d5dc3ac6984586a017dbd7f0b1d4fa482233cc846dd7b2a"
     }
   ]
 }

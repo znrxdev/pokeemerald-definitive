@@ -88,10 +88,44 @@ public sealed class SourceTranslationReaction002Tests
     }
 
     [Fact]
+    public void FrontTranslationVectorsPreserveTheTwoRequestsAndTheSeparateGraphicWait()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "Corpus", "front-translation-source-vectors002.json");
+        using var document = JsonDocument.Parse(File.ReadAllBytes(path));
+        var cases = document.RootElement.GetProperty("Cases").EnumerateArray().ToArray();
+        Assert.Equal(5, cases.Length);
+        foreach (var row in cases)
+        {
+            ushort species = row.GetProperty("Species").GetUInt16();
+            int complete = row.GetProperty("Complete").GetInt32();
+            var reaction = SourceKnockoutReaction002.For(Clip(false, species, 2))!;
+            Assert.Equal(row.GetProperty("Family").GetString(), reaction.Family);
+            Assert.Equal(complete, reaction.CallbackCompleteTick);
+            Assert.Equal(complete + 1, reaction.WaitCompleteTick);
+            foreach (var frame in row.GetProperty("Samples").EnumerateArray())
+            {
+                int tick = frame[0].GetInt32();
+                Assert.Null(reaction.AffineAt(tick));
+                Assert.Equal(new(frame[1].GetInt32(), frame[2].GetInt32(), frame[5].GetInt32(), tick >= complete),
+                    reaction.At(tick));
+                Assert.Equal(frame[3].GetInt32(), reaction.GraphicFrameAt(tick));
+                Assert.Equal(frame[4].GetBoolean(), reaction.GraphicEndedAt(tick));
+            }
+        }
+        var duskull = SourceKnockoutReaction002.For(Clip(false, 355, 2))!;
+        Assert.Equal(new(-1, -1, 2, false), duskull.At(66));
+        Assert.Equal(new(-2, -2, 2, false), duskull.At(67));
+        Assert.Equal(new(-1, -1, 0, true), duskull.At(143));
+        var seedot = SourceKnockoutReaction002.For(Clip(false, 273, 2))!;
+        Assert.Equal(new(1, 0, 2, false), seedot.At(131));
+        Assert.Equal(new(0, 0, 2, false), seedot.At(132));
+    }
+
+    [Fact]
     public void AStillUnverifiedFrontFamilyDoesNotBecomeAnApproximateTranslation()
     {
-        var reaction = SourceKnockoutReaction002.For(Clip(false, 261, 2))!;
-        Assert.Equal("ANIM_V_SHAKE", reaction.Family);
+        var reaction = SourceKnockoutReaction002.For(Clip(false, 258, 2))!;
+        Assert.Equal("ANIM_CIRCULAR_STRETCH_TWICE", reaction.Family);
         Assert.Equal("SOURCE_FAMILY_PENDING", reaction.AnimationStatus);
         Assert.Null(reaction.CallbackCompleteTick);
         Assert.Throws<NotSupportedException>(() => reaction.At(65));

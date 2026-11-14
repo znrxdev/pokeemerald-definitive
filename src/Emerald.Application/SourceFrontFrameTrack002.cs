@@ -63,8 +63,8 @@ public sealed record SourceFrontFrameTrack002(ushort Species, string Family,
             ?? throw new InvalidDataException("Empty source front frame tracks.");
         if (document.Schema != 1 || document.Species.Length == 0 ||
             document.Species.Select(row => row.Species).Distinct().Count() != document.Species.Length ||
-            document.Species.Any(row => row.Species == 0 || row.Family is not
-                ("ANIM_H_SLIDE" or "ANIM_V_STRETCH" or "ANIM_V_SQUISH_AND_BOUNCE" or "ANIM_V_SQUISH_AND_BOUNCE_SLOW") ||
+            document.Species.Any(row => row.Species == 0 || !SourceFrontMotion002.Supports(row.Family) && row.Family is not
+                ("ANIM_V_STRETCH" or "ANIM_V_SQUISH_AND_BOUNCE" or "ANIM_V_SQUISH_AND_BOUNCE_SLOW") ||
                 row.Steps.Length == 0 || row.Steps.Any(step => step.Duration <= 0 || step.Frame is < 0 or > 1) ||
                 row.Steps.Sum(step => step.Duration) > 512 || row.Steps[0].Frame != 0 || row.Steps[^1].Frame != 0 ||
                 !Resource(row.NormalSecondResource, row.NormalSecondSHA256) ||

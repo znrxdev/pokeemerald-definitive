@@ -350,6 +350,188 @@
       "FemaleNormalSecondSHA256": "9eb06629236ea0e81b771d9492062f4182af3d5b0e61206d1c1be289dc490ba9",
       "FemaleShinySecondResource": "res://BattleFrontFrames002/316-female-shiny-1.png",
       "FemaleShinySecondSHA256": "040e45de2cf3b734170e002e85c07193181a03f37ef845cec1cb672e890d4fe9"
+    },
+    {
+      "Species": 255,
+      "Family": "ANIM_V_JUMPS_SMALL",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 7
+        },
+        {
+          "Frame": 1,
+          "Duration": 4
+        },
+        {
+          "Frame": 0,
+          "Duration": 4
+        },
+        {
+          "Frame": 1,
+          "Duration": 4
+        },
+        {
+          "Frame": 0,
+          "Duration": 4
+        },
+        {
+          "Frame": 1,
+          "Duration": 4
+        },
+        {
+          "Frame": 0,
+          "Duration": 10
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/255-normal-1.png",
+      "NormalSecondSHA256": "11e3413a2a545414bc94c93544824e969f5b76337481fd7b2b01fa72fc032770",
+      "ShinySecondResource": "res://BattleFrontFrames002/255-shiny-1.png",
+      "ShinySecondSHA256": "777a867581822af3bfeabf1e9666f06ba75b40819b5a2c83af34b739caab1698"
+    },
+    {
+      "Species": 261,
+      "Family": "ANIM_V_SHAKE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 10
+        },
+        {
+          "Frame": 1,
+          "Duration": 44
+        },
+        {
+          "Frame": 0,
+          "Duration": 10
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/261-normal-1.png",
+      "NormalSecondSHA256": "bdb36a825d9ea94ea526dba9021e69004362a2f00b7ab676377631b4594191a6",
+      "ShinySecondResource": "res://BattleFrontFrames002/261-shiny-1.png",
+      "ShinySecondSHA256": "f9c371f620557af64a8d2606265bde1e6f66381e35d1ccbedce88f9dcdf24955"
+    },
+    {
+      "Species": 273,
+      "Family": "ANIM_V_JUMPS_H_JUMPS",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 10
+        },
+        {
+          "Frame": 1,
+          "Duration": 10
+        },
+        {
+          "Frame": 0,
+          "Duration": 10
+        },
+        {
+          "Frame": 1,
+          "Duration": 10
+        },
+        {
+          "Frame": 0,
+          "Duration": 10
+        },
+        {
+          "Frame": 1,
+          "Duration": 10
+        },
+        {
+          "Frame": 0,
+          "Duration": 10
+        },
+        {
+          "Frame": 1,
+          "Duration": 10
+        },
+        {
+          "Frame": 0,
+          "Duration": 10
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/273-normal-1.png",
+      "NormalSecondSHA256": "0a629f5830d9ff6f138e0fad406595e71b13cdd857a0b59cb63a98aeac7b7d1b",
+      "ShinySecondResource": "res://BattleFrontFrames002/273-shiny-1.png",
+      "ShinySecondSHA256": "5a8e661039154819a0f8a9ca00dd6f9c893b8ed0c3294aaf831f764d0b7ec10c"
+    },
+    {
+      "Species": 276,
+      "Family": "ANIM_V_JUMPS_BIG",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 5
+        },
+        {
+          "Frame": 1,
+          "Duration": 15
+        },
+        {
+          "Frame": 0,
+          "Duration": 2
+        },
+        {
+          "Frame": 1,
+          "Duration": 2
+        },
+        {
+          "Frame": 0,
+          "Duration": 2
+        },
+        {
+          "Frame": 1,
+          "Duration": 2
+        },
+        {
+          "Frame": 0,
+          "Duration": 2
+        },
+        {
+          "Frame": 1,
+          "Duration": 2
+        },
+        {
+          "Frame": 0,
+          "Duration": 1
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/276-normal-1.png",
+      "NormalSecondSHA256": "2726c7ff655fbc3657aa1e5abc6c5b2a81bab3d4757e8c4c1fde22ce39befe4f",
+      "ShinySecondResource": "res://BattleFrontFrames002/276-shiny-1.png",
+      "ShinySecondSHA256": "cc9a6b83e462811d541d772de67730788eed530285db27bbc4e878c7121cd5a3"
+    },
+    {
+      "Species": 355,
+      "Family": "ANIM_ZIGZAG_FAST",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 15
+        },
+        {
+          "Frame": 1,
+          "Duration": 15
+        },
+        {
+          "Frame": 0,
+          "Duration": 15
+        },
+        {
+          "Frame": 1,
+          "Duration": 15
+        },
+        {
+          "Frame": 0,
+          "Duration": 15
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/355-normal-1.png",
+      "NormalSecondSHA256": "2162917bc5365c8aa74f2505965ef347150f4ee223df24293159856d57c83d20",
+      "ShinySecondResource": "res://BattleFrontFrames002/355-shiny-1.png",
+      "ShinySecondSHA256": "bea014e024c9f3ee37d580aa31333ef37571b77bd1d5a406c12864e7bd647098"
     }
   ]
 }

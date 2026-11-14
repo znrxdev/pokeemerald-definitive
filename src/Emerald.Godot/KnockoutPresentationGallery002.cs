@@ -14,6 +14,7 @@ public partial class KnockoutPresentationGallery002 : Control
     public bool AffineFamilies002 { get; set; }
     public bool RemainingBackFamilies002 {get;set;}
     public bool FrontSquishFamilies002 { get; set; }
+    public bool FrontTranslations002 { get; set; }
     private sealed record Scenario(string Name, SpeciesId Species, uint Pid, bool Mono, bool Scenes,
         bool Player = true, bool Shiny = false, bool Female = false);
     public override async void _Ready()
@@ -31,7 +32,11 @@ public partial class KnockoutPresentationGallery002 : Control
             sound = new() { BattleCries002 = cries }; AddChild(sound);
             var rows = new List<object>();
             var cryObservations = new List<object>();
-            int[] observed = FrontSquishFamilies002
+            int[] observed = FrontTranslations002
+                ? [0,64,65,66,67,68,72,73,74,76,77,81,82,83,85,89,90,94,98,99,100,
+                   101,102,103,104,105,106,110,111,120,121,122,129,130,131,132,140,141,
+                   142,143,155,156,157,158,160]
+                : FrontSquishFamilies002
                 ? [0,64,65,66,67,68,71,72,74,79,80,81,82,83,84,88,90,94,98,105,
                    107,110,111,115,116,117,118,119,120,125,126,127,128,132,133,134,
                    135,137,138,139,142,143,145,146,147,148,163,164,165,166,167,169]
@@ -44,10 +49,19 @@ public partial class KnockoutPresentationGallery002 : Control
                 : ExtendedBackFamilies002
                 ? [0,64,65,66,67,68,69,70,72,78,84,85,86,87,92,98,99,100,102,103,104,105,106,108,109,110,111,112,130,131,132,133,134,148,149,150,154]
                 : [0,64,65,66,67,72,78,84,85,86,87,92,99,102,103,104,105,106,110];
-            int lastTick = FrontSquishFamilies002 ? 169 : RemainingBackFamilies002 ? 162
+            int lastTick = FrontTranslations002 ? 160 : FrontSquishFamilies002 ? 169 : RemainingBackFamilies002 ? 162
                 : AffineFamilies002 ? 116 : TranslationFamilies002 ? 202 : ExtendedBackFamilies002 ? 154 : 110;
             var cases = new List<Scenario>();
-            if (FrontSquishFamilies002)
+            if (FrontTranslations002)
+            {
+                foreach (var (label, species) in new (string, ushort)[]
+                {
+                    ("torchic",255), ("poochyena",261), ("seedot",273), ("taillow",276), ("duskull",355)
+                })
+                    cases.Add(new(label + "-front", (SpeciesId)species, 5, false, true, false));
+                cases.Add(new("duskull-front-shiny-scenes-off-mono", (SpeciesId)355, 2, true, false, false, true));
+            }
+            else if (FrontSquishFamilies002)
             {
                 foreach (var (label, species) in new (string, ushort)[]
                 {

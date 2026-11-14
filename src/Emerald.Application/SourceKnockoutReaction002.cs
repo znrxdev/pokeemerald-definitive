@@ -13,6 +13,7 @@ public sealed class SourceKnockoutReaction002
     private sealed record Document(int Schema, bool AfterKo, SpeciesFamily[] Species);
     private static readonly Document Data = Load();
     private readonly SourceBackMotion002? _motion;
+    private readonly SourceFrontMotion002? _frontMotion;
     private readonly SourceFrontFrameTrack002? _frontTrack;
     private readonly SourceAffineMotion002? _affine;
     public readonly record struct Pose(int X, int Y, int CallbackCounter, bool CallbackEnded);
@@ -21,9 +22,10 @@ public sealed class SourceKnockoutReaction002
     public uint Personality { get; }
     public long Sequence { get; }
     public string Family { get; }
-    public string AnimationStatus => _motion is null && _frontTrack is null && _affine is null ? "SOURCE_FAMILY_PENDING" : "SOURCE_CALLBACK_AVAILABLE";
-    public int? CallbackCompleteTick => _affine is not null ? Math.Max(66 + _affine.Duration, (_frontTrack?.EndTick ?? 0) + 1)
-        : _frontTrack is { } track ? Math.Max(109, track.EndTick + 1) : _motion is null ? null : 66 + _motion.Duration;
+    private int? MotionDuration => _affine?.Duration ?? _frontMotion?.Duration ?? _motion?.Duration;
+    public string AnimationStatus => MotionDuration is null ? "SOURCE_FAMILY_PENDING" : "SOURCE_CALLBACK_AVAILABLE";
+    public int? CallbackCompleteTick => MotionDuration is { } duration
+        ? Math.Max(66 + duration, (_frontTrack?.EndTick ?? 0) + 1) : null;
     public int? WaitCompleteTick => CallbackCompleteTick + 1;
     public int GraphicFrameAt(int tick) => _frontTrack?.FrameAt(tick) ?? 0;
     public bool GraphicEndedAt(int tick) => _frontTrack is null || tick < 65 || tick >= _frontTrack.EndTick;
@@ -39,7 +41,12 @@ public sealed class SourceKnockoutReaction002
             ?? throw new NotSupportedException("Source KO reaction family unavailable for " + species);
         Family = actor == 0 ? family.Back : family.Front;
         if (actor == 0 && SourceBackMotion002.Supports(Family)) _motion = new(Family, personality);
-        if (actor == 1) _frontTrack = SourceFrontFrameTrack002.For(species, Family);
+        if (actor == 1)
+        {
+            _frontTrack = SourceFrontFrameTrack002.For(species, Family);
+            if (_frontTrack is not null && SourceFrontMotion002.Supports(Family))
+                _frontMotion = new(Family);
+        }
         if ((actor == 0 && Family is ("BACK_ANIM_V_STRETCH" or "BACK_ANIM_JOLT_RIGHT" or
             "BACK_ANIM_H_SPRING_REPEATED" or "BACK_ANIM_SHRINK_GROW_VIBRATE" or "BACK_ANIM_DIP_RIGHT_SIDE")) ||
             (actor == 1 && _frontTrack is not null &&
@@ -62,15 +69,21 @@ public sealed class SourceKnockoutReaction002
     public Pose At(int tick)
     {
         if (tick < 0) throw new ArgumentOutOfRangeException(nameof(tick));
-        if (_motion is null && _frontTrack is null && _affine is null) throw new NotSupportedException("Unimplemented source KO family " + Family);
+        if (MotionDuration is null) throw new NotSupportedException("Unimplemented source KO family " + Family);
         if (tick < 66) return new(0, 0, tick == 65 ? 1 : 0, false);
-        (int X, int Y) initial = _motion?.At(0) ?? (0, 0);
+        (int X, int Y) initial = _motion?.At(0) ?? _frontMotion?.At(0, (0, 0)) ?? (0, 0);
         if (tick == 66) return new(initial.X, initial.Y, 2, false);
-        var (x, y) = _motion?.At(tick - 67) ?? SourceBackMotion002.HorizontalSlideAt(tick - 67, 40);
+        int age = tick - 67;
+        bool ended = tick >= CallbackCompleteTick;
+        if (_frontMotion is { } front)
+        {
+            var position = front.At(age, initial);
+            return new(position.X, position.Y, ended ? 0 : 2, ended);
+        }
+        var (x, y) = _motion?.At(age) ?? (0, 0);
         if (AffineAt(tick) is { } affine) { x = affine.X; y = affine.Y; }
         // The second Task_HandleMonAnimation clears the counters but keeps
         // the first callback's x2/y2. Preserve that source residual explicitly.
-        bool ended = tick >= CallbackCompleteTick;
         return new(x + initial.X, y + initial.Y, ended ? 0 : 2, ended);
     }
 

@@ -29,7 +29,8 @@ public partial class TraversalHost
         var world = _session.Snapshot;
         bool press = _route102ProofFrames % 8 == 0;
         bool read = _route102ProofMode == "surf-resolution-read";
-        bool defeat = _route102ProofMode == "surf-defeat";
+        bool land = _route102ProofMode == "land-defeat";
+        bool defeat = land || _route102ProofMode == "surf-defeat";
         _surfEncounterInputSha002 ??= ProfileProofSaveHash002();
         _surfResolutionInitial002 ??= SurfResolutionState002();
         Inject(null);
@@ -44,8 +45,9 @@ public partial class TraversalHost
         {
             var raw = battle.Snapshot;
             _surfEncounterEntry002 ??= raw;
-            if (raw.Terrain002 != CampaignBattleTerrain002.Pond || _session.SaveBlockedReason is null)
-                throw new InvalidOperationException("Water Battle must own input and its source terrain.");
+            if (raw.Terrain002 != (land ? CampaignBattleTerrain002.Grass : CampaignBattleTerrain002.Pond) ||
+                _session.SaveBlockedReason is null)
+                throw new InvalidOperationException("Battle must own input and preserve the encounter terrain.");
             if (!_surfResolutionPhases002.Contains(raw.Phase))
             {
                 _surfResolutionPhases002.Add(raw.Phase);
@@ -56,7 +58,9 @@ public partial class TraversalHost
             if (defeat && visual.Knockout002 is { } reactions)
                 foreach (var reaction in reactions)
                 {
-                    if (reaction.Reaction.Actor != 1 || reaction.Tick is not (66 or 116 or 125 or 126 or 146 or 147 or 148))
+                    bool boundary = land ? reaction.Tick is 66 or 106 or 119 or 120 or 130 or 131 or 132
+                        : reaction.Tick is 66 or 116 or 125 or 126 or 146 or 147 or 148;
+                    if (reaction.Reaction.Actor != 1 || !boundary)
                         continue;
                     if (!_surfDefeatReactionSamples002.Add((reaction.Reaction.Sequence, reaction.Tick)))
                         continue;
@@ -110,7 +114,7 @@ public partial class TraversalHost
             if (raw.Phase == "Moves")
             {
                 int slot = Enumerable.Range(0, raw.Moves.Count).First(index => raw.Moves[index].Pp > 0 &&
-                    raw.Moves[index].Id != MoveId.Surf);
+                    (land ? raw.Moves[index].Id == MoveId.Leer : raw.Moves[index].Id != MoveId.Surf));
                 TrainerProofKey(raw.MoveSelection == slot ? Key.Z : SurfProofNavigation002(raw.MoveSelection, slot));
                 return;
             }
@@ -165,6 +169,13 @@ public partial class TraversalHost
             return;
         if (_surfEncounterEntry002 is null)
         {
+            if (land)
+            {
+                if (_session.IsSurfing002 || world is not { Map: "MAP_ROUTE102", Y: 5, X: 38 or 39 })
+                    throw new InvalidOperationException("The land proof left its two source grass tiles.");
+                Inject((world.X == 39 ? Facing.Left : Facing.Right).ToString());
+                return;
+            }
             if (!_session.IsSurfing002 || world is not { Map: "MAP_ROUTE102", Y: 2, X: 40 or 41 })
                 throw new InvalidOperationException("Prepared water entry has left its ordinary source pond.");
             Inject((world.X == 41 ? Facing.Left : Facing.Right).ToString());
@@ -212,7 +223,8 @@ public partial class TraversalHost
     private void FinishSurfResolutionProof002(bool read)
     {
         var results = _session.LastWildResults;
-        bool defeat = _route102ProofMode == "surf-defeat";
+        bool land = _route102ProofMode == "land-defeat";
+        bool defeat = land || _route102ProofMode == "surf-defeat";
         if (!read && (defeat ? _session.Whiteout is not { Phase: "Completed" } || _session.IsSurfing002 :
             !results.Any(row => row.Capture is { Success: true }) || !_session.IsSurfing002))
             throw new InvalidOperationException("Expected a real capture or complete shared whiteout.");
@@ -223,7 +235,8 @@ public partial class TraversalHost
         using var output = System.IO.File.Open(Path.Combine(_evidence!, "surf-resolution002.json"), FileMode.CreateNew);
         JsonSerializer.Serialize(output, new
         {
-            Status = "PASS_DIRECTED_PREPARED_SURF", Read = read, Mode = _route102ProofMode,
+            Status = land ? "PASS_DIRECTED_PREPARED_LAND" : "PASS_DIRECTED_PREPARED_SURF",
+            Read = read, Mode = _route102ProofMode,
             Process = System.Environment.ProcessId, CappedFps = Engine.MaxFps,
             world.Map, world.X, world.Y, world.Elevation, _session.IsSurfing002, _session.SourceMapMusic005,
             Initial = _surfResolutionInitial002, Final = SurfResolutionState002(),

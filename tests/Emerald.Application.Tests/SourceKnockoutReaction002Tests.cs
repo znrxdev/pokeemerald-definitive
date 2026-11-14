@@ -86,7 +86,7 @@ public sealed class SourceKnockoutReaction002Tests
         var clip = Clip(2, actor: 0);
         var reaction = SourceKnockoutReaction002.For(clip with
         {
-            Before = clip.Before with { Opponent = SpeciesId.Poochyena }
+            Before = clip.Before with { Opponent = SpeciesId.Mudkip }
         })!;
         Assert.Equal("SOURCE_FAMILY_PENDING", reaction.AnimationStatus);
         Assert.Null(reaction.CallbackCompleteTick);

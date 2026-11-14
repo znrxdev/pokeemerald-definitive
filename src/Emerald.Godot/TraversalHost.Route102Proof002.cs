@@ -83,7 +83,7 @@ public partial class TraversalHost
             {DriveSurfProof002();return;}
             if (_route102ProofMode is "surf-encounter" or "surf-encounter-read" or "surf-attack")
             { DriveSurfEncounterProof002(); return; }
-            if (_route102ProofMode is "surf-capture" or "surf-defeat" or "surf-resolution-read")
+            if (_route102ProofMode is "surf-capture" or "surf-defeat" or "surf-resolution-read" or "land-defeat")
             { DriveSurfResolutionProof002(); return; }
             if (_route102ProofMode is "surf-pc" or "surf-pc-read")
             { DriveWaterPcProof002(); return; }
