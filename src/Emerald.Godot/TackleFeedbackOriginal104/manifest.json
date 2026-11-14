@@ -1,0 +1,90 @@
+{
+  "Status": "SOURCE_PCM_PROJECTION_VERIFIED",
+  "ForgePlanSHA256": "15d0306d97e86b0969a9edf7b4456ce9d2937b9ce7eda9f21661872f85cd25b5",
+  "ForgeManifestSHA256": "ad23a3b2c444d2aa25a1408bcf61570e7cc8b7a044a77eeff38f4cf660daa062",
+  "ForgeModules": {
+    "__init__.py": "886d4dc3d1ce2293f021d03cd51edb706006f0b503eb3ad0919970de2311ec0c",
+    "core.py": "df1fae4e973f980fdddccca66e56ad8054779fccd0a9ac9036d70d448ea4172a",
+    "source_assets.py": "4bc754bd08bf4352290568d286c2345daf39762643d17720823363b3f819d692",
+    "publication.py": "eaed305d31da18ecb93318b6e9a4035390abac4d619a5f020b9efd7fcdfb09c2",
+    "pilot_policy.py": "f6510eef8f6e0e5403a8a2bab2ad39f457d75db45d7a7f111501102f9400c87c"
+  },
+  "RendererSHA256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+  "Audio": {
+    "se_not_effective.wav": {
+      "SHA256": "47ec8a21c81fd64a426cb390af18762dc65521a7552850a77168a9295f8fd42a",
+      "Frames": 18685,
+      "Command": [
+        "C:\\Users\\PC\\Documents\\Codex\\opening-route103-full-campaign-001\\tools\\original-audio005\\build-a047cdef\\poryaaaa_render.exe",
+        "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+        "rs_sfx_1",
+        "--midi",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\tackle-feedback-audio104\\forge-output\\source\\sound\\songs\\midi\\se_not_effective.mid",
+        "--player",
+        "se1",
+        "--song-volume",
+        "110",
+        "--reverb",
+        "50",
+        "--quantize",
+        "--gba-tempo-grid",
+        "--pcm-mix-rate",
+        "42048",
+        "--polyphony",
+        "5",
+        "--sample-rate",
+        "44100",
+        "--loop-count",
+        "1",
+        "--fadeout",
+        "0",
+        "--tail",
+        "0.12",
+        "--output",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\tackle-feedback-audio104\\projected\\se_not_effective.wav"
+      ]
+    },
+    "se_super_effective.wav": {
+      "SHA256": "59c22043f4c3dad96af6d943b18c48e7f07eba24e22222fec13ac0ef2a6bda68",
+      "Frames": 70369,
+      "Command": [
+        "C:\\Users\\PC\\Documents\\Codex\\opening-route103-full-campaign-001\\tools\\original-audio005\\build-a047cdef\\poryaaaa_render.exe",
+        "C:\\Users\\PC\\Documents\\Codex\\2026-10-17\\fase-experimental-integraci-n-de-pokeemerald\\work\\pokeemerald-expansion",
+        "rs_sfx_1",
+        "--midi",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\tackle-feedback-audio104\\forge-output\\source\\sound\\songs\\midi\\se_super_effective.mid",
+        "--player",
+        "se1",
+        "--song-volume",
+        "110",
+        "--reverb",
+        "50",
+        "--quantize",
+        "--gba-tempo-grid",
+        "--pcm-mix-rate",
+        "42048",
+        "--polyphony",
+        "5",
+        "--sample-rate",
+        "44100",
+        "--loop-count",
+        "1",
+        "--fadeout",
+        "0",
+        "--tail",
+        "0.12",
+        "--output",
+        "C:\\Users\\PC\\Documents\\Codex\\campaign002-route102-petalburg-scott-001\\work\\tackle-feedback-audio104\\projected\\se_super_effective.wav"
+      ]
+    }
+  },
+  "SourceHashes": {
+    "sound/song_table.inc": "52b8fcce75712ab50632f9b51ad4197efc52e5cf6882735746ca989e891159c5",
+    "sound/songs/midi/midi.cfg": "2a8258360375a167c0f4c231b14d15e601d28afa79b145938bf37efd4e6eb2fa",
+    "sound/songs/midi/se_not_effective.mid": "3e1c034ba93b3bcb388fb1558d5537ee33171404b65d2b0d083ab78025a5c1af",
+    "sound/songs/midi/se_not_effective.s": "3aeed34bbc4f446cedf74f20df1cd8382b0d6eb93bc8b1cc5b4d8541566200e3",
+    "sound/songs/midi/se_super_effective.mid": "3786e07d95bb0e28b2d28a28b5b88a3160d664c220d335368748f698df16a899",
+    "sound/songs/midi/se_super_effective.s": "0f158c28e325b971fb137ebbae48e72c4a39618b1d963d5c75ae859db32cba51",
+    "src/battle_move_resolution.c": "4d3cae5c145633a395e02f47e9c3ad88974ec75e3045666b50c8a81910b29c97"
+  }
+}

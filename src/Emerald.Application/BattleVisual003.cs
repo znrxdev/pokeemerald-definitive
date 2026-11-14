@@ -10,7 +10,7 @@ public static class BattleTransitionRules003
         =>trainer?enemyLevel<playerLevel?BattleTransition003.PokeballsTrail:BattleTransition003.AngledWipes
             :enemyLevel<playerLevel?BattleTransition003.Slice:BattleTransition003.WhiteBars;
 }
-public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats,BounceCharge002,BounceStrike002,ItemUse002,StatChange002,TrainerPartySummary002 }
+public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats,BounceCharge002,BounceStrike002,ItemUse002,StatChange002,TrainerPartySummary002,HitFeedback104 }
 public sealed record BattleLevelView013(SpeciesId Species,string Name,byte Level,bool Active,DerivedStats Before,DerivedStats After);
 public static class BattleEntranceTiming008
 {
@@ -36,6 +36,8 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SourceStatItemPresentation002? StatChange002 { get; init; }
     public bool Automatic002 {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool NativeTackle104=>Kind==BattleVisualKind003.Move&&Move==MoveId.Tackle&&Hit;
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public long? WaitForKnockout002 { get; init; }
     public bool RequiresConfirmation => !Automatic002 && Kind is (BattleVisualKind003.AppearanceMessage or BattleVisualKind003.Message or BattleVisualKind003.LevelStats);
@@ -59,11 +61,13 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     // Cue availability records source MIDI provenance separately from native
     // audiovisual equivalence and audible owner verification.
     public BattleSoundCue003 Sound => new(
-        StatChange002?.Sound ?? (WallyRecall002 ? SourceWallyPresentation002.RecallSound :
+        StatChange002?.Sound ?? (NativeTackle104?SourceTacklePresentation104.Sound:
+            Kind==BattleVisualKind003.HitFeedback104?MessageTag008??"SE_EFFECTIVE":
+            WallyRecall002 ? SourceWallyPresentation002.RecallSound :
             Kind == BattleVisualKind003.Faint && !WallyFaint002 ? "SE_FAINT" :
             Kind == BattleVisualKind003.ItemUse002 ? "SE_USE_ITEM" :
             Move is { } move ? $"move:{move}:{Kind}" : $"battle:{Kind}"),
-        WallyRecall002 || Kind == BattleVisualKind003.Faint && !WallyFaint002 ||
+        NativeTackle104 || Kind==BattleVisualKind003.HitFeedback104 || WallyRecall002 || Kind == BattleVisualKind003.Faint && !WallyFaint002 ||
             Kind is BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002
             or BattleVisualKind003.ItemUse002 or BattleVisualKind003.StatChange002
             ? BattleSoundAvailability003.SourceMidiRendered : BattleSoundAvailability003.NotAvailable);
@@ -628,8 +632,11 @@ public sealed class BattleVisualPlayback003
                     }
                     else if (move == MoveId.Bounce && action.Hit && action.Damage is {TypeMultiplier:>0})
                         Add(BattleVisualKind003.BounceStrike002,actor,SourceBouncePresentation002.StrikeTicks,current,move);
-                    else if (action.AvoidedAirborne002 || move == MoveId.Bounce)
-                        Add(BattleVisualKind003.Outcome,actor,30,current);
+                    else if (action.AvoidedAirborne002 || move == MoveId.Bounce ||
+                        move==MoveId.Tackle&&(!action.Hit||action.Damage is not {TypeMultiplier:>0}))
+                        Add(BattleVisualKind003.Outcome,actor,move==MoveId.Tackle?32:30,current);
+                    else if(move==MoveId.Tackle&&!_battleScenes002)
+                        Add(BattleVisualKind003.Outcome,actor,32,current);
                     else if (move is MoveId.Bind or MoveId.Wrap or MoveId.Rollout or MoveId.Stockpile or MoveId.SpitUp or MoveId.Swallow or MoveId.Soak)
                         Add(BattleVisualKind003.Outcome,actor,30,current);
                     else
@@ -655,7 +662,10 @@ public sealed class BattleVisualPlayback003
                     }
                     else
                     {
-                        if(move != MoveId.Bounce && action.Hit && MoveCatalog.Get(move).Category!=MoveCategory.Status && action.Damage is {TypeMultiplier:>0})
+                        if(move==MoveId.Tackle&&action.Hit&&action.Damage is {TypeMultiplier:>0} tackled)
+                            _pending.Enqueue(new(++_nextId,BattleVisualKind003.HitFeedback104,actor^1,SourceTacklePresentation104.HitFeedbackTicks,current,current,move)
+                            {MessageTag008=tackled.TypeMultiplier>1?"SE_SUPER_EFFECTIVE":tackled.TypeMultiplier<1?"SE_NOT_EFFECTIVE":"SE_EFFECTIVE"});
+                        else if(move != MoveId.Bounce && action.Hit && MoveCatalog.Get(move).Category!=MoveCategory.Status && action.Damage is {TypeMultiplier:>0})
                             Add(BattleVisualKind003.Impact,actor^1,8,current,move);
                         if(action.Damage is {Damage:>0} damage)
                         {
@@ -865,7 +875,7 @@ public static class MoveVisualRules003
         MoveId.ConfuseRay=>76,MoveId.Supersonic=>44,MoveId.FocusEnergy=>56,
         MoveId.WaterGun=>52,MoveId.Ember=>42,MoveId.Confusion=>44,MoveId.Recover=>42,
         MoveId.Growl or MoveId.StringShot or MoveId.SandAttack=>36,
-        MoveId.QuickAttack=>22,MoveId.Scratch=>26,MoveId.Tackle=>24,MoveId.Pound=>16,
+        MoveId.QuickAttack=>22,MoveId.Scratch=>26,MoveId.Tackle=>SourceTacklePresentation104.Duration,MoveId.Pound=>16,
         _=>28
     };
     public static string Family(MoveId move)=>move switch

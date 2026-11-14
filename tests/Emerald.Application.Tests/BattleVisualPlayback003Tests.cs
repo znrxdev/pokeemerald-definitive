@@ -283,12 +283,12 @@ public sealed class BattleVisualPlayback003Tests
     }
 
     [Fact]
-    public void SoundCuesShareEventIdentityButExplicitlyDoNotClaimAvailableAudio()
+    public void UnprojectedMovesKeepUnavailableAudioProvenance()
     {
         var before=Snapshot();var visual=Ready(before);
-        visual.Commit(before,before,Turn(new(true,false,MoveId.Tackle,null,null),NoAction,60,60));
+        visual.Commit(before,before,Turn(new(true,false,MoveId.Scratch,null,null),NoAction,60,60));
         var move=Assert.Single(visual.Pending);
-        Assert.Equal("move:Tackle:Move",move.Sound.Cue);
+        Assert.Equal("move:Scratch:Move",move.Sound.Cue);
         Assert.Equal(BattleSoundAvailability003.NotAvailable,move.Sound.Availability);
     }
 
@@ -357,15 +357,15 @@ public sealed class BattleVisualPlayback003Tests
     }
 
     [Fact]
-    public void DamageWaitsForTheMoveAndImpactThenInterpolatesTheConfirmedHp()
+    public void DamageWaitsForNativeTackleAndItsFeedbackThenInterpolatesTheConfirmedHp()
     {
         var before=Snapshot();var after=before with{Revision=2,OpponentHp=40};
         var visual=Ready(before);
         visual.Commit(before,after,Turn(Damage(MoveId.Tackle,20),NoAction,60,40));
-        Assert.Equal(new[]{BattleVisualKind003.Move,BattleVisualKind003.Impact,BattleVisualKind003.Hp},visual.Pending.Select(e=>e.Kind));
+        Assert.Equal(new[]{BattleVisualKind003.Move,BattleVisualKind003.HitFeedback104,BattleVisualKind003.Hp},visual.Pending.Select(e=>e.Kind));
         Assert.Equal(60,visual.Sample.Snapshot!.OpponentHp);
         visual.Advance(12);Assert.Equal(60,visual.Sample.Snapshot!.OpponentHp);
-        FinishCurrent(visual);Assert.Equal(BattleVisualKind003.Impact,visual.Sample.Event!.Kind);
+        FinishCurrent(visual);Assert.Equal(BattleVisualKind003.HitFeedback104,visual.Sample.Event!.Kind);
         Assert.Equal(60,visual.Sample.Snapshot!.OpponentHp);
         FinishCurrent(visual);Assert.Equal(BattleVisualKind003.Hp,visual.Sample.Event!.Kind);
         Assert.Equal(60,visual.Sample.Snapshot!.OpponentHp);
@@ -424,7 +424,7 @@ public sealed class BattleVisualPlayback003Tests
         var visual=Ready(before);
         visual.Commit(before,after,Turn(Damage(MoveId.Tackle,20),NoAction,60,0,BattleStatus.Won));
         var events=visual.Pending.ToArray();
-        Assert.Equal(new[]{BattleVisualKind003.Move,BattleVisualKind003.Impact,
+        Assert.Equal(new[]{BattleVisualKind003.Move,BattleVisualKind003.HitFeedback104,
             BattleVisualKind003.Hp,BattleVisualKind003.Faint,BattleVisualKind003.Message,BattleVisualKind003.Settle,BattleVisualKind003.SendOut,
             BattleVisualKind003.Message,BattleVisualKind003.Settle},events.Select(e=>e.Kind));
         Assert.DoesNotContain(events,e=>e.Kind==BattleVisualKind003.Recall);
@@ -471,12 +471,12 @@ public sealed class BattleVisualPlayback003Tests
     }
 
     [Fact]
-    public void AMissHasAMoveButNoSuccessfulImpactOrHpEvent()
+    public void MissedTackleTakesSourceFailureWaitWithoutMovingOrImpact()
     {
         var before=Snapshot();var after=before with{Revision=2};var visual=Ready(before);
         visual.Commit(before,after,Turn(new(true,false,MoveId.Tackle,null,null),NoAction,60,60));
-        var move=Assert.Single(visual.Pending);Assert.Equal(BattleVisualKind003.Move,move.Kind);
-        Assert.False(move.Hit);Assert.Equal(MoveId.Tackle,move.Move);
+        var wait=Assert.Single(visual.Pending);Assert.Equal(BattleVisualKind003.Outcome,wait.Kind);
+        Assert.Equal(32,wait.Duration);Assert.Null(wait.Move);
         visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
     }
 

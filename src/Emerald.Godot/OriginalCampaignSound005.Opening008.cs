@@ -157,6 +157,8 @@ public partial class OriginalCampaignSound005
             _cues.Add(id, (pcm, _moveCry008));
         }
         ReadBattleFeedback008();
+        foreach(var cue in new[]{"SE_NOT_EFFECTIVE","SE_SUPER_EFFECTIVE"})
+            AddCue(cue,_se1,"TackleFeedbackOriginal104");
         foreach(var id in new[]{"SE_M_TELEPORT","SE_M_SWAGGER","SE_M_MEGA_KICK2"})
             AddCue(id,_se1,"BounceOriginal002");
         AddCue(SourceSurfAttack002.Sound, _se1, "SurfOriginal002");
@@ -227,6 +229,14 @@ public partial class OriginalCampaignSound005
             sample.Tick + ticks > SourceStatItemPresentation002.SoundTick)
             Play(stat.Sound);
         if(sample.Event?.Kind==BattleVisualKind003.Impact && sample.Tick==0)Play("SE_EFFECTIVE");
+        if(sample.Event is {Kind:BattleVisualKind003.HitFeedback104} feedback&&sample.Tick==0)
+            PlayPannedBattleCue002(feedback.Sound.Cue,feedback.Actor,mono);
+        if(sample.Event is {NativeTackle104:true} tackle)
+        {
+            if(sample.Tick<=SourceTacklePresentation104.SoundTick&&sample.Tick+ticks>SourceTacklePresentation104.SoundTick)
+                PlayPannedBattleCue002(SourceTacklePresentation104.Sound,tackle.Actor^1,mono);
+            return;
+        }
         if(sample.Event is {Kind:BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002} bounce)
         {
             bool charging=bounce.Kind==BattleVisualKind003.BounceCharge002;

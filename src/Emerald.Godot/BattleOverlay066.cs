@@ -104,7 +104,7 @@ public partial class BattleOverlay066 : Control
 
     public void Present(CampaignBattleSnapshot? snapshot)
     {
-        if(_snapshot?.ExecutionId!=snapshot?.ExecutionId){ClearAffineReactions002();ClearTrainerSummary002();}
+        if(_snapshot?.ExecutionId!=snapshot?.ExecutionId){ClearAffineReactions002();ClearTrainerSummary002();ClearTackle104();}
         if (snapshot is not null)
             _background = _terrainTextures002.TryGetValue(snapshot.Terrain002, out var terrain) ? terrain
                 : throw new NotSupportedException("Unreviewed battle terrain " + snapshot.Terrain002);
@@ -205,6 +205,8 @@ public partial class BattleOverlay066 : Control
     private static string DisplayName(SpeciesId? id)=>id is {} species?SpeciesCatalog.Get(species).Name:"";
     private void Battler(SpeciesId species,bool player)
     {
+        if(Visual003 is {Event:{Kind:BattleVisualKind003.HitFeedback104} feedback} hit&&
+            feedback.Actor==(player?0:1)&&!SourceTacklePresentation104.TargetVisibleDuringHitFeedback(hit.Tick))return;
         var source = SpriteFor(species, player);
         var reactionView = Visual003?.Knockout002?.LastOrDefault(view => view.Reaction.Actor == (player ? 0 : 1));
         bool shiny = (player ? _snapshot?.PlayerShiny002 : _snapshot?.OpponentShiny002) == true;
@@ -298,6 +300,8 @@ public partial class BattleOverlay066 : Control
     }
     private void Hud(BattleRect rect,string name,byte level,ushort hp,ushort maximum,PrimaryStatusCondition status,bool player,BattleDisplayGender001? gender,BattleExperienceView001? experience)
     {
+        if(Visual003 is {Event:{Kind:BattleVisualKind003.HitFeedback104} feedback} hit&&feedback.Actor==(player?0:1))
+            rect=rect with{Y=rect.Y+SourceTacklePresentation104.HealthboxYDuringHitFeedback(hit.Tick)};
         DrawTexture(player?_hud:_opponentHud,new(rect.X,rect.Y));
         string badge=status switch{PrimaryStatusCondition.Burn=>"BRN",PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison=>"PSN",PrimaryStatusCondition.Paralysis=>"PAR",PrimaryStatusCondition.Sleep=>"SLP",PrimaryStatusCondition.Freeze=>"FRZ",_=>""};
         int Measure(string value)=>_healthboxArt008.Measure(value,"small");

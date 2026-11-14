@@ -1,0 +1,1946 @@
+{
+  "Status": "SOURCE_VERIFIED_PYTHON_ORACLE_NOT_C_RUNTIME",
+  "Convention": "Frame0 is first ordinary controller callback executing monbg. Rows are after script, AnimateSprites/BuildOamBuffer and RunTasks, before VBlank sound mix.",
+  "SourceHashes": {
+    "data/battle_anim_scripts.s": "99fb4f6ed6ad92a8d1eedb837cccf5d570116b38c408d5921d71b43522c2efb2",
+    "src/battle_anim_mon_movement.c": "bcbd04d37a8da0e8f2414d2b613f0f12999eb25b076917ab9f2fc4ce73c476cd",
+    "src/battle_anim_mons.c": "4224f3d3379255694a062fcb1753729ef41016a45b55ad450cd061f613170472",
+    "src/battle_anim_normal.c": "4cd0daecc7230e3ab2b3e02e8c508eb5a2f5927b44226df49e6ac7d9d9628fff",
+    "src/battle_anim.c": "0c039281d8f8bfb9dd377c6bc8a20b849f2411e11200a40bf6d1f80451063443",
+    "src/sprite.c": "d0f247ae8465ad2b61e7fbcdcda418533f9e824431588feb4217124e48a8a82c",
+    "asm/macros/battle_anim_script.inc": "2754222badb22b89f63e63c68cddbd80cecb5dbfa8b17564dd47591b6cfdd970",
+    "graphics/battle_anims/sprites/impact.png": "8f2a0eb54120d2cc50d24ccd92e2934d9b5c94c13f008198b6306c193fd8721d",
+    "src/main.c": "99a8fc95cbd3b169379f0d3c7b5b1926660cab5a6b76ea6e5603a78eb3a3a444",
+    "src/battle_main.c": "af113be8f2fe15e5c6c251366bb5b16c178bf8be740b6dc2452b91716679ee0d",
+    "src/battle_controllers.c": "cc98d5d80bec2d02a1f74b21619cd5bf33e7c3974db3719f8d963f72572d8bd1",
+    "src/task.c": "a4b2802a408dd2a006bb60fae00f825d6e46da89adf18ecb1431c880494c4f47",
+    "src/sound.c": "a00e1fa37926e37af99b11604758c2d2aad4b9ae9bc01fefe4851858318ddd91",
+    "src/m4a.c": "a8edec42ef3626391d98bf8ac668a812443a889bdea3e0416ac79d4d23b86e73",
+    "src/m4a_1.s": "f274973369d16d5c110d1d377bcb9b44f39fc0a697e2241bbbe616625ae2dfa0",
+    "src/battle_move_resolution.c": "4d3cae5c145633a395e02f47e9c3ad88974ec75e3045666b50c8a81910b29c97",
+    "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0",
+    "sound/songs/midi/se_m_comet_punch.s": "f7bc0c33842f7b77ced7ffe97901945b8976486374e6486cf49272720eaf157a"
+  },
+  "FrameRate": 60,
+  "Side0": [
+    {
+      "Frame": 0,
+      "Commands": [
+        "monbg"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 1,
+      "Commands": [],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 2,
+      "Commands": [],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 3,
+      "Commands": [
+        "setalpha",
+        "lunge",
+        "delay6"
+      ],
+      "AttackerX": 4,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 4,
+      "Commands": [],
+      "AttackerX": 8,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 5,
+      "Commands": [],
+      "AttackerX": 12,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 6,
+      "Commands": [],
+      "AttackerX": 16,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 7,
+      "Commands": [],
+      "AttackerX": 16,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 8,
+      "Commands": [],
+      "AttackerX": 16,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 9,
+      "Commands": [],
+      "AttackerX": 12,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 10,
+      "Commands": [],
+      "AttackerX": 8,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 11,
+      "Commands": [
+        "hit",
+        "shake",
+        "sound",
+        "visualwait"
+      ],
+      "AttackerX": 4,
+      "TargetOamXHidden": 3,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 3,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 12,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 3,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 13,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 3,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 3,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 14,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 3,
+      "TargetBackgroundX": 3,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 15,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 3,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 16,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 17,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 3,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 18,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 3,
+      "TargetBackgroundX": 3,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 19,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 3,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 20,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": true,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 21,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": true,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 22,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 23,
+      "Commands": [
+        "visualwait",
+        "clear",
+        "blendoff",
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 24,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 25,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 1,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 26,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 2,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 27,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 3,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 28,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 4,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 29,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 5,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 30,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 6,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 31,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 7,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 32,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 8,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 33,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 9,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 34,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 10,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 35,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 11,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 36,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 12,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 37,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 12,
+      "ScriptActive": false
+    }
+  ],
+  "Side1": [
+    {
+      "Frame": 0,
+      "Commands": [
+        "monbg"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 1,
+      "Commands": [],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 2,
+      "Commands": [],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 3,
+      "Commands": [
+        "setalpha",
+        "lunge",
+        "delay6"
+      ],
+      "AttackerX": -4,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 4,
+      "Commands": [],
+      "AttackerX": -8,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 5,
+      "Commands": [],
+      "AttackerX": -12,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 6,
+      "Commands": [],
+      "AttackerX": -16,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 7,
+      "Commands": [],
+      "AttackerX": -16,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 8,
+      "Commands": [],
+      "AttackerX": -16,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 9,
+      "Commands": [],
+      "AttackerX": -12,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 10,
+      "Commands": [],
+      "AttackerX": -8,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 11,
+      "Commands": [
+        "hit",
+        "shake",
+        "sound",
+        "visualwait"
+      ],
+      "AttackerX": -4,
+      "TargetOamXHidden": 3,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 3,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 12,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 3,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 13,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 3,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": true,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 3,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 14,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 3,
+      "TargetBackgroundX": 3,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 15,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 3,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 16,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 17,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 3,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 18,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 3,
+      "TargetBackgroundX": 3,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 19,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 3,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 20,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": true,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 2,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 21,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": true,
+      "HitSplatAffineEnded": true,
+      "HitMatrix": 372,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 1,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 22,
+      "Commands": [
+        "visualwait"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": false,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 12,
+      "BlendEvb": 8,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 23,
+      "Commands": [
+        "visualwait",
+        "clear",
+        "blendoff",
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": true,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 24,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 0,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 25,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 1,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 26,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 2,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 27,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 3,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 28,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 4,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 29,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 5,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 30,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 6,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 31,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 7,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 32,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 8,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 33,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 9,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 34,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 10,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 35,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 11,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 36,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": true,
+      "AudioEndPolls": 12,
+      "ScriptActive": true
+    },
+    {
+      "Frame": 37,
+      "Commands": [
+        "end"
+      ],
+      "AttackerX": 0,
+      "TargetOamXHidden": 0,
+      "TargetBackgroundX": 0,
+      "TargetBackgroundActive": false,
+      "TargetDrawnAsSprite": true,
+      "LungeSpriteAlive": false,
+      "HitSplatVisible": false,
+      "HitSplatAffineEnded": false,
+      "HitMatrix": null,
+      "BlendEva": 0,
+      "BlendEvb": 0,
+      "VisualCountAfterTasks": 0,
+      "SoundPlayingBeforeVBlank": false,
+      "AudioEndPolls": 12,
+      "ScriptActive": false
+    }
+  ],
+  "Milestones": {
+    "MonBg": 0,
+    "SetAlphaAndLunge": 3,
+    "ImpactAndShakeAndSound": 11,
+    "LungeReturnsZero": 12,
+    "LungeSpriteDestroyed": 14,
+    "AffineEndFlag": 20,
+    "ShakeDestroyed": 21,
+    "HitSplatDestroyed": 22,
+    "ClearMonBgAndBlendOff": 23,
+    "BackgroundCleanup": 24,
+    "FirstSoundStatusPoll": 25,
+    "EndIfNoSound": 25,
+    "NativeCleanChannelEnd": 37,
+    "ExistingPcmTailEndAdaptation": 47,
+    "WatchdogEndIfSoundNeverFinishes": 115
+  },
+  "Audio": {
+    "Cue": "SE_M_COMET_PUNCH",
+    "CueFrame": 11,
+    "PanByAttackerSide": {
+      "Player": 63,
+      "Opponent": -63
+    },
+    "SourceTrackWaitTicks": [
+      24,
+      24
+    ],
+    "SourceTrackWaitSegments": [
+      [
+        1,
+        1,
+        1,
+        1,
+        2,
+        18
+      ],
+      [
+        4,
+        2,
+        18
+      ]
+    ],
+    "SourceAudioStatusModel": [
+      {
+        "ElapsedMusicFrame": 0,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 1,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 2,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 3,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 4,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 5,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 6,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 7,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 8,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 9,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 10,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 11,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 12,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 13,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 14,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 15,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 16,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 17,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 18,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 19,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 20,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 21,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 22,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 23,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          true,
+          true
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 24,
+        "StatusTrackMaskAfterMix": 3,
+        "FlagsAfterMix": [
+          false,
+          false
+        ],
+        "PausedAfterMix": false
+      },
+      {
+        "ElapsedMusicFrame": 25,
+        "StatusTrackMaskAfterMix": 0,
+        "FlagsAfterMix": [
+          false,
+          false
+        ],
+        "PausedAfterMix": true
+      },
+      {
+        "ElapsedMusicFrame": 26,
+        "StatusTrackMaskAfterMix": 0,
+        "FlagsAfterMix": [
+          false,
+          false
+        ],
+        "PausedAfterMix": true
+      }
+    ],
+    "SourceTempo": 150,
+    "InitialTempoAccumulator": 0,
+    "CleanNativeConditions": "One SoundMain at VBlank after each controller frame; no unrelated SE1/SE2 sound and no slowdown/tempo override.",
+    "FineAtElapsed": 24,
+    "MusicPlayerPauseStatusAtElapsed": 25,
+    "ControllerSeesPauseAtElapsed": 26,
+    "PcmFrames": 26284,
+    "PcmRate": 44100,
+    "PcmDurationFrames": 35.76054421768708,
+    "Important": "PCM padded release tail is not native MusicPlayerInfo.status lifetime. Source end polls IsSEPlaying; fixed47 is a declared host-audio adaptation."
+  },
+  "Rendering": {
+    "HitCenter": "Fixed once at target BATTLER_COORD_X_2 / BATTLER_COORD_Y_PIC_OFFSET; x=y offsets0; no target x2.",
+    "HitSourceSize": [
+      32,
+      32
+    ],
+    "HitAffineScale": 176,
+    "HitInverseMatrix": [
+      372,
+      0,
+      0,
+      372
+    ],
+    "HitAffineDoubleSize": false,
+    "ShakeOrder": "Priority2 ShakeMon Step then priority10 UpdateMonBg: effective target BG uses CURRENT post-task x2, hidden target OAM uses pre-task x2.",
+    "SourceBlend": "Semitransparent hitsplat OBJ forces first target; BLDCNT_EFFECT_BLEND|BLDCNT_TGT2_ALL, EVA12 EVB8. Ordinary moved target BG is not selected as first target by setalpha.",
+    "BlendFormula": "min(31, ((foregroundRGB5 * 12 + immediateSecondTargetRGB5 * 8) >> 4)) per nontransparent OBJ pixel.",
+    "AlphaOutsideSplat": "No global target/background alpha modulation."
+  },
+  "Effectiveness": {
+    "Order": [
+      "MoveAnimationWaitAndAudioEnd",
+      "EffectivenessSound",
+      "HitAnimation",
+      "SkipFrame",
+      "HealthBarUpdate",
+      "MoveDamageUpdate"
+    ],
+    "Normal": "SE_EFFECTIVE",
+    "High": "SE_SUPER_EFFECTIVE",
+    "Low": "SE_NOT_EFFECTIVE",
+    "MissOrImmune": "No effectiveness sound",
+    "ScenesOff": "BattleScript_Pausex20 via B_WAIT_TIME_SHORT; then normal effectiveness/hit/HP sequence.",
+    "AdditionalSplat": "No second hitsplat is introduced by effectiveness sound; hit animation is separate controller feedback."
+  },
+  "Limits": [
+    "No frozen C compiled or executed.",
+    "Ordinary single battle, no substitute/contest/doubles.",
+    "Native audio status model depends on stated clean-channel VBlank convention.",
+    "Exact GPU blending needs independent raster gate; timeline alone does not certify pixels.",
+    "Miss and immune gating belongs to battle resolution before ordinary animation, not this hit-only script oracle."
+  ]
+}
