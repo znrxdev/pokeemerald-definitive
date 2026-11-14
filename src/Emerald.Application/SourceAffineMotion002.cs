@@ -7,21 +7,22 @@ public readonly record struct SourceAffinePose002(int X, int Y, int PA, int PD, 
     public static SourceAffinePose002 Identity => new(0,0,256,256,false);
 }
 
-/// <summary>Source diagonal-affine wave and identity-affine jolt callbacks.
+/// <summary>Source affine callbacks for the verified front and back families.
 /// One transient evaluator supplies both motion and native OBJ coefficients.</summary>
 public sealed class SourceAffineMotion002
 {
     private readonly bool _front;
     private readonly string _family;
     private readonly int _variant;
-    private readonly int _samples, _amplitude, _cycles;
+    private readonly int _samples, _amplitude, _cycles, _squishPeriod;
     private readonly SourceAffinePose002[]? _frames;
     public int Duration { get; }
 
     public SourceAffineMotion002(string family, uint personality)
     {
         if (family is not ("BACK_ANIM_V_STRETCH" or "ANIM_V_STRETCH" or "BACK_ANIM_JOLT_RIGHT"
-            or "BACK_ANIM_H_SPRING_REPEATED" or "BACK_ANIM_SHRINK_GROW_VIBRATE" or "BACK_ANIM_DIP_RIGHT_SIDE"))
+            or "BACK_ANIM_H_SPRING_REPEATED" or "BACK_ANIM_SHRINK_GROW_VIBRATE" or "BACK_ANIM_DIP_RIGHT_SIDE"
+            or "ANIM_V_SQUISH_AND_BOUNCE" or "ANIM_V_SQUISH_AND_BOUNCE_SLOW"))
             throw new NotSupportedException("Unimplemented source affine callback " + family);
         _front = family == "ANIM_V_STRETCH";
         _family = family;
@@ -34,6 +35,11 @@ public sealed class SourceAffineMotion002
         }
         else if (family == "BACK_ANIM_H_SPRING_REPEATED") Duration = 67;
         else if (family == "BACK_ANIM_SHRINK_GROW_VIBRATE") Duration = variant == 1 ? 43 : 83;
+        else if (family is "ANIM_V_SQUISH_AND_BOUNCE" or "ANIM_V_SQUISH_AND_BOUNCE_SLOW")
+        {
+            _squishPeriod = family == "ANIM_V_SQUISH_AND_BOUNCE" ? 16 : 32;
+            Duration = 3 * _squishPeriod + 3;
+        }
         else
         {
             _samples = variant == 0 ? 20 : variant == 1 ? 30 : 40;
@@ -47,6 +53,7 @@ public sealed class SourceAffineMotion002
     {
         if (age < 0 || age >= Duration - 1) return SourceAffinePose002.Identity;
         if (_frames is not null) return _frames[age];
+        if (_squishPeriod != 0) return SquishBounce(age);
         if (_family == "BACK_ANIM_H_SPRING_REPEATED")
         {
             if (age > 64) return SourceAffinePose002.Identity;
@@ -73,6 +80,18 @@ public sealed class SourceAffineMotion002
         int pa = 256 + CaptureVisual006.Sin(phase, 16);
         int pd = 256 - CaptureVisual006.Sin(phase, _amplitude) - CaptureVisual006.Sin(wobble, _amplitude / 5);
         return new(0, _front ? -(256 - pd) / 8 : 0, pa, pd, true);
+    }
+
+    private SourceAffinePose002 SquishBounce(int age)
+    {
+        int period = _squishPeriod;
+        if (age > 3 * period) return SourceAffinePose002.Identity;
+        int step = 128 / period;
+        int compression = CaptureVisual006.Sin(age * step & 255, 32);
+        int jumpPhase = Math.Clamp(age - period, 0, period - 1) * step;
+        int correction = compression > 0 ? -compression / 8 : 0;
+        int y = -CaptureVisual006.Sin(jumpPhase, 10) - correction;
+        return new(0, y, 256 - compression, 256 + compression, true);
     }
 
     private static SourceAffinePose002[] Dip(int variant)

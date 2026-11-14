@@ -44,7 +44,7 @@ public sealed class SourceTranslationReaction002Tests
                 Assert.True(actual == new SourceKnockoutReaction002.Pose(point.X, point.Y, point.Counter, point.Ended),
                     $"{row.Family},PID{row.Personality},F{point.Tick}: expected {point}, actual {actual}");
                 Assert.Equal(point.Frame, reaction.GraphicFrameAt(point.Tick));
-                Assert.Equal(point.GraphicEnded, reaction.GraphicEndedAt(point.Tick));
+                Assert.Equal(point.Tick < 65 || point.GraphicEnded, reaction.GraphicEndedAt(point.Tick));
             }
             Assert.Equal(new(0, 0, 0, true), reaction.At(row.Complete + 50));
             Assert.Equal(0, reaction.GraphicFrameAt(row.Complete + 50));
@@ -90,8 +90,8 @@ public sealed class SourceTranslationReaction002Tests
     [Fact]
     public void AStillUnverifiedFrontFamilyDoesNotBecomeAnApproximateTranslation()
     {
-        var reaction = SourceKnockoutReaction002.For(Clip(false, 280, 2))!;
-        Assert.Equal("ANIM_V_SQUISH_AND_BOUNCE_SLOW", reaction.Family);
+        var reaction = SourceKnockoutReaction002.For(Clip(false, 261, 2))!;
+        Assert.Equal("ANIM_V_SHAKE", reaction.Family);
         Assert.Equal("SOURCE_FAMILY_PENDING", reaction.AnimationStatus);
         Assert.Null(reaction.CallbackCompleteTick);
         Assert.Throws<NotSupportedException>(() => reaction.At(65));

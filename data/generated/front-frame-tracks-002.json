@@ -76,6 +76,280 @@
       "NormalSecondSHA256": "48bee07008ea844f2b0baa0a3cc70b9b98ab60ab99da08efa2e46b86eceb1182",
       "ShinySecondResource": "res://BattleFrontFrames002/259-shiny-1.png",
       "ShinySecondSHA256": "5ea02f7a386befba00c79d79bdbec1794bfa1a40c6e488f88db105bfcffe771b"
+    },
+    {
+      "Species": 72,
+      "Family": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 8
+        },
+        {
+          "Frame": 1,
+          "Duration": 15
+        },
+        {
+          "Frame": 0,
+          "Duration": 7
+        },
+        {
+          "Frame": 1,
+          "Duration": 11
+        },
+        {
+          "Frame": 0,
+          "Duration": 11
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/72-normal-1.png",
+      "NormalSecondSHA256": "7bcf26381223dc5c2f7fb1aaf5a5db53733d06eab58ba2b5407a8d8a767cd0eb",
+      "ShinySecondResource": "res://BattleFrontFrames002/72-shiny-1.png",
+      "ShinySecondSHA256": "87d14caf15a012343dccf110b529271c26ba0518b2149a927b5126bcdff35851"
+    },
+    {
+      "Species": 183,
+      "Family": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 30
+        },
+        {
+          "Frame": 1,
+          "Duration": 30
+        },
+        {
+          "Frame": 0,
+          "Duration": 20
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/183-normal-1.png",
+      "NormalSecondSHA256": "106a4667ebd9dbe3f331cbf15a78d016039260d42e3c561a7aa453691670d03a",
+      "ShinySecondResource": "res://BattleFrontFrames002/183-shiny-1.png",
+      "ShinySecondSHA256": "d6429be7158bd908f84e06183de609799f7fe9f0a4b50fee248e698e72d5a0a1"
+    },
+    {
+      "Species": 252,
+      "Family": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 6
+        },
+        {
+          "Frame": 1,
+          "Duration": 15
+        },
+        {
+          "Frame": 0,
+          "Duration": 6
+        },
+        {
+          "Frame": 1,
+          "Duration": 15
+        },
+        {
+          "Frame": 0,
+          "Duration": 3
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/252-normal-1.png",
+      "NormalSecondSHA256": "73a4581c475e5968472f641fa60382bf38f393b70aee98c3b717728fdaa46a22",
+      "ShinySecondResource": "res://BattleFrontFrames002/252-shiny-1.png",
+      "ShinySecondSHA256": "28f906d142859780bf2edd79da407f5519ce51180db768dfef944fa9bc8a3987"
+    },
+    {
+      "Species": 265,
+      "Family": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 22
+        },
+        {
+          "Frame": 1,
+          "Duration": 35
+        },
+        {
+          "Frame": 0,
+          "Duration": 10
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/265-normal-1.png",
+      "NormalSecondSHA256": "ff2ad3355edd52c6d28e1a2212ac18647bd146c1c58c9abba6e7e7b901924760",
+      "ShinySecondResource": "res://BattleFrontFrames002/265-shiny-1.png",
+      "ShinySecondSHA256": "fe9e9658dfa364b0287883143633bea0e9ea61e19671822eaa640675b7d10701"
+    },
+    {
+      "Species": 270,
+      "Family": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 22
+        },
+        {
+          "Frame": 1,
+          "Duration": 55
+        },
+        {
+          "Frame": 0,
+          "Duration": 22
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/270-normal-1.png",
+      "NormalSecondSHA256": "b91ab39d4aebbd5d6363320f6aa7fc5971ce52156cb11dc7ac75aae3ef371e20",
+      "ShinySecondResource": "res://BattleFrontFrames002/270-shiny-1.png",
+      "ShinySecondSHA256": "1e77562fc84379037c5b6f8d20ba9b6aa8e59c0b9b2e4bbc8d6bedf54a89fcea"
+    },
+    {
+      "Species": 280,
+      "Family": "ANIM_V_SQUISH_AND_BOUNCE_SLOW",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 8
+        },
+        {
+          "Frame": 1,
+          "Duration": 25
+        },
+        {
+          "Frame": 0,
+          "Duration": 8
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/280-normal-1.png",
+      "NormalSecondSHA256": "09edf0a065453829d473dc6422a20d02d80e70de71e0e4fa868c945f69d533df",
+      "ShinySecondResource": "res://BattleFrontFrames002/280-shiny-1.png",
+      "ShinySecondSHA256": "70307ec5f8cc02f67e248e8b903f4a7b31b6858f65e0cfa1597d26ac92d8b18a"
+    },
+    {
+      "Species": 285,
+      "Family": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 6
+        },
+        {
+          "Frame": 1,
+          "Duration": 6
+        },
+        {
+          "Frame": 0,
+          "Duration": 6
+        },
+        {
+          "Frame": 1,
+          "Duration": 6
+        },
+        {
+          "Frame": 0,
+          "Duration": 6
+        },
+        {
+          "Frame": 1,
+          "Duration": 6
+        },
+        {
+          "Frame": 0,
+          "Duration": 6
+        },
+        {
+          "Frame": 1,
+          "Duration": 6
+        },
+        {
+          "Frame": 0,
+          "Duration": 6
+        },
+        {
+          "Frame": 1,
+          "Duration": 6
+        },
+        {
+          "Frame": 0,
+          "Duration": 6
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/285-normal-1.png",
+      "NormalSecondSHA256": "850e775902e167ebf5d2d031d977707904606f37c822c8becb6dc40c544fd447",
+      "ShinySecondResource": "res://BattleFrontFrames002/285-shiny-1.png",
+      "ShinySecondSHA256": "65f0478a39ba0522464f4ca3a84c7e0196bd00bf53d2a6e74f2eb98b66b766fb"
+    },
+    {
+      "Species": 313,
+      "Family": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 11
+        },
+        {
+          "Frame": 1,
+          "Duration": 11
+        },
+        {
+          "Frame": 0,
+          "Duration": 11
+        },
+        {
+          "Frame": 1,
+          "Duration": 11
+        },
+        {
+          "Frame": 0,
+          "Duration": 11
+        },
+        {
+          "Frame": 1,
+          "Duration": 11
+        },
+        {
+          "Frame": 0,
+          "Duration": 5
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/313-normal-1.png",
+      "NormalSecondSHA256": "e0db9e6cf6ac43a51cb8335de76be96f58f8681a509c2eb37ddb9a7da916c639",
+      "ShinySecondResource": "res://BattleFrontFrames002/313-shiny-1.png",
+      "ShinySecondSHA256": "2097153cfb5eb67deb9fe116a363fdca7d5a2c0acb77a934b9e156fd2bea11dc"
+    },
+    {
+      "Species": 316,
+      "Family": "ANIM_V_SQUISH_AND_BOUNCE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 14
+        },
+        {
+          "Frame": 1,
+          "Duration": 14
+        },
+        {
+          "Frame": 0,
+          "Duration": 14
+        },
+        {
+          "Frame": 1,
+          "Duration": 14
+        },
+        {
+          "Frame": 0,
+          "Duration": 4
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/316-normal-1.png",
+      "NormalSecondSHA256": "e126c110e9d4a1270435d438147c5116608ec896b289ccf151919612df6a7d05",
+      "ShinySecondResource": "res://BattleFrontFrames002/316-shiny-1.png",
+      "ShinySecondSHA256": "85ab9f394b850338222b050283fa763a8f9b629a484e193a3a518da4836eac2d",
+      "FemaleNormalSecondResource": "res://BattleFrontFrames002/316-female-normal-1.png",
+      "FemaleNormalSecondSHA256": "9eb06629236ea0e81b771d9492062f4182af3d5b0e61206d1c1be289dc490ba9",
+      "FemaleShinySecondResource": "res://BattleFrontFrames002/316-female-shiny-1.png",
+      "FemaleShinySecondSHA256": "040e45de2cf3b734170e002e85c07193181a03f37ef845cec1cb672e890d4fe9"
     }
   ]
 }

@@ -75,7 +75,12 @@ public partial class BattleOverlay066 : Control
                 if (female is not null) AddSprite(id, player, true, female);
             }
         foreach(var asset in SourceBattleAppearance002.Original)
-            AddSprite((SpeciesId)asset.Species,asset.Player,asset.Female,asset.ShinyResource,shiny:true);
+        {
+            var species = (SpeciesId)asset.Species;
+            if (!_sprites.ContainsKey((species, asset.Player, asset.Female, false)))
+                AddSprite(species, asset.Player, asset.Female, asset.NormalResource);
+            AddSprite(species, asset.Player, asset.Female, asset.ShinyResource, shiny:true);
+        }
     }
     private void AddSprite(SpeciesId species, bool player, bool female, string resource, bool shiny=false)
     {
@@ -188,7 +193,8 @@ public partial class BattleOverlay066 : Control
         var source = SpriteFor(species, player);
         var reactionView = Visual003?.Knockout002?.LastOrDefault(view => view.Reaction.Actor == (player ? 0 : 1));
         bool shiny = (player ? _snapshot?.PlayerShiny002 : _snapshot?.OpponentShiny002) == true;
-        if (reactionView?.Reaction.FrameResourceAt(reactionView.Tick, shiny) is { } resource)
+        bool female = (player ? _snapshot?.PlayerGender : _snapshot?.OpponentGender) == BattleDisplayGender001.Female;
+        if (reactionView?.Reaction.FrameResourceAt(reactionView.Tick, shiny, female) is { } resource)
         {
             if (!_reactionFrames002.TryGetValue(resource, out var texture))
             {

@@ -10,6 +10,8 @@ public partial class TraversalHost
 {
     private object? _surfResolutionInitial002;
     private readonly List<string> _surfResolutionPhases002 = [];
+    private readonly List<object> _surfDefeatReactionBoundaries002 = [];
+    private readonly HashSet<(long Sequence, int Tick)> _surfDefeatReactionSamples002 = [];
     private int _surfResolutionCaptureWait002;
 
     private object SurfResolutionState002() => new
@@ -51,6 +53,25 @@ public partial class TraversalHost
                     CaptureSurf002("surf-resolution-" + raw.Phase);
             }
             var visual = _battleVisual003.Sample;
+            if (defeat && visual.Knockout002 is { } reactions)
+                foreach (var reaction in reactions)
+                {
+                    if (reaction.Reaction.Actor != 1 || reaction.Tick is not (66 or 116 or 125 or 126 or 146 or 147 or 148))
+                        continue;
+                    if (!_surfDefeatReactionSamples002.Add((reaction.Reaction.Sequence, reaction.Tick)))
+                        continue;
+                    _surfDefeatReactionBoundaries002.Add(new
+                    {
+                        reaction.Reaction.Sequence, reaction.Reaction.Species, reaction.Reaction.Family, reaction.Tick,
+                        Frame = reaction.Reaction.GraphicFrameAt(reaction.Tick),
+                        GraphicEnded = reaction.Reaction.GraphicEndedAt(reaction.Tick),
+                        Matrix = reaction.Reaction.AffineAt(reaction.Tick),
+                        Pose = reaction.Reaction.WaitCompleteTick is null ? (SourceKnockoutReaction002.Pose?)null
+                            : reaction.Reaction.At(reaction.Tick),
+                        WaitActive = visual.Event?.WaitForKnockout002 == reaction.Reaction.Sequence,
+                        RandomState = _session.GameState.RandomState
+                    });
+                }
             if (visual.Event?.Kind == BattleVisualKind003.Transition)
             {
                 _surfEncounterTransition002 = visual.Transition;
@@ -211,7 +232,7 @@ public partial class TraversalHost
             Encounter = _session.WildObservations.LastOrDefault(row => row.Result.Status == WildStepStatus.Encountered),
             Transition = _surfEncounterTransition002?.ToString(), Entry = _surfEncounterEntry002,
             Phases = _surfResolutionPhases002, Actions = results, Captures = _surfProofFrames002.Order().ToArray(),
-            CryEvents = _cries001?.Receipts001
+            CryEvents = _cries001?.Receipts001, SurvivorReactionBoundaries = _surfDefeatReactionBoundaries002
         }, new JsonSerializerOptions { WriteIndented = true });
         GD.Print("SURF_RESOLUTION002 PASS " + _route102ProofMode);
         FinishPokedexProcess002();

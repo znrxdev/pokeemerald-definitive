@@ -11,6 +11,10 @@ public sealed record SourceFrontFrameTrack002(ushort Species, string Family,
 {
     private sealed record Document(int Schema, SourceFrontFrameTrack002[] Species);
     private static readonly IReadOnlyList<SourceFrontFrameTrack002> Tracks = Load();
+    public string? FemaleNormalSecondResource { get; init; }
+    public string? FemaleShinySecondResource { get; init; }
+    public string? FemaleNormalSecondSHA256 { get; init; }
+    public string? FemaleShinySecondSHA256 { get; init; }
     public int EndTick => 66 + Steps.Sum(step => step.Duration);
     public static SourceFrontFrameTrack002? For(SpeciesId species, string family) =>
         Tracks.SingleOrDefault(row => row.Species == (ushort)species && row.Family == family);
@@ -27,8 +31,28 @@ public sealed record SourceFrontFrameTrack002(ushort Species, string Family,
         return 0;
     }
 
-    public string? ResourceAt(int tick, bool shiny) => FrameAt(tick) == 0 ? null
-        : shiny ? ShinySecondResource : NormalSecondResource;
+    public string? ResourceAt(int tick, bool shiny, bool female = false)
+    {
+        if (FrameAt(tick) == 0) return null;
+        if (female && FemaleNormalSecondResource is not null)
+            return shiny ? FemaleShinySecondResource : FemaleNormalSecondResource;
+        return shiny ? ShinySecondResource : NormalSecondResource;
+    }
+
+    private static bool Resource(string? path, string? hash) =>
+        path is not null && path.StartsWith("res://", StringComparison.Ordinal) &&
+        hash is { Length: 64 } && hash.All(char.IsAsciiHexDigit);
+
+    private static bool ValidFemaleResources(SourceFrontFrameTrack002 row)
+    {
+        bool distinctAppearance = SourceBattleAppearance002.Original.Any(asset =>
+            asset.Species == row.Species && !asset.Player && asset.Female);
+        return distinctAppearance
+            ? Resource(row.FemaleNormalSecondResource, row.FemaleNormalSecondSHA256) &&
+              Resource(row.FemaleShinySecondResource, row.FemaleShinySecondSHA256)
+            : (row.FemaleNormalSecondResource, row.FemaleNormalSecondSHA256,
+               row.FemaleShinySecondResource, row.FemaleShinySecondSHA256) is (null, null, null, null);
+    }
 
     private static IReadOnlyList<SourceFrontFrameTrack002> Load()
     {
@@ -39,13 +63,12 @@ public sealed record SourceFrontFrameTrack002(ushort Species, string Family,
             ?? throw new InvalidDataException("Empty source front frame tracks.");
         if (document.Schema != 1 || document.Species.Length == 0 ||
             document.Species.Select(row => row.Species).Distinct().Count() != document.Species.Length ||
-            document.Species.Any(row => row.Species == 0 || row.Family is not ("ANIM_H_SLIDE" or "ANIM_V_STRETCH") ||
+            document.Species.Any(row => row.Species == 0 || row.Family is not
+                ("ANIM_H_SLIDE" or "ANIM_V_STRETCH" or "ANIM_V_SQUISH_AND_BOUNCE" or "ANIM_V_SQUISH_AND_BOUNCE_SLOW") ||
                 row.Steps.Length == 0 || row.Steps.Any(step => step.Duration <= 0 || step.Frame is < 0 or > 1) ||
                 row.Steps.Sum(step => step.Duration) > 512 || row.Steps[0].Frame != 0 || row.Steps[^1].Frame != 0 ||
-                !row.NormalSecondResource.StartsWith("res://", StringComparison.Ordinal) ||
-                !row.ShinySecondResource.StartsWith("res://", StringComparison.Ordinal) ||
-                new[] { row.NormalSecondSHA256, row.ShinySecondSHA256 }.Any(hash =>
-                    hash.Length != 64 || !hash.All(char.IsAsciiHexDigit))))
+                !Resource(row.NormalSecondResource, row.NormalSecondSHA256) ||
+                !Resource(row.ShinySecondResource, row.ShinySecondSHA256) || !ValidFemaleResources(row)))
             throw new InvalidDataException("Unreviewed front frame track.");
         return Array.AsReadOnly(document.Species);
     }

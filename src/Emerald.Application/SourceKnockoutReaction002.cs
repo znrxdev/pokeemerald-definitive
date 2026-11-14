@@ -26,8 +26,8 @@ public sealed class SourceKnockoutReaction002
         : _frontTrack is { } track ? Math.Max(109, track.EndTick + 1) : _motion is null ? null : 66 + _motion.Duration;
     public int? WaitCompleteTick => CallbackCompleteTick + 1;
     public int GraphicFrameAt(int tick) => _frontTrack?.FrameAt(tick) ?? 0;
-    public bool GraphicEndedAt(int tick) => _frontTrack is null || tick >= _frontTrack.EndTick;
-    public string? FrameResourceAt(int tick, bool shiny) => _frontTrack?.ResourceAt(tick, shiny);
+    public bool GraphicEndedAt(int tick) => _frontTrack is null || tick < 65 || tick >= _frontTrack.EndTick;
+    public string? FrameResourceAt(int tick, bool shiny, bool female = false) => _frontTrack?.ResourceAt(tick, shiny, female);
     public SourceAffinePose002? AffineAt(int tick) => _affine is null ? null : tick < 66
         ? SourceAffinePose002.Identity : tick == 66 ? SourceAffinePose002.Identity with { DoubleSize = true }
         : _affine.At(tick - 67);
@@ -42,7 +42,8 @@ public sealed class SourceKnockoutReaction002
         if (actor == 1) _frontTrack = SourceFrontFrameTrack002.For(species, Family);
         if ((actor == 0 && Family is ("BACK_ANIM_V_STRETCH" or "BACK_ANIM_JOLT_RIGHT" or
             "BACK_ANIM_H_SPRING_REPEATED" or "BACK_ANIM_SHRINK_GROW_VIBRATE" or "BACK_ANIM_DIP_RIGHT_SIDE")) ||
-            (actor == 1 && Family == "ANIM_V_STRETCH" && _frontTrack is not null))
+            (actor == 1 && _frontTrack is not null &&
+             Family is ("ANIM_V_STRETCH" or "ANIM_V_SQUISH_AND_BOUNCE" or "ANIM_V_SQUISH_AND_BOUNCE_SLOW")))
             _affine = new(Family, personality);
     }
 

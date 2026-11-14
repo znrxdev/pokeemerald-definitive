@@ -644,6 +644,30 @@
       "ShinyPalette": "graphics/pokemon/duskull/shiny.pal",
       "ExactNormalPixels": true,
       "AlphaUnchanged": true
+    },
+    {
+      "Species": 316,
+      "Player": false,
+      "Female": true,
+      "Source": "graphics/pokemon/gulpin/anim_frontf.png",
+      "Palette": "graphics/pokemon/gulpin/normal.pal",
+      "ShinyPalette": "graphics/pokemon/gulpin/shiny.pal",
+      "NormalResource": "res://BattleAppearance002/316-front-female-normal.png",
+      "NormalSha256": "01260c9936137bc1f9a1d0a13458bfc6dc178bc4a930b592563b80841521561e",
+      "ShinyResource": "res://BattleAppearance002/316-front-female-shiny.png",
+      "ShinySha256": "903642c8d9557c758754c5499af8c593235974f2bfbdd82f5a99023805d2f07c"
+    },
+    {
+      "Species": 316,
+      "Player": true,
+      "Female": true,
+      "Source": "graphics/pokemon/gulpin/backf.png",
+      "Palette": "graphics/pokemon/gulpin/normal.pal",
+      "ShinyPalette": "graphics/pokemon/gulpin/shiny.pal",
+      "NormalResource": "res://BattleAppearance002/316-back-female-normal.png",
+      "NormalSha256": "9f8b2e6b6878b86d8b668bf92db4c944c8a606f717ca6414f1f18d1c423017e1",
+      "ShinyResource": "res://BattleAppearance002/316-back-female-shiny.png",
+      "ShinySha256": "48d3c3e8295a99ab7eaf0b8b0f189b8538f3599f9c57b564ad1d6e84fb3da3c6"
     }
   ]
 }

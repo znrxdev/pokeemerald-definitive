@@ -42,7 +42,8 @@ public sealed class SourceAffineMotion002Tests
                 Assert.True(reaction.AffineAt(sample.Tick)==new SourceAffinePose002(
                     sample.X,sample.Y,sample.PA,sample.PD,sample.DoubleSize),$"Matrix {row.Family},PID{row.Personality},F{sample.Tick}");
                 Assert.Equal(sample.Frame,reaction.GraphicFrameAt(sample.Tick));
-                Assert.Equal(sample.GraphicEnded,reaction.GraphicEndedAt(sample.Tick));
+                // The R88 corpus predates the explicit stable pre-launch state.
+                Assert.Equal(sample.Tick < 65 || sample.GraphicEnded,reaction.GraphicEndedAt(sample.Tick));
             }
             Assert.Equal(SourceAffinePose002.Identity,reaction.AffineAt(row.Complete+50));
             Assert.Equal(new Sfc32State(11,22,33,44,1),clip.Before.RandomState);

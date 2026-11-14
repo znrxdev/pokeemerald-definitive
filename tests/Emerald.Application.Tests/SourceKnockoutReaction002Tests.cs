@@ -83,7 +83,11 @@ public sealed class SourceKnockoutReaction002Tests
     [Fact]
     public void UnimplementedFrontFamilyIsExplicitAndWallyPlayerDoesNotLaunchTheGenericReaction()
     {
-        var reaction = SourceKnockoutReaction002.For(Clip(2, actor: 0))!;
+        var clip = Clip(2, actor: 0);
+        var reaction = SourceKnockoutReaction002.For(clip with
+        {
+            Before = clip.Before with { Opponent = SpeciesId.Poochyena }
+        })!;
         Assert.Equal("SOURCE_FAMILY_PENDING", reaction.AnimationStatus);
         Assert.Null(reaction.CallbackCompleteTick);
         Assert.Throws<NotSupportedException>(() => reaction.At(65));

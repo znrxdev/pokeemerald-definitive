@@ -28,7 +28,18 @@ public partial class BootHost : Control
             if(args.Contains("--affine-sampling002"))
             { AddChild(new AffineSamplingGallery002{Output=args.First(a=>a.StartsWith("--evidence-dir="))[15..],CrossMatrices002=args.Contains("--cross-matrices002")});return; }
             if(args.Contains("--knockout-gallery002"))
-            { AddChild(new KnockoutPresentationGallery002{Output=args.First(a=>a.StartsWith("--evidence-dir="))[15..],ExtendedBackFamilies002=args.Contains("--back-families002"),TranslationFamilies002=args.Contains("--translation-families002"),AffineFamilies002=args.Contains("--affine-families002"),RemainingBackFamilies002=args.Contains("--remaining-back-families002")});return; }
+            {
+                AddChild(new KnockoutPresentationGallery002
+                {
+                    Output = args.First(a => a.StartsWith("--evidence-dir="))[15..],
+                    ExtendedBackFamilies002 = args.Contains("--back-families002"),
+                    TranslationFamilies002 = args.Contains("--translation-families002"),
+                    AffineFamilies002 = args.Contains("--affine-families002"),
+                    RemainingBackFamilies002 = args.Contains("--remaining-back-families002"),
+                    FrontSquishFamilies002 = args.Contains("--front-squish-families002")
+                });
+                return;
+            }
             if(args.Contains("--faint-gallery002"))
             { AddChild(new FaintPresentationGallery002{Output=args.First(a=>a.StartsWith("--evidence-dir="))[15..]});return; }
             if(args.Contains("--shiny-gallery002"))
