@@ -97,7 +97,7 @@ public sealed class ShinyPlayback002Tests
         var after=before with{Revision=2,PlayerIdentity003=4,PlayerShiny002=true};
         playback.Commit(before,after,null);
         var entry=Assert.Single(playback.Pending,clip=>clip.ShinyStartTick002.HasValue);
-        Assert.Equal(48,entry.ShinyStartTick002);Assert.Equal(142,entry.Duration);
+        Assert.Equal(61,entry.ShinyStartTick002);Assert.Equal(155,entry.Duration);
         Assert.False(entry.Before.PlayerShiny002);Assert.True(entry.After.PlayerShiny002);
         playback.Cancel();playback.Observe(after with{PlayerHp=0},false);
         Assert.All(playback.Pending,clip=>Assert.Null(clip.ShinyStartTick002));

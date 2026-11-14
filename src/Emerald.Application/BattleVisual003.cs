@@ -86,6 +86,7 @@ public sealed class BattleVisualPlayback003
     private string? _owner;private bool _returning;private long _nextId;
     private CampaignBattleSnapshot? _shown,_latest;private int _tick;
     private bool _playerVisible,_opponentVisible;
+    private bool _battleScenes002=true;
     private bool _waterIntroEnabled002;
     private int? _waterIntroTick002;
     private long _sceneClock002;
@@ -213,7 +214,10 @@ public sealed class BattleVisualPlayback003
     private void Add(BattleVisualKind003 kind,int actor,int duration,CampaignBattleSnapshot after,MoveId? move=null,bool hit=true,int impact=0,int shinyIntroDelay002=0)
     {
         var before=_pending.Count==0?_shown!:_pending.Last().After;
-        _pending.Enqueue(WithShinyEntry002(new(++_nextId,kind,actor,duration,before,after,move,hit,impact),shinyIntroDelay002));
+        var native=kind==BattleVisualKind003.SendOut&&!after.CatchTutorial002
+            ?InitialSendOut002(after,actor,_battleScenes002,false):null;
+        _pending.Enqueue(WithShinyEntry002(new(++_nextId,kind,actor,native?.Duration??duration,before,after,move,hit,impact)
+            {NativeSendOut002=native},shinyIntroDelay002));
     }
     private static BattleVisualEvent003 WithShinyEntry002(BattleVisualEvent003 clip,int introDelay=0)
     {
@@ -246,7 +250,8 @@ public sealed class BattleVisualPlayback003
         var species=actor==0?view.Player:view.Opponent;
         if(species is null||!SourceSendOut002.Supports(species.Value))return null;
         return new(species.Value,actor==0,actor==0?view.PlayerIdentity003:view.OpponentIdentity003,scenes,
-            (actor==0?view.PlayerBall002:view.OpponentBall002)??ItemId.PokeBall,initialTrainer);
+            (actor==0?view.PlayerBall002:view.OpponentBall002)??ItemId.PokeBall,initialTrainer,
+            (actor==0?view.PlayerShiny002:view.OpponentShiny002)==true);
     }
     private void AddInitialSendOut002(SourceSendOut002 source,int actor,CampaignBattleSnapshot after,int offset=0)
     {
@@ -288,7 +293,7 @@ public sealed class BattleVisualPlayback003
             PlayerStatus=source.PlayerStatus,PlayerGender=source.PlayerGender,PlayerExperience=source.PlayerExperience,PlayerShiny002=source.PlayerShiny002,PlayerBall002=source.PlayerBall002}
         :view with{Opponent=source.Opponent,OpponentIdentity003=source.OpponentIdentity003,OpponentName=source.OpponentName,
             OpponentLevel=source.OpponentLevel,OpponentHp=source.OpponentHp,OpponentMaxHp=source.OpponentMaxHp,
-            OpponentStatus=source.OpponentStatus,OpponentGender=source.OpponentGender,OpponentShiny002=source.OpponentShiny002};
+            OpponentStatus=source.OpponentStatus,OpponentGender=source.OpponentGender,OpponentShiny002=source.OpponentShiny002,OpponentBall002=source.OpponentBall002};
     private void DamageMessages(ActionResult action,int actor,CampaignBattleSnapshot current)
     {
         if(action.Damage is not {} damage || !action.Hit)return;
@@ -381,6 +386,7 @@ public sealed class BattleVisualPlayback003
         bool worldRipple002=false,bool battleScenes=true)
     {
         _latest=raw;
+        _battleScenes002=battleScenes;
         if(raw?.Player is not null&&raw.Opponent is not null&&_owner is null)
         {
             _owner=raw.ExecutionId;_returning=false;TrainerSymbol=trainerSymbol;PlayerGender=playerGender;

@@ -19,6 +19,8 @@ public partial class BattleOverlay066
     {
         if(WaterFrame002 is not {} frame)return false;
         var texture=IntroTexture002(false);
+        if(NativeSendOut002 is { } release)
+            texture=_capturePalette008.Texture(texture,release.Frame.Ball.BackgroundPalette,31);
         for(int y=0;y<160;y++)
         {
             int source=((y<80?frame.Displacement:-frame.Displacement)%512+512)%512;
@@ -32,6 +34,8 @@ public partial class BattleOverlay066
     {
         if(WaterFrame002 is not {Bg1Visible:true} frame)return;
         var texture=IntroTexture002(true);
+        if(NativeSendOut002 is { } release)
+            texture=_capturePalette008.Texture(texture,release.Frame.Ball.BackgroundPalette,31);
         var color=new Color(1,1,1,frame.Eva/16f);
         int sourceX=frame.X&255,first=Math.Min(240,256-sourceX);
         for(int y=0;y<160;y++)

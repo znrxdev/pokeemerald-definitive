@@ -5,6 +5,52 @@ using System.Text.Json;
 
 public sealed class SourceSendOut002Tests
 {
+    [Theory]
+    [InlineData(0)][InlineData(1)]
+    public void BothMemberChangesCarryTheirOwnBallWithoutMutatingTheRawSnapshot(int actor)
+    {
+        var before=new CampaignBattleSnapshot("ball-change",1,"Actions",0,true,0,0,"",
+            SpeciesId.Treecko,SpeciesId.Wurmple,5,5,20,20,20,20,[],null,new(1,2,3,4,1))
+            {PlayerIdentity003=1,OpponentIdentity003=2,PlayerBall002=ItemId.PokeBall,OpponentBall002=ItemId.PokeBall};
+        var after=actor==0?before with{Revision=2,PlayerIdentity003=3,PlayerBall002=ItemId.PremierBall}:
+            before with{Revision=2,OpponentIdentity003=3,OpponentBall002=ItemId.PremierBall};
+        string original=JsonSerializer.Serialize(after);
+        var playback=new BattleVisualPlayback003();playback.Observe(before,true);playback.CompleteForTest();
+        playback.Commit(before,after,null);
+        var clip=Assert.Single(playback.Pending,c=>c.Kind==BattleVisualKind003.SendOut);
+        Assert.Equal(actor,clip.Actor);
+        var native=Assert.IsType<SourceSendOut002>(clip.NativeSendOut002);
+        Assert.False(native.InitialTrainer);Assert.Equal((ushort)ItemId.PremierBall,native.Ball.Item);
+        while(playback.Sample.Event!.Kind!=BattleVisualKind003.SendOut)playback.Advance();
+        Assert.Equal(ItemId.PremierBall,actor==0?playback.Sample.Snapshot!.PlayerBall002:playback.Sample.Snapshot!.OpponentBall002);
+        playback.CompleteForTest();
+        Assert.Equal(original,JsonSerializer.Serialize(after));
+    }
+    [Fact]
+    public void LaterPlayerSendoutDoesNotRecreateTheTrainerOrRepeatItsWait()
+    {
+        var source=new SourceSendOut002(SpeciesId.Zigzagoon,true,2,true,ItemId.PremierBall,false);
+        Assert.False(source.InitialTrainer);
+        Assert.Equal(47,source.OpenTick);
+        Assert.Equal(61,source.CryTick);
+        Assert.Null(source.At(61).HealthboxOffset);
+        Assert.Equal(110,source.At(62).HealthboxOffset);
+        Assert.Equal("premier",source.Ball.Resource);
+    }
+
+    [Theory]
+    [InlineData(false,130)][InlineData(true,156)]
+    public void LaterEnemyHealthboxWaitsForItsFrontAndShinyController(bool shiny,int expected)
+    {
+        var source=new SourceSendOut002(SpeciesId.Wurmple,false,5,true,ItemId.PokeBall,false,shiny);
+        // Wurmple's source image/callback finishes at129 on this local
+        // release clock; its next CB1 is130. Shiny completion is155.
+        Assert.Equal(129,source.MotionEndTick);
+        Assert.Equal(expected,source.HealthboxStart);
+        Assert.Null(source.At(expected-1).HealthboxOffset);
+        Assert.Equal(-110,source.At(expected).HealthboxOffset);
+        Assert.Equal(0,source.At(expected+22).HealthboxOffset);
+    }
     [Fact]
     public void IndependentSourceTraceIncludesTheSignedEnemyAndUpwardArcs()
     {

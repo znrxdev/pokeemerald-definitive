@@ -6,7 +6,7 @@ namespace Emerald.Application;
 public sealed record SourceSendOutBall002(ushort Item,string Resource,byte Red,byte Green,byte Blue);
 public readonly record struct SourceSendOutFrame002(SourceBallReleaseFrame002 Ball,int MonX,int MonY,int? HealthboxOffset);
 
-/// <summary>Ordinary initial singles send-out. Ball primitives are shared with
+/// <summary>Ordinary singles send-out. Ball primitives are shared with
 /// the tutorial adapter. No battle rules or save state live here.</summary>
 public sealed class SourceSendOut002
 {
@@ -19,21 +19,27 @@ public sealed class SourceSendOut002
     public bool Player {get;}
     public SpeciesId Species {get;}
     public bool InitialTrainer {get;}
+    public bool Shiny {get;}
     public SourceSendOutBall002 Ball {get;}
     public int CryTick=>_release.CryTick;
     public int OpenTick=>_release.OpenTick;
     public int MotionEndTick=>CryTick+_motion.Duration;
-    public int Duration=>Math.Max(Math.Max(CryTick+23,MotionEndTick+1),_release.PaletteEndTick);
+    // The switch controller first observes the release-data sprite. The
+    // player starts its healthbox then; the opponent transfers to a second
+    // CB1 handler, which additionally waits for motion and shiny completion.
+    public int HealthboxStart=>InitialTrainer?CryTick:Player?CryTick+1:
+        Math.Max(CryTick+2,Math.Max(MotionEndTick,Shiny?CryTick+SourceShinyPresentation002.ControllerReadyFrame():0)+1);
+    public int Duration=>Math.Max(Math.Max(HealthboxStart+23,MotionEndTick+1),_release.PaletteEndTick);
     public static bool Supports(SpeciesId species)=>Data.Species.Any(row=>row.Species==(ushort)species);
 
-    public SourceSendOut002(SpeciesId species,bool player,uint personality,bool scenes,ItemId ball,bool initialTrainer)
+    public SourceSendOut002(SpeciesId species,bool player,uint personality,bool scenes,ItemId ball,bool initialTrainer,bool shiny=false)
     {
         var profile=Data.Species.SingleOrDefault(row=>row.Species==(ushort)species)
             ??throw new NotSupportedException("Ordinary source release unavailable for "+species);
-        Player=player;Species=species;InitialTrainer=initialTrainer;
+        Player=player;Species=species;InitialTrainer=initialTrainer;Shiny=shiny;
         Ball=Data.Balls.SingleOrDefault(row=>row.Item==(ushort)ball)
             ??throw new NotSupportedException("Unreviewed source send-out ball "+ball);
-        _release=player?new(31,24,68,72,Math.Min(104,80+profile.BackYOffset+8)+24):new(0,200,24,176,64);
+        _release=player?new(initialTrainer?31:0,24,68,72,Math.Min(104,80+profile.BackYOffset+8)+24):new(0,200,24,176,64);
         _motion=new(species,player,personality,scenes);
     }
 
@@ -41,7 +47,7 @@ public sealed class SourceSendOut002
     {
         var ball=_release.At(tick);
         var (x,y)=_motion.At(tick-CryTick);
-        int? hud=tick<CryTick?null:Math.Max(0,22-(tick-CryTick))*5*(Player?1:-1);
+        int? hud=tick<HealthboxStart?null:Math.Max(0,22-(tick-HealthboxStart))*5*(Player?1:-1);
         return new(ball,x,y+ball.MonY,hud);
     }
     public SourceAffinePose002? AffineAt(int tick)=>_motion.AffineAt(tick-CryTick);
