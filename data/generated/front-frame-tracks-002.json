@@ -532,6 +532,230 @@
       "NormalSecondSHA256": "2162917bc5365c8aa74f2505965ef347150f4ee223df24293159856d57c83d20",
       "ShinySecondResource": "res://BattleFrontFrames002/355-shiny-1.png",
       "ShinySecondSHA256": "bea014e024c9f3ee37d580aa31333ef37571b77bd1d5a406c12864e7bd647098"
+    },
+    {
+      "Species": 100,
+      "Family": "ANIM_SWING_CONCAVE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 4
+        },
+        {
+          "Frame": 1,
+          "Duration": 25
+        },
+        {
+          "Frame": 0,
+          "Duration": 4
+        },
+        {
+          "Frame": 1,
+          "Duration": 25
+        },
+        {
+          "Frame": 0,
+          "Duration": 4
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/100-normal-1.png",
+      "NormalSecondSHA256": "acf18f2ab9c8b3919836ac5f43e755133c8716d0231f3e3f0a770a485abedb42",
+      "ShinySecondResource": "res://BattleFrontFrames002/100-shiny-1.png",
+      "ShinySecondSHA256": "147191abede5a1a336d5494a856cc39e08a59f82f7484a42813fb5d738e085b3"
+    },
+    {
+      "Species": 118,
+      "Family": "ANIM_H_SLIDE_WOBBLE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 16
+        },
+        {
+          "Frame": 1,
+          "Duration": 16
+        },
+        {
+          "Frame": 0,
+          "Duration": 16
+        },
+        {
+          "Frame": 1,
+          "Duration": 16
+        },
+        {
+          "Frame": 0,
+          "Duration": 16
+        },
+        {
+          "Frame": 1,
+          "Duration": 16
+        },
+        {
+          "Frame": 0,
+          "Duration": 16
+        },
+        {
+          "Frame": 1,
+          "Duration": 16
+        },
+        {
+          "Frame": 0,
+          "Duration": 10
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/118-normal-1.png",
+      "NormalSecondSHA256": "adb6f283d5a1ba27bd8e49d54d2ad514952b44ead5c4c068b3ff9916e166c9a8",
+      "ShinySecondResource": "res://BattleFrontFrames002/118-shiny-1.png",
+      "ShinySecondSHA256": "86255ed4094fcd5746474f6bee11b8263f400e3523790a68754e762ebc3b6002",
+      "FemaleNormalSecondResource": "res://BattleFrontFrames002/118-female-normal-1.png",
+      "FemaleNormalSecondSHA256": "43bad7f4ccecc71698f6feb8c2398473a4eb3615aeb2f384107dd26480acf8ed",
+      "FemaleShinySecondResource": "res://BattleFrontFrames002/118-female-shiny-1.png",
+      "FemaleShinySecondSHA256": "4f705a9b571221df24723eff1aa7cbc90ebc9a38816ef290a1795b8dd1a56711"
+    },
+    {
+      "Species": 258,
+      "Family": "ANIM_CIRCULAR_STRETCH_TWICE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 10
+        },
+        {
+          "Frame": 1,
+          "Duration": 8
+        },
+        {
+          "Frame": 0,
+          "Duration": 10
+        },
+        {
+          "Frame": 1,
+          "Duration": 13
+        },
+        {
+          "Frame": 0,
+          "Duration": 7
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/258-normal-1.png",
+      "NormalSecondSHA256": "83fdbc80bed4ee34891070650a653f8a139ba8f93c373ccb194e012da3aca9b4",
+      "ShinySecondResource": "res://BattleFrontFrames002/258-shiny-1.png",
+      "ShinySecondSHA256": "dd564039c438719be3f0df3a57823de5fdc38623d2e8cd0d5de013aca0b1dd5b"
+    },
+    {
+      "Species": 278,
+      "Family": "ANIM_H_PIVOT",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 17
+        },
+        {
+          "Frame": 1,
+          "Duration": 23
+        },
+        {
+          "Frame": 0,
+          "Duration": 13
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/278-normal-1.png",
+      "NormalSecondSHA256": "59b4d48dbc1a72ff767e623a0e29418112a98911a669c831549ca3e13c14ff23",
+      "ShinySecondResource": "res://BattleFrontFrames002/278-shiny-1.png",
+      "ShinySecondSHA256": "b0fb040f43ef16678415a5da31f5c3a3a62673717dff514444043538db8e3360"
+    },
+    {
+      "Species": 279,
+      "Family": "ANIM_V_SLIDE_WOBBLE",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 5
+        },
+        {
+          "Frame": 1,
+          "Duration": 5
+        },
+        {
+          "Frame": 0,
+          "Duration": 5
+        },
+        {
+          "Frame": 1,
+          "Duration": 5
+        },
+        {
+          "Frame": 0,
+          "Duration": 5
+        },
+        {
+          "Frame": 1,
+          "Duration": 5
+        },
+        {
+          "Frame": 0,
+          "Duration": 5
+        },
+        {
+          "Frame": 1,
+          "Duration": 5
+        },
+        {
+          "Frame": 0,
+          "Duration": 5
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/279-normal-1.png",
+      "NormalSecondSHA256": "f57f76a27e98e652cea89dc1f9cb203d8dd32963a321ed65547ad0231c08623a",
+      "ShinySecondResource": "res://BattleFrontFrames002/279-shiny-1.png",
+      "ShinySecondSHA256": "32b7fa239dd517608398fd7f05b8d2067cdb6a6ef4aa21a0920fbb4ca081c194"
+    },
+    {
+      "Species": 318,
+      "Family": "ANIM_BOUNCE_ROTATE_TO_SIDES_SLOW",
+      "Steps": [
+        {
+          "Frame": 0,
+          "Duration": 6
+        },
+        {
+          "Frame": 1,
+          "Duration": 6
+        },
+        {
+          "Frame": 0,
+          "Duration": 6
+        },
+        {
+          "Frame": 1,
+          "Duration": 6
+        },
+        {
+          "Frame": 0,
+          "Duration": 6
+        },
+        {
+          "Frame": 1,
+          "Duration": 6
+        },
+        {
+          "Frame": 0,
+          "Duration": 6
+        },
+        {
+          "Frame": 1,
+          "Duration": 6
+        },
+        {
+          "Frame": 0,
+          "Duration": 6
+        }
+      ],
+      "NormalSecondResource": "res://BattleFrontFrames002/318-normal-1.png",
+      "NormalSecondSHA256": "e95a372a06fe17d65f3fcaa3c9f14af414dd35ca1889405dbfab26a6e92aa7fc",
+      "ShinySecondResource": "res://BattleFrontFrames002/318-shiny-1.png",
+      "ShinySecondSHA256": "fc53a944ce2f2c897f61cb5a2beec45549e8cf2d31a7f4725151151d341721da"
     }
   ]
 }

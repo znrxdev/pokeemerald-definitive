@@ -49,8 +49,7 @@ public sealed class SourceKnockoutReaction002
         }
         if ((actor == 0 && Family is ("BACK_ANIM_V_STRETCH" or "BACK_ANIM_JOLT_RIGHT" or
             "BACK_ANIM_H_SPRING_REPEATED" or "BACK_ANIM_SHRINK_GROW_VIBRATE" or "BACK_ANIM_DIP_RIGHT_SIDE")) ||
-            (actor == 1 && _frontTrack is not null &&
-             Family is ("ANIM_V_STRETCH" or "ANIM_V_SQUISH_AND_BOUNCE" or "ANIM_V_SQUISH_AND_BOUNCE_SLOW")))
+            (actor == 1 && _frontTrack is not null && SourceAffineMotion002.SupportsFront(Family)))
             _affine = new(Family, personality);
     }
 

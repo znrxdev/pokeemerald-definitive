@@ -49,6 +49,42 @@ public sealed class SourceFrontSquish002Tests
     }
 
     [Fact]
+    public void SourceBiosRotationAndCircularStretchMatchTheOriginalMatrixAndImageTicks()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "Corpus", "front-affine-source-vectors002.json");
+        using var document = JsonDocument.Parse(File.ReadAllBytes(path));
+        var cases = document.RootElement.GetProperty("Cases").EnumerateArray().ToArray();
+        Assert.Equal(6, cases.Length);
+        foreach (var row in cases)
+        {
+            ushort species = row.GetProperty("Species").GetUInt16();
+            int complete = row.GetProperty("Complete").GetInt32();
+            var reaction = Reaction(species, 5);
+            Assert.Equal(row.GetProperty("Family").GetString(), reaction.Family);
+            Assert.Equal(complete, reaction.CallbackCompleteTick);
+            Assert.Equal(complete + 1, reaction.WaitCompleteTick);
+            foreach (var sample in row.GetProperty("Samples").EnumerateArray())
+            {
+                int tick = sample[0].GetInt32();
+                int x = sample[1].GetInt32(), y = sample[2].GetInt32();
+                var matrix = new SourceAffinePose002(x, y, sample[3].GetInt32(), sample[6].GetInt32(),
+                    sample[7].GetBoolean()) { PB = sample[4].GetInt32(), PC = sample[5].GetInt32() };
+                Assert.Equal(matrix, reaction.AffineAt(tick));
+                Assert.Equal(sample[8].GetInt32(), reaction.GraphicFrameAt(tick));
+                Assert.Equal(sample[9].GetBoolean(), reaction.GraphicEndedAt(tick));
+                Assert.Equal(new(x, y, sample[10].GetInt32(), tick >= complete), reaction.At(tick));
+            }
+        }
+        var mudkip = Reaction(258, 5);
+        Assert.Equal(256, mudkip.AffineAt(67)!.Value.PD);
+        Assert.Equal(288, mudkip.AffineAt(107)!.Value.PD);
+        Assert.Equal(SourceAffinePose002.Identity, mudkip.AffineAt(108));
+        var goldeen = Reaction(118, 5);
+        Assert.EndsWith("118-female-shiny-1.png", goldeen.FrameResourceAt(82, true, true));
+        Assert.EndsWith("118-normal-1.png", goldeen.FrameResourceAt(82, false));
+    }
+
+    [Fact]
     public void GulpinKeepsItsSexAndPaletteWhenTheImageChanges()
     {
         var reaction = Reaction(316, 5);

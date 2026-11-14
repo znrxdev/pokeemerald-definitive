@@ -18,15 +18,19 @@ public sealed class SourceAffineMotion002
     private readonly SourceAffinePose002[]? _frames;
     public int Duration { get; }
 
+    public static bool SupportsFront(string family) => family is
+        "ANIM_V_STRETCH" or "ANIM_V_SQUISH_AND_BOUNCE" or "ANIM_V_SQUISH_AND_BOUNCE_SLOW" or
+        "ANIM_SWING_CONCAVE" or "ANIM_H_SLIDE_WOBBLE" or "ANIM_H_PIVOT" or "ANIM_V_SLIDE_WOBBLE" or
+        "ANIM_CIRCULAR_STRETCH_TWICE" or "ANIM_BOUNCE_ROTATE_TO_SIDES_SLOW";
+
     public SourceAffineMotion002(string family, uint personality)
     {
-        if (family is not ("BACK_ANIM_V_STRETCH" or "ANIM_V_STRETCH" or "BACK_ANIM_JOLT_RIGHT"
-            or "BACK_ANIM_H_SPRING_REPEATED" or "BACK_ANIM_SHRINK_GROW_VIBRATE" or "BACK_ANIM_DIP_RIGHT_SIDE"
-            or "ANIM_V_SQUISH_AND_BOUNCE" or "ANIM_V_SQUISH_AND_BOUNCE_SLOW"))
+        if (!SupportsFront(family) && family is not ("BACK_ANIM_V_STRETCH" or "BACK_ANIM_JOLT_RIGHT"
+            or "BACK_ANIM_H_SPRING_REPEATED" or "BACK_ANIM_SHRINK_GROW_VIBRATE" or "BACK_ANIM_DIP_RIGHT_SIDE"))
             throw new NotSupportedException("Unimplemented source affine callback " + family);
         _front = family == "ANIM_V_STRETCH";
         _family = family;
-        int variant = _front ? 2 : SourceBackMotion002.NatureVariant(personality);
+        int variant = SupportsFront(family) ? 2 : SourceBackMotion002.NatureVariant(personality);
         _variant = variant;
         if (family is "BACK_ANIM_JOLT_RIGHT" or "BACK_ANIM_DIP_RIGHT_SIDE")
         {
@@ -35,6 +39,10 @@ public sealed class SourceAffineMotion002
         }
         else if (family == "BACK_ANIM_H_SPRING_REPEATED") Duration = 67;
         else if (family == "BACK_ANIM_SHRINK_GROW_VIBRATE") Duration = variant == 1 ? 43 : 83;
+        else if (family == "ANIM_CIRCULAR_STRETCH_TWICE") Duration = 43;
+        else if (family is "ANIM_SWING_CONCAVE" or "ANIM_H_SLIDE_WOBBLE" or "ANIM_H_PIVOT" or "ANIM_V_SLIDE_WOBBLE")
+            Duration = 103;
+        else if (family == "ANIM_BOUNCE_ROTATE_TO_SIDES_SLOW") Duration = 169;
         else if (family is "ANIM_V_SQUISH_AND_BOUNCE" or "ANIM_V_SQUISH_AND_BOUNCE_SLOW")
         {
             _squishPeriod = family == "ANIM_V_SQUISH_AND_BOUNCE" ? 16 : 32;
@@ -54,6 +62,17 @@ public sealed class SourceAffineMotion002
         if (age < 0 || age >= Duration - 1) return SourceAffinePose002.Identity;
         if (_frames is not null) return _frames[age];
         if (_squishPeriod != 0) return SquishBounce(age);
+        if (_family == "ANIM_CIRCULAR_STRETCH_TWICE")
+        {
+            if (age == 0) return SourceAffinePose002.Identity with { DoubleSize = true };
+            if (age > 40) return SourceAffinePose002.Identity;
+            int angle = age * 512 / 40;
+            return new(0, 0, 256 + CaptureVisual006.Sin(angle, 32),
+                256 + CaptureVisual006.Sin(angle + 64, 32), true);
+        }
+        if (_family is "ANIM_SWING_CONCAVE" or "ANIM_H_SLIDE_WOBBLE" or "ANIM_H_PIVOT" or "ANIM_V_SLIDE_WOBBLE")
+            return SlideAndRotate(age);
+        if (_family == "ANIM_BOUNCE_ROTATE_TO_SIDES_SLOW") return BounceAndRotate(age);
         if (_family == "BACK_ANIM_H_SPRING_REPEATED")
         {
             if (age > 64) return SourceAffinePose002.Identity;
@@ -94,12 +113,44 @@ public sealed class SourceAffineMotion002
         return new(0, y, 256 - compression, 256 + compression, true);
     }
 
+    private SourceAffinePose002 SlideAndRotate(int age)
+    {
+        if (age > 100) return SourceAffinePose002.Identity;
+        int phase = age * 256 / 100;
+        int rotationPhase = _family is "ANIM_H_SLIDE_WOBBLE" or "ANIM_V_SLIDE_WOBBLE"
+            ? age * 512 / 100 : phase;
+        var (x, y) = _family switch
+        {
+            "ANIM_SWING_CONCAVE" => (-CaptureVisual006.Sin(phase, 10), 0),
+            "ANIM_H_SLIDE_WOBBLE" => (CaptureVisual006.Sin(phase, 8), 0),
+            _ => (0, CaptureVisual006.Sin(phase, 10))
+        };
+        return SourceObjRotation002.At(x, y, CaptureVisual006.Sin(rotationPhase, 3276));
+    }
+
+    private static SourceAffinePose002 BounceAndRotate(int age)
+    {
+        if (age >= 167) return SourceAffinePose002.Identity;
+        int length, start, end, step;
+        if (age < 17)
+        {
+            (start, end, length, step) = (0, 8, 16, age);
+        }
+        else
+        {
+            int segment = (age - 17) / 25;
+            start = segment % 2 == 0 ? 8 : -8;
+            end = segment == 5 ? 0 : -start;
+            length = 24;
+            step = (age - 17) % 25;
+        }
+        int x = start + (end - start) * step / length;
+        int y = -CaptureVisual006.Sin(step * 128 / length, 10);
+        return SourceObjRotation002.At(x, y, -512 * x);
+    }
+
     private static SourceAffinePose002[] Dip(int variant)
     {
-        // Folded source BIOS Q14 matrices for theta=(-j)&255, j0..8.
-        // Callback Q8 sine is a different table and would change PB by one.
-        int[] diagonal = [256,255,255,255,254,254,253,252,251];
-        int[] cross = [0,7,13,19,26,32,38,44,50];
         int samples = variant == 0 ? 30 : variant == 1 ? 60 : 90;
         int cycles = variant == 0 ? 2 : 1;
         var frames = new List<SourceAffinePose002>();
@@ -108,8 +159,8 @@ public sealed class SourceAffineMotion002
             for (int n = cycle == 0 ? 0 : 1; n <= samples; n++)
             {
                 int j = CaptureVisual006.Sin(n * 128 / samples,8);
-                frames.Add(new(CaptureVisual006.Sin(j + 64,32) - 32,CaptureVisual006.Sin(j,32),
-                    diagonal[j],diagonal[j],true) {PB=cross[j],PC=-cross[j]});
+                frames.Add(SourceObjRotation002.At(CaptureVisual006.Sin(j + 64,32) - 32,
+                    CaptureVisual006.Sin(j,32), -j * 256));
             }
             frames.Add(SourceAffinePose002.Identity with {DoubleSize=cycle < cycles - 1});
         }

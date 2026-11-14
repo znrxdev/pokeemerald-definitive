@@ -15,6 +15,7 @@ public partial class KnockoutPresentationGallery002 : Control
     public bool RemainingBackFamilies002 {get;set;}
     public bool FrontSquishFamilies002 { get; set; }
     public bool FrontTranslations002 { get; set; }
+    public bool FrontAffineFamilies002 { get; set; }
     private sealed record Scenario(string Name, SpeciesId Species, uint Pid, bool Mono, bool Scenes,
         bool Player = true, bool Shiny = false, bool Female = false);
     public override async void _Ready()
@@ -32,7 +33,12 @@ public partial class KnockoutPresentationGallery002 : Control
             sound = new() { BattleCries002 = cries }; AddChild(sound);
             var rows = new List<object>();
             var cryObservations = new List<object>();
-            int[] observed = FrontTranslations002
+            int[] observed = FrontAffineFamilies002
+                ? [0,64,65,66,67,68,69,70,72,75,76,79,82,83,84,86,87,91,94,97,98,99,
+                   100,101,106,107,108,109,111,112,113,114,115,116,118,119,120,126,127,128,
+                   131,132,142,143,147,148,151,159,160,166,167,168,169,170,193,194,203,
+                   204,205,206,216,217,218,232,233,234,235,236,238]
+                : FrontTranslations002
                 ? [0,64,65,66,67,68,72,73,74,76,77,81,82,83,85,89,90,94,98,99,100,
                    101,102,103,104,105,106,110,111,120,121,122,129,130,131,132,140,141,
                    142,143,155,156,157,158,160]
@@ -49,10 +55,19 @@ public partial class KnockoutPresentationGallery002 : Control
                 : ExtendedBackFamilies002
                 ? [0,64,65,66,67,68,69,70,72,78,84,85,86,87,92,98,99,100,102,103,104,105,106,108,109,110,111,112,130,131,132,133,134,148,149,150,154]
                 : [0,64,65,66,67,72,78,84,85,86,87,92,99,102,103,104,105,106,110];
-            int lastTick = FrontTranslations002 ? 160 : FrontSquishFamilies002 ? 169 : RemainingBackFamilies002 ? 162
-                : AffineFamilies002 ? 116 : TranslationFamilies002 ? 202 : ExtendedBackFamilies002 ? 154 : 110;
+            int lastTick = observed[^1];
             var cases = new List<Scenario>();
-            if (FrontTranslations002)
+            if (FrontAffineFamilies002)
+            {
+                foreach (var (label, species) in new (string, ushort)[]
+                {
+                    ("voltorb",100), ("goldeen",118), ("mudkip",258), ("wingull",278), ("pelipper",279), ("carvanha",318)
+                })
+                    cases.Add(new(label + "-front", (SpeciesId)species, 5, false, true, false));
+                cases.Add(new("goldeen-front-female-shiny-scenes-off-mono", (SpeciesId)118, 2, true, false,
+                    false, true, true));
+            }
+            else if (FrontTranslations002)
             {
                 foreach (var (label, species) in new (string, ushort)[]
                 {

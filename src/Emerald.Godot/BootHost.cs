@@ -37,7 +37,8 @@ public partial class BootHost : Control
                     AffineFamilies002 = args.Contains("--affine-families002"),
                     RemainingBackFamilies002 = args.Contains("--remaining-back-families002"),
                     FrontSquishFamilies002 = args.Contains("--front-squish-families002"),
-                    FrontTranslations002 = args.Contains("--front-translations002")
+                    FrontTranslations002 = args.Contains("--front-translations002"),
+                    FrontAffineFamilies002 = args.Contains("--front-affine-families002")
                 });
                 return;
             }

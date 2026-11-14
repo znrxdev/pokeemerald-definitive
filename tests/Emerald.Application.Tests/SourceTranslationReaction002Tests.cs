@@ -122,13 +122,13 @@ public sealed class SourceTranslationReaction002Tests
     }
 
     [Fact]
-    public void AStillUnverifiedFrontFamilyDoesNotBecomeAnApproximateTranslation()
+    public void AnAffineOrUnreviewedFamilyDoesNotBecomeAnApproximateTranslation()
     {
         var reaction = SourceKnockoutReaction002.For(Clip(false, 258, 2))!;
         Assert.Equal("ANIM_CIRCULAR_STRETCH_TWICE", reaction.Family);
-        Assert.Equal("SOURCE_FAMILY_PENDING", reaction.AnimationStatus);
-        Assert.Null(reaction.CallbackCompleteTick);
-        Assert.Throws<NotSupportedException>(() => reaction.At(65));
+        Assert.NotNull(reaction.AffineAt(68));
+        Assert.Throws<NotSupportedException>(() => new SourceFrontMotion002(reaction.Family));
         Assert.Throws<NotSupportedException>(() => new SourceBackMotion002(reaction.Family, 2));
+        Assert.Throws<NotSupportedException>(() => new SourceAffineMotion002("ANIM_CIRCLE_C_CLOCKWISE", 2));
     }
 }
