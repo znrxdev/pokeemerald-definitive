@@ -100,7 +100,7 @@ public sealed class SourceWaterIntro002Tests
         var visual=new BattleVisualPlayback003();visual.Observe(view,false);
         Assert.Equal(33,Assert.Single(visual.Pending,c=>c.Kind==BattleVisualKind003.SceneReveal).Duration);
         var entrance=Assert.Single(visual.Pending,c=>c.Kind==BattleVisualKind003.WildEntrance);
-        Assert.Equal(120,entrance.Duration);Assert.Equal("",entrance.After.Message);
+        Assert.Equal(190,entrance.Duration);Assert.NotNull(entrance.NativeWild002);Assert.Equal("",entrance.After.Message);
         Assert.Contains("appeared",Assert.Single(visual.Pending,c=>c.Kind==BattleVisualKind003.AppearanceMessage).After.Message);
         for(int t=0;t<500&&!visual.WaitingForConfirmation;t++)
         {
@@ -118,15 +118,15 @@ public sealed class SourceWaterIntro002Tests
     }
 
     [Theory]
-    [InlineData(CampaignBattleTerrain002.Water,119)]
-    [InlineData(CampaignBattleTerrain002.Pond,119)]
-    [InlineData(CampaignBattleTerrain002.Grass,25)]
+    [InlineData(CampaignBattleTerrain002.Water,137)]
+    [InlineData(CampaignBattleTerrain002.Pond,137)]
+    [InlineData(CampaignBattleTerrain002.Grass,137)]
     public void CryBoundaryFollowsTheApplicableSlideRatherThanTheRenderFps(
         CampaignBattleTerrain002 terrain,int tick)
     {
         var view=View(terrain);var boundary=new SourceCryBoundary001();
-        var clip=new BattleVisualEvent003(1,BattleVisualKind003.WildEntrance,1,
-            BattleEntranceTiming008.WildTicksFor(view),view,view);
+        var native=new SourceWildEntrance002(view.Opponent!.Value,view.OpponentIdentity003,true);
+        var clip=new BattleVisualEvent003(1,BattleVisualKind003.WildEntrance,1,native.Duration,view,view){NativeWild002=native};
         var before=new BattleVisualSample003(view,clip,tick-1,true,BattleTransition003.Slice,null,0);
         Assert.Null(boundary.ObserveSendOut(before));
         var cue=boundary.ObserveSendOut(before with{Tick=tick});

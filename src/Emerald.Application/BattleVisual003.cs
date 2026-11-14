@@ -442,11 +442,11 @@ public sealed class BattleVisualPlayback003
                 else _pending.Enqueue(new(++_nextId,BattleVisualKind003.TrainerExit,1,35,_pending.Last().After,
                     Visual(raw,foeSendOut)){NativeSendOut002=opponentRelease});
             }
-            if(!trainer&&!SourceWaterIntro002.Applies(raw)&&SourceSendOut002.Supports(raw.Opponent.Value))
+            if(!trainer&&SourceSendOut002.Supports(raw.Opponent.Value))
             {
                 var wild=new SourceWildEntrance002(raw.Opponent.Value,raw.OpponentIdentity003,battleScenes);
                 _pending.Enqueue(WithShinyEntry002(new(++_nextId,BattleVisualKind003.WildEntrance,1,wild.Duration,
-                    _pending.Last().After,Visual(raw,wildMessage)){NativeWild002=wild}));
+                    _pending.Last().After,Visual(raw,_waterIntroEnabled002?"":wildMessage)){NativeWild002=wild}));
             }
             else if(opponentRelease is not null)AddInitialSendOut002(opponentRelease,1,Visual(raw,foeSendOut),35);
             else Add(trainer?BattleVisualKind003.SendOut:BattleVisualKind003.WildEntrance,1,
