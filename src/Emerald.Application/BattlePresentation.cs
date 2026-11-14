@@ -36,6 +36,10 @@ public sealed record CampaignBattleSnapshot(string ExecutionId,long Revision,str
     public bool? PlayerShiny002 {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public bool? OpponentShiny002 {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ItemId? PlayerBall002 {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ItemId? OpponentBall002 {get;init;}
     public string? PlayerTrainerSymbol002 {get;init;}
     public bool CatchTutorial002 {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

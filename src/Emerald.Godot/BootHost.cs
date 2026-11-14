@@ -25,6 +25,8 @@ public partial class BootHost : Control
         {
             var args=OS.GetCmdlineUserArgs();
 #if DEBUG
+            if(args.Contains("--send-out-gallery002"))
+            { AddChild(new SendOutGallery002 { Output=args.First(a=>a.StartsWith("--evidence-dir="))[15..] });return; }
             if(args.Contains("--trainer-intro-gallery002"))
             { AddChild(new TrainerIntroductionGallery002 { Output=args.First(a=>a.StartsWith("--evidence-dir="))[15..] });return; }
             if(args.Contains("--affine-sampling002"))

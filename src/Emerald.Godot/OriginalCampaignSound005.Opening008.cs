@@ -189,8 +189,17 @@ public partial class OriginalCampaignSound005
         _experienceEvent008=sample.Event.Id;Play("SE_EXP");
     }
 
+    internal Action<object>? SendOutCueObserved002 {get;set;}
     public void ObserveBattleMove008(BattleVisualSample003 sample, int ticks, bool mono = false)
     {
+        if(sample.Event is {NativeSendOut002:{ } native} release)
+            for(int tick=sample.Tick;tick<sample.Tick+ticks;tick++)
+                if(native.At(tick+release.NativeSendOutOffset002).Ball.Sound is { } cue)
+                {
+                    Play(cue);
+                    SendOutCueObserved002?.Invoke(new {Tick=tick+release.NativeSendOutOffset002,Identity=cue,
+                        Playing=_cues[cue].Player.Playing});
+                }
         if (sample.Event?.WallySendOut002 is { } sendOut)
         {
             for (int tick = sample.Tick; tick < Math.Min(sample.Tick + ticks,sendOut.Duration); tick++)

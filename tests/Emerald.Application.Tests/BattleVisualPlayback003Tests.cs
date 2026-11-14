@@ -302,7 +302,10 @@ public sealed class BattleVisualPlayback003Tests
             BattleVisualKind003.TrainerExit,BattleVisualKind003.SendOut,BattleVisualKind003.Message,BattleVisualKind003.SendOut},initial.Select(e=>e.Kind));
         Assert.Equal(17,initial[1].Duration);
         Assert.Equal(35,initial[4].Duration);
-        Assert.All(initial.Where(e=>e.Kind==BattleVisualKind003.SendOut), e=>Assert.Equal(64,e.Duration));
+        Assert.Same(initial[4].NativeSendOut002,initial[5].NativeSendOut002);
+        Assert.Equal(35,initial[5].NativeSendOutOffset002);
+        Assert.All(initial.Where(e=>e.Kind==BattleVisualKind003.SendOut),e=>
+            Assert.Equal(e.NativeSendOut002!.Duration-e.NativeSendOutOffset002,e.Duration));
         Assert.Equal(initial[1].After.Message,initial[2].After.Message);
         Assert.Equal(initial[4].After.Message,initial[5].After.Message);
         Assert.Equal("TrainerChallenge",initial[3].MessageTag008);Assert.Equal("TrainerSendOut",initial[6].MessageTag008);
@@ -331,7 +334,8 @@ public sealed class BattleVisualPlayback003Tests
             BattleVisualKind003.WildEntrance, BattleVisualKind003.AppearanceMessage, BattleVisualKind003.SendOut },visual.Pending.Select(e=>e.Kind));
         Assert.Equal(1,visual.Pending[2].Actor);
         Assert.Equal(0,visual.Pending[4].Actor);
-        Assert.Equal(64,visual.Pending[4].Duration);
+        Assert.Equal(92,visual.Pending[4].NativeSendOut002!.CryTick);
+        Assert.Equal(SpeciesId.Mudkip,visual.Pending[4].NativeSendOut002!.Species);
         FinishCurrent(visual);
         FinishCurrent(visual);
         Assert.False(visual.Sample.OpponentVisible);

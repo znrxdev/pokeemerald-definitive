@@ -60,7 +60,8 @@ public partial class TraversalHost
         bool wasBusy=_battleVisual003.Busy;
         string? trainer=CurrentTrainerSymbol003();
         _battleVisual003.Observe(raw,trainer is not null,trainer,_session.PlayerGender,
-            worldRipple002:_session.IsSurfing002 && _session.WildMenu is not null);
+            worldRipple002:_session.IsSurfing002 && _session.WildMenu is not null,
+            battleScenes:_productOptions?.BattleScenes??true);
         var sample=_battleVisual003.Sample;
         _cries001?.ObserveSendOut(sample,_productOptions);
         _cries001?.ObserveFaint002(sample,_productOptions);
@@ -126,7 +127,9 @@ public partial class TraversalHost
         if(_evidence is not null&&sample.Event is{} clip&&_visualObservedId003!=clip.Id)
         {
             _visualObservedId003=clip.Id;
-            _visualReceipts003.Add(new{clip.Id,clip.Kind,clip.Actor,clip.Move,clip.Duration,random,clip.Before.PlayerHp,clip.Before.OpponentHp,PlayerAfter=clip.After.PlayerHp,OpponentAfter=clip.After.OpponentHp,DexFrames008=clip.Dex008?.Frames});
+            _visualReceipts003.Add(new{clip.Id,clip.Kind,clip.Actor,clip.Move,clip.Duration,random,clip.Before.PlayerHp,clip.Before.OpponentHp,PlayerAfter=clip.After.PlayerHp,OpponentAfter=clip.After.OpponentHp,DexFrames008=clip.Dex008?.Frames,
+                NativeOpenTick002=clip.NativeSendOut002?.OpenTick,NativeCryTick002=clip.NativeSendOut002?.CryTick,
+                NativeOffset002=clip.NativeSendOutOffset002});
         }
         // A sparse set of actual intermediate captures, not a frame dump.
         if(_evidence is not null&&sample.Event is{} current&&sample.Tick>=current.Duration/2&&_visualCapture003.Add(current.Id)

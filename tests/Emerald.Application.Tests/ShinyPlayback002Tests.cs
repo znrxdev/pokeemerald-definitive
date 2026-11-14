@@ -19,8 +19,8 @@ public sealed class ShinyPlayback002Tests
     }
 
     [Theory]
-    [InlineData(false,0,48,146)][InlineData(true,0,48,146)]
-    [InlineData(true,1,48,146)][InlineData(false,1,36,130)]
+    [InlineData(false,0,92,190)][InlineData(true,0,92,190)]
+    [InlineData(true,1,26,124)][InlineData(false,1,36,130)]
     public void SinglesEntriesComposeTheVerifiedEffectWithoutChangingTheDomain(
         bool trainer,int actor,int firstTick,int duration)
     {

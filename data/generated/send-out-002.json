@@ -1,0 +1,155 @@
+{
+  "Schema": 1,
+  "EnemyThrows": true,
+  "PlayerThrowSound": true,
+  "EnemyThrowSound": true,
+  "Species": [
+    {
+      "Species": 72,
+      "BackYOffset": 9,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 100,
+      "BackYOffset": 14,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 118,
+      "BackYOffset": 9,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 183,
+      "BackYOffset": 13,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 252,
+      "BackYOffset": 8,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 255,
+      "BackYOffset": 10,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 258,
+      "BackYOffset": 10,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 259,
+      "BackYOffset": 3,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 261,
+      "BackYOffset": 11,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 263,
+      "BackYOffset": 6,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 265,
+      "BackYOffset": 6,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 270,
+      "BackYOffset": 12,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 273,
+      "BackYOffset": 10,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 276,
+      "BackYOffset": 15,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 278,
+      "BackYOffset": 13,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 279,
+      "BackYOffset": 6,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 280,
+      "BackYOffset": 13,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 285,
+      "BackYOffset": 9,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 313,
+      "BackYOffset": 3,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 316,
+      "BackYOffset": 9,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 318,
+      "BackYOffset": 10,
+      "FrontDelay": 0
+    },
+    {
+      "Species": 355,
+      "BackYOffset": 8,
+      "FrontDelay": 0
+    }
+  ],
+  "Balls": [
+    {
+      "Item": 1,
+      "Resource": "poke",
+      "Red": 31,
+      "Green": 22,
+      "Blue": 30
+    },
+    {
+      "Item": 2,
+      "Resource": "great",
+      "Red": 16,
+      "Green": 23,
+      "Blue": 30
+    },
+    {
+      "Item": 3,
+      "Resource": "ultra",
+      "Red": 31,
+      "Green": 31,
+      "Blue": 15
+    },
+    {
+      "Item": 4,
+      "Resource": "master",
+      "Red": 23,
+      "Green": 20,
+      "Blue": 28
+    },
+    {
+      "Item": 5,
+      "Resource": "premier",
+      "Red": 31,
+      "Green": 9,
+      "Blue": 10
+    }
+  ]
+}

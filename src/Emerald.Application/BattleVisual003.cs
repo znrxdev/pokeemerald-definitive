@@ -48,6 +48,10 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
         ? SourceFaintPresentation002.For(Before, Actor) : null;
     [System.Text.Json.Serialization.JsonIgnore]
     public SourceWallyPresentation002.SendOut? WallySendOut002 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public SourceSendOut002? NativeSendOut002 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int NativeSendOutOffset002 {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? ShinyStartTick002 {get;init;}
     // Cue availability records source MIDI provenance separately from native
@@ -221,7 +225,8 @@ public sealed class BattleVisualPlayback003
         // Wally: first CB1 after the affine END clears ballAnimActive, Open+14.
         // Other entries compose at their existing presentation boundary; the
         // generic64/36-tick adapters are not new native absolute-frame claims.
-        int start = clip.WallySendOut002 is not null ? SourceWallyPresentation002.BallReleaseCompleteTick :
+        int start = clip.NativeSendOut002 is { } native ? native.CryTick-clip.NativeSendOutOffset002 :
+            clip.WallySendOut002 is not null ? SourceWallyPresentation002.BallReleaseCompleteTick :
             clip.Kind == BattleVisualKind003.WildEntrance ? clip.Duration : BattleEntranceTiming008.SendOutCryTick;
         return clip with
         {
@@ -235,6 +240,19 @@ public sealed class BattleVisualPlayback003
         bool automatic=automatic002??view.CatchTutorial002;
         _pending.Enqueue(new(++_nextId,BattleVisualKind003.Message,actor,automatic?64:1,before,Visual(view,text))
             {MessageTag008=tag,Automatic002=automatic});
+    }
+    private static SourceSendOut002? InitialSendOut002(CampaignBattleSnapshot view,int actor,bool scenes,bool initialTrainer)
+    {
+        var species=actor==0?view.Player:view.Opponent;
+        if(species is null||!SourceSendOut002.Supports(species.Value))return null;
+        return new(species.Value,actor==0,actor==0?view.PlayerIdentity003:view.OpponentIdentity003,scenes,
+            (actor==0?view.PlayerBall002:view.OpponentBall002)??ItemId.PokeBall,initialTrainer);
+    }
+    private void AddInitialSendOut002(SourceSendOut002 source,int actor,CampaignBattleSnapshot after,int offset=0)
+    {
+        var before=_pending.Count==0?_shown!:_pending.Last().After;
+        _pending.Enqueue(WithShinyEntry002(new(++_nextId,BattleVisualKind003.SendOut,actor,source.Duration-offset,before,after)
+            {NativeSendOut002=source,NativeSendOutOffset002=offset},4));
     }
     private void TutorialMessage002(string tag,CampaignBattleSnapshot view,string text,int ticks)
     {
@@ -267,7 +285,7 @@ public sealed class BattleVisualPlayback003
     private static CampaignBattleSnapshot Participant(CampaignBattleSnapshot view,CampaignBattleSnapshot source,int actor)
         =>actor==0?view with{Player=source.Player,PlayerIdentity003=source.PlayerIdentity003,PlayerName=source.PlayerName,
             PlayerLevel=source.PlayerLevel,PlayerHp=source.PlayerHp,PlayerMaxHp=source.PlayerMaxHp,
-            PlayerStatus=source.PlayerStatus,PlayerGender=source.PlayerGender,PlayerExperience=source.PlayerExperience,PlayerShiny002=source.PlayerShiny002}
+            PlayerStatus=source.PlayerStatus,PlayerGender=source.PlayerGender,PlayerExperience=source.PlayerExperience,PlayerShiny002=source.PlayerShiny002,PlayerBall002=source.PlayerBall002}
         :view with{Opponent=source.Opponent,OpponentIdentity003=source.OpponentIdentity003,OpponentName=source.OpponentName,
             OpponentLevel=source.OpponentLevel,OpponentHp=source.OpponentHp,OpponentMaxHp=source.OpponentMaxHp,
             OpponentStatus=source.OpponentStatus,OpponentGender=source.OpponentGender,OpponentShiny002=source.OpponentShiny002};
@@ -404,19 +422,26 @@ public sealed class BattleVisualPlayback003
             Add(BattleVisualKind003.SceneReveal,-1,_waterIntroEnabled002?SourceWaterIntro002.SpriteReleaseTick:17,
                 Visual(raw,_waterIntroEnabled002||trainer?"":wildMessage));
             string foeSendOut = trainerIntro?.SendOut(Name(raw,1)) ?? "The foe sent out "+Name(raw,1)+"!";
+            var opponentRelease=trainer?InitialSendOut002(raw,1,battleScenes,true):null;
             if(trainer)
             {
                 Add(BattleVisualKind003.TrainerEntrance,1,SourcePartySummary002.EntranceTicks,Visual(raw,""));
                 if (_trainerSummary002 is not null)
                     Add(BattleVisualKind003.TrainerPartySummary002,-1,SourcePartySummary002.SetupTicks,Visual(raw,""));
                 Message("TrainerChallenge",1,raw,trainerMessage);
-                Add(BattleVisualKind003.TrainerExit,1,35,Visual(raw,foeSendOut));
+                if(opponentRelease is null)Add(BattleVisualKind003.TrainerExit,1,35,Visual(raw,foeSendOut));
+                else _pending.Enqueue(new(++_nextId,BattleVisualKind003.TrainerExit,1,35,_pending.Last().After,
+                    Visual(raw,foeSendOut)){NativeSendOut002=opponentRelease});
             }
-            Add(trainer?BattleVisualKind003.SendOut:BattleVisualKind003.WildEntrance,1,
+            if(opponentRelease is not null)AddInitialSendOut002(opponentRelease,1,Visual(raw,foeSendOut),35);
+            else Add(trainer?BattleVisualKind003.SendOut:BattleVisualKind003.WildEntrance,1,
                 trainer?BattleEntranceTiming008.SendOutTicks:BattleEntranceTiming008.WildTicksFor(raw),Visual(raw,trainer?foeSendOut:_waterIntroEnabled002?"":wildMessage),shinyIntroDelay002:trainer?4:0);
             if (!trainer) Add(BattleVisualKind003.AppearanceMessage,1,1,Visual(raw,wildMessage));
             else Message("TrainerSendOut",1,raw,foeSendOut);
-            Add(BattleVisualKind003.SendOut,0,BattleEntranceTiming008.SendOutTicks,Visual(raw,"Go! "+Name(raw,0)+"!"),shinyIntroDelay002:4);return;
+            var playerRelease=InitialSendOut002(raw,0,battleScenes,true);
+            if(playerRelease is not null)AddInitialSendOut002(playerRelease,0,Visual(raw,"Go! "+Name(raw,0)+"!"));
+            else Add(BattleVisualKind003.SendOut,0,BattleEntranceTiming008.SendOutTicks,Visual(raw,"Go! "+Name(raw,0)+"!"),shinyIntroDelay002:4);
+            return;
         }
         if(raw is null&&_owner is not null&&!_returning)
         {

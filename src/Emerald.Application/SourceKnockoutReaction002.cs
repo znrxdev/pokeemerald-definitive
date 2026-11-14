@@ -12,6 +12,12 @@ public sealed class SourceKnockoutReaction002
     private sealed record SpeciesFamily(ushort Species, string Front, string Back);
     private sealed record Document(int Schema, bool AfterKo, SpeciesFamily[] Species);
     private static readonly Document Data = Load();
+    internal static (string Front,string Back) FamiliesFor(SpeciesId species)
+    {
+        var row=Data.Species.SingleOrDefault(value=>value.Species==(ushort)species)
+            ??throw new NotSupportedException("Source animation family unavailable for "+species);
+        return(row.Front,row.Back);
+    }
     private readonly SourceBackMotion002? _motion;
     private readonly SourceFrontMotion002? _frontMotion;
     private readonly SourceFrontFrameTrack002? _frontTrack;

@@ -132,7 +132,9 @@ public partial class BattleOverlay066
     private void DrawBattleEffects003()
     {
         DrawTutorialTrainer002();
-        if(DrawTrainerIntroduction002())return;
+        bool trainerDrawn=DrawTrainerIntroduction002();
+        if(NativeSendOut002 is not null){DrawNativeSendOut002();return;}
+        if(trainerDrawn)return;
         if(Visual003?.Event is not{} e)return;
         int t=Visual003.Tick;float p=(float)t/e.Duration;int actor=e.Actor;
         if(DrawBounce002(e,t))return;
