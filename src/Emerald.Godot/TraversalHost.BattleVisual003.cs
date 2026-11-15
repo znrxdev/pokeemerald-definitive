@@ -42,6 +42,7 @@ public partial class TraversalHost
     }
     private void PresentBattle003()
     {
+        _battleVisual003.TextOptions106 = _session.EffectiveOptions008;
         if(_trainerOverlay is null)return;
         bool wasBusy=_battleVisual003.Busy;
         _wallyPlayback002.Synchronize(_session.Events?.WallyTutorial002,_battleVisual003,_productOptions?.BattleScenes??true);

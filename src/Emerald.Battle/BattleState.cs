@@ -65,6 +65,8 @@ public readonly record struct TurnResult(ActionResult Player, ActionResult Oppon
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public RainEndTurn067? RainEndTurn { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<EndTurnAbility106>? EndTurnAbilities106 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<bool>? PlayerActionOrder003 {get;init;}
 }
 
@@ -171,11 +173,12 @@ public sealed partial class BattleState
         ValidateSelectedMove(move,true);
         var rng=random??new Sfc32Random(0);ResolveEntryEvents067(ref rng);if(Status!=BattleStatus.AwaitingAction)return new(0,100,false,1,rng.State);_actionEpoch++;Status=BattleStatus.ResolvingTurn;
         var action=Execute(move,true,ref rng,false);
-        if(Status==BattleStatus.ResolvingTurn){ApplyEndTurnResiduals(out _, out _);Status=CurrentHpOutcome();}
+        if(Status==BattleStatus.ResolvingTurn){ApplyEndTurnResiduals(ref rng, out _, out _, out _);Status=CurrentHpOutcome();}
         if(Status==BattleStatus.Won&&!DeferVictoryRewards)FinalizeVictory();
         // The legacy adapter exposes total actual HP loss for a multistrike;
         // ResolveTurn retains every individual roll in FixedStrikes.Strikes.
-        return action.Damage??new((uint)(action.FixedStrikes?.HpDamage??0),100,action.FixedStrikes?.Strikes.Any(h=>h.Result.Critical?.IsCritical==true)??false,1,rng.State);
+        return action.Damage is { } damage ? damage with { RandomState = rng.State }
+            : new((uint)(action.FixedStrikes?.HpDamage??0),100,action.FixedStrikes?.Strikes.Any(h=>h.Result.Critical?.IsCritical==true)??false,1,rng.State);
     }
     private void ValidateSelectedMove(MoveId move,bool player,PartyPokemon? incomingPlayer=null)
     {
@@ -274,14 +277,15 @@ public sealed partial class BattleState
         IReadOnlyList<MoveRecovery067>? aquaRingRecovery = null;
         IReadOnlyList<BindingTurn067>? bindingResiduals = null;
         RainEndTurn067? rainEndTurn = null;
+        IReadOnlyList<EndTurnAbility106>? endTurnAbilities106 = null;
         if (Status == BattleStatus.ResolvingTurn)
         {
             _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
-            aquaRingRecovery = ApplyEndTurnResiduals(out bindingResiduals, out rainEndTurn);
+            aquaRingRecovery = ApplyEndTurnResiduals(ref random, out bindingResiduals, out rainEndTurn, out endTurnAbilities106);
             Status = CurrentHpOutcome();
         }
         if (Status == BattleStatus.Won && !DeferVictoryRewards) FinalizeVictory();
-        return new(playerResult, opponentResult, Status, PlayerHp, OpponentHp, random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{playerFirst,!playerFirst}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals,RainEndTurn=rainEndTurn};
+        return new(playerResult, opponentResult, Status, PlayerHp, OpponentHp, random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{playerFirst,!playerFirst}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals,RainEndTurn=rainEndTurn,EndTurnAbilities106=endTurnAbilities106};
     }
 
     /// <summary>Resolves the opponent's action after a voluntary switch. The switch itself consumes the player's action.</summary>
@@ -341,15 +345,16 @@ public sealed partial class BattleState
         IReadOnlyList<MoveRecovery067>? aquaRingRecovery = null;
         IReadOnlyList<BindingTurn067>? bindingResiduals = null;
         RainEndTurn067? rainEndTurn = null;
+        IReadOnlyList<EndTurnAbility106>? endTurnAbilities106 = null;
         if (Status == BattleStatus.ResolvingTurn)
         {
             _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
-            aquaRingRecovery = ApplyEndTurnResiduals(out bindingResiduals, out rainEndTurn);
+            aquaRingRecovery = ApplyEndTurnResiduals(ref random, out bindingResiduals, out rainEndTurn, out endTurnAbilities106);
             Status = CurrentHpOutcome();
         }
         if (Status == BattleStatus.Won && !DeferVictoryRewards) FinalizeVictory();
         var skipped=new ActionResult(false,false,null,null,null);
-        return new(player?response:skipped,player?skipped:response,Status,PlayerHp,OpponentHp,random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{player}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals,RainEndTurn=rainEndTurn};
+        return new(player?response:skipped,player?skipped:response,Status,PlayerHp,OpponentHp,random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{player}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals,RainEndTurn=rainEndTurn,EndTurnAbilities106=endTurnAbilities106};
     }
 
     /// <summary>Executes the ordinary wild-battle Run action. It is a battle
@@ -875,11 +880,13 @@ public sealed partial class BattleState
     }
 
     private IReadOnlyList<MoveRecovery067>? ApplyEndTurnResiduals(
-        out IReadOnlyList<BindingTurn067>? bindingResiduals, out RainEndTurn067? rainEndTurn)
+        ref Sfc32Random random, out IReadOnlyList<BindingTurn067>? bindingResiduals,
+        out RainEndTurn067? rainEndTurn, out IReadOnlyList<EndTurnAbility106>? endTurnAbilities106)
     {
         bool playerFirst=ActionOrderResolver.PlayerFirst(0,0,BattlerSpeed(0),BattlerSpeed(1),_nextTieIndex??CurrentTurnTieIndex??0);
         int[] order=playerFirst?[0,1]:[1,0];
         rainEndTurn = ApplyEndTurnRain067(order);
+        endTurnAbilities106 = ApplyEndTurnShedSkin106(ref random);
         var aquaRingRecovery = ApplyEndTurnAquaRing067(order);
         // Native residual dispatch is phase-first (poison then burn), and
         // speed-ordered inside each phase. A terminal team KO stops dispatch.

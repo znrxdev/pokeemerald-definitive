@@ -196,6 +196,7 @@ public partial class BattleOverlay066 : Control
         }
         DrawTexture(_commands,new(BattleLayout001.Commands.X,BattleLayout001.Commands.Y));Menu(s);
         DrawLevelProgression013();
+        DrawAbilityPopups106();
         if(!DrawWaterWindow002()&&Visual003?.Event?.Kind==BattleVisualKind003.SceneReveal)
             DrawRect(new(0,0,240,160),new Color(0,0,0,1f-Visual003.Tick/(float)(Visual003.Event.Duration-1)));
         if(Visual003?.Event?.Kind==BattleVisualKind003.Return)DrawRect(new(0,0,240,160),new Color(0,0,0,(float)Visual003.Tick/(Visual003.Event.Duration-1)));

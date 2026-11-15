@@ -172,6 +172,7 @@ public sealed partial class BattleState
             IReadOnlyList<MoveRecovery067>? aquaRingRecovery = null;
             IReadOnlyList<BindingTurn067>? bindingResiduals = null;
             RainEndTurn067? rainEndTurn = null;
+            IReadOnlyList<EndTurnAbility106>? endTurnAbilities106 = null;
             if(DoublesHpOutcome()==BattleStatus.AwaitingAction)
             {
                 _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
@@ -179,6 +180,7 @@ public sealed partial class BattleState
                 // speed ranks. checkteamslost stops further residuals on defeat.
                 int[] order=alive.OrderByDescending(BattlerSpeed).ThenBy(id=>BattleSourceRules.TieRank(_nextTieIndex.Value,id)).ToArray();
                 rainEndTurn = ApplyEndTurnRain067(order);
+                endTurnAbilities106 = ApplyEndTurnShedSkin106(ref random);
                 aquaRingRecovery = ApplyEndTurnAquaRing067(order);
                 for(int phase=0;phase<2&&DoublesHpOutcome()==BattleStatus.AwaitingAction;phase++)
                 foreach(int id in order)
@@ -198,7 +200,7 @@ public sealed partial class BattleState
                 }
             }
             Status=DoublesHpOutcome();
-            return new(results.AsReadOnly(),Status,ParticipantSnapshots(),random.Capture(),CurrentTurnTieIndex!.Value,_nextTieIndex,residuals.AsReadOnly(),switchEvents.Count>0?switchEvents.AsReadOnly():null) { AquaRingRecovery = aquaRingRecovery, BindingResiduals = bindingResiduals, RainEndTurn = rainEndTurn };
+            return new(results.AsReadOnly(),Status,ParticipantSnapshots(),random.Capture(),CurrentTurnTieIndex!.Value,_nextTieIndex,residuals.AsReadOnly(),switchEvents.Count>0?switchEvents.AsReadOnly():null) { AquaRingRecovery = aquaRingRecovery, BindingResiduals = bindingResiduals, RainEndTurn = rainEndTurn, EndTurnAbilities106 = endTurnAbilities106 };
         }
         finally{_attackerIndex=0;_defenderIndex=1;}
     }

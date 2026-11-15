@@ -27,6 +27,9 @@ public sealed partial class BattleState
     }
     private static void PreflightAccuracyContext067(IReadOnlyList<BattleParticipant067> members)
     {
+        if (members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId == SourceShedSkinRules106.Ability) &&
+            members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId == SourceAccuracyRules067.NeutralizingGas))
+            throw new NotSupportedException("Shed Skin under field ability suppression is outside the reviewed ordinary phase; no state committed.");
         if(members.Any(p=>p.Hp>0&&p.HeldItem==ItemId.BrightPowder&&p.Pokemon.AbilityId==103)&&members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceAccuracyRules067.NeutralizingGas))
             throw new NotSupportedException("Evasion item under Klutz suppression requires source review; no entry committed.");
         if(members.Any(p=>p.Hp>0&&p.HeldItem==ItemId.PechaBerry&&(p.Status.Condition is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison))

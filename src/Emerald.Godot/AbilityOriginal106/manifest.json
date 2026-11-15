@@ -1,0 +1,165 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "Resource": "res://AbilityOriginal106/ability-popup.png",
+  "Width": 128,
+  "Height": 32,
+  "Colors": [
+    [
+      0,
+      181,
+      90
+    ],
+    [
+      140,
+      132,
+      148
+    ],
+    [
+      99,
+      90,
+      107
+    ],
+    [
+      74,
+      66,
+      82
+    ],
+    [
+      57,
+      24,
+      82
+    ],
+    [
+      99,
+      90,
+      107
+    ],
+    [
+      231,
+      239,
+      247
+    ],
+    [
+      255,
+      255,
+      255
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      107,
+      115,
+      115
+    ],
+    [
+      74,
+      66,
+      82
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      214,
+      214,
+      206
+    ],
+    [
+      132,
+      140,
+      140
+    ],
+    [
+      0,
+      0,
+      0
+    ]
+  ],
+  "Singles": [
+    [
+      24,
+      97
+    ],
+    [
+      178,
+      57
+    ]
+  ],
+  "Doubles": [
+    [
+      24,
+      80
+    ],
+    [
+      178,
+      19
+    ],
+    [
+      24,
+      97
+    ],
+    [
+      178,
+      36
+    ]
+  ],
+  "SlidePixels": 128,
+  "Speed": 4,
+  "DwellCallbacks": 48,
+  "Sound": "SE_BALL_TRAY_ENTER",
+  "SoundTick": 3,
+  "DestroyTick": 115,
+  "IntroPause": 32,
+  "MessageTimeout": 64,
+  "NameText": {
+    "PlayerX": 16,
+    "OpponentX": 8,
+    "Y": 0,
+    "Foreground": 7,
+    "Shadow": 1
+  },
+  "AbilityText": {
+    "PlayerX": 16,
+    "OpponentX": 8,
+    "Y": 12,
+    "Foreground": 9,
+    "Shadow": 1
+  },
+  "FontMaxWidth": 80,
+  "Fonts": [
+    "small",
+    "small_narrow",
+    "small_narrower"
+  ],
+  "ReusedResources": {
+    "res://UiCampaignSource001/font-small-mask.png": "f4a7c78401dff594ccd8405f6833bd1b5a5c0f43109d9a2608f99077f5588b09",
+    "res://UiCampaignSource001/font-small_narrow-mask.png": "775c8da43f5ef9c79f589473a3e0036ac6385d286425c46e724cd6c8db527960",
+    "res://UiCampaignSource001/font-small_narrower-mask.png": "9efe8b332e66649f709ba6a713e40c18a68cf4b7db140d2fa26c57479f096297",
+    "res://UiCampaignSource001/layout.json": "51b50c0812e77a7bd6069e581bd1f472e582fe4258d5c88aee44e7e431be9291",
+    "res://TrainerIntroOriginal002/se_ball_tray_enter.wav": "4914eaf504b67ba010efac222c6804feaeeb8629d63ad2d73a922ebb46f9d387",
+    "res://TrainerIntroOriginal002/manifest.json": "278d797f13e76fce3e45a78e3da89a0f8984ae7bc03e6332a74f17890cb977e1"
+  },
+  "SourceHashes": {
+    "graphics/battle_interface/ability_pop_up.png": "20d4a10b3dfee9d89405167407890aac070a335cc4b7b1b0d2f174ec79d1d697",
+    "graphics/battle_interface/ability_pop_up.pal": "ae239479676a2d1f71b0961c387cfacb3a78ae9417ba36f5012906a963187aac",
+    "src/battle_interface.c": "c5bdfd432712ef5b9e28ffffa5fce7744a77cd279a1b1d1da69d30554df1ed70",
+    "src/sprite.c": "d0f247ae8465ad2b61e7fbcdcda418533f9e824431588feb4217124e48a8a82c",
+    "src/text.c": "2546045b03ae0279ec8da1faf4a1c39a27be04c03384e2bc36feab522635a2be",
+    "src/data/abilities.h": "c3b041279967171e55b55b8bd5fcd7d3c904cdf93120736cb98d211d331c97be",
+    "graphics/fonts/latin_small.png": "7f466b8d6e7953e5d57447aa4a3b58fc74e3bce5376dc648b45807a6995e7c61",
+    "graphics/fonts/latin_small_narrow.png": "de641969f8aac034a43001746990edfe7f636be389c699465495d3fb3233ab70",
+    "graphics/fonts/latin_small_narrower.png": "167b7eebdff7c9f25c76a5a548bf158671a0cedcaad28f838cb10492809191e8"
+  },
+  "TextureSha256": "061c4fb219d40a588a45485e7898f470af9c7bd04f3caff806cdb5511e8f31e3"
+}

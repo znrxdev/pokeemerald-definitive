@@ -27,6 +27,8 @@ public partial class BootHost : Control
             if (args.Any(arg => arg.StartsWith("--evolution-save105=")))
             { AddChild(new EvolutionPersistenceProof105()); return; }
             if (args.Contains("--evolution-gallery105")) { AddChild(new EvolutionGallery105()); return; }
+            if (args.Contains("--ability-gallery106")) { AddChild(new AbilityGallery106()); return; }
+            if (args.Any(arg => arg.StartsWith("--ability-save106="))) { AddChild(new AbilityPersistenceProof106()); return; }
 #if DEBUG
             if(args.Contains("--wild-entry-gallery002"))
             {AddChild(new WildEntranceGallery002{Output=args.First(a=>a.StartsWith("--evidence-dir="))[15..],Water002=args.Contains("--wild-water002")});return;}

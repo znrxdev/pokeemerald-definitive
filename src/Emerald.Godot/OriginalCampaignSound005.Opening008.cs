@@ -199,6 +199,7 @@ public partial class OriginalCampaignSound005
     internal Action<object>? SendOutCueObserved002 {get;set;}
     public void ObserveBattleMove008(BattleVisualSample003 sample, int ticks, bool mono = false)
     {
+        ObserveAbilityAudio106(sample, ticks, mono);
         if(sample.Event is {NativeSendOut002:{ } native} release)
             for(int tick=sample.Tick;tick<sample.Tick+ticks;tick++)
                 if(native.At(tick+release.NativeSendOutOffset002).Ball.Sound is { } cue)

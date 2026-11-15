@@ -30,4 +30,4 @@
     <EmbeddedResource Include="../Emerald.Godot/EvolutionOriginal105/manifest.json" LogicalName="Emerald.Application.Data.evolution-scene-105.json" />
     <EmbeddedResource Include="../Emerald.Godot/EvolutionOriginal105/consumer105/consumer-manifest.json" LogicalName="Emerald.Application.Data.evolution-consumers-105.json" />
   </ItemGroup>
-</Project>
+<ItemGroup><EmbeddedResource Include="../Emerald.Godot/AbilityOriginal106/manifest.json" LogicalName="Emerald.Application.Data.ability-popup-106.json" /></ItemGroup></Project>

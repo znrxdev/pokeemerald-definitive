@@ -21,11 +21,11 @@ public static class SourceEntryRules067
     // not require a second switch-in callback in the reviewed context.
     internal static bool SupportsTraceTarget(ushort ability)
         => ability is 0 or 10 or 11 or 19 or 26 or 27 or 28 or 33 or 34 or TraceAbility or 43
-            or 44 or 48 or 50 or 51 or 53 or 62 or 65 or 66 or 67 or 82 or 90 or 93 or 95 or 155;
+            or 44 or 48 or 50 or 51 or 53 or 61 or 62 or 65 or 66 or 67 or 82 or 90 or 93 or 95 or 155;
     // Reviewed ordinary switch/entry profile shared by suspended replacements.
     // No trapping, suppression, switch-out callbacks or unreviewed entry abilities.
     public static bool SupportsOrdinarySwitchAbility067(ushort ability)
-        =>ability is 0 or 10 or 11 or 22 or 5 or 9 or 12 or 20 or 24 or 26 or 28 or 38 or 39 or 46 or 49 or 52 or 73 or 86 or 98 or 99 or 101 or 113 or 126 or 128 or 155 or 160 or 172 or 203 or 212 or 230 or 259 or 275 or 313;
+        =>ability is 0 or 10 or 11 or 22 or 5 or 9 or 12 or 20 or 24 or 26 or 28 or 38 or 39 or 46 or 49 or 52 or 61 or 73 or 86 or 98 or 99 or 101 or 113 or 126 or 128 or 155 or 160 or 172 or 203 or 212 or 230 or 259 or 275 or 313;
     public static bool BlocksIntimidate(ushort ability)=>new[]{"ABILITY_INNER_FOCUS","ABILITY_SCRAPPY","ABILITY_OWN_TEMPO","ABILITY_OBLIVIOUS"}.Any(n=>Data.Abilities[n]==ability);
     public static bool HasUnsupportedReaction(ushort ability,ItemId? item)
         =>new[]{"ABILITY_MIRROR_ARMOR","ABILITY_FLOWER_VEIL","ABILITY_NEUTRALIZING_GAS","ABILITY_OPPORTUNIST"}.Any(n=>Data.Abilities[n]==ability)

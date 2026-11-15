@@ -10,7 +10,7 @@ public static class BattleTransitionRules003
         =>trainer?enemyLevel<playerLevel?BattleTransition003.PokeballsTrail:BattleTransition003.AngledWipes
             :enemyLevel<playerLevel?BattleTransition003.Slice:BattleTransition003.WhiteBars;
 }
-public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats,BounceCharge002,BounceStrike002,ItemUse002,StatChange002,TrainerPartySummary002,HitFeedback104 }
+public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats,BounceCharge002,BounceStrike002,ItemUse002,StatChange002,TrainerPartySummary002,HitFeedback104,AbilityCure106 }
 public sealed record BattleLevelView013(SpeciesId Species,string Name,byte Level,bool Active,DerivedStats Before,DerivedStats After);
 public static class BattleEntranceTiming008
 {
@@ -36,6 +36,8 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SourceStatItemPresentation002? StatChange002 { get; init; }
     public bool Automatic002 {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AbilityCurePresentation106? AbilityCure106 { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public bool NativeTackle104=>Kind==BattleVisualKind003.Move&&Move==MoveId.Tackle&&Hit;
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -61,13 +63,13 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     // Cue availability records source MIDI provenance separately from native
     // audiovisual equivalence and audible owner verification.
     public BattleSoundCue003 Sound => new(
-        StatChange002?.Sound ?? (NativeTackle104?SourceTacklePresentation104.Sound:
+        StatChange002?.Sound ?? (AbilityCure106 is not null?SourceAbilityPopup106.Sound:NativeTackle104?SourceTacklePresentation104.Sound:
             Kind==BattleVisualKind003.HitFeedback104?MessageTag008??"SE_EFFECTIVE":
             WallyRecall002 ? SourceWallyPresentation002.RecallSound :
             Kind == BattleVisualKind003.Faint && !WallyFaint002 ? "SE_FAINT" :
             Kind == BattleVisualKind003.ItemUse002 ? "SE_USE_ITEM" :
             Move is { } move ? $"move:{move}:{Kind}" : $"battle:{Kind}"),
-        NativeTackle104 || Kind==BattleVisualKind003.HitFeedback104 || WallyRecall002 || Kind == BattleVisualKind003.Faint && !WallyFaint002 ||
+        AbilityCure106 is not null || NativeTackle104 || Kind==BattleVisualKind003.HitFeedback104 || WallyRecall002 || Kind == BattleVisualKind003.Faint && !WallyFaint002 ||
             Kind is BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002
             or BattleVisualKind003.ItemUse002 or BattleVisualKind003.StatChange002
             ? BattleSoundAvailability003.SourceMidiRendered : BattleSoundAvailability003.NotAvailable);
@@ -76,6 +78,8 @@ public sealed record BattleVisualSample003(CampaignBattleSnapshot? Snapshot,Batt
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? WaterIntroTick002 {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<AbilityPopupView106>? AbilityPopups106 { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<SourceShinyEffectView002>? Shiny002 {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -86,7 +90,7 @@ public sealed record BattleVisualSample003(CampaignBattleSnapshot? Snapshot,Batt
 
 /// <summary>Ephemeral Application presentation sequence. It consumes confirmed
 /// results, never runs rules or owns party/RNG, and has no save-facing state.</summary>
-public sealed class BattleVisualPlayback003
+public sealed partial class BattleVisualPlayback003
 {
     private readonly Queue<BattleVisualEvent003> _pending=[];
     private string? _owner;private bool _returning;private long _nextId;
@@ -117,6 +121,7 @@ public sealed class BattleVisualPlayback003
         if(ticks==0)return;
         _sceneClock002=checked(_sceneClock002+ticks);
         _sceneAdvancedForPlayback002=true;
+        _abilityTails106.RemoveAll(tail => _sceneClock002 - tail.Epoch >= SourceAbilityPopup106.DestroyTick);
         _shinyTails002.RemoveAll(tail=>_sceneClock002-tail.Epoch>=SourceShinyPresentation002.RenderEndFrame());
         if(!_waterIntroEnabled002)return;
         if(_waterIntroTick002 is {} current)
@@ -181,6 +186,14 @@ public sealed class BattleVisualPlayback003
                     ? clip.Before.Message : clip.After.Message,
                 Phase="Message", Choices=null, CaptureYesNo006=false, CaptureDex006=null
             };
+            if (view is not null && clip?.AbilityCure106 is { } abilityCure)
+            {
+                var status = _tick < abilityCure.IconTick ? abilityCure.Result.Check.Before.Condition
+                    : abilityCure.Result.Check.After.Condition;
+                view = abilityCure.Result.Actor == 0 ? view with { PlayerStatus = status }
+                    : view with { OpponentStatus = status };
+                view = view with { Message = abilityCure.TextAt(_tick, clip.Before.Message) };
+            }
             IReadOnlyList<SourceShinyEffectView002>? shiny = null;
             if (_shinyTails002.Count > 0 || clip?.ShinyStartTick002 is not null)
             {
@@ -218,7 +231,7 @@ public sealed class BattleVisualPlayback003
                 _playerVisible && view?.PlayerAirborne002 != true,
                 _opponentVisible && view?.OpponentAirborne002 != true)
                 { WaterIntroTick002=_waterIntroTick002,Shiny002=shiny,
-                  PartySummary002=summary, Knockout002=knockout.Count == 0 ? null : knockout.AsReadOnly() };
+                  PartySummary002=summary, AbilityPopups106=AbilityViews106(clip), Knockout002=knockout.Count == 0 ? null : knockout.AsReadOnly() };
         }
     }
     public void CommitCaptureDexFade006(CampaignBattleSnapshot before,CampaignBattleSnapshot after)
@@ -740,6 +753,7 @@ public sealed class BattleVisualPlayback003
                     }
                 }
             }
+            AddEndTurnAbilities106(resolved.EndTurnAbilities106, ref current);
             if (resolved.AquaRingRecovery is { } recoveries)
             {
                 foreach (var heal in recoveries)
@@ -849,6 +863,8 @@ public sealed class BattleVisualPlayback003
                 _knockoutTails002.RemoveAll(t => t.Reaction.Actor == reaction.Actor);
                 _knockoutTails002.Add(new(reaction, _sceneClock002 - current.Duration));
             }
+            if (current.AbilityCure106 is { } cure && current.Duration < SourceAbilityPopup106.DestroyTick)
+                _abilityTails106.Add(new(current.Id, current.Actor, cure.Name, cure.Ability, _sceneClock002 - current.Duration));
             _shown=current.After;_pending.Dequeue();_tick=0;CompletedEvents++;
             ObservePartySummaryPhase002();
             if(current.Kind is BattleVisualKind003.SendOut or BattleVisualKind003.WildEntrance){if(current.Actor==0)_playerVisible=true;else _opponentVisible=true;}
@@ -862,7 +878,7 @@ public sealed class BattleVisualPlayback003
         }
     }
     public void CompleteForTest(){while(Busy){if(!ConfirmMessage())Advance(4096);}}
-    public void Cancel(){_pending.Clear();_owner=null;_shown=null;_latest=null;_tick=0;_returning=false;_waterIntroEnabled002=false;_waterIntroTick002=null;_shinyTails002.Clear();_knockoutTails002.Clear();_sceneAdvancedForPlayback002=false;
+    public void Cancel(){_pending.Clear();_owner=null;_shown=null;_latest=null;_tick=0;_returning=false;_waterIntroEnabled002=false;_waterIntroTick002=null;_abilityTails106.Clear();_shinyTails002.Clear();_knockoutTails002.Clear();_sceneAdvancedForPlayback002=false;
         _trainerSummary002=null;_summaryEpoch002=_summaryPlayerExit002=_summaryOpponentExit002=null;}
 }
 
