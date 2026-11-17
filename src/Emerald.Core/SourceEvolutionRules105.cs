@@ -42,6 +42,21 @@ public static class SourceEvolutionRules105
             ResolveAbility(abilities.Select(value => checked((ushort)value)).ToArray(), slot) == ability;
     }
 
+    public static byte CompatibleAbilitySlots107(SpeciesId species, ushort ability)
+    {
+        if (ability == 0) return 0;
+        var slots = SpeciesCatalog.Get(species).Abilities.Select(value => checked((ushort)value)).ToArray();
+        if (!slots.Any(value => value != 0)) return 0;
+        byte compatible = 0;
+        for (int slot = 0; slot < Math.Min(3, slots.Length); slot++)
+            if (ResolveAbility(slots, slot) == ability) compatible |= (byte)(1 << slot);
+        return compatible;
+    }
+
+    public static bool ValidateAbilitySlotMask107(SpeciesId species, ushort ability, byte mask, byte? exactSlot)
+        => mask is >= 1 and <= 7 && (mask & CompatibleAbilitySlots107(species, ability)) != 0 &&
+            (exactSlot is null || ValidateAbilitySlot(species, ability, exactSlot.Value) && (mask & (1 << exactSlot.Value)) != 0);
+
     // battle_main.c also requires that this party member gained a level in the current battle.
     public static SpeciesId? LevelTarget(PartyPokemon member, byte levelBeforeBattle)
     {
@@ -70,34 +85,30 @@ public static class SourceEvolutionRules105
         if (LevelTarget(member, levelBeforeBattle) is not { } targetId) return null;
         var source = Entries[member.Pokemon.Species].Metadata;
         var target = Entries[targetId].Metadata;
-        var ability = member.AbilitySlot105 is { } slot
-            ? ResolveAbility(target.AbilityIds, slot)
-            : EvolvedAbility(source.AbilityIds, target.AbilityIds, member.Pokemon.AbilityId);
-        if (ability is null) return null;
+        member.Validate();
+        byte possible = (byte)((member.AbilitySlotMask107 ?? 7) &
+            (member.AbilitySlot105 is { } slot ? 1 << slot : 7) &
+            CompatibleAbilitySlots107(member.Pokemon.Species, member.Pokemon.AbilityId));
+        var abilities = Enumerable.Range(0, 3).Where(slot => (possible & (1 << slot)) != 0)
+            .Select(slot => ResolveAbility(target.AbilityIds, slot)).Distinct().ToArray();
+        if (abilities.Length != 1) return null;
 
-        var pokemon = member.Pokemon with { Species = targetId, AbilityId = ability.Value };
+        var pokemon = member.Pokemon with { Species = targetId, AbilityId = abilities[0] };
         ushort maxHp = pokemon.CalculateStats().Hp;
         ushort hp = member.IsFainted ? (ushort)0
             : (ushort)Math.Min(maxHp, member.CurrentHp + Math.Max(0, maxHp - member.MaxHp));
         var nickname = member.Nickname == source.Name ? null : member.Nickname;
-        return (member with { Pokemon = pokemon, CurrentHp = hp, Nickname = nickname }).Validate();
+        return (member with { Pokemon = pokemon, CurrentHp = hp, Nickname = nickname,
+            // This knowledge is produced by the new transition. It never fills
+            // an unknown exact slot, including when the set has one member.
+            AbilitySlotMask107 = member.AbilitySlot105 is not null && member.AbilitySlotMask107 is null
+                ? null : possible }).Validate();
     }
 
     public static IReadOnlyList<ValidatedLevelUpMove> EvolutionMoves(SpeciesId species, byte level) =>
         Entries.TryGetValue(species, out var target)
             ? target.Metadata.Learnset.Where(move => move.Level == 0 || move.Level == level && level > 1).ToArray()
             : [];
-
-    private static ushort? EvolvedAbility(IReadOnlyList<ushort> source, IReadOnlyList<ushort> target, ushort ability)
-    {
-        if (ability == 0) return null;
-        // If the old species had an empty or duplicate slot, the saved ID may
-        // represent several source slots. Use the result only when they agree.
-        var possible = Enumerable.Range(0, source.Count)
-            .Where(slot => ResolveAbility(source, slot) == ability)
-            .Select(slot => ResolveAbility(target, slot)).Distinct().ToArray();
-        return possible.Length == 1 ? possible[0] : null;
-    }
 
     private static ushort ResolveAbility(IReadOnlyList<ushort> slots, int slot)
         => slots[slot] != 0 ? slots[slot] : slots.First(value => value != 0);

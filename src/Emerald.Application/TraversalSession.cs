@@ -204,7 +204,8 @@ public sealed partial class TraversalSession : IEventWarpService
         if (EvolutionOwnsInput105) return Snapshot;
         if (Events?.TrainerBattles is { Phase: TrainerCampaignPhase098.Evolving105, Evolutions105: { } evolution } trainer)
         {
-            QueueEvolution105(evolution, Events.CompleteTrainerEvolution105);
+            if (!QueueEvolution105(evolution, Events.CompleteTrainerEvolution105))
+                Events.CompleteTrainerEvolution105();
             return Snapshot;
         }
         if(_wildNeutral&&held is null)_wildNeutral=false;

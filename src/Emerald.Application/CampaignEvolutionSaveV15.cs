@@ -110,13 +110,21 @@ internal static class CampaignEvolutionCodec105
             throw new InvalidDataException("V15 requires one V1–V14 base; recursive ability-slot envelopes are invalid.");
     }
 
-    private static IEnumerable<PartyPokemon> OwnedMembers(TraversalSession session) =>
+    internal static IEnumerable<PartyPokemon> OwnedMembers(TraversalSession session) =>
         session.Party.Slots.OfType<PartyPokemon>().Concat(
             session.GameState.CampaignServices005?.Storage.Snapshot().Members.Select(stored => stored.Member)
                 ?? Enumerable.Empty<PartyPokemon>());
 
     private static Dictionary<uint, PersistentPokemon> ValidateRows(DecodedGameSave001 decoded,
         IReadOnlyList<SavedAbilitySlot105> rows)
+    {
+        var members = SavedOwnedMembers105(decoded);
+        var pokemon = members.ToDictionary(pair => pair.Key, pair => pair.Value.Pokemon);
+        ValidateRows(rows, pokemon);
+        return pokemon;
+    }
+
+    internal static Dictionary<uint, PartyPokemon> SavedOwnedMembers105(DecodedGameSave001 decoded)
     {
         if (decoded.Domain.Party is not { Length: PartyState.MaxPartySize })
             throw new InvalidDataException("Ability slots require a valid saved party.");
@@ -133,8 +141,17 @@ internal static class CampaignEvolutionCodec105
         if (members.Select(member => member.Personality).Distinct().Count() != members.Length)
             throw new InvalidDataException("Duplicate Pokémon identity across the saved Party and PC.");
         foreach (var member in members) GameSaveValidation.ValidatePokemon(member);
-        var pokemon = members.ToDictionary(member => member.Personality, member => TraversalSession.FromSaved(member)!.Pokemon);
-        ValidateRows(rows, pokemon);
+        var pokemon = members.ToDictionary(member => member.Personality, member => TraversalSession.FromSaved(member)!);
+        if (decoded.AbilitySlots105 is { } explicitSlots)
+        {
+            var ids = new HashSet<uint>();
+            foreach (var row in explicitSlots)
+            {
+                if (!ids.Add(row.Personality) || !pokemon.TryGetValue(row.Personality, out var member))
+                    throw new InvalidDataException("Invalid exact ability identity in the base save.");
+                pokemon[row.Personality] = (member with { AbilitySlot105 = row.Slot }).Validate();
+            }
+        }
         return pokemon;
     }
 

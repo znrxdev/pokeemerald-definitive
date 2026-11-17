@@ -110,7 +110,9 @@ public sealed class BattleEvolutionBatch105Tests
         state.Party.SetSlot(0, legacy);
         var blocked = new BattleEvolutionBatch105(state, [entry]);
         Assert.NotNull(blocked.Failure);
-        Assert.False(blocked.Complete);
+        Assert.True(blocked.Complete);
+        Assert.Single(blocked.Deferred107);
+        Assert.Empty(blocked.Results);
         Assert.Same(legacy, state.Party.Slots[0]);
     }
 

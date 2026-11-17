@@ -21,6 +21,7 @@ internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerI
     public CampaignDailyState002? DailyState002 {get;init;}
     public Emerald.Core.TelevisionState002? Television002 {get;init;}
     public SavedAbilitySlot105[]? AbilitySlots105 {get;init;}
+    public SavedAbilityKnowledge107[]? AbilityKnowledge107 { get; init; }
 }
 
 internal static class GameSaveIdentityCodec001
@@ -37,8 +38,10 @@ internal static class GameSaveIdentityCodec001
         }
         if (session.GameState.Television002 is {} television)
             baseSave = CampaignTelevisionCodec002.Encode(baseSave,television);
-        return CampaignEvolutionCodec105.Capture(session).Count > 0
-            ? CampaignEvolutionCodec105.Encode(baseSave, session) : baseSave;
+        if (CampaignEvolutionCodec105.Capture(session).Count > 0)
+            baseSave = CampaignEvolutionCodec105.Encode(baseSave, session);
+        return CampaignAbilityKnowledgeCodec107.Capture(session).Count > 0
+            ? CampaignAbilityKnowledgeCodec107.Encode(baseSave, session) : baseSave;
     }
 
     private static byte[] EncodeWithoutDaily002(TraversalSession session)
@@ -97,6 +100,7 @@ internal static class GameSaveIdentityCodec001
         GameSaveJson.Shape(root, "format schemaVersion compatibility state integritySha256");
         int schema = root.GetProperty("schemaVersion").GetInt32();
         if (schema == 1) return new(GameSaveJson.Decode(bytes), null, 1);
+        if (schema == 16) return CampaignAbilityKnowledgeCodec107.Decode(bytes, root);
         if (schema == 15) return CampaignEvolutionCodec105.Decode(bytes, root);
         if(schema==14 && root.GetProperty("format").GetString()==GameSaveJson.Format &&
             root.GetProperty("compatibility").GetString()==CampaignTelevisionCodec002.Compatibility)

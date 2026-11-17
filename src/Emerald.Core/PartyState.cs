@@ -30,6 +30,9 @@ public sealed record PartyPokemon(
     /// <summary>Explicit native ability slot recorded prospectively. Legacy identity keeps null.</summary>
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
     public byte? AbilitySlot105 { get; init; }
+    /// <summary>Prospective bound on possible native slots. Null retains unknown legacy history.</summary>
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+    public byte? AbilitySlotMask107 { get; init; }
 
     public ushort MaxHp => Pokemon.CalculateStats().Hp;
     public bool IsFainted => CurrentHp == 0;
@@ -39,6 +42,9 @@ public sealed record PartyPokemon(
         if (AbilitySlot105 is { } slot &&
             !SourceEvolutionRules105.ValidateAbilitySlot(Pokemon.Species, Pokemon.AbilityId, slot))
             throw new InvalidDataException("The explicit ability slot disagrees with its species and ability.");
+        if (AbilitySlotMask107 is { } mask &&
+            !SourceEvolutionRules105.ValidateAbilitySlotMask107(Pokemon.Species, Pokemon.AbilityId, mask, AbilitySlot105))
+            throw new InvalidDataException("The ability-slot possibility mask is incompatible with its current identity.");
         if (Moves.Count > 4) throw new ArgumentOutOfRangeException(nameof(Moves), "Expansion parties have at most four moves per Pokémon.");
         if (CurrentHp > MaxHp) throw new ArgumentOutOfRangeException(nameof(CurrentHp));
         if (Moves.Any(move => move.CurrentPp > move.MaxPp)) throw new ArgumentException("Current PP cannot exceed max PP.", nameof(Moves));

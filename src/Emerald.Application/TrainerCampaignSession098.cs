@@ -101,7 +101,8 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
         CommitConfirmedReward();
         _dialogue.Close(); _rollback = null;
         Evolutions105 = new(_state, _evolutionEntry105);
-        Phase = Evolutions105.Complete ? TrainerCampaignPhase098.Completed : TrainerCampaignPhase098.Evolving105;
+        Phase = Evolutions105.Complete && Evolutions105.Deferred107.Count == 0
+            ? TrainerCampaignPhase098.Completed : TrainerCampaignPhase098.Evolving105;
     }
 
     public void CompleteEvolutions105()

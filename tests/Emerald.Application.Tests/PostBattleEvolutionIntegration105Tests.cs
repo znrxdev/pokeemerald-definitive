@@ -20,7 +20,16 @@ public sealed class PostBattleEvolutionIntegration105Tests
             heldItem: shared ? ItemId.ExpShare : null) with { AbilitySlot105 = 0, Pokerus = 0 };
     }
 
-    private static TraversalSession Wild(bool second = false)
+    private static PartyPokemon UnknownIntermediate107()
+    {
+        var species = (SpeciesId)266;
+        var data = SpeciesCatalog.Get(species);
+        var pokemon = new PersistentPokemon(species, 9, ExperienceTables.For(data.GrowthRate, 10) - 1,
+            NatureId.Hardy, IndividualValues.Max, new(6, 252, 0, 252, 0, 0), 61);
+        return PartyPokemon.Create(0x00090000, pokemon, [new(33, 35, 35)]) with { Pokerus = 0 };
+    }
+
+    private static TraversalSession Wild(bool second = false, PartyPokemon? active = null)
     {
         var source = LegalNewGameTests.Content();
         var bootstrap = new TraversalSession(source.Maps, "MAP_ROUTE101", 14, 12, Facing.Right,
@@ -31,7 +40,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
         var campaign = new CampaignStateV1(NewGameSessionFactory.RngContract, scene, new(true, 720), [],
             new uint?[PartyState.MaxPartySize]);
         var session = bootstrap.CreateGameSaveCandidate(bootstrap.CaptureGameSave(), new(1234), campaign);
-        session.Party.Add(Wurmple(0x00050000));
+        session.Party.Add(active ?? Wurmple(0x00050000));
         if (second) session.Party.Add(Wurmple(0x00040000, shared: true));
         session.Party.SelectActive(0);
         session.GameState.CampaignServices005 = new(session.Party)
@@ -43,7 +52,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
         return session;
     }
 
-    private static void FinishWild(TraversalSession session)
+    private static void FinishWild(TraversalSession session, bool expectScene = true)
     {
         for (int command = 0; command < 96 && session.WildMenu is not null; command++)
         {
@@ -51,9 +60,55 @@ public sealed class PostBattleEvolutionIntegration105Tests
             Assert.True(session.SubmitWildCommand(menu.ExecutionId, menu.Revision, CampaignBattleCommand.Confirm));
         }
         Assert.Null(session.WildMenu);
-        Assert.NotNull(session.WildBattle);
-        Assert.Equal(EncounterOutcome.Won, session.WildBattle.Outcome);
-        Assert.True(session.EvolutionOwnsInput105);
+        if (expectScene)
+        {
+            Assert.NotNull(session.WildBattle);
+            Assert.Equal(EncounterOutcome.Won, session.WildBattle.Outcome);
+            Assert.True(session.EvolutionOwnsInput105);
+        }
+        else
+        {
+            Assert.Null(session.WildBattle);
+            Assert.False(session.EvolutionOwnsInput105);
+            Assert.Equal(EncounterOutcome.Won.ToString(),
+                Assert.Single(session.Signals, signal => signal.Kind == "WildBattleReturned").Detail);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AmbiguousMemberKeepsItsStateAndCannotBlockTheNextMemberOrSaving(bool second)
+    {
+        var session = Wild(second, UnknownIntermediate107());
+        FinishWild(session, expectScene: second);
+        var deferred = Assert.Single(session.EvolutionDeferred107);
+        Assert.Equal(0, deferred.Slot);
+        Assert.Equal(0x00090000u, deferred.Personality);
+        var member = session.Party.Slots[0]!;
+        Assert.True(member.Pokemon.Level >= 10);
+        Assert.Equal((SpeciesId)266, member.Pokemon.Species);
+        Assert.Null(member.AbilitySlot105);
+        Assert.Null(member.AbilitySlotMask107);
+        var random = session.GameState.Random;
+        if (second)
+        {
+            for (int draw = 0; draw < 160; draw++) random.Next16();
+            Assert.Equal(1, Assert.Single(CompleteEvolution(session)).Proposal.Slot);
+            Assert.Equal((SpeciesId)268, session.Party.Slots[1]!.Pokemon.Species);
+        }
+        Assert.Equal(random.Capture(), session.GameState.RandomState);
+        Assert.Same(member, session.Party.Slots[0]);
+        Assert.Equal(deferred, Assert.Single(session.EvolutionDeferred107));
+        Assert.Null(session.Evolution105);
+        Assert.Single(session.Signals, signal => signal.Kind == "WildBattleReturned");
+        session.Tick(null);
+        Assert.Null(session.SaveBlockedReason);
+        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session)),
+            advanceBerryTime002: false);
+        Assert.Equal(JsonSerializer.Serialize(member), JsonSerializer.Serialize(restored.Party.Slots[0]));
+        Assert.Equal(random.Capture(), restored.GameState.RandomState);
+        Assert.True(session.TryCommand(session.Snapshot.Facing == Facing.Down ? Facing.Up : Facing.Down));
     }
 
     private static IReadOnlyList<EvolutionScene105> CompleteEvolution(TraversalSession session, bool cancel = false)
@@ -136,7 +191,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Single(session.Signals, signal => signal.Kind == "WildBattleReturned");
     }
 
-    private static TraversalSession Trainer()
+    private static TraversalSession Trainer(bool ambiguous = false)
     {
         var corpus = Path.Combine(AppContext.BaseDirectory, "Corpus");
         var start = TrainerDevelopmentStart.Read(File.ReadAllText(Path.Combine(corpus, "win.json")));
@@ -146,8 +201,8 @@ public sealed class PostBattleEvolutionIntegration105Tests
             File.ReadAllText(Path.Combine(corpus, "trainer-events.json")), EventContentCatalog.JsonOptions)!,
             trainerBattlesEnabled: true);
         var state = start.CreateState();
-        state.Party.SetSlot(0, Wurmple(0x00040000));
-        state.Party.Add(Wurmple(0x00050000, shared: true));
+        state.Party.SetSlot(0, ambiguous ? UnknownIntermediate107() : Wurmple(0x00040000));
+        if (!ambiguous) state.Party.Add(Wurmple(0x00050000, shared: true));
         return new(new([map]), start.Map, start.X, start.Y, start.Facing,
             eventContent: content, gameState: state, trainers: start.Configuration(), options: new(TextSpeed.Instant));
     }
@@ -158,10 +213,8 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.True(session.Events.Confirm(dialogue.ExecutionId, dialogue.Revision).Accepted);
     }
 
-    [Fact]
-    public void TrainerWinCommitsOnePayoutThenEvolvesBothSlotsBeforeResumingItsSourceContinuation()
+    private static TrainerCampaignSession098 ReachTrainerResult(TraversalSession session)
     {
-        var session = Trainer();
         Assert.True(session.Interact().Accepted);
         ConfirmTrainer(session);
         var trainer = session.Events!.TrainerBattles!;
@@ -172,6 +225,41 @@ public sealed class PostBattleEvolutionIntegration105Tests
             Assert.True(menu.Handle(view.ExecutionId, view.Revision, CampaignBattleCommand.Confirm));
         }
         Assert.Equal(TrainerCampaignPhase098.DefeatText, trainer.Phase);
+        return trainer;
+    }
+
+    [Fact]
+    public void AmbiguousTrainerResultResumesTheEventAndAwardsThePayoutOnlyOnce()
+    {
+        var session = Trainer(ambiguous: true);
+        var trainer = ReachTrainerResult(session);
+        var member = session.Party.Slots[0]!;
+        Assert.True(member.Pokemon.Level >= 10);
+        var random = session.GameState.RandomState;
+        ConfirmTrainer(session);
+        session.Tick(null);
+        Assert.False(session.EvolutionOwnsInput105);
+        Assert.Equal(member.Personality, Assert.Single(session.EvolutionDeferred107).Personality);
+        for (int tick = 0; tick < 32 && session.Events!.IsActive; tick++)
+        {
+            if (session.Events.Snapshot.Dialogue is not null) ConfirmTrainer(session);
+            session.Tick(null);
+        }
+        session.Tick(null);
+        Assert.Equal(TrainerCampaignPhase098.Completed, trainer.Phase);
+        Assert.Empty(trainer.Evolutions105!.Results);
+        Assert.Single(session.EvolutionDeferred107);
+        Assert.Same(member, session.Party.Slots[0]);
+        Assert.Equal(64u, session.GameState.Wallet.Money);
+        Assert.Equal(random, session.GameState.RandomState);
+        Assert.Null(session.SaveBlockedReason);
+    }
+
+    [Fact]
+    public void TrainerWinCommitsOnePayoutThenEvolvesBothSlotsBeforeResumingItsSourceContinuation()
+    {
+        var session = Trainer();
+        var trainer = ReachTrainerResult(session);
         Assert.All(session.Party.Slots.OfType<PartyPokemon>(), member => Assert.True(member.Pokemon.Level >= 7));
         Assert.Equal(0u, session.GameState.Wallet.Money);
         ConfirmTrainer(session);
@@ -183,12 +271,12 @@ public sealed class PostBattleEvolutionIntegration105Tests
         var random = session.GameState.Random;
         for (int draw = 0; draw < 320; draw++) random.Next16();
         Assert.Equal(2, CompleteEvolution(session).Count);
-        for (int tick = 0; tick < 32 && session.Events.IsActive; tick++)
+        for (int tick = 0; tick < 32 && session.Events!.IsActive; tick++)
         {
             if (session.Events.Snapshot.Dialogue is not null) ConfirmTrainer(session);
             session.Tick(null);
         }
-        Assert.False(session.Events.IsActive);
+        Assert.False(session.Events!.IsActive);
         Assert.Equal(TrainerCampaignPhase098.Completed, trainer.Phase);
         Assert.Equal(64u, session.GameState.Wallet.Money);
         Assert.Equal(random.Capture(), session.GameState.RandomState);
@@ -202,6 +290,94 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Equal(64u, session.GameState.Wallet.Money);
         Assert.Equal(random.Capture(), session.GameState.RandomState);
         Assert.Equal(before, JsonSerializer.Serialize(session.Party.Snapshot()));
+    }
+
+    [Fact]
+    public void TrainerLossAfterOneKnockoutEvolvesOnceAndReturnsThroughRecovery()
+    {
+        var session = TrainerRecovery107();
+        Assert.True(session.Interact().Accepted);
+        var events = session.Events!;
+        var trainer = events.TrainerBattles!;
+        for (int page = 0; page < 12 && trainer.Phase == TrainerCampaignPhase098.Intro; page++)
+            ConfirmTrainer(session);
+        Assert.Equal(TrainerCampaignPhase098.Active, trainer.Phase);
+        string execution = trainer.Request!.ExecutionId;
+        Assert.True(events.SubmitTrainerMove098(execution, MoveId.Flamethrower).HasValue, events.Snapshot.LastResult);
+        Assert.Single(trainer.ActiveSession!.TrainerParty.UsableSlots());
+        Assert.True(session.Party.Slots[0]!.Pokemon.Level >= 7);
+        for (int turn = 0; turn < 12 && trainer.Phase == TrainerCampaignPhase098.Active; turn++)
+            Assert.True(events.SubmitTrainerMove098(execution, MoveId.Growl).HasValue, events.Snapshot.LastResult);
+        Assert.Equal(TrainerCampaignPhase098.Lost, trainer.Phase);
+        Assert.True(session.Party.Slots[0]!.IsFainted);
+        uint money = session.GameState.Wallet.Money;
+        var random = session.GameState.Random;
+
+        session.Tick(null);
+        Assert.True(session.EvolutionOwnsInput105);
+        Assert.Null(session.Whiteout);
+        Assert.False(session.ReturnFromTrainerLoss098(execution));
+        Assert.Equal(money, session.GameState.Wallet.Money);
+        Assert.Single(CompleteEvolution(session));
+        Assert.Equal((SpeciesId)266, session.Party.Slots[0]!.Pokemon.Species);
+        Assert.Equal((byte)3, session.Party.Slots[0]!.AbilitySlotMask107);
+        Assert.Equal(session.Party.Slots[0]!.MaxHp, session.Party.Slots[0]!.CurrentHp);
+        Assert.False(session.ReturnFromTrainerLoss098(execution));
+        var recovery = Assert.IsType<WhiteoutSnapshot067>(session.Whiteout);
+        Assert.True(recovery.MoneyLost > 0);
+        Assert.Equal(money - recovery.MoneyLost, session.GameState.Wallet.Money);
+        for (int draw = 0; draw < 160; draw++) random.Next16();
+        Assert.Equal(random.Capture(), session.GameState.RandomState);
+
+        for (int tick = 0; tick < 4000 && session.SaveBlockedReason is not null; tick++)
+        {
+            if (events.Snapshot.Dialogue is { } dialogue)
+                events.Confirm(dialogue.ExecutionId, dialogue.Revision);
+            session.Tick(null);
+        }
+        Assert.Equal("Completed", session.Whiteout!.Phase);
+        Assert.Equal("MAP_OLDALE_TOWN_POKEMON_CENTER_1F", session.Snapshot.Map);
+        Assert.Null(session.SaveBlockedReason);
+        Assert.DoesNotContain("FLAG_NATIVE_BIT_1895", session.WorldSnapshot.Flags);
+        Assert.Single(session.Signals, signal => signal.Kind == "WhiteoutPrepared");
+        Assert.Single(session.Signals, signal => signal.Kind == "WhiteoutControlReleased");
+        var save = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session));
+        Assert.Equal(16, save.SchemaVersion);
+        var restored = session.CreateGameSaveCandidate(save, advanceBerryTime002: false);
+        Assert.Equal((byte)3, restored.Party.Slots[0]!.AbilitySlotMask107);
+        Assert.Equal(session.GameState.RandomState, restored.GameState.RandomState);
+    }
+
+    private static TraversalSession TrainerRecovery107()
+    {
+        var source = LegalNewGameTests.Content();
+        string corpus = Path.Combine(AppContext.BaseDirectory, "Corpus");
+        var start = TrainerDevelopmentStart.Read(File.ReadAllText(Path.Combine(corpus, "win.json")));
+        var files = new[] { Path.Combine(corpus, "trainer-events.json") }
+            .Concat(new[] { "whiteout-events-067.json", "oldale-healing-005.json" }
+                .Select(file => Path.Combine(LegalNewGameTests.Root, "Events", file)));
+        var bundles = files.Select(file => JsonSerializer.Deserialize<SourceEventBundle>(File.ReadAllText(file),
+            EventContentCatalog.JsonOptions)!).ToArray();
+        var content = new EventContentCatalog(new(1,
+            bundles.SelectMany(bundle => bundle.Events).GroupBy(entry => entry.Id).Select(group => group.Last()).ToArray(),
+            bundles.SelectMany(bundle => bundle.Dialogues).GroupBy(entry => entry.Id).Select(group => group.Last()).ToArray(),
+            bundles[0].MacroSourceSha256), movementEnabled: true, trainerBattlesEnabled: true,
+            sourceObjectsEnabled: true, sceneServicesEnabled: true);
+        var bootstrap = new TraversalSession(source.Maps, start.Map, start.X, start.Y, start.Facing,
+            eventContent: content, warpResources: _ => WarpResourceStatus.Available,
+            gameState: start.CreateState(), options: new(TextSpeed.Instant));
+        var scene = new WorldScenePersistentState(true, null, "HEAL_LOCATION_OLDALE_TOWN", [], [], null, null, []);
+        var campaign = new CampaignStateV1(NewGameSessionFactory.RngContract, scene, new(true, 720), [],
+            new uint?[PartyState.MaxPartySize]);
+        var session = bootstrap.CreateGameSaveCandidate(bootstrap.CaptureGameSave() with { Money = 3000 }, new(1234), campaign);
+        // A prepared near-level member may take one knockout before the opposing team wins.
+        session.Party.SetSlot(0, Wurmple(0x00050000) with
+        {
+            AbilitySlot105 = null,
+            CurrentHp = 1,
+            Moves = [new((int)MoveId.Flamethrower, 15, 15), new((int)MoveId.Growl, 40, 40)]
+        });
+        return session;
     }
 
     [Fact]

@@ -21,8 +21,10 @@ public sealed partial class TraversalSession
         =>BeginWhiteout(battle.Id,()=>battle.CompleteNormalReturn123());
     public bool ReturnFromTrainerLoss098(string executionId)
     {
-        if(RecoveryOwnsInput||Events is not{IsActive:true,TrainerBattles:{Phase:TrainerCampaignPhase098.Lost,Request:{} request}}||
-            Events.Snapshot.ExecutionId!=executionId||request.ExecutionId!=executionId)return false;
+        if (EvolutionOwnsInput105 || RecoveryOwnsInput ||
+            Events is not { IsActive: true, TrainerBattles: { Phase: TrainerCampaignPhase098.Lost, Request: { } request } } ||
+            Events.Snapshot.ExecutionId != executionId || request.ExecutionId != executionId)
+            return false;
         if (QueueEvolution105(new(GameState, Events.TrainerBattles!.EvolutionEntry105),
             () => BeginWhiteout(executionId, () => Events.ReleaseTrainerForWhiteout098(executionId)))) return true;
         return BeginWhiteout(executionId,()=>Events.ReleaseTrainerForWhiteout098(executionId));

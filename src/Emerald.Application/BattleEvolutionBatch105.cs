@@ -7,6 +7,7 @@ public sealed record EvolutionEntry105(int Slot, uint Personality, SpeciesId Spe
 public sealed record EvolutionProposal105(int Slot, PartyPokemon Before, PartyPokemon After,
     IReadOnlyList<MoveId> EligibleMoves);
 public sealed record EvolutionResult105(int Slot, SpeciesId Before, SpeciesId After, bool Canceled);
+public sealed record EvolutionDeferred107(int Slot, uint Personality, SpeciesId Target, string Reason);
 
 /// <summary>Postbattle evolution ownership, independent of scene rendering and audio.</summary>
 public sealed class BattleEvolutionBatch105
@@ -14,6 +15,7 @@ public sealed class BattleEvolutionBatch105
     private readonly ApplicationGameState _state;
     private readonly Queue<EvolutionEntry105> _entry;
     private readonly List<EvolutionResult105> _results = [];
+    private readonly List<EvolutionDeferred107> _deferred107 = [];
     private PartyPokemon? _owned;
     private Queue<MoveId> _moves = new();
     private MoveLearningSession? _learning;
@@ -38,10 +40,11 @@ public sealed class BattleEvolutionBatch105
 
     public EvolutionProposal105? Current { get; private set; }
     public bool Committed => _committed;
-    public bool Complete => Current is null && Failure is null;
-    public string? Failure { get; private set; }
+    public bool Complete => Current is null && _entry.Count == 0;
+    public string? Failure => _deferred107.LastOrDefault()?.Reason;
     public MoveId? PendingMove => _learning?.PendingMove;
     public IReadOnlyList<EvolutionResult105> Results => _results.AsReadOnly();
+    public IReadOnlyList<EvolutionDeferred107> Deferred107 => _deferred107.AsReadOnly();
 
     private void Next()
     {
@@ -60,23 +63,55 @@ public sealed class BattleEvolutionBatch105
             var after = SourceEvolutionRules105.PrepareByLevel(before, entry.Level);
             if (after is null)
             {
-                Failure = $"Evolution ability slot is unknown for personality {before.Personality:X8}.";
-                return;
+                _deferred107.Add(new(entry.Slot, before.Personality, target,
+                    $"Evolution ability slot is unresolved for personality {before.Personality:X8}."));
+                // An unresolved legacy is neither a successful evolution nor a
+                // player cancellation. Preserve it, process other slots and
+                // release the World continuation when this finite queue ends.
+                continue;
             }
             var moves = SourceEvolutionRules105.EvolutionMoves(target, after.Pokemon.Level)
                 .Select(move => (MoveId)move.MoveId).Distinct()
                 .Where(move => before.Moves.All(old => old.MoveId != (int)move)).ToArray();
-            foreach (var move in moves)
+            if (UnavailableMove107(moves) is { } reason)
             {
-                _ = MoveCatalog.Get(move);
-                _ = BattleSourceRules.Priority(move);
-                _ = SourceCriticalRules.Move(move);
+                _deferred107.Add(new(entry.Slot, before.Personality, target, reason));
+                continue;
             }
             Current = new(entry.Slot, before, after, moves);
             _owned = before;
             _moves = new(moves);
             return;
         }
+    }
+
+    private static string? UnavailableMove107(IEnumerable<MoveId> moves)
+    {
+        foreach (var move in moves)
+        {
+            try
+            {
+                if (!BattleState.HasPrimaryHandler(move))
+                    return $"Evolution move {(ushort)move} does not have an enabled battle handler.";
+                _ = BattleSourceRules.Priority(move);
+                _ = BattleSourceRules.Target(move);
+                _ = SourceCriticalRules.Move(move);
+            }
+            catch (NotSupportedException error)
+            {
+                return error.Message;
+            }
+        }
+        return null;
+    }
+
+    internal void DeferBeforeCommit107(string reason)
+    {
+        var proposal = Current ?? throw new InvalidOperationException("No evolution to defer.");
+        ValidateOwner();
+        if (_committed) throw new InvalidOperationException("The evolution is already committed.");
+        _deferred107.Add(new(proposal.Slot, proposal.Before.Personality, proposal.After.Pokemon.Species, reason));
+        Next();
     }
 
     /// <summary>Called after the evolved cry, at the source congratulations boundary.</summary>

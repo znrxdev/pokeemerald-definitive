@@ -44,6 +44,12 @@ public partial class TraversalHost
         }
         _held.Clear();
         _session.StartEvolutionScene105();
+        if (!_session.EvolutionOwnsInput105)
+        {
+            _evolutionOverlay105?.Present(null);
+            _evolutionHeld105.Clear();
+            return true;
+        }
         if (_session.Evolution105 is not { } scene)
             throw new InvalidDataException(_session.EvolutionFailure105 ?? "Evolution source continuation is unavailable.");
         EnsureEvolutionOverlay105();

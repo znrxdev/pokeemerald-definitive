@@ -44,7 +44,9 @@ public sealed class EarlyEvolution105Tests
         Assert.Equal((SpeciesId)266, evolved.Pokemon.Species);
         Assert.Equal(61, evolved.Pokemon.AbilityId);
         Assert.Equal(member.Pokemon, evolved.Pokemon with { Species = SpeciesId.Wurmple, AbilityId = 19 });
-        Assert.Equal(member, evolved with { Pokemon = member.Pokemon, CurrentHp = member.CurrentHp });
+        Assert.Equal((byte)3, evolved.AbilitySlotMask107);
+        Assert.Null(member.AbilitySlotMask107);
+        Assert.Equal(member, evolved with { Pokemon = member.Pokemon, CurrentHp = member.CurrentHp, AbilitySlotMask107 = null });
         Assert.Equal(member.CurrentHp + evolved.MaxHp - member.MaxHp, evolved.CurrentHp);
         Assert.Equal(120, SpeciesCatalog.Get(evolved.Pokemon.Species).CatchRate);
         Assert.Equal(72, SpeciesCatalog.Get(evolved.Pokemon.Species).ExperienceYield);
