@@ -49,7 +49,12 @@ public partial class OriginalCampaignSound005
                     break;
                 case "RESTORE":
                     _moveCry008.Stop();
-                    SetMusic(_session?.SourceMapMusic005, immediate: true);
+                    // An ending scene cannot choose the next scene's mix.
+                    // During learning, the field song is valid unless recovery is pending.
+                    if (!scene.Complete &&
+                        _session?.WildBattle?.Outcome != EncounterOutcome.Lost &&
+                        _session?.Events?.TrainerBattles?.Phase != TrainerCampaignPhase098.Lost)
+                        SetMusic(_fieldMusic, immediate: true);
                     break;
                 default: throw new InvalidDataException("Unreviewed evolution audio operation.");
             }

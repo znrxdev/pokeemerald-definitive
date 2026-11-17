@@ -202,9 +202,10 @@ public partial class OriginalCampaignSound005 : Node
             ObserveEvolution105(evolution);
             return;
         }
+        bool leavingEvolution = _evolution105 is not null;
         _evolution105 = null;
         SetMusic(_captureMusicReady006 ? "MUS_CAUGHT" : battleMusic ?? _fieldMusic,
-            immediate: _captureMusicReady006, mapTransition: changedMap && battleMusic is null);
+            immediate: _captureMusicReady006 || leavingEvolution, mapTransition: changedMap && battleMusic is null);
         var snapshot = fanfare?.Snapshot;
         _outgoingMusic008.StreamPaused = _music.StreamPaused =
             PokedexCryPage002 || snapshot?.TaskActive == true || _levelFanfare013 || _captureMusicStopped006 && !_captureMusicReady006;
