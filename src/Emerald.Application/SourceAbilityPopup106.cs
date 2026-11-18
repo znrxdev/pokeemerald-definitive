@@ -68,7 +68,12 @@ public sealed class AbilityCurePresentation106
     }
     public EndTurnAbility106 Result { get; }
     public string Name { get; }
-    public string Ability => "Shed Skin";
+    public string Ability => Result.Ability switch
+    {
+        BattleState.HydrationAbility067 => "Hydration",
+        ushort ability when ability == SourceShedSkinRules106.Ability => "Shed Skin",
+        _ => throw new NotSupportedException("Status cure popup unavailable for ability " + Result.Ability)
+    };
     public string Message { get; }
     public int PrintTicks => _printing.Length - 1;
     public int IconTick => SourceAbilityPopup106.IntroPause + PrintTicks + SourceAbilityPopup106.MessageTimeout;

@@ -47,7 +47,7 @@ public sealed class ShedSkin106Tests
     {
         var random = new Sfc32Random(seed);
         var before = random.Capture();
-        var check = Assert.IsType<ShedSkinRoll106>(SourceShedSkinRules106.Check(24, 61,
+        var check = Assert.IsType<EndTurnStatusCheck106>(SourceShedSkinRules106.Check(24, 61,
             new(PrimaryStatusCondition.ToxicPoison, 8, 0), ref random));
         Assert.Equal(expected, check.Roll16);
         Assert.Equal(cured, check.Cured);

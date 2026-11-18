@@ -30,7 +30,7 @@ public sealed partial class TraversalSession
         if (Evolution105 is not null || _evolutionBatch105 is not { } batch) return;
         while (batch.Current is { } proposal)
         {
-            if (SourceBattleSpecies002.Find(proposal.After.Pokemon.Species) is null)
+            if (!SourceSendOut002.Supports(proposal.After.Pokemon.Species))
             {
                 batch.DeferBeforeCommit107($"Evolution destination {(ushort)proposal.After.Pokemon.Species} lacks battle presentation resources.");
                 continue;

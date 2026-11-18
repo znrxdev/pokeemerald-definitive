@@ -161,14 +161,44 @@ public sealed class Rain002Tests
     }
 
     [Fact]
-    public void UnreviewedHydrationContextRejectsRainBeforePpAndRng()
+    public void HydrationCuresBeforePoisonDamageWithNoRngDraw()
     {
-        var battle = Singles(Member(1,40,0,[MoveId.RainDance]),Member(2,42,93,[MoveId.Withdraw]));
+        var player = Member(1, 40, 0, [MoveId.RainDance]);
+        var foe = Member(2, 42, BattleState.HydrationAbility067, [MoveId.Withdraw],
+            condition: PrimaryStatusCondition.Poison);
+        var battle = Singles(player, foe);
+        var comparison = Singles(player, foe with { Pokemon = foe.Pokemon with { AbilityId = 0 } });
         var random = new Sfc32Random(3);
-        var before = random.Capture();
-        Assert.Throws<NotSupportedException>(()=>battle.ResolveTurn(MoveId.RainDance,ref random,MoveId.Withdraw));
-        Assert.Equal((byte)5,battle.PlayerPp[MoveId.RainDance]);
-        Assert.Equal((byte)0,battle.RainTurns);
-        Assert.Equal(before,random.Capture());
+        var comparisonRandom = random;
+        var turn = battle.ResolveTurn(MoveId.RainDance, ref random, MoveId.Withdraw);
+        var control = comparison.ResolveTurn(MoveId.RainDance, ref comparisonRandom, MoveId.Withdraw);
+
+        var cure = Assert.Single(turn.EndTurnAbilities106!);
+        Assert.Equal(BattleState.HydrationAbility067, cure.Ability);
+        Assert.Equal(1, cure.Actor);
+        Assert.Equal(PrimaryStatusCondition.Poison, cure.Check.Before.Condition);
+        Assert.Equal(PrimaryStatusCondition.None, battle.OpponentPersistentStatus.Condition);
+        Assert.Null(cure.Check.Roll16);
+        Assert.Equal(cure.Check.RandomBefore, cure.Check.RandomAfter);
+        Assert.Equal(comparisonRandom.Capture(), random.Capture());
+        Assert.Equal(foe.MaxHp, turn.OpponentHp);
+        Assert.True(control.OpponentHp < turn.OpponentHp);
+    }
+
+    [Fact]
+    public void HydrationDoesNotCureDuringSuppressedRainOrAfterExpiration()
+    {
+        var foe = Member(2, 42, BattleState.HydrationAbility067, [MoveId.Withdraw],
+            condition: PrimaryStatusCondition.Paralysis);
+        var battle = Singles(Member(1, 40, 13, [MoveId.RainDance, MoveId.Withdraw]), foe);
+        var random = new Sfc32Random(7);
+        Assert.Null(battle.ResolveTurn(MoveId.RainDance, ref random, MoveId.Withdraw).EndTurnAbilities106);
+        for (int tick = 0; tick < 3; tick++)
+            Assert.Null(battle.ResolveTurn(MoveId.Withdraw, ref random, MoveId.Withdraw).EndTurnAbilities106);
+        battle.SwitchPlayer(Member(3, 40, 0, [MoveId.Withdraw]));
+        var ended = battle.ResolveTurn(MoveId.Withdraw, ref random, MoveId.Withdraw);
+        Assert.Equal(new RainEndTurn067(1, 0, null), ended.RainEndTurn);
+        Assert.Null(ended.EndTurnAbilities106);
+        Assert.Equal(PrimaryStatusCondition.Paralysis, battle.OpponentPersistentStatus.Condition);
     }
 }

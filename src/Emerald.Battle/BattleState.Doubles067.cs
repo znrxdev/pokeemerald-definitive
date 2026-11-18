@@ -180,7 +180,7 @@ public sealed partial class BattleState
                 // speed ranks. checkteamslost stops further residuals on defeat.
                 int[] order=alive.OrderByDescending(BattlerSpeed).ThenBy(id=>BattleSourceRules.TieRank(_nextTieIndex.Value,id)).ToArray();
                 rainEndTurn = ApplyEndTurnRain067(order);
-                endTurnAbilities106 = ApplyEndTurnShedSkin106(ref random);
+                endTurnAbilities106 = ApplyEndTurnAbilities106(ref random);
                 aquaRingRecovery = ApplyEndTurnAquaRing067(order);
                 for(int phase=0;phase<2&&DoublesHpOutcome()==BattleStatus.AwaitingAction;phase++)
                 foreach(int id in order)

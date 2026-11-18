@@ -39,8 +39,8 @@ public sealed class EvolutionScene105
         _playerName = playerName;
         _avatar = avatar;
         Proposal = batch.Current ?? throw new InvalidOperationException("An evolution proposal is required.");
-        BeforeArt = SourceEvolutionResources105.Art(Proposal.Before.Pokemon.Species);
-        AfterArt = SourceEvolutionResources105.Art(Proposal.After.Pokemon.Species);
+        BeforeArt = ResolveArt(Proposal.Before.Pokemon.Species);
+        AfterArt = ResolveArt(Proposal.After.Pokemon.Species);
         Change(EvolutionPhase105.FadeIn);
         Cue("STOP", "");
     }
@@ -68,7 +68,9 @@ public sealed class EvolutionScene105
         EvolutionPhase105.Learned or EvolutionPhase105.NotLearned;
     private bool WaitingForSound => Phase is EvolutionPhase105.Congratulations or EvolutionPhase105.Learned
         && _audio.EffectPlaying;
-    private string Name => Proposal.Before.Nickname ?? SpeciesCatalog.Get(Proposal.Before.Pokemon.Species).Name;
+    private string BeforeName => DisplayName(Proposal.Before);
+    private string LearnerName => DisplayName(Proposal.After);
+    private static string DisplayName(PartyPokemon member) => member.Nickname ?? SpeciesCatalog.Get(member.Pokemon.Species).Name;
     private string MoveName => _learningName;
     public SourceEvolutionPresentation105.Frame? Graphics => AnimationTick < 0 ? null
         : SourceEvolutionPresentation105.At(AnimationTick, SourceEvolutionPresentation105.CreateSpray(
@@ -92,7 +94,7 @@ public sealed class EvolutionScene105
         {
             case EvolutionPhase105.FadeIn:
                 if (_phaseTick >= SourceEvolutionPresentation105.FadeEndAge(0))
-                    Message(EvolutionPhase105.IntroText, $"What?\n{Name} is evolving!");
+                    Message(EvolutionPhase105.IntroText, $"What?\n{BeforeName} is evolving!");
                 break;
             case EvolutionPhase105.IntroText:
                 if (_text.Complete)
@@ -130,13 +132,13 @@ public sealed class EvolutionScene105
                 if (_canceled)
                 {
                     if (_phaseTick >= AnimationDuration(BeforeArt))
-                        Message(EvolutionPhase105.Stopped, $"Huh? {Name}\nstopped evolving!");
+                        Message(EvolutionPhase105.Stopped, $"Huh? {BeforeName}\nstopped evolving!");
                 }
                 else if (!audio.CryPlaying)
                 {
                     _batch.Commit();
                     Message(EvolutionPhase105.Congratulations,
-                        $"Congratulations! Your {Name}\nevolved into {SpeciesCatalog.Get(Proposal.After.Pokemon.Species).Name}!");
+                        $"Congratulations! Your {BeforeName}\nevolved into {SpeciesCatalog.Get(Proposal.After.Pokemon.Species).Name}!");
                     Cue("SE", "MUS_EVOLVED");
                 }
                 break;
@@ -251,7 +253,7 @@ public sealed class EvolutionScene105
             case EvolutionPhase105.Congratulations: NextMove(); break;
             case EvolutionPhase105.Stopped: Change(EvolutionPhase105.FadeOut); break;
             case EvolutionPhase105.LearnIntro:
-                Message(EvolutionPhase105.LearnLimit, $"However, {Name} already knows four moves.");
+                Message(EvolutionPhase105.LearnLimit, $"However, {LearnerName} already knows four moves.");
                 break;
             case EvolutionPhase105.LearnLimit:
                 Message(EvolutionPhase105.LearnQuestion,
@@ -259,7 +261,7 @@ public sealed class EvolutionScene105
                 break;
             case EvolutionPhase105.CannotForget: Change(EvolutionPhase105.Summary); break;
             case EvolutionPhase105.ForgetCount:
-                Message(EvolutionPhase105.Forgot, $"{Name} forgot {_forgotten}…");
+                Message(EvolutionPhase105.Forgot, $"{LearnerName} forgot {_forgotten}…");
                 break;
             case EvolutionPhase105.Forgot: Message(EvolutionPhase105.And, "And…"); break;
             case EvolutionPhase105.And: Learned(); break;
@@ -274,7 +276,7 @@ public sealed class EvolutionScene105
         if (_batch.BeginNextMove() is not { } move) { Change(EvolutionPhase105.FadeOut); return; }
         _learningName = MoveCatalog.Get(move).Name;
         if (_state.Party.Slots[Proposal.Slot]!.Moves.Count == 4)
-            Message(EvolutionPhase105.LearnIntro, $"{Name} wants to learn the move {MoveName}.");
+            Message(EvolutionPhase105.LearnIntro, $"{LearnerName} wants to learn the move {MoveName}.");
         else
         {
             string learned = MoveName;
@@ -285,7 +287,7 @@ public sealed class EvolutionScene105
 
     private void Learned(string? move = null)
     {
-        Message(EvolutionPhase105.Learned, $"{Name} learned {move ?? MoveName}!");
+        Message(EvolutionPhase105.Learned, $"{LearnerName} learned {move ?? MoveName}!");
         Cue("RESTORE", "");
         Cue("SE", "MUS_LEVEL_UP");
     }
@@ -293,7 +295,7 @@ public sealed class EvolutionScene105
     {
         string move = MoveName;
         _batch.ResolveMove(decline: true);
-        Message(EvolutionPhase105.NotLearned, $"{Name} did not learn {move}.");
+        Message(EvolutionPhase105.NotLearned, $"{LearnerName} did not learn {move}.");
     }
     private void Message(EvolutionPhase105 phase, string text)
     {
@@ -304,4 +306,26 @@ public sealed class EvolutionScene105
     private void Cue(string kind, string identity, SpeciesId? species = null) => _cues.Add(new(_cues.Count + 1, kind, identity, species));
 
     public static int AnimationDuration(EvolutionSpeciesArt105 art) => art.FrontAnimFrames.Sum(frame => frame.Duration) + 2;
+
+    private static EvolutionSpeciesArt105 ResolveArt(SpeciesId species)
+    {
+        // Pelipper is supplied by the water catalog while the legacy enum
+        // remains the exact set covered by SourceSpeciesFacts.
+        const SpeciesId pelipper = (SpeciesId)279;
+        if (species is not (SpeciesId.Mudkip or SpeciesId.Marshtomp or SpeciesId.Wingull or pelipper))
+            return SourceEvolutionResources105.Art(species);
+
+        // Use the already integrated front art and callback; Battle and
+        // evolution should read the same frame track for these species.
+        var front = SourceBattleAppearance002.Original.SingleOrDefault(row =>
+            row.Species == (ushort)species && !row.Player && !row.Female)
+            ?? throw new NotSupportedException("Evolution front art unavailable for " + species);
+        var (family, _) = SourceKnockoutReaction002.FamiliesFor(species);
+        var track = SourceFrontFrameTrack002.For(species, family)
+            ?? throw new NotSupportedException("Evolution front frame track unavailable for " + species);
+        var cry = SourceCryBoundary001.Resource(species)
+            ?? throw new NotSupportedException("Evolution cry unavailable for " + species);
+        return new((ushort)species, family, track.Steps, front.NormalResource, track.NormalSecondResource,
+            front.ShinyResource, track.ShinySecondResource, cry);
+    }
 }

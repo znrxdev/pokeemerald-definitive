@@ -110,6 +110,18 @@ public sealed class AbilityPresentation106Tests
     }
 
     [Fact]
+    public void HydrationUsesTheSharedStatusCureWithItsOwnAbilityName()
+    {
+        var rng = new Sfc32Random(1).Capture();
+        var cure = new EndTurnAbility106(1, BattleState.HydrationAbility067,
+            new(new(PrimaryStatusCondition.Paralysis, 0, 0), default, null, true, rng, rng));
+        var scene = new AbilityCurePresentation106(cure, "Wingull", "Wild ", new());
+        Assert.Equal("Hydration", scene.Ability);
+        Assert.Equal(SourceShedSkinRules106.CureMessage(PrimaryStatusCondition.Paralysis, "Wild Wingull"), scene.Message);
+        Assert.Equal(scene.Message, scene.TextAt(scene.IconTick, ""));
+    }
+
+    [Fact]
     public void FailedRollHasNoPopupAndReadingPlaybackDoesNotOwnRngOrCure()
     {
         var random = new Sfc32Random(0);

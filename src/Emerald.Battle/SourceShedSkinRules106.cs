@@ -3,9 +3,9 @@ using Emerald.Core;
 
 namespace Emerald.Battle;
 
-public sealed record ShedSkinRoll106(PersistentStatus Before, PersistentStatus After,
-    ushort Roll16, bool Cured, Sfc32State RandomBefore, Sfc32State RandomAfter);
-public sealed record EndTurnAbility106(int Actor, ushort Ability, ShedSkinRoll106 Check);
+public sealed record EndTurnStatusCheck106(PersistentStatus Before, PersistentStatus After,
+    ushort? Roll16, bool Cured, Sfc32State RandomBefore, Sfc32State RandomAfter);
+public sealed record EndTurnAbility106(int Actor, ushort Ability, EndTurnStatusCheck106 Check);
 
 /// <summary>Effective Expansion GEN9 cure phase. Rendering never calls this rule.</summary>
 public static class SourceShedSkinRules106
@@ -18,7 +18,7 @@ public static class SourceShedSkinRules106
     public static bool Activates(ushort roll16) => (Data.Denominator * roll16 >> 16)
         >= Data.Denominator - Data.Numerator;
 
-    public static ShedSkinRoll106? Check(ushort hp, ushort effectiveAbility, PersistentStatus status,
+    public static EndTurnStatusCheck106? Check(ushort hp, ushort effectiveAbility, PersistentStatus status,
         ref Sfc32Random random)
     {
         if (hp == 0 || effectiveAbility != Ability || status.Condition == PrimaryStatusCondition.None) return null;

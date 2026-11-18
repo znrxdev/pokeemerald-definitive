@@ -886,7 +886,7 @@ public sealed partial class BattleState
         bool playerFirst=ActionOrderResolver.PlayerFirst(0,0,BattlerSpeed(0),BattlerSpeed(1),_nextTieIndex??CurrentTurnTieIndex??0);
         int[] order=playerFirst?[0,1]:[1,0];
         rainEndTurn = ApplyEndTurnRain067(order);
-        endTurnAbilities106 = ApplyEndTurnShedSkin106(ref random);
+        endTurnAbilities106 = ApplyEndTurnAbilities106(ref random);
         var aquaRingRecovery = ApplyEndTurnAquaRing067(order);
         // Native residual dispatch is phase-first (poison then burn), and
         // speed-ordered inside each phase. A terminal team KO stops dispatch.

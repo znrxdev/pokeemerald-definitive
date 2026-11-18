@@ -111,7 +111,8 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.True(session.TryCommand(session.Snapshot.Facing == Facing.Down ? Facing.Up : Facing.Down));
     }
 
-    private static IReadOnlyList<EvolutionScene105> CompleteEvolution(TraversalSession session, bool cancel = false)
+    private static IReadOnlyList<EvolutionScene105> CompleteEvolution(TraversalSession session, bool cancel = false,
+        int? replacement = null)
     {
         var scenes = new List<EvolutionScene105>();
         var position = session.WorldSnapshot.Position;
@@ -131,10 +132,98 @@ public sealed class PostBattleEvolutionIntegration105Tests
             session.TickEvolution105(new(current.Cues.Count, effect, false), cancellation);
             if (session.Evolution105 is { WaitingForConfirmation: true } waiting)
                 Assert.True(waiting.Handle(CampaignMenuCommand001.Confirm));
+            else if (current.Phase == EvolutionPhase105.YesNo)
+                Assert.True(current.Handle(replacement.HasValue ? CampaignMenuCommand001.Confirm : CampaignMenuCommand001.Cancel));
+            else if (current.Phase == EvolutionPhase105.Summary)
+                Assert.True(current.Handle(current.SelectedMove == replacement
+                    ? CampaignMenuCommand001.Confirm : CampaignMenuCommand001.Down));
         }
         Assert.False(session.EvolutionOwnsInput105, session.EvolutionFailure105);
         Assert.Null(session.Evolution105);
         return scenes;
+    }
+
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, true)]
+    public void MudkipUsesSharedBattleResourcesAndSettlesMudShotLearning(bool full, bool replace, bool cancel)
+    {
+        var moves = full
+            ? new MoveState[] { new(33, 18, 35), new(45, 31, 40), new(55, 19, 25), new(249, 12, 15) }
+            : [new MoveState(33, 18, 35)];
+        var session = Wild(active: NearEvolution(SpeciesId.Mudkip, 15, 67, 0, moves));
+        FinishWild(session);
+        var leveled = session.Party.Active!;
+        var random = session.GameState.Random;
+        var scene = Assert.Single(CompleteEvolution(session, cancel, replace ? 1 : null));
+        Assert.Equal(SpeciesId.Marshtomp, scene.Proposal.After.Pokemon.Species);
+        Assert.Equal(SourceCryBoundary001.Resource(SpeciesId.Marshtomp), scene.AfterArt.CryResource);
+        Assert.Equal("ANIM_V_STRETCH", scene.AfterArt.FrontAnimId);
+        Assert.Contains(scene.AfterArt.FrontAnimFrames, frame => frame.Frame == 1);
+
+        var member = session.Party.Active!;
+        Assert.Equal(leveled.Personality, member.Personality);
+        Assert.Equal(leveled.Pokemon.Experience, member.Pokemon.Experience);
+        Assert.Equal(leveled.Pokemon.IVs, member.Pokemon.IVs);
+        Assert.Equal(leveled.Pokemon.EVs, member.Pokemon.EVs);
+        Assert.Equal(leveled.AbilitySlot105, member.AbilitySlot105);
+        Assert.Equal(cancel ? SpeciesId.Mudkip : SpeciesId.Marshtomp, member.Pokemon.Species);
+        Assert.Equal(leveled.Moves[0], member.Moves[0]);
+        if (full) Assert.Equal(leveled.Moves[^1], member.Moves[^1]);
+        if (!cancel && (!full || replace))
+        {
+            var learned = member.Moves[1];
+            Assert.Equal((int)MoveId.MudShot, learned.MoveId);
+            Assert.Equal(MoveCatalog.Get(MoveId.MudShot).Pp, learned.CurrentPp);
+        }
+        else Assert.Equal(leveled.Moves, member.Moves);
+        Assert.Equal(cancel ? 0 : 160, scene.ExplicitDraws);
+        for (int i = 0; i < scene.ExplicitDraws; i++) random.Next16();
+        Assert.Equal(random.Capture(), session.GameState.RandomState);
+
+        session.Tick(null);
+        var loaded = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session)),
+            advanceBerryTime002: false);
+        Assert.Equal(JsonSerializer.Serialize(member), JsonSerializer.Serialize(loaded.Party.Active));
+        Assert.Equal(random.Capture(), loaded.GameState.RandomState);
+    }
+
+    [Theory]
+    [InlineData(51, 0, 51)]
+    [InlineData(93, 1, 2)]
+    [InlineData(44, 2, 44)]
+    public void WingullEvolvesWithTheAbilityFromItsOwnSlot(byte ability, byte slot, byte nextAbility)
+    {
+        var session = Wild(active: NearEvolution(SpeciesId.Wingull, 24, ability, slot, [new(55, 25, 25)]));
+        FinishWild(session);
+        var scene = Assert.Single(CompleteEvolution(session));
+        var member = session.Party.Active!;
+        Assert.Empty(scene.Proposal.EligibleMoves);
+        Assert.Equal((SpeciesId)279, member.Pokemon.Species);
+        Assert.Equal(nextAbility, member.Pokemon.AbilityId);
+        Assert.Equal(slot, member.AbilitySlot105);
+        Assert.Equal(SourceCryBoundary001.Resource((SpeciesId)279), scene.AfterArt.CryResource);
+        Assert.Contains(scene.AfterArt.FrontAnimFrames, frame => frame.Frame == 1);
+
+        // The evolved member can lead the next ordinary encounter, including
+        // the slot that changes from Hydration to Drizzle.
+        session.Tick(null);
+        for (int tick = 0; tick < 4000 && session.WildMenu is null; tick++)
+            session.Tick(session.Snapshot.X == 14 ? Facing.Right : Facing.Left);
+        Assert.Null(session.WildFailure);
+        var battle = Assert.IsType<EncounterBattleSession067>(session.WildBattle);
+        Assert.Equal(nextAbility == 2 ? (byte)5 : (byte)0, battle.Battle.RainTurns);
+    }
+
+    private static PartyPokemon NearEvolution(SpeciesId species, byte level, ushort ability, byte slot,
+        IReadOnlyList<MoveState> moves)
+    {
+        var pokemon = new PersistentPokemon(species, level,
+            ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate, (byte)(level + 1)) - 1,
+            NatureId.Hardy, IndividualValues.Max, new(6, 252, 0, 252, 0, 0), ability);
+        return PartyPokemon.Create(0x12345678, pokemon, moves) with { AbilitySlot105 = slot, Pokerus = 0 };
     }
 
     [Theory]

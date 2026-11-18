@@ -25,9 +25,9 @@ public sealed class LandWildEncounter067
     // GEN_LATEST is GEN_9. sSynchronizeModes[WILDMON_ORIGIN] uses IsFalse.
     // Marill's Huge Power (37), Thick Fat (47) and Sap Sipper (157) have
     // no ordinary lead rate, slot, level, identity or held-item modifier.
-    // Shed Skin is likewise confined to battle and leaves the field draws unchanged.
+    // Drizzle, Damp and Shed Skin are confined to battle and leave the field draws unchanged.
     private static readonly HashSet<ushort> SupportedLeadAbilities=
-        [19,22,27,28,33,34,36,37,44,47,48,50,51,53,SourceShedSkinRules106.Ability,62,65,66,67,82,90,93,95,155,157];
+        [2,6,19,22,27,28,33,34,36,37,44,47,48,50,51,53,SourceShedSkinRules106.Ability,62,65,66,67,82,90,93,95,155,157];
     private readonly ApplicationGameState _state;
     private ref Sfc32Random _random=>ref _state.Random;
     private int _steps;
