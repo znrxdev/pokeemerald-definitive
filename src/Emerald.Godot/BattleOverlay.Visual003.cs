@@ -25,6 +25,11 @@ public partial class BattleOverlay066
         var pose = reaction?.Reaction.At(reaction.Tick);
         var reactionOffset = pose is { } native ? new Vector2(native.X, native.Y) : Vector2.Zero;
         if(Visual003?.Event is not{} e)return(reactionOffset,1,1,1);
+        if (e.NativeGust110)
+        {
+            int x = actor == (e.Actor ^ 1) ? SourceGustPresentation110.At(Visual003.Tick).TargetX : 0;
+            return (new Vector2(x, 0) + reactionOffset, 1, 1, 1);
+        }
         if(e.NativeTackle104)
         {
             var frame=SourceTacklePresentation104.At(Visual003.Tick,e.Actor);
@@ -179,6 +184,7 @@ public partial class BattleOverlay066
         }
         if(e.Kind==BattleVisualKind003.Recall){DrawCircle(Anchor003(actor),6+(1-p)*12,new Color(1,.4f,.6f,.25f));return;}
         if(e.NativeTackle104){DrawTackle104(e,Visual003!.Tick);return;}
+        if (e.NativeGust110) { DrawGust110(e, Visual003!.Tick); return; }
         if(e.Kind==BattleVisualKind003.Impact)
         {
             if(e.Move is MoveId.FocusEnergy or MoveId.Growl or MoveId.StringShot or MoveId.SandAttack)return;

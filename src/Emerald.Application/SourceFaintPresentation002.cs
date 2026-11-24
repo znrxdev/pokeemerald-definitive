@@ -12,6 +12,15 @@ public sealed class SourceFaintPresentation002
         int PlayerStep, int OpponentStep, int OpponentPeriod, SpeciesOffset[] Species);
     public readonly record struct Frame(int OffsetY, int EraseFrom, int EraseTo, bool Visible);
     private static readonly Document Data = Load();
+    private static SpeciesOffset Offset(SpeciesId species) =>
+        Data.Species.SingleOrDefault(item => item.Species == (ushort)species)
+        ?? throw new NotSupportedException("Source battle picture offset unavailable for " + species);
+
+    public static int PictureYOffset(SpeciesId species, bool player)
+    {
+        var row = Offset(species);
+        return player ? row.BackYOffset : row.FrontYOffset;
+    }
     public bool Player { get; }
     public bool WallyPlayer { get; }
     public int Steps { get; }
@@ -20,8 +29,7 @@ public sealed class SourceFaintPresentation002
 
     public SourceFaintPresentation002(SpeciesId species, bool player, bool wallyPlayer = false)
     {
-        var offset = Data.Species.SingleOrDefault(row => row.Species == (ushort)species)
-            ?? throw new NotSupportedException("Source faint coordinates unavailable for " + species);
+        var offset = Offset(species);
         Player = player;
         WallyPlayer = player && wallyPlayer;
         Steps = player ? (Data.DisplayHeight - Data.PlayerBaseY - offset.BackYOffset) / Data.PlayerStep + 1

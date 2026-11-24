@@ -1,0 +1,925 @@
+{
+  "Schema": 1,
+  "Status": "SOURCE_PROJECTED",
+  "RuntimeStatus": "NOT_TESTED",
+  "Species": [
+    {
+      "Species": 267,
+      "Symbol": "SPECIES_BEAUTIFLY",
+      "FrontPicSize": [
+        64,
+        56
+      ],
+      "FrontPicYOffset": 9,
+      "FemaleFrontPicSize": [
+        64,
+        56
+      ],
+      "FemaleFrontPicYOffset": null,
+      "FrontAnimId": "ANIM_V_SLIDE",
+      "FrontAnimDelay": 0,
+      "FrontAnimFrames": [
+        {
+          "Frame": 0,
+          "Duration": 2
+        },
+        {
+          "Frame": 1,
+          "Duration": 2
+        },
+        {
+          "Frame": 0,
+          "Duration": 2
+        },
+        {
+          "Frame": 1,
+          "Duration": 2
+        },
+        {
+          "Frame": 0,
+          "Duration": 2
+        },
+        {
+          "Frame": 1,
+          "Duration": 2
+        },
+        {
+          "Frame": 0,
+          "Duration": 2
+        },
+        {
+          "Frame": 1,
+          "Duration": 2
+        },
+        {
+          "Frame": 0,
+          "Duration": 2
+        }
+      ],
+      "BackPicSize": [
+        64,
+        64
+      ],
+      "BackPicYOffset": 0,
+      "FemaleBackPicSize": [
+        64,
+        64
+      ],
+      "FemaleBackPicYOffset": null,
+      "BackAnimId": "BACK_ANIM_CONVEX_DOUBLE_ARC",
+      "IconPaletteIndex": 0,
+      "NoFlip": false,
+      "IconResource": "res://EvolutionOriginal105/267-icon.png",
+      "IconSha256": "db394f37bb416bc3f310d79ff926b29bbca67c80af686cd197dc9a45542a5dd3",
+      "IconFrameSize": [
+        32,
+        32
+      ],
+      "PortraitResources": {
+        "portrait-beautifly-shiny0": "res://EvolutionAdults107/portrait-beautifly-shiny0.png",
+        "portrait-beautifly-shiny1": "res://EvolutionAdults107/portrait-beautifly-shiny1.png",
+        "portrait-beautifly-female-shiny0": "res://EvolutionAdults107/portrait-beautifly-female-shiny0.png",
+        "portrait-beautifly-female-shiny1": "res://EvolutionAdults107/portrait-beautifly-female-shiny1.png"
+      },
+      "ResourceBindings": {
+        "Front": {
+          "Resource": "res://PokedexOriginal002/species/267.png",
+          "Sha256": "fb98681f902602a99394111b175741b8b509228ecc13c4ae90aefbc9fc757b0c"
+        },
+        "FrontSecond": {
+          "Resource": "res://EvolutionOriginal105/267-front-2.png",
+          "Sha256": "ba402be3da8274f9a332fa5b50a6e1795044966379da56c29d789484fab0ecb5"
+        },
+        "Back": {
+          "Resource": "res://EvolutionOriginal105/267-back.png",
+          "Sha256": "a3da3ca3a8420bd5e441b5e644bf34cd4144bbe0ae6f6c8d1da011dbf80e303a"
+        },
+        "ShinyFront": {
+          "Resource": "res://EvolutionOriginal105/267-shiny-front.png",
+          "Sha256": "fc409867ca2e9a75fe7fae6741b665946fc53e81271922e8ae9a34424a0d8928"
+        },
+        "ShinyFrontSecond": {
+          "Resource": "res://EvolutionOriginal105/267-shiny-front-2.png",
+          "Sha256": "aa6870d827c3170230b77d98106c1cf311f7f8227945d989431ded04ecc7e439"
+        },
+        "ShinyBack": {
+          "Resource": "res://EvolutionOriginal105/267-shiny-back.png",
+          "Sha256": "90f51dc9da7e98ab22e03f4ec54db2524c7c769c7846f957ddb04b0c6b3e7038"
+        },
+        "FemaleFront": {
+          "Resource": "res://EvolutionOriginal105/267-female-front.png",
+          "Sha256": "9c7dfec08bdb3c71aeac007bccacad2d444758a0eaef113868f771d5d0d6c137"
+        },
+        "FemaleFrontSecond": {
+          "Resource": "res://EvolutionOriginal105/267-female-front-2.png",
+          "Sha256": "64102528e0aa0975405776734123f1487a1ac9ec5099bcd9e86808761d10f883"
+        },
+        "FemaleBack": {
+          "Resource": "res://EvolutionOriginal105/267-female-back.png",
+          "Sha256": "5732206e7fdecf2c88d62472c97126c69f441e6207b65f78a44cab7e86ce3ae8"
+        },
+        "ShinyFemaleFront": {
+          "Resource": "res://EvolutionOriginal105/267-female-shiny-front.png",
+          "Sha256": "135e8dbc57a4e94f1a3baeea367f7fa37058bf6f22091bf69c2e5e04d0435b7f"
+        },
+        "ShinyFemaleFrontSecond": {
+          "Resource": "res://EvolutionOriginal105/267-female-shiny-front-2.png",
+          "Sha256": "0b535001db7181bc5117057427b15b25a9b133cd19ac2c911b5076527c22b325"
+        },
+        "ShinyFemaleBack": {
+          "Resource": "res://EvolutionOriginal105/267-female-shiny-back.png",
+          "Sha256": "74b94c6e3567fb4ebfdbc4e03228ad4826d3867827a9d87dcb7a562b7c7ef91c"
+        }
+      },
+      "CryResources": {
+        "Normal": "res://EvolutionAdults107/267-normal.wav",
+        "NormalRendered": "res://EvolutionAdults107/267-normal-rendered.wav",
+        "Weak": "res://EvolutionAdults107/267-weak.wav",
+        "Faint": "res://EvolutionAdults107/267-faint.wav"
+      },
+      "NativeNormalFrames": 4048,
+      "NativeNormalRate": 10512,
+      "FrontTrack": {
+        "Species": 267,
+        "Family": "ANIM_V_SLIDE",
+        "Steps": [
+          {
+            "Frame": 0,
+            "Duration": 2
+          },
+          {
+            "Frame": 1,
+            "Duration": 2
+          },
+          {
+            "Frame": 0,
+            "Duration": 2
+          },
+          {
+            "Frame": 1,
+            "Duration": 2
+          },
+          {
+            "Frame": 0,
+            "Duration": 2
+          },
+          {
+            "Frame": 1,
+            "Duration": 2
+          },
+          {
+            "Frame": 0,
+            "Duration": 2
+          },
+          {
+            "Frame": 1,
+            "Duration": 2
+          },
+          {
+            "Frame": 0,
+            "Duration": 2
+          }
+        ],
+        "NormalSecondResource": "res://EvolutionOriginal105/267-front-2.png",
+        "ShinySecondResource": "res://EvolutionOriginal105/267-shiny-front-2.png",
+        "NormalSecondSHA256": "ba402be3da8274f9a332fa5b50a6e1795044966379da56c29d789484fab0ecb5",
+        "ShinySecondSHA256": "aa6870d827c3170230b77d98106c1cf311f7f8227945d989431ded04ecc7e439",
+        "FemaleNormalSecondResource": "res://EvolutionOriginal105/267-female-front-2.png",
+        "FemaleShinySecondResource": "res://EvolutionOriginal105/267-female-shiny-front-2.png",
+        "FemaleNormalSecondSHA256": "64102528e0aa0975405776734123f1487a1ac9ec5099bcd9e86808761d10f883",
+        "FemaleShinySecondSHA256": "0b535001db7181bc5117057427b15b25a9b133cd19ac2c911b5076527c22b325"
+      }
+    },
+    {
+      "Species": 269,
+      "Symbol": "SPECIES_DUSTOX",
+      "FrontPicSize": [
+        64,
+        48
+      ],
+      "FrontPicYOffset": 12,
+      "FemaleFrontPicSize": [
+        64,
+        48
+      ],
+      "FemaleFrontPicYOffset": null,
+      "FrontAnimId": "ANIM_V_JUMPS_H_JUMPS",
+      "FrontAnimDelay": 0,
+      "FrontAnimFrames": [
+        {
+          "Frame": 0,
+          "Duration": 1
+        },
+        {
+          "Frame": 1,
+          "Duration": 1
+        },
+        {
+          "Frame": 0,
+          "Duration": 1
+        },
+        {
+          "Frame": 1,
+          "Duration": 1
+        },
+        {
+          "Frame": 0,
+          "Duration": 2
+        },
+        {
+          "Frame": 1,
+          "Duration": 2
+        },
+        {
+          "Frame": 0,
+          "Duration": 3
+        },
+        {
+          "Frame": 1,
+          "Duration": 3
+        },
+        {
+          "Frame": 0,
+          "Duration": 4
+        },
+        {
+          "Frame": 1,
+          "Duration": 4
+        },
+        {
+          "Frame": 0,
+          "Duration": 8
+        },
+        {
+          "Frame": 1,
+          "Duration": 8
+        },
+        {
+          "Frame": 0,
+          "Duration": 12
+        },
+        {
+          "Frame": 1,
+          "Duration": 20
+        },
+        {
+          "Frame": 0,
+          "Duration": 20
+        }
+      ],
+      "BackPicSize": [
+        64,
+        64
+      ],
+      "BackPicYOffset": 1,
+      "FemaleBackPicSize": [
+        64,
+        64
+      ],
+      "FemaleBackPicYOffset": null,
+      "BackAnimId": "BACK_ANIM_TRIANGLE_DOWN",
+      "IconPaletteIndex": 5,
+      "NoFlip": false,
+      "IconResource": "res://EvolutionOriginal105/269-icon.png",
+      "IconSha256": "47a610d6aacfc7b63ed21175d757749cd61cc329d1a862ae86d10bb7e56290e6",
+      "IconFrameSize": [
+        32,
+        32
+      ],
+      "PortraitResources": {
+        "portrait-dustox-shiny0": "res://EvolutionAdults107/portrait-dustox-shiny0.png",
+        "portrait-dustox-shiny1": "res://EvolutionAdults107/portrait-dustox-shiny1.png",
+        "portrait-dustox-female-shiny0": "res://EvolutionAdults107/portrait-dustox-female-shiny0.png",
+        "portrait-dustox-female-shiny1": "res://EvolutionAdults107/portrait-dustox-female-shiny1.png"
+      },
+      "ResourceBindings": {
+        "Front": {
+          "Resource": "res://PokedexOriginal002/species/269.png",
+          "Sha256": "8387eef1c1583d6f2aa3176e6d0eaed721302b7431a59cad4be07b08677fd8bb"
+        },
+        "FrontSecond": {
+          "Resource": "res://EvolutionOriginal105/269-front-2.png",
+          "Sha256": "485d05e29daa78c27c182c6218c09af40132f6e7d20e2cc0b8b387f48f8a639a"
+        },
+        "Back": {
+          "Resource": "res://EvolutionOriginal105/269-back.png",
+          "Sha256": "e8cec0d5555c767a8c2a353d82a2748f557b4334c39ac691c9efdc19d840b6fe"
+        },
+        "ShinyFront": {
+          "Resource": "res://EvolutionOriginal105/269-shiny-front.png",
+          "Sha256": "a5450065c60bb5b2a9c5f299cf05e054640ee126fd19484c06aec1e2c27eba9c"
+        },
+        "ShinyFrontSecond": {
+          "Resource": "res://EvolutionOriginal105/269-shiny-front-2.png",
+          "Sha256": "10152e8574ebee09bf7f154ae197a692d5cff0066f0522073f8092a7a118e97b"
+        },
+        "ShinyBack": {
+          "Resource": "res://EvolutionOriginal105/269-shiny-back.png",
+          "Sha256": "26728b7ab2f816fd37c7270c7b7b2cb23c2c1299fd2b90644d4278df7d5fd017"
+        },
+        "FemaleFront": {
+          "Resource": "res://EvolutionOriginal105/269-female-front.png",
+          "Sha256": "2e6347905f9c2b54c157af4d606738a2eb9482d1ac326153933dc46c5bc7c8d4"
+        },
+        "FemaleFrontSecond": {
+          "Resource": "res://EvolutionOriginal105/269-female-front-2.png",
+          "Sha256": "70f5f6fb35bed9230b868d3526ab0c8aff1bcca229aeae38b007af693281baf4"
+        },
+        "FemaleBack": {
+          "Resource": "res://EvolutionOriginal105/269-female-back.png",
+          "Sha256": "122bd461f0b09e787bc8fbe9438de010a993f052d009368ad3f6c120fd328a09"
+        },
+        "ShinyFemaleFront": {
+          "Resource": "res://EvolutionOriginal105/269-female-shiny-front.png",
+          "Sha256": "963729ee4f10115a3fa79d49778fe3896d21ea871b3b5dff621353e864a5f6b2"
+        },
+        "ShinyFemaleFrontSecond": {
+          "Resource": "res://EvolutionOriginal105/269-female-shiny-front-2.png",
+          "Sha256": "1b7bef087fb125c86eb0a2f6921a392e15c62682bcf849f7a71b2f2bab608a0b"
+        },
+        "ShinyFemaleBack": {
+          "Resource": "res://EvolutionOriginal105/269-female-shiny-back.png",
+          "Sha256": "0474f9e224e83ec6c891ca93863b8c037187e6217f4cae1cf549a1109db753f3"
+        }
+      },
+      "CryResources": {
+        "Normal": "res://EvolutionAdults107/269-normal.wav",
+        "NormalRendered": "res://EvolutionAdults107/269-normal-rendered.wav",
+        "Weak": "res://EvolutionAdults107/269-weak.wav",
+        "Faint": "res://EvolutionAdults107/269-faint.wav"
+      },
+      "NativeNormalFrames": 6256,
+      "NativeNormalRate": 10512,
+      "FrontTrack": {
+        "Species": 269,
+        "Family": "ANIM_V_JUMPS_H_JUMPS",
+        "Steps": [
+          {
+            "Frame": 0,
+            "Duration": 1
+          },
+          {
+            "Frame": 1,
+            "Duration": 1
+          },
+          {
+            "Frame": 0,
+            "Duration": 1
+          },
+          {
+            "Frame": 1,
+            "Duration": 1
+          },
+          {
+            "Frame": 0,
+            "Duration": 2
+          },
+          {
+            "Frame": 1,
+            "Duration": 2
+          },
+          {
+            "Frame": 0,
+            "Duration": 3
+          },
+          {
+            "Frame": 1,
+            "Duration": 3
+          },
+          {
+            "Frame": 0,
+            "Duration": 4
+          },
+          {
+            "Frame": 1,
+            "Duration": 4
+          },
+          {
+            "Frame": 0,
+            "Duration": 8
+          },
+          {
+            "Frame": 1,
+            "Duration": 8
+          },
+          {
+            "Frame": 0,
+            "Duration": 12
+          },
+          {
+            "Frame": 1,
+            "Duration": 20
+          },
+          {
+            "Frame": 0,
+            "Duration": 20
+          }
+        ],
+        "NormalSecondResource": "res://EvolutionOriginal105/269-front-2.png",
+        "ShinySecondResource": "res://EvolutionOriginal105/269-shiny-front-2.png",
+        "NormalSecondSHA256": "485d05e29daa78c27c182c6218c09af40132f6e7d20e2cc0b8b387f48f8a639a",
+        "ShinySecondSHA256": "10152e8574ebee09bf7f154ae197a692d5cff0066f0522073f8092a7a118e97b",
+        "FemaleNormalSecondResource": "res://EvolutionOriginal105/269-female-front-2.png",
+        "FemaleShinySecondResource": "res://EvolutionOriginal105/269-female-shiny-front-2.png",
+        "FemaleNormalSecondSHA256": "70f5f6fb35bed9230b868d3526ab0c8aff1bcca229aeae38b007af693281baf4",
+        "FemaleShinySecondSHA256": "1b7bef087fb125c86eb0a2f6921a392e15c62682bcf849f7a71b2f2bab608a0b"
+      }
+    }
+  ],
+  "CryAssets": [
+    {
+      "Species": 267,
+      "Mode": "normal-rendered",
+      "Resource": "res://EvolutionAdults107/267-normal-rendered.wav",
+      "Sha256": "9cbcb3cf6c2c50b562b971027a87d0e0ac93b52ab7536b99e97fb0f0f66bfd4b",
+      "SampleRate": 44100,
+      "Channels": 2,
+      "Bits": 16,
+      "Frames": 22739,
+      "RenderedFrames": 162618,
+      "FullRenderSha256": "0e69f53fd0807619f4523c64deb6e033d4489bace8fdcf2e2368e732a26e9347",
+      "Source": "CRY_BEAUTIFLY",
+      "Symbol": "Cry_Beautifly",
+      "RawIndex": 340,
+      "Binary": "sound/direct_sound_samples/cries/beautifly.bin",
+      "Sample": "sound/direct_sound_samples/cries/beautifly.wav",
+      "SampleSha256": "9429d49300ef5d549e3d8b8a5cb0d10faaa7fccc296ac6eb2ce64c3580d6d16c",
+      "BinarySha256": "f41a2856d28363d313c0879d988e9073fce83843e154c9a356795eca923069b8",
+      "Pitch": 15360,
+      "Release": 0,
+      "Length": 210,
+      "Pan": 0,
+      "Volume": 120,
+      "Chorus": 0,
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "RuntimePans": [
+        -25,
+        25
+      ],
+      "VolumeRendered": true,
+      "RuntimeStatus": "NOT_TESTED"
+    },
+    {
+      "Species": 267,
+      "Mode": "weak",
+      "Resource": "res://EvolutionAdults107/267-weak.wav",
+      "Sha256": "36351fb04a1fc8e34e99e16bc0d5fa68aa963b1bebaf0535e1e12ebebd1f3cc0",
+      "SampleRate": 44100,
+      "Channels": 2,
+      "Bits": 16,
+      "Frames": 24624,
+      "RenderedFrames": 162618,
+      "FullRenderSha256": "aa900d221852ad64d1c9e476ae5921c09d474ad92c23521ae30a0887284d3ce0",
+      "Source": "CRY_BEAUTIFLY",
+      "Symbol": "Cry_Beautifly",
+      "RawIndex": 340,
+      "Binary": "sound/direct_sound_samples/cries/beautifly.bin",
+      "Sample": "sound/direct_sound_samples/cries/beautifly.wav",
+      "SampleSha256": "9429d49300ef5d549e3d8b8a5cb0d10faaa7fccc296ac6eb2ce64c3580d6d16c",
+      "BinarySha256": "f41a2856d28363d313c0879d988e9073fce83843e154c9a356795eca923069b8",
+      "Pitch": 15000,
+      "Release": 0,
+      "Length": 210,
+      "Pan": 0,
+      "Volume": 120,
+      "Chorus": 0,
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "RuntimePans": [
+        -25,
+        25
+      ],
+      "VolumeRendered": true,
+      "RuntimeStatus": "NOT_TESTED"
+    },
+    {
+      "Species": 267,
+      "Mode": "faint",
+      "Resource": "res://EvolutionAdults107/267-faint.wav",
+      "Sha256": "eb9be4a9119254907db71cd41262935a03eb2214540e253f7f3ae0819e4c2c4c",
+      "SampleRate": 44100,
+      "Channels": 2,
+      "Bits": 16,
+      "Frames": 26161,
+      "RenderedFrames": 162618,
+      "FullRenderSha256": "dde929039e05b3b842b0f20e74c395ac02c2319a259ff8dcab4e233108c57f0e",
+      "Source": "CRY_BEAUTIFLY",
+      "Symbol": "Cry_Beautifly",
+      "RawIndex": 340,
+      "Binary": "sound/direct_sound_samples/cries/beautifly.bin",
+      "Sample": "sound/direct_sound_samples/cries/beautifly.wav",
+      "SampleSha256": "9429d49300ef5d549e3d8b8a5cb0d10faaa7fccc296ac6eb2ce64c3580d6d16c",
+      "BinarySha256": "f41a2856d28363d313c0879d988e9073fce83843e154c9a356795eca923069b8",
+      "Pitch": 14440,
+      "Release": 200,
+      "Length": 210,
+      "Pan": 0,
+      "Volume": 120,
+      "Chorus": 0,
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "RuntimePans": [
+        -25,
+        25
+      ],
+      "VolumeRendered": true,
+      "RuntimeStatus": "NOT_TESTED"
+    },
+    {
+      "Species": 269,
+      "Mode": "normal-rendered",
+      "Resource": "res://EvolutionAdults107/269-normal-rendered.wav",
+      "Sha256": "dd13f40f18f1cd78b9f9957b8b7275ceebee7ab307e7fb998f46de15b54db48d",
+      "SampleRate": 44100,
+      "Channels": 2,
+      "Bits": 16,
+      "Frames": 31977,
+      "RenderedFrames": 162618,
+      "FullRenderSha256": "993756ecf41cdf09b04592758c7aed6887b66204c216dcec84c8726ab36801b8",
+      "Source": "CRY_DUSTOX",
+      "Symbol": "Cry_Dustox",
+      "RawIndex": 342,
+      "Binary": "sound/direct_sound_samples/cries/dustox.bin",
+      "Sample": "sound/direct_sound_samples/cries/dustox.wav",
+      "SampleSha256": "a71f681a578df0ed9f584da946121d77617e7426796a57104b5ea3d91b7bc4ca",
+      "BinarySha256": "2fa04901707ff5e6800e32dd5b372c8aae0ae0df725e08427672068b44589719",
+      "Pitch": 15360,
+      "Release": 0,
+      "Length": 210,
+      "Pan": 0,
+      "Volume": 120,
+      "Chorus": 0,
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "RuntimePans": [
+        -25,
+        25
+      ],
+      "VolumeRendered": true,
+      "RuntimeStatus": "NOT_TESTED"
+    },
+    {
+      "Species": 269,
+      "Mode": "weak",
+      "Resource": "res://EvolutionAdults107/269-weak.wav",
+      "Sha256": "98b02543807e3aad690bcc582ebdaa47a28e78e8dc5571502351488cb3f80160",
+      "SampleRate": 44100,
+      "Channels": 2,
+      "Bits": 16,
+      "Frames": 34836,
+      "RenderedFrames": 162618,
+      "FullRenderSha256": "e22a56757c7077322092589267b5fe40fef948a1e88c3b80114442a41db946c6",
+      "Source": "CRY_DUSTOX",
+      "Symbol": "Cry_Dustox",
+      "RawIndex": 342,
+      "Binary": "sound/direct_sound_samples/cries/dustox.bin",
+      "Sample": "sound/direct_sound_samples/cries/dustox.wav",
+      "SampleSha256": "a71f681a578df0ed9f584da946121d77617e7426796a57104b5ea3d91b7bc4ca",
+      "BinarySha256": "2fa04901707ff5e6800e32dd5b372c8aae0ae0df725e08427672068b44589719",
+      "Pitch": 15000,
+      "Release": 0,
+      "Length": 210,
+      "Pan": 0,
+      "Volume": 120,
+      "Chorus": 0,
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "RuntimePans": [
+        -25,
+        25
+      ],
+      "VolumeRendered": true,
+      "RuntimeStatus": "NOT_TESTED"
+    },
+    {
+      "Species": 269,
+      "Mode": "faint",
+      "Resource": "res://EvolutionAdults107/269-faint.wav",
+      "Sha256": "e1a97ae3ac922212f3d6ccdd6fe9f0269502e24109e984529f8c2843c59373c4",
+      "SampleRate": 44100,
+      "Channels": 2,
+      "Bits": 16,
+      "Frames": 37248,
+      "RenderedFrames": 162618,
+      "FullRenderSha256": "2a210411eb979160002dddf06ec778680ec169fd55c59b3294135a44dcf80622",
+      "Source": "CRY_DUSTOX",
+      "Symbol": "Cry_Dustox",
+      "RawIndex": 342,
+      "Binary": "sound/direct_sound_samples/cries/dustox.bin",
+      "Sample": "sound/direct_sound_samples/cries/dustox.wav",
+      "SampleSha256": "a71f681a578df0ed9f584da946121d77617e7426796a57104b5ea3d91b7bc4ca",
+      "BinarySha256": "2fa04901707ff5e6800e32dd5b372c8aae0ae0df725e08427672068b44589719",
+      "Pitch": 14440,
+      "Release": 200,
+      "Length": 210,
+      "Pan": 0,
+      "Volume": 120,
+      "Chorus": 0,
+      "RendererSha256": "8b9c75f8fd1c00f5e9a18854b3088958e0bd0aab61e8f8761d896eb89aeb23f4",
+      "RuntimePans": [
+        -25,
+        25
+      ],
+      "VolumeRendered": true,
+      "RuntimeStatus": "NOT_TESTED"
+    }
+  ],
+  "NativeCryAssets": [
+    {
+      "Species": 267,
+      "Resource": "res://EvolutionAdults107/267-normal.wav",
+      "Sha256": "9429d49300ef5d549e3d8b8a5cb0d10faaa7fccc296ac6eb2ce64c3580d6d16c",
+      "Frames": 4048,
+      "SampleRate": 10512,
+      "Channels": 1,
+      "Bits": 8,
+      "Source": "sound/direct_sound_samples/cries/beautifly.wav",
+      "SourceSha256": "9429d49300ef5d549e3d8b8a5cb0d10faaa7fccc296ac6eb2ce64c3580d6d16c",
+      "RuntimeStatus": "NOT_TESTED"
+    },
+    {
+      "Species": 269,
+      "Resource": "res://EvolutionAdults107/269-normal.wav",
+      "Sha256": "a71f681a578df0ed9f584da946121d77617e7426796a57104b5ea3d91b7bc4ca",
+      "Frames": 6256,
+      "SampleRate": 10512,
+      "Channels": 1,
+      "Bits": 8,
+      "Source": "sound/direct_sound_samples/cries/dustox.wav",
+      "SourceSha256": "a71f681a578df0ed9f584da946121d77617e7426796a57104b5ea3d91b7bc4ca",
+      "RuntimeStatus": "NOT_TESTED"
+    }
+  ],
+  "ReusedResources": {
+    "res://PokedexOriginal002/species/267.png": "fb98681f902602a99394111b175741b8b509228ecc13c4ae90aefbc9fc757b0c",
+    "res://EvolutionOriginal105/267-front-2.png": "ba402be3da8274f9a332fa5b50a6e1795044966379da56c29d789484fab0ecb5",
+    "res://EvolutionOriginal105/267-back.png": "a3da3ca3a8420bd5e441b5e644bf34cd4144bbe0ae6f6c8d1da011dbf80e303a",
+    "res://EvolutionOriginal105/267-shiny-front.png": "fc409867ca2e9a75fe7fae6741b665946fc53e81271922e8ae9a34424a0d8928",
+    "res://EvolutionOriginal105/267-shiny-front-2.png": "aa6870d827c3170230b77d98106c1cf311f7f8227945d989431ded04ecc7e439",
+    "res://EvolutionOriginal105/267-shiny-back.png": "90f51dc9da7e98ab22e03f4ec54db2524c7c769c7846f957ddb04b0c6b3e7038",
+    "res://EvolutionOriginal105/267-female-front.png": "9c7dfec08bdb3c71aeac007bccacad2d444758a0eaef113868f771d5d0d6c137",
+    "res://EvolutionOriginal105/267-female-front-2.png": "64102528e0aa0975405776734123f1487a1ac9ec5099bcd9e86808761d10f883",
+    "res://EvolutionOriginal105/267-female-back.png": "5732206e7fdecf2c88d62472c97126c69f441e6207b65f78a44cab7e86ce3ae8",
+    "res://EvolutionOriginal105/267-female-shiny-front.png": "135e8dbc57a4e94f1a3baeea367f7fa37058bf6f22091bf69c2e5e04d0435b7f",
+    "res://EvolutionOriginal105/267-female-shiny-front-2.png": "0b535001db7181bc5117057427b15b25a9b133cd19ac2c911b5076527c22b325",
+    "res://EvolutionOriginal105/267-female-shiny-back.png": "74b94c6e3567fb4ebfdbc4e03228ad4826d3867827a9d87dcb7a562b7c7ef91c",
+    "res://EvolutionOriginal105/267-icon.png": "db394f37bb416bc3f310d79ff926b29bbca67c80af686cd197dc9a45542a5dd3",
+    "res://PokedexOriginal002/cries/267.wav": "9429d49300ef5d549e3d8b8a5cb0d10faaa7fccc296ac6eb2ce64c3580d6d16c",
+    "res://PokedexOriginal002/species/269.png": "8387eef1c1583d6f2aa3176e6d0eaed721302b7431a59cad4be07b08677fd8bb",
+    "res://EvolutionOriginal105/269-front-2.png": "485d05e29daa78c27c182c6218c09af40132f6e7d20e2cc0b8b387f48f8a639a",
+    "res://EvolutionOriginal105/269-back.png": "e8cec0d5555c767a8c2a353d82a2748f557b4334c39ac691c9efdc19d840b6fe",
+    "res://EvolutionOriginal105/269-shiny-front.png": "a5450065c60bb5b2a9c5f299cf05e054640ee126fd19484c06aec1e2c27eba9c",
+    "res://EvolutionOriginal105/269-shiny-front-2.png": "10152e8574ebee09bf7f154ae197a692d5cff0066f0522073f8092a7a118e97b",
+    "res://EvolutionOriginal105/269-shiny-back.png": "26728b7ab2f816fd37c7270c7b7b2cb23c2c1299fd2b90644d4278df7d5fd017",
+    "res://EvolutionOriginal105/269-female-front.png": "2e6347905f9c2b54c157af4d606738a2eb9482d1ac326153933dc46c5bc7c8d4",
+    "res://EvolutionOriginal105/269-female-front-2.png": "70f5f6fb35bed9230b868d3526ab0c8aff1bcca229aeae38b007af693281baf4",
+    "res://EvolutionOriginal105/269-female-back.png": "122bd461f0b09e787bc8fbe9438de010a993f052d009368ad3f6c120fd328a09",
+    "res://EvolutionOriginal105/269-female-shiny-front.png": "963729ee4f10115a3fa79d49778fe3896d21ea871b3b5dff621353e864a5f6b2",
+    "res://EvolutionOriginal105/269-female-shiny-front-2.png": "1b7bef087fb125c86eb0a2f6921a392e15c62682bcf849f7a71b2f2bab608a0b",
+    "res://EvolutionOriginal105/269-female-shiny-back.png": "0474f9e224e83ec6c891ca93863b8c037187e6217f4cae1cf549a1109db753f3",
+    "res://EvolutionOriginal105/269-icon.png": "47a610d6aacfc7b63ed21175d757749cd61cc329d1a862ae86d10bb7e56290e6",
+    "res://PokedexOriginal002/cries/269.wav": "a71f681a578df0ed9f584da946121d77617e7426796a57104b5ea3d91b7bc4ca"
+  },
+  "BaseEvolutionManifestSha256": "96f5b3d04aca1aeab80499427687caa5456db8b820c1eb7665e298afc327f1aa",
+  "Catalogs": {
+    "battle-evolution-species-107.json": "dc971d339b02914d486dffed922d9bd1ceb25fa4411286382ce9336319e9ee5f",
+    "battle-evolution-appearance-107.json": "d0a65af2bb40eabf72be15f055418979fca2079e49e2d0494affa150ffddb198"
+  },
+  "FaintProfiles": {
+    "Schema": 1,
+    "PlayerBaseY": 80,
+    "DisplayHeight": 160,
+    "FrameHeight": 64,
+    "PlayerStep": 5,
+    "OpponentStep": 8,
+    "OpponentPeriod": 2,
+    "Species": [
+      {
+        "Species": 267,
+        "FrontYOffset": 9,
+        "BackYOffset": 0
+      },
+      {
+        "Species": 269,
+        "FrontYOffset": 12,
+        "BackYOffset": 1
+      }
+    ]
+  },
+  "SendOutProfiles": {
+    "Species": [
+      {
+        "Species": 267,
+        "BackYOffset": 0,
+        "FrontDelay": 0
+      },
+      {
+        "Species": 269,
+        "BackYOffset": 1,
+        "FrontDelay": 0
+      }
+    ]
+  },
+  "KnockoutReactions": {
+    "Schema": 1,
+    "AfterKo": true,
+    "Species": [
+      {
+        "Species": 267,
+        "Front": "ANIM_V_SLIDE",
+        "Back": "BACK_ANIM_CONVEX_DOUBLE_ARC"
+      },
+      {
+        "Species": 269,
+        "Front": "ANIM_V_JUMPS_H_JUMPS",
+        "Back": "BACK_ANIM_TRIANGLE_DOWN"
+      }
+    ]
+  },
+  "FrontFrameTracks": {
+    "Schema": 1,
+    "Species": [
+      {
+        "Species": 267,
+        "Family": "ANIM_V_SLIDE",
+        "Steps": [
+          {
+            "Frame": 0,
+            "Duration": 2
+          },
+          {
+            "Frame": 1,
+            "Duration": 2
+          },
+          {
+            "Frame": 0,
+            "Duration": 2
+          },
+          {
+            "Frame": 1,
+            "Duration": 2
+          },
+          {
+            "Frame": 0,
+            "Duration": 2
+          },
+          {
+            "Frame": 1,
+            "Duration": 2
+          },
+          {
+            "Frame": 0,
+            "Duration": 2
+          },
+          {
+            "Frame": 1,
+            "Duration": 2
+          },
+          {
+            "Frame": 0,
+            "Duration": 2
+          }
+        ],
+        "NormalSecondResource": "res://EvolutionOriginal105/267-front-2.png",
+        "ShinySecondResource": "res://EvolutionOriginal105/267-shiny-front-2.png",
+        "NormalSecondSHA256": "ba402be3da8274f9a332fa5b50a6e1795044966379da56c29d789484fab0ecb5",
+        "ShinySecondSHA256": "aa6870d827c3170230b77d98106c1cf311f7f8227945d989431ded04ecc7e439",
+        "FemaleNormalSecondResource": "res://EvolutionOriginal105/267-female-front-2.png",
+        "FemaleShinySecondResource": "res://EvolutionOriginal105/267-female-shiny-front-2.png",
+        "FemaleNormalSecondSHA256": "64102528e0aa0975405776734123f1487a1ac9ec5099bcd9e86808761d10f883",
+        "FemaleShinySecondSHA256": "0b535001db7181bc5117057427b15b25a9b133cd19ac2c911b5076527c22b325"
+      },
+      {
+        "Species": 269,
+        "Family": "ANIM_V_JUMPS_H_JUMPS",
+        "Steps": [
+          {
+            "Frame": 0,
+            "Duration": 1
+          },
+          {
+            "Frame": 1,
+            "Duration": 1
+          },
+          {
+            "Frame": 0,
+            "Duration": 1
+          },
+          {
+            "Frame": 1,
+            "Duration": 1
+          },
+          {
+            "Frame": 0,
+            "Duration": 2
+          },
+          {
+            "Frame": 1,
+            "Duration": 2
+          },
+          {
+            "Frame": 0,
+            "Duration": 3
+          },
+          {
+            "Frame": 1,
+            "Duration": 3
+          },
+          {
+            "Frame": 0,
+            "Duration": 4
+          },
+          {
+            "Frame": 1,
+            "Duration": 4
+          },
+          {
+            "Frame": 0,
+            "Duration": 8
+          },
+          {
+            "Frame": 1,
+            "Duration": 8
+          },
+          {
+            "Frame": 0,
+            "Duration": 12
+          },
+          {
+            "Frame": 1,
+            "Duration": 20
+          },
+          {
+            "Frame": 0,
+            "Duration": 20
+          }
+        ],
+        "NormalSecondResource": "res://EvolutionOriginal105/269-front-2.png",
+        "ShinySecondResource": "res://EvolutionOriginal105/269-shiny-front-2.png",
+        "NormalSecondSHA256": "485d05e29daa78c27c182c6218c09af40132f6e7d20e2cc0b8b387f48f8a639a",
+        "ShinySecondSHA256": "10152e8574ebee09bf7f154ae197a692d5cff0066f0522073f8092a7a118e97b",
+        "FemaleNormalSecondResource": "res://EvolutionOriginal105/269-female-front-2.png",
+        "FemaleShinySecondResource": "res://EvolutionOriginal105/269-female-shiny-front-2.png",
+        "FemaleNormalSecondSHA256": "70f5f6fb35bed9230b868d3526ab0c8aff1bcca229aeae38b007af693281baf4",
+        "FemaleShinySecondSHA256": "1b7bef087fb125c86eb0a2f6921a392e15c62682bcf849f7a71b2f2bab608a0b"
+      }
+    ]
+  },
+  "MotionProfiles": {
+    "Status": "SOURCE_PROJECTED",
+    "RuntimeStatus": "NOT_TESTED",
+    "Species": [
+      {
+        "Species": 267,
+        "Front": "ANIM_V_SLIDE",
+        "Back": "BACK_ANIM_CONVEX_DOUBLE_ARC",
+        "FrontImplementation": "SourceFrontMotion002",
+        "BackImplementation": "SourceBackMotion002",
+        "BackNatureVariants": [
+          0,
+          1,
+          2
+        ],
+        "IntegrationStatus": "EXISTING_SHARED_CONSUMER_REQUIRES_SPECIES_ADMISSION"
+      },
+      {
+        "Species": 269,
+        "Front": "ANIM_V_JUMPS_H_JUMPS",
+        "Back": "BACK_ANIM_TRIANGLE_DOWN",
+        "FrontImplementation": "SourceFrontMotion002",
+        "BackImplementation": "SourceBackMotion002",
+        "BackNatureVariants": [
+          0,
+          1,
+          2
+        ],
+        "IntegrationStatus": "EXISTING_SHARED_CONSUMER_REQUIRES_SPECIES_ADMISSION"
+      }
+    ]
+  },
+  "SourceRules": {
+    "Status": "SOURCE_PROJECTED",
+    "RuntimeStatus": "NOT_TESTED",
+    "Config": {
+      "TwoFrontFrames": true,
+      "GbaStyleGraphics": false,
+      "GbaStyleIcons": false,
+      "GenderDifferences": true,
+      "AnimateAfterKo": true
+    },
+    "NormalCry": "Native mono8 10512 Hz sample for the current shared adapter; runtime applies volume and pan.",
+    "RenderedCry": "A047 source mixer, stereo16 44100 Hz, pan zero, original volume already rendered; runtime pans -25/+25.",
+    "SendOutCry": "Task_PlayCryWhenReleasedFromBall waits for emerge affine; ShouldPlayNormalMonCry rejects primary status/toxic counter or HP bar yellow/red; otherwise normal.",
+    "Faint": "Player slides 5 px/callback; opponent removes 8-pixel rows every two callbacks. Existing shared source callbacks consume species offsets.",
+    "Knockout": "B_ANIMATE_MON_AFTER_KO=TRUE; survivor selects front/back source callback. Nature selects the existing back variant.",
+    "Front": "Original two-frame ANIM_FRAMES runs alongside the motion callback; WaitAnimEnd waits for graphic completion.",
+    "Back": "Stable original 64x64 sprite uses existing SourceBackMotion002 families, all three nature variants.",
+    "Portrait": "PC/Summary front frame zero flips X only when noFlip is false, with female and shiny selection.",
+    "SourceRuleHashes": {
+      "include/config/pokemon.h": "e476277d082276ac078452c44482cf9b3b6fb076159fe4745f0774bc276b85ba",
+      "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+      "src/battle_gfx_sfx_util.c": "afe5bc764192b49af844b7c6bdcee3d97581a029b1d0eee2ff6dfa6f9c4fda32",
+      "src/pokeball.c": "660689d249e70ccd972abad3cbb20e80364d60289b2462895bc9211088e822c2",
+      "src/sound.c": "a00e1fa37926e37af99b11604758c2d2aad4b9ae9bc01fefe4851858318ddd91",
+      "src/battle_controllers.c": "cc98d5d80bec2d02a1f74b21619cd5bf33e7c3974db3719f8d963f72572d8bd1",
+      "src/pokemon_animation.c": "75671e4c02d56a1b8dd5f86967c10fa7db3956a2b5356d1d901473e55a10b969"
+    }
+  },
+  "IntegrationStatus": "ROOT_PROMOTION_PENDING"
+}

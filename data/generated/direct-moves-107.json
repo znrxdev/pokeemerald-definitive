@@ -1,0 +1,55 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "Moves": [
+    {
+      "Id": 16,
+      "Identifier": "GUST",
+      "Name": "Gust",
+      "Power": 40,
+      "Accuracy": 100,
+      "Pp": 35,
+      "Type": "TYPE_FLYING",
+      "Category": "DAMAGE_CATEGORY_SPECIAL",
+      "Priority": 0,
+      "Target": "TARGET_SELECTED",
+      "CriticalStage": 0,
+      "AlwaysCritical": false,
+      "InteractionFlags": [
+        "windMove",
+        "damagesAirborneDoubleDamage"
+      ],
+      "PrimaryEffect": "EFFECT_HIT"
+    }
+  ],
+  "SourceHashes": {
+    "asm/macros/battle_anim_script.inc": "2754222badb22b89f63e63c68cddbd80cecb5dbfa8b17564dd47591b6cfdd970",
+    "data/battle_anim_scripts.s": "99fb4f6ed6ad92a8d1eedb837cccf5d570116b38c408d5921d71b43522c2efb2",
+    "graphics/battle_anims/sprites/gust.png": "c92e411445f06f2f292e3ab0e0c7551d5535734763697d3754619b06bc280a8a",
+    "graphics/battle_anims/sprites/impact.png": "8f2a0eb54120d2cc50d24ccd92e2934d9b5c94c13f008198b6306c193fd8721d",
+    "include/config/battle.h": "7600c4622f7d154aef50f74bb8fd20fbd5aa84a928557fa1feadd14bda34861a",
+    "include/config_changes.h": "90b9beffd6fcf93d75628083ca9fb29d515d06191c807fbb66e2e9ee2e616f40",
+    "include/constants/abilities.h": "fd296941d87fc5f1acd4d1b96b25b5304ff41ed7808836287bee0ec6ca2fa6f2",
+    "include/constants/battle_anim.h": "e264098a4574f1a1e3c67dfce3aaf9d2f06ce7f9ab980ff60cbc400b7feb7ef8",
+    "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+    "include/move.h": "25409a64817252d7877f0e2a55270f2bf5964d26cc8f23783093e928897343b6",
+    "sound/song_table.inc": "52b8fcce75712ab50632f9b51ad4197efc52e5cf6882735746ca989e891159c5",
+    "sound/songs/midi/midi.cfg": "2a8258360375a167c0f4c231b14d15e601d28afa79b145938bf37efd4e6eb2fa",
+    "sound/songs/midi/se_m_gust.mid": "386270752168ebd902cc455cb457f7f695804ce84c0f58a61be125febbeac75c",
+    "sound/songs/midi/se_m_gust.s": "dfeebcb46aff4c30783ac26a005f0a0057f877be5e1ae98fa32394fa9948d95b",
+    "sound/songs/midi/se_m_gust2.mid": "aabdfa6ade58002f3d62ebe7bbd4298e621790ca527fab66e3d2d2b8e8bf0eb1",
+    "sound/songs/midi/se_m_gust2.s": "57090e4cbd12424002cc4ef1ab5f5ae4ac2641b0bdd1fbed104860f6b5dce418",
+    "src/battle_anim.c": "0c039281d8f8bfb9dd377c6bc8a20b849f2411e11200a40bf6d1f80451063443",
+    "src/battle_anim_flying.c": "5dc780ce71c79bf6766e63a4428d776e3cd484773f169152bc225bae7778adf4",
+    "src/battle_anim_mon_movement.c": "bcbd04d37a8da0e8f2414d2b613f0f12999eb25b076917ab9f2fc4ce73c476cd",
+    "src/battle_anim_mons.c": "4224f3d3379255694a062fcb1753729ef41016a45b55ad450cd061f613170472",
+    "src/battle_anim_normal.c": "4cd0daecc7230e3ab2b3e02e8c508eb5a2f5927b44226df49e6ac7d9d9628fff",
+    "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+    "src/data/battle_anim.h": "1b8656babf7638257442ab1d9f7b832a88760c9bc07c2dc20409802db8b72871",
+    "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+    "src/graphics.c": "2b291bcdad0cdc49cef6393a93f292fedf2b8a8bde8075df5b5387d7307ac5ec",
+    "src/sprite.c": "d0f247ae8465ad2b61e7fbcdcda418533f9e824431588feb4217124e48a8a82c",
+    "src/trig.c": "7be9fec21002228f55e8a4bf36a83903991f48ca551fa02f1271ba7c8b51d5bf"
+  },
+  "SourcePlanSha256": "8bd763dc807709b013c9009a14c0a80febfcb04f102dd099ef0ef2f8bfee8722"
+}

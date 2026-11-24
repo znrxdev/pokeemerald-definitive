@@ -22,8 +22,19 @@ public partial class BattleOverlay066
         var placed=BattleLayout001.Place(source.Ink,target==0);
         var center=new Vector2I(placed.DrawX+source.Texture.GetWidth()/2,
             placed.DrawY+source.Texture.GetHeight()/2+(target==0?8:0));
+        DrawNativeImpact104(source.Texture, placed, center, target == 0, frame.TargetX, true);
+        var origin = center - new Vector2I(16,16);
+        _geometry.Add(new{kind="tackle104",tick,actor=clip.Actor,target,originX=origin.X,originY=origin.Y,
+            frame.TargetX,frame.AttackerX,SourceTacklePresentation104.Matrix,
+            SourceTacklePresentation104.FirstBlend,SourceTacklePresentation104.SecondBlend,
+            sourceX=placed.DrawX,sourceY=placed.DrawY,Sprite=source.Texture.ResourcePath});
+    }
+
+    private void DrawNativeImpact104(Texture2D target, BattleSpritePlacement placed, Vector2I center,
+        bool player, int targetX, bool targetVisible)
+    {
         var origin=center-new Vector2I(16,16);
-        string key=$"{source.Texture.GetInstanceId()}:{_background.GetInstanceId()}:{frame.TargetX}:{origin}";
+        string key=$"{target.GetInstanceId()}:{_background.GetInstanceId()}:{targetX}:{origin}:{targetVisible}";
         if(!_tacklePatches104.TryGetValue(key,out var texture))
         {
             if(_tackleSplat104 is null)
@@ -33,7 +44,7 @@ public partial class BattleOverlay066
                 _tackleSplat104=NativeObjAffineSampler002.Raster(original,32,32,32,32,
                     SourceTacklePresentation104.Matrix,SourceTacklePresentation104.Matrix);
             }
-            using var battler=source.Texture.GetImage();
+            using var battler=target.GetImage();
             using var background=_background.GetImage();
             using var patch=Image.CreateEmpty(32,32,false,Image.Format.Rgba8);
             patch.Fill(Colors.Transparent);
@@ -45,9 +56,9 @@ public partial class BattleOverlay066
                 int dx=origin.X+px,dy=origin.Y+py;
                 var behind=dx>=0&&dx<background.GetWidth()&&dy>=0&&dy<background.GetHeight()
                     ?background.GetPixel(dx,dy):Colors.Black;
-                int sx=dx-placed.DrawX-frame.TargetX,sy=dy-placed.DrawY;
-                if(sx>=0&&sx<battler.GetWidth()&&sy>=0&&sy<battler.GetHeight()&&
-                    (target!=0||dy<BattleLayout001.Commands.Y))
+                int sx=dx-placed.DrawX-targetX,sy=dy-placed.DrawY;
+                if(targetVisible&&sx>=0&&sx<battler.GetWidth()&&sy>=0&&sy<battler.GetHeight()&&
+                    (!player||dy<BattleLayout001.Commands.Y))
                 {
                     var pokemon=battler.GetPixel(sx,sy);
                     if(pokemon.A>0)behind=pokemon;
@@ -60,10 +71,6 @@ public partial class BattleOverlay066
             _tacklePatches104.Add(key,texture=ImageTexture.CreateFromImage(patch));
         }
         base.DrawTexture(texture,origin);
-        _geometry.Add(new{kind="tackle104",tick,actor=clip.Actor,target,originX=origin.X,originY=origin.Y,
-            frame.TargetX,frame.AttackerX,SourceTacklePresentation104.Matrix,
-            SourceTacklePresentation104.FirstBlend,SourceTacklePresentation104.SecondBlend,
-            sourceX=placed.DrawX,sourceY=placed.DrawY,Sprite=source.Texture.ResourcePath});
     }
 }
 

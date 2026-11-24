@@ -106,6 +106,8 @@ public sealed partial class BattleState
     public ItemId? OpponentHeldItem {get=>Target.HeldItem;private set=>Target.HeldItem=value;}
     public ushort PlayerHp {get=>Acting.Hp;private set=>Acting.Hp=value;}
     public ushort OpponentHp {get=>Target.Hp;private set=>Target.Hp=value;}
+    internal uint PlayerPersonality => Acting.Personality;
+    internal uint OpponentPersonality => Target.Personality;
     public Dictionary<MoveId,byte> PlayerPp=>Acting.Pp;
     public Dictionary<MoveId,byte> OpponentPp=>Target.Pp;
     public IReadOnlyList<MoveId> PlayerMoves => _playerMoves;

@@ -50,6 +50,7 @@ public static class SourceCriticalRules
  {
   using var stream=typeof(SourceCriticalRules).Assembly.GetManifestResourceStream("Emerald.Battle.Data.critical-rules-065.json")??throw new InvalidDataException("Missing original critical rules.");
   var doc=JsonSerializer.Deserialize<Document>(stream)??throw new InvalidDataException("Empty critical rules.");
+  doc = doc with { Moves = doc.Moves.Concat(SourceMoveSupplement107.Rows.Select(row => new MoveRule(row.Id,row.Identifier,row.CriticalStage,row.AlwaysCritical))).ToArray() };
   if(doc.Schema!=1||doc.Generation!=9||!doc.Denominators.SequenceEqual(new[]{24,8,2,1,1})||doc.SourcePlanSha256.Length!=64
    ||!doc.Moves.Select(m=>(MoveId)m.Id).Order().SequenceEqual(Enum.GetValues<MoveId>().Order())||doc.Moves.Any(m=>m.Stage is <0 or >4)
    ||doc.SourceHashes.Any(h=>h.Value.Length!=64)||new[]{"ABILITY_SUPER_LUCK","ABILITY_MERCILESS","ABILITY_BATTLE_ARMOR","ABILITY_SHELL_ARMOR"}.Any(k=>!doc.Abilities.ContainsKey(k)))

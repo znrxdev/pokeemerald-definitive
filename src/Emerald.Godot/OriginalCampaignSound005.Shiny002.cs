@@ -20,7 +20,7 @@ public partial class OriginalCampaignSound005
         });
     }
 
-    private (int SourcePan, float HostPan) PlayPannedBattleCue002(string identity, int actor, bool mono)
+    private (int SourcePan, float HostPan) PlayPannedBattleCue002(string identity, int actor, bool mono, int? sourcePanOverride = null)
     {
         if (_pannedBattleBus002 is null)
         {
@@ -32,7 +32,7 @@ public partial class OriginalCampaignSound005
             _battleCuePanner002 = new();
             AudioServer.AddBusEffect(index, _battleCuePanner002);
         }
-        int sourcePan = actor == 0 ? -64 : 63;
+        int sourcePan = sourcePanOverride ?? (actor == 0 ? -64 : 63);
         _battleCuePanner002!.Pan = mono ? 0 : sourcePan / 64f;
         // PlaySE12WithPanning affects both SE players; the shared SE1 still
         // owns this cue and the next source song restores its ordinary bus.

@@ -21,7 +21,8 @@ public static class SourceEntryRules067
     // not require a second switch-in callback in the reviewed context.
     internal static bool SupportsTraceTarget(ushort ability)
         => ability is 0 or 10 or 11 or 19 or 26 or 27 or 28 or 33 or 34 or TraceAbility or 43
-            or 44 or 48 or 50 or 51 or 53 or 61 or 62 or 65 or 66 or 67 or 82 or 90 or 93 or 95 or 155;
+            or 44 or 48 or 50 or 51 or 53 or 61 or 62 or 65 or 66 or 67 or 82 or 90 or 93 or 95 or 155
+            or SourceSpeciesAbilityRules110.CompoundEyes or SourceSpeciesAbilityRules110.Swarm or SourceSpeciesAbilityRules110.Rivalry;
     // Reviewed ordinary switch/entry profile shared by suspended replacements.
     // No trapping, suppression, switch-out callbacks or unreviewed entry abilities.
     public static bool SupportsOrdinarySwitchAbility067(ushort ability)

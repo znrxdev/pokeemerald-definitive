@@ -23,7 +23,11 @@ public sealed partial class BattleState
     {
         var user=_participants[actor];var defender=_participants[target];
         if(alwaysHits||SourceAccuracyRules067.Bypasses(user.Pokemon.AbilityId,defender.Pokemon.AbilityId))return new(100,0,true,random.State);
-        return AccuracyCalculator.Roll(move,ref random,(sbyte)(user.AccuracyStages[AccuracyStat.Accuracy]-BattleStages.Default),(sbyte)(defender.AccuracyStages[AccuracyStat.Evasion]-BattleStages.Default),defender.HeldItem==ItemId.BrightPowder&&defender.Pokemon.AbilityId!=103?90:100);
+        return AccuracyCalculator.Roll(move, ref random,
+            (sbyte)(user.AccuracyStages[AccuracyStat.Accuracy] - BattleStages.Default),
+            (sbyte)(defender.AccuracyStages[AccuracyStat.Evasion] - BattleStages.Default),
+            defender.HeldItem == ItemId.BrightPowder && defender.Pokemon.AbilityId != 103 ? 90 : 100,
+            user.Pokemon.AbilityId == SourceSpeciesAbilityRules110.CompoundEyes);
     }
     private static void PreflightAccuracyContext067(IReadOnlyList<BattleParticipant067> members)
     {
@@ -38,5 +42,9 @@ public sealed partial class BattleState
         if(members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceAccuracyRules067.NoGuard)
             &&members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceAccuracyRules067.NeutralizingGas))
             throw new NotSupportedException("NoGuard under ability suppression requires source review; no state committed.");
+        if (members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId is SourceSpeciesAbilityRules110.CompoundEyes
+                or SourceSpeciesAbilityRules110.Swarm or SourceSpeciesAbilityRules110.Rivalry)
+            && members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId == SourceAccuracyRules067.NeutralizingGas))
+            throw new NotSupportedException("Evolution abilities under field suppression require their source callbacks.");
     }
 }

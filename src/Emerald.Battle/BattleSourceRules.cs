@@ -19,8 +19,8 @@ public static class BattleSourceRules
     public static bool PlayerFirstOnTie(int index)
     {if(index is <0 or >=24)throw new ArgumentOutOfRangeException(nameof(index));return Data.TieOrders[index][0]<Data.TieOrders[index][1];}
     public static int TieRank(int index,int battler)=>Data.TieOrders[index][battler];
-    public static sbyte Priority(MoveId move)=>Data.MovePriorities.TryGetValue(((ushort)move).ToString(System.Globalization.CultureInfo.InvariantCulture),out var value)?checked((sbyte)value):throw new NotSupportedException("Move priority not source-validated: "+move);
-    public static string Target(MoveId move)=>Data.MoveTargets.GetValueOrDefault(((ushort)move).ToString(System.Globalization.CultureInfo.InvariantCulture))??throw new NotSupportedException("Move target not source-validated: "+move);
+    public static sbyte Priority(MoveId move)=>Data.MovePriorities.TryGetValue(((ushort)move).ToString(System.Globalization.CultureInfo.InvariantCulture),out var value)?checked((sbyte)value):SourceMoveSupplement107.Find(move) is { } row?checked((sbyte)row.Priority):throw new NotSupportedException("Move priority not source-validated: "+move);
+    public static string Target(MoveId move)=>Data.MoveTargets.GetValueOrDefault(((ushort)move).ToString(System.Globalization.CultureInfo.InvariantCulture))??SourceMoveSupplement107.Find(move)?.Target??throw new NotSupportedException("Move target not source-validated: "+move);
     public static double BaseTypeFactor(PokemonType attack,PokemonType defense)=>Data.TypeQuarterRows[TypeIndex[attack]][TypeIndex[defense]]/4.0;
     public static uint ApplyConfiguredCritical(uint damage,bool critical)=>critical?checked((uint)((ulong)damage*(uint)Data.CriticalNumerator/(uint)Data.CriticalDenominator)):damage;
 }

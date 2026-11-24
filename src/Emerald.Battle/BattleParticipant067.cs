@@ -10,6 +10,7 @@ internal sealed class BattleParticipant067
     public IReadOnlyList<PokemonType> Types => Volatile.Soaked ? WaterType : SpeciesCatalog.Get(Pokemon.Species).Types;
     public PersistentPokemon Pokemon;
     public ushort Hp;
+    public uint Personality => _original.Personality;
     public ItemId? HeldItem;
     public readonly List<MoveId> Moves;
     public readonly Dictionary<MoveId,byte> Pp;

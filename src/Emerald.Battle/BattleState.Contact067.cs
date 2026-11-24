@@ -43,7 +43,7 @@ public static class SourceContactRules067
         if(d.Abilities["ABILITY_SYNCHRONIZE"]!=28||!d.Synchronize.PreserveToxic||!d.Synchronize.SelfBlocked||!d.Synchronize.OneHopOnly||d.Synchronize.ExtraRandom||!d.Synchronize.BeforeStatusItem||!new HashSet<string>(d.Synchronize.Conditions).SetEquals(["Poison","ToxicPoison","Paralysis","Burn"]))throw new InvalidDataException("Unreviewed source Synchronize profile.");
         if(d.Schema!=1||d.Generation!=9||d.ProtectivePads!=(ushort)ItemId.ProtectivePads||d.DamageDivisor!=8||d.MinimumDamage!=1||d.Statuses.Length!=3||d.Statuses.Any(r=>r.Chance!=30||r.DrawBeforeEligibility!=(r.Ability!="ABILITY_FLAME_BODY")))throw new InvalidDataException("Unreviewed source contact profile.");return d;
     }
-    public static Flags MoveFlags(MoveId move)=>Moves.TryGetValue(move,out var flags)?flags:throw new NotSupportedException("Source contact flags require import before committing "+move);
+    public static Flags MoveFlags(MoveId move)=>Moves.TryGetValue(move,out var flags)?flags:SourceMoveSupplement107.Find(move) is { } row?new Flags(row.InteractionFlags.Contains("makesContact"),row.InteractionFlags.Contains("punchingMove")):throw new NotSupportedException("Source contact flags require import before committing "+move);
     public static ushort Ability(string name)=>Data.Abilities[name];
     public static bool Retaliates(ushort ability)=>ability==Ability("ABILITY_ROUGH_SKIN")||ability==Ability("ABILITY_IRON_BARBS");
     public static StatusRule? ContactStatus(ushort ability)=>Data.Statuses.SingleOrDefault(r=>Ability(r.Ability)==ability);

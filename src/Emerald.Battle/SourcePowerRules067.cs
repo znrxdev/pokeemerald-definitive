@@ -35,7 +35,7 @@ public static class SourcePowerRules067
 
     private static readonly HashSet<MoveId> PulseMoves = SourceDirectMoveCatalog067.Rows
         .Where(row => row.InteractionFlags.Contains("pulseMove")).Select(row => (MoveId)row.Id).ToHashSet();
-    private static readonly HashSet<MoveId> TechnicianMoves = Data.TechnicianMoves.Select(id => (MoveId)id).ToHashSet();
+    private static readonly HashSet<MoveId> TechnicianMoves = Data.TechnicianMoves.Select(id => (MoveId)id).Concat(SourceMoveSupplement107.Rows.Select(row => (MoveId)row.Id)).ToHashSet();
     private static readonly HashSet<MoveId> UnreviewedTechnicianMoves = Data.TechnicianBlockedMoves.Select(id => (MoveId)id).ToHashSet();
 
     private static Profile Load()

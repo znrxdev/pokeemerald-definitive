@@ -1,0 +1,13 @@
+[remap]
+importer="wav"
+type="AudioStreamWAV"
+[deps]
+source_file="res://EvolutionAdults107/269-faint.wav"
+[params]
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+compress/mode=0

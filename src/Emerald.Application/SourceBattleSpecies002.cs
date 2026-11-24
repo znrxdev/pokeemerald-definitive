@@ -20,7 +20,7 @@ public static class SourceBattleSpecies002
 
     public static IReadOnlyDictionary<ushort, SourceBattleSpeciesAsset002> Original { get; } = new ReadOnlyDictionary<ushort, SourceBattleSpeciesAsset002>(
         Load("battle-species-002.json").Concat(Load("battle-water-species-002.json"))
-            .Concat(Load("battle-evolution-species-105.json")).ToDictionary(s => s.Species));
+            .Concat(Load("battle-evolution-species-105.json")).Concat(Load("battle-evolution-species-107.json")).ToDictionary(s => s.Species));
 
     private static SourceBattleSpeciesAsset002[] Load(string file)
     {

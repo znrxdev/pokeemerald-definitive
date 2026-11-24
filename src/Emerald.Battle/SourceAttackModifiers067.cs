@@ -40,8 +40,10 @@ public static class SourceAttackModifiers067
         if (move.FixedHpDamage != 0) return attack;
         ushort ability = input.Attacker.AbilityId;
         uint modifier = 1u << Data.Shift;
-        bool starterBoost = CampaignBattleRules066.HasStarterAttackBoost(input.Attacker, move.Type, input.CurrentHp);
-        if (starterBoost)
+        bool lowHpBoost = CampaignBattleRules066.HasStarterAttackBoost(input.Attacker, move.Type, input.CurrentHp)
+            || ability == SourceSpeciesAbilityRules110.Swarm && move.Type == PokemonType.Bug
+            && input.CurrentHp is { } hp && hp <= input.Attacker.CalculateStats().Hp / 3;
+        if (lowHpBoost)
             modifier = Data.StarterMultiplier;
         else if (move.Category == MoveCategory.Physical)
         {
@@ -60,6 +62,6 @@ public static class SourceAttackModifiers067
             modifier = (modifier * Data.ThickFatMultiplier + Data.HalfDownBias) >> Data.Shift;
         }
         uint adjusted = ((uint)attack * modifier + Data.HalfDownBias) >> Data.Shift;
-        return checked((ushort)(starterBoost && !thickFat ? Math.Max(1u, adjusted) : adjusted));
+        return checked((ushort)(lowHpBoost && !thickFat ? Math.Max(1u, adjusted) : adjusted));
     }
 }

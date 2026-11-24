@@ -104,7 +104,13 @@ public partial class BattleOverlay066 : Control
 
     public void Present(CampaignBattleSnapshot? snapshot)
     {
-        if(_snapshot?.ExecutionId!=snapshot?.ExecutionId){ClearAffineReactions002();ClearTrainerSummary002();ClearTackle104();}
+        if (_snapshot?.ExecutionId != snapshot?.ExecutionId)
+        {
+            ClearAffineReactions002();
+            ClearTrainerSummary002();
+            ClearTackle104();
+            ClearGust110();
+        }
         if (snapshot is not null)
             _background = _terrainTextures002.TryGetValue(snapshot.Terrain002, out var terrain) ? terrain
                 : throw new NotSupportedException("Unreviewed battle terrain " + snapshot.Terrain002);

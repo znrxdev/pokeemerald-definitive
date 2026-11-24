@@ -54,7 +54,8 @@ public sealed partial class BattleState
         if (SourceAccuracyRules067.Bypasses(user.Pokemon.AbilityId,defender.Pokemon.AbilityId)) return false;
         if (SourcePrimaryStatusRules067.Contains(move)
             && SourcePrimaryStatusRules067.AlwaysHits(move,user.Pokemon,user.Types)) return false;
-        // No currently executable move carries damagesAirborne[ DoubleDamage ].
+        if (SourceMoveSupplement107.Flag(move, "damagesAirborneDoubleDamage")) return false;
+        // The remaining reviewed moves do not carry the airborne exception.
         // The source projection records that intersection; always-hit Aerial Ace
         // still fails here, before accuracy, just as the native target canceler.
         return true;

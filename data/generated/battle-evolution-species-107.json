@@ -1,0 +1,33 @@
+{
+  "Schema": 1,
+  "Species": [
+    {
+      "Species": 267,
+      "Symbol": "SPECIES_BEAUTIFLY",
+      "FrontResource": "res://PokedexOriginal002/species/267.png",
+      "BackResource": "res://EvolutionOriginal105/267-back.png",
+      "CryResource": "res://EvolutionAdults107/267-normal.wav",
+      "FrontSha256": "fb98681f902602a99394111b175741b8b509228ecc13c4ae90aefbc9fc757b0c",
+      "BackSha256": "a3da3ca3a8420bd5e441b5e644bf34cd4144bbe0ae6f6c8d1da011dbf80e303a",
+      "CrySha256": "9429d49300ef5d549e3d8b8a5cb0d10faaa7fccc296ac6eb2ce64c3580d6d16c",
+      "FemaleFrontResource": "res://EvolutionOriginal105/267-female-front.png",
+      "FemaleBackResource": "res://EvolutionOriginal105/267-female-back.png",
+      "FemaleFrontSha256": "9c7dfec08bdb3c71aeac007bccacad2d444758a0eaef113868f771d5d0d6c137",
+      "FemaleBackSha256": "5732206e7fdecf2c88d62472c97126c69f441e6207b65f78a44cab7e86ce3ae8"
+    },
+    {
+      "Species": 269,
+      "Symbol": "SPECIES_DUSTOX",
+      "FrontResource": "res://PokedexOriginal002/species/269.png",
+      "BackResource": "res://EvolutionOriginal105/269-back.png",
+      "CryResource": "res://EvolutionAdults107/269-normal.wav",
+      "FrontSha256": "8387eef1c1583d6f2aa3176e6d0eaed721302b7431a59cad4be07b08677fd8bb",
+      "BackSha256": "e8cec0d5555c767a8c2a353d82a2748f557b4334c39ac691c9efdc19d840b6fe",
+      "CrySha256": "a71f681a578df0ed9f584da946121d77617e7426796a57104b5ea3d91b7bc4ca",
+      "FemaleFrontResource": "res://EvolutionOriginal105/269-female-front.png",
+      "FemaleBackResource": "res://EvolutionOriginal105/269-female-back.png",
+      "FemaleFrontSha256": "2e6347905f9c2b54c157af4d606738a2eb9482d1ac326153933dc46c5bc7c8d4",
+      "FemaleBackSha256": "122bd461f0b09e787bc8fbe9438de010a993f052d009368ad3f6c120fd328a09"
+    }
+  ]
+}

@@ -238,6 +238,18 @@ public partial class OriginalCampaignSound005
                 PlayPannedBattleCue002(SourceTacklePresentation104.Sound,tackle.Actor^1,mono);
             return;
         }
+        if (sample.Event is { NativeGust110: true } gust)
+        {
+            int stop = sample.Tick + ticks;
+            int pan = gust.Actor == 0 ? 63 : -63;
+            if (sample.Tick <= SourceGustPresentation110.TornadoStart && stop > SourceGustPresentation110.TornadoStart)
+                PlayPannedBattleCue002(SourceGustPresentation110.WindSound, gust.Actor ^ 1, mono, pan);
+            if (sample.Tick <= SourceGustPresentation110.ImpactStart && stop > SourceGustPresentation110.ImpactStart)
+                PlayPannedBattleCue002(SourceGustPresentation110.ImpactSound, gust.Actor ^ 1, mono, pan);
+            if (stop >= gust.Duration && _se2.Stream == _cues[SourceGustPresentation110.ImpactSound].Stream)
+                _se2.Stop();
+            return;
+        }
         if(sample.Event is {Kind:BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002} bounce)
         {
             bool charging=bounce.Kind==BattleVisualKind003.BounceCharge002;

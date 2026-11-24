@@ -13,6 +13,7 @@ public static class SourcePpRules067
     {
         using var stream=typeof(SourcePpRules067).Assembly.GetManifestResourceStream("Emerald.Battle.Data.pp-rules-067.json")??throw new InvalidDataException("Missing PP rules.");
         var doc=JsonSerializer.Deserialize<Document>(stream)??throw new InvalidDataException("Empty PP rules.");
+        doc = doc with { Moves = doc.Moves.Concat(SourceMoveSupplement107.Rows.Select(row => new MoveRule(row.Id,row.Target,row.InteractionFlags.Contains("forcePressure"),row.InteractionFlags.Contains("bannedByEncore")))).ToArray() };
         if(doc.Schema!=1||doc.PressureAbility==0||!doc.Moves.Select(m=>(MoveId)m.Id).Order().SequenceEqual(Enum.GetValues<MoveId>().Order()))
             throw new InvalidDataException("Unreviewed PP rules.");
         return doc;

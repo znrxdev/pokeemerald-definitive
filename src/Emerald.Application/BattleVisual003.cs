@@ -40,6 +40,8 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     public AbilityCurePresentation106? AbilityCure106 { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public bool NativeTackle104=>Kind==BattleVisualKind003.Move&&Move==MoveId.Tackle&&Hit;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool NativeGust110 => Kind == BattleVisualKind003.Move && Move == MoveId.Gust && Hit;
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public long? WaitForKnockout002 { get; init; }
     public bool RequiresConfirmation => !Automatic002 && Kind is (BattleVisualKind003.AppearanceMessage or BattleVisualKind003.Message or BattleVisualKind003.LevelStats);
@@ -64,12 +66,13 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     // audiovisual equivalence and audible owner verification.
     public BattleSoundCue003 Sound => new(
         StatChange002?.Sound ?? (AbilityCure106 is not null?SourceAbilityPopup106.Sound:NativeTackle104?SourceTacklePresentation104.Sound:
+            NativeGust110 ? SourceGustPresentation110.WindSound :
             Kind==BattleVisualKind003.HitFeedback104?MessageTag008??"SE_EFFECTIVE":
             WallyRecall002 ? SourceWallyPresentation002.RecallSound :
             Kind == BattleVisualKind003.Faint && !WallyFaint002 ? "SE_FAINT" :
             Kind == BattleVisualKind003.ItemUse002 ? "SE_USE_ITEM" :
             Move is { } move ? $"move:{move}:{Kind}" : $"battle:{Kind}"),
-        AbilityCure106 is not null || NativeTackle104 || Kind==BattleVisualKind003.HitFeedback104 || WallyRecall002 || Kind == BattleVisualKind003.Faint && !WallyFaint002 ||
+        AbilityCure106 is not null || NativeTackle104 || NativeGust110 || Kind==BattleVisualKind003.HitFeedback104 || WallyRecall002 || Kind == BattleVisualKind003.Faint && !WallyFaint002 ||
             Kind is BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002
             or BattleVisualKind003.ItemUse002 or BattleVisualKind003.StatChange002
             ? BattleSoundAvailability003.SourceMidiRendered : BattleSoundAvailability003.NotAvailable);
@@ -645,6 +648,8 @@ public sealed partial class BattleVisualPlayback003
                     }
                     else if (move == MoveId.Bounce && action.Hit && action.Damage is {TypeMultiplier:>0})
                         Add(BattleVisualKind003.BounceStrike002,actor,SourceBouncePresentation002.StrikeTicks,current,move);
+                    else if (move == MoveId.Gust && (!_battleScenes002 || !action.Hit || action.Damage is not { TypeMultiplier: > 0 }))
+                        Add(BattleVisualKind003.Outcome, actor, 32, current);
                     else if (action.AvoidedAirborne002 || move == MoveId.Bounce ||
                         move==MoveId.Tackle&&(!action.Hit||action.Damage is not {TypeMultiplier:>0}))
                         Add(BattleVisualKind003.Outcome,actor,move==MoveId.Tackle?32:30,current);
@@ -675,7 +680,7 @@ public sealed partial class BattleVisualPlayback003
                     }
                     else
                     {
-                        if(move==MoveId.Tackle&&action.Hit&&action.Damage is {TypeMultiplier:>0} tackled)
+                        if(move is (MoveId.Tackle or MoveId.Gust)&&action.Hit&&action.Damage is {TypeMultiplier:>0} tackled)
                             _pending.Enqueue(new(++_nextId,BattleVisualKind003.HitFeedback104,actor^1,SourceTacklePresentation104.HitFeedbackTicks,current,current,move)
                             {MessageTag008=tackled.TypeMultiplier>1?"SE_SUPER_EFFECTIVE":tackled.TypeMultiplier<1?"SE_NOT_EFFECTIVE":"SE_EFFECTIVE"});
                         else if(move != MoveId.Bounce && action.Hit && MoveCatalog.Get(move).Category!=MoveCategory.Status && action.Damage is {TypeMultiplier:>0})
@@ -887,6 +892,7 @@ public static class MoveVisualRules003
     public static int Duration(MoveId move)=>move switch
     {
         MoveId.Surf => SourceSurfAttack002.Duration,
+        MoveId.Gust => SourceGustPresentation110.Duration,
         MoveId.Absorb or MoveId.MegaDrain or MoveId.GigaDrain=>72,
         MoveId.ConfuseRay=>76,MoveId.Supersonic=>44,MoveId.FocusEnergy=>56,
         MoveId.WaterGun=>52,MoveId.Ember=>42,MoveId.Confusion=>44,MoveId.Recover=>42,
@@ -897,6 +903,7 @@ public static class MoveVisualRules003
     public static string Family(MoveId move)=>move switch
     {
         MoveId.Surf => "Surf",
+        MoveId.Gust => "Gust",
         MoveId.Tackle or MoveId.Pound or MoveId.Scratch or MoveId.QuickAttack or MoveId.Peck or MoveId.Bite=>"Contact",
         MoveId.Absorb or MoveId.MegaDrain or MoveId.GigaDrain=>"Drain",
         MoveId.WaterGun=>"WaterProjectile",MoveId.Ember=>"FireProjectile",

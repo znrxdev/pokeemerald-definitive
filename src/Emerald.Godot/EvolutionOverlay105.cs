@@ -217,7 +217,12 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
         bool shiny = PokemonAppearanceRules002.IsShiny(member) == true;
         string resource = second ? shiny ? art.ShinyFrontSecondResource : art.FrontSecondResource
             : shiny ? art.ShinyFrontResource : art.FrontResource;
-        return GD.Load<Texture2D>(resource);
+        if (BattleCardData001.Gender(member.Personality, SpeciesCatalog.Get(member.Pokemon.Species).GenderRatio)
+            == BattleDisplayGender001.Female && art.FemaleFrontResource is not null)
+            resource = (second ? shiny ? art.ShinyFemaleFrontSecondResource : art.FemaleFrontSecondResource :
+                shiny ? art.ShinyFemaleFrontResource : art.FemaleFrontResource)
+                ?? throw new InvalidDataException("Incomplete female evolution sprite at " + art.Species);
+        return GD.Load<Texture2D>(resource) ?? throw new InvalidDataException("Missing evolution sprite " + resource);
     }
 
     private Texture2D Sprite(Texture2D original, int sourceSize, int canvasSize,

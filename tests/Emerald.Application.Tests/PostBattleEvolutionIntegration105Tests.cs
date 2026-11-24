@@ -227,6 +227,69 @@ public sealed class PostBattleEvolutionIntegration105Tests
     }
 
     [Theory]
+    [InlineData(266, 267, 3, 68)]
+    [InlineData(266, 267, 4, 79)]
+    [InlineData(268, 269, 3, 19)]
+    [InlineData(268, 269, 4, 14)]
+    public void AdultEvolutionLearnsUsableGustAndRestoresWithoutInventingItsSlot(
+        ushort cocoon, ushort evolved, byte mask, ushort ability)
+    {
+        var member = NearEvolution((SpeciesId)cocoon, 9, 61, 0, [new(33, 18, 35), new(106, 30, 30)]) with
+        {
+            AbilitySlot105 = null,
+            AbilitySlotMask107 = mask
+        };
+        var session = Wild(active: member);
+        FinishWild(session);
+        var scene = Assert.Single(CompleteEvolution(session));
+        Assert.Equal((SpeciesId)evolved, scene.Proposal.After.Pokemon.Species);
+        Assert.Equal(ability, session.Party.Active!.Pokemon.AbilityId);
+        Assert.Equal(mask, session.Party.Active.AbilitySlotMask107);
+        Assert.Null(session.Party.Active.AbilitySlot105);
+        Assert.Equal(new MoveState((int)MoveId.Gust, 35, 35), session.Party.Active.Moves[2]);
+        Assert.True(SourceSendOut002.Supports((SpeciesId)evolved));
+        Assert.NotNull(SourceBattleSpecies002.Find((SpeciesId)evolved)!.FemaleBackResource);
+        Assert.Contains("EvolutionAdults107", SourceEvolutionResources105.CryResource((SpeciesId)evolved, "Faint"));
+
+        session.Tick(null);
+        var saved = GameSaveIdentityCodec001.Encode(session);
+        var loaded = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(saved), advanceBerryTime002: false);
+        Assert.Equal(saved, GameSaveIdentityCodec001.Encode(loaded));
+        Assert.Equal(session.GameState.RandomState, loaded.GameState.RandomState);
+        Assert.Equal(member.Personality, loaded.Party.Active!.Personality);
+        for (int tick = 0; tick < 4000 && loaded.WildMenu is null; tick++)
+            loaded.Tick(loaded.Snapshot.X == 14 ? Facing.Right : Facing.Left);
+        Assert.Null(loaded.WildFailure);
+        var menu = Assert.IsType<EncounterBattleMenu067>(loaded.WildMenu);
+        var view = menu.Snapshot;
+        Assert.Equal((SpeciesId)evolved, view.Player);
+        foreach (var command in new[] { CampaignBattleCommand.Confirm, CampaignBattleCommand.Down, CampaignBattleCommand.Confirm })
+        {
+            view = menu.Snapshot;
+            Assert.True(loaded.SubmitWildCommand(view.ExecutionId, view.Revision, command));
+        }
+        var use = Assert.Single(menu.Results);
+        Assert.True(use.Accepted);
+        var turn = Assert.IsType<TurnResult>(use.Turn);
+        Assert.Equal(MoveId.Gust, turn.Player.Move);
+        Assert.True(turn.Player.Damage!.Value.Damage > 0);
+        Assert.Equal((byte)34, loaded.WildBattle!.Battle.PlayerPp[MoveId.Gust]);
+    }
+
+    [Fact]
+    public void GustUsesTheSourcePaletteImpactAndReturnBoundaries()
+    {
+        Assert.Equal(124, SourceGustPresentation110.Duration);
+        Assert.Equal(new SourceGustPresentation110.Frame(true, -32, 0, 0, false, 0), SourceGustPresentation110.At(3));
+        Assert.Equal(new SourceGustPresentation110.Frame(true, 17, 6, 34, false, 0), SourceGustPresentation110.At(71));
+        Assert.Equal(new SourceGustPresentation110.Frame(false, 0, 0, 35, true, -1), SourceGustPresentation110.At(73));
+        Assert.True(SourceGustPresentation110.At(82).ImpactVisible);
+        Assert.False(SourceGustPresentation110.At(83).ImpactVisible);
+        Assert.Equal(0, SourceGustPresentation110.At(85).TargetX);
+        Assert.Equal(new SourceGustPresentation110.Frame(false, 0, 0, 35, false, 0), SourceGustPresentation110.At(123));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void OrdinaryWildReturnQueuesAllLeveledSlotsLearnsHardenAndReleasesWorldOnce(bool twoSlots)

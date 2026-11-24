@@ -7,19 +7,23 @@ public readonly record struct AccuracyResult(byte EffectiveAccuracy, byte Roll, 
 /// <summary>Subset of GetTotalAccuracy/RandomPercentage used by the migrated single-target battle path.</summary>
 public static class AccuracyCalculator
 {
-    public static byte Effective(byte baseAccuracy, sbyte accuracyStage = 0, sbyte evasionStage = 0,int targetAccuracyPercent=100)
+    public static byte Effective(byte baseAccuracy, sbyte accuracyStage = 0, sbyte evasionStage = 0,
+        int targetAccuracyPercent = 100, bool compoundEyes = false)
     {
         if(targetAccuracyPercent is <0 or >100)throw new ArgumentOutOfRangeException(nameof(targetAccuracyPercent));
         var stage = Math.Clamp(accuracyStage - evasionStage, -6, 6);
         var numerator = stage >= 0 ? 3 + stage : 3;
         var denominator = stage >= 0 ? 3 : 3 - stage;
-        return (byte)Math.Clamp(baseAccuracy * numerator / denominator * targetAccuracyPercent / 100, 0, 100);
+        int staged = baseAccuracy * numerator / denominator;
+        if (compoundEyes) staged = staged * 130 / 100;
+        return (byte)Math.Clamp(staged * targetAccuracyPercent / 100, 0, 100);
     }
 
-    public static AccuracyResult Roll(MoveData move, ref Sfc32Random random, sbyte accuracyStage = 0, sbyte evasionStage = 0,int targetAccuracyPercent=100)
+    public static AccuracyResult Roll(MoveData move, ref Sfc32Random random, sbyte accuracyStage = 0,
+        sbyte evasionStage = 0, int targetAccuracyPercent = 100, bool compoundEyes = false)
     {
         if(move.Accuracy==0)return new(100,0,true,random.State);
-        var effective = Effective(move.Accuracy, accuracyStage, evasionStage,targetAccuracyPercent);
+        var effective = Effective(move.Accuracy, accuracyStage, evasionStage, targetAccuracyPercent, compoundEyes);
         // Expansion's RandomPercentage uses weights [failure, success]. A
         // 0/100% result is deterministic and does not consume RNG.
         if (effective == 0) return new(effective, 0, false, random.State);
