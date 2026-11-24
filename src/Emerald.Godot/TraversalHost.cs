@@ -207,7 +207,7 @@ public partial class TraversalHost : Control
         foreach(var pair in _placements)
         {
             var map=_maps[pair.Key];
-            if(!ResourceLoader.Exists($"res://Imported/{map.Name}/{map.Name}.tscn") || !ResourceLoader.Exists($"res://Imported/{map.Name}/atlas.png"))
+            if(!ResourceLoader.Exists($"res://Imported/{map.Name}/{map.Name}.tscn") || !ResourceLoader.Exists(MapResourceBuilder.AtlasTexturePath(map)))
             {GD.Print($"MAP_PRESENTATION_UNAVAILABLE {map.Name}; warps will reject before commit");continue;}
             var node=GD.Load<PackedScene>($"res://Imported/{map.Name}/{map.Name}.tscn").Instantiate<Node2D>();node.Position=new(pair.Value.X,pair.Value.Y);_viewport.AddChild(node);_nodes[pair.Key]=node;
             node.GetNodeOrNull<AmbientMapAnimation136>("AmbientAnimation136")?.SetPhysicsProcess(false);
@@ -544,7 +544,8 @@ public partial class TraversalHost : Control
     private WarpResourceStatus ValidateWarpResources(WorldMap map)
     {
         if(!_nodes.ContainsKey(map.Id))return new(false,"PresentationMapMissing");
-        if(!ResourceLoader.Exists($"res://Imported/{map.Name}/{map.Name}.tscn") || !ResourceLoader.Exists($"res://Imported/{map.Name}/atlas.png"))
+        if(!ResourceLoader.Exists($"res://Imported/{map.Name}/{map.Name}.tscn") ||
+            !ResourceLoader.Exists(MapResourceBuilder.AtlasTexturePath(_maps[map.Id])))
             return new(false,"PresentationResourceMissing");
         return WarpResourceStatus.Available;
     }

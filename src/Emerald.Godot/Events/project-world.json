@@ -7,7 +7,7 @@
         "schemaVersion": 1,
         "sourcePath": "content/authored/maps/EstuaryTrail/map.json",
         "sourceLine": 0,
-        "sourceSha256": "e861cf18573cfc915c913454c887b7dd44a1fda14345534f982c39ef842facd1",
+        "sourceSha256": "a1382f512a8aba3d0b3f95932d7f98b1ec3e6f6fef45a3de6b4e8b8fcb2009c2",
         "label": "EstuaryTrail_EventScript_Sign1",
         "backend": "linear-event",
         "unsupportedCommands": [],
@@ -47,7 +47,7 @@
         "schemaVersion": 1,
         "sourcePath": "content/authored/maps/EstuaryTrail/map.json",
         "sourceLine": 0,
-        "sourceSha256": "e861cf18573cfc915c913454c887b7dd44a1fda14345534f982c39ef842facd1",
+        "sourceSha256": "a1382f512a8aba3d0b3f95932d7f98b1ec3e6f6fef45a3de6b4e8b8fcb2009c2",
         "label": "EstuaryTrail_EventScript_Sign2",
         "backend": "linear-event",
         "unsupportedCommands": [],
@@ -80,6 +80,47 @@
         ]
       },
       "blockReason": null
+    },
+    {
+      "id": "RustboroSupplyCoop_EventScript_Clerk",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroSupplyCoop/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "0f17a62d05aa1139ebd6f63a0fc780fd9a5eacc953fe28dd83810d7f5d0f6ad1",
+        "label": "RustboroSupplyCoop_EventScript_Clerk",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroSupplyCoop_EventScript_Clerk_greeting"
+          },
+          {
+            "code": "special",
+            "argument": "Pokemart:RustboroSupplyCoop_WalkersStock",
+            "argument2": "[\"ITEM_POKE_BALL\", \"ITEM_GREAT_BALL\", \"ITEM_POTION\", \"ITEM_SUPER_POTION\", \"ITEM_ANTIDOTE\", \"ITEM_PARALYZE_HEAL\", \"ITEM_AWAKENING\", \"ITEM_REPEL\", \"ITEM_X_DEFENSE\"]"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroSupplyCoop_EventScript_Clerk_farewell"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
     }
   ],
   "dialogues": [
@@ -87,22 +128,44 @@
       "schemaVersion": 1,
       "sourcePath": "content/authored/maps/EstuaryTrail/map.json",
       "sourceLine": 0,
-      "sourceSha256": "e861cf18573cfc915c913454c887b7dd44a1fda14345534f982c39ef842facd1",
+      "sourceSha256": "a1382f512a8aba3d0b3f95932d7f98b1ec3e6f6fef45a3de6b4e8b8fcb2009c2",
       "id": "EstuaryTrail_Text_Sign1",
-      "rawText": "ESTUARY TRAIL\\nNorth boardwalk to Rustboro.",
-      "displayText": "ESTUARY TRAIL\nNorth boardwalk to Rustboro.",
+      "rawText": "ESTUARY TRAIL\\nNorth causeway to Rustboro.",
+      "displayText": "ESTUARY TRAIL\nNorth causeway to Rustboro.",
       "controls": []
     },
     {
       "schemaVersion": 1,
       "sourcePath": "content/authored/maps/EstuaryTrail/map.json",
       "sourceLine": 0,
-      "sourceSha256": "e861cf18573cfc915c913454c887b7dd44a1fda14345534f982c39ef842facd1",
+      "sourceSha256": "a1382f512a8aba3d0b3f95932d7f98b1ec3e6f6fef45a3de6b4e8b8fcb2009c2",
       "id": "EstuaryTrail_Text_Sign2",
-      "rawText": "ESTUARY TRAIL\\nEast boardwalk to Petalburg.",
-      "displayText": "ESTUARY TRAIL\nEast boardwalk to Petalburg.",
+      "rawText": "ESTUARY TRAIL\\nEast causeway to Petalburg.",
+      "displayText": "ESTUARY TRAIL\nEast causeway to Petalburg.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroSupplyCoop/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "0f17a62d05aa1139ebd6f63a0fc780fd9a5eacc953fe28dd83810d7f5d0f6ad1",
+      "id": "RustboroSupplyCoop_EventScript_Clerk_greeting",
+      "rawText": "Welcome to the supply co-op!\\nWhat can I get for your trip?",
+      "displayText": "Welcome to the supply co-op!\nWhat can I get for your trip?",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroSupplyCoop/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "0f17a62d05aa1139ebd6f63a0fc780fd9a5eacc953fe28dd83810d7f5d0f6ad1",
+      "id": "RustboroSupplyCoop_EventScript_Clerk_farewell",
+      "rawText": "Safe travels!",
+      "displayText": "Safe travels!",
       "controls": []
     }
   ],
-  "macroSourceSha256": "99595fb8a4142f1ac65e6e7f094da68ae1b1094609ebcbdeb0a2517b7a7e28c3"
+  "macroSourceSha256": "86902cc8f0ba91fcc791aae37a2049970d09f81721de9628f241f894b530ba98"
 }

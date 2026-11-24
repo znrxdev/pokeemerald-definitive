@@ -1,6 +1,6 @@
 import unittest
 
-from project_maps import ForgeError, validate_connections
+from project_maps import ForgeError, validate_connections, validate_warps
 
 
 def sample_map(name, passable):
@@ -47,6 +47,36 @@ class ProjectConnectionTests(unittest.TestCase):
         self.links[0]['Replaces'] = 'DIFFERENT'
         with self.assertRaisesRegex(ForgeError, 'previous edge changed'):
             validate_connections(dict(Links=self.links), self.maps, {'TRAIL'})
+
+
+class ProjectDoorTests(unittest.TestCase):
+    def setUp(self):
+        room = sample_map("Room", {(1,2),(1,1)})
+        city = sample_map("City", {(1,1),(1,2)})
+        room["Header"]["warp_events"] = [dict(x=1,y=2,dest_map="CITY",dest_warp_id=0)]
+        city["Header"]["warp_events"] = [dict(x=1,y=1,dest_map="ROOM",dest_warp_id="0")]
+        city["Cells"][4]["MetatileId"] = 4
+        city["Metatiles"] = [dict(Id=4,Behavior=0x69)]
+        self.maps = {"ROOM":room, "CITY":city}
+
+    def test_correct_door_and_forced_return(self):
+        self.assertEqual([dict(Map="ROOM",Index=0,Destination="CITY",DestinationWarp=0)],
+                         validate_warps(self.maps, {"ROOM"}))
+
+    def test_unregistered_arrival_is_rejected(self):
+        self.maps["ROOM"]["Header"]["warp_events"][0]["dest_warp_id"] = 2
+        with self.assertRaisesRegex(ForgeError, "no destination entry"):
+            validate_warps(self.maps, {"ROOM"})
+
+    def test_wrong_return_is_rejected(self):
+        self.maps["CITY"]["Header"]["warp_events"][0]["dest_warp_id"] = "1"
+        with self.assertRaisesRegex(ForgeError, "exterior door"):
+            validate_warps(self.maps, {"ROOM"})
+
+    def test_return_step_into_collision_is_rejected(self):
+        self.maps["CITY"]["Cells"][7]["Collision"] = 1
+        with self.assertRaisesRegex(ForgeError, "forced exit"):
+            validate_warps(self.maps, {"ROOM"})
 
 
 if __name__ == '__main__':

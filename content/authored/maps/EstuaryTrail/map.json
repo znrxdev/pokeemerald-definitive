@@ -4,99 +4,199 @@
   "id": "MAP_ESTUARY_TRAIL",
   "title": "Estuary Trail",
   "music": "MUS_ROUTE101",
-  "art": "tiles.png",
-  "border": "T",
+  "border": [
+    "a",
+    "b",
+    "g",
+    "h"
+  ],
   "tiles": {
-    "g": {
+    "a": {
       "index": 0,
-      "collision": 0
+      "source": 468,
+      "collision": 1,
+      "behavior": 0
     },
-    "G": {
+    "b": {
       "index": 1,
-      "collision": 0
+      "source": 469,
+      "collision": 1,
+      "behavior": 0
     },
-    ".": {
+    "c": {
       "index": 2,
-      "collision": 0
+      "source": 7,
+      "collision": 1,
+      "behavior": 0
     },
-    ":": {
+    "d": {
       "index": 3,
-      "collision": 0
+      "source": 280,
+      "collision": 0,
+      "behavior": 0
     },
-    "~": {
+    "e": {
       "index": 4,
-      "collision": 1
-    },
-    "w": {
-      "index": 5,
-      "collision": 1
-    },
-    "s": {
-      "index": 6,
-      "collision": 1
-    },
-    "r": {
-      "index": 7,
-      "collision": 1
-    },
-    "T": {
-      "index": 8,
-      "collision": 1
-    },
-    "t": {
-      "index": 9,
-      "collision": 1
-    },
-    "#": {
-      "index": 10,
-      "collision": 1
-    },
-    "=": {
-      "index": 11,
-      "collision": 0
-    },
-    "|": {
-      "index": 12,
-      "collision": 0
+      "source": 281,
+      "collision": 0,
+      "behavior": 0
     },
     "f": {
-      "index": 13,
-      "collision": 0
+      "index": 5,
+      "source": 282,
+      "collision": 0,
+      "behavior": 0
     },
-    "!": {
+    "g": {
+      "index": 6,
+      "source": 476,
+      "collision": 1,
+      "behavior": 0
+    },
+    "h": {
+      "index": 7,
+      "source": 477,
+      "collision": 1,
+      "behavior": 0
+    },
+    "i": {
+      "index": 8,
+      "source": 485,
+      "collision": 1,
+      "behavior": 0
+    },
+    "j": {
+      "index": 9,
+      "source": 462,
+      "collision": 0,
+      "behavior": 0
+    },
+    "k": {
+      "index": 10,
+      "source": 484,
+      "collision": 1,
+      "behavior": 0
+    },
+    "l": {
+      "index": 11,
+      "source": 288,
+      "collision": 0,
+      "behavior": 0
+    },
+    "m": {
+      "index": 12,
+      "source": 289,
+      "collision": 0,
+      "behavior": 0
+    },
+    "n": {
+      "index": 13,
+      "source": 290,
+      "collision": 0,
+      "behavior": 0
+    },
+    "o": {
       "index": 14,
-      "collision": 1
+      "source": 1,
+      "collision": 0,
+      "behavior": 0
+    },
+    "p": {
+      "index": 15,
+      "source": 4,
+      "collision": 0,
+      "behavior": 0
+    },
+    "q": {
+      "index": 16,
+      "source": 297,
+      "collision": 0,
+      "behavior": 0
+    },
+    "r": {
+      "index": 17,
+      "source": 3,
+      "collision": 1,
+      "behavior": 0
+    },
+    "s": {
+      "index": 18,
+      "source": 296,
+      "collision": 0,
+      "behavior": 0
+    },
+    "t": {
+      "index": 19,
+      "source": 298,
+      "collision": 0,
+      "behavior": 0
+    },
+    "u": {
+      "index": 20,
+      "source": 176,
+      "collision": 1,
+      "behavior": 0
+    },
+    "v": {
+      "index": 21,
+      "source": 177,
+      "collision": 1,
+      "behavior": 0
+    },
+    "w": {
+      "index": 22,
+      "source": 178,
+      "collision": 1,
+      "behavior": 0
+    },
+    "x": {
+      "index": 23,
+      "source": 184,
+      "collision": 1,
+      "behavior": 0
+    },
+    "y": {
+      "index": 24,
+      "source": 161,
+      "collision": 1,
+      "behavior": 0
+    },
+    "z": {
+      "index": 25,
+      "source": 186,
+      "collision": 1,
+      "behavior": 0
     }
   },
   "rows": [
-    "tTtTtTtTtTtTt.....:TtTtTtTtTtTtT",
-    "TtTtTGTtTtTtT...:..tTtTtTtGtTtTt",
-    "tTtgtTtTfggGg.:....gGGgTgTtTGTtT",
-    "TGTgTtTtGGgfg....!:gfgGtTtTtgtTt",
-    "tTtGtTgTG#GGg...:.GgggGTtTtTgTtT",
-    "TtTG#GGgggGgG.:...gG#ggtTgTtgtTt",
-    "tTtggGgGGgg#G.....gfgGfgggGgGTgT",
-    "TtTrssrssrssrs|||GgggGgGGgfgGtTt",
-    "tTt~w~~~w~~~w~|||~sG#ggGgGG#gTtT",
-    "TtT~~w~~~w~~~w|||w~~~s#gg#gGGtTt",
-    "tGt~~~w~~~w~~~|||~w~~~sG#ggG#TtT",
-    "TtTw~~~w~~~w~~|||~~w~~~rGrwwrtTt",
-    "tTt~w~~~w~~~w~|||~~~w~rgrww~rTtT",
-    "TtTg~w~~~w~~~w|||w~sgGGrww~wftgt",
-    "tTtGggssrs#rsg|||GgggGrww~wwrTtT",
-    "TtTgGGg#gGfGGg....!....r~ww~rtTt",
-    "tTtgGgGGgggGgG..:.....:======...",
-    "TGTgggGgTtTtfG:.....:..======...",
-    "tTtGGgggtTtTgggG..:.ggGr~wwrgTtT",
-    "TtTGgGGgTtTtGGgg:...G#r~ww~#gfTt",
-    "tTtggfgGtgtTGgGG...fgGrww~wrGTgT",
-    "TtTGgggGgGGgggGgGfgggGrw~wrtTtTt",
-    "tTtgGGgggGgGGfggGgGf#ggrwrGTtTtT",
-    "TtTtTtTtg#gGgGGgggGgGGfgTtTtTtTt",
-    "tGtTtTtTfGgggGgGfg#gGgGGtTtTtTtT",
-    "TtTtTtgtGgGGgggGgGGgggGgTtTgTtTt",
-    "tTtTgTtTtTtgtTtTtTgTtTtTtgtTtTtT",
-    "TtTtTtTtTtTtTtTtTtTtTtTtTtTtTtTt"
+    "ababccabababcdeeeefcabababccabab",
+    "ghgicjghkikiclmmmmnckikhkhjckhgh",
+    "cccoababpoojolmmmqnojjococabjcab",
+    "cjcoghkhjjopolmmnrsopojcccghocgh",
+    "abcjccocjcjjolmmmfjooojcccabocab",
+    "ghcjcjjooojojlmmmnojcooccokiockh",
+    "abcoojojjoocjsmmmtopojpooojojcoc",
+    "ghcuvvvvvvvvvwlmnjooojojjopojccc",
+    "abcxyyyyyyyyyzlmnuwjcoojojjcocab",
+    "gicxyyyyyyyyyzlmnxyvvwcoocojjcgh",
+    "cjcxyyyyyyyyyzlmnxyyyywjcoojccab",
+    "cccxyyyyyyyyyzlmnxyyyyywjuvvwcgh",
+    "abcxyyyyyyyyyzlmnxyyyyzouyyyzccc",
+    "ghcoxyyyyyyyyzlmnxyzojjuyyyzpcoc",
+    "abcjooxyyzcxzolmnjooojuyyyyywcab",
+    "ghcojjocojpjjolmmfrdeefxyyyyzcki",
+    "cccojojjooojojlmmmemmmmeeeeeeeef",
+    "cjcooojoccccpjsqmmmmqqqqqqqqqqqt",
+    "abcjjoooababooojlmmnoojuvvvwocab",
+    "ghcjojjogighjjoolmmtjcuyyyzcopkh",
+    "abcoopojcoccjojjsqtpojxyyyywjcoc",
+    "ghcjooojojjooojojpooojxyyyzccccc",
+    "abcojjooojojjpoojojpcooxyzjcabab",
+    "giccccccocojojjooojojjpoccccghgh",
+    "cjababccpjooojojpocojojjabccabab",
+    "ccghkhocjojjooojojjooojogicoghgh",
+    "ababocababcoabababocababcoababab",
+    "ghghccghghccghghghccghghccghghgh"
   ],
   "signs": [
     {
@@ -104,7 +204,7 @@
       "y": 15,
       "lines": [
         "ESTUARY TRAIL",
-        "North boardwalk to Rustboro."
+        "North causeway to Rustboro."
       ]
     },
     {
@@ -112,8 +212,9 @@
       "y": 3,
       "lines": [
         "ESTUARY TRAIL",
-        "East boardwalk to Petalburg."
+        "East causeway to Petalburg."
       ]
     }
-  ]
+  ],
+  "reuse_atlas": "PetalburgCity"
 }

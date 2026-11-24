@@ -13,9 +13,9 @@ public partial class AmbientMapAnimation136 : Node
     public override void _Ready()
     {
         var map = MapResourceBuilder.Read(MapName);
-        var original = GD.Load<Texture2D>($"res://Imported/{MapName}/atlas.png").GetImage();
+        var original = GD.Load<Texture2D>(MapResourceBuilder.AtlasTexturePath(map)).GetImage();
         original.Convert(Image.Format.Rgba8); _image = original;
-        State = new(map, _image.GetWidth(), _image.GetData()); _texture = ImageTexture.CreateFromImage(_image);
+        State = new(MapResourceBuilder.ArtworkSource(map), _image.GetWidth(), _image.GetData()); _texture = ImageTexture.CreateFromImage(_image);
         var root = GetParent<Node2D>();
         var tiles = (TileSet)root.GetNode<TileMapLayer>("BG3").TileSet.Duplicate(true);
         ((TileSetAtlasSource)tiles.GetSource(0)).Texture = _texture;

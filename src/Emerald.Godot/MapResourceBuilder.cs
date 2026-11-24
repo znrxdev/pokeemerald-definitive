@@ -10,9 +10,31 @@ public static class MapResourceBuilder
         var json = Godot.FileAccess.GetFileAsString($"res://Imported/{name}/map.json");
         return JsonSerializer.Deserialize<ImportedMap>(json) ?? throw new InvalidDataException("Imported map contract unavailable.");
     }
+    private static string ArtworkName(ImportedMap map)
+    {
+        if (!map.Header.TryGetProperty("project_atlas_map", out var value)) return map.Name;
+        string name = value.GetString() ?? "";
+        if (!Regex.IsMatch(name, "^[A-Z][A-Za-z0-9_]*$") || name == map.Name)
+            throw new InvalidDataException("Invalid integrated atlas provider.");
+        return name;
+    }
+
+    public static string AtlasTexturePath(ImportedMap map) => $"res://Imported/{ArtworkName(map)}/atlas.png";
+
+    public static ImportedMap ArtworkSource(ImportedMap map)
+    {
+        string name = ArtworkName(map);
+        if (name == map.Name) return map;
+        var source = Read(name);
+        if (source.Name != name || ArtworkName(source) != name)
+            throw new InvalidDataException("The atlas provider must own its textures.");
+        return source;
+    }
+
     public static void Build(string name)
     {
-        var map = Read(name);var texture = GD.Load<Texture2D>($"res://Imported/{name}/atlas.png") ?? throw new InvalidDataException("Atlas texture unavailable.");
+        var map = Read(name);
+        var texture = GD.Load<Texture2D>(AtlasTexturePath(map)) ?? throw new InvalidDataException("Atlas texture unavailable.");
         var tileSet = new TileSet { TileSize = new Vector2I(8,8) };
         tileSet.AddCustomDataLayer();tileSet.SetCustomDataLayerName(0,"GlobalTileId");tileSet.SetCustomDataLayerType(0,Variant.Type.Int);
         tileSet.AddCustomDataLayer();tileSet.SetCustomDataLayerName(1,"PaletteBank");tileSet.SetCustomDataLayerType(1,Variant.Type.Int);
@@ -38,7 +60,7 @@ public static class MapResourceBuilder
                 layer.SetCell(new Vector2I(cell.X,cell.Y),0,new Vector2I(cell.AtlasIndex%32,cell.AtlasIndex/32),transform);
             }
         }
-        if (map.Animations.Any(t=>t.Program is not null))
+        if (ArtworkSource(map).Animations.Any(track => track.Program is not null))
         {
             var animation = new AmbientMapAnimation136 { Name="AmbientAnimation136", MapName=name };
             root.AddChild(animation);animation.Owner=root;

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "map": "RustboroSupplyCoop",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "79A534B7AF0F7AB70F52DCD18F29FEAD7480286AB4039A9AF07CFC664BA8D40B"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+using SourceShopCatalog = Emerald.Core.SourceShopCatalog;
 using Emerald.MapImport;
 using Emerald.World;
 using System.Text.Json;
@@ -10,9 +11,10 @@ public sealed class WestWorldExtensionTests
     private const string Petalburg = "MAP_PETALBURG_CITY";
     private const string Trail = "MAP_ESTUARY_TRAIL";
     private const string Rustboro = "MAP_RUSTBORO_CITY";
+    private const string SupplyCoop = "MAP_RUSTBORO_CITY_MART";
     private static string Read(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "WestWorld", name));
     private static ImportedMap Imported(string name) => JsonSerializer.Deserialize<ImportedMap>(Read(name + ".json"))!;
-    private static WorldMap[] ImportedMaps() => new[] { "PetalburgCity", "EstuaryTrail", "RustboroCity" }
+    private static WorldMap[] ImportedMaps() => new[] { "PetalburgCity", "EstuaryTrail", "RustboroCity", "RustboroSupplyCoop" }
         .Select(name => ImportedWorldAdapter.Adapt(Imported(name))).ToArray();
 
     private static WorldMapCatalogue Catalogue() => ProjectWorldExtensions.Read(Read("WorldExtensions.json"))
@@ -77,8 +79,32 @@ public sealed class WestWorldExtensionTests
             session.Events.Confirm(dialogue.ExecutionId, dialogue.Revision);
         }
         Assert.False(session.Events!.IsActive);
-        Assert.Contains("North boardwalk to Rustboro.", shown);
+        Assert.Contains("North causeway to Rustboro.", shown);
         Assert.Equal(new MapPosition(Trail, 18, 16), session.WorldSnapshot.Position);
+    }
+
+    [Fact]
+    public void TheSupplyCoopReturnsThroughTheExistingDoorAndUsesTheRegisteredStock()
+    {
+        var graph = Catalogue();
+        var entry = WorldWarpResolver.Resolve(graph, new(Rustboro, 16, 45), 3, Facing.Up);
+        Assert.True(entry.Accepted, entry.Reason);
+        Assert.Equal(new MapPosition(SupplyCoop, 7, 9), entry.Warp!.ArrivalPosition);
+        Assert.Equal(Facing.Up, entry.Warp.Facing);
+
+        var exit = WorldWarpResolver.Resolve(graph, new(SupplyCoop, 7, 9), 3, Facing.Down);
+        Assert.True(exit.Accepted, exit.Reason);
+        Assert.Equal(new MapPosition(Rustboro, 16, 46), exit.Warp!.ArrivalPosition);
+
+        var raw = JsonSerializer.Deserialize<SourceEventBundle>(Read("project-world.json"), EventContentCatalog.JsonOptions)!;
+        var content = new EventContentCatalog(raw, sceneServicesEnabled: true, sourceObjectsEnabled: true);
+        var clerk = Assert.Single(graph.Find(SupplyCoop)!.Objects);
+        var program = content.GetExecutable(TraversalSession.ScriptFor(clerk));
+        var operation = Assert.Single(program.Operations, op => op.Code == EventOpCode.Special);
+        var stock = SourceShopCatalog.Select(SupplyCoop, _ => false);
+        Assert.Equal("Pokemart:" + stock.Label, operation.Argument);
+        Assert.Equal(stock.Items, SourceCampaignServiceLowering001.ReadPublishedPokemart(operation));
+        Assert.Equal(10, SourceShopCatalog.RegionSection(SupplyCoop));
     }
 
     [Fact]

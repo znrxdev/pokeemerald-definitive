@@ -1,4 +1,4 @@
-"""Compile project-authored routes and validate their published connections with Emerald Forge."""
+"""Compile project-authored routes and interiors, validating their connections with Emerald Forge."""
 from __future__ import annotations
 
 import argparse
@@ -15,6 +15,7 @@ from emerald_forge.source_assets import asset_plan, bundle_assets
 GODOT = Path("src/Emerald.Godot")
 MAPS = Path("content/authored/maps")
 EXTENSIONS = GODOT / "WorldExtensions.json"
+SHOP_CATALOG = Path("data/generated/campaign-shop-catalog.json")
 OPPOSITE = {"up": "down", "down": "up", "left": "right", "right": "left"}
 CELL_SIZE = 16
 ATLAS_COLUMNS = 32
@@ -28,24 +29,100 @@ def read_spec(bundle, name):
     directory = MAPS / name
     spec_path = directory / "map.json"
     spec = read_json(safe_relative(bundle, spec_path))
+    if ("reuse_atlas" in spec) == ("art" in spec):
+        raise ForgeError("Select exactly one authored or integrated atlas: " + name)
+    if "reuse_atlas" in spec:
+        host = spec["reuse_atlas"]
+        if not re.fullmatch(r"[A-Z][A-Za-z0-9_]*", host):
+            raise ForgeError("Invalid integrated atlas folder: " + host)
+        return spec, spec_path, GODOT / "Imported" / host / "atlas.png"
     return spec, spec_path, directory / spec["art"]
 
 
-def compile_map(bundle, name, expected_id):
-    spec, spec_path, art_path = read_spec(bundle, name)
-    if spec["schema"] != 1 or spec["name"] != name or spec["id"] != expected_id:
-        raise ForgeError("Map registration does not match authored metadata: " + name)
-    rows, tiles = spec["rows"], spec["tiles"]
-    if not rows or not rows[0] or any(len(row) != len(rows[0]) for row in rows):
-        raise ForgeError("Terrain must be a rectangular matrix: " + name)
-    if any(symbol not in tiles for row in rows for symbol in row) or spec["border"] not in tiles:
-        raise ForgeError("Unknown terrain symbol or border: " + name)
-    width, height = len(rows[0]), len(rows)
-    infos = sorted(tiles.values(), key=lambda tile: tile["index"])
-    if len(infos) > 128 or [tile["index"] for tile in infos] != list(range(len(infos))):
-        raise ForgeError("The 8-pixel atlas needs unique, consecutive terrain indices: " + name)
-    if any(tile["collision"] not in (0, 1) for tile in infos) or tiles[spec["border"]]["collision"] != 1:
-        raise ForgeError("Terrain needs an explicit floor or wall; the outside border must block travel.")
+def compile_shop(bundle, spec, cells, width, height, provenance):
+    shop = spec["shop"]
+    x, y = shop["x"], shop["y"]
+    if not (0 <= x < width and 0 <= y < height - 2) or cells[y * width + x]["Collision"] != 0:
+        raise ForgeError("The clerk must stand on an interior floor.")
+    if spec["tiles"][spec["rows"][y+1][x]].get("behavior") != 0x80 or cells[(y+2) * width + x]["Collision"] != 0:
+        raise ForgeError("The clerk needs a counter and a clear place for the player.")
+    if not re.fullmatch(r"OBJ_EVENT_GFX_[A-Z0-9_]+", shop["graphics"]):
+        raise ForgeError("Bad clerk graphics identifier.")
+    matches = [entry for entry in read_json(safe_relative(bundle, SHOP_CATALOG))["Shops"] if entry["Map"] == spec["id"]]
+    if len(matches) != 1 or not matches[0]["Stock"] or matches[0]["Stock"][-1]["RequiredFlag"] is not None:
+        raise ForgeError("An authored shop needs a registered default stock.")
+
+    script = spec["name"] + "_EventScript_Clerk"
+    text_rows = []
+    for key in ("greeting", "farewell"):
+        lines = shop[key]
+        if not lines or not all(isinstance(line, str) and line.strip() for line in lines):
+            raise ForgeError("The clerk needs dialogue for " + key)
+        text_rows.append(dict(provenance, id=script+"_"+key, rawText=r"\n".join(lines),
+                              displayText="\n".join(lines), controls=[r"\n"] if len(lines) > 1 else []))
+    operations = [dict(code="lockAll"), dict(code="facePlayer", target="SELECTED"),
+                  dict(code="message", argument=text_rows[0]["id"])]
+    conditions = matches[0]["Stock"][:-1]
+    blocks_start = len(operations) + len(conditions)
+    for index, condition in enumerate(conditions):
+        if not condition["RequiredFlag"]:
+            raise ForgeError("Conditional stock needs an explicit flag.")
+        operations.append(dict(code="branchIfFlagSet", argument=condition["RequiredFlag"],
+                               target=str(blocks_start+4*(1+index))))
+    for stock in (matches[0]["Stock"][-1], *conditions):
+        operations += [dict(code="special", argument="Pokemart:"+stock["Label"], argument2=json.dumps(stock["Items"])),
+                       dict(code="message", argument=text_rows[1]["id"]),
+                       dict(code="releaseAll"), dict(code="end")]
+    actor = dict(local_id="LOCALID_PROJECT_SHOP_CLERK", graphics_id=shop["graphics"], x=x, y=y, elevation=3,
+                 movement_type="MOVEMENT_TYPE_FACE_DOWN", movement_range_x=0, movement_range_y=0,
+                 trainer_type="TRAINER_TYPE_NONE", trainer_sight_or_berry_tree_id="0", script=script, flag="0")
+    event = dict(id=script, program=dict(provenance, label=script, backend="control-flow",
+                                        unsupportedCommands=[], operations=operations), blockReason=None)
+    return actor, event, text_rows
+
+
+def integrated_tiles(bundle, art_path, infos, name):
+    manifest_path = art_path.with_name("manifest.json")
+    map_path = art_path.with_name("map.json")
+    manifest = read_json(safe_relative(bundle, manifest_path))
+    actual = {path.name: sha256(safe_relative(bundle, path)).lower() for path in (art_path, map_path)}
+    hashes = {entry["path"]: entry["sha256"].lower() for entry in manifest["files"]}
+    if manifest["map"] != name or any(hashes.get(path) != digest for path, digest in actual.items()):
+        raise ForgeError("The integrated atlas failed its manifest check: " + name)
+    data = read_json(safe_relative(bundle, map_path))
+    if (data["Name"] != name or data["ContractVersion"] != 1
+            or "project_atlas_map" in data["Header"] or data["SourceGaps"]):
+        raise ForgeError("The integrated atlas must be a complete original provider: " + name)
+    original = {tile["Id"]: tile for tile in data["Metatiles"]}
+    indices = {(entry["TileId"], entry["Palette"]) for entry in data["Atlas"]}
+    projected = []
+    for tile in infos:
+        parent = original.get(tile.get("source"))
+        if parent is None or parent["LayerType"] not in (0, 1, 2) or len(parent["Tiles"]) != 8:
+            raise ForgeError("The slot has no valid integrated metatile: " + str(tile.get("source")))
+        keys = {(ref["TileId"], ref["Palette"]) for ref in parent["Tiles"]}
+        keys.add((0x14,3) if parent["LayerType"] == 0 else (0,0))
+        if not keys <= indices:
+            raise ForgeError("The shared atlas lacks one of the metatile's tiles: " + str(parent["Id"]))
+        behavior = tile.get("behavior", 0)
+        projected.append(dict(parent, Id=tile["index"], Behavior=behavior,
+                              RawAttributes=(parent["RawAttributes"] & 0xff00) | behavior))
+    return data, projected, data["Atlas"]
+
+
+def compose_metatile(x, y, meta, atlas_index):
+    layer = meta["LayerType"]
+    unused = (3,1,2)[layer]
+    layers = ((2,1),(3,2),(3,1))[layer]
+    filler = dict(Raw=0x3014, TileId=0x14, Palette=3, FlipH=False, FlipV=False) if layer == 0 else (
+        dict(Raw=0, TileId=0, Palette=0, FlipH=False, FlipV=False))
+    parts = [(unused, filler)]*4 + [(layers[slot//4], tile) for slot,tile in enumerate(meta["Tiles"])]
+    return [dict(X=x*2+q%2,Y=y*2+(q%4)//2,Background=bg,RawTile=ref["Raw"],
+                 AtlasIndex=atlas_index[(ref["TileId"],ref["Palette"])],FlipH=ref["FlipH"],FlipV=ref["FlipV"])
+            for q,(bg,ref) in enumerate(parts)]
+
+
+def authored_tiles(bundle, art_path, infos, name):
     with Image.open(safe_relative(bundle, art_path)) as opened:
         sheet = opened.convert("RGBA")
     if sheet.width % CELL_SIZE or sheet.height % CELL_SIZE or sheet.width == 0:
@@ -75,8 +152,48 @@ def compile_map(bundle, name, expected_id):
             entries.append(dict(Index=micro, TileId=micro, Palette=0, Source=art_path.as_posix(), LocalTile=micro))
         # Publish the same eight-slot shape and transparent filler used by
         # the existing border renderer when the camera sees outside this map.
-        metatiles.append(dict(Id=index, Tileset="ProjectTerrain", RawAttributes=0x1000, Behavior=0,
+        behavior = tile.get("behavior", 0)
+        metatiles.append(dict(Id=index, Tileset="ProjectTerrain", RawAttributes=0x1000 | behavior, Behavior=behavior,
                               LayerType=1, Tiles=refs + [transparent] * 4))
+
+    return atlas, metatiles, entries
+
+
+def compile_map(bundle, name, expected_id):
+    spec, spec_path, art_path = read_spec(bundle, name)
+    if spec["schema"] != 1 or spec["name"] != name or spec["id"] != expected_id:
+        raise ForgeError("Map registration does not match authored metadata: " + name)
+    kind = spec.get("kind", "route")
+    if kind not in ("route", "interior") or ("shop" in spec and kind != "interior"):
+        raise ForgeError("Unknown authored map kind or invalid indoor service: " + name)
+    rows, tiles = spec["rows"], spec["tiles"]
+    if not rows or not rows[0] or any(len(row) != len(rows[0]) for row in rows):
+        raise ForgeError("Terrain must be a rectangular matrix: " + name)
+    border = spec["border"]
+    border = [border]*4 if isinstance(border,str) else border
+    if len(border) != 4 or any(symbol not in tiles for row in [*rows,border] for symbol in row):
+        raise ForgeError("Unknown terrain symbol or border: " + name)
+    width, height = len(rows[0]), len(rows)
+    infos = sorted(tiles.values(), key=lambda tile: tile["index"])
+    if len(infos) > 128 or [tile["index"] for tile in infos] != list(range(len(infos))):
+        raise ForgeError("The 8-pixel atlas needs unique, consecutive terrain indices: " + name)
+    if any(tile["collision"] not in (0, 1) for tile in infos) or any(tiles[s]["collision"] != 1 for s in border):
+        raise ForgeError("Terrain needs an explicit floor or wall; the outside border must block travel.")
+    for tile in infos:
+        behavior = tile.get("behavior", 0)
+        if behavior not in (0, 0x65, 0x80) or (behavior == 0x65 and tile["collision"]) or (
+                behavior == 0x80 and tile["collision"] != 1):
+            raise ForgeError("Invalid authored threshold or counter terrain: " + name)
+    source_paths = [spec_path, art_path]
+    shared = spec.get("reuse_atlas")
+    if shared:
+        source_paths.extend((art_path.with_name("map.json"), art_path.with_name("manifest.json")))
+        source, metatiles, entries = integrated_tiles(bundle, art_path, infos, shared)
+        atlas = None
+    else:
+        source = None
+        atlas, metatiles, entries = authored_tiles(bundle, art_path, infos, name)
+    atlas_index = {(entry["TileId"], entry["Palette"]): entry["Index"] for entry in entries}
 
     cells, draw = [], []
     for y, row in enumerate(rows):
@@ -86,10 +203,13 @@ def compile_map(bundle, name, expected_id):
             elevation = 0 if collision else 3
             cells.append(dict(X=x, Y=y, Raw=index | collision << 10 | elevation << 12,
                               MetatileId=index, Collision=collision, Elevation=elevation))
-            for q in range(4):
-                micro = index * 4 + q + 1
-                draw.append(dict(X=x * 2 + q % 2, Y=y * 2 + q // 2, Background=3, RawTile=micro,
-                                 AtlasIndex=micro, FlipH=False, FlipV=False))
+            if source:
+                draw.extend(compose_metatile(x, y, metatiles[index], atlas_index))
+            else:
+                for q in range(4):
+                    micro = index * 4 + q + 1
+                    draw.append(dict(X=x * 2 + q % 2, Y=y * 2 + q // 2, Background=3, RawTile=micro,
+                                     AtlasIndex=micro, FlipH=False, FlipV=False))
 
     map_hash = sha256(safe_relative(bundle, spec_path))
     signs, scripts, dialogues = [], [], []
@@ -116,18 +236,51 @@ def compile_map(bundle, name, expected_id):
         dialogues.append(dict(provenance, id=text_id, rawText=r"\n".join(lines),
                               displayText="\n".join(lines), controls=[]))
 
+    warps, objects = [], []
+    for warp in spec.get("warps", []):
+        x, y, target = warp["x"], warp["y"], warp["warp"]
+        if kind != "interior" or (x, y) in positions or not (0 <= x < width and y == height-1) or target < 0:
+            raise ForgeError("Invalid authored interior threshold: " + name)
+        positions.add((x, y))
+        if tiles[rows[y][x]].get("behavior") != 0x65 or cells[(y-1)*width+x]["Collision"] != 0:
+            raise ForgeError("An interior needs a down-arrow threshold with clear return space: " + name)
+        warps.append(dict(x=x, y=y, elevation=3, dest_map=warp["map"], dest_warp_id=target))
+    if kind == "interior" and not warps:
+        raise ForgeError("An interior needs a return warp: " + name)
+    if sum(tile.get("behavior", 0) == 0x65 for row in rows for tile in map(tiles.get, row)) != len(warps):
+        raise ForgeError("Every exit threshold must have a warp: " + name)
+    if "shop" in spec:
+        provenance = dict(schemaVersion=1, sourcePath=spec_path.as_posix(), sourceLine=0, sourceSha256=map_hash)
+        actor, script, texts = compile_shop(bundle, spec, cells, width, height, provenance)
+        objects.append(actor)
+        scripts.append(script)
+        dialogues.extend(texts)
+
     sources = [dict(Path=path.as_posix(), Sha256=sha256(safe_relative(bundle, path)),
-                    Bytes=safe_relative(bundle, path).stat().st_size) for path in [spec_path, art_path]]
+                    Bytes=safe_relative(bundle, path).stat().st_size) for path in source_paths]
     header = dict(id=expected_id, name=name, display_name=spec["title"], layout="LAYOUT_" + expected_id[4:],
-                  music=spec["music"], map_type="MAP_TYPE_ROUTE", battle_scene="MAP_BATTLE_SCENE_NORMAL",
-                  show_map_name=True, allow_running=True, allow_cycling=False, allow_escaping=False,
-                  connections=[], object_events=[], warp_events=[], coord_events=[], bg_events=signs)
+                  music=spec["music"], map_type="MAP_TYPE_INDOOR" if kind == "interior" else "MAP_TYPE_ROUTE",
+                  battle_scene="MAP_BATTLE_SCENE_NORMAL", show_map_name=kind != "interior", allow_running=True,
+                  allow_cycling=False, allow_escaping=False, connections=[], object_events=objects,
+                  warp_events=warps, coord_events=[], bg_events=signs)
+    if "region_map_section" in spec:
+        header["region_map_section"] = spec["region_map_section"]
+    if shared:
+        header["project_atlas_map"] = shared
     data = dict(ContractVersion=1, Name=name, Width=width, Height=height, LayoutVersion="authored",
-                PrimaryTileOffset=512, PrimaryMetatileCount=512, PrimaryPaletteCount=1, Header=header,
+                PrimaryTileOffset=512, PrimaryMetatileCount=512, PrimaryPaletteCount=source["PrimaryPaletteCount"] if source else 1, Header=header,
                 Layout=dict(id=header["layout"], width=width, height=height, layout_version="authored"),
-                Border=[tiles[spec["border"]]["index"]]*4, Tilesets=[], Cells=cells, Metatiles=metatiles,
-                DrawCells=draw, Atlas=entries, PaletteBgr555=[], Animations=[], Sources=sources, SourceGaps=[],
-                AnimationPolicy="Static authored terrain", ColorPolicy="Authored RGBA pixel artwork")
+                Border=[tiles[symbol]["index"] for symbol in border], Tilesets=source["Tilesets"] if source else [],
+                Cells=cells, Metatiles=metatiles,
+                DrawCells=draw, Atlas=entries, PaletteBgr555=source["PaletteBgr555"] if source else [],
+                Animations=[], Sources=sources, SourceGaps=[],
+                AnimationPolicy="Use integrated atlas provider" if source else "Static authored terrain",
+                ColorPolicy=source["ColorPolicy"] if source else "Authored RGBA pixel artwork")
+    if "shop" in spec:
+        entrances = [(warp["x"], warp["y"]) for warp in warps]
+        target = (spec["shop"]["x"], spec["shop"]["y"] + 2)
+        if target not in reachable(data, entrances):
+            raise ForgeError("The shop counter is unreachable from its entrance: " + name)
     return data, atlas, scripts, dialogues
 
 
@@ -186,9 +339,39 @@ def validate_connections(manifest, maps, authored):
         ports[(source_id,direction)] = matched
     for map_id in authored:
         locations = [pos for (source,_),cells in ports.items() if source == map_id for pos in cells]
+        locations.extend((warp["x"], warp["y"]) for warp in maps[map_id]["Header"].get("warp_events", []))
         if not locations or not set(locations) <= reachable(maps[map_id], [locations[0]]):
             raise ForgeError("The authored entrances have no path between them: " + map_id)
     return [dict(Map=mid, Direction=d, Cells=pts) for (mid,d),pts in ports.items()]
+
+
+def validate_warps(maps, authored):
+    result = []
+    for origin in authored:
+        exits = maps[origin]["Header"].get("warp_events", [])
+        for index, warp in enumerate(exits):
+            target = maps.get(warp["dest_map"])
+            entries = (target["Header"].get("warp_events") or []) if target else []
+            destination = warp["dest_warp_id"]
+            if not 0 <= destination < len(entries):
+                raise ForgeError("An authored interior has no destination entry: " + origin)
+            entry = entries[destination]
+            canonical_exit = int(entry["dest_warp_id"])
+            if (entry["dest_map"] != origin or not 0 <= canonical_exit < len(exits) or
+                    (exits[canonical_exit]["dest_map"], exits[canonical_exit]["dest_warp_id"]) !=
+                    (warp["dest_map"], destination)):
+                raise ForgeError("An authored interior must link to its exterior door: " + origin)
+            x, y = entry["x"], entry["y"]
+            width, height = target["Width"], target["Height"]
+            if not (0 <= x < width and 0 <= y < height - 1):
+                raise ForgeError("The exterior door has no arrival tile: " + origin)
+            cell = target["Cells"][y*width+x]
+            behavior = next(tile["Behavior"] for tile in target["Metatiles"] if tile["Id"] == cell["MetatileId"])
+            landing = target["Cells"][(y+1)*width+x]
+            if behavior not in (0x60, 0x69) or landing["Collision"] != 0:
+                raise ForgeError("The exterior door has no walkable forced exit: " + origin)
+            result.append(dict(Map=origin, Index=index, Destination=warp["dest_map"], DestinationWarp=destination))
+    return result
 
 
 def select_inputs(project, plan_path):
@@ -204,8 +387,19 @@ def select_inputs(project, plan_path):
     for name in sorted(authored):
         if not re.fullmatch(r"[A-Z][A-Za-z0-9]*", name):
             raise ForgeError("An authored map needs a named map folder.")
-        _, spec, art = read_spec(project, name)
+        data, spec, art = read_spec(project, name)
         files.extend((spec, art))
+        if "reuse_atlas" in data:
+            if data["reuse_atlas"] not in originals:
+                raise ForgeError("Only registered base resources can provide an integrated atlas.")
+            files.extend((art.with_name("map.json"), art.with_name("manifest.json")))
+        if "shop" in data:
+            files.append(SHOP_CATALOG)
+        for warp in data.get("warps", []):
+            target = warp["name"]
+            if target not in originals:
+                raise ForgeError("An authored interior requires a registered exterior: " + target)
+            files.append(GODOT / "Imported" / target / "map.json")
     for link in manifest["Links"]:
         name = link["SourceName"]
         if name in authored:
@@ -241,9 +435,14 @@ def publish(project, label):
         authored[map_id] = atlas
         events.extend(scripts)
         dialogues.extend(text)
-    for link in manifest["Links"]:
-        name, map_id = link["SourceName"], link["Source"]
+    existing = [(link["SourceName"], link["Source"]) for link in manifest["Links"]]
+    for entry in manifest["Maps"]:
+        spec, _, _ = read_spec(bundle, entry["Name"])
+        existing.extend((warp["name"], warp["map"]) for warp in spec.get("warps", []))
+    for name, map_id in existing:
         if map_id in maps:
+            if maps[map_id]["Name"] != name:
+                raise ForgeError("Existing map does not match its declared identity: " + name)
             continue
         data = read_json(safe_relative(bundle, GODOT / "Imported" / name / "map.json"))
         if data["Header"]["id"] != map_id:
@@ -252,6 +451,7 @@ def publish(project, label):
     if any(link["Destination"] not in maps for link in manifest["Links"]):
         raise ForgeError("An authored connection points to an unregistered destination.")
     ports = validate_connections(manifest, maps, authored)
+    warps = validate_warps(maps, authored)
 
     def emit(payload):
         for map_id, atlas in authored.items():
@@ -259,15 +459,18 @@ def publish(project, label):
             folder = payload / "Imported" / data["Name"]
             folder.mkdir(parents=True)
             write_json(data, folder / "map.json")
-            with (folder / "atlas.png").open("xb") as out:
-                atlas.save(out, format="PNG")
-            files = [dict(path=f,sha256=sha256(folder/f).upper()) for f in ("map.json","atlas.png")]
+            authored_files = ["map.json"]
+            if atlas is not None:
+                with (folder / "atlas.png").open("xb") as out:
+                    atlas.save(out, format="PNG")
+                authored_files.append("atlas.png")
+            files = [dict(path=f,sha256=sha256(folder/f).upper()) for f in authored_files]
             write_json(dict(schema=1, map=data["Name"], files=files), folder / "manifest.json")
         output_events = payload / "Events"
         output_events.mkdir()
         write_json(dict(schemaVersion=1, events=events, dialogues=dialogues,
                         macroSourceSha256=plan["plan_sha256"]), output_events / "project-world.json")
-        write_json(dict(SourcePlan=plan["plan_sha256"], AuthoredMaps=sorted(authored), Ports=ports),
+        write_json(dict(SourcePlan=plan["plan_sha256"], AuthoredMaps=sorted(authored), Ports=ports, Warps=warps),
                    payload / "connections.json")
         output_files = [dict(path=f.relative_to(payload).as_posix(),sha256=sha256(f),bytes=f.stat().st_size)
                         for f in sorted(payload.rglob("*")) if f.is_file()]

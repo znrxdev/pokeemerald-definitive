@@ -65,6 +65,7 @@
     <None Include="../../src/Emerald.Godot/Imported/EstuaryTrail/map.json" Link="WestWorld/EstuaryTrail.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Imported/PetalburgCity/map.json" Link="WestWorld/PetalburgCity.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Imported/RustboroCity/map.json" Link="WestWorld/RustboroCity.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/RustboroSupplyCoop/map.json" Link="WestWorld/RustboroSupplyCoop.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Imported/RustboroCity_PokemonCenter_1F/map.json" Link="WestWorld/RustboroCenter.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Events/center-bindings.json" Link="WestWorld/center-bindings.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/WorldExtensions.json" Link="WestWorld/WorldExtensions.json" CopyToOutputDirectory="PreserveNewest" />

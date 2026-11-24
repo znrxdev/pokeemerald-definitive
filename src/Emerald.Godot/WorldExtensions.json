@@ -4,6 +4,10 @@
     {
       "Name": "EstuaryTrail",
       "Id": "MAP_ESTUARY_TRAIL"
+    },
+    {
+      "Name": "RustboroSupplyCoop",
+      "Id": "MAP_RUSTBORO_CITY_MART"
     }
   ],
   "Links": [

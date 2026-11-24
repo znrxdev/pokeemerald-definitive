@@ -69,6 +69,27 @@
           ]
         }
       ]
+    },
+    {
+      "Map": "MAP_RUSTBORO_CITY_MART",
+      "Section": 10,
+      "Stock": [
+        {
+          "Label": "RustboroSupplyCoop_WalkersStock",
+          "RequiredFlag": null,
+          "Items": [
+            "ITEM_POKE_BALL",
+            "ITEM_GREAT_BALL",
+            "ITEM_POTION",
+            "ITEM_SUPER_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_REPEL",
+            "ITEM_X_DEFENSE"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "name": "RustboroSupplyCoop",
+  "id": "MAP_RUSTBORO_CITY_MART",
+  "title": "Rustboro Supply Co-op",
+  "music": "MUS_POKE_MART",
+  "kind": "interior",
+  "border": [
+    "y",
+    "z",
+    "y",
+    "z"
+  ],
+  "rows": [
+    "abbbcbbbbcbbbbd",
+    "efghiffffighffj",
+    "kfffffffffffffl",
+    "kfffffmmnfffffl",
+    "kfffffffffffffl",
+    "kffopfffffpoffl",
+    "kffqrfffffrqffl",
+    "kfsfffffffffsfl",
+    "kfffffffffffffl",
+    "tuuuuuuvwuuuuux"
+  ],
+  "tiles": {
+    "a": {
+      "index": 0,
+      "source": 528,
+      "collision": 1,
+      "behavior": 0
+    },
+    "b": {
+      "index": 1,
+      "source": 531,
+      "collision": 1,
+      "behavior": 0
+    },
+    "c": {
+      "index": 2,
+      "source": 530,
+      "collision": 1,
+      "behavior": 0
+    },
+    "d": {
+      "index": 3,
+      "source": 533,
+      "collision": 1,
+      "behavior": 0
+    },
+    "e": {
+      "index": 4,
+      "source": 536,
+      "collision": 1,
+      "behavior": 0
+    },
+    "f": {
+      "index": 5,
+      "source": 513,
+      "collision": 0,
+      "behavior": 0
+    },
+    "g": {
+      "index": 6,
+      "source": 552,
+      "collision": 1,
+      "behavior": 0
+    },
+    "h": {
+      "index": 7,
+      "source": 553,
+      "collision": 1,
+      "behavior": 0
+    },
+    "i": {
+      "index": 8,
+      "source": 539,
+      "collision": 1,
+      "behavior": 0
+    },
+    "j": {
+      "index": 9,
+      "source": 541,
+      "collision": 1,
+      "behavior": 0
+    },
+    "k": {
+      "index": 10,
+      "source": 522,
+      "collision": 1,
+      "behavior": 0
+    },
+    "l": {
+      "index": 11,
+      "source": 527,
+      "collision": 1,
+      "behavior": 0
+    },
+    "m": {
+      "index": 12,
+      "source": 577,
+      "collision": 1,
+      "behavior": 128
+    },
+    "n": {
+      "index": 13,
+      "source": 578,
+      "collision": 1,
+      "behavior": 128
+    },
+    "o": {
+      "index": 14,
+      "source": 556,
+      "collision": 1,
+      "behavior": 0
+    },
+    "p": {
+      "index": 15,
+      "source": 555,
+      "collision": 1,
+      "behavior": 0
+    },
+    "q": {
+      "index": 16,
+      "source": 564,
+      "collision": 1,
+      "behavior": 0
+    },
+    "r": {
+      "index": 17,
+      "source": 563,
+      "collision": 1,
+      "behavior": 0
+    },
+    "s": {
+      "index": 18,
+      "source": 549,
+      "collision": 1,
+      "behavior": 0
+    },
+    "t": {
+      "index": 19,
+      "source": 532,
+      "collision": 1,
+      "behavior": 0
+    },
+    "u": {
+      "index": 20,
+      "source": 520,
+      "collision": 1,
+      "behavior": 0
+    },
+    "v": {
+      "index": 21,
+      "source": 534,
+      "collision": 0,
+      "behavior": 101
+    },
+    "w": {
+      "index": 22,
+      "source": 535,
+      "collision": 0,
+      "behavior": 101
+    },
+    "x": {
+      "index": 23,
+      "source": 540,
+      "collision": 1,
+      "behavior": 0
+    },
+    "y": {
+      "index": 24,
+      "source": 544,
+      "collision": 1,
+      "behavior": 0
+    },
+    "z": {
+      "index": 25,
+      "source": 545,
+      "collision": 1,
+      "behavior": 0
+    }
+  },
+  "warps": [
+    {
+      "x": 7,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 2
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 2
+    }
+  ],
+  "shop": {
+    "x": 7,
+    "y": 2,
+    "graphics": "OBJ_EVENT_GFX_MART_EMPLOYEE",
+    "greeting": [
+      "Welcome to the supply co-op!",
+      "What can I get for your trip?"
+    ],
+    "farewell": [
+      "Safe travels!"
+    ]
+  },
+  "region_map_section": "MAPSEC_RUSTBORO_CITY",
+  "reuse_atlas": "PetalburgCity_Mart"
+}
