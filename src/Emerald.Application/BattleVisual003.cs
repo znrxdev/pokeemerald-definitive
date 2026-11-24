@@ -38,6 +38,9 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     public bool Automatic002 {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public AbilityCurePresentation106? AbilityCure106 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? AbilityPopupName { get; init; }
+    private bool ShowsAbilityPopup => AbilityCure106 is not null || AbilityPopupName is not null;
     [System.Text.Json.Serialization.JsonIgnore]
     public bool NativeTackle104=>Kind==BattleVisualKind003.Move&&Move==MoveId.Tackle&&Hit;
     [System.Text.Json.Serialization.JsonIgnore]
@@ -65,14 +68,14 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     // Cue availability records source MIDI provenance separately from native
     // audiovisual equivalence and audible owner verification.
     public BattleSoundCue003 Sound => new(
-        StatChange002?.Sound ?? (AbilityCure106 is not null?SourceAbilityPopup106.Sound:NativeTackle104?SourceTacklePresentation104.Sound:
+        StatChange002?.Sound ?? (ShowsAbilityPopup?SourceAbilityPopup106.Sound:NativeTackle104?SourceTacklePresentation104.Sound:
             NativeGust110 ? SourceGustPresentation110.WindSound :
             Kind==BattleVisualKind003.HitFeedback104?MessageTag008??"SE_EFFECTIVE":
             WallyRecall002 ? SourceWallyPresentation002.RecallSound :
             Kind == BattleVisualKind003.Faint && !WallyFaint002 ? "SE_FAINT" :
             Kind == BattleVisualKind003.ItemUse002 ? "SE_USE_ITEM" :
             Move is { } move ? $"move:{move}:{Kind}" : $"battle:{Kind}"),
-        AbilityCure106 is not null || NativeTackle104 || NativeGust110 || Kind==BattleVisualKind003.HitFeedback104 || WallyRecall002 || Kind == BattleVisualKind003.Faint && !WallyFaint002 ||
+        ShowsAbilityPopup || NativeTackle104 || NativeGust110 || Kind==BattleVisualKind003.HitFeedback104 || WallyRecall002 || Kind == BattleVisualKind003.Faint && !WallyFaint002 ||
             Kind is BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002
             or BattleVisualKind003.ItemUse002 or BattleVisualKind003.StatChange002
             ? BattleSoundAvailability003.SourceMidiRendered : BattleSoundAvailability003.NotAvailable);
@@ -733,6 +736,8 @@ public sealed partial class BattleVisualPlayback003
                     }
                     if(current.PlayerHp==0)Faint(0);
                     if(current.OpponentHp==0)Faint(1);
+                    if (action.KnockoutBoost is { } boost)
+                        AddKnockoutBoost(boost, current);
                 }
                 else if(action.PreventedByConfusion)
                 {
@@ -868,8 +873,8 @@ public sealed partial class BattleVisualPlayback003
                 _knockoutTails002.RemoveAll(t => t.Reaction.Actor == reaction.Actor);
                 _knockoutTails002.Add(new(reaction, _sceneClock002 - current.Duration));
             }
-            if (current.AbilityCure106 is { } cure && current.Duration < SourceAbilityPopup106.DestroyTick)
-                _abilityTails106.Add(new(current.Id, current.Actor, cure.Name, cure.Ability, _sceneClock002 - current.Duration));
+            if (PopupDetails(current) is { } popup && current.Duration < SourceAbilityPopup106.DestroyTick)
+                _abilityTails106.Add(new(current.Id, current.Actor, popup.Name, popup.Ability, _sceneClock002 - current.Duration));
             _shown=current.After;_pending.Dequeue();_tick=0;CompletedEvents++;
             ObservePartySummaryPhase002();
             if(current.Kind is BattleVisualKind003.SendOut or BattleVisualKind003.WildEntrance){if(current.Actor==0)_playerVisible=true;else _opponentVisible=true;}

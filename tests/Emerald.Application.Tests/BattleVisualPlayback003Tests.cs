@@ -442,6 +442,41 @@ public sealed class BattleVisualPlayback003Tests
     }
 
     [Fact]
+    public void KnockoutAbilityUsesTheSharedPopupAndAttackAnimationBeforeReplacement()
+    {
+        var before = Snapshot(foeHp:20);
+        var after = before with { Revision = 2, OpponentIdentity003 = 201, OpponentHp = 60 };
+        var visual = Ready(before);
+        var action = Damage(MoveId.Tackle, 20) with
+        {
+            KnockoutBoost = new(0, SourceSpeciesAbilityRules110.Moxie, new(Stat.Attack, null, 1, 6, 7))
+        };
+        visual.Commit(before, after, Turn(action, NoAction, 60, 0, BattleStatus.Won));
+
+        var clips = visual.Pending.ToArray();
+        var faint = Assert.Single(clips, clip => clip.MessageTag008 == "Faint");
+        var popup = Assert.Single(clips, clip => clip.AbilityPopupName == "Moxie");
+        var animation = Assert.Single(clips, clip => clip.Kind == BattleVisualKind003.StatChange002);
+        var message = Assert.Single(clips, clip => clip.MessageTag008 == "KnockoutAbilityBoost");
+        var replacement = Assert.Single(clips, clip => clip.Kind == BattleVisualKind003.SendOut);
+        Assert.True(faint.Id < popup.Id && popup.Id < animation.Id && animation.Id < message.Id
+            && message.Id < replacement.Id);
+        Assert.Equal(SourceAbilityPopup106.Sound, popup.Sound.Cue);
+        Assert.Equal(new SourceStatItemPresentation002(Stat.Attack, 1), animation.StatChange002);
+        Assert.EndsWith("Attack rose!", message.After.Message);
+
+        for (int tick = 0; tick < 400 && visual.Sample.Event?.Id != popup.Id; tick++)
+            if (!visual.ConfirmMessage()) visual.Advance();
+        Assert.Equal(popup.Id, visual.Sample.Event?.Id);
+        Assert.Equal("Moxie", Assert.Single(visual.Sample.AbilityPopups106!).Ability);
+        visual.Advance(SourceAbilityPopup106.IntroPause);
+        Assert.Equal(animation.Id, visual.Sample.Event?.Id);
+        Assert.Equal(SourceAbilityPopup106.IntroPause, Assert.Single(visual.Sample.AbilityPopups106!).Tick);
+        visual.CompleteForTest();
+        Assert.Equal(after, visual.Sample.Snapshot);
+    }
+
+    [Fact]
     public void SwitchInUsesTheEntryStatusBeforeAnOpponentCanInflictPoison()
     {
         var before = Snapshot();

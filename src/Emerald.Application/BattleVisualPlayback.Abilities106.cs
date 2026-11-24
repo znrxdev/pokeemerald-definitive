@@ -14,9 +14,27 @@ public sealed partial class BattleVisualPlayback003
         foreach (var tail in _abilityTails106)
             (views ??= []).Add(new(tail.Sequence, tail.Actor, tail.Name, tail.Ability,
                 checked((int)(_sceneClock002 - tail.Epoch))));
-        if (clip?.AbilityCure106 is { } cure)
-            (views ??= []).Add(new(clip.Id, clip.Actor, cure.Name, cure.Ability, _tick));
+        if (clip is not null && PopupDetails(clip) is { } popup)
+            (views ??= []).Add(new(clip.Id, clip.Actor, popup.Name, popup.Ability, _tick));
         return views?.AsReadOnly();
+    }
+
+    private static (string Name, string Ability)? PopupDetails(BattleVisualEvent003 clip)
+    {
+        if (clip.AbilityCure106 is { } cure) return (cure.Name, cure.Ability);
+        return clip.AbilityPopupName is { } ability ? (Name(clip.Before, clip.Actor), ability) : null;
+    }
+
+    private void AddKnockoutBoost(KnockoutAbilityBoost boost, CampaignBattleSnapshot current)
+    {
+        string ability = CampaignSummaryMetadata005.Instance.Ability(boost.Ability).Name;
+        var change = boost.Change;
+        var animation = new SourceStatItemPresentation002(change.Stat!.Value, change.After - change.Before);
+        _pending.Enqueue(new(++_nextId, BattleVisualKind003.Outcome, boost.Actor,
+            SourceAbilityPopup106.IntroPause, current, current) { AbilityPopupName = ability });
+        _pending.Enqueue(new(++_nextId, BattleVisualKind003.StatChange002, boost.Actor,
+            animation.Duration, current, current) { StatChange002 = animation });
+        Message("KnockoutAbilityBoost", boost.Actor, current, animation.Message(Name(current, boost.Actor)));
     }
 
     private void AddEndTurnAbilities106(IReadOnlyList<EndTurnAbility106>? results,

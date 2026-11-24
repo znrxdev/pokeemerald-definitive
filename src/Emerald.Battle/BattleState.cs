@@ -53,7 +53,11 @@ public readonly record struct ActionResult(
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] StockpileEffect067? Stockpile=null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? SoakApplied=null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] TwoTurnAction002? TwoTurn002=null,
-    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool AvoidedAirborne002=false);
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool AvoidedAirborne002=false)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public KnockoutAbilityBoost? KnockoutBoost { get; init; }
+}
 public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -524,6 +528,8 @@ public sealed partial class BattleState
         int hpItemStart=_hpItemEvents097.Count;
         _synchronizeReactions067.Clear();
         int acting=player?_attackerIndex:_defenderIndex;
+        int target=player?_defenderIndex:_attackerIndex;
+        ushort targetHpBefore=_participants[target].Hp;
         bool frozenBefore=_participants[acting].Status.Condition==PrimaryStatusCondition.Freeze;
         bool chargedBefore=_participants[acting].Volatile.ChargedMove is not null;
         bool activeHerbBefore=_participants[acting].HeldItem==ItemId.PowerHerb
@@ -535,6 +541,7 @@ public sealed partial class BattleState
         result=CompleteCrashPhase067(result,player);
         result=CompleteMoveStatPhase067(result,player);
         result=CompleteStockpile067(result,player);
+        result=CompleteKnockoutAbility(result,acting,target,targetHpBefore);
         result=CompleteRollout067(result,acting);
         if(!result.Executed||result.Move is not{} resolved||!SourceProtectionRules067.Contains(resolved))_participants[player?_attackerIndex:_defenderIndex].Volatile.ResetProtectionChain();
         var items=result.Executed?RestoreWhiteHerbs067(RawSpeedOrder067(),"MoveEnd"):[];
@@ -900,7 +907,7 @@ public sealed partial class BattleState
                 var p=_participants[id];bool isPoison=p.Status.Condition is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison;
                 if(p.Hp==0||isPoison!=poison||!poison&&p.Status.Condition!=PrimaryStatusCondition.Burn)continue;
                 ApplyStatusResidual067(id);
-                if(IsTerminalResidualKo067(id)){terminal=true;break;}
+                if(IsTerminalKnockout067(id)){terminal=true;break;}
             }
             if(terminal)break;
         }

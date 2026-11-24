@@ -10,7 +10,8 @@ public static class SourceFixedStrikes067
     private sealed record Profile(int Schema,int Generation,Row[] Moves,Dictionary<string,ushort> SupportedAbilities,ushort[] EscalatingMoves,ushort[] PopulationMoves);
     private static readonly Profile Data=Load();
     private static readonly IReadOnlyDictionary<MoveId,int> Counts=Data.Moves.ToDictionary(r=>(MoveId)r.Id,r=>r.Count);
-    public static bool SupportsAbility(ushort ability)=>ability==SourceContactRules067.EffectSpore||Data.SupportedAbilities.Values.Contains(ability);
+    public static bool SupportsAbility(ushort ability) => ability is SourceSpeciesAbilityRules110.Moxie
+        || ability == SourceContactRules067.EffectSpore || Data.SupportedAbilities.Values.Contains(ability);
     private static Profile Load()
     {
         using var stream=typeof(SourceFixedStrikes067).Assembly.GetManifestResourceStream("Emerald.Battle.Data.fixed-strikes-067.json")!;

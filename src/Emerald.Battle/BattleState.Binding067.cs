@@ -32,7 +32,7 @@ public sealed partial class BattleState
                 participant.Volatile.Binding = null;
     }
 
-    private bool IsTerminalResidualKo067(int actor) => _participants[actor].Hp == 0
+    private bool IsTerminalKnockout067(int actor) => _participants[actor].Hp == 0
         && (IsDoubleBattle ? DoublesHpOutcome() != BattleStatus.AwaitingAction
             : !(ReserveAvailable002?.Invoke(actor == 0) ?? false));
 
@@ -64,7 +64,7 @@ public sealed partial class BattleState
                 ClearBindingOnExit067(actor);
             }
 
-            bool terminal = IsTerminalResidualKo067(actor);
+            bool terminal = IsTerminalKnockout067(actor);
             var item = terminal ? null : ResolveHpItem097(actor, "BindingResidual");
             (events ??= []).Add(new(actor, binding.Move, before, after, Item: item));
             if (terminal) break;

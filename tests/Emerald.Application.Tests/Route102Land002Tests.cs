@@ -145,14 +145,16 @@ public sealed class Route102Land002Tests
     }
 
     [Theory]
-    [InlineData(37)]
-    [InlineData(47)]
-    [InlineData(157)]
-    public void OriginalMarillAbilitiesDoNotBlockOrModifyAnOrdinaryLandEncounter(ushort ability)
+    [InlineData(183, 37)]
+    [InlineData(183, 47)]
+    [InlineData(183, 157)]
+    [InlineData(262, SourceSpeciesAbilityRules110.Moxie)]
+    public void BattleOnlyAbilitiesDoNotBlockOrModifyAnOrdinaryLandEncounter(ushort species, ushort ability)
     {
+        var profile = SpeciesCatalog.Get((SpeciesId)species);
         var lead = PartyPokemon.Create(68608314,
-            new((SpeciesId)183, 8, 409, NatureId.Naughty, default, default, ability),
-            [new((int)MoveId.HelpingHand, 20, 20)]);
+            new(profile.Id, 8, ExperienceTables.For(profile.GrowthRate, 8), NatureId.Naughty, default, default, ability),
+            [new((int)MoveId.Tackle, 35, 35)]);
         for (uint seed = 1; seed < 1000; seed++)
         {
             var before = new Sfc32State(0, 0, seed, 1, 1);

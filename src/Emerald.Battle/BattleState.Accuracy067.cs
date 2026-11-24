@@ -43,8 +43,12 @@ public sealed partial class BattleState
             &&members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceAccuracyRules067.NeutralizingGas))
             throw new NotSupportedException("NoGuard under ability suppression requires source review; no state committed.");
         if (members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId is SourceSpeciesAbilityRules110.CompoundEyes
-                or SourceSpeciesAbilityRules110.Swarm or SourceSpeciesAbilityRules110.Rivalry or SourceSpeciesAbilityRules110.QuickFeet)
+                or SourceSpeciesAbilityRules110.Swarm or SourceSpeciesAbilityRules110.Rivalry
+                or SourceSpeciesAbilityRules110.QuickFeet or SourceSpeciesAbilityRules110.Moxie)
             && members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId == SourceAccuracyRules067.NeutralizingGas))
             throw new NotSupportedException("Evolution abilities under field suppression require their source callbacks.");
+        if (members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId == SourceSpeciesAbilityRules110.Moxie)
+            && members.Any(p => p.Hp > 0 && SourceEntryRules067.CopiesPositiveStages(p.Pokemon.AbilityId, p.HeldItem)))
+            throw new NotSupportedException("Move-end boost copying requires the stat reaction phase; no state committed.");
     }
 }

@@ -29,7 +29,7 @@ public sealed class LandWildEncounter067
     private static readonly HashSet<ushort> SupportedLeadAbilities=
         [2,6,19,22,27,28,33,34,36,37,44,47,48,50,51,53,SourceShedSkinRules106.Ability,62,65,66,67,
             SourceSpeciesAbilityRules110.CompoundEyes, SourceSpeciesAbilityRules110.Swarm, SourceSpeciesAbilityRules110.Rivalry,
-            82,90,93,95,155,157];
+            SourceSpeciesAbilityRules110.Moxie, 82,90,93,95,155,157];
     private readonly ApplicationGameState _state;
     private ref Sfc32Random _random=>ref _state.Random;
     private int _steps;
