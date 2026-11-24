@@ -11,26 +11,40 @@ public sealed class PokemonCenterNurse005Tests
 {
     private const string Oldale = "MAP_OLDALE_TOWN_POKEMON_CENTER_1F";
     private const string Petalburg = "MAP_PETALBURG_CITY_POKEMON_CENTER_1F";
+    private const string Rustboro = "MAP_RUSTBORO_CITY_POKEMON_CENTER_1F";
     private static string Corpus(string file) => Path.Combine(AppContext.BaseDirectory, "Petalburg002", file);
     private static SourceEventBundle ReadBundle(string file) => JsonSerializer.Deserialize<SourceEventBundle>(
         File.ReadAllText(file), EventContentCatalog.JsonOptions)!;
     private static WorldMap ReadPetalburgCenter() => ImportedWorldAdapter.Adapt(
         JsonSerializer.Deserialize<ImportedMap>(File.ReadAllText(Corpus("Center.json")))!);
 
+    private static WorldMap ReadWestMap(string file) => ImportedWorldAdapter.Adapt(
+        JsonSerializer.Deserialize<ImportedMap>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "WestWorld", file)))!);
+
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public void SourceNurseChoiceAndHealingWaitUseTheActualParty(bool petalburg, bool accept)
+    [InlineData(Oldale, false)]
+    [InlineData(Oldale, true)]
+    [InlineData(Petalburg, false)]
+    [InlineData(Petalburg, true)]
+    [InlineData(Rustboro, false)]
+    [InlineData(Rustboro, true)]
+    public void SourceNurseChoiceAndHealingWaitUseTheActualParty(string map, bool accept)
     {
-        var map = petalburg ? Petalburg : Oldale;
-        var nurseId = petalburg ? "LOCALID_PETALBURG_NURSE" : "LOCALID_OLDALE_NURSE";
-        var entry = (petalburg ? "PetalburgCity" : "OldaleTown") + "_PokemonCenter_1F_EventScript_Nurse";
-        var source = petalburg ? ReadPetalburgCenter() : LegalNewGameTests.Content().Maps.Find(map)!;
-        var maps = new WorldMapCatalogue([PokemonCenterMaintenance001.Apply(source)]);
+        var (source, healLocation) = map switch
+        {
+            Petalburg => (ReadPetalburgCenter(), "HEAL_LOCATION_PETALBURG_CITY"),
+            Rustboro => (ReadWestMap("RustboroCenter.json"), "HEAL_LOCATION_RUSTBORO_CITY"),
+            _ => (LegalNewGameTests.Content().Maps.Find(map)!, "HEAL_LOCATION_OLDALE_TOWN")
+        };
+        bool afterRival = map != Oldale;
+        var destination = SourceWhiteoutRules067.Destination(healLocation);
+        var nurseId = destination.Healer;
+        var nurse = source.Objects.Single(actor => actor.LocalId == nurseId);
+        var entry = TraversalSession.ScriptFor(nurse);
+        var center = PokemonCenterMaintenance001.Apply(source);
+        var maps = new WorldMapCatalogue(map == Rustboro ? [center, ReadWestMap("RustboroCity.json")] : [center]);
         var bundle = ReadBundle(Path.Combine(LegalNewGameTests.Root, "Events", "oldale-healing-005.json"));
-        if (petalburg)
+        if (afterRival)
         {
             var extras = ReadBundle(Corpus("CenterEvents.json"));
             bundle = bundle with
@@ -42,19 +56,30 @@ public sealed class PokemonCenterNurse005Tests
         }
         var resume = ReadBundle(Path.Combine(LegalNewGameTests.Root,"Events","center-resume-002.json"));
         bundle = bundle with { Events = [..bundle.Events,..resume.Events] };
+        SourceMapScriptDefinition[]? scripts = null;
+        if (map == Rustboro)
+        {
+            string bindings = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "WestWorld", "center-bindings.json"));
+            var bound = ProjectPokemonCenters.Bind(maps, bindings, [bundle]);
+            scripts = bound.MapScripts;
+            bundle = bundle with { Events = [..bundle.Events, ..bound.Bundle.Events] };
+        }
+        else if (map == Petalburg)
+        {
+            scripts = JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(File.ReadAllText(Corpus("CenterLifecycle.json")))!;
+        }
         var content = new EventContentCatalog(bundle, movementEnabled: true, sourceObjectsEnabled: true,
             sceneServicesEnabled: true);
         var world = new WorldState(map, 7, 4, Facing.Up, maps);
         world.MarkFreshNewGame();
         world.SetPlayerIdentity("HOENN", 1);
         var objects = new NativeObjectRegistry();
-        var nurse = maps.Find(map)!.Objects.Single(actor => actor.LocalId == nurseId);
         objects.EnterMap(map, world,
             [new(map, nurse.LocalId, nurse.GraphicsId, nurse.X, nurse.Y, Facing.Down,
                 nurse.MovementType, entry, "", "source", nurse.Flag)]);
 
         var generator = new Sfc32Random(7);
-        var member = CampaignBattleRules066.Create(petalburg ? SpeciesId.Treecko : SpeciesId.Mudkip, 5, ref generator) with
+        var member = CampaignBattleRules066.Create(map == Petalburg ? SpeciesId.Treecko : SpeciesId.Mudkip, 5, ref generator) with
         {
             CurrentHp = 0,
             Status = new(PrimaryStatusCondition.Poison),
@@ -62,13 +87,13 @@ public sealed class PokemonCenterNurse005Tests
         };
         member = member with { Moves = member.Moves.Select(move => move with { CurrentPp = 0 }).ToArray() };
         var party = new PartyState([member]);
-        if (petalburg)
+        if (afterRival)
         {
             var second = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Lotad, 3, ref generator);
             party.Add(second with { CurrentHp = 1, Status = new(PrimaryStatusCondition.Paralysis) });
         }
         var owner = new ApplicationGameState(party, generator.Capture());
-        if (petalburg)
+        if (afterRival)
         {
             owner.CampaignServices005 = new(party) { Acquisition006 = CampaignAcquisitionState006.Fresh() };
             owner.CampaignServices005.Acquisition006.ReceiveSourcePokedex();
@@ -78,17 +103,15 @@ public sealed class PokemonCenterNurse005Tests
         }
         var before = owner.RandomState;
         var events = new WorldEventSession(world, objects, content, owner, options: new(TextSpeed.Instant));
-        if (petalburg)
+        if (scripts is not null)
         {
-            var mapScripts = JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(File.ReadAllText(Corpus("CenterLifecycle.json")))!;
-            var lifecycle = new MapLifecycleSession(world, events, mapScripts, full: true);
+            var lifecycle = new MapLifecycleSession(world, events, scripts, full: true);
             lifecycle.EnterMap();
             for(int tick=0;tick<6;tick++)lifecycle.Tick();
             Assert.Equal("Ready", lifecycle.Snapshot.Phase);
             Assert.Equal("CableClub_OnResume",events.Snapshot.EventId);
             Assert.Equal("EventCompleted",events.Snapshot.LastResult);
-            Assert.Equal("HEAL_LOCATION_PETALBURG_CITY", world.Respawn);
-            var destination = SourceWhiteoutRules067.Destination(world.Respawn!);
+            Assert.Equal(healLocation, world.Respawn);
             Assert.Equal(new HealPosition067(map, 7, 4), destination.Arrival);
             Assert.Equal(nurseId, destination.Healer);
             var blocked = Assert.Single(maps.Find(map)!.Objects, actor => actor.LocalId == PokemonCenterMaintenance001.LocalId);
@@ -160,13 +183,14 @@ public sealed class PokemonCenterNurse005Tests
     }
 
     [Fact]
-    public void BothSourceCenterConsolesOpenTheSameOriginalPcMenu()
+    public void SourceCenterConsolesOpenTheSameOriginalPcMenu()
     {
         var owner = LegalNewGameTests.New(PlayerAvatar.May).GameState;
         var content = new EventContentCatalog(
             ReadBundle(Path.Combine(LegalNewGameTests.Root, "Events", "pc-opening-005-r3.json")),
             movementEnabled: true, sourceObjectsEnabled: true, sceneServicesEnabled: true);
-        var sources = new[] { LegalNewGameTests.Content().Maps.Find(Oldale)!, ReadPetalburgCenter() };
+        var sources = new[] { LegalNewGameTests.Content().Maps.Find(Oldale)!, ReadPetalburgCenter(),
+            ReadWestMap("RustboroCenter.json") };
         var before = owner.RandomState;
         foreach (var map in sources)
         {

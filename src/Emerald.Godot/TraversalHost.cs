@@ -118,11 +118,22 @@ public partial class TraversalHost : Control
             }
             var start=_movementReplay?.Start;
             var existingOwner=menuOwner;
-            if(_normalCampaign){content=ReadCampaignContent();startup=null;}
+            SourceEventBundle[] campaignBundles = [];
+            SourceMapScriptDefinition[] campaignScripts = [];
+            if (_normalCampaign)
+            {
+                campaignBundles = ReadCampaignBundles();
+                var centers = ProjectPokemonCenters.Bind(catalogue,
+                    Godot.FileAccess.GetFileAsString("res://Events/center-bindings.json"), campaignBundles);
+                content = ReadCampaignContent([..campaignBundles, centers.Bundle, PokemonCenterMaintenance001.Content()]);
+                campaignScripts = [..ReadCampaignScripts(), ..centers.MapScripts];
+                startup = null;
+            }
             if(_normalCampaign&&existingOwner?.NewGameProfile is {} profile)
             {
-                var reset=ReadCampaignReset();
-                _session=NewGameSessionFactory.Create(catalogue,content!,profile,reset,ReadCampaignScripts(),ReadCampaignDoors(),ValidateWarpResources,existingOwner.Options);
+                var reset=campaignBundles.SelectMany(bundle=>bundle.Events)
+                    .Last(entry=>entry.Id=="EventScript_ResetAllMapFlags").Program!;
+                _session=NewGameSessionFactory.Create(catalogue,content!,profile,reset,campaignScripts,ReadCampaignDoors(),ValidateWarpResources,existingOwner.Options);
                 existingOwner.NewGameProfile=null;
             }
             else if(_normalCampaign)
@@ -134,7 +145,7 @@ public partial class TraversalHost : Control
 #endif
                 // Only an unpublished load template. It never becomes a new party or invents an OTID.
                 _session=existingOwner?.Session??new(catalogue,"MAP_INSIDE_OF_TRUCK",2,2,eventContent:content,warpResources:ValidateWarpResources,
-                    gameState:ApplicationGameState.Empty(0),mapScripts:ReadCampaignScripts(),doors:ReadCampaignDoors(),options:existingOwner?.Options,deferLifecycle:true,clockState:clock);
+                    gameState:ApplicationGameState.Empty(0),mapScripts:campaignScripts,doors:ReadCampaignDoors(),options:existingOwner?.Options,deferLifecycle:true,clockState:clock);
                 if(existingOwner?.RequestedContinue==true){_requestedLoad=_saveSlot;existingOwner.RequestedContinue=false;}
             }
             else

@@ -31,14 +31,12 @@ public partial class TraversalHost
         .Append("petalburg-furniture-002.json").Append("petalburg-tv-002.json").Append("questionnaire-002.json")
         .Append("project-world.json")
         .Select(f=>JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/"+f),EventContentCatalog.JsonOptions)!).ToArray();
-    private static EventContentCatalog ReadCampaignContent()
+    private static EventContentCatalog ReadCampaignContent(IReadOnlyList<SourceEventBundle> bundles)
     {
-        var bundles=ReadCampaignBundles().Append(PokemonCenterMaintenance001.Content()).ToArray();
         return new(new(1,bundles.SelectMany(b=>b.Events).GroupBy(e=>e.Id).Select(g=>g.Last()).ToArray(),
             bundles.SelectMany(b=>b.Dialogues).GroupBy(d=>d.Id).Select(g=>g.Last()).ToArray(),bundles[0].MacroSourceSha256),
             movementEnabled:true,trainerBattlesEnabled:true,sourceObjectsEnabled:true,sceneServicesEnabled:true);
     }
-    private static DataDrivenEventProgram ReadCampaignReset()=>ReadCampaignBundles().SelectMany(b=>b.Events).Last(e=>e.Id=="EventScript_ResetAllMapFlags").Program!;
     private static SourceMapScriptDefinition[] ReadCampaignScripts() => new[]
     {
         "lifecycle-066.json", "lab-lifecycle-001.json", "route103-lifecycle-001.json",

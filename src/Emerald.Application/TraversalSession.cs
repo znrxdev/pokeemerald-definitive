@@ -404,7 +404,7 @@ public sealed partial class TraversalSession : IEventWarpService
         if(_scriptWarpCompleted==execution)_scriptWarpCompleted=null;
         _scriptWarpFailure=null;
     }
-    private static string ScriptFor(WorldObject source)
+    internal static string ScriptFor(WorldObject source)
     {
         using var json=System.Text.Json.JsonDocument.Parse(source.RawJson);
         return json.RootElement.GetProperty("script").GetString()!;
