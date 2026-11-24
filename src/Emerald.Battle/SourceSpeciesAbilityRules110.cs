@@ -8,6 +8,7 @@ public static class SourceSpeciesAbilityRules110
     public const ushort CompoundEyes = 14;
     public const ushort Swarm = 68;
     public const ushort Rivalry = 79;
+    public const ushort QuickFeet = 95;
 
     internal static uint RivalryPower(DamageInput input)
     {

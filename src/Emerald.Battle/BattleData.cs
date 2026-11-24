@@ -5,7 +5,7 @@ namespace Emerald.Battle;
 public enum MoveId : ushort
 {
     Spikes = 191, ToxicSpikes = 390, StealthRock = 446, StickyWeb = 564, RapidSpin = 229,
-    Pound = 1, Scratch = 10, Gust = 16, SandAttack = 28, Headbutt = 29, Tackle = 33, TailWhip = 39, Growl = 45, Leer = 43,
+    Pound = 1, Scratch = 10, Gust = 16, Snarl = 555, SandAttack = 28, Headbutt = 29, Tackle = 33, TailWhip = 39, Growl = 45, Leer = 43,
     IceBeam = 58, PoisonPowder = 77, SleepPowder = 79, ThunderWave = 86, Toxic = 92,
     Thunderbolt = 85, Meditate = 96, ConfuseRay = 109, Bide = 117, Sludge = 124, Amnesia = 133, Detect = 197, Charm = 204, Yawn = 281,
     Confusion = 93, Teleport = 100, DoubleTeam = 104, QuickAttack = 98, Screech = 103, DisarmingVoice = 574,

@@ -34,7 +34,8 @@ public sealed class PostBattleEvolutionIntegration105Tests
         var source = LegalNewGameTests.Content();
         var bootstrap = new TraversalSession(source.Maps, "MAP_ROUTE101", 14, 12, Facing.Right,
             eventContent: source.Events, warpResources: _ => new(true, "source map fixture"),
-            gameState: ApplicationGameState.Empty(1), doors: source.Doors, options: new(TextSpeed.Instant));
+            gameState: ApplicationGameState.Empty(1), doors: source.Doors, options: new(TextSpeed.Instant),
+            clockState: new WorldClock(() => 10_000));
         var scene = new WorldScenePersistentState(true, null,
             "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F", [], [], null, null, []);
         var campaign = new CampaignStateV1(NewGameSessionFactory.RngContract, scene, new(true, 720), [],
@@ -274,6 +275,68 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Equal(MoveId.Gust, turn.Player.Move);
         Assert.True(turn.Player.Damage!.Value.Damage > 0);
         Assert.Equal((byte)34, loaded.WildBattle!.Battle.PlayerPp[MoveId.Gust]);
+    }
+
+    [Theory]
+    [InlineData(261, 262, 18, 0, 50, 22, MoveId.Snarl)]
+    [InlineData(261, 262, 18, 1, 95, 95, MoveId.Snarl)]
+    [InlineData(261, 262, 18, 2, 155, 153, MoveId.Snarl)]
+    [InlineData(263, 264, 20, 0, 53, 53, MoveId.Slash)]
+    [InlineData(263, 264, 20, 1, 82, 82, MoveId.Slash)]
+    [InlineData(263, 264, 20, 2, 95, 95, MoveId.Slash)]
+    public void FamilyEvolutionProposalRetainsAbilityIdentityAndOffersTheSourceMove(ushort before, ushort after,
+        byte level, byte slot, ushort ability, ushort evolvedAbility, MoveId move)
+    {
+        var state = ApplicationGameState.Empty(91);
+        var member = NearEvolution((SpeciesId)before, level, ability, slot, [new(33, 29, 35)])
+            with { AbilitySlotMask107 = (byte)(1 << slot) };
+        state.Party.Add(member);
+        var batch = new BattleEvolutionBatch105(state, [new(0, member.Personality, (SpeciesId)before, (byte)(level - 1))]);
+        var proposal = Assert.IsType<EvolutionProposal105>(batch.Current);
+        Assert.Equal((SpeciesId)after, proposal.After.Pokemon.Species);
+        Assert.Equal(evolvedAbility, proposal.After.Pokemon.AbilityId);
+        Assert.Equal(slot, proposal.After.AbilitySlot105);
+        Assert.Equal(member.AbilitySlotMask107, proposal.After.AbilitySlotMask107);
+        Assert.Equal(member.Personality, proposal.After.Personality);
+        Assert.Equal(member.Moves, proposal.After.Moves);
+        Assert.Equal(move, Assert.Single(proposal.EligibleMoves));
+    }
+
+    [Theory]
+    [InlineData(261, 262, 17, 50)]
+    [InlineData(263, 264, 19, 53)]
+    public void MissingBattleProfileDefersFamilyEvolutionAndKeepsPostBattleV16Reloadable(
+        ushort before, ushort after, byte level, ushort ability)
+    {
+        var member = NearEvolution((SpeciesId)before, level, ability, 0, [new(33, 35, 35)])
+            with { AbilitySlotMask107 = 1 };
+        var session = Wild(active: member);
+        FinishWild(session);
+        var rng = session.GameState.RandomState;
+        session.StartEvolutionScene105();
+
+        Assert.Null(session.Evolution105);
+        Assert.False(session.EvolutionOwnsInput105);
+        Assert.Null(session.WildBattle);
+        var deferred = Assert.Single(session.EvolutionDeferred107);
+        Assert.Equal((SpeciesId)after, deferred.Target);
+        Assert.Contains("lacks battle presentation resources", deferred.Reason);
+        var current = session.Party.Active!;
+        Assert.Equal((SpeciesId)before, current.Pokemon.Species);
+        Assert.Equal(level + 1, current.Pokemon.Level);
+        Assert.Equal(member.Personality, current.Personality);
+        Assert.Equal(member.AbilitySlotMask107, current.AbilitySlotMask107);
+        Assert.Equal(rng, session.GameState.RandomState);
+        Assert.DoesNotContain(current.Moves, m => m.MoveId is (int)MoveId.Snarl or (int)MoveId.Slash);
+
+        session.Tick(null);
+        var saved = GameSaveIdentityCodec001.Encode(session);
+        using var data = JsonDocument.Parse(saved);
+        Assert.Equal(16, data.RootElement.GetProperty("schemaVersion").GetInt32());
+        var loaded = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(saved), advanceBerryTime002: false);
+        Assert.Equal(saved, GameSaveIdentityCodec001.Encode(loaded));
+        Assert.Equal(session.GameState.RandomState, loaded.GameState.RandomState);
+        Assert.Equal(member.Personality, loaded.Party.Active!.Personality);
     }
 
     [Fact]

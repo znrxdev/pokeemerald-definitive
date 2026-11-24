@@ -39,8 +39,8 @@ public static class SourceConditionalPower067
         }
         if(Rule(move.Id) is "SpeedRatio" or "GyroBall")
         {
-            ushort user=input.AttackerSpeed??ActionOrderResolver.EffectiveSpeed(input.Attacker.CalculateStats().Speed,BattleStages.Default,input.AttackerStatus==PrimaryStatusCondition.Paralysis);
-            ushort target=input.DefenderSpeed??ActionOrderResolver.EffectiveSpeed(input.Defender.CalculateStats().Speed,BattleStages.Default,input.DefenderStatus==PrimaryStatusCondition.Paralysis);
+            ushort user=input.AttackerSpeed??ActionOrderResolver.EffectiveSpeed(input.Attacker.CalculateStats().Speed,BattleStages.Default,input.AttackerStatus,input.Attacker.AbilityId);
+            ushort target=input.DefenderSpeed??ActionOrderResolver.EffectiveSpeed(input.Defender.CalculateStats().Speed,BattleStages.Default,input.DefenderStatus,input.Defender.AbilityId);
             if(Rule(move.Id)=="SpeedRatio")
             {
                 if(target==0)throw new NotSupportedException("Native Electro Ball target-zero division requires review.");

@@ -15,5 +15,17 @@ public static class ActionOrderResolver
     }
     public static int DrawTieIndex(ref Sfc32Random random)=>(int)((24u*random.Next16())>>16);
     public static ushort EffectiveSpeed(ushort speed,byte stage,bool paralyzed)
-    {int effective=BattleStages.Apply(speed,stage);if(paralyzed)effective/=2;return checked((ushort)effective);}
+        => EffectiveSpeed(speed, stage, paralyzed ? PrimaryStatusCondition.Paralysis : PrimaryStatusCondition.None, 0);
+
+    internal static ushort EffectiveSpeed(ushort speed, byte stage, PrimaryStatusCondition status, ushort ability,
+        bool weatherDoublesSpeed = false)
+    {
+        int effective = BattleStages.Apply(speed, stage);
+        if (weatherDoublesSpeed) effective *= 2;
+        if (ability == SourceSpeciesAbilityRules110.QuickFeet && status != PrimaryStatusCondition.None)
+            effective = effective * 3 / 2;
+        else if (status == PrimaryStatusCondition.Paralysis)
+            effective /= 2;
+        return checked((ushort)effective);
+    }
 }

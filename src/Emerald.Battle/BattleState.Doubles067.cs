@@ -71,10 +71,10 @@ public sealed partial class BattleState
     private ushort BattlerSpeed(int id)
     {
         var participant = _participants[id];
-        int speed = BattleStages.Apply(participant.Pokemon.CalculateStats().Speed, participant.Stages[Stat.Speed]);
-        if (participant.Pokemon.AbilityId == SwiftSwim067 && RainAffectsBattle067) speed *= 2;
-        if (participant.Status.Condition == PrimaryStatusCondition.Paralysis) speed /= 2;
-        return checked((ushort)speed);
+        ushort ability = participant.Pokemon.AbilityId;
+        return ActionOrderResolver.EffectiveSpeed(participant.Pokemon.CalculateStats().Speed,
+            participant.Stages[Stat.Speed], participant.Status.Condition, ability,
+            weatherDoublesSpeed: ability == SwiftSwim067 && RainAffectsBattle067);
     }
     private int ComparePending(DoublesMoveChoice067 a,DoublesMoveChoice067 b,int tieIndex)
     {
