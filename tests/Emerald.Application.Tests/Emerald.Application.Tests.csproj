@@ -61,4 +61,11 @@
     <None Include="../../src/Emerald.Godot/Events/questionnaire-002.json" Link="Petalburg002/QuestionnaireEvents.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup><None Update="Corpus/tackle-timeline104.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup>
+    <None Include="../../src/Emerald.Godot/Imported/EstuaryTrail/map.json" Link="WestWorld/EstuaryTrail.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/PetalburgCity/map.json" Link="WestWorld/PetalburgCity.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/RustboroCity/map.json" Link="WestWorld/RustboroCity.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/WorldExtensions.json" Link="WestWorld/WorldExtensions.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Events/project-world.json" Link="WestWorld/project-world.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

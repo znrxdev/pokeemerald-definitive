@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "map": "EstuaryTrail",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "7318CB37346AEA8FF4FEBC656B55C7B320BD916F1B2B366C219BC7E7B2818321"
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "75820984EF853147E222354F1969E051A7D12938EFD66F622C1D59D72AF4F277"
+    }
+  ]
+}

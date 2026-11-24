@@ -79,7 +79,13 @@ public partial class TraversalHost : Control
             var menuOwner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
             _productBindings=menuOwner?.Bindings??ProductControls001.Load(args);_productOptions=menuOwner?.Options;
             _normalCampaign=menuOwner?.NewGameProfile is not null||menuOwner?.RequestedContinue==true||menuOwner?.Session?.IsCampaign==true;
-            foreach(string name in (_replay is not null || _eventReplay is not null ? new[]{"LittlerootTown","Route101","OldaleTown"}:RegisteredMaps()))
+            var extensions = _normalCampaign
+                ? ProjectWorldExtensions.Read(Godot.FileAccess.GetFileAsString("res://WorldExtensions.json"))
+                : null;
+            var mapNames = _replay is not null || _eventReplay is not null
+                ? new[] { "LittlerootTown", "Route101", "OldaleTown" }
+                : RegisteredMaps().Concat(extensions?.Maps.Select(map => map.Name) ?? []);
+            foreach(string name in mapNames)
             {
                 try
                 {
@@ -89,7 +95,9 @@ public partial class TraversalHost : Control
                 catch(Exception ex) when(name!="LittlerootTown" && _replay is null && _eventReplay is null)
                 {GD.Print($"REGISTERED_MAP_UNAVAILABLE {name}: {ex.Message}");}
             }
-            var catalogue=new WorldMapCatalogue(_maps.Values.Select(ImportedWorldAdapter.Adapt).Select(m=>_normalCampaign?PokemonCenterMaintenance001.Apply(m):m));
+            var maps = _maps.Values.Select(ImportedWorldAdapter.Adapt)
+                .Select(map => _normalCampaign ? PokemonCenterMaintenance001.Apply(map) : map);
+            var catalogue = extensions?.Apply(maps) ?? new WorldMapCatalogue(maps);
             var content=_replay is null?EventContentCatalog.Read(Godot.FileAccess.GetFileAsString("res://Events/source-events.json")):null;
             InteriorStartupState? startup=null;
             if(_replay is null && _eventReplay is null)

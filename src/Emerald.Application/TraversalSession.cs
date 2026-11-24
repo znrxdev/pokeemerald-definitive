@@ -55,16 +55,20 @@ public sealed partial class TraversalSession : IEventWarpService
         using var header = System.Text.Json.JsonDocument.Parse(Catalogue.Find(_world.CurrentMap)!.OriginalHeaderJson);
         var fields = header.RootElement;
         return fields.TryGetProperty("show_map_name", out var show) && show.GetBoolean()
-            && fields.TryGetProperty("region_map_section", out var section) && section.GetString() is {} id
-            ? FieldRegionMapSession008.NameOf(id) : null;
+            ? DisplayLocationName(fields) : null;
     }
     public string SaveLocationName013(string mapId)
     {
         if (Catalogue.Find(mapId) is not {} map) return mapId;
         using var header = System.Text.Json.JsonDocument.Parse(map.OriginalHeaderJson);
-        if (header.RootElement.TryGetProperty("region_map_section", out var section) && section.GetString() is {} id)
-            return FieldRegionMapSession008.NameOf(id) ?? map.Name;
-        return map.Name;
+        return DisplayLocationName(header.RootElement) ?? map.Name;
+    }
+    private static string? DisplayLocationName(System.Text.Json.JsonElement header)
+    {
+        if (header.TryGetProperty("display_name", out var name))
+            return name.GetString();
+        return header.TryGetProperty("region_map_section", out var section) && section.GetString() is {} id
+            ? FieldRegionMapSession008.NameOf(id) : null;
     }
     public IReadOnlyList<SourceMetatileChange> MetatileChanges=>_world.MetatileChanges;
     public WorldCell? EffectiveCell(int x,int y)=>_world.EffectiveCell(_world.CurrentMap,x,y);

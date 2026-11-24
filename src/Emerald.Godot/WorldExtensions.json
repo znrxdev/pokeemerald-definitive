@@ -1,0 +1,43 @@
+{
+  "Schema": 1,
+  "Maps": [
+    {
+      "Name": "EstuaryTrail",
+      "Id": "MAP_ESTUARY_TRAIL"
+    }
+  ],
+  "Links": [
+    {
+      "Source": "MAP_PETALBURG_CITY",
+      "SourceName": "PetalburgCity",
+      "Direction": "left",
+      "Destination": "MAP_ESTUARY_TRAIL",
+      "Offset": -4,
+      "Replaces": "MAP_ROUTE104"
+    },
+    {
+      "Source": "MAP_ESTUARY_TRAIL",
+      "SourceName": "EstuaryTrail",
+      "Direction": "right",
+      "Destination": "MAP_PETALBURG_CITY",
+      "Offset": 4,
+      "Replaces": null
+    },
+    {
+      "Source": "MAP_ESTUARY_TRAIL",
+      "SourceName": "EstuaryTrail",
+      "Direction": "up",
+      "Destination": "MAP_RUSTBORO_CITY",
+      "Offset": 0,
+      "Replaces": null
+    },
+    {
+      "Source": "MAP_RUSTBORO_CITY",
+      "SourceName": "RustboroCity",
+      "Direction": "down",
+      "Destination": "MAP_ESTUARY_TRAIL",
+      "Offset": 0,
+      "Replaces": "MAP_ROUTE104"
+    }
+  ]
+}

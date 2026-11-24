@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "name": "EstuaryTrail",
+  "id": "MAP_ESTUARY_TRAIL",
+  "title": "Estuary Trail",
+  "music": "MUS_ROUTE101",
+  "art": "tiles.png",
+  "border": "T",
+  "tiles": {
+    "g": {
+      "index": 0,
+      "collision": 0
+    },
+    "G": {
+      "index": 1,
+      "collision": 0
+    },
+    ".": {
+      "index": 2,
+      "collision": 0
+    },
+    ":": {
+      "index": 3,
+      "collision": 0
+    },
+    "~": {
+      "index": 4,
+      "collision": 1
+    },
+    "w": {
+      "index": 5,
+      "collision": 1
+    },
+    "s": {
+      "index": 6,
+      "collision": 1
+    },
+    "r": {
+      "index": 7,
+      "collision": 1
+    },
+    "T": {
+      "index": 8,
+      "collision": 1
+    },
+    "t": {
+      "index": 9,
+      "collision": 1
+    },
+    "#": {
+      "index": 10,
+      "collision": 1
+    },
+    "=": {
+      "index": 11,
+      "collision": 0
+    },
+    "|": {
+      "index": 12,
+      "collision": 0
+    },
+    "f": {
+      "index": 13,
+      "collision": 0
+    },
+    "!": {
+      "index": 14,
+      "collision": 1
+    }
+  },
+  "rows": [
+    "tTtTtTtTtTtTt.....:TtTtTtTtTtTtT",
+    "TtTtTGTtTtTtT...:..tTtTtTtGtTtTt",
+    "tTtgtTtTfggGg.:....gGGgTgTtTGTtT",
+    "TGTgTtTtGGgfg....!:gfgGtTtTtgtTt",
+    "tTtGtTgTG#GGg...:.GgggGTtTtTgTtT",
+    "TtTG#GGgggGgG.:...gG#ggtTgTtgtTt",
+    "tTtggGgGGgg#G.....gfgGfgggGgGTgT",
+    "TtTrssrssrssrs|||GgggGgGGgfgGtTt",
+    "tTt~w~~~w~~~w~|||~sG#ggGgGG#gTtT",
+    "TtT~~w~~~w~~~w|||w~~~s#gg#gGGtTt",
+    "tGt~~~w~~~w~~~|||~w~~~sG#ggG#TtT",
+    "TtTw~~~w~~~w~~|||~~w~~~rGrwwrtTt",
+    "tTt~w~~~w~~~w~|||~~~w~rgrww~rTtT",
+    "TtTg~w~~~w~~~w|||w~sgGGrww~wftgt",
+    "tTtGggssrs#rsg|||GgggGrww~wwrTtT",
+    "TtTgGGg#gGfGGg....!....r~ww~rtTt",
+    "tTtgGgGGgggGgG..:.....:======...",
+    "TGTgggGgTtTtfG:.....:..======...",
+    "tTtGGgggtTtTgggG..:.ggGr~wwrgTtT",
+    "TtTGgGGgTtTtGGgg:...G#r~ww~#gfTt",
+    "tTtggfgGtgtTGgGG...fgGrww~wrGTgT",
+    "TtTGgggGgGGgggGgGfgggGrw~wrtTtTt",
+    "tTtgGGgggGgGGfggGgGf#ggrwrGTtTtT",
+    "TtTtTtTtg#gGgGGgggGgGGfgTtTtTtTt",
+    "tGtTtTtTfGgggGgGfg#gGgGGtTtTtTtT",
+    "TtTtTtgtGgGGgggGgGGgggGgTtTgTtTt",
+    "tTtTgTtTtTtgtTtTtTgTtTtTtgtTtTtT",
+    "TtTtTtTtTtTtTtTtTtTtTtTtTtTtTtTt"
+  ],
+  "signs": [
+    {
+      "x": 18,
+      "y": 15,
+      "lines": [
+        "ESTUARY TRAIL",
+        "North boardwalk to Rustboro."
+      ]
+    },
+    {
+      "x": 17,
+      "y": 3,
+      "lines": [
+        "ESTUARY TRAIL",
+        "East boardwalk to Petalburg."
+      ]
+    }
+  ]
+}
