@@ -220,13 +220,9 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         if(special=="DoPCTurnOffEffect"){_pcScreen001.TurnOff();return true;}
         if(special.StartsWith("Pokemart:",StringComparison.Ordinal))
         {
-            string expected=world.CurrentMap switch
-            {
-                "MAP_OLDALE_TOWN_MART"=>"OldaleTown_Mart_Pokemart_"+(world.HasFlag("FLAG_ADVENTURE_STARTED")?"Expanded":"Basic"),
-                "MAP_PETALBURG_CITY_MART"=>"PetalburgCity_Mart_Pokemart_"+(world.HasFlag("FLAG_PETALBURG_MART_EXPANDED_ITEMS")?"Expanded":"Basic"),
-                _=>throw new NotSupportedException("No reviewed shop in the current map.")
-            };
-            if(special[9..]!=expected)throw new NotSupportedException("The shop list does not match the current source story condition.");
+            var expected = SourceShopCatalog.Select(world.CurrentMap, world.HasFlag);
+            if (special[9..] != expected.Label)
+                throw new NotSupportedException("The shop list does not match the current source story condition.");
             var items=SourceCampaignServiceLowering001.ReadPublishedPokemart(new(EventOpCode.Special,special,Argument2:argument));
             return Menus001.Execute(execution,"Mart",items.Select(ItemCatalog.ResolveRuntimeId).ToArray());
         }

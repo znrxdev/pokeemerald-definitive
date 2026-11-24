@@ -31,9 +31,5 @@
     "src/shop.c": "8d5995e9e06ab4234fb1788f6f637d0995682cd8c154d57540bfc869ed00e81a",
     "src/tv.c": "b776e416dd5d95ec287ced576f8504ea3e8ab4ffb18bc85b5e4e84145cc0e0d4"
   },
-  "ShopSections": {
-    "MAP_OLDALE_TOWN_MART": 1,
-    "MAP_PETALBURG_CITY_MART": 7
-  },
   "Scope": "Known NewGame-cleared records, capture, shopping and daily NumberOne/WorldOfMasters. No record mixing, post-Champion news or broadcast UI."
 }

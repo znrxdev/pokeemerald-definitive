@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Emerald.Core;
 
 namespace Emerald.World;
 
@@ -149,17 +150,10 @@ public static class SourceCampaignServiceLowering001
 
     public static string[] ReadPublishedPokemart(EventOperation operation)
     {
-        string[] basic=["ITEM_POTION","ITEM_ANTIDOTE","ITEM_PARALYZE_HEAL","ITEM_AWAKENING"];
-        string[] petalburg=["ITEM_POKE_BALL","ITEM_POTION","ITEM_ANTIDOTE","ITEM_PARALYZE_HEAL","ITEM_AWAKENING",
-            "ITEM_ESCAPE_ROPE","ITEM_REPEL","ITEM_X_SPEED","ITEM_X_ATTACK","ITEM_X_DEFENSE","ITEM_ORANGE_MAIL"];
-        string[] expected=operation.Argument switch
-        {
-            "Pokemart:OldaleTown_Mart_Pokemart_Basic"=>basic,
-            "Pokemart:OldaleTown_Mart_Pokemart_Expanded"=>new[]{"ITEM_POKE_BALL"}.Concat(basic).ToArray(),
-            "Pokemart:PetalburgCity_Mart_Pokemart_Basic"=>petalburg,
-            "Pokemart:PetalburgCity_Mart_Pokemart_Expanded"=>new[]{"ITEM_POKE_BALL","ITEM_GREAT_BALL","ITEM_POTION","ITEM_SUPER_POTION"}.Concat(petalburg.Skip(2)).ToArray(),
-            _=>throw new NotSupportedException("This published shop has no reviewed Application consumer.")
-        };
+        const string prefix = "Pokemart:";
+        if (operation.Code != EventOpCode.Special || !operation.Argument.StartsWith(prefix, StringComparison.Ordinal))
+            throw new NotSupportedException("Expected a published shop operation.");
+        var expected = SourceShopCatalog.GetInventory(operation.Argument[prefix.Length..]).Items;
         string[] items;
         try{items=JsonSerializer.Deserialize<string[]>(operation.Argument2)??throw new InvalidDataException("Missing shop items.");}
         catch(JsonException ex){throw new InvalidDataException("Invalid published shop list.",ex);}

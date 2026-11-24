@@ -75,9 +75,9 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
     }
 
     public static IReadOnlyList<CampaignItemDefinition001> StockOldale(bool adventureStarted)
-        => Array.AsReadOnly(adventureStarted
-            ? new[] { Describe(ItemId.PokeBall) }.Concat(EarlyMedicine).ToArray()
-            : EarlyMedicine.ToArray());
+        => Array.AsReadOnly(SourceShopCatalog.Select("MAP_OLDALE_TOWN_MART",
+            flag => adventureStarted && flag == "FLAG_ADVENTURE_STARTED")
+            .Items.Select(ItemCatalog.ResolveRuntimeId).Select(Describe).ToArray());
 
     internal static bool CanTransferLooseItem002(ItemId item)
     {

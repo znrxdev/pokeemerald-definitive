@@ -31,22 +31,21 @@ public sealed class TelevisionState002
 public static class SourceTelevisionRules002
 {
     private sealed record Document(int Schema,string Profile,int Slots,int TemporarySlot,
-        Dictionary<string,int> Constants,Dictionary<string,string> SourceHashes,Dictionary<string,byte> ShopSections);
+        Dictionary<string,int> Constants,Dictionary<string,string> SourceHashes);
     private static readonly Document Data=Load();
     private static Document Load()
     {
         using var stream=typeof(SourceTelevisionRules002).Assembly.GetManifestResourceStream(
             "Emerald.Core.Data.television-rules-002.json")??throw new InvalidDataException("TV source contract absent.");
         var d=JsonSerializer.Deserialize<Document>(stream);
-        if(d is not{Schema:1,Profile:TelevisionState002.Contract,Slots:25,TemporarySlot:24,SourceHashes.Count:17,ShopSections.Count:2}||
+        if(d is not{Schema:1,Profile:TelevisionState002.Contract,Slots:25,TemporarySlot:24,SourceHashes.Count:17}||
             !new[]{5,3,21,22,23,25,37}.SequenceEqual(new[]{"NUM_NORMAL_TVSHOW_SLOTS","SMARTSHOPPER_NUM_ITEMS",
                 "TVSHOW_POKEMON_TODAY_CAUGHT","TVSHOW_SMART_SHOPPER","TVSHOW_POKEMON_TODAY_FAILED",
                 "TVSHOW_WORLD_OF_MASTERS","TVSHOW_NUMBER_ONE"}.Select(k=>d.Constants[k])))
             throw new InvalidDataException("Unreviewed TV source contract.");
         return d;
     }
-    public static byte ShopSection(string map)=>Data.ShopSections.TryGetValue(map,out byte section)?section:
-        throw new NotSupportedException("TV shop header has not been source-projected: "+map);
+    public static byte ShopSection(string map) => SourceShopCatalog.RegionSection(map);
     public static void Validate(IReadOnlyList<TvShow002?> shows)
     {
         if(shows is null||shows.Count!=Data.Slots)throw new InvalidDataException("TV needs exactly 25 source slots.");

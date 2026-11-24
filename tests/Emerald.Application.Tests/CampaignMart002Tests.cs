@@ -82,6 +82,55 @@ public sealed class CampaignMart002Tests
         Assert.Empty(owner.Inventory.Snapshot());
     }
 
+    [Theory]
+    [InlineData("PetalburgCity_Mart_Pokemart_Basic", false)]
+    [InlineData("OldaleTown_Mart_Pokemart_Expanded", false)]
+    [InlineData("OldaleTown_Mart_Pokemart_Basic", true)]
+    public void AShopScriptWithTheWrongMapOrStoryStageCannotOpenTheMenu(string label, bool expanded)
+    {
+        const string map = "MAP_OLDALE_TOWN_MART";
+        var world = new WorldState(map, 1, 5, Facing.Up, LegalNewGameTests.Content().Maps);
+        if (expanded) world.SetFlag("FLAG_ADVENTURE_STARTED");
+        var owner = State();
+        var clock = new WorldClock(() => 10_000);
+        var services = new SourceSceneSpecials(world, new(clock), clock, new(world, owner), owner,
+            new(), new(), new());
+        var validElsewhere = SourceShopCatalog.GetInventory(label);
+        var rng = owner.RandomState;
+
+        Assert.Throws<NotSupportedException>(() => services.Execute("clerk", "Pokemart:" + label,
+            JsonSerializer.Serialize(validElsewhere.Items)));
+
+        Assert.False(services.Menus001.IsOpen);
+        Assert.Equal(rng, owner.RandomState);
+        Assert.Equal(3000u, owner.Wallet.Money);
+        Assert.Empty(owner.Inventory.Snapshot());
+    }
+
+    [Fact]
+    public void RegisteredLabelCannotPublishAReorderedOrSubstitutedStockList()
+    {
+        var stock = SourceShopCatalog.Select("MAP_PETALBURG_CITY_MART", _ => true);
+        var operation = new EventOperation(EventOpCode.Special, "Pokemart:" + stock.Label,
+            Argument2: JsonSerializer.Serialize(stock.Items));
+
+        Assert.Equal(Stock(true, true), SourceCampaignServiceLowering001.ReadPublishedPokemart(operation)
+            .Select(ItemCatalog.ResolveRuntimeId));
+        Assert.Throws<InvalidDataException>(() => SourceCampaignServiceLowering001.ValidatePublishedPokemart(
+            operation with { Argument2 = JsonSerializer.Serialize(stock.Items.Reverse()) }));
+        Assert.Throws<InvalidDataException>(() => SourceCampaignServiceLowering001.ValidatePublishedPokemart(
+            operation with { Argument2 = JsonSerializer.Serialize(stock.Items.Skip(1)) }));
+    }
+
+    [Theory]
+    [InlineData("MAP_OLDALE_TOWN_MART", 1)]
+    [InlineData("MAP_PETALBURG_CITY_MART", 7)]
+    public void ShopAndShoppingRecordUseTheSameRegisteredLocation(string map, byte section)
+    {
+        Assert.Equal(section, SourceShopCatalog.RegionSection(map));
+        Assert.Equal(section, SourceTelevisionRules002.ShopSection(map));
+    }
+
     [Fact]
     public void StockStaysBoundToItsOwnerUntilTheOriginalClerkResumes()
     {

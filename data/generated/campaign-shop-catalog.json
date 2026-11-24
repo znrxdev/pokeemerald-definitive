@@ -1,0 +1,74 @@
+{
+  "Schema": 1,
+  "Shops": [
+    {
+      "Map": "MAP_OLDALE_TOWN_MART",
+      "Section": 1,
+      "Stock": [
+        {
+          "Label": "OldaleTown_Mart_Pokemart_Expanded",
+          "RequiredFlag": "FLAG_ADVENTURE_STARTED",
+          "Items": [
+            "ITEM_POKE_BALL",
+            "ITEM_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING"
+          ]
+        },
+        {
+          "Label": "OldaleTown_Mart_Pokemart_Basic",
+          "RequiredFlag": null,
+          "Items": [
+            "ITEM_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING"
+          ]
+        }
+      ]
+    },
+    {
+      "Map": "MAP_PETALBURG_CITY_MART",
+      "Section": 7,
+      "Stock": [
+        {
+          "Label": "PetalburgCity_Mart_Pokemart_Expanded",
+          "RequiredFlag": "FLAG_PETALBURG_MART_EXPANDED_ITEMS",
+          "Items": [
+            "ITEM_POKE_BALL",
+            "ITEM_GREAT_BALL",
+            "ITEM_POTION",
+            "ITEM_SUPER_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_ESCAPE_ROPE",
+            "ITEM_REPEL",
+            "ITEM_X_SPEED",
+            "ITEM_X_ATTACK",
+            "ITEM_X_DEFENSE",
+            "ITEM_ORANGE_MAIL"
+          ]
+        },
+        {
+          "Label": "PetalburgCity_Mart_Pokemart_Basic",
+          "RequiredFlag": null,
+          "Items": [
+            "ITEM_POKE_BALL",
+            "ITEM_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_ESCAPE_ROPE",
+            "ITEM_REPEL",
+            "ITEM_X_SPEED",
+            "ITEM_X_ATTACK",
+            "ITEM_X_DEFENSE",
+            "ITEM_ORANGE_MAIL"
+          ]
+        }
+      ]
+    }
+  ]
+}
