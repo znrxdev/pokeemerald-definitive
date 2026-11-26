@@ -160,6 +160,11 @@ public partial class BattleOverlay066 : Control
             int blend = WallyRecallFrame002?.BackgroundPalette ?? wallySendOut?.BackgroundPalette ?? nativeSendOut?.Frame.Ball.BackgroundPalette ?? 0;
             DrawTexture(_capturePalette008.Texture(_background, blend, 31), Vector2.Zero);
         }
+        if (Visual003?.Event is { AnimatesPursuit: true } pursuit)
+        {
+            float darkness = PursuitPresentation.At(Visual003.Tick, pursuit.PursuitOnSwitch).Darkness;
+            DrawRect(new Rect2(0, 0, 240, BattleLayout001.Commands.Y), new Color(0.03f, 0.015f, 0.12f, darkness));
+        }
         bool revealPlayer=Visual003 is null||Visual003.PlayerVisible||Visual003.Event is{Actor:0,Kind:BattleVisualKind003.SendOut or BattleVisualKind003.Faint};
         bool revealOpponent=Visual003 is null||Visual003.OpponentVisible||Visual003.Event is{Actor:1,Kind:BattleVisualKind003.SendOut or BattleVisualKind003.Faint or BattleVisualKind003.WildEntrance};
         revealPlayer=BounceParticipantVisible002(0,revealPlayer);

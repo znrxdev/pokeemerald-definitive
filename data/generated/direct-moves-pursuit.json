@@ -1,0 +1,32 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "Moves": [
+    {
+      "Id": 228,
+      "Identifier": "PURSUIT",
+      "Name": "Pursuit",
+      "Power": 40,
+      "Accuracy": 100,
+      "Pp": 20,
+      "Type": "TYPE_DARK",
+      "Category": "DAMAGE_CATEGORY_PHYSICAL",
+      "Priority": 0,
+      "Target": "TARGET_SELECTED",
+      "CriticalStage": 0,
+      "AlwaysCritical": false,
+      "InteractionFlags": [
+        "makesContact"
+      ],
+      "PrimaryEffect": "EFFECT_PURSUIT"
+    }
+  ],
+  "SourceHashes": {
+    "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f",
+    "src/battle_util.c": "caf97d3ff3b6c50db917dfe1214b452f94ded609acb3ab16209d9ae414a88abb",
+    "src/battle_move_resolution.c": "4d3cae5c145633a395e02f47e9c3ad88974ec75e3045666b50c8a81910b29c97",
+    "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0",
+    "test/battle/move_effect/pursuit.c": "4a3f30282d828822c827582d3bacc143cada85258dc270bc446f2c2c47001679"
+  },
+  "SourcePlanSha256": "057a222040193f61afd2fa0d54e10ffa889af51951275fca59b8a8c8667a49cf"
+}

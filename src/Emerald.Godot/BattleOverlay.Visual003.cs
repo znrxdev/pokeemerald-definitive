@@ -36,6 +36,11 @@ public partial class BattleOverlay066
             int x = actor == e.Actor ? frame.AttackerX * (e.Actor == 0 ? 1 : -1) : frame.TargetX;
             return (new Vector2(x, 0) + reactionOffset, 1, 1, 1);
         }
+        if (e.AnimatesPursuit)
+        {
+            int x = actor == (e.Actor ^ 1) ? PursuitPresentation.At(Visual003.Tick, e.PursuitOnSwitch).TargetX : 0;
+            return (new Vector2(x, 0) + reactionOffset, 1, 1, 1);
+        }
         if(e.NativeTackle104)
         {
             var frame=SourceTacklePresentation104.At(Visual003.Tick,e.Actor);
@@ -196,6 +201,13 @@ public partial class BattleOverlay066
         if(e.Kind==BattleVisualKind003.Recall){DrawCircle(Anchor003(actor),6+(1-p)*12,new Color(1,.4f,.6f,.25f));return;}
         if(e.NativeTackle104){DrawTackle104(e,Visual003!.Tick);return;}
         if (e.NativeGust110) { DrawGust110(e, Visual003!.Tick); return; }
+        if (e.AnimatesPursuit)
+        {
+            var frame = PursuitPresentation.At(t, e.PursuitOnSwitch);
+            if (frame.ImpactScale > 0)
+                Particle003("impact", target + new Vector2(frame.TargetX, 0), 32, 32, scale: frame.ImpactScale);
+            return;
+        }
         if(e.Kind==BattleVisualKind003.Impact)
         {
             if(e.Move is MoveId.FocusEnergy or MoveId.Growl or MoveId.StringShot or MoveId.SandAttack)return;

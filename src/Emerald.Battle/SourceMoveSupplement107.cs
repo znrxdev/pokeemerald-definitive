@@ -9,7 +9,8 @@ internal static class SourceMoveSupplement107
     private sealed record Document(int Schema, int Generation, SourceDirectMoveCatalog067.Row[] Moves,
         Dictionary<string, string> SourceHashes, string SourcePlanSha256);
     internal static IReadOnlyList<SourceDirectMoveCatalog067.Row> Rows { get; } =
-        Array.AsReadOnly(Load("direct-moves-107.json").Concat(Load("direct-moves-111.json")).ToArray());
+        Array.AsReadOnly(Load("direct-moves-107.json").Concat(Load("direct-moves-111.json"))
+            .Concat(Load("direct-moves-pursuit.json", "EFFECT_PURSUIT", "DAMAGE_CATEGORY_PHYSICAL")).ToArray());
     internal static SourceDirectMoveCatalog067.Row? Find(MoveId id) => Rows.FirstOrDefault(row => row.Id == (ushort)id);
     internal static bool Flag(MoveId id, string name) => Find(id)?.InteractionFlags.Contains(name) == true;
 
@@ -19,7 +20,8 @@ internal static class SourceMoveSupplement107
             throw new NotSupportedException("Wind Rider/Wind Power require their source target callbacks; no command committed.");
     }
 
-    private static IReadOnlyList<SourceDirectMoveCatalog067.Row> Load(string resource)
+    private static IReadOnlyList<SourceDirectMoveCatalog067.Row> Load(string resource,
+        string effect = "EFFECT_HIT", string category = "DAMAGE_CATEGORY_SPECIAL")
     {
         using var stream = typeof(SourceMoveSupplement107).Assembly.GetManifestResourceStream(
             "Emerald.Battle.Data." + resource) ?? throw new InvalidDataException("Missing opening move supplement " + resource);
@@ -27,8 +29,8 @@ internal static class SourceMoveSupplement107
         if (data.Schema != 1 || data.Generation != 9 || data.SourcePlanSha256.Length != 64 ||
             data.SourceHashes.Count == 0 || data.SourceHashes.Values.Any(value => value.Length != 64) ||
             data.Moves.Length == 0 || data.Moves.Select(row => row.Id).Distinct().Count() != data.Moves.Length ||
-            data.Moves.Any(row => row.Id == 0 || row.PrimaryEffect != "EFFECT_HIT" || row.Power == 0 ||
-                row.CriticalStage is < 0 or > 4 || row.Category != "DAMAGE_CATEGORY_SPECIAL"))
+            data.Moves.Any(row => row.Id == 0 || row.PrimaryEffect != effect || row.Power == 0 ||
+                row.CriticalStage is < 0 or > 4 || row.Category != category))
             throw new InvalidDataException("Unreviewed source move supplement.");
         return Array.AsReadOnly(data.Moves);
     }

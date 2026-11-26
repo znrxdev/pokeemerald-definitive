@@ -203,12 +203,19 @@ public sealed partial class TrainerBattleSession
         // before changing identity, HP/PP, party slot or the response RNG.
         var actionRandom=random;var intent=SelectOpponentIntent107(ref actionRandom);
         var opponentMove=Battle.PrepareOpponentMove(intent.Move,incomingPlayer:PlayerParty.Slots[slot]!);
-        Battle.ApplySwitchOut002();
-        SynchronizePlayer();
-        Battle.SwitchPlayer(PlayerParty.Slots[slot]!);
-        PlayerParty.SelectActive(slot);
-        _participatingPlayerSlots.Add(slot);
-        var result = Battle.ResolveOpponentResponse(opponentMove,ref actionRandom);random=actionRandom;
+        var pursuit = Battle.BeginPursuitSwitch(opponentMove, player: false, ref actionRandom);
+        if (Battle.Status == BattleStatus.AwaitingAction)
+        {
+            Battle.ApplySwitchOut002();
+            SynchronizePlayer();
+            Battle.SwitchPlayer(PlayerParty.Slots[slot]!);
+            PlayerParty.SelectActive(slot);
+            _participatingPlayerSlots.Add(slot);
+        }
+        var result = pursuit is { } interception
+            ? Battle.FinishPursuitSwitch(interception, player: false, ref actionRandom)
+            : Battle.ResolveOpponentResponse(opponentMove, ref actionRandom);
+        random=actionRandom;
         LastTrainerDecision=intent.Decision;LastResolvedTurn=result;
         CompleteTurn(result);
         return result;

@@ -57,11 +57,17 @@ public sealed class PartyBattleSession
             throw new InvalidOperationException("The selected party slot is not a legal voluntary switch target.");
         Battle.ValidateVoluntarySwitch002();
         var opponentMove=Battle.PrepareOpponentMove(incomingPlayer:Party.Slots[slot]!);
-        Battle.ApplySwitchOut002();
-        SynchronizeActive();
-        Battle.SwitchPlayer(Party.Slots[slot]!, forced: false);
-        Party.SelectActive(slot);
-        var result = Battle.ResolveOpponentResponse(opponentMove,ref random);
+        var pursuit = Battle.BeginPursuitSwitch(opponentMove, player: false, ref random);
+        if (Battle.Status == BattleStatus.AwaitingAction)
+        {
+            Battle.ApplySwitchOut002();
+            SynchronizeActive();
+            Battle.SwitchPlayer(Party.Slots[slot]!, forced: false);
+            Party.SelectActive(slot);
+        }
+        var result = pursuit is { } interception
+            ? Battle.FinishPursuitSwitch(interception, player: false, ref random)
+            : Battle.ResolveOpponentResponse(opponentMove, ref random);
         SynchronizeActive();
         UpdatePhaseAfterBattleResult();
         return result;

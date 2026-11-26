@@ -271,6 +271,8 @@ public partial class OriginalCampaignSound005
         }
         if (sample.Event is not { Kind: BattleVisualKind003.Move, Move: {} move } clip) return;
         int end = Math.Min(sample.Tick + ticks, clip.Duration);
+        if (clip.AnimatesPursuit && sample.Tick <= PursuitPresentation.ImpactTick && PursuitPresentation.ImpactTick < end)
+            PlayPannedBattleCue002(PursuitPresentation.ImpactSound, clip.Actor ^ 1, mono);
         if (_moveCues008.TryGetValue(move.ToString(), out var cues))
             foreach (var cue in cues)
                 if (cue.Tick >= sample.Tick && cue.Tick < end) Play(cue.Id);

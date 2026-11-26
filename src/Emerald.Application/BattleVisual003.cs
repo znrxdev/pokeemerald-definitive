@@ -45,6 +45,10 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     public bool NativeTackle104=>Kind==BattleVisualKind003.Move&&Move==MoveId.Tackle&&Hit;
     [System.Text.Json.Serialization.JsonIgnore]
     public bool NativeGust110 => Kind == BattleVisualKind003.Move && Move == MoveId.Gust && Hit;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool AnimatesPursuit => Kind == BattleVisualKind003.Move && Move == MoveId.Pursuit && Hit;
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool PursuitOnSwitch { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public long? WaitForKnockout002 { get; init; }
     public bool RequiresConfirmation => !Automatic002 && Kind is (BattleVisualKind003.AppearanceMessage or BattleVisualKind003.Message or BattleVisualKind003.LevelStats);
@@ -70,13 +74,14 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
     public BattleSoundCue003 Sound => new(
         StatChange002?.Sound ?? (ShowsAbilityPopup?SourceAbilityPopup106.Sound:NativeTackle104?SourceTacklePresentation104.Sound:
             NativeGust110 ? SourceGustPresentation110.WindSound :
+            AnimatesPursuit ? PursuitPresentation.ImpactSound :
             Kind==BattleVisualKind003.HitFeedback104?MessageTag008??"SE_EFFECTIVE":
             Kind is BattleVisualKind003.BideCharge or BattleVisualKind003.BideRelease ? BidePresentation.ChargeSound :
             WallyRecall002 ? SourceWallyPresentation002.RecallSound :
             Kind == BattleVisualKind003.Faint && !WallyFaint002 ? "SE_FAINT" :
             Kind == BattleVisualKind003.ItemUse002 ? "SE_USE_ITEM" :
             Move is { } move ? $"move:{move}:{Kind}" : $"battle:{Kind}"),
-        ShowsAbilityPopup || NativeTackle104 || NativeGust110 || Kind==BattleVisualKind003.HitFeedback104 || WallyRecall002 || Kind == BattleVisualKind003.Faint && !WallyFaint002 ||
+        ShowsAbilityPopup || NativeTackle104 || NativeGust110 || AnimatesPursuit || Kind==BattleVisualKind003.HitFeedback104 || WallyRecall002 || Kind == BattleVisualKind003.Faint && !WallyFaint002 ||
             Kind is BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002
             or BattleVisualKind003.ItemUse002 or BattleVisualKind003.StatChange002
             or BattleVisualKind003.BideCharge or BattleVisualKind003.BideRelease
@@ -540,24 +545,24 @@ public sealed partial class BattleVisualPlayback003
         bool playerChanged=after is not null&&before.PlayerIdentity003!=after.PlayerIdentity003;
         bool opponentChanged=after is not null&&before.OpponentIdentity003!=after.OpponentIdentity003;
         bool deferredOpponent=opponentChanged&&turn?.Status is BattleStatus.Won or BattleStatus.Draw;
-        if(playerChanged)
+        var pursuit = turn?.Player.SwitchInterception ?? turn?.Opponent.SwitchInterception;
+        if (playerChanged && pursuit?.Target != 0)
+            SwitchParticipant(before, 0);
+        if (opponentChanged && !deferredOpponent && pursuit?.Target != 1)
+            SwitchParticipant(before, 1);
+
+        CampaignBattleSnapshot SwitchParticipant(CampaignBattleSnapshot outgoing, int actor)
         {
-            if(before.PlayerHp>0)Add(BattleVisualKind003.Recall,0,24,Visual(before));
-            var entered = Visual(Participant(before,final,0) with
-            {
-                PlayerHp = final.PlayerEntryHp003 ?? final.PlayerHp,
-                PlayerStatus = final.PlayerEntryStatus002 ?? final.PlayerStatus
-            });
-            Add(BattleVisualKind003.SendOut,0,BattleEntranceTiming008.SendOutTicks,entered);
-        }
-        if(opponentChanged&&!deferredOpponent)
-        {
-            if(before.OpponentHp>0)Add(BattleVisualKind003.Recall,1,24,Visual(before));
-            Add(BattleVisualKind003.SendOut,1,BattleEntranceTiming008.SendOutTicks,Visual(final with
-            {
-                OpponentHp = final.OpponentEntryHp003 ?? final.OpponentHp,
-                OpponentStatus = final.OpponentEntryStatus002 ?? final.OpponentStatus
-            }));
+            if ((actor == 0 ? outgoing.PlayerHp : outgoing.OpponentHp) > 0)
+                Add(BattleVisualKind003.Recall, actor, 24, Visual(outgoing));
+            var incoming = Participant(actor == 1 && pursuit is null ? final : outgoing, final, actor);
+            var entered = Visual(actor == 0
+                ? incoming with { PlayerHp = final.PlayerEntryHp003 ?? final.PlayerHp,
+                    PlayerStatus = final.PlayerEntryStatus002 ?? final.PlayerStatus }
+                : incoming with { OpponentHp = final.OpponentEntryHp003 ?? final.OpponentHp,
+                    OpponentStatus = final.OpponentEntryStatus002 ?? final.OpponentStatus });
+            Add(BattleVisualKind003.SendOut, actor, BattleEntranceTiming008.SendOutTicks, entered);
+            return entered;
         }
         var current=_pending.Count>0?_pending.Last().After:_shown!;
         bool[] fainted=[false,false];
@@ -580,6 +585,12 @@ public sealed partial class BattleVisualPlayback003
         }
         if(turn is{} resolved)
         {
+            if (pursuit is { } attempted)
+            {
+                string departing = Name(current, attempted.Target);
+                string text = attempted.Target == 0 ? departing + ", come back!" : "The foe withdrew " + departing + "!";
+                Message("PursuitWithdrawal", attempted.Target, current, text, automatic002: true);
+            }
             if(resolved.PlayerItem002 is {} item)
             {
                 string used="You used "+CampaignItemServices001.Describe(item.Item).Name+"!";
@@ -688,8 +699,13 @@ public sealed partial class BattleVisualPlayback003
                     }
                     else if (move == MoveId.Bounce && action.Hit && action.Damage is {TypeMultiplier:>0})
                         Add(BattleVisualKind003.BounceStrike002,actor,SourceBouncePresentation002.StrikeTicks,current,move);
-                    else if (move == MoveId.Gust && (!_battleScenes002 || !action.Hit || action.Damage is not { TypeMultiplier: > 0 }))
+                    else if (move is (MoveId.Gust or MoveId.Pursuit)
+                        && (!_battleScenes002 || !action.Hit || action.Damage is not { TypeMultiplier: > 0 }))
                         Add(BattleVisualKind003.Outcome, actor, 32, current);
+                    else if (move == MoveId.Pursuit)
+                        _pending.Enqueue(new(++_nextId, BattleVisualKind003.Move, actor,
+                            PursuitPresentation.Duration, current, current, move)
+                        { PursuitOnSwitch = action.SwitchInterception is not null });
                     else if (action.AvoidedAirborne002 || move == MoveId.Bounce ||
                         move==MoveId.Tackle&&(!action.Hit||action.Damage is not {TypeMultiplier:>0}))
                         Add(BattleVisualKind003.Outcome,actor,move==MoveId.Tackle?32:30,current);
@@ -720,7 +736,7 @@ public sealed partial class BattleVisualPlayback003
                     }
                     else
                     {
-                        if(move is (MoveId.Tackle or MoveId.Gust or MoveId.Bide)&&action.Hit&&action.Damage is {TypeMultiplier:>0} tackled)
+                        if(move is (MoveId.Tackle or MoveId.Gust or MoveId.Bide or MoveId.Pursuit)&&action.Hit&&action.Damage is {TypeMultiplier:>0} tackled)
                             _pending.Enqueue(new(++_nextId,BattleVisualKind003.HitFeedback104,actor^1,SourceTacklePresentation104.HitFeedbackTicks,current,current,move)
                             {MessageTag008=tackled.TypeMultiplier>1?"SE_SUPER_EFFECTIVE":tackled.TypeMultiplier<1?"SE_NOT_EFFECTIVE":"SE_EFFECTIVE"});
                         else if(move != MoveId.Bounce && action.Hit && MoveCatalog.Get(move).Category!=MoveCategory.Status && action.Damage is {TypeMultiplier:>0})
@@ -783,6 +799,25 @@ public sealed partial class BattleVisualPlayback003
                     Add(BattleVisualKind003.Hp,actor,20,current);
                 }
             }
+            if (pursuit is { } intercepted)
+            {
+                int target = intercepted.Target;
+                SetInterceptionHp(target, intercepted.TargetHp);
+                SetInterceptionHp(target ^ 1, intercepted.AttackerHp);
+                if (intercepted.TargetHp > 0 && (target == 0 ? playerChanged : opponentChanged && !deferredOpponent))
+                    current = SwitchParticipant(current, target);
+            }
+
+            void SetInterceptionHp(int actor, ushort hp)
+            {
+                if (hp != (actor == 0 ? current.PlayerHp : current.OpponentHp))
+                {
+                    current = actor == 0 ? current with { PlayerHp = hp } : current with { OpponentHp = hp };
+                    Add(BattleVisualKind003.Hp, actor, 20, current);
+                }
+                if (hp == 0) Faint(actor);
+            }
+
             if (resolved.RainEndTurn is { } rain)
             {
                 bool ended = rain.TurnsAfter == 0;
@@ -936,6 +971,7 @@ public static class MoveVisualRules003
     {
         MoveId.Surf => SourceSurfAttack002.Duration,
         MoveId.Gust => SourceGustPresentation110.Duration,
+        MoveId.Pursuit => PursuitPresentation.Duration,
         MoveId.Absorb or MoveId.MegaDrain or MoveId.GigaDrain=>72,
         MoveId.ConfuseRay=>76,MoveId.Supersonic=>44,MoveId.FocusEnergy=>56,
         MoveId.WaterGun=>52,MoveId.Ember=>42,MoveId.Confusion=>44,MoveId.Recover=>42,
@@ -947,6 +983,7 @@ public static class MoveVisualRules003
     {
         MoveId.Surf => "Surf",
         MoveId.Gust => "Gust",
+        MoveId.Pursuit => "Pursuit",
         MoveId.Tackle or MoveId.Pound or MoveId.Scratch or MoveId.QuickAttack or MoveId.Peck or MoveId.Bite=>"Contact",
         MoveId.Absorb or MoveId.MegaDrain or MoveId.GigaDrain=>"Drain",
         MoveId.WaterGun=>"WaterProjectile",MoveId.Ember=>"FireProjectile",

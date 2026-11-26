@@ -59,6 +59,9 @@ public readonly record struct ActionResult(
     public KnockoutAbilityBoost? KnockoutBoost { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public BideAction? Bide { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PursuitInterception? SwitchInterception { get; init; }
 }
 public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState)
 {
@@ -315,7 +318,7 @@ public sealed partial class BattleState
         if(Status!=BattleStatus.AwaitingAction)throw new InvalidOperationException("Battle is not awaiting an action.");
         var move=selected??DefaultOpponentMove();
         if(incomingPlayer is not null)PreflightIncoming067((0,new(incomingPlayer)));
-        ValidateSelectedMove(move,false,incomingPlayer);return move;
+        ValidateSelectedMove(move,false,move == MoveId.Pursuit ? null : incomingPlayer);return move;
     }
 
     /// <summary>One response to a player's non-move action; items, switching and failed escape share this turn boundary.</summary>
@@ -327,6 +330,11 @@ public sealed partial class BattleState
         RequireSingles();
         if(Status!=BattleStatus.AwaitingAction)throw new InvalidOperationException("Battle is not awaiting an action.");
         PreflightIncoming067((1,new(incomingOpponent)));
+        if (move == MoveId.Pursuit)
+        {
+            ValidateSelectedMove(move, true);
+            return move;
+        }
         var outgoing=_participants[1];_participants[1]=new(incomingOpponent);
         try{ValidateSelectedMove(move,true);}finally{_participants[1]=outgoing;}
         return move;
@@ -337,23 +345,35 @@ public sealed partial class BattleState
 
     private TurnResult ResolveSingleActionResponse002(MoveId move,bool player,ref Sfc32Random random)
     {
+        if (!PrepareSingleActionResponse002(move, player, ref random))
+            return new(new(false,false,null,null,null),new(false,false,null,null,null),Status,PlayerHp,OpponentHp,random.State);
+        return ExecuteSingleActionResponse002(move, player, ref random);
+    }
+
+    private bool PrepareSingleActionResponse002(MoveId move, bool player, ref Sfc32Random random)
+    {
         RequireSingles();
         if (Status != BattleStatus.AwaitingAction) throw new InvalidOperationException("Battle is not awaiting an action.");
         ValidateSelectedMove(move,player);
         foreach(var participant in _participants)_=SourceTurnOrderRules067.Parameter(participant.HeldItem);
         ResolveEntryEvents067(ref random);
-        if(Status!=BattleStatus.AwaitingAction)return new(new(false,false,null,null,null),new(false,false,null,null,null),Status,PlayerHp,OpponentHp,random.State);
+        if (Status != BattleStatus.AwaitingAction) return false;
         _actionEpoch++;
         CurrentTurnTieIndex=_nextTieIndex??ActionOrderResolver.DrawTieIndex(ref random);_nextTieIndex=null;
         int actor=player?0:1;
         LastOrderPreparation=Array.AsReadOnly(new[]{SourceTurnOrderRules067.Prepare(actor,_participants[actor].Pokemon.AbilityId,_participants[actor].HeldItem,move,ref random)});
-        return ExecuteSingleActionResponse002(move,player,ref random);
+        return true;
     }
 
-    private TurnResult ExecuteSingleActionResponse002(MoveId move,bool player,ref Sfc32Random random)
+    private TurnResult ExecuteSingleActionResponse002(MoveId move, bool player, ref Sfc32Random random)
     {
         Status = BattleStatus.ResolvingTurn;
-        var response = Execute(move,player,ref random,true);
+        var response = Execute(move, player, ref random, targetHasActed: true);
+        return FinishSingleActionResponse002(response, player, ref random);
+    }
+
+    private TurnResult FinishSingleActionResponse002(ActionResult response, bool player, ref Sfc32Random random)
+    {
         IReadOnlyList<MoveRecovery067>? aquaRingRecovery = null;
         IReadOnlyList<BindingTurn067>? bindingResiduals = null;
         RainEndTurn067? rainEndTurn = null;
@@ -529,7 +549,7 @@ public sealed partial class BattleState
         foreach(var move in moves)PlayerPp[(MoveId)move.MoveId]=move.CurrentPp;
     }
 
-    private ActionResult Execute(MoveId move, bool player, ref Sfc32Random random, bool targetHasActed,IReadOnlySet<int>? actedParticipants=null)
+    private ActionResult Execute(MoveId move, bool player, ref Sfc32Random random, bool targetHasActed,IReadOnlySet<int>? actedParticipants=null, bool interceptsSwitch = false)
     {
         int hpItemStart=_hpItemEvents097.Count;
         _synchronizeReactions067.Clear();
@@ -541,7 +561,7 @@ public sealed partial class BattleState
         var conditionBefore = _participants[acting].Status.Condition;
         bool activeHerbBefore=_participants[acting].HeldItem==ItemId.PowerHerb
             && SourceEntryItemRules067.Active(_participants[acting].Pokemon.AbilityId);
-        var result=ExecuteCore067(move,player,ref random,targetHasActed,actedParticipants);
+        var result=ExecuteCore067(move,player,ref random,targetHasActed,actedParticipants,interceptsSwitch);
         result=CompleteTwoTurn002(result,acting,chargedBefore,activeHerbBefore);
         bool waitForBideStatus = conditionBefore is PrimaryStatusCondition.Sleep or PrimaryStatusCondition.Freeze
             && _participants[acting].Status.Condition == conditionBefore;
@@ -571,7 +591,7 @@ public sealed partial class BattleState
         if(items.Count>0)result=result with{StatItems=(result.StatItems??[]).Concat(items).ToArray()};
         return _synchronizeReactions067.Count>0?result with{SynchronizeReactions=_synchronizeReactions067.ToArray()}:result;
     }
-    private ActionResult ExecuteCore067(MoveId move, bool player, ref Sfc32Random random, bool targetHasActed,IReadOnlySet<int>? actedParticipants)
+    private ActionResult ExecuteCore067(MoveId move, bool player, ref Sfc32Random random, bool targetHasActed,IReadOnlySet<int>? actedParticipants, bool interceptsSwitch)
     {
         var volatileState = player ? PlayerVolatile : OpponentVolatile;
         // GEN9 sorts the chosen move first; a newly received Encore replaces
@@ -581,6 +601,7 @@ public sealed partial class BattleState
         if (locked.HasValue) move = locked.Value;
         else if(move!=MoveId.Struggle&&volatileState.EncoredMove is {} forced)move=forced;
         var data = MoveCatalog.Get(move);
+        interceptsSwitch &= move == MoveId.Pursuit;
         LastStatusEffect = null;
         LastSecondaryEffects = [];
         var primaryStatus=player?PlayerStatus:OpponentStatus;
@@ -688,7 +709,7 @@ public sealed partial class BattleState
         var strikeCount=SourceVariableStrikes067.Contains(move)?SourceVariableStrikes067.Roll(player?Player.AbilityId:Opponent.AbilityId,player?PlayerHeldItem:OpponentHeldItem,ref random):null;
         if(SourceFixedStrikes067.IsPopulation(move))strikeCount=SourceVariableStrikes067.RollPopulation(player?Player.AbilityId:Opponent.AbilityId,player?PlayerHeldItem:OpponentHeldItem,ref random);
         var accuracy = RollAccuracy067(data,player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex,ref random,
-            primaryStat&&data.SecondaryEffects!.All(e=>e.Self)||primaryNonvolatile&&SourcePrimaryStatusRules067.AlwaysHits(move,player?Player:Opponent,player?Acting.Types:Target.Types));
+            interceptsSwitch || primaryStat&&data.SecondaryEffects!.All(e=>e.Self)||primaryNonvolatile&&SourcePrimaryStatusRules067.AlwaysHits(move,player?Player:Opponent,player?Acting.Types:Target.Types));
         if (!accuracy.Hit) return new(true, false, move, null, accuracy,StrikeCount:strikeCount);
         if (data.Category == MoveCategory.Status)
         {
@@ -730,6 +751,7 @@ public sealed partial class BattleState
         int planned=strikeCount?.Count??SourceFixedStrikes067.Count(move);
         ushort? power = move switch
         {
+            MoveId.Pursuit when interceptsSwitch => (ushort)(2 * data.Power),
             MoveId.Rollout => RolloutPower067(volatileState, data.Power),
             MoveId.SpitUp => (ushort)(100 * volatileState.Stockpiles),
             _ => null

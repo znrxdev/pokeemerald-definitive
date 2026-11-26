@@ -111,6 +111,9 @@ public sealed partial class BattleState
         }
         var incoming=PrepareDoublesSwitches067(switches);
         PreflightDoublesSemanticTurn067(choices,incoming);
+        foreach (var choice in choices.Where(choice => choice.Move == MoveId.Pursuit))
+        foreach (var change in incoming.Where(change => (change.Actor & 1) != (choice.Actor & 1)))
+            PreflightSemanticMove067(choice.Actor, choice.Move, change.Actor);
         PreflightAccuracyContext067(_participants);
         foreach(var participant in _participants)_=SourceTurnOrderRules067.Parameter(participant.HeldItem);
         ResolveEntryEvents067(ref random);
@@ -133,12 +136,18 @@ public sealed partial class BattleState
         var pending=state.Pending;var acted=state.Acted;var results=state.Results;var residuals=state.Residuals;var switchEvents=state.Switches;var alive=state.Alive;
         foreach(var change in state.Incoming.ToArray())
         {
-            var outgoing=_participants[change.Actor].Export();
-            _doublesReserves[change.Actor&1].Remove(change.Member);_doublesReserves[change.Actor&1].Add(outgoing);
-            ClearBindingOnExit067(change.Actor);
-            _participants[change.Actor]=new(change.Member);_pendingEntries.Add(change.Actor);
-            var entry=ResolveEntryEvents067(ref random);
-            switchEvents.Add(new(change.Actor,outgoing,_participants[change.Actor].Export(),entry));acted.Add(change.Actor);state.Incoming.Remove(change);
+            InterceptDoublesSwitch(change.Actor, state, ref random);
+            state.Incoming.Remove(change);
+            acted.Add(change.Actor);
+            if (_participants[change.Actor].Hp > 0)
+            {
+                var outgoing=_participants[change.Actor].Export();
+                _doublesReserves[change.Actor&1].Remove(change.Member);_doublesReserves[change.Actor&1].Add(outgoing);
+                ClearBindingOnExit067(change.Actor);
+                _participants[change.Actor]=new(change.Member);_pendingEntries.Add(change.Actor);
+                var entry=ResolveEntryEvents067(ref random);
+                switchEvents.Add(new(change.Actor,outgoing,_participants[change.Actor].Export(),entry));
+            }
             if(NeedsImmediateDoublesReplacement067())
             {
                 state.SavedRandom=random.Capture();_suspendedDoubles067=state;
