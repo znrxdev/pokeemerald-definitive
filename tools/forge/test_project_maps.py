@@ -43,6 +43,16 @@ class ProjectConnectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ForgeError, 'no path'):
             validate_connections(dict(Links=self.links), self.maps, {'TRAIL'})
 
+    def test_actor_cannot_block_the_only_path_between_entrances(self):
+        self.maps['TRAIL']['Header']['object_events'] = [dict(x=1, y=1)]
+        with self.assertRaisesRegex(ForgeError, 'no path'):
+            validate_connections(dict(Links=self.links), self.maps, {'TRAIL'})
+
+    def test_sign_must_have_a_reachable_approach_from_an_entrance(self):
+        self.maps['NORTH']['Header']['bg_events'] = [dict(x=2, y=0)]
+        with self.assertRaisesRegex(ForgeError, 'Unreachable actor or sign'):
+            validate_connections(dict(Links=self.links), self.maps, {'TRAIL', 'NORTH'})
+
     def test_previously_declared_destination_must_match(self):
         self.links[0]['Replaces'] = 'DIFFERENT'
         with self.assertRaisesRegex(ForgeError, 'previous edge changed'):

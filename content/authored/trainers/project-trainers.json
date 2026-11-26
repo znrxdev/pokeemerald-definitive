@@ -1,0 +1,30 @@
+{
+  "Schema": 1,
+  "Trainers": [
+    {
+      "Symbol": "TRAINER_PROJECT_QUARRY_TIMO",
+      "Id": 32769,
+      "Name": "TIMO",
+      "ClassName": "APPRENTICE",
+      "ClassSymbol": "TRAINER_CLASS_PROJECT_APPRENTICE",
+      "ClassMoney": 12,
+      "FrontResource": "res://BattleAnimations003/trainer-allen.png",
+      "Members": [
+        { "Species": 261, "Level": 5, "Ivs": [0, 0, 0, 0, 0, 0], "Nature": 0, "AbilitySlot": 0 }
+      ]
+    },
+    {
+      "Symbol": "TRAINER_PROJECT_QUARRY_IRIA",
+      "Id": 32770,
+      "Name": "IRIA",
+      "ClassName": "GYM CAPTAIN",
+      "ClassSymbol": "TRAINER_CLASS_PROJECT_GYM_CAPTAIN",
+      "ClassMoney": 24,
+      "FrontResource": "res://BattleAnimations003/trainer-tiana.png",
+      "Members": [
+        { "Species": 273, "Level": 5, "Ivs": [0, 0, 0, 0, 0, 0], "Nature": 0, "AbilitySlot": 0, "Moves": [33, 106] },
+        { "Species": 299, "Level": 6, "Ivs": [0, 0, 0, 0, 0, 0], "Nature": 0, "AbilitySlot": 0 }
+      ]
+    }
+  ]
+}

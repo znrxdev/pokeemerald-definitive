@@ -25,6 +25,17 @@ public static class TrainerSeedContractV1
         {w.Write(m.Species);w.Write(m.Level);w.Write(m.Nature);w.Write(m.AbilitySlot);foreach(int iv in m.Ivs)w.Write(checked((byte)iv));}
         var hashes=SourceTrainerParties099.SemanticSourceHashes.OrderBy(x=>x.Key,StringComparer.Ordinal).ToArray();w.Write(checked((byte)hashes.Length));
         foreach(var h in hashes){Text(w,h.Key);w.Write(Convert.FromHexString(h.Value));}
+        // An authored loadout is part of its deterministic identity. The native-profile bytes stay identical.
+        if (profile.Members.Any(member => member.Moves is not null))
+        {
+            Text(w, "EED.ProjectMoves");
+            foreach (var member in profile.Members)
+            {
+                w.Write((byte)(member.Moves?.Length ?? 0));
+                if (member.Moves is not { } moves) continue;
+                foreach (var move in moves) w.Write((ushort)move);
+            }
+        }
         w.Flush();return bytes.ToArray();
     }
     // Reused bitwise CRC32B transcription from the verified identity candidate;

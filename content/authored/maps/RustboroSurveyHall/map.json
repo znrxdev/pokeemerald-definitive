@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "name": "RustboroSurveyHall",
+  "id": "MAP_RUSTBORO_CITY_DEVON_CORP_1F",
+  "title": "Survey Hall",
+  "music": "MUS_RUSTBORO",
+  "kind": "interior",
+  "reuse_atlas": "PetalburgCity_House2",
+  "border": [
+    "#",
+    "#",
+    "#",
+    "#"
+  ],
+  "rows": [
+    "###############",
+    "#UB===UU===BUU#",
+    "#.ij..gh...ij.#",
+    "#.............#",
+    "#..ef.....ef..#",
+    "#.............#",
+    "#.kl.......kl.#",
+    "#.............#",
+    "#.............#",
+    "#######vw######"
+  ],
+  "tiles": {
+    "#": {
+      "index": 0,
+      "source": 525,
+      "collision": 1,
+      "behavior": 0
+    },
+    ".": {
+      "index": 1,
+      "source": 547,
+      "collision": 0,
+      "behavior": 0
+    },
+    "=": {
+      "index": 2,
+      "source": 569,
+      "collision": 1,
+      "behavior": 0
+    },
+    "U": {
+      "index": 3,
+      "source": 517,
+      "collision": 1,
+      "behavior": 0
+    },
+    "B": {
+      "index": 4,
+      "source": 526,
+      "collision": 1,
+      "behavior": 0
+    },
+    "i": {
+      "index": 5,
+      "source": 630,
+      "collision": 1,
+      "behavior": 0
+    },
+    "j": {
+      "index": 6,
+      "source": 631,
+      "collision": 1,
+      "behavior": 0
+    },
+    "e": {
+      "index": 7,
+      "source": 616,
+      "collision": 1,
+      "behavior": 0
+    },
+    "f": {
+      "index": 8,
+      "source": 617,
+      "collision": 1,
+      "behavior": 0
+    },
+    "g": {
+      "index": 9,
+      "source": 622,
+      "collision": 1,
+      "behavior": 0
+    },
+    "h": {
+      "index": 10,
+      "source": 623,
+      "collision": 1,
+      "behavior": 0
+    },
+    "k": {
+      "index": 11,
+      "source": 610,
+      "collision": 1,
+      "behavior": 0
+    },
+    "l": {
+      "index": 12,
+      "source": 611,
+      "collision": 1,
+      "behavior": 0
+    },
+    "v": {
+      "index": 13,
+      "source": 520,
+      "collision": 0,
+      "behavior": 101
+    },
+    "w": {
+      "index": 14,
+      "source": 521,
+      "collision": 0,
+      "behavior": 101
+    }
+  },
+  "warps": [
+    {
+      "x": 7,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 5
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 6
+    }
+  ],
+  "actors": [
+    {
+      "id": "RECEPTION",
+      "graphics": "OBJ_EVENT_GFX_DEVON_EMPLOYEE",
+      "x": 7,
+      "y": 3,
+      "facing": "down",
+      "text": [
+        "Welcome to the survey hall.",
+        "Both doors lead to the city."
+      ]
+    },
+    {
+      "id": "SURVEYOR",
+      "graphics": "OBJ_EVENT_GFX_SCIENTIST_1",
+      "x": 10,
+      "y": 6,
+      "facing": "left",
+      "text": [
+        "The eastern trail has a marker",
+        "where the path turns north."
+      ]
+    }
+  ]
+}

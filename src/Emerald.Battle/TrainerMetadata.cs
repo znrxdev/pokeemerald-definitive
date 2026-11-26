@@ -18,12 +18,12 @@ public static class TrainerCatalog
     public static ValidatedTrainerMetadata Get(string symbol)
         => Entries.TryGetValue(symbol, out var value)
             ? value
-            : throw new KeyNotFoundException($"Trainer {symbol} is not in the migrated catalog.");
+            : ProjectTrainerCatalog.Metadata(symbol) ?? throw new KeyNotFoundException($"Trainer {symbol} is not in the migrated catalog.");
 
     public static ValidatedTrainerMetadata GetComplete(string symbol)
         => CompleteEntries.TryGetValue(symbol, out var value)
             ? value
-            : throw new KeyNotFoundException($"Trainer {symbol} is not in the complete Expansion catalog.");
+            : ProjectTrainerCatalog.Metadata(symbol) ?? throw new KeyNotFoundException($"Trainer {symbol} is not in the complete Expansion catalog.");
 
     private static IReadOnlyDictionary<string, ValidatedTrainerMetadata> Load(string resourceName = "Emerald.Battle.Data.trainer-metadata-015a.json")
     {

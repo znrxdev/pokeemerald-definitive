@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "map": "RustboroQuarryGym",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "F2CCAC2250B2461EEF2AA08A56FE687770107301D620AFC4CC29D6A0A1E92D62"
+    }
+  ]
+}

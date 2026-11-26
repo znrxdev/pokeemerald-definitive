@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "map": "RustboroStoneworkSchool",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "3823CBA53A6406B773C61D7A6DB1137F494610813A53B8416A495EED369E1406"
+    }
+  ]
+}

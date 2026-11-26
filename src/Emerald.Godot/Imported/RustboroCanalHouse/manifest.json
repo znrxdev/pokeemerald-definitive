@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "map": "RustboroCanalHouse",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "6DE60BD3155701A3C1E8BAF24A70EFE54B999A367BE0B489313610D5C7460C0E"
+    }
+  ]
+}

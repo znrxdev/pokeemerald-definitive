@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "map": "RustboroGardenHome",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "3CD505756D55F130D677D581276AAD70DDC8F552112409074DC03561C96DCFD0"
+    }
+  ]
+}

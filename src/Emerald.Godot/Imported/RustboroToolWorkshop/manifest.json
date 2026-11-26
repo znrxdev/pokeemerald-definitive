@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "map": "RustboroToolWorkshop",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "D3C64893458A193B874B5D19E9E50CFA498EC62124638115A46DBECD5330704E"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "map": "RustboroQuarryRidge",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "630483C34D4B0AA4614D52400BCD1B383DAF36AC118B64333B1C2BB7CAD71C14"
+    }
+  ]
+}

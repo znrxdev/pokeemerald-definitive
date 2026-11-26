@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "name": "RustboroStoneworkSchool",
+  "id": "MAP_RUSTBORO_CITY_POKEMON_SCHOOL",
+  "title": "Stonework School",
+  "music": "MUS_RUSTBORO",
+  "kind": "interior",
+  "reuse_atlas": "PetalburgCity_House2",
+  "border": [
+    "#",
+    "#",
+    "#",
+    "#"
+  ],
+  "rows": [
+    "###############",
+    "#U==A==U==A==U#",
+    "#.ij.......ij.#",
+    "#.............#",
+    "#.cd.......cd.#",
+    "#.............#",
+    "#.cd.......cd.#",
+    "#.............#",
+    "#.............#",
+    "#######vw######"
+  ],
+  "tiles": {
+    "#": {
+      "index": 0,
+      "source": 525,
+      "collision": 1,
+      "behavior": 0
+    },
+    ".": {
+      "index": 1,
+      "source": 547,
+      "collision": 0,
+      "behavior": 0
+    },
+    "=": {
+      "index": 2,
+      "source": 569,
+      "collision": 1,
+      "behavior": 0
+    },
+    "U": {
+      "index": 3,
+      "source": 517,
+      "collision": 1,
+      "behavior": 0
+    },
+    "A": {
+      "index": 4,
+      "source": 518,
+      "collision": 1,
+      "behavior": 0
+    },
+    "i": {
+      "index": 5,
+      "source": 630,
+      "collision": 1,
+      "behavior": 0
+    },
+    "j": {
+      "index": 6,
+      "source": 631,
+      "collision": 1,
+      "behavior": 0
+    },
+    "c": {
+      "index": 7,
+      "source": 555,
+      "collision": 1,
+      "behavior": 0
+    },
+    "d": {
+      "index": 8,
+      "source": 556,
+      "collision": 1,
+      "behavior": 0
+    },
+    "v": {
+      "index": 9,
+      "source": 520,
+      "collision": 0,
+      "behavior": 101
+    },
+    "w": {
+      "index": 10,
+      "source": 521,
+      "collision": 0,
+      "behavior": 101
+    }
+  },
+  "warps": [
+    {
+      "x": 7,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 4
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 4
+    }
+  ],
+  "actors": [
+    {
+      "id": "TEACHER",
+      "graphics": "OBJ_EVENT_GFX_WOMAN_2",
+      "x": 7,
+      "y": 3,
+      "facing": "down",
+      "text": [
+        "Try lowering an opponent's Attack",
+        "if you need a turn to recover."
+      ]
+    },
+    {
+      "id": "STUDENT",
+      "graphics": "OBJ_EVENT_GFX_SCHOOL_KID_M",
+      "x": 3,
+      "y": 5,
+      "facing": "down",
+      "text": [
+        "I keep a Potion in my Bag.",
+        "I always check who's up front."
+      ]
+    }
+  ]
+}

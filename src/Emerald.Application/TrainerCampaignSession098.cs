@@ -58,7 +58,7 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
             throw new InvalidOperationException("A different event already owns trainer Battle.");
         if(request.NoIntroContinue131&&!string.IsNullOrEmpty(request.IntroText)||string.IsNullOrWhiteSpace(request.DefeatText))throw new InvalidDataException("Source trainer entry text profile differs.");
         var reward = SourceTrainerRewards098.GetNormalSingle(request.TrainerSymbol);
-        if (!request.NoIntroContinue131&&_world.HasFlag(DefeatFlagKey(reward.DefeatFlagIndex))) return true;
+        if (!request.NoIntroContinue131&&_world.HasFlag(reward.DefeatFlag)) return true;
         if (Party.Active is null || Party.Active.IsFainted) throw new NotSupportedException("A usable owned party is required; no starter or team is invented.");
         if (_dialogue.IsOpen) throw new InvalidOperationException("A trainer cannot replace an open dialogue.");
         var rollback=_state.CaptureBattleRollback();var candidateRandom=_state.Random;
@@ -82,7 +82,7 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
         _reward = reward; _request = request; ActiveSession = session;
         _evolutionEntry105 = BattleEvolutionBatch105.Capture(Party);
         Evolutions105 = null;
-        _sceneRewardKey=request.NoIntroContinue131?"trainer-scene:"+DefeatFlagKey(reward.DefeatFlagIndex)+":"+rollback.Random.A+":"+rollback.Random.B+":"+rollback.Random.C+":"+rollback.Random.Counter:null;
+        _sceneRewardKey=request.NoIntroContinue131?"trainer-scene:"+reward.DefeatFlag+":"+rollback.Random.A+":"+rollback.Random.B+":"+rollback.Random.C+":"+rollback.Random.Counter:null;
         if(request.NoIntroContinue131){ActiveSession.PrepareEntryEvents109(ref _state.Random);Phase=TrainerCampaignPhase098.Active;ObserveOutcome();}
         else{_dialogue.Show(request.IntroText); Phase = TrainerCampaignPhase098.Intro;}
         return false;
@@ -159,7 +159,7 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
 
     private void CommitConfirmedReward()
     {
-        string flag = DefeatFlagKey(_reward!.DefeatFlagIndex), key = _sceneRewardKey??"trainer:" + flag;
+        string flag = _reward!.DefeatFlag, key = _sceneRewardKey??"trainer:" + flag;
         if (_sceneRewardKey is null&&_world.HasFlag(flag) || _world.HasCommittedReward(key)) return;
         // No fallible bag operation occurs after claiming a reward key. Normal-trainer
         // payout is a saturating wallet update; this callback-free, single-writer commit

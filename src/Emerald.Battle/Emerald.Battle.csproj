@@ -30,6 +30,7 @@
     <EmbeddedResource Include="../../data/generated/pp-rules-067.json" LogicalName="Emerald.Battle.Data.pp-rules-067.json" />
     <EmbeddedResource Include="../../data/generated/campaign-battle-066.json" LogicalName="Emerald.Battle.Data.campaign-battle-066.json" />
     <EmbeddedResource Include="../../data/generated/move-metadata-012d.json" LogicalName="Emerald.Battle.Data.move-metadata-012d.json" />
+    <EmbeddedResource Include="../../content/authored/trainers/project-trainers.json" LogicalName="Emerald.Battle.Data.project-trainers.json" />
     <EmbeddedResource Include="../../data/generated/trainer-metadata-015a.json" LogicalName="Emerald.Battle.Data.trainer-metadata-015a.json" />
     <EmbeddedResource Include="../../data/generated/trainer-metadata-002a.json" LogicalName="Emerald.Battle.Data.trainer-metadata-002a.json" />
     <EmbeddedResource Include="../../data/generated/battle-rules-065.json" LogicalName="Emerald.Battle.Data.battle-rules-065.json" />

@@ -66,6 +66,16 @@
     <None Include="../../src/Emerald.Godot/Imported/PetalburgCity/map.json" Link="WestWorld/PetalburgCity.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Imported/RustboroCity/map.json" Link="WestWorld/RustboroCity.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Imported/RustboroSupplyCoop/map.json" Link="WestWorld/RustboroSupplyCoop.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/RustboroArchiveFlats/map.json" Link="WestWorld/RustboroArchiveFlats.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/RustboroCanalHouse/map.json" Link="WestWorld/RustboroCanalHouse.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/RustboroGardenHome/map.json" Link="WestWorld/RustboroGardenHome.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/RustboroQuarryGym/map.json" Link="WestWorld/RustboroQuarryGym.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/RustboroQuarryRidge/map.json" Link="WestWorld/RustboroQuarryRidge.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/RustboroStoneworkSchool/map.json" Link="WestWorld/RustboroStoneworkSchool.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/RustboroSurveyHall/map.json" Link="WestWorld/RustboroSurveyHall.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/RustboroSurveyTrail/map.json" Link="WestWorld/RustboroSurveyTrail.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/RustboroToolWorkshop/map.json" Link="WestWorld/RustboroToolWorkshop.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/RustboroTrailkeeperHouse/map.json" Link="WestWorld/RustboroTrailkeeperHouse.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Imported/RustboroCity_PokemonCenter_1F/map.json" Link="WestWorld/RustboroCenter.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Events/center-bindings.json" Link="WestWorld/center-bindings.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/WorldExtensions.json" Link="WestWorld/WorldExtensions.json" CopyToOutputDirectory="PreserveNewest" />

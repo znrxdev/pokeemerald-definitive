@@ -33,7 +33,9 @@ public sealed class SourceCryBoundary001
         SpeciesId.Wurmple => "res://AudioCampaign001/wurmple.wav",
         _ => SourceBattleSpecies002.Find(species)?.CryResource ??
             (SourceBattleAppearance002.SupportsSpecies(species) && PokedexCatalog002.Original.Species.TryGetValue((ushort)species,out var dex)
-                ? $"res://PokedexOriginal002/cries/{dex.NationalNumber}.wav" : null)
+                ? $"res://PokedexOriginal002/cries/{dex.NationalNumber}.wav" : null) ??
+            (SourceBattleSpecies002.ProjectOpponentArt.TryGetValue(species, out var art)
+                ? $"res://PokedexOriginal002/cries/{art.NationalNumber}.wav" : null)
     };
 
     // Task_AskConfirmStarter calls PlayCry_Normal once when entering the
@@ -117,6 +119,8 @@ public sealed class SourceCryBoundary001
         string mode = "CRY_MODE_NORMAL")
     {
         if (string.IsNullOrWhiteSpace(owner)) return new(owner, boundary, sequence, species, "INVALID_OWNER", null);
+        if (species is { } opponent && SourceBattleSpecies002.ProjectOpponentArt.ContainsKey(opponent))
+            mode = "CRY_MODE_NORMAL";
         string? resource = species is { } id ? mode switch
         {
             "CRY_MODE_WEAK" when SourceBattleAppearance002.SupportsSpecies(id) =>

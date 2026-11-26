@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "map": "RustboroTrailkeeperHouse",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "C23D4027AF5131092320BDF28F958DD1BF3A63D69AA140D9A41D9609397118F8"
+    }
+  ]
+}

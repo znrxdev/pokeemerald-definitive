@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "name": "RustboroQuarryRidge",
+  "id": "MAP_ROUTE115",
+  "title": "Quarry Ridge",
+  "music": "MUS_ROUTE101",
+  "kind": "route",
+  "reuse_atlas": "PetalburgCity",
+  "border": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "rows": [
+    "ABABABABABABABABA",
+    "CDCDCDCDCDCDCDCDC",
+    "EFEFEFEFEFEFEFEFE",
+    "AB..f...;....f.AB",
+    "CD.....abbc....CD",
+    "EF.:...dxxe....EF",
+    "AB.....dxxe.s..AB",
+    "CD.f...dxxe....CD",
+    "EF.....dxxe....EF",
+    "AB...s.dxxe.;..AB",
+    "CD.....dxxe....CD",
+    "EF..;..dxxe.f..EF",
+    "AB.....gxhi....AB",
+    "CD..f...o...:..CD",
+    "EF......o...f..EF",
+    "ABABAB.....ABABAB",
+    "CDCDCD.....CDCDCD",
+    "EFEFEF.....EFEFEF"
+  ],
+  "tiles": {
+    "A": {
+      "index": 0,
+      "source": 468,
+      "collision": 1,
+      "behavior": 0
+    },
+    "B": {
+      "index": 1,
+      "source": 469,
+      "collision": 1,
+      "behavior": 0
+    },
+    "C": {
+      "index": 2,
+      "source": 476,
+      "collision": 1,
+      "behavior": 0
+    },
+    "D": {
+      "index": 3,
+      "source": 477,
+      "collision": 1,
+      "behavior": 0
+    },
+    "E": {
+      "index": 4,
+      "source": 484,
+      "collision": 1,
+      "behavior": 0
+    },
+    "F": {
+      "index": 5,
+      "source": 485,
+      "collision": 1,
+      "behavior": 0
+    },
+    ".": {
+      "index": 6,
+      "source": 1,
+      "collision": 0,
+      "behavior": 0
+    },
+    ":": {
+      "index": 7,
+      "source": 462,
+      "collision": 0,
+      "behavior": 0
+    },
+    ";": {
+      "index": 8,
+      "source": 463,
+      "collision": 0,
+      "behavior": 0
+    },
+    "f": {
+      "index": 9,
+      "source": 4,
+      "collision": 0,
+      "behavior": 0
+    },
+    "s": {
+      "index": 10,
+      "source": 3,
+      "collision": 1,
+      "behavior": 0
+    },
+    "o": {
+      "index": 11,
+      "source": 513,
+      "collision": 0,
+      "behavior": 0
+    },
+    "a": {
+      "index": 12,
+      "source": 280,
+      "collision": 0,
+      "behavior": 0
+    },
+    "b": {
+      "index": 13,
+      "source": 281,
+      "collision": 0,
+      "behavior": 0
+    },
+    "c": {
+      "index": 14,
+      "source": 282,
+      "collision": 0,
+      "behavior": 0
+    },
+    "d": {
+      "index": 15,
+      "source": 288,
+      "collision": 0,
+      "behavior": 0
+    },
+    "x": {
+      "index": 16,
+      "source": 289,
+      "collision": 0,
+      "behavior": 0
+    },
+    "e": {
+      "index": 17,
+      "source": 290,
+      "collision": 0,
+      "behavior": 0
+    },
+    "g": {
+      "index": 18,
+      "source": 296,
+      "collision": 0,
+      "behavior": 0
+    },
+    "h": {
+      "index": 19,
+      "source": 297,
+      "collision": 0,
+      "behavior": 0
+    },
+    "i": {
+      "index": 20,
+      "source": 298,
+      "collision": 0,
+      "behavior": 0
+    }
+  },
+  "actors": [
+    {
+      "id": "RIDGE_SCOUT",
+      "graphics": "OBJ_EVENT_GFX_YOUNGSTER",
+      "x": 11,
+      "y": 7,
+      "facing": "left",
+      "text": [
+        "From here I can spot the tops",
+        "of the trees above the city."
+      ]
+    }
+  ],
+  "signs": [
+    {
+      "x": 5,
+      "y": 9,
+      "lines": [
+        "QUARRY RIDGE",
+        "SOUTH: RUSTBORO CITY"
+      ]
+    },
+    {
+      "x": 12,
+      "y": 6,
+      "lines": [
+        "CEDAR OVERLOOK",
+        "Stay on the marked trail."
+      ]
+    }
+  ]
+}

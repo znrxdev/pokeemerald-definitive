@@ -1,4 +1,6 @@
 using SourceShopCatalog = Emerald.Core.SourceShopCatalog;
+using Emerald.Battle;
+using Sfc32Random = Emerald.Core.Sfc32Random;
 using Emerald.MapImport;
 using Emerald.World;
 using System.Text.Json;
@@ -14,11 +16,12 @@ public sealed class WestWorldExtensionTests
     private const string SupplyCoop = "MAP_RUSTBORO_CITY_MART";
     private static string Read(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "WestWorld", name));
     private static ImportedMap Imported(string name) => JsonSerializer.Deserialize<ImportedMap>(Read(name + ".json"))!;
-    private static WorldMap[] ImportedMaps() => new[] { "PetalburgCity", "EstuaryTrail", "RustboroCity", "RustboroSupplyCoop" }
+    private static ProjectWorldExtensions ExtensionManifest() => ProjectWorldExtensions.Read(Read("WorldExtensions.json"));
+    private static WorldMap[] ImportedMaps() => new[] { "PetalburgCity", "RustboroCity" }
+        .Concat(ExtensionManifest().Maps.Select(map => map.Name))
         .Select(name => ImportedWorldAdapter.Adapt(Imported(name))).ToArray();
 
-    private static WorldMapCatalogue Catalogue() => ProjectWorldExtensions.Read(Read("WorldExtensions.json"))
-        .Apply(ImportedMaps());
+    private static WorldMapCatalogue Catalogue() => ExtensionManifest().Apply(ImportedMaps());
 
     private static void Step(TraversalSession session, Facing direction)
     {
@@ -105,6 +108,90 @@ public sealed class WestWorldExtensionTests
         Assert.Equal("Pokemart:" + stock.Label, operation.Argument);
         Assert.Equal(stock.Items, SourceCampaignServiceLowering001.ReadPublishedPokemart(operation));
         Assert.Equal(10, SourceShopCatalog.RegionSection(SupplyCoop));
+    }
+
+    [Theory]
+    [InlineData(27, 19, "GYM", 7, 16)]
+    [InlineData(27, 34, "POKEMON_SCHOOL", 7, 9)]
+    [InlineData(11, 15, "DEVON_CORP_1F", 7, 9)]
+    [InlineData(12, 15, "DEVON_CORP_1F", 8, 9)]
+    [InlineData(33, 19, "HOUSE1", 7, 9)]
+    [InlineData(9, 38, "CUTTERS_HOUSE", 7, 9)]
+    [InlineData(30, 28, "HOUSE2", 7, 9)]
+    [InlineData(5, 51, "FLAT2_1F", 7, 10)]
+    [InlineData(26, 46, "HOUSE3", 7, 9)]
+    public void RustboroDoorReturnsToItsOwnExteriorLanding(ushort x, ushort y, string building, ushort innerX, ushort innerY)
+    {
+        var graph = Catalogue();
+        var inner = new MapPosition(Rustboro + "_" + building, innerX, innerY);
+        var entry = WorldWarpResolver.Resolve(graph, new(Rustboro, x, y), 3, Facing.Up);
+        Assert.True(entry.Accepted, entry.Reason);
+        Assert.Equal(inner, entry.Warp!.ArrivalPosition);
+
+        var exit = WorldWarpResolver.Resolve(graph, inner, 3, Facing.Down);
+        Assert.True(exit.Accepted, exit.Reason);
+        Assert.Equal(new MapPosition(Rustboro, x, (ushort)(y + 1)), exit.Warp!.ArrivalPosition);
+    }
+
+    [Theory]
+    [InlineData(20, 0, Facing.Up, "MAP_ROUTE115", 7, 17, Facing.Down)]
+    [InlineData(39, 11, Facing.Right, "MAP_ROUTE116", 0, 8, Facing.Left)]
+    public void RustboroRouteSeamCanBeWalkedInBothDirections(ushort x, ushort y, Facing outbound, string route,
+        ushort routeX, ushort routeY, Facing inbound)
+    {
+        var session = new TraversalSession(Catalogue(), Rustboro, x, y, outbound);
+        Step(session, outbound);
+        Assert.Equal(new MapPosition(route, routeX, routeY), session.WorldSnapshot.Position);
+        Step(session, inbound);
+        Assert.Equal(new MapPosition(Rustboro, x, y), session.WorldSnapshot.Position);
+    }
+
+    [Fact]
+    public void QuarryLeaderChecksApprenticeAndAwardsOnlyAfterTheSharedTrainerBattle()
+    {
+        var raw = JsonSerializer.Deserialize<SourceEventBundle>(Read("project-world.json"), EventContentCatalog.JsonOptions)!;
+        var content = new EventContentCatalog(raw, sceneServicesEnabled: true, trainerBattlesEnabled: true, sourceObjectsEnabled: true);
+        var gym = Catalogue().Find(Rustboro + "_GYM")!;
+        var leader = gym.Objects.Single(actor => actor.LocalId == "LOCALID_PROJECT_IRIA");
+        var operations = content.GetExecutable(TraversalSession.ScriptFor(leader)).Operations;
+        var gate = Assert.Single(operations, op => op.Code == EventOpCode.BranchIfFlagSet
+            && op.Argument == "FLAG_PROJECT_TRAINER_QUARRY_TIMO");
+        var battleAt = int.Parse(gate.Target);
+        Assert.Equal(EventOpCode.StartTrainerBattle, operations[battleAt].Code);
+        Assert.Equal("TRAINER_PROJECT_QUARRY_IRIA", operations[battleAt].Argument);
+        Assert.Equal(EventOpCode.SetFlag, operations[battleAt + 1].Code);
+        Assert.Equal("FLAG_BADGE01_GET", operations[battleAt + 1].Argument);
+        Assert.Equal("FLAG_DEFEATED_RUSTBORO_GYM", operations[battleAt + 2].Argument);
+        Assert.Contains(operations, op => op.Code == EventOpCode.BranchIfFlagSet && op.Argument == "FLAG_BADGE01_GET"
+            && int.Parse(op.Target) > battleAt + 2);
+    }
+
+    [Theory]
+    [InlineData("TRAINER_PROJECT_QUARRY_TIMO", 1)]
+    [InlineData("TRAINER_PROJECT_QUARRY_IRIA", 2)]
+    public void QuarryPartiesCanCompleteOrdinaryBattlesWithTheirConfiguredAi(string symbol, int opponents)
+    {
+        var start = TrainerDevelopmentStart.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Corpus", "win.json")));
+        var owned = start.CreateState().Party;
+        var random = new Sfc32Random(start.WorldSeed);
+        var (projection, _) = TrainerSeedContractV1.Generate(symbol, 7, ref random);
+        var flags = SourceTrainerParties099.CampaignAiFlags(symbol);
+        Assert.Equal(TrainerAiFlags.BasicTrainer, flags);
+        var battle = new TrainerBattleSession(owned, symbol, projection, new SourceBackedTrainerActionPolicy(flags, editionUniformBestV1: true));
+        battle.PrepareEntryEvents109(ref random);
+
+        for (int turn = 0; turn < 12 && battle.Phase == TrainerBattlePhase.Active; turn++)
+        {
+            _ = new SourceFaintPresentation002(battle.Battle.Opponent.Species, player: false);
+            foreach (var move in battle.Battle.OpponentPp.Keys)
+                Assert.Equal(move, battle.Battle.PrepareOpponentMove(move));
+            battle.ResolveTurn(MoveId.QuickAttack, ref random);
+            battle.PrepareEntryEvents109(ref random);
+        }
+
+        Assert.Equal(TrainerBattlePhase.Won, battle.Phase);
+        Assert.Equal(opponents, battle.SentOutTrainerSlots112.Count);
+        Assert.Equal(opponents, battle.ExperienceAwardedByTrainerSlot.Count);
     }
 
     [Fact]

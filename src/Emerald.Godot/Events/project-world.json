@@ -121,6 +121,712 @@
         ]
       },
       "blockReason": null
+    },
+    {
+      "id": "RustboroQuarryGym_EventScript_GUIDE",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroQuarryGym/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "72a904b288c5e6eaf08a513f064c984113986ceafc3d4523aa054af8303cd5ce",
+        "label": "RustboroQuarryGym_EventScript_GUIDE",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroQuarryGym_EventScript_GUIDE_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroQuarryGym_EventScript_TIMO",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroQuarryGym/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "72a904b288c5e6eaf08a513f064c984113986ceafc3d4523aa054af8303cd5ce",
+        "label": "RustboroQuarryGym_EventScript_TIMO",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_PROJECT_TRAINER_QUARRY_TIMO",
+            "target": "4"
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_PROJECT_QUARRY_TIMO",
+            "target": "RustboroQuarryGym_EventScript_TIMO_intro",
+            "argument2": "RustboroQuarryGym_EventScript_TIMO_defeat"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroQuarryGym_EventScript_TIMO_after"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroQuarryGym_EventScript_IRIA",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroQuarryGym/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "72a904b288c5e6eaf08a513f064c984113986ceafc3d4523aa054af8303cd5ce",
+        "label": "RustboroQuarryGym_EventScript_IRIA",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_BADGE01_GET",
+            "target": "13"
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_PROJECT_TRAINER_QUARRY_TIMO",
+            "target": "7"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroQuarryGym_EventScript_IRIA_before"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_PROJECT_QUARRY_IRIA",
+            "target": "RustboroQuarryGym_EventScript_IRIA_intro",
+            "argument2": "RustboroQuarryGym_EventScript_IRIA_defeat"
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_BADGE01_GET"
+          },
+          {
+            "code": "setFlag",
+            "argument": "FLAG_DEFEATED_RUSTBORO_GYM"
+          },
+          {
+            "code": "playFanfare",
+            "argument": "MUS_OBTAIN_ITEM"
+          },
+          {
+            "code": "waitFanfare"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroQuarryGym_EventScript_IRIA_award"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroQuarryGym_EventScript_IRIA_after"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroStoneworkSchool_EventScript_TEACHER",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroStoneworkSchool/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "5c0e3f2df216f38e34048eb8712d1f974d82336217c280cf86b898169821b3c2",
+        "label": "RustboroStoneworkSchool_EventScript_TEACHER",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroStoneworkSchool_EventScript_TEACHER_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroStoneworkSchool_EventScript_STUDENT",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroStoneworkSchool/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "5c0e3f2df216f38e34048eb8712d1f974d82336217c280cf86b898169821b3c2",
+        "label": "RustboroStoneworkSchool_EventScript_STUDENT",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroStoneworkSchool_EventScript_STUDENT_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroSurveyHall_EventScript_RECEPTION",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroSurveyHall/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "2664388e45a2c543f169d5b77a4ea39e17ad1f8d9e3d8002835c5f9f8dcbd30d",
+        "label": "RustboroSurveyHall_EventScript_RECEPTION",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroSurveyHall_EventScript_RECEPTION_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroSurveyHall_EventScript_SURVEYOR",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroSurveyHall/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "2664388e45a2c543f169d5b77a4ea39e17ad1f8d9e3d8002835c5f9f8dcbd30d",
+        "label": "RustboroSurveyHall_EventScript_SURVEYOR",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroSurveyHall_EventScript_SURVEYOR_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroTrailkeeperHouse_EventScript_TRAILKEEPER",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroTrailkeeperHouse/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "ef0d3cd43a7980cc5491b3e6872b858ad76ac2495ce5987e58e66dbd90dce3f2",
+        "label": "RustboroTrailkeeperHouse_EventScript_TRAILKEEPER",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroTrailkeeperHouse_EventScript_TRAILKEEPER_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroToolWorkshop_EventScript_STONEWORKER",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroToolWorkshop/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "ec818d7f718a6e8d8c0d89611907bc4b15aca7690e27f6e4e03fa2610dddc417",
+        "label": "RustboroToolWorkshop_EventScript_STONEWORKER",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroToolWorkshop_EventScript_STONEWORKER_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroCanalHouse_EventScript_RESIDENT",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroCanalHouse/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "96b56b58ea54cb57c2a6f642da3575e8928b166f00804ff83647f3cf38b92121",
+        "label": "RustboroCanalHouse_EventScript_RESIDENT",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroCanalHouse_EventScript_RESIDENT_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroArchiveFlats_EventScript_ARCHIVIST",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroArchiveFlats/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "a59f37966a4fa76c2ce55a499097f43d62cfa9cc31a78bf5f2c5109c98d9dcfa",
+        "label": "RustboroArchiveFlats_EventScript_ARCHIVIST",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroArchiveFlats_EventScript_ARCHIVIST_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroGardenHome_EventScript_GARDENER",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroGardenHome/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "d26d7445d3e25352308bf74fa7521d76710427b6dde6d3c7142eb4c557dd7645",
+        "label": "RustboroGardenHome_EventScript_GARDENER",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroGardenHome_EventScript_GARDENER_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroQuarryRidge_EventScript_Sign1",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroQuarryRidge/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "fde162c9c083100fbedea950bd14c3597f62961f94fd0cbcf3294d3e48a00750",
+        "label": "RustboroQuarryRidge_EventScript_Sign1",
+        "backend": "linear-event",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroQuarryRidge_Text_Sign1",
+            "target": "PLAYER"
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "target": "PLAYER"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroQuarryRidge_EventScript_Sign2",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroQuarryRidge/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "fde162c9c083100fbedea950bd14c3597f62961f94fd0cbcf3294d3e48a00750",
+        "label": "RustboroQuarryRidge_EventScript_Sign2",
+        "backend": "linear-event",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroQuarryRidge_Text_Sign2",
+            "target": "PLAYER"
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "target": "PLAYER"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroQuarryRidge_EventScript_RIDGE_SCOUT",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroQuarryRidge/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "fde162c9c083100fbedea950bd14c3597f62961f94fd0cbcf3294d3e48a00750",
+        "label": "RustboroQuarryRidge_EventScript_RIDGE_SCOUT",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroQuarryRidge_EventScript_RIDGE_SCOUT_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroSurveyTrail_EventScript_Sign1",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroSurveyTrail/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "87162e84800c55310cdec76e5c67f8c7a40de11883ca1a1244aa499dfb9c5903",
+        "label": "RustboroSurveyTrail_EventScript_Sign1",
+        "backend": "linear-event",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroSurveyTrail_Text_Sign1",
+            "target": "PLAYER"
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "target": "PLAYER"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroSurveyTrail_EventScript_Sign2",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroSurveyTrail/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "87162e84800c55310cdec76e5c67f8c7a40de11883ca1a1244aa499dfb9c5903",
+        "label": "RustboroSurveyTrail_EventScript_Sign2",
+        "backend": "linear-event",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroSurveyTrail_Text_Sign2",
+            "target": "PLAYER"
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "target": "PLAYER"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "RustboroSurveyTrail_EventScript_FIELD_MAPPER",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/RustboroSurveyTrail/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "87162e84800c55310cdec76e5c67f8c7a40de11883ca1a1244aa499dfb9c5903",
+        "label": "RustboroSurveyTrail_EventScript_FIELD_MAPPER",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "RustboroSurveyTrail_EventScript_FIELD_MAPPER_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
     }
   ],
   "dialogues": [
@@ -165,7 +871,281 @@
       "rawText": "Safe travels!",
       "displayText": "Safe travels!",
       "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroQuarryGym/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "72a904b288c5e6eaf08a513f064c984113986ceafc3d4523aa054af8303cd5ce",
+      "id": "RustboroQuarryGym_EventScript_GUIDE_speak",
+      "rawText": "Try Timo by the right-hand bench.\\nIria waits past the yellow tiles.",
+      "displayText": "Try Timo by the right-hand bench.\nIria waits past the yellow tiles.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroQuarryGym/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "72a904b288c5e6eaf08a513f064c984113986ceafc3d4523aa054af8303cd5ce",
+      "id": "RustboroQuarryGym_EventScript_TIMO_intro",
+      "rawText": "Every stone has a weak point.\\nShow me how you find it!",
+      "displayText": "Every stone has a weak point.\nShow me how you find it!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroQuarryGym/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "72a904b288c5e6eaf08a513f064c984113986ceafc3d4523aa054af8303cd5ce",
+      "id": "RustboroQuarryGym_EventScript_TIMO_defeat",
+      "rawText": "You found the gap in my guard.",
+      "displayText": "You found the gap in my guard.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroQuarryGym/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "72a904b288c5e6eaf08a513f064c984113986ceafc3d4523aa054af8303cd5ce",
+      "id": "RustboroQuarryGym_EventScript_TIMO_after",
+      "rawText": "Iria is up past the yellow tiles.\\nShe'll take your challenge now.",
+      "displayText": "Iria is up past the yellow tiles.\nShe'll take your challenge now.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroQuarryGym/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "72a904b288c5e6eaf08a513f064c984113986ceafc3d4523aa054af8303cd5ce",
+      "id": "RustboroQuarryGym_EventScript_IRIA_before",
+      "rawText": "Start with Timo on the lower\\ncourse. Then come back to me.",
+      "displayText": "Start with Timo on the lower\ncourse. Then come back to me.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroQuarryGym/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "72a904b288c5e6eaf08a513f064c984113986ceafc3d4523aa054af8303cd5ce",
+      "id": "RustboroQuarryGym_EventScript_IRIA_intro",
+      "rawText": "I'm Iria, the quarry leader.\\nLet's see how you handle stone.",
+      "displayText": "I'm Iria, the quarry leader.\nLet's see how you handle stone.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroQuarryGym/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "72a904b288c5e6eaf08a513f064c984113986ceafc3d4523aa054af8303cd5ce",
+      "id": "RustboroQuarryGym_EventScript_IRIA_defeat",
+      "rawText": "Well done. You broke my defense.",
+      "displayText": "Well done. You broke my defense.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroQuarryGym/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "72a904b288c5e6eaf08a513f064c984113986ceafc3d4523aa054af8303cd5ce",
+      "id": "RustboroQuarryGym_EventScript_IRIA_award",
+      "rawText": "You received the Stone Badge!",
+      "displayText": "You received the Stone Badge!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroQuarryGym/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "72a904b288c5e6eaf08a513f064c984113986ceafc3d4523aa054af8303cd5ce",
+      "id": "RustboroQuarryGym_EventScript_IRIA_after",
+      "rawText": "That badge marks a win on the\\nquarry circuit. You earned it.",
+      "displayText": "That badge marks a win on the\nquarry circuit. You earned it.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroStoneworkSchool/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "5c0e3f2df216f38e34048eb8712d1f974d82336217c280cf86b898169821b3c2",
+      "id": "RustboroStoneworkSchool_EventScript_TEACHER_speak",
+      "rawText": "Try lowering an opponent's Attack\\nif you need a turn to recover.",
+      "displayText": "Try lowering an opponent's Attack\nif you need a turn to recover.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroStoneworkSchool/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "5c0e3f2df216f38e34048eb8712d1f974d82336217c280cf86b898169821b3c2",
+      "id": "RustboroStoneworkSchool_EventScript_STUDENT_speak",
+      "rawText": "I keep a Potion in my Bag.\\nI always check who's up front.",
+      "displayText": "I keep a Potion in my Bag.\nI always check who's up front.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroSurveyHall/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "2664388e45a2c543f169d5b77a4ea39e17ad1f8d9e3d8002835c5f9f8dcbd30d",
+      "id": "RustboroSurveyHall_EventScript_RECEPTION_speak",
+      "rawText": "Welcome to the survey hall.\\nBoth doors lead to the city.",
+      "displayText": "Welcome to the survey hall.\nBoth doors lead to the city.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroSurveyHall/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "2664388e45a2c543f169d5b77a4ea39e17ad1f8d9e3d8002835c5f9f8dcbd30d",
+      "id": "RustboroSurveyHall_EventScript_SURVEYOR_speak",
+      "rawText": "The eastern trail has a marker\\nwhere the path turns north.",
+      "displayText": "The eastern trail has a marker\nwhere the path turns north.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroTrailkeeperHouse/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "ef0d3cd43a7980cc5491b3e6872b858ad76ac2495ce5987e58e66dbd90dce3f2",
+      "id": "RustboroTrailkeeperHouse_EventScript_TRAILKEEPER_speak",
+      "rawText": "The north path climbs between\\nthe cedars. Read the trail sign.",
+      "displayText": "The north path climbs between\nthe cedars. Read the trail sign.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroToolWorkshop/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "ec818d7f718a6e8d8c0d89611907bc4b15aca7690e27f6e4e03fa2610dddc417",
+      "id": "RustboroToolWorkshop_EventScript_STONEWORKER_speak",
+      "rawText": "These racks are for the quarry.\\nI keep the cutting tools here.",
+      "displayText": "These racks are for the quarry.\nI keep the cutting tools here.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroCanalHouse/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "96b56b58ea54cb57c2a6f642da3575e8928b166f00804ff83647f3cf38b92121",
+      "id": "RustboroCanalHouse_EventScript_RESIDENT_speak",
+      "rawText": "A good path follows the land.\\nThe water has ways of its own.",
+      "displayText": "A good path follows the land.\nThe water has ways of its own.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroArchiveFlats/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "a59f37966a4fa76c2ce55a499097f43d62cfa9cc31a78bf5f2c5109c98d9dcfa",
+      "id": "RustboroArchiveFlats_EventScript_ARCHIVIST_speak",
+      "rawText": "I file survey notes by season.\\nSpring maps track the flowers.",
+      "displayText": "I file survey notes by season.\nSpring maps track the flowers.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroGardenHome/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "d26d7445d3e25352308bf74fa7521d76710427b6dde6d3c7142eb4c557dd7645",
+      "id": "RustboroGardenHome_EventScript_GARDENER_speak",
+      "rawText": "I leave the wild flowers alone.\\nThey do well by the trail.",
+      "displayText": "I leave the wild flowers alone.\nThey do well by the trail.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroQuarryRidge/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "fde162c9c083100fbedea950bd14c3597f62961f94fd0cbcf3294d3e48a00750",
+      "id": "RustboroQuarryRidge_Text_Sign1",
+      "rawText": "QUARRY RIDGE\\nSOUTH: RUSTBORO CITY",
+      "displayText": "QUARRY RIDGE\nSOUTH: RUSTBORO CITY",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroQuarryRidge/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "fde162c9c083100fbedea950bd14c3597f62961f94fd0cbcf3294d3e48a00750",
+      "id": "RustboroQuarryRidge_Text_Sign2",
+      "rawText": "CEDAR OVERLOOK\\nStay on the marked trail.",
+      "displayText": "CEDAR OVERLOOK\nStay on the marked trail.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroQuarryRidge/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "fde162c9c083100fbedea950bd14c3597f62961f94fd0cbcf3294d3e48a00750",
+      "id": "RustboroQuarryRidge_EventScript_RIDGE_SCOUT_speak",
+      "rawText": "From here I can spot the tops\\nof the trees above the city.",
+      "displayText": "From here I can spot the tops\nof the trees above the city.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroSurveyTrail/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "87162e84800c55310cdec76e5c67f8c7a40de11883ca1a1244aa499dfb9c5903",
+      "id": "RustboroSurveyTrail_Text_Sign1",
+      "rawText": "SURVEY TRAIL\\nWEST: RUSTBORO CITY",
+      "displayText": "SURVEY TRAIL\nWEST: RUSTBORO CITY",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroSurveyTrail/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "87162e84800c55310cdec76e5c67f8c7a40de11883ca1a1244aa499dfb9c5903",
+      "id": "RustboroSurveyTrail_Text_Sign2",
+      "rawText": "TRAIL MARKER\\nSurvey path ends at the cedars.",
+      "displayText": "TRAIL MARKER\nSurvey path ends at the cedars.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/RustboroSurveyTrail/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "87162e84800c55310cdec76e5c67f8c7a40de11883ca1a1244aa499dfb9c5903",
+      "id": "RustboroSurveyTrail_EventScript_FIELD_MAPPER_speak",
+      "rawText": "I'm drawing the bend in the path.\\nThe survey hall keeps my maps.",
+      "displayText": "I'm drawing the bend in the path.\nThe survey hall keeps my maps.",
+      "controls": [
+        "\\n"
+      ]
     }
   ],
-  "macroSourceSha256": "86902cc8f0ba91fcc791aae37a2049970d09f81721de9628f241f894b530ba98"
+  "macroSourceSha256": "eeb6cab8c38d18f0d7cdd4c92ba18a994b6ee2c373e550dcad60cfdaaa0ea970"
 }

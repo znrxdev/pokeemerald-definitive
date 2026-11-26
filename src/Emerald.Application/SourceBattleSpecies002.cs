@@ -22,6 +22,16 @@ public static class SourceBattleSpecies002
         Load("battle-species-002.json").Concat(Load("battle-water-species-002.json"))
             .Concat(Load("battle-evolution-species-105.json")).Concat(Load("battle-evolution-species-107.json")).ToDictionary(s => s.Species));
 
+    public sealed record OpponentArt(int NationalNumber, int FrontYOffset);
+
+    // Opponent-only use of the Pokédex's original front and cry. The offset is
+    // the GBA frontPicYOffset from the reviewed species graphics configuration.
+    public static IReadOnlyDictionary<SpeciesId, OpponentArt> ProjectOpponentArt { get; } =
+        new ReadOnlyDictionary<SpeciesId, OpponentArt>(new Dictionary<SpeciesId, OpponentArt>
+        {
+            [SpeciesId.Nosepass] = new(299, 12),
+        });
+
     private static SourceBattleSpeciesAsset002[] Load(string file)
     {
         using var stream = typeof(SourceBattleSpecies002).Assembly.GetManifestResourceStream("Emerald.Application.Data." + file)

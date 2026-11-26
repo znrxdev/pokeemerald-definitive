@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "name": "RustboroTrailkeeperHouse",
+  "id": "MAP_RUSTBORO_CITY_HOUSE1",
+  "title": "Trailkeeper's Home",
+  "music": "MUS_RUSTBORO",
+  "kind": "interior",
+  "reuse_atlas": "PetalburgCity_House1",
+  "border": [
+    "#",
+    "#",
+    "#",
+    "#"
+  ],
+  "rows": [
+    "###############",
+    "#U=E==U==E===U#",
+    "#.12.......mn.#",
+    "#.............#",
+    "#..abc........#",
+    "#..def....i...#",
+    "#..ghz....j...#",
+    "#.............#",
+    "#.............#",
+    "#######vw######"
+  ],
+  "tiles": {
+    "#": {
+      "index": 0,
+      "source": 525,
+      "collision": 1,
+      "behavior": 0
+    },
+    ".": {
+      "index": 1,
+      "source": 547,
+      "collision": 0,
+      "behavior": 0
+    },
+    "=": {
+      "index": 2,
+      "source": 548,
+      "collision": 1,
+      "behavior": 0
+    },
+    "E": {
+      "index": 3,
+      "source": 527,
+      "collision": 1,
+      "behavior": 0
+    },
+    "U": {
+      "index": 4,
+      "source": 517,
+      "collision": 1,
+      "behavior": 0
+    },
+    "1": {
+      "index": 5,
+      "source": 546,
+      "collision": 1,
+      "behavior": 0
+    },
+    "2": {
+      "index": 6,
+      "source": 656,
+      "collision": 1,
+      "behavior": 0
+    },
+    "i": {
+      "index": 7,
+      "source": 641,
+      "collision": 1,
+      "behavior": 0
+    },
+    "j": {
+      "index": 8,
+      "source": 642,
+      "collision": 1,
+      "behavior": 0
+    },
+    "m": {
+      "index": 9,
+      "source": 592,
+      "collision": 1,
+      "behavior": 0
+    },
+    "n": {
+      "index": 10,
+      "source": 593,
+      "collision": 1,
+      "behavior": 0
+    },
+    "a": {
+      "index": 11,
+      "source": 565,
+      "collision": 0,
+      "behavior": 0
+    },
+    "b": {
+      "index": 12,
+      "source": 566,
+      "collision": 0,
+      "behavior": 0
+    },
+    "c": {
+      "index": 13,
+      "source": 567,
+      "collision": 0,
+      "behavior": 0
+    },
+    "d": {
+      "index": 14,
+      "source": 573,
+      "collision": 0,
+      "behavior": 0
+    },
+    "e": {
+      "index": 15,
+      "source": 574,
+      "collision": 0,
+      "behavior": 0
+    },
+    "f": {
+      "index": 16,
+      "source": 575,
+      "collision": 0,
+      "behavior": 0
+    },
+    "g": {
+      "index": 17,
+      "source": 581,
+      "collision": 0,
+      "behavior": 0
+    },
+    "h": {
+      "index": 18,
+      "source": 582,
+      "collision": 0,
+      "behavior": 0
+    },
+    "z": {
+      "index": 19,
+      "source": 583,
+      "collision": 0,
+      "behavior": 0
+    },
+    "v": {
+      "index": 20,
+      "source": 520,
+      "collision": 0,
+      "behavior": 101
+    },
+    "w": {
+      "index": 21,
+      "source": 521,
+      "collision": 0,
+      "behavior": 101
+    }
+  },
+  "warps": [
+    {
+      "x": 7,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 7
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 7
+    }
+  ],
+  "actors": [
+    {
+      "id": "TRAILKEEPER",
+      "graphics": "OBJ_EVENT_GFX_GENTLEMAN",
+      "x": 6,
+      "y": 5,
+      "facing": "left",
+      "text": [
+        "The north path climbs between",
+        "the cedars. Read the trail sign."
+      ]
+    }
+  ]
+}

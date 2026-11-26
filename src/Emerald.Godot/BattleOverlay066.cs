@@ -81,6 +81,9 @@ public partial class BattleOverlay066 : Control
                 AddSprite(species, asset.Player, asset.Female, asset.NormalResource);
             AddSprite(species, asset.Player, asset.Female, asset.ShinyResource, shiny:true);
         }
+        foreach (var (species, art) in SourceBattleSpecies002.ProjectOpponentArt)
+            if (!_sprites.ContainsKey((species, false, false, false)))
+                AddSprite(species, false, false, $"res://PokedexOriginal002/species/{art.NationalNumber}.png");
     }
     private void AddSprite(SpeciesId species, bool player, bool female, string resource, bool shiny=false)
     {

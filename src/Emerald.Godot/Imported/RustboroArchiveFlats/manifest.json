@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "map": "RustboroArchiveFlats",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "79C92478359E5EE4D29029F8485FABB34B21364DA185B5C880E39B2AC4E351B6"
+    }
+  ]
+}

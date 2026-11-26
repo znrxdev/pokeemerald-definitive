@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "name": "RustboroGardenHome",
+  "id": "MAP_RUSTBORO_CITY_HOUSE3",
+  "title": "Garden Home",
+  "music": "MUS_RUSTBORO",
+  "kind": "interior",
+  "reuse_atlas": "PetalburgCity_House1",
+  "border": [
+    "#",
+    "#",
+    "#",
+    "#"
+  ],
+  "rows": [
+    "###############",
+    "#U=EE=U===P==U#",
+    "#.12.......ij.#",
+    "#.............#",
+    "#....abc......#",
+    "#....def..12..#",
+    "#....ghz......#",
+    "#.............#",
+    "#.............#",
+    "#######vw######"
+  ],
+  "tiles": {
+    "#": {
+      "index": 0,
+      "source": 525,
+      "collision": 1,
+      "behavior": 0
+    },
+    ".": {
+      "index": 1,
+      "source": 547,
+      "collision": 0,
+      "behavior": 0
+    },
+    "=": {
+      "index": 2,
+      "source": 548,
+      "collision": 1,
+      "behavior": 0
+    },
+    "E": {
+      "index": 3,
+      "source": 527,
+      "collision": 1,
+      "behavior": 0
+    },
+    "U": {
+      "index": 4,
+      "source": 517,
+      "collision": 1,
+      "behavior": 0
+    },
+    "P": {
+      "index": 5,
+      "source": 519,
+      "collision": 1,
+      "behavior": 0
+    },
+    "1": {
+      "index": 6,
+      "source": 546,
+      "collision": 1,
+      "behavior": 0
+    },
+    "2": {
+      "index": 7,
+      "source": 656,
+      "collision": 1,
+      "behavior": 0
+    },
+    "i": {
+      "index": 8,
+      "source": 641,
+      "collision": 1,
+      "behavior": 0
+    },
+    "j": {
+      "index": 9,
+      "source": 642,
+      "collision": 1,
+      "behavior": 0
+    },
+    "a": {
+      "index": 10,
+      "source": 565,
+      "collision": 0,
+      "behavior": 0
+    },
+    "b": {
+      "index": 11,
+      "source": 566,
+      "collision": 0,
+      "behavior": 0
+    },
+    "c": {
+      "index": 12,
+      "source": 567,
+      "collision": 0,
+      "behavior": 0
+    },
+    "d": {
+      "index": 13,
+      "source": 573,
+      "collision": 0,
+      "behavior": 0
+    },
+    "e": {
+      "index": 14,
+      "source": 574,
+      "collision": 0,
+      "behavior": 0
+    },
+    "f": {
+      "index": 15,
+      "source": 575,
+      "collision": 0,
+      "behavior": 0
+    },
+    "g": {
+      "index": 16,
+      "source": 581,
+      "collision": 0,
+      "behavior": 0
+    },
+    "h": {
+      "index": 17,
+      "source": 582,
+      "collision": 0,
+      "behavior": 0
+    },
+    "z": {
+      "index": 18,
+      "source": 583,
+      "collision": 0,
+      "behavior": 0
+    },
+    "v": {
+      "index": 19,
+      "source": 520,
+      "collision": 0,
+      "behavior": 101
+    },
+    "w": {
+      "index": 20,
+      "source": 521,
+      "collision": 0,
+      "behavior": 101
+    }
+  },
+  "warps": [
+    {
+      "x": 7,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 11
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 11
+    }
+  ],
+  "actors": [
+    {
+      "id": "GARDENER",
+      "graphics": "OBJ_EVENT_GFX_WOMAN_2",
+      "x": 4,
+      "y": 5,
+      "facing": "left",
+      "text": [
+        "I leave the wild flowers alone.",
+        "They do well by the trail."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "map": "RustboroSurveyHall",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "9898876DF8CAA20121EDDBFE1063CDBE825467FC5FD86A93C9F99193BD0CEBA1"
+    }
+  ]
+}

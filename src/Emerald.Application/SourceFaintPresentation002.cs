@@ -18,6 +18,8 @@ public sealed class SourceFaintPresentation002
 
     public static int PictureYOffset(SpeciesId species, bool player)
     {
+        if (!player && SourceBattleSpecies002.ProjectOpponentArt.TryGetValue(species, out var art))
+            return art.FrontYOffset;
         var row = Offset(species);
         return player ? row.BackYOffset : row.FrontYOffset;
     }
@@ -29,11 +31,11 @@ public sealed class SourceFaintPresentation002
 
     public SourceFaintPresentation002(SpeciesId species, bool player, bool wallyPlayer = false)
     {
-        var offset = Offset(species);
+        int offset = PictureYOffset(species, player);
         Player = player;
         WallyPlayer = player && wallyPlayer;
-        Steps = player ? (Data.DisplayHeight - Data.PlayerBaseY - offset.BackYOffset) / Data.PlayerStep + 1
-            : Data.FrameHeight / Data.OpponentStep - offset.FrontYOffset / Data.OpponentStep;
+        Steps = player ? (Data.DisplayHeight - Data.PlayerBaseY - offset) / Data.PlayerStep + 1
+            : Data.FrameHeight / Data.OpponentStep - offset / Data.OpponentStep;
         DestroyTick = SourceCryBoundary001.FaintFallTick + (player ? Steps + 1 : Steps * Data.OpponentPeriod + 2);
         // The script resumes on the callback after completion, copies sBATTLER,
         // then prints the message. The Wally player controller completes directly.

@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "name": "RustboroArchiveFlats",
+  "id": "MAP_RUSTBORO_CITY_FLAT2_1F",
+  "title": "Archive Flats",
+  "music": "MUS_RUSTBORO",
+  "kind": "interior",
+  "reuse_atlas": "RustboroCity_Flat1_1F",
+  "border": [
+    "#",
+    "#",
+    "#",
+    "#"
+  ],
+  "rows": [
+    "###############",
+    "#UttVttUttVttU#",
+    "#.ij..12...mn.#",
+    "#.............#",
+    "#..abc........#",
+    "#..d.e.....12.#",
+    "#..fgh........#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#######vw######"
+  ],
+  "tiles": {
+    "#": {
+      "index": 0,
+      "source": 809,
+      "collision": 1,
+      "behavior": 0
+    },
+    ".": {
+      "index": 1,
+      "source": 812,
+      "collision": 0,
+      "behavior": 0
+    },
+    "t": {
+      "index": 2,
+      "source": 832,
+      "collision": 1,
+      "behavior": 0
+    },
+    "U": {
+      "index": 3,
+      "source": 808,
+      "collision": 1,
+      "behavior": 0
+    },
+    "V": {
+      "index": 4,
+      "source": 810,
+      "collision": 1,
+      "behavior": 0
+    },
+    "1": {
+      "index": 5,
+      "source": 838,
+      "collision": 1,
+      "behavior": 0
+    },
+    "2": {
+      "index": 6,
+      "source": 839,
+      "collision": 1,
+      "behavior": 0
+    },
+    "m": {
+      "index": 7,
+      "source": 880,
+      "collision": 1,
+      "behavior": 0
+    },
+    "n": {
+      "index": 8,
+      "source": 881,
+      "collision": 1,
+      "behavior": 0
+    },
+    "i": {
+      "index": 9,
+      "source": 862,
+      "collision": 1,
+      "behavior": 0
+    },
+    "j": {
+      "index": 10,
+      "source": 863,
+      "collision": 1,
+      "behavior": 0
+    },
+    "a": {
+      "index": 11,
+      "source": 891,
+      "collision": 0,
+      "behavior": 0
+    },
+    "b": {
+      "index": 12,
+      "source": 892,
+      "collision": 0,
+      "behavior": 0
+    },
+    "c": {
+      "index": 13,
+      "source": 893,
+      "collision": 0,
+      "behavior": 0
+    },
+    "d": {
+      "index": 14,
+      "source": 899,
+      "collision": 0,
+      "behavior": 0
+    },
+    "e": {
+      "index": 15,
+      "source": 901,
+      "collision": 0,
+      "behavior": 0
+    },
+    "f": {
+      "index": 16,
+      "source": 907,
+      "collision": 0,
+      "behavior": 0
+    },
+    "g": {
+      "index": 17,
+      "source": 908,
+      "collision": 0,
+      "behavior": 0
+    },
+    "h": {
+      "index": 18,
+      "source": 909,
+      "collision": 0,
+      "behavior": 0
+    },
+    "v": {
+      "index": 19,
+      "source": 844,
+      "collision": 0,
+      "behavior": 101
+    },
+    "w": {
+      "index": 20,
+      "source": 845,
+      "collision": 0,
+      "behavior": 101
+    }
+  },
+  "warps": [
+    {
+      "x": 7,
+      "y": 10,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 10
+    },
+    {
+      "x": 8,
+      "y": 10,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 10
+    }
+  ],
+  "actors": [
+    {
+      "id": "ARCHIVIST",
+      "graphics": "OBJ_EVENT_GFX_POKEFAN_F",
+      "x": 8,
+      "y": 4,
+      "facing": "down",
+      "text": [
+        "I file survey notes by season.",
+        "Spring maps track the flowers."
+      ]
+    }
+  ]
+}

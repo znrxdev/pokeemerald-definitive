@@ -32,7 +32,7 @@ public sealed partial class WorldEventSession
                 operations[4].Code != EventOpCode.StartTrainerBattle || operations[4].Value != 0) continue;
             var start = operations[4];
             var reward = SourceTrainerRewards098.GetNormalSingle(start.Argument);
-            string defeated = TrainerCampaignSession098.DefeatFlagKey(reward.DefeatFlagIndex);
+            string defeated = reward.DefeatFlag;
             if (operations[1].Argument != defeated || _world.HasFlag(defeated)) continue;
             var result = Begin(id, actor.Definition, actor.Definition.LocalId,
                 prelude: TrainerApproach002(actor, distance, operations[2]));

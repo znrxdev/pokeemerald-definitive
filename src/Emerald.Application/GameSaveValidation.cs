@@ -69,7 +69,9 @@ internal static class GameSaveValidation
         foreach (var set in new[] { w.Flags, w.RewardLedger, w.ItemLedger, w.ConsumedItems, w.ConsumedTriggers, w.RemovedObjects })
             ValidateKeys(set);
         foreach (string key in w.RewardLedger)
-            if (key.StartsWith("trainer:FLAG_NATIVE_BIT_", StringComparison.Ordinal) && !w.Flags.Contains(key[8..], StringComparer.Ordinal))
+            if ((key.StartsWith("trainer:FLAG_NATIVE_BIT_", StringComparison.Ordinal) ||
+                 key.StartsWith("trainer:FLAG_PROJECT_TRAINER_", StringComparison.Ordinal)) &&
+                !w.Flags.Contains(key[8..], StringComparer.Ordinal))
                 throw new InvalidDataException("A trainer reward ledger entry has no confirmed defeat flag.");
         if (w.DynamicObjects is null || w.Metatiles is null || w.DynamicObjects.Select(a => a.LocalId).Distinct().Count() != w.DynamicObjects.Length
             || w.Metatiles.Select(t => (t.X, t.Y)).Distinct().Count() != w.Metatiles.Length)

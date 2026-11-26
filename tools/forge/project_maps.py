@@ -16,6 +16,11 @@ GODOT = Path("src/Emerald.Godot")
 MAPS = Path("content/authored/maps")
 EXTENSIONS = GODOT / "WorldExtensions.json"
 SHOP_CATALOG = Path("data/generated/campaign-shop-catalog.json")
+TRAINERS = Path("content/authored/trainers/project-trainers.json")
+ACTOR_CATALOGS = tuple(GODOT / name / "catalog.json" for name in (
+    "Actors066", "ActorsCampaign001", "ActorsCampaign002", "ActorsNorman002", "ActorsWalda005",
+    "ActorsRustboro005", "ActorsRivalMom008", "ActorsTruck008", "ActorsBerryWatering002"))
+FACING = {"up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT"}
 OPPOSITE = {"up": "down", "down": "up", "left": "right", "right": "left"}
 CELL_SIZE = 16
 ATLAS_COLUMNS = 32
@@ -79,6 +84,118 @@ def compile_shop(bundle, spec, cells, width, height, provenance):
     event = dict(id=script, program=dict(provenance, label=script, backend="control-flow",
                                         unsupportedCommands=[], operations=operations), blockReason=None)
     return actor, event, text_rows
+
+
+def actor_catalog(root):
+    actors = {}
+    for catalog in ACTOR_CATALOGS:
+        for actor in read_json(safe_relative(root, catalog))["Actors"]:
+            actors.setdefault(actor["GraphicsId"], actor)
+    return actors
+
+
+def actor_texture(actor):
+    prefix = "res://"
+    texture = actor["Texture"]
+    if not texture.startswith(prefix):
+        raise ForgeError("The actor does not have a local integrated texture.")
+    return GODOT / texture[len(prefix):]
+
+
+def trainers_for(root):
+    data = read_json(safe_relative(root, TRAINERS))
+    if data["Schema"] != 1:
+        raise ForgeError("Unreviewed authored trainer catalog.")
+    trainers = {profile["Symbol"]: profile for profile in data["Trainers"]}
+    if len(trainers) != len(data["Trainers"]):
+        raise ForgeError("Duplicate authored trainer.")
+    return trainers
+
+
+def trainer_flag(symbol, trainers):
+    if symbol not in trainers or not re.fullmatch(r"TRAINER_PROJECT_[A-Z0-9_]+", symbol):
+        raise ForgeError("Invalid authored trainer: " + symbol)
+    return "FLAG_PROJECT_TRAINER_" + symbol.removeprefix("TRAINER_PROJECT_")
+
+
+def compile_trainer(binding, trainers, dialogue, start):
+    symbol = binding["profile"]
+    defeated = trainer_flag(symbol, trainers)
+    award = binding.get("award")
+    # The profile owns normal trainer payout and its defeat flag. This event owns
+    # the progress badge, so the badge runs only after that same battle returns won.
+    check = defeated
+    if award:
+        if not re.fullmatch(r"FLAG_BADGE0[1-8]_GET", award["badge_flag"]) or not re.fullmatch(
+                r"FLAG_DEFEATED_[A-Z0-9_]+_GYM", award["gym_flag"]):
+            raise ForgeError("Gym awards must identify the campaign's badge and gym completion flags.")
+        check = award["badge_flag"]
+    program = [dict(code="branchIfFlagSet", argument=check)]
+    requirement = binding.get("requires")
+    if requirement:
+        if requirement == symbol:
+            raise ForgeError("A trainer cannot require its own defeat.")
+        flag = trainer_flag(requirement, trainers)
+        branch = dict(code="branchIfFlagSet", argument=flag)
+        program += [branch,
+                    dict(code="message", argument=dialogue("before", binding["before"])),
+                    dict(code="releaseAll"), dict(code="end")]
+        branch["target"] = str(start + len(program))
+    program.append(dict(code="startTrainerBattle", argument=symbol,
+                        target=dialogue("intro", binding["intro"]), argument2=dialogue("defeat", binding["defeat"])))
+    if award:
+        program += [dict(code="setFlag", argument=award["badge_flag"]),
+                    dict(code="setFlag", argument=award["gym_flag"]),
+                    dict(code="playFanfare", argument="MUS_OBTAIN_ITEM"), dict(code="waitFanfare"),
+                    dict(code="message", argument=dialogue("award", award["text"]))]
+    program[0]["target"] = str(start + len(program))
+    program.append(dict(code="message", argument=dialogue("after", binding["after"])))
+    return program
+
+
+def compile_actors(bundle, spec, cells, width, height, occupied, provenance):
+    records, events, dialogues = [], [], []
+    source = actor_catalog(bundle)
+    definitions = spec["actors"]
+    trainers = trainers_for(bundle) if any("trainer" in actor for actor in definitions) else {}
+    if len({actor["id"] for actor in definitions}) != len(definitions):
+        raise ForgeError("Duplicate authored actor: " + spec["name"])
+    for actor in definitions:
+        x, y = actor["x"], actor["y"]
+        identity, graphics = actor["id"], actor["graphics"]
+        facing = FACING.get(actor.get("facing", "down"))
+        if ((x,y) in occupied or not (0 <= x < width and 0 <= y < height) or
+                cells[y*width+x]["Collision"] != 0 or not facing or
+                not re.fullmatch(r"[A-Z][A-Z0-9_]+", identity)):
+            raise ForgeError("Invalid authored actor tile or identifier: " + identity)
+        original = source.get(graphics)
+        if original is None or original["Inanimate"] or (
+                sha256(safe_relative(bundle, actor_texture(original))).lower() != original["OutputSha256"].lower()):
+            raise ForgeError("The actor needs a verified original animation sheet: " + graphics)
+        occupied.add((x,y))
+        label = f'{spec["name"]}_EventScript_{identity}'
+
+        def dialogue(key, lines):
+            if not isinstance(lines, list) or not lines or not all(
+                    isinstance(line, str) and line.strip() and len(line) <= 34 for line in lines):
+                raise ForgeError("The actor needs printable dialogue: " + label + "/" + key)
+            text_id = label + "_" + key
+            dialogues.append(dict(provenance, id=text_id, rawText=r"\n".join(lines),
+                                  displayText="\n".join(lines), controls=[r"\n"] if len(lines) > 1 else []))
+            return text_id
+
+        operations = [dict(code="lockAll"), dict(code="facePlayer", target="SELECTED")]
+        if "trainer" in actor:
+            operations += compile_trainer(actor["trainer"], trainers, dialogue, len(operations))
+        else:
+            operations.append(dict(code="message", argument=dialogue("speak", actor["text"])))
+        operations += [dict(code="closeMessage"), dict(code="releaseAll"), dict(code="end")]
+        records.append(dict(local_id="LOCALID_PROJECT_" + identity, graphics_id=graphics, x=x, y=y, elevation=3,
+                            movement_type="MOVEMENT_TYPE_FACE_" + facing, movement_range_x=0, movement_range_y=0,
+                            trainer_type="TRAINER_TYPE_NONE", trainer_sight_or_berry_tree_id="0", script=label, flag="0"))
+        events.append(dict(id=label, program=dict(provenance, label=label, backend="control-flow",
+                                                   unsupportedCommands=[], operations=operations), blockReason=None))
+    return records, events, dialogues
 
 
 def integrated_tiles(bundle, art_path, infos, name):
@@ -256,6 +373,16 @@ def compile_map(bundle, name, expected_id):
         scripts.append(script)
         dialogues.extend(texts)
 
+    if "actors" in spec:
+        if "shop" in spec:
+            occupied_clerk = (spec["shop"]["x"], spec["shop"]["y"])
+            positions.add(occupied_clerk)
+        provenance = dict(schemaVersion=1, sourcePath=spec_path.as_posix(), sourceLine=0, sourceSha256=map_hash)
+        actors, actor_events, actor_text = compile_actors(bundle, spec, cells, width, height, positions, provenance)
+        objects.extend(actors)
+        scripts.extend(actor_events)
+        dialogues.extend(actor_text)
+
     sources = [dict(Path=path.as_posix(), Sha256=sha256(safe_relative(bundle, path)),
                     Bytes=safe_relative(bundle, path).stat().st_size) for path in source_paths]
     header = dict(id=expected_id, name=name, display_name=spec["title"], layout="LAYOUT_" + expected_id[4:],
@@ -293,14 +420,14 @@ def edge(map_data, direction):
     return map_data["Cells"][y * width:y * width + width]
 
 
-def reachable(map_data, starts):
+def reachable(map_data, starts, blocked=frozenset()):
     width, height = map_data["Width"], map_data["Height"]
     visited = set(starts)
     pending = deque(starts)
     while pending:
         x, y = pending.popleft()
         for px, py in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
-            if (px,py) in visited or not (0 <= px < width and 0 <= py < height):
+            if (px,py) in visited or (px,py) in blocked or not (0 <= px < width and 0 <= py < height):
                 continue
             if map_data["Cells"][py * width + px]["Collision"] == 0:
                 visited.add((px,py))
@@ -340,8 +467,18 @@ def validate_connections(manifest, maps, authored):
     for map_id in authored:
         locations = [pos for (source,_),cells in ports.items() if source == map_id for pos in cells]
         locations.extend((warp["x"], warp["y"]) for warp in maps[map_id]["Header"].get("warp_events", []))
-        if not locations or not set(locations) <= reachable(maps[map_id], [locations[0]]):
+        header = maps[map_id]["Header"]
+        actors = header.get("object_events") or []
+        blocked = {(actor["x"], actor["y"]) for actor in actors}
+        walkable = reachable(maps[map_id], [locations[0]], blocked) if locations else set()
+        if not locations or not set(locations) <= walkable or blocked.intersection(locations):
             raise ForgeError("The authored entrances have no path between them: " + map_id)
+        for activity in [*actors, *(header.get("bg_events") or [])]:
+            if activity.get("local_id") == "LOCALID_PROJECT_SHOP_CLERK":
+                continue  # its counter approach was checked during compilation
+            x, y = activity["x"], activity["y"]
+            if not any(point in walkable for point in ((x-1,y), (x+1,y), (x,y-1), (x,y+1))):
+                raise ForgeError(f"Unreachable actor or sign in {map_id}: ({x},{y})")
     return [dict(Map=mid, Direction=d, Cells=pts) for (mid,d),pts in ports.items()]
 
 
@@ -395,6 +532,21 @@ def select_inputs(project, plan_path):
             files.extend((art.with_name("map.json"), art.with_name("manifest.json")))
         if "shop" in data:
             files.append(SHOP_CATALOG)
+        if "actors" in data:
+            files.extend(ACTOR_CATALOGS)
+            actors = actor_catalog(project)
+            authored_trainers = trainers_for(project) if any("trainer" in actor for actor in data["actors"]) else {}
+            for actor in data["actors"]:
+                if (original := actors.get(actor["graphics"])) is None:
+                    raise ForgeError("Unregistered original field actor: " + actor["graphics"])
+                files.append(actor_texture(original))
+                if "trainer" in actor:
+                    files.append(TRAINERS)
+                    profile = authored_trainers.get(actor["trainer"]["profile"])
+                    if profile is None or not re.fullmatch(r"res://BattleAnimations003/[A-Za-z0-9_-]+\.png",
+                                                          profile["FrontResource"]):
+                        raise ForgeError("The trainer needs a registered battle portrait.")
+                    files.append(GODOT / profile["FrontResource"].removeprefix("res://"))
         for warp in data.get("warps", []):
             target = warp["name"]
             if target not in originals:

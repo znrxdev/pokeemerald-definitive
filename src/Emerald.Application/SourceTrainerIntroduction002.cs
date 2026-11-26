@@ -9,6 +9,10 @@ public sealed record SourceTrainerIntroduction002(
     private sealed record Document(int Schema, SourceTrainerIntroduction002[] Trainers,
         Dictionary<string, string> Text);
     private static readonly Document Data = Load();
+    private static readonly IReadOnlyDictionary<string, SourceTrainerIntroduction002> Entries =
+        Data.Trainers.Concat(ProjectTrainerCatalog.Trainers.Select(profile => new SourceTrainerIntroduction002(
+            profile.Symbol, profile.Name, profile.ClassSymbol, profile.ClassName, profile.FrontResource)))
+            .ToDictionary(profile => profile.Symbol, StringComparer.Ordinal);
     public string DisplayName => ClassName + " " + Name;
     public string Challenge => Data.Text["Challenge"].Replace("{B_TRAINER1_NAME_WITH_CLASS}", DisplayName,
         StringComparison.Ordinal);
@@ -16,7 +20,7 @@ public sealed record SourceTrainerIntroduction002(
         .Replace("{B_TRAINER1_NAME_WITH_CLASS}", DisplayName, StringComparison.Ordinal)
         .Replace("{B_OPPONENT_MON1_NAME}", pokemonName, StringComparison.Ordinal);
     public static SourceTrainerIntroduction002? For(string? symbol) =>
-        Data.Trainers.SingleOrDefault(row => row.Symbol == symbol);
+        symbol is null ? null : Entries.GetValueOrDefault(symbol);
 
     private static Document Load()
     {

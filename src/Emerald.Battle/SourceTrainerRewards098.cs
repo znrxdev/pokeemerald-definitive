@@ -1,7 +1,11 @@
 using System.Text.Json;
 namespace Emerald.Battle;
 
-public sealed record SourceTrainerReward098(string Symbol,ushort TrainerId,ushort DefeatFlagIndex,string ClassSymbol,uint ClassMoney,byte LastLevel,string BattleType,uint NormalSinglePayout);
+public sealed record SourceTrainerReward098(string Symbol,ushort TrainerId,ushort DefeatFlagIndex,string ClassSymbol,uint ClassMoney,byte LastLevel,string BattleType,uint NormalSinglePayout)
+{
+    internal string? ProjectDefeatFlag { get; init; }
+    public string DefeatFlag => ProjectDefeatFlag ?? "FLAG_NATIVE_BIT_" + DefeatFlagIndex;
+}
 
 /// <summary>Source default moneyMultiplier1 and native flag context. No team generation, AI or money-modifier authority.</summary>
 public static class SourceTrainerRewards098
@@ -17,7 +21,14 @@ public static class SourceTrainerRewards098
     }
     public static SourceTrainerReward098 GetNormalSingle(string symbol)
     {
-        if(!Entries.TryGetValue(symbol,out var value))throw new NotSupportedException("Trainer reward source context is unavailable: "+symbol);
+        if (!Entries.TryGetValue(symbol, out var value))
+        {
+            var profile = ProjectTrainerCatalog.Find(symbol)
+                ?? throw new NotSupportedException("Trainer reward source context is unavailable: " + symbol);
+            byte level = profile.Members[^1].Level;
+            return new(symbol, profile.Id, 0, profile.ClassSymbol, profile.ClassMoney, level,
+                "TRAINER_BATTLE_TYPE_SINGLES", 4u * level * profile.ClassMoney) { ProjectDefeatFlag = profile.DefeatFlag };
+        }
         if(value.BattleType!="TRAINER_BATTLE_TYPE_SINGLES")throw new NotSupportedException("Trainer payout requires a separately verified battle format: "+value.BattleType);
         return value;
     }

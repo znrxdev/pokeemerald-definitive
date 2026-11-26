@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "name": "RustboroToolWorkshop",
+  "id": "MAP_RUSTBORO_CITY_CUTTERS_HOUSE",
+  "title": "Stoneworker's Workshop",
+  "music": "MUS_RUSTBORO",
+  "kind": "interior",
+  "reuse_atlas": "PetalburgCity_House1",
+  "border": [
+    "#",
+    "#",
+    "#",
+    "#"
+  ],
+  "rows": [
+    "###############",
+    "#UE===U===EU=U#",
+    "#.tutu.....ij.#",
+    "#.............#",
+    "#.12...abc....#",
+    "#......def....#",
+    "#......ghz....#",
+    "#.............#",
+    "#.............#",
+    "#######vw######"
+  ],
+  "tiles": {
+    "#": {
+      "index": 0,
+      "source": 525,
+      "collision": 1,
+      "behavior": 0
+    },
+    ".": {
+      "index": 1,
+      "source": 547,
+      "collision": 0,
+      "behavior": 0
+    },
+    "=": {
+      "index": 2,
+      "source": 548,
+      "collision": 1,
+      "behavior": 0
+    },
+    "E": {
+      "index": 3,
+      "source": 527,
+      "collision": 1,
+      "behavior": 0
+    },
+    "U": {
+      "index": 4,
+      "source": 517,
+      "collision": 1,
+      "behavior": 0
+    },
+    "1": {
+      "index": 5,
+      "source": 546,
+      "collision": 1,
+      "behavior": 0
+    },
+    "2": {
+      "index": 6,
+      "source": 656,
+      "collision": 1,
+      "behavior": 0
+    },
+    "i": {
+      "index": 7,
+      "source": 641,
+      "collision": 1,
+      "behavior": 0
+    },
+    "j": {
+      "index": 8,
+      "source": 642,
+      "collision": 1,
+      "behavior": 0
+    },
+    "a": {
+      "index": 9,
+      "source": 565,
+      "collision": 0,
+      "behavior": 0
+    },
+    "b": {
+      "index": 10,
+      "source": 566,
+      "collision": 0,
+      "behavior": 0
+    },
+    "c": {
+      "index": 11,
+      "source": 567,
+      "collision": 0,
+      "behavior": 0
+    },
+    "d": {
+      "index": 12,
+      "source": 573,
+      "collision": 0,
+      "behavior": 0
+    },
+    "e": {
+      "index": 13,
+      "source": 574,
+      "collision": 0,
+      "behavior": 0
+    },
+    "f": {
+      "index": 14,
+      "source": 575,
+      "collision": 0,
+      "behavior": 0
+    },
+    "g": {
+      "index": 15,
+      "source": 581,
+      "collision": 0,
+      "behavior": 0
+    },
+    "h": {
+      "index": 16,
+      "source": 582,
+      "collision": 0,
+      "behavior": 0
+    },
+    "z": {
+      "index": 17,
+      "source": 583,
+      "collision": 0,
+      "behavior": 0
+    },
+    "t": {
+      "index": 18,
+      "source": 662,
+      "collision": 1,
+      "behavior": 0
+    },
+    "u": {
+      "index": 19,
+      "source": 663,
+      "collision": 1,
+      "behavior": 0
+    },
+    "v": {
+      "index": 20,
+      "source": 520,
+      "collision": 0,
+      "behavior": 101
+    },
+    "w": {
+      "index": 21,
+      "source": 521,
+      "collision": 0,
+      "behavior": 101
+    }
+  },
+  "warps": [
+    {
+      "x": 7,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 8
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 8
+    }
+  ],
+  "actors": [
+    {
+      "id": "STONEWORKER",
+      "graphics": "OBJ_EVENT_GFX_MAN_3",
+      "x": 5,
+      "y": 3,
+      "facing": "right",
+      "text": [
+        "These racks are for the quarry.",
+        "I keep the cutting tools here."
+      ]
+    }
+  ]
+}

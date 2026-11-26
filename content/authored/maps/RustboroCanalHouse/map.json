@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "name": "RustboroCanalHouse",
+  "id": "MAP_RUSTBORO_CITY_HOUSE2",
+  "title": "Canal House",
+  "music": "MUS_RUSTBORO",
+  "kind": "interior",
+  "reuse_atlas": "PetalburgCity_House2",
+  "border": [
+    "#",
+    "#",
+    "#",
+    "#"
+  ],
+  "rows": [
+    "###############",
+    "#U==U=A=U====U#",
+    "#.ij.......kl.#",
+    "#.............#",
+    "#.............#",
+    "#.ef.......cd.#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#######vw######"
+  ],
+  "tiles": {
+    "#": {
+      "index": 0,
+      "source": 525,
+      "collision": 1,
+      "behavior": 0
+    },
+    ".": {
+      "index": 1,
+      "source": 547,
+      "collision": 0,
+      "behavior": 0
+    },
+    "=": {
+      "index": 2,
+      "source": 569,
+      "collision": 1,
+      "behavior": 0
+    },
+    "U": {
+      "index": 3,
+      "source": 517,
+      "collision": 1,
+      "behavior": 0
+    },
+    "A": {
+      "index": 4,
+      "source": 518,
+      "collision": 1,
+      "behavior": 0
+    },
+    "i": {
+      "index": 5,
+      "source": 630,
+      "collision": 1,
+      "behavior": 0
+    },
+    "j": {
+      "index": 6,
+      "source": 631,
+      "collision": 1,
+      "behavior": 0
+    },
+    "c": {
+      "index": 7,
+      "source": 555,
+      "collision": 1,
+      "behavior": 0
+    },
+    "d": {
+      "index": 8,
+      "source": 556,
+      "collision": 1,
+      "behavior": 0
+    },
+    "e": {
+      "index": 9,
+      "source": 616,
+      "collision": 1,
+      "behavior": 0
+    },
+    "f": {
+      "index": 10,
+      "source": 617,
+      "collision": 1,
+      "behavior": 0
+    },
+    "k": {
+      "index": 11,
+      "source": 610,
+      "collision": 1,
+      "behavior": 0
+    },
+    "l": {
+      "index": 12,
+      "source": 611,
+      "collision": 1,
+      "behavior": 0
+    },
+    "v": {
+      "index": 13,
+      "source": 520,
+      "collision": 0,
+      "behavior": 101
+    },
+    "w": {
+      "index": 14,
+      "source": 521,
+      "collision": 0,
+      "behavior": 101
+    }
+  },
+  "warps": [
+    {
+      "x": 7,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 9
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 9
+    }
+  ],
+  "actors": [
+    {
+      "id": "RESIDENT",
+      "graphics": "OBJ_EVENT_GFX_WOMAN_5",
+      "x": 4,
+      "y": 5,
+      "facing": "right",
+      "text": [
+        "A good path follows the land.",
+        "The water has ways of its own."
+      ]
+    }
+  ]
+}

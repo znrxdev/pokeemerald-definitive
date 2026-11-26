@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "map": "RustboroSurveyTrail",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "744E8B7BA24E6A5CD4154F1F3497931BE1E3C36E4357A291660ABA30AE61015F"
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "name": "RustboroQuarryGym",
+  "id": "MAP_RUSTBORO_CITY_GYM",
+  "title": "Rustboro Quarry Gym",
+  "music": "MUS_GYM",
+  "kind": "interior",
+  "reuse_atlas": "PetalburgCity_Gym",
+  "border": [
+    "#",
+    "#",
+    "#",
+    "#"
+  ],
+  "rows": [
+    "###############",
+    "#abcsababcsabc#",
+    "<..k.=====.l..>",
+    "<..m.+++++.m..>",
+    "<....+++++....>",
+    "<....QQqQQ....>",
+    "<..m.==.==.m..>",
+    "<.............>",
+    "<.abc.....abc.>",
+    "<.............>",
+    "<...m.....k...>",
+    "<...m.....m...>",
+    "<.............>",
+    "<.............>",
+    "<.def.....def.>",
+    "<.............>",
+    "#######vw######"
+  ],
+  "tiles": {
+    "#": {
+      "index": 0,
+      "source": 520,
+      "collision": 1,
+      "behavior": 0
+    },
+    ".": {
+      "index": 1,
+      "source": 513,
+      "collision": 0,
+      "behavior": 0
+    },
+    "=": {
+      "index": 2,
+      "source": 530,
+      "collision": 0,
+      "behavior": 0
+    },
+    "+": {
+      "index": 3,
+      "source": 517,
+      "collision": 0,
+      "behavior": 0
+    },
+    "Q": {
+      "index": 4,
+      "source": 555,
+      "collision": 0,
+      "behavior": 0
+    },
+    "q": {
+      "index": 5,
+      "source": 556,
+      "collision": 0,
+      "behavior": 0
+    },
+    "<": {
+      "index": 6,
+      "source": 522,
+      "collision": 1,
+      "behavior": 0
+    },
+    ">": {
+      "index": 7,
+      "source": 524,
+      "collision": 1,
+      "behavior": 0
+    },
+    "a": {
+      "index": 8,
+      "source": 514,
+      "collision": 1,
+      "behavior": 0
+    },
+    "b": {
+      "index": 9,
+      "source": 515,
+      "collision": 1,
+      "behavior": 0
+    },
+    "c": {
+      "index": 10,
+      "source": 516,
+      "collision": 1,
+      "behavior": 0
+    },
+    "d": {
+      "index": 11,
+      "source": 541,
+      "collision": 1,
+      "behavior": 0
+    },
+    "e": {
+      "index": 12,
+      "source": 542,
+      "collision": 1,
+      "behavior": 0
+    },
+    "f": {
+      "index": 13,
+      "source": 543,
+      "collision": 1,
+      "behavior": 0
+    },
+    "k": {
+      "index": 14,
+      "source": 560,
+      "collision": 1,
+      "behavior": 0
+    },
+    "l": {
+      "index": 15,
+      "source": 561,
+      "collision": 1,
+      "behavior": 0
+    },
+    "m": {
+      "index": 16,
+      "source": 576,
+      "collision": 1,
+      "behavior": 0
+    },
+    "s": {
+      "index": 17,
+      "source": 584,
+      "collision": 1,
+      "behavior": 0
+    },
+    "v": {
+      "index": 18,
+      "source": 6,
+      "collision": 0,
+      "behavior": 101
+    },
+    "w": {
+      "index": 19,
+      "source": 7,
+      "collision": 0,
+      "behavior": 101
+    }
+  },
+  "warps": [
+    {
+      "x": 7,
+      "y": 16,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 0
+    },
+    {
+      "x": 8,
+      "y": 16,
+      "map": "MAP_RUSTBORO_CITY",
+      "name": "RustboroCity",
+      "warp": 0
+    }
+  ],
+  "actors": [
+    {
+      "id": "GUIDE",
+      "graphics": "OBJ_EVENT_GFX_MAN_3",
+      "x": 4,
+      "y": 13,
+      "facing": "down",
+      "text": [
+        "Try Timo by the right-hand bench.",
+        "Iria waits past the yellow tiles."
+      ]
+    },
+    {
+      "id": "TIMO",
+      "graphics": "OBJ_EVENT_GFX_YOUNGSTER",
+      "x": 9,
+      "y": 10,
+      "facing": "down",
+      "trainer": {
+        "profile": "TRAINER_PROJECT_QUARRY_TIMO",
+        "intro": [
+          "Every stone has a weak point.",
+          "Show me how you find it!"
+        ],
+        "defeat": [
+          "You found the gap in my guard."
+        ],
+        "after": [
+          "Iria is up past the yellow tiles.",
+          "She'll take your challenge now."
+        ]
+      }
+    },
+    {
+      "id": "IRIA",
+      "graphics": "OBJ_EVENT_GFX_LASS",
+      "x": 7,
+      "y": 4,
+      "facing": "down",
+      "trainer": {
+        "profile": "TRAINER_PROJECT_QUARRY_IRIA",
+        "requires": "TRAINER_PROJECT_QUARRY_TIMO",
+        "before": [
+          "Start with Timo on the lower",
+          "course. Then come back to me."
+        ],
+        "intro": [
+          "I'm Iria, the quarry leader.",
+          "Let's see how you handle stone."
+        ],
+        "defeat": [
+          "Well done. You broke my defense."
+        ],
+        "award": {
+          "badge_flag": "FLAG_BADGE01_GET",
+          "gym_flag": "FLAG_DEFEATED_RUSTBORO_GYM",
+          "text": [
+            "You received the Stone Badge!"
+          ]
+        },
+        "after": [
+          "That badge marks a win on the",
+          "quarry circuit. You earned it."
+        ]
+      }
+    }
+  ]
+}
