@@ -37,6 +37,7 @@ public sealed partial class BattleState
         if(data.SecondaryEffects?.Any(e=>e.Kind==SecondaryEffectKind.Confusion)==true
             &&members.Any(p=>p.Hp>0&&p.Pokemon.AbilityId is 104 or 163 or 164 or 256))
             throw new NotSupportedException("Confusion with ability bypass/suppression requires source review; no command committed.");
+        PreflightBide067(actor, move, members);
         string targeting=BattleSourceRules.Target(move);
         if(targeting is "TARGET_USER" or "TARGET_USER_AND_ALLY" or "TARGET_OPPONENTS_FIELD" or "TARGET_FIELD"
             || !IsDoubleBattle && targeting == "TARGET_ALLY") return;

@@ -30,6 +30,12 @@ public partial class BattleOverlay066
             int x = actor == (e.Actor ^ 1) ? SourceGustPresentation110.At(Visual003.Tick).TargetX : 0;
             return (new Vector2(x, 0) + reactionOffset, 1, 1, 1);
         }
+        if (e.Kind is BattleVisualKind003.BideCharge or BattleVisualKind003.BideRelease)
+        {
+            var frame = BidePresentation.At(e.Kind == BattleVisualKind003.BideRelease, Visual003.Tick);
+            int x = actor == e.Actor ? frame.AttackerX * (e.Actor == 0 ? 1 : -1) : frame.TargetX;
+            return (new Vector2(x, 0) + reactionOffset, 1, 1, 1);
+        }
         if(e.NativeTackle104)
         {
             var frame=SourceTacklePresentation104.At(Visual003.Tick,e.Actor);
@@ -148,6 +154,11 @@ public partial class BattleOverlay066
         if(trainerDrawn)return;
         if(Visual003?.Event is not{} e)return;
         int t=Visual003.Tick;float p=(float)t/e.Duration;int actor=e.Actor;
+        if (e.Kind is BattleVisualKind003.BideCharge or BattleVisualKind003.BideRelease)
+        {
+            if (e.Kind == BattleVisualKind003.BideRelease) DrawBideRelease(e, t);
+            return;
+        }
         if(DrawBounce002(e,t))return;
         if (DrawSurfAttack002(e, t)) return;
         if (e.WallyRecall002){DrawWallyRecall002();return;}

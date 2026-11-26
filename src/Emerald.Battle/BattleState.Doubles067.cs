@@ -58,7 +58,7 @@ public sealed partial class BattleState
         _=SourceContactRules067.MoveFlags(move);
         string target=BattleSourceRules.Target(move);
         if(!IsEntryHazardMove067(move)&&move!=MoveId.RainDance&&target is not("TARGET_SELECTED" or "TARGET_USER")&&!IsGroupStatMove(move)&&!IsSpreadDamageMove(move))throw new NotSupportedException("Four-active profile does not yet execute target group: "+target);
-        if(move is not (MoveId.Struggle or MoveId.RainDance)&&!SourceDirectMoveCatalog067.Rows.Any(r=>r.Id==(ushort)move)
+        if(move is not (MoveId.Struggle or MoveId.RainDance or MoveId.Bide)&&!SourceDirectMoveCatalog067.Rows.Any(r=>r.Id==(ushort)move)
             &&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment)&&!IsEntryHazardMove067(move)&&!SourcePrimaryStatusRules067.Contains(move)&&!IsPrimaryConfusion(move)&&move is not(MoveId.Confusion or MoveId.FocusEnergy))
             throw new NotSupportedException("Move requires a separate four-active source review: "+move);
     }
@@ -101,7 +101,7 @@ public sealed partial class BattleState
             PreflightFixedStrikes067(choice.Actor,choice.Move);
             PreflightNonlethal067(choice.Actor,choice.Move);
             PreflightRecoil067(choice.Actor,choice.Move);
-            PreflightPower067(choice.Actor,choice.Move);
+            if (choice.Move != MoveId.Bide) PreflightPower067(choice.Actor,choice.Move);
             PreflightDrain067(choice.Actor,choice.Move);
             PreflightConditionalPower067(choice.Actor,choice.Move);
             PreflightWeightPower067(choice.Actor,choice.Move);
@@ -167,7 +167,11 @@ public sealed partial class BattleState
                 }
                 _attackerIndex=choice.Actor;_defenderIndex=target;
                 var action=Execute(choice.Move,true,ref random,acted.Contains(target),acted);
-                acted.Add(choice.Actor);results.Add(new(choice.Actor,choice.Target,target,action,target==choice.Target?"Resolved":"Retargeted to surviving foe partner"));
+                acted.Add(choice.Actor);
+                if (action.Bide?.Target is int bideTarget)
+                    results.Add(new(choice.Actor, choice.Target, bideTarget, action, "Bide release"));
+                else
+                    results.Add(new(choice.Actor,choice.Target,target,action,target==choice.Target?"Resolved":"Retargeted to surviving foe partner"));
             }
             IReadOnlyList<MoveRecovery067>? aquaRingRecovery = null;
             IReadOnlyList<BindingTurn067>? bindingResiduals = null;

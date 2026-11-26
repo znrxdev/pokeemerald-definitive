@@ -20,6 +20,8 @@ public sealed partial class BattleState
         {
             CheckBattler(choice.Actor);
             if(_participants[choice.Actor].Hp==0)throw new ArgumentException("A voluntary switch needs a living actor.");
+            if (RequiredMove(_participants[choice.Actor]) == MoveId.Bide)
+                throw new ArgumentException("Bide prevents voluntary switching.");
             if (BindingBlocksSwitch067(_participants[choice.Actor]))
                 throw new ArgumentException("Binding prevents this voluntary switch.");
             var member=_doublesReserves[choice.Actor&1].SingleOrDefault(p=>p.Personality==choice.Personality&&!p.IsFainted)??throw new ArgumentException("Select a healthy reserve on the correct side.");

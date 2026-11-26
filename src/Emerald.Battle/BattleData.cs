@@ -178,7 +178,7 @@ public static class MoveCatalog
         [MoveId.Meditate] = new(MoveId.Meditate, "Meditate", 0, 100, 40, PokemonType.Psychic, MoveCategory.Status,
             SecondaryEffects: [new(SecondaryEffectKind.StatStage, 100, Stat.Attack, 1)]),
         [MoveId.ConfuseRay] = new(MoveId.ConfuseRay, "Confuse Ray", 0, 100, 10, PokemonType.Ghost, MoveCategory.Status, SecondaryEffects:[new(SecondaryEffectKind.Confusion,0)]),
-        [MoveId.Bide] = new(MoveId.Bide, "Bide", 0, 100, 10, PokemonType.Normal, MoveCategory.Status),
+        [MoveId.Bide] = new(MoveId.Bide, "Bide", 1, 0, 10, PokemonType.Normal, MoveCategory.Physical),
         [MoveId.Sludge] = new(MoveId.Sludge, "Sludge", 65, 100, 20, PokemonType.Poison, MoveCategory.Special,
             SecondaryEffects: [new(SecondaryEffectKind.Poison, 30)]),
         [MoveId.Amnesia] = new(MoveId.Amnesia, "Amnesia", 0, 100, 20, PokemonType.Psychic, MoveCategory.Status,

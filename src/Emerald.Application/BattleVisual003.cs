@@ -10,7 +10,7 @@ public static class BattleTransitionRules003
         =>trainer?enemyLevel<playerLevel?BattleTransition003.PokeballsTrail:BattleTransition003.AngledWipes
             :enemyLevel<playerLevel?BattleTransition003.Slice:BattleTransition003.WhiteBars;
 }
-public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats,BounceCharge002,BounceStrike002,ItemUse002,StatChange002,TrainerPartySummary002,HitFeedback104,AbilityCure106 }
+public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats,BounceCharge002,BounceStrike002,ItemUse002,StatChange002,TrainerPartySummary002,HitFeedback104,AbilityCure106,BideCharge,BideRelease }
 public sealed record BattleLevelView013(SpeciesId Species,string Name,byte Level,bool Active,DerivedStats Before,DerivedStats After);
 public static class BattleEntranceTiming008
 {
@@ -71,6 +71,7 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
         StatChange002?.Sound ?? (ShowsAbilityPopup?SourceAbilityPopup106.Sound:NativeTackle104?SourceTacklePresentation104.Sound:
             NativeGust110 ? SourceGustPresentation110.WindSound :
             Kind==BattleVisualKind003.HitFeedback104?MessageTag008??"SE_EFFECTIVE":
+            Kind is BattleVisualKind003.BideCharge or BattleVisualKind003.BideRelease ? BidePresentation.ChargeSound :
             WallyRecall002 ? SourceWallyPresentation002.RecallSound :
             Kind == BattleVisualKind003.Faint && !WallyFaint002 ? "SE_FAINT" :
             Kind == BattleVisualKind003.ItemUse002 ? "SE_USE_ITEM" :
@@ -78,6 +79,7 @@ public sealed record BattleVisualEvent003(long Id,BattleVisualKind003 Kind,int A
         ShowsAbilityPopup || NativeTackle104 || NativeGust110 || Kind==BattleVisualKind003.HitFeedback104 || WallyRecall002 || Kind == BattleVisualKind003.Faint && !WallyFaint002 ||
             Kind is BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002
             or BattleVisualKind003.ItemUse002 or BattleVisualKind003.StatChange002
+            or BattleVisualKind003.BideCharge or BattleVisualKind003.BideRelease
             ? BattleSoundAvailability003.SourceMidiRendered : BattleSoundAvailability003.NotAvailable);
 }
 public sealed record BattleVisualSample003(CampaignBattleSnapshot? Snapshot,BattleVisualEvent003? Event,int Tick,bool Busy,BattleTransition003 Transition,string? TrainerSymbol,int PlayerGender,bool PlayerVisible=true,bool OpponentVisible=true)
@@ -642,7 +644,42 @@ public sealed partial class BattleVisualPlayback003
                         if (twoTurn.Charging) continue;
                         current=player?current with{PlayerAirborne002=false}:current with{OpponentAirborne002=false};
                     }
-                    if (move == MoveId.HelpingHand && !action.Hit)
+                    if (action.Bide is { } bide)
+                    {
+                        switch (bide.Phase)
+                        {
+                            case BidePhase.Setup:
+                                if (_battleScenes002)
+                                    Add(BattleVisualKind003.BideCharge, actor, BidePresentation.ChargeTicks, current, move);
+                                else
+                                    Add(BattleVisualKind003.Outcome, actor, 30, current);
+                                continue;
+                            case BidePhase.Storing:
+                                Message("BideStoring", actor, current, name+" is storing up energy!", automatic002: true);
+                                continue;
+                            default:
+                                string text = name+" released its stored energy!";
+                                Message("BideRelease", actor, current, text, automatic002: true);
+                                current = Visual(current, text);
+                                break;
+                        }
+                        if (bide.Phase == BidePhase.NoEnergy)
+                        {
+                            Message("BideNoEnergy", actor, current, "But it failed!", automatic002: true);
+                            continue;
+                        }
+                        if (bide.Blocker is { } blocker && bide.BlockingAbility is { } ability)
+                        {
+                            string abilityName = CampaignSummaryMetadata005.Instance.Ability(ability).Name;
+                            _pending.Enqueue(new(++_nextId, BattleVisualKind003.Outcome, blocker,
+                                SourceAbilityPopup106.IntroPause, current, current) { AbilityPopupName = abilityName });
+                            Message("BidePriorityBlock", blocker, current, Name(current, blocker)+" prevented the attack!", automatic002: true);
+                            continue;
+                        }
+                        if (_battleScenes002 && action.Damage is { TypeMultiplier: > 0 })
+                            Add(BattleVisualKind003.BideRelease, actor, BidePresentation.ReleaseTicks, current, move);
+                    }
+                    else if (move == MoveId.HelpingHand && !action.Hit)
                     {
                         // The failure takes the short wait before resultmessage
                         // and the long wait before shared move-end effects.
@@ -683,7 +720,7 @@ public sealed partial class BattleVisualPlayback003
                     }
                     else
                     {
-                        if(move is (MoveId.Tackle or MoveId.Gust)&&action.Hit&&action.Damage is {TypeMultiplier:>0} tackled)
+                        if(move is (MoveId.Tackle or MoveId.Gust or MoveId.Bide)&&action.Hit&&action.Damage is {TypeMultiplier:>0} tackled)
                             _pending.Enqueue(new(++_nextId,BattleVisualKind003.HitFeedback104,actor^1,SourceTacklePresentation104.HitFeedbackTicks,current,current,move)
                             {MessageTag008=tackled.TypeMultiplier>1?"SE_SUPER_EFFECTIVE":tackled.TypeMultiplier<1?"SE_NOT_EFFECTIVE":"SE_EFFECTIVE"});
                         else if(move != MoveId.Bounce && action.Hit && MoveCatalog.Get(move).Category!=MoveCategory.Status && action.Damage is {TypeMultiplier:>0})
@@ -830,7 +867,7 @@ public sealed partial class BattleVisualPlayback003
             // anchors after all intermediate presentation samples.
             var tail=_pending.Last();
             if(tail.RequiresConfirmation || tail.Kind is BattleVisualKind003.Message or BattleVisualKind003.Experience
-                or BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002)
+                or BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002 or BattleVisualKind003.BideCharge)
                 Add(BattleVisualKind003.Settle,-1,1,after);
             else
             {
@@ -853,7 +890,8 @@ public sealed partial class BattleVisualPlayback003
             if (current.RequiresConfirmation) break;
             if (current.WaitForKnockout002 is { } wait && _knockoutTails002.FirstOrDefault(t => t.Reaction.Sequence == wait) is { } tail &&
                 _sceneClock002 - tail.Epoch < tail.Reaction.WaitCompleteTick) break;
-            if (current.Actor is 0 or 1 && current.Kind is BattleVisualKind003.Move or BattleVisualKind003.Recall or BattleVisualKind003.SendOut or BattleVisualKind003.Faint)
+            if (current.Actor is 0 or 1 && current.Kind is BattleVisualKind003.Move or BattleVisualKind003.Recall
+                or BattleVisualKind003.SendOut or BattleVisualKind003.Faint or BattleVisualKind003.BideCharge or BattleVisualKind003.BideRelease)
                 _knockoutTails002.RemoveAll(t => t.Reaction.Actor == current.Actor);
             int advance=Math.Min(ticks,current.Duration-_tick);_tick+=advance;ticks-=advance;
             if(current.Kind==BattleVisualKind003.Hp)

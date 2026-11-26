@@ -250,6 +250,18 @@ public partial class OriginalCampaignSound005
                 _se2.Stop();
             return;
         }
+        if (sample.Event is { Kind: BattleVisualKind003.BideCharge or BattleVisualKind003.BideRelease } bide)
+        {
+            int endBide = Math.Min(sample.Tick + ticks, bide.Duration);
+            foreach (int cue in BidePresentation.ChargeCues)
+                if (sample.Tick <= cue && cue < endBide)
+                    PlayPannedBattleCue002(BidePresentation.ChargeSound, bide.Actor, mono);
+            if (bide.Kind == BattleVisualKind003.BideRelease)
+                foreach (var impact in BidePresentation.Impacts)
+                    if (sample.Tick <= impact.Tick && impact.Tick < endBide)
+                        PlayPannedBattleCue002(BidePresentation.ImpactSound, bide.Actor ^ 1, mono);
+            return;
+        }
         if(sample.Event is {Kind:BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002} bounce)
         {
             bool charging=bounce.Kind==BattleVisualKind003.BounceCharge002;

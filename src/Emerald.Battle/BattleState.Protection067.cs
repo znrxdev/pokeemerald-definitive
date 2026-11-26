@@ -45,10 +45,10 @@ public sealed partial class BattleState
     private void ClearProtectionTurn067()=>Array.Clear(_sideProtection067);
     private bool IsSideProtected067(int target,ProtectionMethod067 method)
         =>_sideProtection067[target]==method||(IsDoubleBattle&&_sideProtection067[target^2]==method);
-    private bool IsProtectedTarget067(MoveId move,int actor,int target)
+    private bool IsProtectedTarget067(MoveId move,int actor,int target,bool retargeted = false)
     {
         if(actor==target)return false;
-        string targets=BattleSourceRules.Target(move);
+        string targets=retargeted ? "TARGET_SELECTED" : BattleSourceRules.Target(move);
         if(targets is "TARGET_USER" or "TARGET_OPPONENTS_FIELD" or "TARGET_ALL_BATTLERS")return false;
         bool ordinary=_participants[target].Volatile.Protected;
         bool wide=IsSideProtected067(target,ProtectionMethod067.WideGuard)&&targets is "TARGET_BOTH" or "TARGET_FOES_AND_ALLY";

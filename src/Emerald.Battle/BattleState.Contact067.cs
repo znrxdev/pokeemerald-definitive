@@ -148,7 +148,7 @@ public sealed partial class BattleState
 
     private ActionResult CompleteContactPhase067(ActionResult result,bool player,ref Sfc32Random random)
     {
-        if(result.ContactReactions is not null||result.Move is not{} move)return result;
+        if(result.Bide is not null||result.ContactReactions is not null||result.Move is not{} move)return result;
         int actor=player?_attackerIndex:_defenderIndex,target=player?_defenderIndex:_attackerIndex;
         if(BattleSourceRules.Target(move) is "TARGET_USER" or "TARGET_USER_AND_ALLY")target=actor;
         // Damaging hits process the phase before Spin cleanup/recoil. This path

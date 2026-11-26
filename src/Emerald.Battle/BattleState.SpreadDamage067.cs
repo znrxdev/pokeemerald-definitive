@@ -73,7 +73,7 @@ public sealed partial class BattleState
             {
                 var target=_participants[id];ushort before=target.Hp;
                 bool attempted=accuracy.TryGetValue(id,out var hit),calculated=damage.TryGetValue(id,out var prepared);
-                if(calculated)target.Hp=(ushort)Math.Max(0,target.Hp-Math.Min(prepared.Damage.Damage,target.Hp));
+                if(calculated)ApplyDirectDamage067(actor,id,prepared.Damage.Damage);
                 results.Add(new(id,attempted?hit:null,calculated?prepared.Damage:null,prepared.Critical,prepared.Survival,before,target.Hp,IsProtectedTarget067(data.Id,actor,id)));
             }
             // Script starts on the selected foe, then GetNextTarget scans

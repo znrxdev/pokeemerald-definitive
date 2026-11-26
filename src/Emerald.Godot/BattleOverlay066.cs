@@ -295,6 +295,12 @@ public partial class BattleOverlay066 : Control
             if(crop>0&&visual.Scale>0)
             {
                 var texture=StatBattlerTexture002(PaletteTexture005(source.Texture,true),player?0:1,position);
+                if (Visual003?.Event is { } clip && clip.Actor == (player?0:1) &&
+                    clip.Kind is BattleVisualKind003.BideCharge or BattleVisualKind003.BideRelease)
+                {
+                    int mix = BidePresentation.At(clip.Kind == BattleVisualKind003.BideRelease, Visual003.Tick).Red;
+                    texture = _capturePalette008.Texture(texture, mix, 31, 0, 0);
+                }
                 base.DrawTextureRectRegion(texture,new(position,size),new(0,0,source.Texture.GetWidth(),crop),new Color(1,1,1,visual.Alpha));
             }
         }

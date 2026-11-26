@@ -57,6 +57,8 @@ public readonly record struct ActionResult(
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public KnockoutAbilityBoost? KnockoutBoost { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public BideAction? Bide { get; init; }
 }
 public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState)
 {
@@ -117,10 +119,13 @@ public sealed partial class BattleState
     public IReadOnlyList<MoveId> PlayerMoves => _playerMoves;
     public IReadOnlyList<MoveId> PlayerActionMoves => RequiredMove(true) is { } locked ? [locked]
         : RequiresStruggle(true) ? [MoveId.Struggle] : _playerMoves;
-    public MoveId? RequiredMove(bool player)
+    public MoveId? RequiredMove(bool player) => RequiredMove(player ? Acting : Target);
+
+    private static MoveId? RequiredMove(BattleParticipant067 participant)
     {
-        var participant = player ? Acting : Target;
-        return participant.Hp == 0 ? null : participant.Volatile.ChargedMove
+        if (participant.Hp == 0) return null;
+        if (participant.Volatile.Bide is not null) return MoveId.Bide;
+        return participant.Volatile.ChargedMove
             ?? (participant.Volatile.RolloutHits != 0 ? MoveId.Rollout : null);
     }
 
@@ -213,7 +218,7 @@ public sealed partial class BattleState
         PreflightProtection067(move);
         PreflightNonlethal067(player?0:1,move);
         PreflightRecoil067(player?0:1,move);
-        PreflightPower067(player?0:1,move);
+        if (move != MoveId.Bide) PreflightPower067(player?0:1,move);
         PreflightDrain067(player?0:1,move);
         PreflightConditionalPower067(player?0:1,move);
         PreflightWeightPower067(player?0:1,move);
@@ -242,6 +247,7 @@ public sealed partial class BattleState
     public static bool HasPrimaryHandler(MoveId move)
     {
         if(!MoveCatalog.TryGet(move,out var data))return false;
+        if (move == MoveId.Bide) return true;
         if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing or MoveId.RainDance or MoveId.Stockpile or MoveId.Swallow or MoveId.Soak or MoveId.HelpingHand)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
         return move is not(MoveId.SelfDestruct or MoveId.Rage);
     }
@@ -532,16 +538,22 @@ public sealed partial class BattleState
         ushort targetHpBefore=_participants[target].Hp;
         bool frozenBefore=_participants[acting].Status.Condition==PrimaryStatusCondition.Freeze;
         bool chargedBefore=_participants[acting].Volatile.ChargedMove is not null;
+        var conditionBefore = _participants[acting].Status.Condition;
         bool activeHerbBefore=_participants[acting].HeldItem==ItemId.PowerHerb
             && SourceEntryItemRules067.Active(_participants[acting].Pokemon.AbilityId);
         var result=ExecuteCore067(move,player,ref random,targetHasActed,actedParticipants);
         result=CompleteTwoTurn002(result,acting,chargedBefore,activeHerbBefore);
+        bool waitForBideStatus = conditionBefore is PrimaryStatusCondition.Sleep or PrimaryStatusCondition.Freeze
+            && _participants[acting].Status.Condition == conditionBefore;
+        if (!result.Executed && result.Move == MoveId.Bide && !waitForBideStatus)
+            _participants[acting].Volatile.Bide = null;
         if(frozenBefore&&_participants[acting].Status.Condition==PrimaryStatusCondition.None&&result.Move is{} resolvedThaw&&SourceThawRules067.ThawsUser(resolvedThaw))result=result with{ThawedUser=true};
         result=CompleteContactPhase067(result,player,ref random);
         result=CompleteCrashPhase067(result,player);
         result=CompleteMoveStatPhase067(result,player);
         result=CompleteStockpile067(result,player);
-        result=CompleteKnockoutAbility(result,acting,target,targetHpBefore);
+        result=CompleteKnockoutAbility(result,acting,result.Bide?.Target ?? target,
+            result.Bide?.TargetHpBefore ?? targetHpBefore);
         result=CompleteRollout067(result,acting);
         if(!result.Executed||result.Move is not{} resolved||!SourceProtectionRules067.Contains(resolved))_participants[player?_attackerIndex:_defenderIndex].Volatile.ResetProtectionChain();
         var items=result.Executed?RestoreWhiteHerbs067(RawSpeedOrder067(),"MoveEnd"):[];
@@ -553,6 +565,7 @@ public sealed partial class BattleState
             _participants[id].ClearPrimaryStatusOnFaint();
             _participants[id].Volatile.RolloutHits = 0;
             _participants[id].Volatile.ChargedMove = null;
+            _participants[id].Volatile.Bide = null;
             ClearBindingOnExit067(id);
         }
         if(items.Count>0)result=result with{StatItems=(result.StatItems??[]).Concat(items).ToArray()};
@@ -613,6 +626,7 @@ public sealed partial class BattleState
             // Source gLastMoves is written at PP deduction, even on a miss.
             volatileState.RecordMove(move);
         }
+        if (move == MoveId.Bide) return ResolveBide067(player, ref random);
         if (move == MoveId.Bounce && BeginTwoTurn002(player) is {} charging) return charging;
         if(move==MoveId.FocusEnergy){bool applied=volatileState.TryApplyFocusEnergy();LastMessage=applied?"The user is getting pumped":"Focus Energy failed";return new(true,true,move,null,null);}
         if(SourceProtectionRules067.Contains(move))return ExecuteProtection067(player,move,targetHasActed,actedParticipants,ref random);
@@ -725,19 +739,21 @@ public sealed partial class BattleState
     }
 
     // One strike is shared by ordinary single-hit and fixed-multihit moves.
-    private ActionResult ExecuteSelectedDamage067(MoveData data,bool player,AccuracyResult accuracy,bool targetHasActed,ref Sfc32Random random,ushort? powerOverride=null,bool multihit=false)
+    private ActionResult ExecuteSelectedDamage067(MoveData data,bool player,AccuracyResult? accuracy,bool targetHasActed,ref Sfc32Random random,ushort? powerOverride=null,bool multihit=false,uint? fixedDamage=null)
     {
         int hpItemStart=_hpItemEvents097.Count;
         var move=data.Id;var volatileState=player?PlayerVolatile:OpponentVolatile;
         var attacker=player?Player:Opponent;var defender=player?Opponent:Player;
-        var prepared=PrepareActionDamage(data,player,1,ref random,powerOverride);var damage=prepared.Damage;var critical=prepared.Critical;
+        int contactActor=player?_attackerIndex:_defenderIndex,contactTarget=player?_defenderIndex:_attackerIndex;
+        var prepared = fixedDamage is { } amount
+            ? PrepareFixedBideDamage067(amount, contactTarget, ref random)
+            : PrepareActionDamage(data,player,1,ref random,powerOverride);
+        var damage=prepared.Damage;var critical=prepared.Critical;
         ushort targetHpBefore=player?OpponentHp:PlayerHp;
-        if (player) OpponentHp = (ushort)Math.Max(0, OpponentHp - Math.Min(damage.Damage, OpponentHp));
-        else PlayerHp = (ushort)Math.Max(0, PlayerHp - Math.Min(damage.Damage, PlayerHp));
+        ApplyDirectDamage067(contactActor, contactTarget, damage.Damage);
         var targetHp = player ? OpponentHp : PlayerHp;
         var secondaryEffects = ApplySecondaryEffects(data, player, ref random, targetHasActed);
         var (drainHeal,drainDamage)=ApplyDrain067(data,player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex,targetHpBefore-targetHp);
-        int contactActor=player?_attackerIndex:_defenderIndex,contactTarget=player?_defenderIndex:_attackerIndex;
         var hitStats=ApplyHitStatReaction067(contactActor,contactTarget,data,targetHpBefore,targetHp,damageHit:true);
         var contact=ApplyContactReaction067(contactActor,contactTarget,move,targetHpBefore,targetHp,ref random,damageHit:true);
         var hitItems=hitStats is null?null:RestoreWhiteHerbs067([contactTarget],"AfterHit");
