@@ -18,3 +18,9 @@ El propietario pidiÃ³ pausar el desarrollo. La rama de desarrollo conserva el 
 5. Cuando se reanude el desarrollo, completa el perfil de Grovyle con recursos de batalla disponibles, verifica la evoluciÃ³n al 16 y prueba Pursuit despuÃ©s de cargar. El siguiente avance de World partirÃ¡ de Survey Camp.
 
 El recibo acredita las ejecuciones ya efectuadas. El checkpoint conserva los archivos probados y el mÃ©todo para reconstruirlos.
+
+## Forge para reconstruir los mapas
+
+La [copia de trabajo de Emerald Forge](forge-installation/) conserva los módulos Python usados para preparar los mapas y sus manifiestos. [SHA-256 de la instalación](forge-installation/SHA256.json) · [Historial de uso en Campaña 002](FORGE-CAMPAIGN-002.md).
+
+Para generar mapas desde un clon, copia `forge-installation` a un directorio de trabajo privado y sin junctions. Con Python y Pillow disponibles, añade el directorio `src` de esa copia a `PYTHONPATH`. Ejecuta `python -B tools/forge/project_maps.py . candidato` desde la raíz del clon. La política incluida sitúa la salida en `forge-output` junto al directorio `src`. La generación usa los atlas integrados y las entradas versionadas, y tiene un destino nuevo por candidato.

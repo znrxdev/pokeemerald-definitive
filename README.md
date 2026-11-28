@@ -2,6 +2,8 @@
 
 Proyecto nativo para Windows x64 basado en los datos y recursos de Pokémon Emerald Expansion. El juego vigente utiliza Godot .NET y un motor compartido en C#. La rama histórica `phase2/native-runtime` conserva el trabajo anterior de C/SDL.
 
+**Pausa de desarrollo** · El [checkpoint del 28 de noviembre de 2026](docs/continuity/2026-11-28/README.md) recoge el recorrido posterior a Scott, el estado de Battle y los pasos para reanudar.
+
 ## Estado funcional
 
 La beta permite empezar desde el menú, crear la identidad del jugador y recorrer la apertura de Villa Raíz, conseguir el inicial, combatir, visitar Pueblo Escaso y continuar hasta el primer rival de Ruta 103.
