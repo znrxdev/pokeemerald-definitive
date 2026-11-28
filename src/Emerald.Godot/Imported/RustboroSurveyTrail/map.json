@@ -1662,18 +1662,18 @@
     {
       "X": 16,
       "Y": 10,
-      "Raw": 1026,
-      "MetatileId": 2,
-      "Collision": 1,
-      "Elevation": 0
+      "Raw": 12294,
+      "MetatileId": 6,
+      "Collision": 0,
+      "Elevation": 3
     },
     {
       "X": 17,
       "Y": 10,
-      "Raw": 1027,
-      "MetatileId": 3,
-      "Collision": 1,
-      "Elevation": 0
+      "Raw": 12294,
+      "MetatileId": 6,
+      "Collision": 0,
+      "Elevation": 3
     },
     {
       "X": 0,
@@ -1758,8 +1758,8 @@
     {
       "X": 10,
       "Y": 11,
-      "Raw": 12296,
-      "MetatileId": 8,
+      "Raw": 12294,
+      "MetatileId": 6,
       "Collision": 0,
       "Elevation": 3
     },
@@ -1806,18 +1806,18 @@
     {
       "X": 16,
       "Y": 11,
-      "Raw": 1028,
-      "MetatileId": 4,
-      "Collision": 1,
-      "Elevation": 0
+      "Raw": 12294,
+      "MetatileId": 6,
+      "Collision": 0,
+      "Elevation": 3
     },
     {
       "X": 17,
       "Y": 11,
-      "Raw": 1029,
-      "MetatileId": 5,
-      "Collision": 1,
-      "Elevation": 0
+      "Raw": 12294,
+      "MetatileId": 6,
+      "Collision": 0,
+      "Elevation": 3
     },
     {
       "X": 0,
@@ -25051,8 +25051,8 @@
       "X": 32,
       "Y": 20,
       "Background": 2,
-      "RawTile": 8608,
-      "AtlasIndex": 162,
+      "RawTile": 8194,
+      "AtlasIndex": 1,
       "FlipH": false,
       "FlipV": false
     },
@@ -25060,8 +25060,8 @@
       "X": 33,
       "Y": 20,
       "Background": 2,
-      "RawTile": 8233,
-      "AtlasIndex": 14,
+      "RawTile": 8195,
+      "AtlasIndex": 2,
       "FlipH": false,
       "FlipV": false
     },
@@ -25069,8 +25069,8 @@
       "X": 32,
       "Y": 21,
       "Background": 2,
-      "RawTile": 8610,
-      "AtlasIndex": 164,
+      "RawTile": 8195,
+      "AtlasIndex": 2,
       "FlipH": false,
       "FlipV": false
     },
@@ -25078,8 +25078,8 @@
       "X": 33,
       "Y": 21,
       "Background": 2,
-      "RawTile": 8611,
-      "AtlasIndex": 165,
+      "RawTile": 8194,
+      "AtlasIndex": 1,
       "FlipH": false,
       "FlipV": false
     },
@@ -25114,8 +25114,8 @@
       "X": 33,
       "Y": 21,
       "Background": 1,
-      "RawTile": 8396,
-      "AtlasIndex": 47,
+      "RawTile": 0,
+      "AtlasIndex": 0,
       "FlipH": false,
       "FlipV": false
     },
@@ -25159,17 +25159,17 @@
       "X": 34,
       "Y": 20,
       "Background": 2,
-      "RawTile": 9257,
-      "AtlasIndex": 14,
-      "FlipH": true,
+      "RawTile": 8194,
+      "AtlasIndex": 1,
+      "FlipH": false,
       "FlipV": false
     },
     {
       "X": 35,
       "Y": 20,
       "Background": 2,
-      "RawTile": 8609,
-      "AtlasIndex": 163,
+      "RawTile": 8195,
+      "AtlasIndex": 2,
       "FlipH": false,
       "FlipV": false
     },
@@ -25177,8 +25177,8 @@
       "X": 34,
       "Y": 21,
       "Background": 2,
-      "RawTile": 8612,
-      "AtlasIndex": 166,
+      "RawTile": 8195,
+      "AtlasIndex": 2,
       "FlipH": false,
       "FlipV": false
     },
@@ -25186,8 +25186,8 @@
       "X": 35,
       "Y": 21,
       "Background": 2,
-      "RawTile": 8613,
-      "AtlasIndex": 167,
+      "RawTile": 8194,
+      "AtlasIndex": 1,
       "FlipH": false,
       "FlipV": false
     },
@@ -25213,8 +25213,8 @@
       "X": 34,
       "Y": 21,
       "Background": 1,
-      "RawTile": 8397,
-      "AtlasIndex": 48,
+      "RawTile": 0,
+      "AtlasIndex": 0,
       "FlipH": false,
       "FlipV": false
     },
@@ -26401,8 +26401,8 @@
       "X": 20,
       "Y": 23,
       "Background": 1,
-      "RawTile": 8397,
-      "AtlasIndex": 48,
+      "RawTile": 0,
+      "AtlasIndex": 0,
       "FlipH": false,
       "FlipV": false
     },
@@ -26995,8 +26995,8 @@
       "X": 32,
       "Y": 22,
       "Background": 2,
-      "RawTile": 8608,
-      "AtlasIndex": 162,
+      "RawTile": 8194,
+      "AtlasIndex": 1,
       "FlipH": false,
       "FlipV": false
     },
@@ -27004,8 +27004,8 @@
       "X": 33,
       "Y": 22,
       "Background": 2,
-      "RawTile": 8233,
-      "AtlasIndex": 14,
+      "RawTile": 8195,
+      "AtlasIndex": 2,
       "FlipH": false,
       "FlipV": false
     },
@@ -27013,8 +27013,8 @@
       "X": 32,
       "Y": 23,
       "Background": 2,
-      "RawTile": 8610,
-      "AtlasIndex": 164,
+      "RawTile": 8195,
+      "AtlasIndex": 2,
       "FlipH": false,
       "FlipV": false
     },
@@ -27022,8 +27022,8 @@
       "X": 33,
       "Y": 23,
       "Background": 2,
-      "RawTile": 8611,
-      "AtlasIndex": 165,
+      "RawTile": 8194,
+      "AtlasIndex": 1,
       "FlipH": false,
       "FlipV": false
     },
@@ -27103,17 +27103,17 @@
       "X": 34,
       "Y": 22,
       "Background": 2,
-      "RawTile": 9257,
-      "AtlasIndex": 14,
-      "FlipH": true,
+      "RawTile": 8194,
+      "AtlasIndex": 1,
+      "FlipH": false,
       "FlipV": false
     },
     {
       "X": 35,
       "Y": 22,
       "Background": 2,
-      "RawTile": 8609,
-      "AtlasIndex": 163,
+      "RawTile": 8195,
+      "AtlasIndex": 2,
       "FlipH": false,
       "FlipV": false
     },
@@ -27121,8 +27121,8 @@
       "X": 34,
       "Y": 23,
       "Background": 2,
-      "RawTile": 8612,
-      "AtlasIndex": 166,
+      "RawTile": 8195,
+      "AtlasIndex": 2,
       "FlipH": false,
       "FlipV": false
     },
@@ -27130,8 +27130,8 @@
       "X": 35,
       "Y": 23,
       "Background": 2,
-      "RawTile": 8613,
-      "AtlasIndex": 167,
+      "RawTile": 8194,
+      "AtlasIndex": 1,
       "FlipH": false,
       "FlipV": false
     },
@@ -38429,8 +38429,8 @@
   "Sources": [
     {
       "Path": "content/authored/maps/RustboroSurveyTrail/map.json",
-      "Sha256": "87162e84800c55310cdec76e5c67f8c7a40de11883ca1a1244aa499dfb9c5903",
-      "Bytes": 3229
+      "Sha256": "0ab8378f2466a497e1089eb6ba8cbe31d1dabe6e20075560c006d63e84d55478",
+      "Bytes": 3215
     },
     {
       "Path": "src/Emerald.Godot/Imported/PetalburgCity/atlas.png",

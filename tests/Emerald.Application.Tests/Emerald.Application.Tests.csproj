@@ -74,6 +74,7 @@
     <None Include="../../src/Emerald.Godot/Imported/RustboroStoneworkSchool/map.json" Link="WestWorld/RustboroStoneworkSchool.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Imported/RustboroSurveyHall/map.json" Link="WestWorld/RustboroSurveyHall.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Imported/RustboroSurveyTrail/map.json" Link="WestWorld/RustboroSurveyTrail.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Emerald.Godot/Imported/SurveyCamp/map.json" Link="WestWorld/SurveyCamp.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Imported/RustboroToolWorkshop/map.json" Link="WestWorld/RustboroToolWorkshop.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Imported/RustboroTrailkeeperHouse/map.json" Link="WestWorld/RustboroTrailkeeperHouse.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Imported/RustboroCity_PokemonCenter_1F/map.json" Link="WestWorld/RustboroCenter.json" CopyToOutputDirectory="PreserveNewest" />

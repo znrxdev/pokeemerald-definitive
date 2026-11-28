@@ -1,0 +1,17 @@
+{
+  "content/authored/maps/RustboroSurveyTrail/map.json": "0ab8378f2466a497e1089eb6ba8cbe31d1dabe6e20075560c006d63e84d55478",
+  "content/authored/maps/SurveyCamp/map.json": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+  "content/authored/trainers/project-trainers.json": "ac7b6d2c59b625b99ccc2b2dea79bd98ed3757d39420777b71834d887658333e",
+  "src/Emerald.Godot/Events/project-world.json": "1cd5ae0088b23a98c1951b9ed8713a93f52f30be240bcbff108e6d26e48115fd",
+  "src/Emerald.Godot/Imported/RustboroSurveyTrail/manifest.json": "2897fcea009bb84774d866d15de613f8a4d132152d8b7bdc07d9795dd1e54f7f",
+  "src/Emerald.Godot/Imported/RustboroSurveyTrail/map.json": "6b82ba7702b182d458eced746d81ee12951247427f92473400eb68fa80a8fd01",
+  "src/Emerald.Godot/Imported/SurveyCamp/manifest.json": "9aa6c81d8e0dfdea4c9a49894bd905f83c0bdeba285f95cf0dd4bdb4fedf5ea8",
+  "src/Emerald.Godot/Imported/SurveyCamp/map.json": "80600ee2f7e09054044892d64997c81f34ab5cae2403ea4630c017b727b26cfa",
+  "src/Emerald.Godot/WorldExtensions.json": "99a0e97451148e2df3f18724998931590e1cdc62ee0ec1941f60d1b48c97e0d9",
+  "tests/Emerald.Application.Tests/Emerald.Application.Tests.csproj": "4ef2b70f69531df852b781e6a7357b2650ffea1ec3e811c6ca789050a9bc7e08",
+  "tests/Emerald.Application.Tests/WestWorldExtensionTests.cs": "e945f06817d982d0568828ea83436c94e9f1b2eba3f2ceece0c0ca3917ef8829",
+  "src/Emerald.Godot/Imported/RustboroSurveyTrail/RustboroSurveyTrail.tscn": "526ac87036380955b5b090d0b8225091b9b92afec8daea6dba073adc779eb9ab",
+  "src/Emerald.Godot/Imported/RustboroSurveyTrail/tileset.tres": "80c799fbca325056bae245904733553e461d000f9b77c44de99beb55629e7b0e",
+  "src/Emerald.Godot/Imported/SurveyCamp/SurveyCamp.tscn": "3fbfa2f46e8700fc5570d4f8dd8d3c11d01d48c7431dec67447b15e65863fd63",
+  "src/Emerald.Godot/Imported/SurveyCamp/tileset.tres": "80c799fbca325056bae245904733553e461d000f9b77c44de99beb55629e7b0e"
+}

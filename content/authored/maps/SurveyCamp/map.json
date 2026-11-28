@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "name": "SurveyCamp",
+  "id": "MAP_SURVEY_CAMP",
+  "title": "Survey Camp",
+  "music": "MUS_ROUTE101",
+  "kind": "route",
+  "reuse_atlas": "PetalburgCity",
+  "border": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "rows": [
+    "ABABABABABABABABABABABAB",
+    "CDCDCDCDCDCDCDCDCDCDCDCD",
+    "EFEFEFEFEFEFEFEFEFEFEFEF",
+    "AB....................AB",
+    "CD...............s....CD",
+    "EF.;..f.s.abbbbbbbc...EF",
+    "AB....s...dxxxxxxxeAB.AB",
+    "CD..f...:.dxxghhi.eCD.CD",
+    "EF........dxxe....eEF.EF",
+    "AB..s.....dxxbbbbbe...AB",
+    "abbbbbbbbbdxxxxxxxe...CD",
+    "dxxxxxxxxxgxxxxxxxh...EF",
+    "Aghhhhhhhhhi..........AB",
+    "CD.................AB.CD",
+    "EF.f..;.s...f...s..;D.EF",
+    "AB.................EF.AB",
+    "CD..s..f.....:..f.f...CD",
+    "EF....................EF",
+    "ABABABABABABABABABABABAB",
+    "CDCDCDCDCDCDCDCDCDCDCDCD",
+    "EFEFEFEFEFEFEFEFEFEFEFEF"
+  ],
+  "tiles": {
+    "A": {
+      "index": 0,
+      "source": 468,
+      "collision": 1,
+      "behavior": 0
+    },
+    "B": {
+      "index": 1,
+      "source": 469,
+      "collision": 1,
+      "behavior": 0
+    },
+    "C": {
+      "index": 2,
+      "source": 476,
+      "collision": 1,
+      "behavior": 0
+    },
+    "D": {
+      "index": 3,
+      "source": 477,
+      "collision": 1,
+      "behavior": 0
+    },
+    "E": {
+      "index": 4,
+      "source": 484,
+      "collision": 1,
+      "behavior": 0
+    },
+    "F": {
+      "index": 5,
+      "source": 485,
+      "collision": 1,
+      "behavior": 0
+    },
+    ".": {
+      "index": 6,
+      "source": 1,
+      "collision": 0,
+      "behavior": 0
+    },
+    ":": {
+      "index": 7,
+      "source": 462,
+      "collision": 0,
+      "behavior": 0
+    },
+    ";": {
+      "index": 8,
+      "source": 463,
+      "collision": 0,
+      "behavior": 0
+    },
+    "f": {
+      "index": 9,
+      "source": 4,
+      "collision": 0,
+      "behavior": 0
+    },
+    "s": {
+      "index": 10,
+      "source": 3,
+      "collision": 1,
+      "behavior": 0
+    },
+    "a": {
+      "index": 11,
+      "source": 280,
+      "collision": 0,
+      "behavior": 0
+    },
+    "b": {
+      "index": 12,
+      "source": 281,
+      "collision": 0,
+      "behavior": 0
+    },
+    "c": {
+      "index": 13,
+      "source": 282,
+      "collision": 0,
+      "behavior": 0
+    },
+    "d": {
+      "index": 14,
+      "source": 288,
+      "collision": 0,
+      "behavior": 0
+    },
+    "x": {
+      "index": 15,
+      "source": 289,
+      "collision": 0,
+      "behavior": 0
+    },
+    "e": {
+      "index": 16,
+      "source": 290,
+      "collision": 0,
+      "behavior": 0
+    },
+    "g": {
+      "index": 17,
+      "source": 296,
+      "collision": 0,
+      "behavior": 0
+    },
+    "h": {
+      "index": 18,
+      "source": 297,
+      "collision": 0,
+      "behavior": 0
+    },
+    "i": {
+      "index": 19,
+      "source": 298,
+      "collision": 0,
+      "behavior": 0
+    }
+  },
+  "actors": [
+    {
+      "id": "LOOKOUT",
+      "graphics": "OBJ_EVENT_GFX_MAN_3",
+      "x": 15,
+      "y": 7,
+      "facing": "down",
+      "text": [
+        "Wind comes up from the quarry.",
+        "We mark the dry trails here."
+      ]
+    },
+    {
+      "id": "NOA",
+      "graphics": "OBJ_EVENT_GFX_YOUNGSTER",
+      "x": 17,
+      "y": 12,
+      "facing": "down",
+      "trainer": {
+        "profile": "TRAINER_PROJECT_SURVEY_NOA",
+        "requires": "TRAINER_PROJECT_QUARRY_IRIA",
+        "before": [
+          "Iria teaches the quarry course.",
+          "Train with her, then come back."
+        ],
+        "intro": [
+          "The trail changes with the wind.",
+          "My team is ready for both!"
+        ],
+        "defeat": [
+          "You took the wind in stride!"
+        ],
+        "after": [
+          "I'll take the next patrol west.",
+          "The overlook is quiet again."
+        ]
+      }
+    }
+  ],
+  "signs": [
+    {
+      "x": 4,
+      "y": 9,
+      "lines": [
+        "SURVEY CAMP",
+        "WEST: SURVEY TRAIL"
+      ]
+    },
+    {
+      "x": 17,
+      "y": 4,
+      "lines": [
+        "RIDGE LOOKOUT",
+        "Watch for loose stones."
+      ]
+    }
+  ]
+}

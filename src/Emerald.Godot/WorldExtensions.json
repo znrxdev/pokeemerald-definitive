@@ -48,6 +48,10 @@
     {
       "Name": "RustboroSurveyTrail",
       "Id": "MAP_ROUTE116"
+    },
+    {
+      "Name": "SurveyCamp",
+      "Id": "MAP_SURVEY_CAMP"
     }
   ],
   "Links": [
@@ -113,6 +117,22 @@
       "Direction": "left",
       "Destination": "MAP_RUSTBORO_CITY",
       "Offset": -3,
+      "Replaces": null
+    },
+    {
+      "Source": "MAP_ROUTE116",
+      "SourceName": "RustboroSurveyTrail",
+      "Direction": "right",
+      "Destination": "MAP_SURVEY_CAMP",
+      "Offset": 0,
+      "Replaces": null
+    },
+    {
+      "Source": "MAP_SURVEY_CAMP",
+      "SourceName": "SurveyCamp",
+      "Direction": "left",
+      "Destination": "MAP_ROUTE116",
+      "Offset": 0,
       "Replaces": null
     }
   ]

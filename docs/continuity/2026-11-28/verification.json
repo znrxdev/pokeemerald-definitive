@@ -1,0 +1,193 @@
+{
+  "Status": "PAUSED_BY_OWNER",
+  "Canonical": "7041b9f85917cc8d2d0092373cc541a163084a4b",
+  "Campaign003": "PARTIAL",
+  "OwnerAcceptanceCampaign001And002ThroughScott": "OWNER_PLAYTEST_ACCEPTED",
+  "NewContentOwnerAcceptance": "OWNER_PLAYTEST_PENDING",
+  "Battle": {
+    "Commit": "8cc0d689c5339266a4722447701cc3c8de4680d0",
+    "Branch": "feature/campaign002-route102-petalburg-scott",
+    "RemoteVerified": true,
+    "Tests": {
+      "Passed": 3699,
+      "SkippedHistoricalCOracle": 1,
+      "New": 9,
+      "Sha256": "b50c082cdafe60236f7c8b43a0946b54c567fe60809df7ca412a306c5db9ceeb"
+    },
+    "Runtime": {
+      "Hosts": [
+        "Godot",
+        "Windows x64"
+      ],
+      "Modes": [
+        "Directed trainer input",
+        "Cross-host unlocked V15 reload",
+        "Existing V16"
+      ],
+      "LearnedLevel": 16,
+      "SavedPp": 19,
+      "NormalHitHp": 13,
+      "AudioDriver": "Dummy",
+      "Proof": "runtime-3/result.json",
+      "Sha256": "3b5c8ad1bd89ba9d807a36c0a871dcbdf4e74c41c4e2ffc542d21821e6cff792"
+    },
+    "Coverage": {
+      "VoluntarySwitchInterception": "UNIT_TESTED",
+      "CombatAndPresentationOrder": "UNIT_TESTED",
+      "PivotMoves": "PARTIAL",
+      "GrovylePresentation": "PARTIAL",
+      "AutonomousGameplay": "NOT_TESTED",
+      "OwnerPlaytest": "PENDING"
+    }
+  },
+  "World": {
+    "Status": "RUNTIME_VERIFIED_DIRECTED",
+    "PreGymGodot": {
+      "PostFightFlag": false,
+      "Crossings": [
+        {
+          "Map": "MAP_SURVEY_CAMP",
+          "X": 0,
+          "Y": 10
+        },
+        {
+          "Map": "MAP_ROUTE116",
+          "X": 17,
+          "Y": 11
+        },
+        {
+          "Map": "MAP_SURVEY_CAMP",
+          "X": 0,
+          "Y": 11
+        }
+      ]
+    },
+    "Hosts": [
+      {
+        "Host": "godot",
+        "Reader": "windows",
+        "Crossings": [
+          {
+            "Map": "MAP_SURVEY_CAMP",
+            "X": 0,
+            "Y": 10
+          },
+          {
+            "Map": "MAP_ROUTE116",
+            "X": 17,
+            "Y": 11
+          },
+          {
+            "Map": "MAP_SURVEY_CAMP",
+            "X": 0,
+            "Y": 11
+          }
+        ],
+        "RestoredPosition": {
+          "Map": "MAP_SURVEY_CAMP",
+          "X": 17,
+          "Y": 13
+        },
+        "MatchedSaveSha256": "90453231BA2F29BFD1C30588ABFC35FF19DE3E2B0A2A7D9F4E65A1BC62B03BB3",
+        "Opponents": [
+          "Shroomish",
+          "Taillow"
+        ],
+        "Payout": 800,
+        "RepeatBattleOrReward": false
+      },
+      {
+        "Host": "windows",
+        "Reader": "godot",
+        "Crossings": [
+          {
+            "Map": "MAP_SURVEY_CAMP",
+            "X": 0,
+            "Y": 10
+          },
+          {
+            "Map": "MAP_ROUTE116",
+            "X": 17,
+            "Y": 11
+          },
+          {
+            "Map": "MAP_SURVEY_CAMP",
+            "X": 0,
+            "Y": 11
+          }
+        ],
+        "RestoredPosition": {
+          "Map": "MAP_SURVEY_CAMP",
+          "X": 17,
+          "Y": 13
+        },
+        "MatchedSaveSha256": "925F6EB773AD9B89CF2CB6E9D871DD36106E73C985A242BB5A82226517818993",
+        "Opponents": [
+          "Shroomish",
+          "Taillow"
+        ],
+        "Payout": 800,
+        "RepeatBattleOrReward": false
+      }
+    ],
+    "Forge": {
+      "ByteIdentical": true,
+      "Plan": "0a1891ff428fc2d5ebe16702e57d0a0008a87bbd9ea069ec3f0f6e778403aa5f",
+      "Ports": [
+        {
+          "Map": "MAP_ROUTE116",
+          "Direction": "right",
+          "Cells": [
+            [
+              17,
+              10
+            ],
+            [
+              17,
+              11
+            ]
+          ]
+        },
+        {
+          "Map": "MAP_SURVEY_CAMP",
+          "Direction": "left",
+          "Cells": [
+            [
+              0,
+              10
+            ],
+            [
+              0,
+              11
+            ]
+          ]
+        }
+      ],
+      "Maps": 13,
+      "Adopted": {
+        "Imported/SurveyCamp/map.json": "80600ee2f7e09054044892d64997c81f34ab5cae2403ea4630c017b727b26cfa",
+        "Imported/SurveyCamp/manifest.json": "9aa6c81d8e0dfdea4c9a49894bd905f83c0bdeba285f95cf0dd4bdb4fedf5ea8",
+        "Imported/RustboroSurveyTrail/map.json": "6b82ba7702b182d458eced746d81ee12951247427f92473400eb68fa80a8fd01",
+        "Imported/RustboroSurveyTrail/manifest.json": "2897fcea009bb84774d866d15de613f8a4d132152d8b7bdc07d9795dd1e54f7f",
+        "Events/project-world.json": "1cd5ae0088b23a98c1951b9ed8713a93f52f30be240bcbff108e6d26e48115fd"
+      }
+    },
+    "Tests": {
+      "Core": 186,
+      "Battle": 1724,
+      "Application": 1793,
+      "HistoricalSkipped": 1,
+      "Forge": 11
+    },
+    "RawEvidenceHashes": {
+      "finish-final\\result.json": "1565adf9f06dca41157edc9352f9d6e89e919455482eb4a26edbeb8042e1fc3c",
+      "early-final\\result.json": "c6ea9cebfa410cf5ffd7beff4ea6d71df7ce2800823de47bf108363e9c99972b",
+      "tests-final.log": "2e7cac0db73008a6bbec722ee990c08021c3a6dc134cdd2c2154a48dbde1eedf",
+      "forge-tests.log": "72d81d7267291f77f96b52fab4b70a652d9051dcc912d781978829581b031b1b",
+      "forge-verification.json": "0f61b80e76130e9012b8bdbc589c4d28fe9cb009565aab8fa060aec3c2b6d05c"
+    },
+    "AudioDriver": "Dummy"
+  },
+  "CampaignAutonomousGameplay": "NOT_TESTED",
+  "CombinedReleaseBuildAfterPause": "NOT_RUN"
+}

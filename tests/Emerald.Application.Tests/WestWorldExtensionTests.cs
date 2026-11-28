@@ -167,9 +167,43 @@ public sealed class WestWorldExtensionTests
     }
 
     [Theory]
+    [InlineData(10)]
+    [InlineData(11)]
+    public void SurveyCampKeepsBothTrailLanesWalkableAndReversible(ushort y)
+    {
+        const string surveyTrail = "MAP_ROUTE116";
+        const string surveyCamp = "MAP_SURVEY_CAMP";
+        var session = new TraversalSession(Catalogue(), surveyTrail, 17, y, Facing.Right);
+        Step(session, Facing.Right);
+        Assert.Equal(new MapPosition(surveyCamp, 0, y), session.WorldSnapshot.Position);
+        Assert.Equal("Survey Camp", session.SaveLocationName013(surveyCamp));
+        Step(session, Facing.Left);
+        Assert.Equal(new MapPosition(surveyTrail, 17, y), session.WorldSnapshot.Position);
+    }
+
+    [Fact]
+    public void TheSurveyScoutChecksTheQuarryWinAndOwnsAnIndependentDefeatFlag()
+    {
+        var raw = JsonSerializer.Deserialize<SourceEventBundle>(Read("project-world.json"), EventContentCatalog.JsonOptions)!;
+        var content = new EventContentCatalog(raw, trainerBattlesEnabled: true, sourceObjectsEnabled: true);
+        var scout = Catalogue().Find("MAP_SURVEY_CAMP")!.Objects.Single(actor => actor.LocalId == "LOCALID_PROJECT_NOA");
+        var operations = content.GetExecutable(TraversalSession.ScriptFor(scout)).Operations;
+        var completed = Assert.Single(operations, operation => operation.Code == EventOpCode.BranchIfFlagSet
+            && operation.Argument == "FLAG_PROJECT_TRAINER_SURVEY_NOA");
+        var prerequisite = Assert.Single(operations, operation => operation.Code == EventOpCode.BranchIfFlagSet
+            && operation.Argument == "FLAG_PROJECT_TRAINER_QUARRY_IRIA");
+        var battleAt = int.Parse(prerequisite.Target);
+        Assert.Equal(EventOpCode.StartTrainerBattle, operations[battleAt].Code);
+        Assert.Equal("TRAINER_PROJECT_SURVEY_NOA", operations[battleAt].Argument);
+        Assert.Equal(EventOpCode.Message, operations[int.Parse(completed.Target)].Code);
+        Assert.DoesNotContain(operations, operation => operation.Code == EventOpCode.SetFlag);
+    }
+
+    [Theory]
     [InlineData("TRAINER_PROJECT_QUARRY_TIMO", 1)]
     [InlineData("TRAINER_PROJECT_QUARRY_IRIA", 2)]
-    public void QuarryPartiesCanCompleteOrdinaryBattlesWithTheirConfiguredAi(string symbol, int opponents)
+    [InlineData("TRAINER_PROJECT_SURVEY_NOA", 2)]
+    public void AuthoredPartiesCanCompleteOrdinaryBattlesWithTheirConfiguredAi(string symbol, int opponents)
     {
         var start = TrainerDevelopmentStart.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Corpus", "win.json")));
         var owned = start.CreateState().Party;

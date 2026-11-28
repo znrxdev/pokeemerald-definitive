@@ -719,7 +719,7 @@
         "schemaVersion": 1,
         "sourcePath": "content/authored/maps/RustboroSurveyTrail/map.json",
         "sourceLine": 0,
-        "sourceSha256": "87162e84800c55310cdec76e5c67f8c7a40de11883ca1a1244aa499dfb9c5903",
+        "sourceSha256": "0ab8378f2466a497e1089eb6ba8cbe31d1dabe6e20075560c006d63e84d55478",
         "label": "RustboroSurveyTrail_EventScript_Sign1",
         "backend": "linear-event",
         "unsupportedCommands": [],
@@ -759,7 +759,7 @@
         "schemaVersion": 1,
         "sourcePath": "content/authored/maps/RustboroSurveyTrail/map.json",
         "sourceLine": 0,
-        "sourceSha256": "87162e84800c55310cdec76e5c67f8c7a40de11883ca1a1244aa499dfb9c5903",
+        "sourceSha256": "0ab8378f2466a497e1089eb6ba8cbe31d1dabe6e20075560c006d63e84d55478",
         "label": "RustboroSurveyTrail_EventScript_Sign2",
         "backend": "linear-event",
         "unsupportedCommands": [],
@@ -799,7 +799,7 @@
         "schemaVersion": 1,
         "sourcePath": "content/authored/maps/RustboroSurveyTrail/map.json",
         "sourceLine": 0,
-        "sourceSha256": "87162e84800c55310cdec76e5c67f8c7a40de11883ca1a1244aa499dfb9c5903",
+        "sourceSha256": "0ab8378f2466a497e1089eb6ba8cbe31d1dabe6e20075560c006d63e84d55478",
         "label": "RustboroSurveyTrail_EventScript_FIELD_MAPPER",
         "backend": "control-flow",
         "unsupportedCommands": [],
@@ -814,6 +814,182 @@
           {
             "code": "message",
             "argument": "RustboroSurveyTrail_EventScript_FIELD_MAPPER_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "SurveyCamp_EventScript_Sign1",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+        "label": "SurveyCamp_EventScript_Sign1",
+        "backend": "linear-event",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "message",
+            "argument": "SurveyCamp_Text_Sign1",
+            "target": "PLAYER"
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "target": "PLAYER"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "SurveyCamp_EventScript_Sign2",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+        "label": "SurveyCamp_EventScript_Sign2",
+        "backend": "linear-event",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "message",
+            "argument": "SurveyCamp_Text_Sign2",
+            "target": "PLAYER"
+          },
+          {
+            "code": "closeMessage",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "releaseAll",
+            "argument": "",
+            "target": "PLAYER"
+          },
+          {
+            "code": "end",
+            "argument": "",
+            "target": "PLAYER"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "SurveyCamp_EventScript_LOOKOUT",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+        "label": "SurveyCamp_EventScript_LOOKOUT",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "message",
+            "argument": "SurveyCamp_EventScript_LOOKOUT_speak"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          }
+        ]
+      },
+      "blockReason": null
+    },
+    {
+      "id": "SurveyCamp_EventScript_NOA",
+      "program": {
+        "schemaVersion": 1,
+        "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+        "sourceLine": 0,
+        "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+        "label": "SurveyCamp_EventScript_NOA",
+        "backend": "control-flow",
+        "unsupportedCommands": [],
+        "operations": [
+          {
+            "code": "lockAll"
+          },
+          {
+            "code": "facePlayer",
+            "target": "SELECTED"
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_PROJECT_TRAINER_SURVEY_NOA",
+            "target": "8"
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_PROJECT_TRAINER_QUARRY_IRIA",
+            "target": "7"
+          },
+          {
+            "code": "message",
+            "argument": "SurveyCamp_EventScript_NOA_before"
+          },
+          {
+            "code": "releaseAll"
+          },
+          {
+            "code": "end"
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_PROJECT_SURVEY_NOA",
+            "target": "SurveyCamp_EventScript_NOA_intro",
+            "argument2": "SurveyCamp_EventScript_NOA_defeat"
+          },
+          {
+            "code": "message",
+            "argument": "SurveyCamp_EventScript_NOA_after"
           },
           {
             "code": "closeMessage"
@@ -1118,7 +1294,7 @@
       "schemaVersion": 1,
       "sourcePath": "content/authored/maps/RustboroSurveyTrail/map.json",
       "sourceLine": 0,
-      "sourceSha256": "87162e84800c55310cdec76e5c67f8c7a40de11883ca1a1244aa499dfb9c5903",
+      "sourceSha256": "0ab8378f2466a497e1089eb6ba8cbe31d1dabe6e20075560c006d63e84d55478",
       "id": "RustboroSurveyTrail_Text_Sign1",
       "rawText": "SURVEY TRAIL\\nWEST: RUSTBORO CITY",
       "displayText": "SURVEY TRAIL\nWEST: RUSTBORO CITY",
@@ -1128,24 +1304,102 @@
       "schemaVersion": 1,
       "sourcePath": "content/authored/maps/RustboroSurveyTrail/map.json",
       "sourceLine": 0,
-      "sourceSha256": "87162e84800c55310cdec76e5c67f8c7a40de11883ca1a1244aa499dfb9c5903",
+      "sourceSha256": "0ab8378f2466a497e1089eb6ba8cbe31d1dabe6e20075560c006d63e84d55478",
       "id": "RustboroSurveyTrail_Text_Sign2",
-      "rawText": "TRAIL MARKER\\nSurvey path ends at the cedars.",
-      "displayText": "TRAIL MARKER\nSurvey path ends at the cedars.",
+      "rawText": "TRAIL MARKER\\nEAST: SURVEY CAMP",
+      "displayText": "TRAIL MARKER\nEAST: SURVEY CAMP",
       "controls": []
     },
     {
       "schemaVersion": 1,
       "sourcePath": "content/authored/maps/RustboroSurveyTrail/map.json",
       "sourceLine": 0,
-      "sourceSha256": "87162e84800c55310cdec76e5c67f8c7a40de11883ca1a1244aa499dfb9c5903",
+      "sourceSha256": "0ab8378f2466a497e1089eb6ba8cbe31d1dabe6e20075560c006d63e84d55478",
       "id": "RustboroSurveyTrail_EventScript_FIELD_MAPPER_speak",
       "rawText": "I'm drawing the bend in the path.\\nThe survey hall keeps my maps.",
       "displayText": "I'm drawing the bend in the path.\nThe survey hall keeps my maps.",
       "controls": [
         "\\n"
       ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "id": "SurveyCamp_Text_Sign1",
+      "rawText": "SURVEY CAMP\\nWEST: SURVEY TRAIL",
+      "displayText": "SURVEY CAMP\nWEST: SURVEY TRAIL",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "id": "SurveyCamp_Text_Sign2",
+      "rawText": "RIDGE LOOKOUT\\nWatch for loose stones.",
+      "displayText": "RIDGE LOOKOUT\nWatch for loose stones.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "id": "SurveyCamp_EventScript_LOOKOUT_speak",
+      "rawText": "Wind comes up from the quarry.\\nWe mark the dry trails here.",
+      "displayText": "Wind comes up from the quarry.\nWe mark the dry trails here.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "id": "SurveyCamp_EventScript_NOA_before",
+      "rawText": "Iria teaches the quarry course.\\nTrain with her, then come back.",
+      "displayText": "Iria teaches the quarry course.\nTrain with her, then come back.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "id": "SurveyCamp_EventScript_NOA_intro",
+      "rawText": "The trail changes with the wind.\\nMy team is ready for both!",
+      "displayText": "The trail changes with the wind.\nMy team is ready for both!",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "id": "SurveyCamp_EventScript_NOA_defeat",
+      "rawText": "You took the wind in stride!",
+      "displayText": "You took the wind in stride!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "id": "SurveyCamp_EventScript_NOA_after",
+      "rawText": "I'll take the next patrol west.\\nThe overlook is quiet again.",
+      "displayText": "I'll take the next patrol west.\nThe overlook is quiet again.",
+      "controls": [
+        "\\n"
+      ]
     }
   ],
-  "macroSourceSha256": "eeb6cab8c38d18f0d7cdd4c92ba18a994b6ee2c373e550dcad60cfdaaa0ea970"
+  "macroSourceSha256": "0a1891ff428fc2d5ebe16702e57d0a0008a87bbd9ea069ec3f0f6e778403aa5f"
 }

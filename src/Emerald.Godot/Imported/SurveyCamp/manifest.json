@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "map": "SurveyCamp",
+  "files": [
+    {
+      "path": "map.json",
+      "sha256": "80600EE2F7E09054044892D64997C81F34AB5CAE2403EA4630C017B727B26CFA"
+    }
+  ]
+}

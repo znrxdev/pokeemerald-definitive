@@ -23,8 +23,8 @@
     ".abbbbbxxxe..s..CD",
     ".dxxxxxxxhi.....EF",
     ".ghhhhhhi...f...AB",
-    ".....:..........CD",
-    "AB...f....;.....EF",
+    ".....:............",
+    "AB...f............",
     "CD..............AB",
     "EFEF..f......FEFCD",
     "ABABABABABABABABAB",
@@ -180,7 +180,7 @@
       "y": 3,
       "lines": [
         "TRAIL MARKER",
-        "Survey path ends at the cedars."
+        "EAST: SURVEY CAMP"
       ]
     }
   ]
