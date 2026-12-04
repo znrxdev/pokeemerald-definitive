@@ -57,6 +57,8 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     internal SourceFieldItemUse002? FieldItems002 {get;init;}
     internal Func<int,SurfEligibility002>? SurfPermission002 {get;set;}
     internal Action<int>? SurfRequest002 {get;set;}
+    internal Func<PartyPokemon, string?>? FollowerAction { get; set; }
+    internal Action<PartyPokemon>? SelectFollower { get; set; }
     internal static readonly string[] Pockets=["POCKET_ITEMS","POCKET_POKE_BALLS","POCKET_TM_HM","POCKET_BERRIES","POCKET_KEY_ITEMS"];
     public bool IsOpen=>_page!="Closed";
     public bool SaveRequested {get;private set;}
@@ -201,6 +203,8 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         var member = state.Party.Slots[_partySlot]!;
         if (member.Origin005?.IsEgg != true)
             actions.Add(member.HeldItem is { } item && SourceStorageReleaseRules005.IsMail(item) ? "MAIL" : "ITEM");
+        if (_eventOwner is null && FollowerAction?.Invoke(member) is { } followerAction)
+            actions.Add(followerAction);
         actions.Add("CANCEL");return actions.ToArray();
     }
     public CampaignMenuView001 Snapshot
@@ -433,6 +437,11 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 else if(label=="SWITCH"){_swapSlot=_partySlot;Set("Swap");_selected=Array.IndexOf(Slots,_partySlot);}
                 else if(label=="ITEM")Set("HeldItem");
                 else if(label=="MAIL")OpenPartyMail002();
+                else if(label is "FOLLOW" or "STOP FOLLOW")
+                {
+                    SelectFollower?.Invoke(state.Party.Slots[_partySlot]!);
+                    ReturnToPartySlot(_partySlot);
+                }
                 break;
             case "PartyMail002":SelectPartyMail002(label);break;
             case "MailSend002":case "MailDiscard002":ResolveTakeMail002(label=="YES");break;

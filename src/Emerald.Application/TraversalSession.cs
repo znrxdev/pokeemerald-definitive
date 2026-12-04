@@ -197,6 +197,7 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         _remaining=_duration=_phase=="SurfDismount"?SourceSurfRules002.JumpTicks:
             result==WorldMovementResult.JumpedLedge?LedgeJumpTicks:surfing?SourceSurfRules002.StepTicks:running?RunTicks002:WalkTicks;
+        if (_followerPersonality.HasValue) StartFollowerStep();
         if(result==WorldMovementResult.JumpedLedge)Events?.Sounds?.Play("ledge-"+_step,"SE_LEDGE");
         _signals.Add(new(_tick,_step,"StepStarted",_to.Map,_to.X,_to.Y,_outcome));
         if(result==WorldMovementResult.Warped)EnterMap();
@@ -205,6 +206,7 @@ public sealed partial class TraversalSession : IEventWarpService
     public TraversalSnapshot Tick(Facing? held, bool runHeld = false)
     {
         _tick++;
+        if (_followerPose.HasValue && !CanFollowOnFoot()) _followerPose = null;
         if (EvolutionOwnsInput105) return Snapshot;
         if (Events?.TrainerBattles is { Phase: TrainerCampaignPhase098.Evolving105, Evolutions105: { } evolution } trainer)
         {
@@ -248,6 +250,7 @@ public sealed partial class TraversalSession : IEventWarpService
             if (_phase is "Walking" or "Transition" or "LedgeJump" or "SurfMount" or "SurfDismount")
             {
                 _completed++;
+                if (_followerPersonality.HasValue) FinishFollowerStep();
                 RecordTelevisionStep002();
                 _signals.Add(new(_tick,_step,"PositionEntered",_to.Map,_to.X,_to.Y,"Completed logical step"));
                 if(_phase=="Transition")_signals.Add(new(_tick,_step,"MapTransitioned",_to.Map,_to.X,_to.Y,"Imported edge connection; once per completed step"));

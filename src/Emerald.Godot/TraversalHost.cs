@@ -486,6 +486,7 @@ public partial class TraversalHost : Control
             if(d is not null){_dialogueSpeaker.Text=$"{(d.Speaker=="LOCALID_3"?"Niño de Villa Raíz":d.Speaker=="Sign"?"Cartel":d.Speaker)}";_dialogueText.Text=d.VisibleText??d.Text;_dialogueHint.Text=$"Z / Enter: continuar     {d.Page} / {d.PageCount}";}
         }
         UpdateCampaignPresentation();
+        UpdateFollowerPresentation(s, fraction);
         ObserveWorldFixes001();
     }
     private void Inspect(InputEvent input)

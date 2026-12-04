@@ -8,6 +8,8 @@ La rama de desarrollo es [feature/campaign002-route102-petalburg-scott](https://
 
 La entrada normal es `src/Emerald.Godot/project.godot`, que inicia `BootHost.tscn`. Desde el frontend se puede iniciar una partida o continuar una compatible. El juego existente integra gráficos y audio, mapas, eventos, combate, Pokédex, inventario, tiendas, centros Pokémon y guardado. La distribución local se genera en `build/windows-x64/`. [Guía de compilación](BUILD-AND-RUN.md) · [Hoja de ruta](ROADMAP.md)
 
+Para llevar un acompañante, abre el menú del equipo, elige un Zigzagoon no variocolor y selecciona **FOLLOW**. Aparece tras el siguiente paso seguro. **STOP FOLLOW** desactiva el seguimiento. El guardado recuerda la elección por identidad y las partidas anteriores se cargan con el seguimiento desactivado.
+
 ## Código
 
 | Módulo | Responsabilidad |

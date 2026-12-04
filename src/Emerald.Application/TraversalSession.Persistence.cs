@@ -47,6 +47,7 @@ public sealed partial class TraversalSession
             saved.BagStacks008,saved.CampaignBerries002,advanceBerryTime002,saved.PokedexPreferences002,saved.EasyChatProfile002,saved.WrittenMail002,saved.RegisteredKeyItem002,saved.LastBerryUpdateSeconds002,saved.Questionnaire002,saved.DailyState002,saved.Television002);
         if (saved.AbilitySlots105 is { } slots) CampaignEvolutionCodec105.Restore(candidate, slots);
         if (saved.AbilityKnowledge107 is { } knowledge) CampaignAbilityKnowledgeCodec107.Restore(candidate, knowledge);
+        if (saved.FollowerPersonality is { } follower) candidate.SetFollower(follower);
         return candidate;
     }
 

@@ -72,7 +72,7 @@ public partial class BootHost : Control
                 _replay=true;
             }
 #if DEBUG
-            if (args.Contains("--pokedex-proof002") || args.Any(a =>
+            if (args.Contains("--pokedex-proof002") || args.Any(a => a.StartsWith("--follower-playtest=", StringComparison.Ordinal)) || args.Any(a =>
                 a.StartsWith("--running-proof002=", StringComparison.Ordinal) ||
                 a.StartsWith("--route102-proof002=", StringComparison.Ordinal)))
             {
