@@ -7,6 +7,7 @@ public sealed partial class SourceBackedTrainerActionPolicy
     // bounded scorer (whose full damage/viability scores remain edition-specific).
     private static int StatusBadMovePenalty(BattleState b,MoveData move)
     {
+        if (BattleSourceRules.Target(move.Id) == "TARGET_ALLY") return -10;
         if(move.Id==MoveId.FocusEnergy&&b.OpponentVolatile.FocusEnergy)return -10;
         if(move.Id is MoveId.ConfuseRay or MoveId.Supersonic)
             return b.PlayerVolatile.ConfusionTurns>0||b.Player.AbilityId==20||move.Id==MoveId.Supersonic&&b.Player.AbilityId==43?-10:0;

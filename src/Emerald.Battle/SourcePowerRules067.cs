@@ -31,7 +31,12 @@ public static class SourcePowerRules067
 
     internal static bool TypePowerApplies(MoveData move, ItemId? item) => ApplicableTypeItem(move, item) is not null;
     private static readonly HashSet<MoveId> RecoilMoves = Data.RecklessMoves.Select(id => (MoveId)id).ToHashSet();
-    private static readonly HashSet<MoveId> PunchMoves = Data.PunchingMoves.Select(id => (MoveId)id).ToHashSet();
+    private static readonly HashSet<MoveId> PunchMoves = Data.PunchingMoves.Select(id => (MoveId)id)
+        .Concat(SourceMoveSupplement107.Rows.Where(row => row.InteractionFlags.Contains("punchingMove"))
+            .Select(row => (MoveId)row.Id)).ToHashSet();
+
+    internal static bool StrongJawApplies(MoveId move, ushort ability) =>
+        ability == 173 && SourceMoveSupplement107.Flag(move, "bitingMove");
 
     private static readonly HashSet<MoveId> PulseMoves = SourceDirectMoveCatalog067.Rows
         .Where(row => row.InteractionFlags.Contains("pulseMove")).Select(row => (MoveId)row.Id).ToHashSet();
@@ -65,7 +70,8 @@ public static class SourcePowerRules067
         => (IsReckless(ability) && RecoilMoves.Contains(move))
             || (ability == Data.IronFist && PunchMoves.Contains(move))
             || (ability == Data.Technician && TechnicianMoves.Contains(move))
-            || (ability == Data.MegaLauncher && PulseMoves.Contains(move));
+            || (ability == Data.MegaLauncher && PulseMoves.Contains(move))
+            || StrongJawApplies(move, ability) || AdditionalEffectMoves.SheerForceApplies(move, ability);
 
     public static ushort BoostPower(ushort power) => ApplyModifier(power, Data.Modifier);
 
@@ -85,6 +91,10 @@ public static class SourcePowerRules067
                 abilityModifier = move.Power <= Data.TechnicianThreshold ? Data.TechnicianModifier : Data.Scale;
             else if (ability == Data.MegaLauncher)
                 abilityModifier = Data.PulseModifier;
+            else if (StrongJawApplies(move.Id, ability))
+                abilityModifier = 6144;
+            else if (AdditionalEffectMoves.SheerForceApplies(move.Id, ability))
+                abilityModifier = 5325;
             modifier=checked((uint)(((ulong)modifier*abilityModifier+Data.Scale/2)/Data.Scale));
         }
         if (SourceEntryItemRules067.Active(ability) && ApplicableTypeItem(move, heldItem) is { } typeItem)

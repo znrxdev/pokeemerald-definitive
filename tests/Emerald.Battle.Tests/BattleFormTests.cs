@@ -1,0 +1,122 @@
+using Emerald.Core;
+
+namespace Emerald.Battle.Tests;
+
+public sealed class BattleFormTests
+{
+    // A synthetic pairing of already playable species exercises the form phase.
+    private static readonly BattleFormRule FastForm = new(SpeciesId.Treecko, ItemId.MysticWater, SpeciesId.Taillow);
+    private static readonly BattleFormRule IntimidatingForm = new(SpeciesId.Manectric, ItemId.MysticWater, (SpeciesId)262);
+
+    [Fact]
+    public void FormChangesCurrentTurnSpeedAndTypingButLeavesThePartyIdentityIntact()
+    {
+        var baseMember = Member(1, SpeciesId.Treecko, 25, ItemId.MysticWater) with { Nickname = "Fixture" };
+        var foe = Member(2, SpeciesId.Treecko, 27);
+        var party = new PartyState([baseMember]);
+        party.SelectActive(0);
+        var session = new PartyBattleSession(party, foe.Pokemon, [MoveId.Harden]);
+        var battle = session.Battle;
+        var random = new Sfc32Random(34);
+        Assert.True(battle.Player.CalculateStats().Speed < battle.Opponent.CalculateStats().Speed);
+        Assert.Null(battle.TryActivateBattleForm(0, [FastForm]));
+        battle.ResolveEntryEvents067(ref random);
+        battle.PlayerAccuracyStages[AccuracyStat.Evasion] = 8;
+
+        var form = Assert.IsType<BattleFormChange>(battle.TryActivateBattleForm(0, [FastForm]));
+
+        Assert.Equal(1u, form.Personality);
+        Assert.Equal(SpeciesId.Taillow, battle.Player.Species);
+        Assert.Equal(new[] { PokemonType.Normal, PokemonType.Flying }, battle.PlayerTypes);
+        Assert.Equal(baseMember.CurrentHp, battle.PlayerHp);
+        Assert.Equal(baseMember.MaxHp, battle.Player.CalculateStats().Hp);
+        Assert.Equal(8, battle.PlayerAccuracyStages[AccuracyStat.Evasion]);
+        Assert.Equal(ItemId.MysticWater, battle.PlayerHeldItem);
+        Assert.True(battle.Player.CalculateStats().Speed > battle.Opponent.CalculateStats().Speed);
+        Assert.Equal(SpeciesId.Taillow, battle.ParticipantSnapshots()[0].FormSpecies);
+
+        var turn = session.ResolveTurn(MoveId.Harden, ref random, MoveId.Harden);
+        Assert.Equal(new[] { true, false }, turn.PlayerActionOrder003);
+        Assert.Equal(baseMember.Pokemon, party.Slots[0]!.Pokemon);
+        Assert.Equal(baseMember.Personality, party.Slots[0]!.Personality);
+        Assert.Equal(baseMember.Nickname, party.Slots[0]!.Nickname);
+        Assert.Equal(baseMember.Moves[0].CurrentPp - 1, party.Slots[0]!.Moves[0].CurrentPp);
+        Assert.Equal(baseMember.Pokemon, battle.ParticipantSnapshots()[0].Member.Pokemon);
+    }
+
+    [Fact]
+    public void SideBudgetAndFormFollowTheMemberThroughSwitches()
+    {
+        var party = new PartyState([
+            Member(1, SpeciesId.Treecko, 25, ItemId.MysticWater), Member(2, SpeciesId.Treecko, 25, ItemId.MysticWater),
+        ]);
+        party.SelectActive(0);
+        var foe = Member(3, SpeciesId.Mudkip, 25);
+        var session = new PartyBattleSession(party, foe.Pokemon, [MoveId.Harden]);
+        var battle = session.Battle;
+        var random = new Sfc32Random(3);
+        battle.ResolveEntryEvents067(ref random);
+        Assert.NotNull(battle.TryActivateBattleForm(0, [FastForm]));
+        Assert.Null(battle.TryActivateBattleForm(0, [FastForm]));
+
+        session.SwitchActive(1, ref random);
+        Assert.Equal(SpeciesId.Treecko, battle.Player.Species);
+        Assert.Null(battle.TryActivateBattleForm(0, [FastForm]));
+        session.SwitchActive(0, ref random);
+
+        Assert.Equal(SpeciesId.Taillow, battle.Player.Species);
+        Assert.All(party.Slots.Where(member => member is not null), member => Assert.Equal(SpeciesId.Treecko, member!.Pokemon.Species));
+        var anotherBattle = new PartyBattleSession(party, foe.Pokemon, [MoveId.Harden]);
+        Assert.Equal(SpeciesId.Treecko, anotherBattle.Battle.Player.Species);
+        anotherBattle.Battle.ResolveEntryEvents067(ref random);
+        Assert.NotNull(anotherBattle.Battle.TryActivateBattleForm(0, [FastForm]));
+    }
+
+    [Fact]
+    public void MissingRequiredItemAndInvalidHpDoNotConsumeTheSideActivation()
+    {
+        var player = Member(1, SpeciesId.Treecko, 25, ItemId.MysticWater);
+        var foe = Member(2, SpeciesId.Mudkip, 25);
+        var battle = new BattleState(player.Pokemon, foe.Pokemon, [MoveId.Harden], [MoveId.Harden]);
+        var random = new Sfc32Random(3);
+        battle.ResolveEntryEvents067(ref random);
+        Assert.Null(battle.TryActivateBattleForm(0, [FastForm]));
+        battle.SwitchPlayer(player);
+        battle.ResolveEntryEvents067(ref random);
+
+        Assert.Throws<ArgumentException>(() => battle.TryActivateBattleForm(0, [FastForm with { FormSpecies = SpeciesId.Mudkip }]));
+        Assert.Equal(SpeciesId.Treecko, battle.Player.Species);
+        Assert.Equal(player.CurrentHp, battle.PlayerHp);
+        Assert.NotNull(battle.TryActivateBattleForm(0, [FastForm]));
+    }
+
+    [Fact]
+    public void NewIntimidateUsesTheExistingReactionAndItemPhaseInDoubles()
+    {
+        var battle = new BattleState([
+            Member(1, SpeciesId.Manectric, 25, ItemId.MysticWater), Member(2, SpeciesId.Torchic, 25, ItemId.WhiteHerb),
+            Member(3, SpeciesId.Treecko, 25, ItemId.MysticWater), Member(4, SpeciesId.Wingull, 25),
+        ]);
+        var random = new Sfc32Random(12);
+        battle.ResolveEntryEvents067(ref random);
+
+        var form = Assert.IsType<BattleFormChange>(battle.TryActivateBattleForm(0, [IntimidatingForm]));
+        var targets = form.AbilityEvent!.Targets;
+        Assert.Equal(new[] { 1, 3 }, targets.Select(target => target.Target));
+        var after = battle.ParticipantSnapshots();
+        Assert.Equal(6, after[1].Stages[Stat.Attack]);
+        Assert.Equal(6, after[2].Stages[Stat.Attack]);
+        Assert.Equal(5, after[3].Stages[Stat.Attack]);
+        Assert.Null(after[1].Member.HeldItem);
+        Assert.Single(form.StatItems!);
+        Assert.Null(battle.TryActivateBattleForm(2, [FastForm]));
+    }
+
+    private static PartyPokemon Member(uint identity, SpeciesId species, byte level, ItemId? held = null)
+    {
+        var creature = new PersistentPokemon(species, level, ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate, level),
+            NatureId.Hardy, IndividualValues.Max, default, 0);
+        byte pp = MoveCatalog.Get(MoveId.Harden).Pp;
+        return PartyPokemon.Create(identity, creature, [new MoveState((int)MoveId.Harden, pp, pp)], heldItem: held);
+    }
+}

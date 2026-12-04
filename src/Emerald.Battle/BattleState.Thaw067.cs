@@ -13,7 +13,7 @@ public static class SourceThawRules067
         if(d.Schema!=1||d.Generation!=9||!d.FireDamageThawsTarget||!d.SelfThawMovesThawTarget||!d.SelfThawMoves.SequenceEqual(new[]{(ushort)MoveId.FlareBlitz}))throw new InvalidDataException("Unreviewed thaw profile.");
         return d.SelfThawMoves.Select(id=>(MoveId)id).ToHashSet();
     }
-    public static bool ThawsUser(MoveId move)=>SelfMoves.Contains(move);
+    public static bool ThawsUser(MoveId move)=>SelfMoves.Contains(move)||SourceMoveSupplement107.Flag(move,"thawsUser");
 }
 
 public sealed partial class BattleState

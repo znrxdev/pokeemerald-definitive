@@ -19,7 +19,9 @@ public static class SourceProtectionRules067
     }
     public static bool Contains(MoveId move)=>Moves.Contains(move);
     public static int Denominator(byte uses)=>Data.Denominators[Math.Min(uses,(byte)(Data.Denominators.Length-1))];
-    public static bool Ignores(MoveId move)=>Flags[move];
+    public static bool Ignores(MoveId move)=>Flags.TryGetValue(move,out bool ignores)?ignores:
+        SourceMoveSupplement107.Find(move) is { } row?row.InteractionFlags.Contains("ignoresProtect"):
+        throw new NotSupportedException("Protection flags require import for "+move);
     public static bool UnsupportedAbility(ushort ability)=>Data.UnsupportedAbilities.Values.Contains(ability);
     public static bool ConsecutiveAlwaysSucceeds(MoveId move)=>Methods[move].ConsecutiveAlwaysSucceeds;
     public static ProtectionMethod067 Method(MoveId move)=>Methods[move].Method switch

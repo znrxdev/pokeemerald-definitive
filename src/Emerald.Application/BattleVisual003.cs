@@ -792,6 +792,8 @@ public sealed partial class BattleVisualPlayback003
                     if (action.KnockoutBoost is { } boost)
                         AddKnockoutBoost(boost, current);
                 }
+                else if (action.Recharged)
+                    Message("Recharge", actor, current, Name(current, actor) + " must recharge!");
                 else if(action.PreventedByConfusion)
                 {
                     Add(BattleVisualKind003.Status,actor,28,current,MoveId.ConfuseRay);

@@ -74,13 +74,16 @@ public sealed partial class SourceBackedTrainerActionPolicy : ITrainerActionPoli
                 battle.PlayerStages[SourceDirectMoveCatalog067.DefendingStat(move)],
                 random: new Sfc32Random(0));
             var score = checked((int)Math.Min(9000, estimate.Damage));
-            if (estimate.TypeMultiplier == 0.0)
+            bool blocked = estimate.TypeMultiplier == 0.0 || SourceTargetAbilityRules067.Blocks(move,battle.Player.AbilityId);
+            bool canFaint = !blocked && estimate.Damage >= battle.PlayerHp;
+            if (move.RequiresRecharge && !canFaint)
+                score /= 2;
+            if (blocked)
                 score = -1000;
             else if (estimate.TypeMultiplier > 1.0)
                 score += 100;
             if ((Flags & TrainerAiFlags.CheckViability) != 0)
                 score += move.Accuracy;
-            var canFaint = estimate.Damage >= battle.PlayerHp;
             if (canFaint && (Flags & TrainerAiFlags.TryToFaint) != 0)
                 score += 10000;
             candidates[pair.Key] = score;

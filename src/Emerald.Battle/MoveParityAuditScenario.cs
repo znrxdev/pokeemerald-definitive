@@ -35,7 +35,7 @@ public static class MoveParityAuditScenario
             dataValidatedOnly = entries.Count(x => x.Classification == MoveParityClassification.DataValidatedOnly),
             untaggedDataOnly = entries.Count(x => !x.HasExecutableMechanic && x.Metadata.EffectIds.Count == 0),
             effectFamilies = byEffect,
-            failClosedExample = new { id = 663, throws = ThrowsUnsupported(663) },
+            failClosedExample = new { id = 594, throws = ThrowsUnsupported(594) },
             battleExamples = new[]
             {
                 Describe(127),

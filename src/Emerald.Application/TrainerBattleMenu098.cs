@@ -181,8 +181,10 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
         =>session.Battle.MoveLearning is{Status:not MoveLearningStatus.Completed and not MoveLearningStatus.Cancelled}?null:session.PendingInactiveMoveLearning.Keys.Order().First();
     private void ResolvePlayerMove(string owner, MoveId move)
     {
-        events.SubmitTrainerMove098(owner,move);
-        _phase="Message";_message="The turn has resolved.";_move=0;
+        var turn = events.SubmitTrainerMove098(owner, move);
+        _phase = "Message";
+        _message = turn is { Player.Recharged: true } ? "Your Pokémon must recharge!" : "The turn has resolved.";
+        _move = 0;
     }
 
     private static PartyPokemon LearningMember(TrainerBattleSession session)=>session.PlayerParty.Slots[InactiveLearner(session)??session.PlayerActiveSlot]!;

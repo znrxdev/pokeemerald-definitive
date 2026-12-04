@@ -18,6 +18,11 @@ public sealed partial class BattleState
         PreflightTwoTurn002(actor,move,members);
         if (move == MoveId.Rollout && members[actor].Pokemon.AbilityId == 54)
             throw new NotSupportedException("Rollout with Truant requires its source canceler; no command committed.");
+        if (data.RequiresRecharge && members[actor].Pokemon.AbilityId == 54)
+            throw new NotSupportedException("Recharge with Truant requires its source canceler; no command committed.");
+        if (SourceMoveSupplement107.Flag(move, "danceMove")
+            && members.Where((_, id) => id != actor).Any(p => p.Hp > 0 && p.Pokemon.AbilityId == 216))
+            throw new NotSupportedException("Move copying by Dancer requires its source phase; no command committed.");
         if (data.SecondaryEffects?.Any(e => e.Kind == SecondaryEffectKind.Binding) == true
             && ((ushort?)members[actor].HeldItem is 488 or 500
                 || members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId == SourceRecoilRules067.Gas)))
@@ -84,7 +89,7 @@ public sealed partial class BattleState
         var proposed=(BattleParticipant067[])_participants.Clone();
         foreach(var change in incoming)
         {
-            proposed[change.Actor]=new(change.Member);
+            proposed[change.Actor]=CreateBattleParticipant(change.Actor,change.Member);
             ApplyEntryHazards067(change.Actor,proposed[change.Actor],projectHpOnly:true);
         }
         foreach(var choice in choices)PreflightSemanticMove067(choice.Actor,choice.Move,choice.Target,proposed);
@@ -99,7 +104,7 @@ public sealed partial class BattleState
             foreach(var member in pool)
             foreach(int slot in Enumerable.Range(0,4).Where(id=>(id&1)==side&&proposed[id].Hp==0))
             {
-                var candidate=(BattleParticipant067[])proposed.Clone();candidate[slot]=new(member);
+                var candidate=(BattleParticipant067[])proposed.Clone();candidate[slot]=CreateBattleParticipant(slot,member);
                 ApplyEntryHazards067(slot,candidate[slot],projectHpOnly:true);
                 foreach(var choice in choices)PreflightSemanticMove067(choice.Actor,choice.Move,choice.Target,candidate);
             }

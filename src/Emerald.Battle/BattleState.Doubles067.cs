@@ -31,7 +31,8 @@ public sealed partial class BattleState
     }
     public IReadOnlyList<BattlerSnapshot067> ParticipantSnapshots()=>Array.AsReadOnly(_participants.Select((p,id)=>new BattlerSnapshot067(id,id&1,p.Export(),
         new System.Collections.ObjectModel.ReadOnlyDictionary<Stat,byte>(new Dictionary<Stat,byte>(p.Stages)),
-        new System.Collections.ObjectModel.ReadOnlyDictionary<AccuracyStat,byte>(new Dictionary<AccuracyStat,byte>(p.AccuracyStages)))).ToArray());
+        new System.Collections.ObjectModel.ReadOnlyDictionary<AccuracyStat,byte>(new Dictionary<AccuracyStat,byte>(p.AccuracyStages)))
+        { FormSpecies = p.BattleSpecies == p.OwnedPokemon.Species ? null : p.BattleSpecies }).ToArray());
     public IReadOnlyList<MoveId> LegalDoublesMoves(int actor)
     {
         RequireDoubles();CheckBattler(actor);if(_participants[actor].Hp==0)return [];
@@ -45,7 +46,8 @@ public sealed partial class BattleState
         if(_participants[actor].Hp==0)return [];
         if(IsEntryHazardMove067(move))return [Enumerable.Range(0,4).First(id=>(id&1)!=(actor&1)&&_participants[id].Hp>0)];
         if(IsGroupStatMove(move)||IsSpreadDamageMove(move))return BattleSourceRules.Target(move)=="TARGET_USER_AND_ALLY"?[actor]:[Enumerable.Range(0,4).First(id=>(id&1)!=(actor&1)&&_participants[id].Hp>0)];
-        if(BattleSourceRules.Target(move)=="TARGET_USER"||move==MoveId.RainDance)return [actor];
+        if(BattleSourceRules.Target(move)=="TARGET_USER"||move==MoveId.RainDance||_participants[actor].Volatile.RechargeMove is not null)return [actor];
+        if(BattleSourceRules.Target(move)=="TARGET_ALLY")return [actor^2];
         return Array.AsReadOnly(Enumerable.Range(0,4).Where(id=>id!=actor&&_participants[id].Hp>0).ToArray());
     }
     private static void ValidateDoublesMove(MoveId move)
@@ -57,7 +59,7 @@ public sealed partial class BattleState
         if(!HasPrimaryHandler(move))throw new NotSupportedException("Primary move not implemented: "+move);
         _=SourceContactRules067.MoveFlags(move);
         string target=BattleSourceRules.Target(move);
-        if(!IsEntryHazardMove067(move)&&move!=MoveId.RainDance&&target is not("TARGET_SELECTED" or "TARGET_USER")&&!IsGroupStatMove(move)&&!IsSpreadDamageMove(move))throw new NotSupportedException("Four-active profile does not yet execute target group: "+target);
+        if(!IsEntryHazardMove067(move)&&move!=MoveId.RainDance&&target is not("TARGET_SELECTED" or "TARGET_USER" or "TARGET_ALLY")&&!IsGroupStatMove(move)&&!IsSpreadDamageMove(move))throw new NotSupportedException("Four-active profile does not yet execute target group: "+target);
         if(move is not (MoveId.Struggle or MoveId.RainDance or MoveId.Bide)&&!SourceDirectMoveCatalog067.Rows.Any(r=>r.Id==(ushort)move)
             &&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment)&&!IsEntryHazardMove067(move)&&!SourcePrimaryStatusRules067.Contains(move)&&!IsPrimaryConfusion(move)&&move is not(MoveId.Confusion or MoveId.FocusEnergy))
             throw new NotSupportedException("Move requires a separate four-active source review: "+move);
@@ -144,7 +146,7 @@ public sealed partial class BattleState
                 var outgoing=_participants[change.Actor].Export();
                 _doublesReserves[change.Actor&1].Remove(change.Member);_doublesReserves[change.Actor&1].Add(outgoing);
                 ClearBindingOnExit067(change.Actor);
-                _participants[change.Actor]=new(change.Member);_pendingEntries.Add(change.Actor);
+                _participants[change.Actor]=CreateBattleParticipant(change.Actor,change.Member);_pendingEntries.Add(change.Actor);
                 var entry=ResolveEntryEvents067(ref random);
                 switchEvents.Add(new(change.Actor,outgoing,_participants[change.Actor].Export(),entry));
             }
@@ -169,7 +171,7 @@ public sealed partial class BattleState
                     results.Add(new(choice.Actor,target,target,new(false,false,choice.Move,null,null),"Actor fainted before its action"));continue;
                 }
                 if(_participants[target].Hp==0&&(target&1)!=(choice.Actor&1))target^=2;
-                if(_participants[target].Hp==0&&!IsEntryHazardMove067(choice.Move))
+                if(_participants[target].Hp==0&&!IsEntryHazardMove067(choice.Move)&&BattleSourceRules.Target(choice.Move)!="TARGET_ALLY")
                 {
                     // A fainted ally is not redirected to another Pokémon.
                     results.Add(new(choice.Actor,choice.Target,target,new(false,false,choice.Move,null,null),"Selected ally is no longer present"));acted.Add(choice.Actor);continue;

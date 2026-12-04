@@ -7,8 +7,12 @@ internal sealed class BattleParticipant067
 {
     private static readonly IReadOnlyList<PokemonType> WaterType = Array.AsReadOnly(new[] { PokemonType.Water });
     private PartyPokemon _original;
+    private ushort _battleAbility;
     public IReadOnlyList<PokemonType> Types => Volatile.Soaked ? WaterType : SpeciesCatalog.Get(Pokemon.Species).Types;
-    public PersistentPokemon Pokemon;
+    public PersistentPokemon OwnedPokemon { get; set; }
+    public PersistentPokemon Pokemon => BattleSpecies == OwnedPokemon.Species && _battleAbility == OwnedPokemon.AbilityId
+        ? OwnedPokemon : OwnedPokemon with { Species = BattleSpecies, AbilityId = _battleAbility };
+    public SpeciesId BattleSpecies { get; private set; }
     public ushort Hp;
     public uint Personality => _original.Personality;
     public ItemId? HeldItem;
@@ -18,18 +22,40 @@ internal sealed class BattleParticipant067
     public readonly Dictionary<AccuracyStat,byte> AccuracyStages=Enum.GetValues<AccuracyStat>().ToDictionary(s=>s,_=>BattleStages.Default);
     public readonly BattleStatusState Status=new();
     public readonly BattleVolatileState Volatile=new();
-    public BattleParticipant067(PartyPokemon member)
+    public BattleParticipant067(PartyPokemon member, BattleFormChange? form = null)
     {
-        member.Validate();_original=member;Pokemon=member.Pokemon;Hp=member.CurrentHp;HeldItem=member.HeldItem;
+        member.Validate();
+        _original = member;
+        OwnedPokemon = member.Pokemon;
+        BattleSpecies = form?.FormSpecies ?? member.Pokemon.Species;
+        _battleAbility = form?.FormAbility ?? member.Pokemon.AbilityId;
+        Hp=member.CurrentHp;HeldItem=member.HeldItem;
         Moves=member.Moves.Select(m=>(MoveId)m.MoveId).ToList();Pp=member.Moves.ToDictionary(m=>(MoveId)m.MoveId,m=>m.CurrentPp);
         if(Moves.Contains(MoveId.Struggle))throw new ArgumentException("Struggle is not a learned move.");
         Status.RestoreOnEntry002(member.Status);
     }
-    internal void UpdateOriginal(PartyPokemon member)=>_original=member;
-    // Ability changes during battle are local. Retain owned stat/EXP changes
-    // while exporting the original ability to Party, capture and save.
-    public PersistentPokemon OwnedPokemon => Pokemon.AbilityId == _original.Pokemon.AbilityId
-        ? Pokemon : Pokemon with { AbilityId = _original.Pokemon.AbilityId };
+    internal void UpdateOriginal(PartyPokemon member, BattleFormChange? form)
+    {
+        _original = member;
+        OwnedPokemon = member.Pokemon;
+        BattleSpecies = form?.FormSpecies ?? member.Pokemon.Species;
+        _battleAbility = form?.FormAbility ?? member.Pokemon.AbilityId;
+    }
+
+    internal void ActivateBattleForm(BattleFormChange form)
+    {
+        BattleSpecies = form.FormSpecies;
+        _battleAbility = form.FormAbility;
+    }
+
+    internal BattleParticipant067 PreviewBattleForm(BattleFormChange form)
+    {
+        var candidate = (BattleParticipant067)MemberwiseClone();
+        candidate.ActivateBattleForm(form);
+        return candidate;
+    }
+
+    internal void SetBattleAbility(ushort ability) => _battleAbility = ability;
     // Native cleareffectsonfaint writes status1=0 to the owned party after
     // move-end callbacks. Keep HP assignment separate from this boundary.
     public void ClearPrimaryStatusOnFaint(){if(Hp==0)Status.Clear();}
@@ -37,7 +63,11 @@ internal sealed class BattleParticipant067
         Moves=Array.AsReadOnly(Moves.Select(m=>new MoveState((int)m,Pp[m],_original.Moves.Single(s=>s.MoveId==(int)m).MaxPp)).ToArray())};
 }
 
-public sealed record BattlerSnapshot067(int Id,int Side,PartyPokemon Member,IReadOnlyDictionary<Stat,byte> Stages,IReadOnlyDictionary<AccuracyStat,byte> AccuracyStages);
+public sealed record BattlerSnapshot067(int Id,int Side,PartyPokemon Member,IReadOnlyDictionary<Stat,byte> Stages,IReadOnlyDictionary<AccuracyStat,byte> AccuracyStages)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SpeciesId? FormSpecies { get; init; }
+}
 public sealed record DoublesMoveChoice067(int Actor,MoveId Move,int Target);
 public sealed record DoublesAction067(int Actor,int SelectedTarget,int ActualTarget,ActionResult Result,string Reason);
 public sealed record DoublesResidual067(int Actor,PrimaryStatusCondition Condition,ushort HpBefore,ushort HpAfter);

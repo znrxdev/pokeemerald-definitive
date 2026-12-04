@@ -72,7 +72,7 @@ public sealed partial class BattleState
                 ushort copied = target.Pokemon.AbilityId;
                 if (target.Hp > 0 && copied is not (0 or SourceEntryRules067.TraceAbility))
                 {
-                    entrant.Pokemon = entrant.Pokemon with { AbilityId = copied };
+                    entrant.SetBattleAbility(copied);
                     events.Add(new(actor, SourceEntryRules067.TraceAbility, []) { Trace = new(foe, copied) });
                 }
             }
@@ -81,26 +81,35 @@ public sealed partial class BattleState
             if(entrant.Hp==0)continue;
             if(entrant.Pokemon.AbilityId==Drizzle067 && TryStartRain067())
                 events.Add(new(actor, Drizzle067, []) { RainStarted = true });
-            if(entrant.Pokemon.AbilityId!=SourceEntryRules067.IntimidateAbility)continue;
-            var targets=new List<EntryTarget067>();
-            for(int id=0;id<_participants.Length;id++)
-            {
-                var target=_participants[id];if((id&1)==(actor&1)||target.Hp==0)continue;
-                var change=SourceStatRules067.Resolve(new(Stat.Attack,-1),target.Stages[Stat.Attack],target.Pokemon.AbilityId,target.HeldItem,false,intimidate:true);
-                target.Stages[Stat.Attack]=change.After;
-                var reactions=ResolveStatReaction067(actor,id,change,intimidate:true);
-                // A response's increase message reaches Orb before the outer loss
-                // message resumes. Blocked/min/max messages never call the opcode.
-                if(reactions is not null)foreach(var reaction in reactions)
-                    if(reaction.Change.After!=reaction.Change.Before)TryAdrenalineOrb067(actor,id,reaction.Ability,ref orbActivated,items);
-                if(change.After!=change.Before)TryAdrenalineOrb067(actor,id,null,ref orbActivated,items);
-                targets.Add(new(id,change,reactions));
-            }
-            if(targets.Count>0)events.Add(new(actor,SourceEntryRules067.IntimidateAbility,targets.AsReadOnly()));
+            if (entrant.Pokemon.AbilityId == SourceEntryRules067.IntimidateAbility &&
+                ApplyEntryIntimidate067(actor, ref orbActivated, items) is { } intimidate)
+                events.Add(intimidate);
         }
         ResolveHpItems097(speed,"Entry");
         items.AddRange(RestoreWhiteHerbs067(raw,"Entry"));
         _pendingEntries.Clear();LastEntryPhase067=new(Array.AsReadOnly(entrants),Array.AsReadOnly(speed),Array.AsReadOnly(raw),events.AsReadOnly(),before,random.Capture(),items.Count>0?items.AsReadOnly():null,hazards.Count>0?hazards.AsReadOnly():null);
         Status=CurrentHpOutcome();return LastEntryPhase067;
+    }
+
+    private EntryAbility067? ApplyEntryIntimidate067(int actor, ref bool orbActivated, List<StatItemEvent067> items)
+    {
+        var targets = new List<EntryTarget067>();
+        for (int id = 0; id < _participants.Length; id++)
+        {
+            var target = _participants[id];
+            if ((id & 1) == (actor & 1) || target.Hp == 0) continue;
+            var change = SourceStatRules067.Resolve(new(Stat.Attack, -1), target.Stages[Stat.Attack],
+                target.Pokemon.AbilityId, target.HeldItem, false, intimidate: true);
+            target.Stages[Stat.Attack] = change.After;
+            var reactions = ResolveStatReaction067(actor, id, change, intimidate: true);
+            // A reaction's Adrenaline Orb precedes the outer stat loss.
+            if (reactions is not null)
+                foreach (var reaction in reactions)
+                    if (reaction.Change.After != reaction.Change.Before)
+                        TryAdrenalineOrb067(actor, id, reaction.Ability, ref orbActivated, items);
+            if (change.After != change.Before) TryAdrenalineOrb067(actor, id, null, ref orbActivated, items);
+            targets.Add(new(id, change, reactions));
+        }
+        return targets.Count == 0 ? null : new(actor, SourceEntryRules067.IntimidateAbility, targets.AsReadOnly());
     }
 }

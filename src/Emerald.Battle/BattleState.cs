@@ -62,6 +62,8 @@ public readonly record struct ActionResult(
 
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public PursuitInterception? SwitchInterception { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Recharged { get; init; }
 }
 public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState)
 {
@@ -103,8 +105,8 @@ public sealed partial class BattleState
     private BattleParticipant067 Acting=>_participants[_attackerIndex];
     private BattleParticipant067 Target=>_participants[_defenderIndex];
     public bool IsDoubleBattle=>_participants.Length==4;
-    public PersistentPokemon Player {get=>Acting.Pokemon;private set=>Acting.Pokemon=value;}
-    public PersistentPokemon Opponent {get=>Target.Pokemon;private set=>Target.Pokemon=value;}
+    public PersistentPokemon Player => Acting.Pokemon;
+    public PersistentPokemon Opponent => Target.Pokemon;
     public bool PlayerAirborne002 => Acting.Volatile.ChargedMove == MoveId.Bounce;
     public bool OpponentAirborne002 => Target.Volatile.ChargedMove == MoveId.Bounce;
     public IReadOnlyList<PokemonType> PlayerTypes => Acting.Types;
@@ -128,7 +130,7 @@ public sealed partial class BattleState
     {
         if (participant.Hp == 0) return null;
         if (participant.Volatile.Bide is not null) return MoveId.Bide;
-        return participant.Volatile.ChargedMove
+        return participant.Volatile.RechargeMove ?? participant.Volatile.ChargedMove
             ?? (participant.Volatile.RolloutHits != 0 ? MoveId.Rollout : null);
     }
 
@@ -200,7 +202,7 @@ public sealed partial class BattleState
         {
             // Every shared preflight must inspect the proposed target, not only
             // the final semantic guard. No domain state, logs or RNG commit.
-            var outgoing=_participants[0];_participants[0]=new(incomingPlayer);
+            var outgoing=_participants[0];_participants[0]=CreateBattleParticipant(0,incomingPlayer);
             try{ValidateSelectedMove(move,player);}finally{_participants[0]=outgoing;}
             return;
         }
@@ -226,7 +228,6 @@ public sealed partial class BattleState
         PreflightConditionalPower067(player?0:1,move);
         PreflightWeightPower067(player?0:1,move);
         var semanticParticipants=(BattleParticipant067[])_participants.Clone();
-        if(incomingPlayer is not null)semanticParticipants[0]=new(incomingPlayer);
         PreflightSemanticMove067(player?0:1,move,player?1:0,semanticParticipants);
         if(RequiredMove(player) is null&&move!=MoveId.Struggle&&(player?PlayerVolatile:OpponentVolatile).EncoredMove is{} forced)
             PreflightSemanticMove067(player?0:1,forced,player?1:0,semanticParticipants);
@@ -335,7 +336,7 @@ public sealed partial class BattleState
             ValidateSelectedMove(move, true);
             return move;
         }
-        var outgoing=_participants[1];_participants[1]=new(incomingOpponent);
+        var outgoing=_participants[1];_participants[1]=CreateBattleParticipant(1,incomingOpponent);
         try{ValidateSelectedMove(move,true);}finally{_participants[1]=outgoing;}
         return move;
     }
@@ -419,12 +420,11 @@ public sealed partial class BattleState
 
     private void LoadPlayer(PartyPokemon member,bool preflightEntry=true)
     {
-        if(preflightEntry)PreflightIncoming067((0,new(member)));
+        if(preflightEntry)PreflightIncoming067((0,CreateBattleParticipant(0,member)));
         ClearBindingOnExit067(0);
-        _participants[0].UpdateOriginal(member);
+        _participants[0].UpdateOriginal(member, FindActivatedForm(0,member));
         _pendingEntries.Add(0);
         _actionEpoch++;
-        Player = member.Pokemon;
         PlayerHeldItem = member.HeldItem;
         PlayerHp = member.CurrentHp;
         PlayerPp.Clear();
@@ -457,12 +457,11 @@ public sealed partial class BattleState
 
     private void LoadOpponent(PartyPokemon member,bool preflightEntry=true)
     {
-        if(preflightEntry)PreflightIncoming067((1,new(member)));
+        if(preflightEntry)PreflightIncoming067((1,CreateBattleParticipant(1,member)));
         ClearBindingOnExit067(1);
-        _participants[1].UpdateOriginal(member);
+        _participants[1].UpdateOriginal(member, FindActivatedForm(1,member));
         _pendingEntries.Add(1);
         _actionEpoch++;
-        Opponent = member.Pokemon;
         OpponentHeldItem = member.HeldItem;
         OpponentHp = member.CurrentHp;
         OpponentPp.Clear();
@@ -486,7 +485,7 @@ public sealed partial class BattleState
         if(Status!=BattleStatus.Draw||PlayerHp!=0||OpponentHp!=0)throw new InvalidOperationException("Two fainted active participants are required.");
         player.Validate();opponent.Validate();
         if(player.IsFainted||opponent.IsFainted)throw new InvalidOperationException("Both replacements must be usable.");
-        PreflightIncoming067((0,new(player)),(1,new(opponent)));
+        PreflightIncoming067((0,CreateBattleParticipant(0,player)),(1,CreateBattleParticipant(1,opponent)));
         LoadPlayer(player,false);LoadOpponent(opponent,false);Status=BattleStatus.AwaitingAction;
         LastMessage="Both parties sent out their replacements";
     }
@@ -496,7 +495,7 @@ public sealed partial class BattleState
         RequireSingles();
         if (Status != BattleStatus.Won) throw new InvalidOperationException("A deferred victory is not ready to finalize.");
         if (CurrentOpponentRewarded) return;
-        AwardExperience(ExperienceReward.For(Opponent));
+        AwardExperience(ExperienceReward.For(OwnedOpponent));
     }
 
     /// <summary>Applies one legitimate defeated-Pokémon reward to the active player.</summary>
@@ -507,8 +506,8 @@ public sealed partial class BattleState
         if (CurrentOpponentRewarded) throw new InvalidOperationException("The current defeated opponent has already paid its experience reward.");
         if (reward == 0) { CurrentOpponentRewarded=true;return; }
         ExperienceGained = checked(ExperienceGained + reward);
-        var result = ExperienceProgression.Apply(Player, PlayerHp, _playerMoves, reward, levelUpLearnset??_levelUpLearnset);
-        Player = result.Pokemon;
+        var result = ExperienceProgression.Apply(OwnedPlayer, PlayerHp, _playerMoves, reward, levelUpLearnset??_levelUpLearnset);
+        Acting.OwnedPokemon = result.Pokemon;
         PlayerHp = result.CurrentHp;
         _playerMoves.Clear();
         _playerMoves.AddRange(result.Moves);
@@ -585,6 +584,7 @@ public sealed partial class BattleState
             _participants[id].ClearPrimaryStatusOnFaint();
             _participants[id].Volatile.RolloutHits = 0;
             _participants[id].Volatile.ChargedMove = null;
+            _participants[id].Volatile.RechargeMove = null;
             _participants[id].Volatile.Bide = null;
             ClearBindingOnExit067(id);
         }
@@ -604,6 +604,12 @@ public sealed partial class BattleState
         interceptsSwitch &= move == MoveId.Pursuit;
         LastStatusEffect = null;
         LastSecondaryEffects = [];
+        if (volatileState.RechargeMove is not null)
+        {
+            volatileState.RechargeMove = null;
+            LastMessage = "The user must recharge";
+            return new(false, false, move, null, null) { Recharged = true };
+        }
         var primaryStatus=player?PlayerStatus:OpponentStatus;
         // Source cancellation order: sleep/freeze, flinch, Disable, Taunt,
         // then paralysis. Keep status recovery/RNG before the later cancelers.
@@ -653,10 +659,8 @@ public sealed partial class BattleState
         if(SourceProtectionRules067.Contains(move))return ExecuteProtection067(player,move,targetHasActed,actedParticipants,ref random);
         if(IsEntryHazardMove067(move))return PlaceEntryHazard067(player?_attackerIndex:_defenderIndex,move);
         if(move==MoveId.AquaRing)return ExecuteAquaRing067(player?_attackerIndex:_defenderIndex);
-        if (move == MoveId.HelpingHand)
+        if (BattleSourceRules.Target(move) == "TARGET_ALLY" && (!IsDoubleBattle || OpponentHp == 0))
         {
-            // trysethelpinghand fails before attackanimation in singles.
-            // Shared actor cancellation, move announcement and PP precede it.
             LastMessage = "But it failed!";
             return new(true, false, move, null, null);
         }
@@ -774,6 +778,8 @@ public sealed partial class BattleState
         ushort targetHpBefore=player?OpponentHp:PlayerHp;
         ApplyDirectDamage067(contactActor, contactTarget, damage.Damage);
         var targetHp = player ? OpponentHp : PlayerHp;
+        if (data.RequiresRecharge && targetHp < targetHpBefore)
+            volatileState.RechargeMove = move;
         var secondaryEffects = ApplySecondaryEffects(data, player, ref random, targetHasActed);
         var (drainHeal,drainDamage)=ApplyDrain067(data,player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex,targetHpBefore-targetHp);
         var hitStats=ApplyHitStatReaction067(contactActor,contactTarget,data,targetHpBefore,targetHp,damageHit:true);
@@ -843,7 +849,8 @@ public sealed partial class BattleState
     private List<SecondaryEffectResult> ApplySecondaryEffects(MoveData data, bool player, ref Sfc32Random random, bool targetHasActed)
     {
         var results = new List<SecondaryEffectResult>();
-        if (data.SecondaryEffects is null) return results;
+        if (data.SecondaryEffects is null || AdditionalEffectMoves.SheerForceApplies(data.Id, (player ? Player : Opponent).AbilityId))
+            return results;
 
         foreach (var effect in data.SecondaryEffects)
         {
@@ -1016,7 +1023,7 @@ public sealed partial class BattleState
         RequireSingles();
         if(Status is not(BattleStatus.Won or BattleStatus.Captured)||_effortAwarded)throw new InvalidOperationException("Effort reward requires one genuine unrewarded victory or capture.");
         if(perStatCap is <1 or >255)throw new ArgumentOutOfRangeException(nameof(perStatCap));
-        Player=Player with{EVs=SourceProgressionRules067.AddEffort(Player.EVs,yield,perStatCap)};_effortAwarded=true;
+        Acting.OwnedPokemon=OwnedPlayer with{EVs=SourceProgressionRules067.AddEffort(OwnedPlayer.EVs,yield,perStatCap)};_effortAwarded=true;
     }
 
     public MoveLearningStatus ResolveMoveLearning(int? replacementSlot = null)

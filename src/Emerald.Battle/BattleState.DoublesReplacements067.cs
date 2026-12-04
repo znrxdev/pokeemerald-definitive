@@ -46,14 +46,14 @@ public sealed partial class BattleState
             var member=_doublesReserves[choice.Actor&1].SingleOrDefault(m=>m.Personality==choice.Personality&&!m.IsFainted&&!IsCommittedDoublesReserve067(m.Personality))
                 ??throw new ArgumentException("Replacement must be a usable reserve on the correct side.",nameof(choices));
             if(HasSuspendedDoublesTurn067&&!SourceEntryRules067.SupportsOrdinarySwitchAbility067(member.Pokemon.AbilityId))throw new NotSupportedException("Suspended replacement ability interactions require separate source review.");
-            prepared.Add((choice.Actor,member,new BattleParticipant067(member)));
+            prepared.Add((choice.Actor,member,CreateBattleParticipant(choice.Actor,member)));
         }
         PreflightIncoming067(prepared.Select(e=>(e.Actor,e.Participant)).ToArray());
         if(_suspendedDoubles067 is{} suspended)
         {
             var proposed=(BattleParticipant067[])_participants.Clone();
             foreach(var entry in prepared)proposed[entry.Actor]=entry.Participant;
-            foreach(var entry in suspended.Incoming)proposed[entry.Actor]=new(entry.Member);
+            foreach(var entry in suspended.Incoming)proposed[entry.Actor]=CreateBattleParticipant(entry.Actor,entry.Member);
             foreach(var choice in suspended.Pending)PreflightSemanticMove067(choice.Actor,choice.Move,choice.Target,proposed);
         }
         // All bilateral choices are validated before state changes. No move, PP,

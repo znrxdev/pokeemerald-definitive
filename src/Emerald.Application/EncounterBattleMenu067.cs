@@ -190,7 +190,7 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
             if(result.Accepted&&result.Presentation006 is {} presentation)_capture006=presentation;
             _message=!result.Accepted?result.Reason:result.Capture is {} capture?CaptureOutcomeMessage006(capture):result.Escape is {} escape?escape.Success?"Got away safely!":"Can't escape!":kind==EncounterActionKind.Move?$"{battle.Battle.Player.Species} used {MoveCatalog.Get(result.Turn?.Player.Move??move).Name}!":kind==EncounterActionKind.Item?"Used the item!":kind is EncounterActionKind.LearnMove or EncounterActionKind.DeclineMove?"Move learning completed.":"Go, "+battle.Battle.Player.Species+"!";
             if(result.Accepted&&result.Turn is {} turn&&kind==EncounterActionKind.Move&&!turn.Player.Executed)
-                _message=turn.Player.PreventedByFlinch?$"{battle.Battle.Player.Species} flinched!":turn.Player.PreventedByDisable?"That move is disabled!":turn.Player.PreventedByTaunt?"Taunt prevented that move!":$"{battle.Battle.Player.Species} couldn't move!";
+                _message=turn.Player.Recharged?$"{battle.Battle.Player.Species} must recharge!":turn.Player.PreventedByFlinch?$"{battle.Battle.Player.Species} flinched!":turn.Player.PreventedByDisable?"That move is disabled!":turn.Player.PreventedByTaunt?"Taunt prevented that move!":$"{battle.Battle.Player.Species} couldn't move!";
             if(result.Accepted&&kind is EncounterActionKind.SendCapturedToPc or EncounterActionKind.SwapCapturedIntoParty)_message="Caught POKéMON placed safely.";
             _phase="Message";
             return result;

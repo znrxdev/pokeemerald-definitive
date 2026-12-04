@@ -94,7 +94,24 @@ public enum MoveId : ushort
 ,
     // Reviewed source family M91.
     FoulPlay = 492, BodyPress = 704,
-    HelpingHand = 270
+    HelpingHand = 270,
+
+    // Shared additional effects and partner stat changes.
+    Psybeam = 60, IceFang = 423, SignalBeam = 324, DizzyPunch = 146,
+    DynamicPunch = 223, RockClimb = 431, StrangeSteam = 718,
+    FlameWheel = 172, SacredFire = 221, FireFang = 424, Scald = 503,
+    SteamEruption = 592, SizzlySlide = 682, PyroBall = 708, ScorchingSands = 743,
+    HyperFang = 158, NeedleArm = 302, Extrasensory = 326, DragonRush = 407, ThunderFang = 422,
+    Crunch = 242, BugBuzz = 405, ClangingScales = 654, BodySlam = 34,
+    SplishySplash = 677, BuzzyBuzz = 681, FieryDance = 552, TorchSong = 799, AquaStep = 800,
+    FireSpin = 83, Clamp = 128, Whirlpool = 250, SandTomb = 328,
+    MagmaStorm = 463, Infestation = 611, SnapTrap = 707, ThunderCage = 747,
+    AromaticMist = 597, Coaching = 739,
+
+    // Damage followed by a mandatory recharge turn.
+    HyperBeam = 63, BlastBurn = 307, HydroCannon = 308, FrenzyPlant = 338,
+    GigaImpact = 416, RockWrecker = 439, RoarOfTime = 459, PrismaticLaser = 665,
+    MeteorAssault = 722, Eternabeam = 723
 }
 public enum MoveCategory : byte { Physical, Special, Status }
 public enum SecondaryEffectKind : byte { Burn, Poison, Paralysis, StatStage, AccuracyStage, Flinch, Freeze, Toxic, StatGroup, Confusion, Binding }
@@ -118,7 +135,8 @@ public sealed record MoveData(
     IReadOnlyList<SecondaryEffectData>? SecondaryEffects = null,
     byte DrainPercent = 0,
     ushort FixedHpDamage = 0,
-    bool SoundBased = false);
+    bool SoundBased = false,
+    bool RequiresRecharge = false);
 
 public static class MoveCatalog
 {

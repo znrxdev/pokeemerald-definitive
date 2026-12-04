@@ -5,7 +5,7 @@ namespace Emerald.Battle;
 /// <summary>Reviewed rows sharing damage, stat and recovery handlers; flags retain partial interaction provenance.</summary>
 public static class SourceDirectMoveCatalog067
 {
-    public sealed record Row(ushort Id,string Identifier,string Name,ushort Power,byte Accuracy,byte Pp,string Type,string Category,int Priority,string Target,int CriticalStage,bool AlwaysCritical,string[] InteractionFlags,SecondaryEffectData[]? SecondaryEffects=null,string PrimaryEffect="EFFECT_HIT",byte DrainPercent=0);
+    public sealed record Row(ushort Id,string Identifier,string Name,ushort Power,byte Accuracy,byte Pp,string Type,string Category,int Priority,string Target,int CriticalStage,bool AlwaysCritical,string[] InteractionFlags,SecondaryEffectData[]? SecondaryEffects=null,string PrimaryEffect="EFFECT_HIT",byte DrainPercent=0,bool RequiresRecharge=false);
     private sealed record Document(int Schema,int Generation,Row[] Moves,Dictionary<string,string> SourceHashes,string SourcePlanSha256,Dictionary<string,ushort>? NonlethalUnsupportedAbilities=null);
     private static readonly Document Data=Load();
     public static IReadOnlyList<Row> Rows {get;}=Array.AsReadOnly(Data.Moves);
@@ -33,5 +33,5 @@ public static class SourceDirectMoveCatalog067
         if (added.Any(row => doc.Moves.Any(old => old.Id == row.Id))) throw new InvalidDataException("Duplicate supplemental move.");
         return doc with { Moves = doc.Moves.Concat(added).ToArray() };
     }
-    internal static MoveData Definition(Row row)=>new((MoveId)row.Id,row.Name,row.Power,row.Accuracy,row.Pp,SourcePokemonData.ParseType(row.Type),row.Category switch{"DAMAGE_CATEGORY_PHYSICAL"=>MoveCategory.Physical,"DAMAGE_CATEGORY_SPECIAL"=>MoveCategory.Special,"DAMAGE_CATEGORY_STATUS"=>MoveCategory.Status,_=>throw new NotSupportedException("Unimported move category.")},DrainPercent:row.DrainPercent,SecondaryEffects:row.SecondaryEffects,SoundBased:row.InteractionFlags.Contains("soundMove"));
+    internal static MoveData Definition(Row row)=>new((MoveId)row.Id,row.Name,row.Power,row.Accuracy,row.Pp,SourcePokemonData.ParseType(row.Type),row.Category switch{"DAMAGE_CATEGORY_PHYSICAL"=>MoveCategory.Physical,"DAMAGE_CATEGORY_SPECIAL"=>MoveCategory.Special,"DAMAGE_CATEGORY_STATUS"=>MoveCategory.Status,_=>throw new NotSupportedException("Unimported move category.")},DrainPercent:row.DrainPercent,SecondaryEffects:row.SecondaryEffects,SoundBased:row.InteractionFlags.Contains("soundMove"),RequiresRecharge:row.RequiresRecharge);
 }

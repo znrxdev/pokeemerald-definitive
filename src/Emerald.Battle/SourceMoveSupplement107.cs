@@ -10,8 +10,10 @@ internal static class SourceMoveSupplement107
         Dictionary<string, string> SourceHashes, string SourcePlanSha256);
     internal static IReadOnlyList<SourceDirectMoveCatalog067.Row> Rows { get; } =
         Array.AsReadOnly(Load("direct-moves-107.json").Concat(Load("direct-moves-111.json"))
-            .Concat(Load("direct-moves-pursuit.json", "EFFECT_PURSUIT", "DAMAGE_CATEGORY_PHYSICAL")).ToArray());
-    internal static SourceDirectMoveCatalog067.Row? Find(MoveId id) => Rows.FirstOrDefault(row => row.Id == (ushort)id);
+            .Concat(Load("direct-moves-pursuit.json", "EFFECT_PURSUIT", "DAMAGE_CATEGORY_PHYSICAL"))
+            .Concat(AdditionalEffectMoves.Rows).ToArray());
+    private static readonly IReadOnlyDictionary<MoveId, SourceDirectMoveCatalog067.Row> ById = Rows.ToDictionary(row => (MoveId)row.Id);
+    internal static SourceDirectMoveCatalog067.Row? Find(MoveId id) => ById.GetValueOrDefault(id);
     internal static bool Flag(MoveId id, string name) => Find(id)?.InteractionFlags.Contains(name) == true;
 
     internal static void RequireWindTarget(MoveId move, ushort ability)

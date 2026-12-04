@@ -22,11 +22,13 @@ public sealed partial class BattleState
             if(_participants[choice.Actor].Hp==0)throw new ArgumentException("A voluntary switch needs a living actor.");
             if (RequiredMove(_participants[choice.Actor]) == MoveId.Bide)
                 throw new ArgumentException("Bide prevents voluntary switching.");
+            if (_participants[choice.Actor].Volatile.RechargeMove is not null)
+                throw new ArgumentException("The current battler must recharge before switching.");
             if (BindingBlocksSwitch067(_participants[choice.Actor]))
                 throw new ArgumentException("Binding prevents this voluntary switch.");
             var member=_doublesReserves[choice.Actor&1].SingleOrDefault(p=>p.Personality==choice.Personality&&!p.IsFainted)??throw new ArgumentException("Select a healthy reserve on the correct side.");
             _=SourceTurnOrderRules067.Parameter(member.HeldItem);
-            proposed[choice.Actor]=new(member);PreflightEntry067(proposed,[choice.Actor]);incoming.Add((choice.Actor,member));
+            proposed[choice.Actor]=CreateBattleParticipant(choice.Actor,member);PreflightEntry067(proposed,[choice.Actor]);incoming.Add((choice.Actor,member));
             ApplyEntryHazards067(choice.Actor,proposed[choice.Actor],projectHpOnly:true);
         }
         if(_participants.Concat(proposed).Any(p=>p.Hp>0&&!SourceEntryRules067.SupportsOrdinarySwitchAbility067(p.Pokemon.AbilityId)))throw new NotSupportedException("Unreviewed trapping, suppression or switch-out ability context.");
