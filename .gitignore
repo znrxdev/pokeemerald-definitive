@@ -1,5 +1,6 @@
-# Canonical source policy; local source Git is initialized by integration CB001 after acceptance gates.
 .local/
+/.artifacts/
+/build/
 **/bin/
 **/obj/
 **/.godot/
