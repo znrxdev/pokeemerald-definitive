@@ -13,11 +13,34 @@ Para comprobar un solo cambio, apunta `dotnet test` a su proyecto xUnit y usa `-
 
 ## Godot y distribución local
 
-Abre `src/Emerald.Godot/project.godot` con la edición .NET del editor. La escena principal es `BootHost.tscn`. La ejecución interactiva requiere un conjunto de datos, mapas, escenas y recursos propios compatible con los catálogos del host. Aísla las pruebas de arranque pasando `-- --save-dir=RUTA_DE_PRUEBA --preferences-dir=RUTA_DE_PREFERENCIAS` al editor o al ejecutable.
+Abre `src/Emerald.Godot/project.godot` con la edición .NET del editor y ejecuta el proyecto con F5. La escena principal `BootHost.tscn` inicia el frontend. `BootHost` prepara la partida, `OverworldSessionOwner` mantiene la sesión y `TraversalHost` presenta la exploración. Usa los datos, las escenas, los catálogos, los mapas y los recursos correspondientes a la versión existente. Si un checkout selectivo carece de archivos que ya están versionados, identifica las rutas que requiere el host. Para dependencias externas al checkout, contrasta su procedencia con las copias históricas de desarrollo y la documentación de continuidad.
 
-Usa `build/windows-x64/` para la distribución de desarrollo vigente y `.artifacts/` para herramientas, logs y pruebas locales. Para una exportación Windows usa las plantillas .NET de la versión del editor. La guía de continuidad del 28 de noviembre documenta los recorridos históricos. [Continuidad](docs/continuity/2026-11-28/README.md)
+Para hacer pruebas, usa directorios de guardado y preferencias temporales fuera del repositorio. El guardado requiere una ruta local en NTFS fuera del árbol del código. Puedes configurar estos argumentos en el editor o ejecutar el proyecto desde PowerShell.
 
-## Mapas propios con Forge
+```powershell
+$testRoot = Join-Path ([IO.Path]::GetTempPath()) ('EmeraldDefinitive-playtest-' + [Guid]::NewGuid().ToString('N'))
+$saveDir = Join-Path $testRoot 'saves'
+$preferencesDir = Join-Path $testRoot 'preferences'
+& $env:EMERALD_GODOT_EXE --path src/Emerald.Godot -- "--save-dir=$saveDir" "--preferences-dir=$preferencesDir"
+```
+
+El ejemplo usa `EMERALD_GODOT_EXE` para indicar la ruta del binario de Godot .NET. Desde el título, comprueba una nueva partida y la carga de una partida de prueba compatible en ese directorio. Para una comprobación interactiva completa, revisa imagen y sonido en el frontend, navegación y un combate en el juego. Los datos de prueba se mantienen separados de las partidas y preferencias personales.
+
+La distribución de desarrollo se abre con `build/windows-x64/PokemonEmeraldDefinitive.exe`. Conserva juntos el ejecutable, el `.pck` y la carpeta `data_Emerald.Godot_windows_x86_64`. El inicio habitual usa las partidas de Godot en `user://saves`. Los argumentos de prueba también funcionan con el ejecutable exportado.
+
+Para preparar la distribución local, instala para el editor las plantillas de Godot .NET 4.7.2 y usa el preset `Windows x64` desde un checkout completo. El editor debe haber importado los recursos del proyecto.
+
+```powershell
+& $env:EMERALD_GODOT_EXE --headless --editor --import --path src/Emerald.Godot
+$buildDirectory = Join-Path (Get-Location).Path 'build/windows-x64'
+New-Item -ItemType Directory -Force -Path $buildDirectory | Out-Null
+$buildExe = Join-Path $buildDirectory 'PokemonEmeraldDefinitive.exe'
+& $env:EMERALD_GODOT_EXE --headless --path src/Emerald.Godot --export-release 'Windows x64' $buildExe
+```
+
+Usa `.artifacts/` para herramientas, logs y pruebas de componentes. Revisa el permiso de redistribución de forma independiente del arranque local. [Continuidad](docs/continuity/2026-11-28/README.md) · [Procedencia](docs/licenses/ASSET-PROVENANCE.md) · [Exportación por terminal](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html)
+
+## Mapas de proyecto con Forge
 
 Forge usa Python 3.12 y Pillow. La comprobación en lote abre los mapas registrados en `WorldExtensions.json`, verifica los recursos y las conexiones y descubre borradores por carpeta. `content/authored/maps` contiene las especificaciones editables.
 
@@ -40,7 +63,7 @@ if (-not (Test-Path -LiteralPath $forgeInstall)) {
     Copy-Item -LiteralPath 'docs/continuity/2026-11-28/forge-installation' -Destination $forgeInstall -Recurse
 }
 $env:PYTHONPATH = (Resolve-Path "$forgeInstall/src").Path
-& $forgePython -B tools/forge/project_maps.py . mapas-propios
+& $forgePython -B tools/forge/project_maps.py . lote-mapas
 ```
 
-El resultado queda bajo `.artifacts/forge-output/mapas-propios/compiled/`. La integración en una distribución requiere los catálogos del host, los recursos de mapa de Godot y una prueba de navegación. `--check` comprueba las entradas sin promover mapas.
+El resultado queda bajo `.artifacts/forge-output/lote-mapas/compiled/`. La integración en una distribución requiere los catálogos del host, los recursos de mapa de Godot y una prueba de navegación. `--check` comprueba las entradas sin promover mapas.

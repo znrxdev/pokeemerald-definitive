@@ -5,7 +5,7 @@ description: Implementa y verifica reglas de combate del motor en C#. Úsala par
 
 # Combate
 
-- Sigue la entrada de turno y las transiciones de `BattleState` en [Emerald.Battle](../../../src/Emerald.Battle). Localiza el punto de resolución en el que corresponde el efecto y comprueba su interacción con precisión, daño, reacciones, cambios de combatiente y final de turno según las reglas del juego propio.
+- Sigue la entrada de turno y las transiciones de `BattleState` en [Emerald.Battle](../../../src/Emerald.Battle). Localiza cuándo se resuelve el efecto y comprueba su interacción con precisión, daño, reacciones, cambios de combatiente y final de turno. Identifica el comportamiento de la versión existente y la configuración registrada de `pokeemerald-expansion` al evaluar diferencias.
 - Reutiliza los resolutores del motor para efectos de la misma familia. Añade datos declarativos cuando describan variaciones de una regla común. Separa el estado temporal de batalla del estado persistente del equipo. Devuelve resultados para que Application y Godot los presenten.
 - Usa el flujo de `Sfc32Random` de la sesión y termina el turno con un estado reproducible. Mantén la aleatoriedad visual separada. Si el orden de resolución modifica el consumo, verifica el resultado y la posición del flujo antes de cerrar el cambio.
 - En [Battle.Tests](../../../tests/Emerald.Battle.Tests), ejecuta un turno con datos sintéticos, una semilla conocida y expectativas independientes. Comprueba individuales, dobles o IA cuando compartan la ruta afectada. Para efectos persistentes, verifica el traspaso a través de Application.

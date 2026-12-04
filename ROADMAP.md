@@ -1,10 +1,12 @@
 # Hoja de ruta
 
-Los cambios se completan por comportamiento jugable. Este archivo conserva pendientes que dependen de varios cambios o que conviene retomar entre sesiones.
+La recuperación usa como base la versión existente de Pokémon Esmeralda Edición Definitiva y su entrada `BootHost.tscn`. Conserva el recorrido aceptado hasta Scott en Petalburg y las extensiones del Sendero del Estuario, Férrica, Survey Trail y Survey Camp. [Commit de referencia](https://github.com/znrxdev/pokeemerald-definitive/commit/4909f2599851fcdfd382c232ae1a6cc70e5e42cf) · [Continuidad](docs/continuity/2026-11-28/README.md)
 
-- **Contenido propio.** Ampliar el formato de autoría con capas y objetos cuando un mapa los necesite. Revisar en conjunto conexiones, puertas, comandos de evento y recursos ausentes. Separar el catálogo de trabajo de los mapas accesibles en una campaña. Reutilizar atlas y medir qué entradas justifican una caché incremental.
-- **Progresión de criaturas.** Verificar de principio a fin una evolución de contenido propio tras ganar experiencia. Conservar identidad y movimientos, actualizar estadísticas y registro de descubrimiento y reconstruir el estado al cargar.
-- **Acompañantes.** Crear una entidad de sesión que siga el historial de pasos confirmados. Probar recorrido y cambios de mapa antes de integrar equipo, preferencias, eventos y estados de campo.
-- **Combate.** Aprovechar las pruebas de Battle para identificar familias de efectos pendientes y sus interacciones con IA, combates dobles y presentación. Implementar transformaciones temporales con datos propios y comprobar activación, límites, orden y reversión antes de ampliar familias.
-- **Campañas y partidas.** Desarrollar un perfil de campaña propia y probar el enlace entre zonas, eventos obligatorios, recompensas y guardado. Preservar los IDs compatibles y el contenido propio existente al cambiar el catálogo accesible.
-- **Distribución.** Verificar una distribución Windows de contenido propio desde el arranque hasta la recarga. Mantener una build de desarrollo en `build/windows-x64/`.
+## Pendientes del proyecto
+
+- **Mapas y eventos.** Automatización de lotes del catálogo de Hoenn, análisis de formatos y recursos compatibles, y validación de conexiones, puertas, referencias y comandos de evento. Conservar identificadores y distinguir mapas de trabajo de las zonas disponibles para jugar.
+- **Progresión.** La evolución de Treecko a Grovyle figura como parcial por sus recursos de presentación. Identificar las dependencias y confirmar el estado recuperado de experiencia, equipo, Pokédex y guardado.
+- **Seguidores.** Función pendiente. Evaluar el estado de sesión y las transiciones de mapa, con pruebas enfocadas en movimiento, equipo y guardado.
+- **Combate.** Documentar la cobertura recuperada de efectos, IA, dobles y presentación con `pokeemerald-expansion` como referencia del proyecto. Las megaevoluciones figuran en el backlog. Mantener separado el estado temporal de batalla del estado persistente.
+- **Campaña y calidad de vida.** Continuidad de Hoenn, conservación de las extensiones ya integradas, compatibilidad de partidas y mejoras de uso. Los cambios de estructura de campaña requieren acordar el diseño con el propietario.
+- **Distribución.** Verificar el tramo afectado en `build/windows-x64/` cuando cambien el contenido, la navegación o el guardado. Mantener una sola distribución local del juego.
