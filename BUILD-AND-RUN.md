@@ -15,18 +15,21 @@ Para comprobar un solo cambio, apunta `dotnet test` a su proyecto xUnit y usa `-
 
 Abre `src/Emerald.Godot/project.godot` con la edición .NET del editor y ejecuta el proyecto con F5. La escena principal `BootHost.tscn` inicia el frontend. `BootHost` prepara la partida, `OverworldSessionOwner` mantiene la sesión y `TraversalHost` presenta la exploración. Usa los datos, las escenas, los catálogos, los mapas y los recursos correspondientes a la versión existente. Si un checkout selectivo carece de archivos que ya están versionados, identifica las rutas que requiere el host. Para dependencias externas al checkout, contrasta su procedencia con las copias históricas de desarrollo y la documentación de continuidad.
 
-Para hacer pruebas, usa directorios de guardado y preferencias temporales fuera del repositorio. El guardado requiere una ruta local en NTFS fuera del árbol del código. Puedes configurar estos argumentos en el editor o ejecutar el proyecto desde PowerShell.
+La distribución de desarrollo se abre con `build/windows-x64/PokemonEmeraldDefinitive.exe`. Conserva juntos el ejecutable, el `.pck` y la carpeta `data_Emerald.Godot_windows_x86_64`. El inicio habitual usa las partidas de Godot en `user://saves`.
+
+### Pruebas gráficas automatizadas
+
+Ejecuta los recorridos gráficos mediante el lanzador privado desde la raíz. Este ejemplo prueba una partida nueva en la distribución Windows. Los argumentos después de `--` seleccionan el recorrido que ejecuta el propio juego.
 
 ```powershell
-$testRoot = Join-Path ([IO.Path]::GetTempPath()) ('EmeraldDefinitive-playtest-' + [Guid]::NewGuid().ToString('N'))
-$saveDir = Join-Path $testRoot 'saves'
-$preferencesDir = Join-Path $testRoot 'preferences'
-& $env:EMERALD_GODOT_EXE --path src/Emerald.Godot -- "--save-dir=$saveDir" "--preferences-dir=$preferencesDir"
+python -B tools/run_private_godot.py --executable build/windows-x64/PokemonEmeraldDefinitive.exe -- --new-game-validation=opening --player-identity-seed=1
 ```
 
-El ejemplo usa `EMERALD_GODOT_EXE` para indicar la ruta del binario de Godot .NET. Desde el título, comprueba una nueva partida y la carga de una partida de prueba compatible en ese directorio. Para una comprobación interactiva completa, revisa imagen y sonido en el frontend, navegación y un combate en el juego. Los datos de prueba se mantienen separados de las partidas y preferencias personales.
+Para probar desde el proyecto, pasa el ejecutable principal de Godot .NET y añade `--project src/Emerald.Godot` antes de `--`. El lanzador incorpora `--audio-driver Dummy`, abre el proceso en un escritorio Win32 propio y mantiene activa la sesión del usuario. Las pulsaciones se simulan dentro de Godot y las imágenes que produce el recorrido proceden de su viewport.
 
-La distribución de desarrollo se abre con `build/windows-x64/PokemonEmeraldDefinitive.exe`. Conserva juntos el ejecutable, el `.pck` y la carpeta `data_Emerald.Godot_windows_x86_64`. El inicio habitual usa las partidas de Godot en `user://saves`. Los argumentos de prueba también funcionan con el ejecutable exportado.
+La salida indica el directorio temporal con logs y capturas internas. Los guardados y preferencias de prueba se crean fuera del repositorio, en el volumen NTFS local. Para comprobar una recarga en otro proceso, usa `--session` con el identificador impreso en la primera ejecución. Agotado `--timeout`, el lanzador cierra su proceso y devuelve el código 124. [Escritorios Win32](https://learn.microsoft.com/en-us/windows/win32/winstation/desktops) · [Argumentos de Godot](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html)
+
+### Exportación local
 
 Para preparar la distribución local, instala para el editor las plantillas de Godot .NET 4.7.2 y usa el preset `Windows x64` desde un checkout completo. El editor debe haber importado los recursos del proyecto.
 
