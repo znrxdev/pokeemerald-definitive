@@ -10,6 +10,19 @@ public static class MoveParityAuditScenario
     public static string RunJson()
     {
         var entries = MoveParityCatalog.Entries;
+        var byEffect = entries
+            .SelectMany(entry => entry.Metadata.EffectIds.Distinct(StringComparer.Ordinal)
+                .Select(effect => new { effect, entry.HasExecutableMechanic }))
+            .GroupBy(entry => entry.effect, StringComparer.Ordinal)
+            .Select(group => new
+            {
+                effect = group.Key,
+                executable = group.Count(entry => entry.HasExecutableMechanic),
+                dataOnly = group.Count(entry => !entry.HasExecutableMechanic),
+            })
+            .OrderByDescending(group => group.dataOnly)
+            .ThenBy(group => group.effect, StringComparer.Ordinal)
+            .ToArray();
         var result = new
         {
             schemaVersion = 1,
@@ -20,6 +33,8 @@ public static class MoveParityAuditScenario
             sourceExecutable = entries.Count(x => x.Classification == MoveParityClassification.SourceExecutable),
             manualExecutableUnverified = entries.Count(x => x.Classification == MoveParityClassification.ManualExecutableUnverified),
             dataValidatedOnly = entries.Count(x => x.Classification == MoveParityClassification.DataValidatedOnly),
+            untaggedDataOnly = entries.Count(x => !x.HasExecutableMechanic && x.Metadata.EffectIds.Count == 0),
+            effectFamilies = byEffect,
             failClosedExample = new { id = 663, throws = ThrowsUnsupported(663) },
             battleExamples = new[]
             {
