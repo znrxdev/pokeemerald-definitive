@@ -22,7 +22,7 @@ public partial class TraversalHost
         try
         {
             var root = new DirectoryInfo(Path.GetTempPath()).Parent;
-            if (mode is not ("write" or "read" or "reverse" or "edge" or "field" or "art") || root is null ||
+            if (mode is not ("write" or "read" or "reverse" or "edge" or "field" or "art" or "journey") || root is null ||
                 !root.Name.StartsWith("EmeraldTesting-", StringComparison.Ordinal) ||
                 !string.Equals(_saveDirectory, Path.Combine(root.FullName, "saves"), StringComparison.OrdinalIgnoreCase) ||
                 _evidence is null || !Path.GetFullPath(_evidence).StartsWith(root.FullName + Path.DirectorySeparatorChar,
@@ -83,6 +83,7 @@ public partial class TraversalHost
                         case "reverse": await VerifyFollowerReversals(); break;
                         case "edge": await VerifyFollowerConnectedEdge(); break;
                         case "field": await VerifyFollowerFieldActions(); break;
+                        case "journey": await VerifyFollowerJourney(); break;
                     }
                 }
             }
@@ -178,7 +179,7 @@ public partial class TraversalHost
             await RenderFollowerStep(i % 2 == 0 ? Facing.Down : Facing.Up, running: true);
     }
 
-    private async Task VerifyFollowerConnectedEdge()
+    private async Task ReachFollowerRoute102()
     {
         for (int i = 7; i < 15; i++) await RenderFollowerStep(Facing.Right, running: true);
         for (int i = 11; i < 17; i++) await RenderFollowerStep(Facing.Down, running: true);
@@ -186,6 +187,11 @@ public partial class TraversalHost
         await RenderFollowerStep(Facing.Right, "petalburg-to-route102");
         if (_session.Snapshot is not { Map: "MAP_ROUTE102", X: 0, Y: 7 })
             throw new InvalidOperationException("The fixture did not cross the continuous Petalburg edge.");
+    }
+
+    private async Task VerifyFollowerConnectedEdge()
+    {
+        await ReachFollowerRoute102();
         await RenderFollowerStep(Facing.Down, "follower-through-the-edge");
         await RenderFollowerStep(Facing.Left, "route102-to-petalburg");
         if (_session.Snapshot is not { Map: "MAP_PETALBURG_CITY", X: 29, Y: 18 })
@@ -193,6 +199,60 @@ public partial class TraversalHost
         await RenderFollowerStep(Facing.Right, "reverse-at-the-edge", running: true);
         if (_session.Snapshot is not { Map: "MAP_ROUTE102", X: 0, Y: 8 })
             throw new InvalidOperationException("The fixture did not turn straight back across the edge.");
+    }
+
+    private async Task VerifyFollowerJourney()
+    {
+        await ReachFollowerRoute102();
+        for (int i = 0; i < 2; i++) await RenderFollowerStep(Facing.Down, running: true);
+        for (int i = 0; i < 7; i++) await RenderFollowerStep(Facing.Right, running: true);
+
+        // Give the leader one newly-supported move in the disposable test session.
+        _session.Party.UpdateSlot(_session.Party.ActiveSlot,
+            member => member with { Moves = [new((ushort)MoveId.BodySlam, 15, 15)] });
+        await WalkSingleFollowerStep(Facing.Right);
+        await VerifyFollowerTrainerBattle();
+        await RenderFollowerStep(Facing.Right, running: true);
+        for (int i = 0; i < 3; i++) await RenderFollowerStep(Facing.Down, running: true);
+        await RenderFollowerStep(Facing.Down, "player-jumps-ledge", durationOverride: TraversalSession.LedgeJumpTicks);
+        if (_session.Snapshot is not { X: 9, Y: 14 })
+            throw new InvalidOperationException("The fixture did not land at the foot of the ledge.");
+        await RenderFollowerStep(Facing.Right, "follower-jumps-ledge", followerJumps: true);
+    }
+
+    private async Task VerifyFollowerTrainerBattle()
+    {
+        if (_session.Events?.IsActive != true)
+            throw new InvalidOperationException("The Route 102 trainer did not intercept the test route.");
+        var selected = _session.FollowerPersonality;
+        bool captured = false;
+        bool usedMove = false;
+        for (int frame = 0; frame < 1800; frame++)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (_session.Events.IsActive || _battleVisual003.Busy || _trainerMenu?.Snapshot is not null)
+            {
+                if (_followerSprite!.Visible || _session.FollowerPersonality != selected)
+                    throw new InvalidOperationException("The battle did not keep the follower hidden and selected.");
+                if (LastTurn003()?.Player is { Executed: true, Move: MoveId.BodySlam }) usedMove = true;
+                if (_battleVisual003.WaitingForConfirmation) TrainerProofKey(Key.Z);
+                if (_battleVisual003.Busy) continue;
+                if (_trainerMenu?.Snapshot?.Phase == "Actions" && !captured)
+                {
+                    WriteFollowerViewport("follower-hidden-in-battle");
+                    captured = true;
+                }
+                if (_trainerMenu?.Snapshot is not null || _session.Events.CanConfirmDialogue) TrainerProofKey(Key.Z);
+            }
+            else if (_session.SaveBlockedReason is null)
+            {
+                if (!captured || !usedMove || !_followerSprite!.Visible || _session.FollowerPersonality != selected)
+                    throw new InvalidOperationException("Expected a completed Body Slam turn and a restored field companion.");
+                WriteFollowerViewport("follower-after-battle");
+                return;
+            }
+        }
+        throw new InvalidOperationException("The follower battle did not return to the field.");
     }
 
     private async Task VerifyFollowerFieldActions()
@@ -288,7 +348,8 @@ public partial class TraversalHost
         finally { Inject(null); }
     }
 
-    private async Task RenderFollowerStep(Facing direction, string? capture = null, bool running = false)
+    private async Task RenderFollowerStep(Facing direction, string? capture = null, bool running = false,
+        int? durationOverride = null, bool followerJumps = false)
     {
         var before = _session.Snapshot;
         var target = Pixel(before.To);
@@ -311,19 +372,23 @@ public partial class TraversalHost
                         $"{world.RemainingTicks}/{world.DurationTicks}; lifecycle={_session.Lifecycle?.Phase}; " +
                         $"event={_session.Events?.Snapshot.Phase}, domain={_session.Follower?.Pose}.");
                 }
-                if (world.Phase is "Walking" or "Transition" && world.StepId == before.StepId + 1)
+                if (world.Phase is "Walking" or "Transition" or "LedgeJump" && world.StepId == before.StepId + 1)
                 {
                     if (!released)
                     {
                         Inject(null);
                         released = true;
-                        int duration = running ? TraversalSession.RunTicks002 : TraversalSession.WalkTicks;
+                        int duration = durationOverride ?? (running ? TraversalSession.RunTicks002 : TraversalSession.WalkTicks);
                         if (world.DurationTicks != duration)
                             throw new InvalidOperationException($"Expected a {duration}-tick follower step.");
                     }
                     if (sprite.Position != start && sprite.Position != target) moved = true;
                     if (capture is not null && !captured && world.RemainingTicks <= world.DurationTicks / 2)
                     {
+                        if (followerJumps && (_session.Follower?.Pose.Jumping != true ||
+                            FindFollowerArt(_session.Follower.Value.Member) is not { } art ||
+                            sprite.Offset.Y >= art.Actor.Height / 2f - art.AnchorY))
+                            throw new InvalidOperationException("The follower did not render the ledge jump over its ground anchor.");
                         WriteFollowerViewport($"follower-mid-{capture}");
                         captured = true;
                     }

@@ -22,7 +22,7 @@ public partial class TraversalHost
         {
             if(!_normalCampaign||_evidence is null||!OS.GetCmdlineUserArgs().Any(a=>a.StartsWith("--preferences-dir=")))throw new InvalidOperationException("Private normal Continue and explicit configuration required.");
             if(++_startupWorldFrame>600)throw new InvalidOperationException("Remapped world control probe stalled.");
-            string Domain()=>JsonSerializer.Serialize(new{state=_session.CaptureGameSave(),campaign=_session.CaptureCampaignState()});
+            string Domain()=>JsonSerializer.Serialize(new{state=_session.CaptureGameSave(),campaign=_session.CaptureCampaignStateV2(),_session.FollowerPersonality});
             if(_startupWorldMode=="read"){if(_session.SaveBlockedReason is null)FinishStartupWorldProof(false);return;}
             switch(_startupWorldStep)
             {
@@ -49,7 +49,22 @@ public partial class TraversalHost
     }
     private void FinishStartupWorldProof(bool wrote)
     {
-        _finishing=true;Directory.CreateDirectory(_evidence!);
-        File.WriteAllText(Path.Combine(_evidence!,"startup-world-result.json"),JsonSerializer.Serialize(new{status="PASS",kind="DIRECTED_NORMAL_CONTROLS_NOT_AUTONOMOUS",process=System.Environment.ProcessId,wrote,bindings=_productBindings,state=_session.CaptureGameSave(),campaign=_session.CaptureCampaignState(),identity=_session.GameState.PlayerIdentity,rng=_session.GameState.RandomState,fingerprint=LegalFingerprint(_session),save=SaveFile,saveSha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))),pauseTickPreserved=wrote?true:(bool?)null,inputEvents=_inputEvents},new JsonSerializerOptions{WriteIndented=true}));GD.Print("STARTUP_WORLD001 PASS "+(wrote?"write":"read"));GetTree().Quit();
+        _finishing = true;
+        Directory.CreateDirectory(_evidence!);
+        var state = _session.CaptureGameSave();
+        var campaign = _session.CaptureCampaignStateV2();
+        var identity = _session.GameState.PlayerIdentity;
+        var fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(
+            new { state, campaign, identity, _session.FollowerPersonality })));
+        File.WriteAllText(Path.Combine(_evidence!, "startup-world-result.json"), JsonSerializer.Serialize(new
+        {
+            status = "PASS", kind = "DIRECTED_NORMAL_CONTROLS_NOT_AUTONOMOUS", process = System.Environment.ProcessId,
+            wrote, bindings = _productBindings, state, campaign, identity, rng = _session.GameState.RandomState,
+            fingerprint, _session.FollowerPersonality, save = SaveFile,
+            saveSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))),
+            pauseTickPreserved = wrote ? true : (bool?)null, inputEvents = _inputEvents
+        }, new JsonSerializerOptions { WriteIndented = true }));
+        GD.Print("STARTUP_WORLD001 PASS " + (wrote ? "write" : "read"));
+        GetTree().Quit();
     }
 }
