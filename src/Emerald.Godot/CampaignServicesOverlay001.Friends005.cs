@@ -61,6 +61,7 @@ public partial class CampaignServicesOverlay001
         foreach(var texture in _storageItemAffine005.Values) texture.Dispose();
         ResetPcFade005();
         foreach(var texture in _pcMosaicTextures005.Values) texture.Dispose();
+        foreach (var texture in _staticPartyIcons) texture.Dispose();
     }
 
     private Texture2D FriendsTexture005(WaldaWallpaper005 walda)

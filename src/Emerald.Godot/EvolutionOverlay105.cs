@@ -175,11 +175,10 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
             frame.OuterX, frame.OuterY, frame.WhiteCoefficient });
     }
 
-    private void DrawCreature(EvolutionSpeciesArt105 art, PartyPokemon member,
+    private void DrawCreature(EvolutionSpeciesArt105? art, PartyPokemon member,
         SourceEvolutionPresentation105.CreatureFrame frame)
     {
-        if (!frame.Visible) return;
-        var texture = FrontTexture(art, member, false);
+        if (!frame.Visible || FrontTexture(art, member, false) is not { } texture) return;
         DrawTexture(Sprite(texture, 64, 64, frame.PA, 0, 0, frame.PD, frame.WhiteCoefficient), new(88, 32));
         _geometry.Add(new { Kind = "creature", Species = (ushort)member.Pokemon.Species,
             frame.X, frame.Y, frame.PA, frame.PD, frame.WhiteCoefficient });
@@ -193,13 +192,19 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
         int age = scene.Phase is EvolutionPhase105.BeforeAnimation or EvolutionPhase105.AfterAnimation
             ? scene.PhaseTick : -1;
         int trackAge = age - 1, graphic = 0;
-        foreach (var step in art.FrontAnimFrames)
+        foreach (var step in art?.FrontAnimFrames ?? [])
         {
             if (trackAge < 0) break;
             if (trackAge < step.Duration) { graphic = step.Frame; break; }
             trackAge -= step.Duration;
         }
-        var texture = FrontTexture(art, member, graphic == 1);
+        if (FrontTexture(art, member, graphic == 1) is not { } texture) return;
+        if (art is null)
+        {
+            DrawTexture(texture, new(88, 32));
+            _geometry.Add(new { Kind = "front-portrait", Species = (ushort)member.Pokemon.Species, texture.ResourcePath });
+            return;
+        }
         var motion = new SourceEntryMotion002(member.Pokemon.Species, false, member.Personality, age >= 0);
         if (motion.AffineAt(age) is { } affine)
             DrawTexture(Sprite(texture, 64, 128, affine.PA, affine.PB, affine.PC, affine.PD, 0),
@@ -212,17 +217,21 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
         _geometry.Add(new { Kind = "front-animation", Species = (ushort)member.Pokemon.Species, age, graphic });
     }
 
-    private static Texture2D FrontTexture(EvolutionSpeciesArt105 art, PartyPokemon member, bool second)
+    private static Texture2D? FrontTexture(EvolutionSpeciesArt105? art, PartyPokemon member, bool second)
     {
         bool shiny = PokemonAppearanceRules002.IsShiny(member) == true;
-        string resource = second ? shiny ? art.ShinyFrontSecondResource : art.FrontSecondResource
-            : shiny ? art.ShinyFrontResource : art.FrontResource;
-        if (BattleCardData001.Gender(member.Personality, SpeciesCatalog.Get(member.Pokemon.Species).GenderRatio)
-            == BattleDisplayGender001.Female && art.FemaleFrontResource is not null)
-            resource = (second ? shiny ? art.ShinyFemaleFrontSecondResource : art.FemaleFrontSecondResource :
-                shiny ? art.ShinyFemaleFrontResource : art.FemaleFrontResource)
-                ?? throw new InvalidDataException("Incomplete female evolution sprite at " + art.Species);
-        return GD.Load<Texture2D>(resource) ?? throw new InvalidDataException("Missing evolution sprite " + resource);
+        var species = member.Pokemon.Species;
+        var gender = BattleCardData001.Gender(member.Personality, SpeciesCatalog.Get(species).GenderRatio);
+        string? resource = null;
+        if (art is not null)
+        {
+            resource = second ? shiny ? art.ShinyFrontSecondResource : art.FrontSecondResource
+                : shiny ? art.ShinyFrontResource : art.FrontResource;
+            if (gender == BattleDisplayGender001.Female && art.FemaleFrontResource is not null)
+                resource = second ? shiny ? art.ShinyFemaleFrontSecondResource : art.FemaleFrontSecondResource
+                    : shiny ? art.ShinyFemaleFrontResource : art.FemaleFrontResource;
+        }
+        return SpeciesPortraitTexture.TryLoad(resource) ?? SpeciesPortraitTexture.Find(species, gender, shiny);
     }
 
     private Texture2D Sprite(Texture2D original, int sourceSize, int canvasSize,

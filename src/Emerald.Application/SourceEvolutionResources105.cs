@@ -5,7 +5,7 @@ namespace Emerald.Application;
 
 public sealed record EvolutionSpeciesArt105(ushort Species, string FrontAnimId, SourceFrontFrameStep002[] FrontAnimFrames,
     string FrontResource, string FrontSecondResource, string ShinyFrontResource, string ShinyFrontSecondResource,
-    string CryResource)
+    string? CryResource)
 {
     public string? FemaleFrontResource { get; init; }
     public string? FemaleFrontSecondResource { get; init; }
@@ -22,8 +22,7 @@ public static class SourceEvolutionResources105
         Scene.RootElement.GetProperty("Species").Deserialize<EvolutionSpeciesArt105[]>()!
             .ToDictionary(row => row.Species);
 
-    public static EvolutionSpeciesArt105 Art(SpeciesId species) => Species.GetValueOrDefault((ushort)species)
-        ?? throw new NotSupportedException("Source evolution scene resources are pending for " + species);
+    public static EvolutionSpeciesArt105? Art(SpeciesId species) => Species.GetValueOrDefault((ushort)species);
 
     internal static T[] ConsumerRows<T>(string profile) => Consumers.SelectMany(document => document.RootElement.GetProperty(profile)
         .GetProperty("Species").Deserialize<T[]>() ?? throw new InvalidDataException("Missing evolution consumer rows.")).ToArray();

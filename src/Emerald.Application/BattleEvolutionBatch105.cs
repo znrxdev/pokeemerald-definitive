@@ -105,15 +105,6 @@ public sealed class BattleEvolutionBatch105
         return null;
     }
 
-    internal void DeferBeforeCommit107(string reason)
-    {
-        var proposal = Current ?? throw new InvalidOperationException("No evolution to defer.");
-        ValidateOwner();
-        if (_committed) throw new InvalidOperationException("The evolution is already committed.");
-        _deferred107.Add(new(proposal.Slot, proposal.Before.Personality, proposal.After.Pokemon.Species, reason));
-        Next();
-    }
-
     /// <summary>Called after the evolved cry, at the source congratulations boundary.</summary>
     public void Commit()
     {

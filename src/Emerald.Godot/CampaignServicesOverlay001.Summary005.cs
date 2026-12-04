@@ -9,6 +9,7 @@ public partial class CampaignServicesOverlay001
     private const string SummaryRoot005 = "res://SummaryArt005/";
     private JsonDocument? _summaryLayout005;
     private readonly Dictionary<string, Texture2D> _summaryTextures005 = [];
+    private readonly Dictionary<(SpeciesId, BattleDisplayGender001, bool), Texture2D?> _speciesPortraits = [];
     private static readonly int[][] SummaryColors005 = [[1,2],[3,4],[5,6],[7,8],[9,10],[11,12],[13,14],[7,8]];
     private void EnsureSummaryArt005()
     {
@@ -21,9 +22,16 @@ public partial class CampaignServicesOverlay001
     private Texture2D SummaryTexture005(string name)
     {
         if (!_summaryTextures005.TryGetValue(name, out var texture))
-            _summaryTextures005[name] = texture = GD.Load<Texture2D>(name.StartsWith("portrait-",StringComparison.Ordinal)
-                ? SourceEvolutionResources105.PortraitResource(name) : SummaryRoot005 + name + ".png")
+            _summaryTextures005[name] = texture = GD.Load<Texture2D>(SummaryRoot005 + name + ".png")
                 ?? throw new InvalidDataException("Original Summary art is absent: " + name);
+        return texture;
+    }
+
+    private Texture2D? SpeciesPortrait(SpeciesId species, BattleDisplayGender001 gender, bool shiny)
+    {
+        var key = (species, gender, shiny);
+        if (!_speciesPortraits.TryGetValue(key, out var texture))
+            _speciesPortraits[key] = texture = SpeciesPortraitTexture.Find(species, gender, shiny);
         return texture;
     }
 
@@ -65,7 +73,8 @@ public partial class CampaignServicesOverlay001
         DrawTexture(SummaryTexture005($"page-{summary.Page}-select{(details?1:0)}-shiny{shiny}-status{(status>=0?1:0)}"),Vector2.Zero);
         if(summary.LearningMove is not null)DrawTexture(RelearnerTexture005("pagination-source-"+summary.Page),new(88,0));
         else DrawTexture(SummaryTexture005("pagination-"+summary.Page),new(88,0));
-        DrawObjTexture005(SummaryTexture005(SourceBattleSpecies002.PortraitKey(member.Pokemon.Species, summary.Gender, shiny == 1)),new(8,32));
+        if (SpeciesPortrait(member.Pokemon.Species, summary.Gender, shiny == 1) is { } portrait)
+            DrawObjTexture005(portrait, new(8,32));
         if(member.Origin005 is {} marked)DrawObjRegion005(StorageTexture005("markings-summary"),new(44,22,32,8),new(0,marked.Markings*8,32,8));
         if (summary.HoennDex is { } dex) SummaryText005("\uE108 "+dex.ToString("D3"),8,17,shiny==1?7:1);
         SummaryText005(summary.DisplayName,8,97,1,63);

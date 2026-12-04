@@ -41,8 +41,9 @@ public partial class OriginalCampaignSound005
                 case "BGM": SetMusic(cue.Identity, immediate: true); break;
                 case "CRY":
                     _moveCry008.Stop();
-                    _moveCry008.Stream = GD.Load<AudioStreamWav>(cue.Identity)
-                        ?? throw new InvalidDataException("Original evolution cry missing.");
+                    if (!ResourceLoader.Exists(cue.Identity)) break;
+                    _moveCry008.Stream = GD.Load<AudioStreamWav>(cue.Identity);
+                    if (_moveCry008.Stream is null) break;
                     _moveCry008.VolumeDb = 0;
                     _moveCry008.Play();
                     GD.Print($"EVOLUTION105_CRY {cue.Species} playing={_moveCry008.Playing}");

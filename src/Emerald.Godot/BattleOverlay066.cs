@@ -89,20 +89,30 @@ public partial class BattleOverlay066 : Control
     {
         var texture = GD.Load<Texture2D>(resource)
             ?? throw new InvalidDataException("Missing verified original battle resource: " + resource);
-        using var image = texture.GetImage();
-        var ink = image.GetUsedRect();
-        _sprites.Add((species, player, female, shiny), new(texture,
-            new(ink.Position.X, ink.Position.Y, ink.Size.X, ink.Size.Y)));
+        _sprites.Add((species, player, female, shiny), SpriteFromTexture(texture));
     }
 
-    private SpriteSource SpriteFor(SpeciesId species, bool player)
+    private static SpriteSource SpriteFromTexture(Texture2D texture)
+    {
+        using var image = texture.GetImage();
+        var ink = image.GetUsedRect();
+        return new(texture, new(ink.Position.X, ink.Position.Y, ink.Size.X, ink.Size.Y));
+    }
+
+    private readonly Dictionary<(SpeciesId, BattleDisplayGender001?, bool), SpriteSource?> _staticSprites = [];
+
+    private SpriteSource? SpriteFor(SpeciesId species, bool player)
     {
         var gender = player ? _snapshot?.PlayerGender : _snapshot?.OpponentGender;
         bool shiny=(player?_snapshot?.PlayerShiny002:_snapshot?.OpponentShiny002)==true;
         if (gender == BattleDisplayGender001.Female && _sprites.TryGetValue((species, player, true, shiny), out var female))
             return female;
-        return _sprites.TryGetValue((species, player, false, shiny), out var original) ? original
-            : throw new NotSupportedException("Original battle sprite unavailable for " + species);
+        if (_sprites.TryGetValue((species, player, false, shiny), out var original)) return original;
+        var key = (species, gender, shiny);
+        if (!_staticSprites.TryGetValue(key, out var portrait))
+            _staticSprites[key] = portrait = SpeciesPortraitTexture.Find(species, gender, shiny) is { } texture
+                ? SpriteFromTexture(texture) : null;
+        return portrait;
     }
 
     public void Present(CampaignBattleSnapshot? snapshot)
@@ -222,7 +232,7 @@ public partial class BattleOverlay066 : Control
     {
         if(Visual003 is {Event:{Kind:BattleVisualKind003.HitFeedback104} feedback} hit&&
             feedback.Actor==(player?0:1)&&!SourceTacklePresentation104.TargetVisibleDuringHitFeedback(hit.Tick))return;
-        var source = SpriteFor(species, player);
+        if (SpriteFor(species, player) is not { } source) return;
         var reactionView = Visual003?.Knockout002?.LastOrDefault(view => view.Reaction.Actor == (player ? 0 : 1));
         bool shiny = (player ? _snapshot?.PlayerShiny002 : _snapshot?.OpponentShiny002) == true;
         bool female = (player ? _snapshot?.PlayerGender : _snapshot?.OpponentGender) == BattleDisplayGender001.Female;

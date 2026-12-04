@@ -18,7 +18,7 @@ public partial class BattleOverlay066
         int target=clip.Actor^1;
         var species=(target==0?clip.Before.Player:clip.Before.Opponent)
             ??throw new InvalidDataException("Tackle target absent.");
-        var source=SpriteFor(species,target==0);
+        if (SpriteFor(species, target == 0) is not { } source) return;
         var placed=BattleLayout001.Place(source.Ink,target==0);
         var center=new Vector2I(placed.DrawX+source.Texture.GetWidth()/2,
             placed.DrawY+source.Texture.GetHeight()/2+(target==0?8:0));

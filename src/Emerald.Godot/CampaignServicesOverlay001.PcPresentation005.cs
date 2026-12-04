@@ -131,15 +131,15 @@ public partial class CampaignServicesOverlay001
             DrawRect(new(window.Left,window.Top,window.Right-window.Left,window.Bottom-window.Top),Colors.White);
     }
 
-    private Texture2D StoragePortrait005(PartyPokemon member)
+    private Texture2D? StoragePortrait005(PartyPokemon member)
     {
         var species = SpeciesCatalog.Get(member.Pokemon.Species);
         var gender = BattleCardData001.Gender(member.Personality, species.GenderRatio);
-        string portrait = SourceBattleSpecies002.PortraitKey(species.Id, gender, PokemonAppearanceRules002.IsShiny(member)==true);
-        var original = SummaryTexture005(portrait);
+        if (SpeciesPortrait(species.Id, gender, PokemonAppearanceRules002.IsShiny(member) == true) is not { } original)
+            return null;
         int size = SourcePcVisualRules005.PortraitMosaicSize(_pcMosaicElapsed005);
         if (size == 1) return original;
-        var key = (portrait,size);
+        var key = (original.ResourcePath,size);
         if (_pcMosaicTextures005.TryGetValue(key,out var cached)) return cached;
         using var source = original.GetImage();
         using var picture = Image.CreateEmpty(64,64,false,Image.Format.Rgba8);

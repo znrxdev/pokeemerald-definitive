@@ -46,8 +46,8 @@ public sealed class EvolutionScene105
     }
 
     public EvolutionProposal105 Proposal { get; }
-    public EvolutionSpeciesArt105 BeforeArt { get; }
-    public EvolutionSpeciesArt105 AfterArt { get; }
+    public EvolutionSpeciesArt105? BeforeArt { get; }
+    public EvolutionSpeciesArt105? AfterArt { get; }
     public EvolutionPhase105 Phase { get; private set; }
     public int PhaseTick => _phaseTick;
     public int AnimationTick { get; private set; } = -1;
@@ -100,7 +100,7 @@ public sealed class EvolutionScene105
                 if (_text.Complete)
                 {
                     Change(EvolutionPhase105.BeforeAnimation);
-                    Cue("CRY", BeforeArt.CryResource, Proposal.Before.Pokemon.Species);
+                    Cry(BeforeArt, Proposal.Before.Pokemon.Species);
                 }
                 break;
             case EvolutionPhase105.BeforeAnimation:
@@ -177,7 +177,7 @@ public sealed class EvolutionScene105
             if (next == SourceEvolutionPresentation105.CancellationAt(_canceledAt.Value).CryStartsAt)
             {
                 Change(EvolutionPhase105.AfterAnimation);
-                Cue("CRY", BeforeArt.CryResource, Proposal.Before.Pokemon.Species);
+                Cry(BeforeArt, Proposal.Before.Pokemon.Species);
             }
             return;
         }
@@ -196,7 +196,7 @@ public sealed class EvolutionScene105
         if (next == SourceEvolutionPresentation105.PostCryTick)
         {
             Change(EvolutionPhase105.AfterAnimation);
-            Cue("CRY", AfterArt.CryResource, Proposal.After.Pokemon.Species);
+            Cry(AfterArt, Proposal.After.Pokemon.Species);
         }
     }
 
@@ -305,27 +305,26 @@ public sealed class EvolutionScene105
     private void Change(EvolutionPhase105 phase) { Phase = phase; _phaseTick = 0; }
     private void Cue(string kind, string identity, SpeciesId? species = null) => _cues.Add(new(_cues.Count + 1, kind, identity, species));
 
-    public static int AnimationDuration(EvolutionSpeciesArt105 art) => art.FrontAnimFrames.Sum(frame => frame.Duration) + 2;
+    public static int AnimationDuration(EvolutionSpeciesArt105? art) =>
+        (art?.FrontAnimFrames.Sum(frame => frame.Duration) ?? 0) + 2;
 
-    private static EvolutionSpeciesArt105 ResolveArt(SpeciesId species)
+    private void Cry(EvolutionSpeciesArt105? art, SpeciesId species)
     {
-        // Pelipper is supplied by the water catalog while the legacy enum
-        // remains the exact set covered by SourceSpeciesFacts.
-        const SpeciesId pelipper = (SpeciesId)279;
-        if (species is not (SpeciesId.Mudkip or SpeciesId.Marshtomp or SpeciesId.Wingull or pelipper))
-            return SourceEvolutionResources105.Art(species);
+        string? resource = art?.CryResource ?? SourceCryBoundary001.Resource(species);
+        if (resource is not null) Cue("CRY", resource, species);
+    }
 
-        // Use the already integrated front art and callback; Battle and
-        // evolution should read the same frame track for these species.
-        var front = SourceBattleAppearance002.Original.SingleOrDefault(row =>
-            row.Species == (ushort)species && !row.Player && !row.Female)
-            ?? throw new NotSupportedException("Evolution front art unavailable for " + species);
+    private static EvolutionSpeciesArt105? ResolveArt(SpeciesId species)
+    {
+        if (SourceEvolutionResources105.Art(species) is { } art) return art;
+        var front = SourceBattleAppearance002.Original.FirstOrDefault(row =>
+            row.Species == (ushort)species && !row.Player && !row.Female);
+        if (front is null) return null;
+        // Reuse the integrated battle frame track whenever it is complete.
         var (family, _) = SourceKnockoutReaction002.FamiliesFor(species);
-        var track = SourceFrontFrameTrack002.For(species, family)
-            ?? throw new NotSupportedException("Evolution front frame track unavailable for " + species);
-        var cry = SourceCryBoundary001.Resource(species)
-            ?? throw new NotSupportedException("Evolution cry unavailable for " + species);
+        var track = SourceFrontFrameTrack002.For(species, family);
+        if (track is null) return null;
         return new((ushort)species, family, track.Steps, front.NormalResource, track.NormalSecondResource,
-            front.ShinyResource, track.ShinySecondResource, cry);
+            front.ShinyResource, track.ShinySecondResource, SourceCryBoundary001.Resource(species));
     }
 }

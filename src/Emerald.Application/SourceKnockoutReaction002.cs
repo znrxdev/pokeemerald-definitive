@@ -40,11 +40,9 @@ public sealed class SourceKnockoutReaction002
         ? SourceAffinePose002.Identity : tick == 66 ? SourceAffinePose002.Identity with { DoubleSize = true }
         : _affine.At(tick - 67);
 
-    private SourceKnockoutReaction002(int actor, SpeciesId species, uint personality, long sequence)
+    private SourceKnockoutReaction002(int actor, SpeciesId species, uint personality, long sequence, SpeciesFamily family)
     {
         Actor = actor; Species = species; Personality = personality; Sequence = sequence;
-        var family = Data.Species.SingleOrDefault(row => row.Species == (ushort)species)
-            ?? throw new NotSupportedException("Source KO reaction family unavailable for " + species);
         Family = actor == 0 ? family.Back : family.Front;
         if (actor == 0 && SourceBackMotion002.Supports(Family)) _motion = new(Family, personality);
         if (actor == 1)
@@ -68,7 +66,8 @@ public sealed class SourceKnockoutReaction002
         int hp = actor == 0 ? view.PlayerHp : view.OpponentHp;
         if (actor is not (0 or 1) || species is null || hp <= 0) return null;
         uint personality = actor == 0 ? view.PlayerIdentity003 : view.OpponentIdentity003;
-        return new(actor, species.Value, personality, clip.Id);
+        var family = Data.Species.SingleOrDefault(row => row.Species == (ushort)species.Value);
+        return family is null ? null : new(actor, species.Value, personality, clip.Id, family);
     }
 
     public Pose At(int tick)

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Emerald.Application;
+using Emerald.Core;
 using Emerald.World;
 using Godot;
 
@@ -9,17 +10,39 @@ public partial class CampaignServicesOverlay001
     private JsonDocument? _nicknamePalette005;
     private JsonDocument? _nicknameText005;
     private readonly Dictionary<string,Texture2D> _nicknameTextures005=[];
+    private readonly List<ImageTexture> _staticPartyIcons = [];
     private PokemonNicknameView005? _nicknameView005;
     private SourceActorDefinition? _waldaDad005;
     private Texture2D? _waldaDadTexture005;
 
     private Texture2D NicknameTexture005(string name)
     {
-        if(!_nicknameTextures005.TryGetValue(name,out var texture))
-            _nicknameTextures005[name]=texture=GD.Load<Texture2D>(
-                name.StartsWith("icon-",StringComparison.Ordinal) && ushort.TryParse(name[5..],out var species)
-                    ? SourceEvolutionResources105.IconResource((Emerald.Core.SpeciesId)species) : NicknameRoot005+name+".png")
-                ??throw new InvalidDataException("Original nickname art is absent: "+name);
+        if (_nicknameTextures005.TryGetValue(name, out var texture)) return texture;
+        if (name.StartsWith("icon-", StringComparison.Ordinal) && ushort.TryParse(name[5..], out var species))
+            texture = SpeciesPortraitTexture.TryLoad(SourceEvolutionResources105.IconResource((SpeciesId)species))
+                ?? CreateStaticPartyIcon((SpeciesId)species);
+        else
+            texture = GD.Load<Texture2D>(NicknameRoot005 + name + ".png")
+                ?? throw new InvalidDataException("Original nickname art is absent: " + name);
+        _nicknameTextures005.Add(name, texture);
+        return texture;
+    }
+
+    private Texture2D CreateStaticPartyIcon(SpeciesId species)
+    {
+        const int size = 32;
+        using var strip = Image.CreateEmpty(size, size * 2, false, Image.Format.Rgba8);
+        if (SpeciesPortraitTexture.Find(species, null, false) is { } portrait)
+        {
+            using var image = portrait.GetImage();
+            image.Convert(Image.Format.Rgba8);
+            image.Resize(size, size, Image.Interpolation.Nearest);
+            var source = new Rect2I(0, 0, size, size);
+            strip.BlitRect(image, source, Vector2I.Zero);
+            strip.BlitRect(image, source, new(0, size));
+        }
+        var texture = ImageTexture.CreateFromImage(strip);
+        _staticPartyIcons.Add(texture);
         return texture;
     }
 

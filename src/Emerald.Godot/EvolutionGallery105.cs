@@ -7,8 +7,10 @@ using System.Text.Json;
 /// <summary>Private component fixtures exercising the same evolution scene and sound adapter as the game.</summary>
 public partial class EvolutionGallery105 : Control
 {
-    private readonly (string Name, uint Pid, int? Cancel)[] _cases =
-        [("silcoon", 0x00050000, null), ("cascoon", 0x00040000, null), ("cancel-last", 0x00050000, 668)];
+    private sealed record Scenario(string Name, uint Pid, int? Cancel, SpeciesId Species = SpeciesId.Wurmple,
+        byte Level = 7, ushort Ability = 19, SpeciesId? Expected = null);
+    private Scenario[] _cases =
+        [new("silcoon", 0x00050000, null), new("cascoon", 0x00040000, null), new("cancel-last", 0x00050000, 668)];
     private readonly List<object> _results = [], _frames = [];
     private readonly HashSet<string> _captured = [];
     private ApplicationGameState _state = null!;
@@ -26,6 +28,8 @@ public partial class EvolutionGallery105 : Control
         try
         {
             var args = OS.GetCmdlineUserArgs();
+            if (args.Contains("--evolution-gallery-static"))
+                _cases = [new("static-portrait", 0x12345678, null, SpeciesId.Treecko, 16, 65, SpeciesId.Grovyle)];
             if (!args.Any(arg => arg.StartsWith("--save-dir=")) || !args.Any(arg => arg.StartsWith("--evidence-dir=")))
                 throw new InvalidOperationException("Evolution fixtures require private directories.");
             _output = args.First(arg => arg.StartsWith("--evidence-dir=")).Split('=', 2)[1];
@@ -51,11 +55,13 @@ public partial class EvolutionGallery105 : Control
     {
         if (_case == _cases.Length) { Finish(); return; }
         var fixture = _cases[_case];
-        var pokemon = new PersistentPokemon(SpeciesId.Wurmple, 7, 343, NatureId.Hardy, new(), new(), 19);
+        var species = SpeciesCatalog.Get(fixture.Species);
+        var pokemon = new PersistentPokemon(fixture.Species, fixture.Level,
+            ExperienceTables.For(species.GrowthRate, fixture.Level), NatureId.Hardy, new(), new(), fixture.Ability);
         var member = PartyPokemon.Create(fixture.Pid, pokemon, [new(33, 12, 40), new(81, 9, 40)]) with { AbilitySlot105 = 0 };
         _state = new(new([member]), new Sfc32Random(71).Capture());
         _initial = _state.RandomState;
-        _batch = new(_state, [new(0, fixture.Pid, SpeciesId.Wurmple, 6)]);
+        _batch = new(_state, [new(0, fixture.Pid, fixture.Species, (byte)(fixture.Level - 1))]);
         _scene = new(_state, _batch, new(TextSpeed.Fast), "TEST", PlayerAvatar.Brendan);
         _captured.Clear();
         _ticks = 0;
@@ -76,6 +82,9 @@ public partial class EvolutionGallery105 : Control
             if (_scene.Complete)
             {
                 if (!_batch.Complete) throw new InvalidDataException("Evolution did not settle its party owner.");
+                if (_cases[_case].Expected is { } expectedSpecies &&
+                    _state.Party.Slots[0]?.Pokemon.Species != expectedSpecies)
+                    throw new InvalidDataException("The portrait fixture did not evolve into the expected species.");
                 var expected = new Sfc32Random();
                 expected.Restore(_initial);
                 int count = _cases[_case].Cancel.HasValue ? 0 : 160;

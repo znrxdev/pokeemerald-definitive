@@ -94,11 +94,14 @@ public partial class BattleOverlay066
             var reveal=SourceStarterVisual008.Reveal(selected,_starterReveal008);
             SpeciesId[] species=[SpeciesId.Treecko,SpeciesId.Torchic,SpeciesId.Mudkip];
             var circle=PaletteTexture005(StarterTexture008("starter_circle"),true);
-            var mon=PaletteTexture005(SpriteFor(species[selected],false).Texture,true);
             var circleSize=circle.GetSize()*reveal.CircleScale/256f;
-            var monSize=mon.GetSize()*reveal.MonScale/256f;
             base.DrawTextureRect(circle,new(new Vector2(reveal.X,reveal.Y)-circleSize/2,circleSize),false);
-            base.DrawTextureRect(mon,new(new Vector2(reveal.X,reveal.Y)-monSize/2,monSize),false);
+            if (SpriteFor(species[selected], false) is { } sprite)
+            {
+                var mon=PaletteTexture005(sprite.Texture,true);
+                var monSize=mon.GetSize()*reveal.MonScale/256f;
+                base.DrawTextureRect(mon,new(new Vector2(reveal.X,reveal.Y)-monSize/2,monSize),false);
+            }
         }
         _starterWindow008.Draw(this,new(16,112,208,48),CaptureWindowFrame006);
         string message=text.GetProperty(view.Phase=="ConfirmStarter"&&!StarterBusy008?

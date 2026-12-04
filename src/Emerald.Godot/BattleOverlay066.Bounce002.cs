@@ -7,7 +7,7 @@ public partial class BattleOverlay066
     private Vector2 BounceCenter002(CampaignBattleSnapshot view,int actor)
     {
         var species=(actor==0?view.Player:view.Opponent)??throw new InvalidDataException("Bounce participant absent.");
-        var source=SpriteFor(species,actor==0);
+        if (SpriteFor(species, actor == 0) is not { } source) return Anchor003(actor);
         var placed=BattleLayout001.Place(source.Ink,actor==0);
         return new(placed.DrawX+source.Texture.GetWidth()/2,placed.DrawY+source.Texture.GetHeight()/2);
     }

@@ -160,9 +160,10 @@ public sealed class PostBattleEvolutionIntegration105Tests
         var random = session.GameState.Random;
         var scene = Assert.Single(CompleteEvolution(session, cancel, replace ? 1 : null));
         Assert.Equal(SpeciesId.Marshtomp, scene.Proposal.After.Pokemon.Species);
-        Assert.Equal(SourceCryBoundary001.Resource(SpeciesId.Marshtomp), scene.AfterArt.CryResource);
-        Assert.Equal("ANIM_V_STRETCH", scene.AfterArt.FrontAnimId);
-        Assert.Contains(scene.AfterArt.FrontAnimFrames, frame => frame.Frame == 1);
+        var art = Assert.IsType<EvolutionSpeciesArt105>(scene.AfterArt);
+        Assert.Equal(SourceCryBoundary001.Resource(SpeciesId.Marshtomp), art.CryResource);
+        Assert.Equal("ANIM_V_STRETCH", art.FrontAnimId);
+        Assert.Contains(art.FrontAnimFrames, frame => frame.Frame == 1);
 
         var member = session.Party.Active!;
         Assert.Equal(leveled.Personality, member.Personality);
@@ -205,8 +206,9 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Equal((SpeciesId)279, member.Pokemon.Species);
         Assert.Equal(nextAbility, member.Pokemon.AbilityId);
         Assert.Equal(slot, member.AbilitySlot105);
-        Assert.Equal(SourceCryBoundary001.Resource((SpeciesId)279), scene.AfterArt.CryResource);
-        Assert.Contains(scene.AfterArt.FrontAnimFrames, frame => frame.Frame == 1);
+        var art = Assert.IsType<EvolutionSpeciesArt105>(scene.AfterArt);
+        Assert.Equal(SourceCryBoundary001.Resource((SpeciesId)279), art.CryResource);
+        Assert.Contains(art.FrontAnimFrames, frame => frame.Frame == 1);
 
         // The evolved member can lead the next ordinary encounter, including
         // the slot that changes from Hydration to Drizzle.
@@ -303,31 +305,28 @@ public sealed class PostBattleEvolutionIntegration105Tests
     }
 
     [Theory]
-    [InlineData(261, 262, 17, 50)]
-    [InlineData(263, 264, 19, 53)]
-    public void MissingBattleProfileDefersFamilyEvolutionAndKeepsPostBattleV16Reloadable(
-        ushort before, ushort after, byte level, ushort ability)
+    [InlineData(261, 262, 17, 50, 22, MoveId.Snarl)]
+    [InlineData(263, 264, 19, 53, 53, MoveId.Slash)]
+    public void MissingBattleAnimationDoesNotDeferAnEligibleEvolutionOrItsMove(
+        ushort before, ushort after, byte level, ushort ability, ushort afterAbility, MoveId move)
     {
         var member = NearEvolution((SpeciesId)before, level, ability, 0, [new(33, 35, 35)])
             with { AbilitySlotMask107 = 1 };
         var session = Wild(active: member);
         FinishWild(session);
-        var rng = session.GameState.RandomState;
-        session.StartEvolutionScene105();
+        var scene = Assert.Single(CompleteEvolution(session));
 
-        Assert.Null(session.Evolution105);
-        Assert.False(session.EvolutionOwnsInput105);
         Assert.Null(session.WildBattle);
-        var deferred = Assert.Single(session.EvolutionDeferred107);
-        Assert.Equal((SpeciesId)after, deferred.Target);
-        Assert.Contains("lacks battle presentation resources", deferred.Reason);
+        Assert.Empty(session.EvolutionDeferred107);
+        Assert.Null(scene.AfterArt);
+        Assert.False(SourceSendOut002.Supports((SpeciesId)after));
         var current = session.Party.Active!;
-        Assert.Equal((SpeciesId)before, current.Pokemon.Species);
+        Assert.Equal((SpeciesId)after, current.Pokemon.Species);
+        Assert.Equal(afterAbility, current.Pokemon.AbilityId);
         Assert.Equal(level + 1, current.Pokemon.Level);
         Assert.Equal(member.Personality, current.Personality);
         Assert.Equal(member.AbilitySlotMask107, current.AbilitySlotMask107);
-        Assert.Equal(rng, session.GameState.RandomState);
-        Assert.DoesNotContain(current.Moves, m => m.MoveId is (int)MoveId.Snarl or (int)MoveId.Slash);
+        Assert.Contains(current.Moves, m => m.MoveId == (int)move);
 
         session.Tick(null);
         var saved = GameSaveIdentityCodec001.Encode(session);
@@ -337,6 +336,75 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Equal(saved, GameSaveIdentityCodec001.Encode(loaded));
         Assert.Equal(session.GameState.RandomState, loaded.GameState.RandomState);
         Assert.Equal(member.Personality, loaded.Party.Active!.Personality);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TreeckoAtLevelSixteenCanEvolveOrCancelAndUsePursuitAfterReload(bool cancel)
+    {
+        var member = NearEvolution(SpeciesId.Treecko, 15, 65, 0, [new(33, 22, 35)])
+            with { Nickname = "LEAF", OriginalTrainerId = 0x1234, AbilitySlotMask107 = 1 };
+        var session = Wild(active: member);
+        FinishWild(session);
+        var leveled = Assert.IsType<PartyPokemon>(session.Party.Active);
+        Assert.Equal((byte)16, leveled.Pokemon.Level);
+        Assert.Contains(leveled.Moves, move => move.MoveId == (int)MoveId.Pursuit);
+        var rng = session.GameState.Random;
+
+        var scene = Assert.Single(CompleteEvolution(session, cancel));
+        Assert.Null(scene.AfterArt);
+        Assert.Empty(session.EvolutionDeferred107);
+        Assert.Equal(SpeciesId.Grovyle, scene.Proposal.After.Pokemon.Species);
+        var current = Assert.IsType<PartyPokemon>(session.Party.Active);
+        var expected = cancel ? SpeciesId.Treecko : SpeciesId.Grovyle;
+        Assert.Equal(leveled.Pokemon with { Species = expected }, current.Pokemon);
+        Assert.Equal(leveled.Personality, current.Personality);
+        Assert.Equal(leveled.OriginalTrainerId, current.OriginalTrainerId);
+        Assert.Equal(leveled.Nickname, current.Nickname);
+        Assert.Equal(leveled.AbilitySlot105, current.AbilitySlot105);
+        Assert.Equal(leveled.AbilitySlotMask107, current.AbilitySlotMask107);
+        Assert.Equal(leveled.Moves, current.Moves);
+        Assert.Equal(!cancel, current.MaxHp > leveled.MaxHp);
+        Assert.Equal(!cancel, current.Pokemon.CalculateStats().Speed > leveled.Pokemon.CalculateStats().Speed);
+        var dex = session.GameState.CampaignServices005!.Acquisition006!.Pokedex!;
+        Assert.Equal(!cancel, dex.Caught.Contains(SpeciesId.Grovyle));
+        Assert.Equal(cancel ? 0 : 160, scene.ExplicitDraws);
+        for (int draw = 0; draw < scene.ExplicitDraws; draw++) rng.Next16();
+        Assert.Equal(rng.Capture(), session.GameState.RandomState);
+
+        session.Tick(null);
+        byte[] bytes = GameSaveIdentityCodec001.Encode(session);
+        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(bytes), advanceBerryTime002: false);
+        Assert.Equal(bytes, GameSaveIdentityCodec001.Encode(restored));
+        for (int tick = 0; tick < 4000 && restored.WildMenu is null; tick++)
+            restored.Tick(restored.Snapshot.X == 14 ? Facing.Right : Facing.Left);
+        var menu = Assert.IsType<EncounterBattleMenu067>(restored.WildMenu);
+        var before = menu.Snapshot;
+        Assert.Equal(expected, before.Player);
+        var presentation = new BattleVisualPlayback003();
+        presentation.Observe(before, trainer: false);
+        presentation.CompleteForTest();
+
+        int pursuit = before.Moves.ToList().FindIndex(move => move.Id == MoveId.Pursuit);
+        Assert.True(pursuit >= 0);
+        void Submit(CampaignBattleCommand command)
+        {
+            var view = menu.Snapshot;
+            Assert.True(restored.SubmitWildCommand(view.ExecutionId, view.Revision, command));
+        }
+        Submit(CampaignBattleCommand.Confirm);
+        if (pursuit >= 2) Submit(CampaignBattleCommand.Down);
+        if (pursuit % 2 == 1) Submit(CampaignBattleCommand.Right);
+        Assert.Equal(pursuit, menu.Snapshot.MoveSelection);
+        Submit(CampaignBattleCommand.Confirm);
+        var turn = Assert.IsType<TurnResult>(Assert.Single(menu.Results).Turn);
+        Assert.Equal(MoveId.Pursuit, turn.Player.Move);
+        Assert.True(turn.Player.Damage?.Damage > 0);
+        Assert.Equal(before.Moves[pursuit].Pp - 1, restored.WildBattle!.Battle.PlayerPp[MoveId.Pursuit]);
+        presentation.Commit(before, menu.Snapshot, turn);
+        Assert.Contains(presentation.Pending, clip => clip.AnimatesPursuit);
+        presentation.CompleteForTest();
     }
 
     [Fact]

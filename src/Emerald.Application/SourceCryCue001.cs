@@ -32,7 +32,8 @@ public sealed class SourceCryBoundary001
         SpeciesId.Zigzagoon => "res://AudioCampaign001/zigzagoon.wav",
         SpeciesId.Wurmple => "res://AudioCampaign001/wurmple.wav",
         _ => SourceBattleSpecies002.Find(species)?.CryResource ??
-            (SourceBattleAppearance002.SupportsSpecies(species) && PokedexCatalog002.Original.Species.TryGetValue((ushort)species,out var dex)
+            (PokedexCatalog002.Original.TrySpecies(species, out var dex) &&
+                (dex.IsCanonical || SourceBattleAppearance002.SupportsSpecies(species))
                 ? $"res://PokedexOriginal002/cries/{dex.NationalNumber}.wav" : null) ??
             (SourceBattleSpecies002.ProjectOpponentArt.TryGetValue(species, out var art)
                 ? $"res://PokedexOriginal002/cries/{art.NationalNumber}.wav" : null)

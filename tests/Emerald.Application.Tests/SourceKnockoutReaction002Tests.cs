@@ -84,7 +84,7 @@ public sealed class SourceKnockoutReaction002Tests
     public void UnreviewedSpeciesAndTheSpecialWallyControllerDoNotLaunchAnApproximateReaction()
     {
         var clip = Clip(2, actor: 0);
-        Assert.Throws<NotSupportedException>(() => SourceKnockoutReaction002.For(clip with
+        Assert.Null(SourceKnockoutReaction002.For(clip with
         {
             Before = clip.Before with { Opponent = (SpeciesId)ushort.MaxValue }
         }));

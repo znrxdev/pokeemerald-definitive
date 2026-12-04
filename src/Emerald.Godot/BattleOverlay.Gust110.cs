@@ -13,13 +13,13 @@ public partial class BattleOverlay066
         bool player = clip.Actor == 1;
         var species = (player ? clip.Before.Player : clip.Before.Opponent)
             ?? throw new InvalidDataException("Gust target is absent.");
-        var source = SpriteFor(species, player);
+        if (SpriteFor(species, player) is not { } source) return;
         var placed = BattleLayout001.Place(source.Ink, player);
         var center = new Vector2I(placed.DrawX + source.Texture.GetWidth() / 2,
             placed.DrawY + source.Texture.GetHeight() / 2);
         if (frame.TornadoVisible)
         {
-            var logical = center + new Vector2I(0, 4 - SourceFaintPresentation002.PictureYOffset(species, player));
+            var logical = center + new Vector2I(0, 4 - (SourceFaintPresentation002.FindPictureYOffset(species, player) ?? 0));
             var point = logical + new Vector2I(frame.TornadoX, frame.TornadoY);
             base.DrawTexture(GustTexture110(frame.PaletteRotation % 8), point - new Vector2I(16, 32));
         }

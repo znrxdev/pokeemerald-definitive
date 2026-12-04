@@ -58,6 +58,8 @@ public static class SourceBattleSpecies002
     {
         if (Enum.IsDefined(species)) return species.ToString().ToLowerInvariant();
         if (Find(species) is { } asset) return asset.Symbol["SPECIES_".Length..].ToLowerInvariant();
+        if (SpeciesCatalog.TryGetMetadata((ushort)species, out var metadata))
+            return metadata.Identifier.ToLowerInvariant();
         throw new NotSupportedException($"No verified original art identity for species {(ushort)species}.");
     }
 

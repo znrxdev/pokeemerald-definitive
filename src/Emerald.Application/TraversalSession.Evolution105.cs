@@ -28,22 +28,10 @@ public sealed partial class TraversalSession
     public void StartEvolutionScene105()
     {
         if (Evolution105 is not null || _evolutionBatch105 is not { } batch) return;
-        while (batch.Current is { } proposal)
+        if (batch.Current is not null)
         {
-            if (!SourceSendOut002.Supports(proposal.After.Pokemon.Species))
-            {
-                batch.DeferBeforeCommit107($"Evolution destination {(ushort)proposal.After.Pokemon.Species} lacks battle presentation resources.");
-                continue;
-            }
-            try
-            {
-                Evolution105 = new(GameState, batch, EffectiveOptions008, PlayerName, (PlayerAvatar)PlayerGender);
-                return;
-            }
-            catch (NotSupportedException error)
-            {
-                batch.DeferBeforeCommit107(error.Message);
-            }
+            Evolution105 = new(GameState, batch, EffectiveOptions008, PlayerName, (PlayerAvatar)PlayerGender);
+            return;
         }
         FinishEvolutionQueue107(batch);
     }

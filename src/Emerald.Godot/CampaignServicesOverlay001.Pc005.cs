@@ -175,7 +175,8 @@ public partial class CampaignServicesOverlay001
         var member=model.Held??model.Selected;
         if(member is not null)
         {
-            DrawObjTexture005(StoragePortrait005(member),new(8,16));
+            if (StoragePortrait005(member) is { } portrait)
+                DrawObjTexture005(portrait,new(8,16));
             SourceText(member.Nickname??SpeciesCatalog.Get(member.Pokemon.Species).Name,6,88,"narrow",standard:true);
             SourceText("/"+SpeciesCatalog.Get(member.Pokemon.Species).Name,6,103,"small_narrower",standard:true);
             SourceText("\uE034"+member.Pokemon.Level,6,117,"normal",standard:true);

@@ -56,7 +56,7 @@ public partial class BattleOverlay066
     private void DrawCaughtSprite008(SpeciesId species,int x,int y)
     {
         if(DexFrame008 is {} frame){x=frame.X;y=frame.Y;}
-        var sprite=SpriteFor(species,false).Texture;
+        if (SpriteFor(species, false)?.Texture is not { } sprite) return;
         base.DrawTexture(PaletteTexture005(sprite,true),new Vector2(x,y)-sprite.GetSize()/2);
     }
 

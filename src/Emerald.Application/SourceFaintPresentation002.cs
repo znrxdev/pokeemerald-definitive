@@ -12,16 +12,12 @@ public sealed class SourceFaintPresentation002
         int PlayerStep, int OpponentStep, int OpponentPeriod, SpeciesOffset[] Species);
     public readonly record struct Frame(int OffsetY, int EraseFrom, int EraseTo, bool Visible);
     private static readonly Document Data = Load();
-    private static SpeciesOffset Offset(SpeciesId species) =>
-        Data.Species.SingleOrDefault(item => item.Species == (ushort)species)
-        ?? throw new NotSupportedException("Source battle picture offset unavailable for " + species);
-
-    public static int PictureYOffset(SpeciesId species, bool player)
+    public static int? FindPictureYOffset(SpeciesId species, bool player)
     {
         if (!player && SourceBattleSpecies002.ProjectOpponentArt.TryGetValue(species, out var art))
             return art.FrontYOffset;
-        var row = Offset(species);
-        return player ? row.BackYOffset : row.FrontYOffset;
+        var row = Data.Species.SingleOrDefault(item => item.Species == (ushort)species);
+        return row is null ? null : player ? row.BackYOffset : row.FrontYOffset;
     }
     public bool Player { get; }
     public bool WallyPlayer { get; }
@@ -30,8 +26,12 @@ public sealed class SourceFaintPresentation002
     public int Duration { get; }
 
     public SourceFaintPresentation002(SpeciesId species, bool player, bool wallyPlayer = false)
+        : this(FindPictureYOffset(species, player)
+            ?? throw new NotSupportedException("Source battle picture offset unavailable for " + species), player, wallyPlayer)
+    { }
+
+    private SourceFaintPresentation002(int offset, bool player, bool wallyPlayer)
     {
-        int offset = PictureYOffset(species, player);
         Player = player;
         WallyPlayer = player && wallyPlayer;
         Steps = player ? (Data.DisplayHeight - Data.PlayerBaseY - offset) / Data.PlayerStep + 1
@@ -62,7 +62,8 @@ public sealed class SourceFaintPresentation002
         if (actor is not (0 or 1)) throw new ArgumentOutOfRangeException(nameof(actor));
         var species = (actor == 0 ? snapshot.Player : snapshot.Opponent)
             ?? throw new InvalidDataException("Fainted actor has no species.");
-        return new(species, actor == 0, snapshot.CatchTutorial002);
+        // Unprofiled species use the same fall with a centered portrait.
+        return new(FindPictureYOffset(species, actor == 0) ?? 0, actor == 0, snapshot.CatchTutorial002);
     }
 
     private static Document Load()
