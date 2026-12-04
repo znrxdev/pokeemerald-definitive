@@ -127,7 +127,6 @@ def main():
     try:
         token, paths, run = test_session(options.session)
         evidence = run / "evidence"
-        evidence.mkdir()
         env = os.environ.copy()
         env.update(APPDATA=str(paths["appdata"]), LOCALAPPDATA=str(paths["localappdata"]),
                    TEMP=str(paths["temp"]), TMP=str(paths["temp"]))
