@@ -70,3 +70,11 @@ $env:PYTHONPATH = (Resolve-Path "$forgeInstall/src").Path
 ```
 
 El resultado queda bajo `.artifacts/forge-output/lote-mapas/compiled/`. La integración en una distribución requiere los catálogos del host, los recursos de mapa de Godot y una prueba de navegación. `--check` comprueba las entradas sin promover mapas.
+
+Para revisar el catálogo que ya está en el repositorio, usa el mismo entorno de Forge.
+
+```powershell
+& $forgePython -B tools/forge/project_world_inventory.py . --check --entry MAP_LITTLEROOT_TOWN
+```
+
+La salida JSON indica los recursos presentes, las conexiones, las puertas y los bloqueos de eventos agrupados por comando. El camino desde la entrada usa el grafo estático. El acceso efectivo en campaña también depende de eventos y flags. Los programas compilados en otros paquetes se enumeran como alternativas potenciales.
