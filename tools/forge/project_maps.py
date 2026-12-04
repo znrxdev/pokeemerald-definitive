@@ -24,6 +24,8 @@ FACING = {"up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT"}
 OPPOSITE = {"up": "down", "down": "up", "left": "right", "right": "left"}
 CELL_SIZE = 16
 ATLAS_COLUMNS = 32
+# Tiled stores transform flags in the high four bits of a 32-bit GID.
+TILED_GID_LIMIT = 1 << 28
 
 
 def write_json(data, path):
@@ -42,6 +44,54 @@ def read_spec(bundle, name):
             raise ForgeError("Invalid integrated atlas folder: " + host)
         return spec, spec_path, GODOT / "Imported" / host / "atlas.png"
     return spec, spec_path, directory / spec["art"]
+
+
+def tiled_source(spec, spec_path):
+    if ("rows" in spec) == ("tiled_map" in spec):
+        raise ForgeError(f"Choose rows or tiled_map in {spec_path}.")
+    if "tiled_map" not in spec:
+        return None
+    filename = spec["tiled_map"]
+    if (not isinstance(filename, str) or not re.fullmatch(r"[A-Za-z0-9_-]+\.(tmj|json)", filename)
+            or filename.lower() == spec_path.name.lower()):
+        raise ForgeError(f"Use a separate Tiled .tmj or .json file beside {spec_path}.")
+    return spec_path.with_name(filename)
+
+
+def read_tiled_rows(bundle, path, tiles):
+    document = read_json(safe_relative(bundle, path))
+    if (not isinstance(document, dict) or document.get("orientation") != "orthogonal"
+            or document.get("infinite") is not False
+            or (document.get("tilewidth"), document.get("tileheight")) != (CELL_SIZE, CELL_SIZE)):
+        raise ForgeError(f"{path}: expected a finite, orthogonal 16×16 Tiled map.")
+    width, height = document.get("width"), document.get("height")
+    if any(type(size) is not int or not 1 <= size <= 1024 for size in (width, height)):
+        raise ForgeError(f"{path}: map dimensions must be integers from 1 to 1024.")
+
+    tilesets = document.get("tilesets")
+    if (not isinstance(tilesets, list) or len(tilesets) != 1 or not isinstance(tilesets[0], dict)
+            or type(tilesets[0].get("firstgid")) is not int or not 1 <= tilesets[0]["firstgid"] < TILED_GID_LIMIT):
+        raise ForgeError(f"{path}: expected one tileset with a valid firstgid.")
+    layers = document.get("layers")
+    if not isinstance(layers, list) or len(layers) != 1 or not isinstance(layers[0], dict):
+        raise ForgeError(f"{path}: expected one Terrain tile layer.")
+    layer = layers[0]
+    data = layer.get("data")
+    if (layer.get("name") != "Terrain" or layer.get("type") != "tilelayer"
+            or any(layer.get(key, 0) != 0 for key in ("x", "y", "offsetx", "offsety"))
+            or (layer.get("width"), layer.get("height")) != (width, height)
+            or not isinstance(data, list) or len(data) != width * height):
+        raise ForgeError(f"{path}: Terrain must cover the map and store uncompressed numeric tile data.")
+
+    first_gid = tilesets[0]["firstgid"]
+    symbols = {tile["index"] + first_gid: symbol for symbol, tile in tiles.items()}
+    rows = [[] for _ in range(height)]
+    for index, gid in enumerate(data):
+        y, x = divmod(index, width)
+        if type(gid) is not int or not 1 <= gid < TILED_GID_LIMIT or gid not in symbols:
+            raise ForgeError(f"{path}: empty, transformed or unmapped tile {gid!r} at ({x},{y}).")
+        rows[y].append(symbols[gid])
+    return rows
 
 
 def compile_shop(bundle, spec, cells, width, height, provenance):
@@ -283,7 +333,14 @@ def compile_map(bundle, name, expected_id):
     kind = spec.get("kind", "route")
     if kind not in ("route", "interior") or ("shop" in spec and kind != "interior"):
         raise ForgeError("Unknown authored map kind or invalid indoor service: " + name)
-    rows, tiles = spec["rows"], spec["tiles"]
+    tiles = spec["tiles"]
+    infos = sorted(tiles.values(), key=lambda tile: tile["index"])
+    if len(infos) > 128 or [tile["index"] for tile in infos] != list(range(len(infos))):
+        raise ForgeError("The 8-pixel atlas needs unique, consecutive terrain indices: " + name)
+    terrain = tiled_source(spec, spec_path)
+    if terrain is not None:
+        spec["rows"] = read_tiled_rows(bundle, terrain, tiles)
+    rows = spec["rows"]
     if not rows or not rows[0] or any(len(row) != len(rows[0]) for row in rows):
         raise ForgeError("Terrain must be a rectangular matrix: " + name)
     border = spec["border"]
@@ -291,9 +348,6 @@ def compile_map(bundle, name, expected_id):
     if len(border) != 4 or any(symbol not in tiles for row in [*rows,border] for symbol in row):
         raise ForgeError("Unknown terrain symbol or border: " + name)
     width, height = len(rows[0]), len(rows)
-    infos = sorted(tiles.values(), key=lambda tile: tile["index"])
-    if len(infos) > 128 or [tile["index"] for tile in infos] != list(range(len(infos))):
-        raise ForgeError("The 8-pixel atlas needs unique, consecutive terrain indices: " + name)
     if any(tile["collision"] not in (0, 1) for tile in infos) or any(tiles[s]["collision"] != 1 for s in border):
         raise ForgeError("Terrain needs an explicit floor or wall; the outside border must block travel.")
     for tile in infos:
@@ -302,6 +356,8 @@ def compile_map(bundle, name, expected_id):
                 behavior == 0x80 and tile["collision"] != 1):
             raise ForgeError("Invalid authored threshold or counter terrain: " + name)
     source_paths = [spec_path, art_path]
+    if terrain is not None:
+        source_paths.append(terrain)
     shared = spec.get("reuse_atlas")
     if shared:
         source_paths.extend((art_path.with_name("map.json"), art_path.with_name("manifest.json")))
@@ -526,6 +582,9 @@ def select_inputs(project, plan_path):
             raise ForgeError("An authored map needs a named map folder.")
         data, spec, art = read_spec(project, name)
         files.extend((spec, art))
+        terrain = tiled_source(data, spec)
+        if terrain is not None:
+            files.append(terrain)
         if "reuse_atlas" in data:
             if data["reuse_atlas"] not in originals:
                 raise ForgeError("Only registered base resources can provide an integrated atlas.")
@@ -562,31 +621,30 @@ def select_inputs(project, plan_path):
     return sorted({file.as_posix() for file in files})
 
 
-def publish(project, label):
-    if not re.fullmatch(r"[a-z][a-z0-9-]*", label):
-        raise ForgeError("Provide a simple candidate label.")
-    workspace = trusted_workspace()
-    candidate = workspace / label
-    inputs = select_inputs(project, EXTENSIONS)
-    plan = asset_plan(project, [], [], inputs)
-    plan_path = candidate / "plan.json"
-    publish_json(plan, plan_path)
-    bundle = candidate / "source"
-    bundle_assets(plan_path, project, bundle)
-    if validate_manifest(bundle / "manifest.json"):
-        raise ForgeError("Forge rejected the source bundle.")
-    manifest = read_json(safe_relative(bundle, EXTENSIONS))
+def compile_registered_maps(bundle, manifest):
     authored, maps = {}, {}
-    events, dialogues = [], []
+    events, dialogues, errors = [], [], []
+    seen = set()
     for entry in manifest["Maps"]:
         name, map_id = entry["Name"], entry["Id"]
-        if map_id in maps:
+        if map_id in seen:
             raise ForgeError("Map identifier is already registered: " + map_id)
-        data, atlas, scripts, text = compile_map(bundle, name, map_id)
+        seen.add(map_id)
+        try:
+            data, atlas, scripts, text = compile_map(bundle, name, map_id)
+        except (ForgeError, OSError, KeyError, TypeError, ValueError) as error:
+            errors.append(f"{name}: {error}")
+            continue
         maps[map_id] = data
         authored[map_id] = atlas
         events.extend(scripts)
         dialogues.extend(text)
+    if errors:
+        raise ForgeError("Authored map errors:\n" + "\n".join(errors))
+    return maps, authored, events, dialogues
+
+
+def validate_region(bundle, manifest, maps, authored):
     existing = [(link["SourceName"], link["Source"]) for link in manifest["Links"]]
     for entry in manifest["Maps"]:
         spec, _, _ = read_spec(bundle, entry["Name"])
@@ -602,8 +660,37 @@ def publish(project, label):
         maps[map_id] = data
     if any(link["Destination"] not in maps for link in manifest["Links"]):
         raise ForgeError("An authored connection points to an unregistered destination.")
-    ports = validate_connections(manifest, maps, authored)
-    warps = validate_warps(maps, authored)
+    return validate_connections(manifest, maps, authored), validate_warps(maps, authored)
+
+
+def check(project):
+    inputs = select_inputs(project, EXTENSIONS)
+    missing = [path for path in inputs if not safe_relative(project, path).is_file()]
+    if missing:
+        raise ForgeError("Required project files missing:\n" + "\n".join(missing))
+    manifest = read_json(safe_relative(project, EXTENSIONS))
+    maps, authored, _, _ = compile_registered_maps(project, manifest)
+    ports, warps = validate_region(project, manifest, maps, authored)
+    names = {maps[map_id]["Name"] for map_id in authored}
+    drafts = {path.parent.name for path in safe_relative(project, MAPS).glob("*/map.json")} - names
+    return dict(Maps=sorted(names), Drafts=sorted(drafts), Connections=len(ports), Warps=len(warps))
+
+
+def publish(project, label):
+    if not re.fullmatch(r"[a-z][a-z0-9-]*", label):
+        raise ForgeError("Provide a simple candidate label.")
+    candidate = trusted_workspace() / label
+    inputs = select_inputs(project, EXTENSIONS)
+    plan = asset_plan(project, [], [], inputs)
+    plan_path = candidate / "plan.json"
+    publish_json(plan, plan_path)
+    bundle = candidate / "source"
+    bundle_assets(plan_path, project, bundle)
+    if validate_manifest(bundle / "manifest.json"):
+        raise ForgeError("Forge rejected the source bundle.")
+    manifest = read_json(safe_relative(bundle, EXTENSIONS))
+    maps, authored, events, dialogues = compile_registered_maps(bundle, manifest)
+    ports, warps = validate_region(bundle, manifest, maps, authored)
 
     def emit(payload):
         for map_id, atlas in authored.items():
@@ -638,6 +725,13 @@ def publish(project, label):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
-    parser.add_argument("candidate")
+    parser.add_argument("candidate", nargs="?")
+    parser.add_argument("--check", action="store_true", help="validate the registered maps without writing files")
     args = parser.parse_args()
-    print(publish(args.project.resolve(strict=True), args.candidate))
+    if args.check == (args.candidate is not None):
+        parser.error("provide a candidate label or --check")
+    try:
+        project = args.project.resolve(strict=True)
+        print(json.dumps(check(project), ensure_ascii=False, indent=2) if args.check else publish(project, args.candidate))
+    except (ForgeError, OSError) as error:
+        parser.exit(1, f"{parser.prog}: {error}\n")
