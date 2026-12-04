@@ -206,7 +206,7 @@ public sealed partial class TraversalSession : IEventWarpService
     public TraversalSnapshot Tick(Facing? held, bool runHeld = false)
     {
         _tick++;
-        if (_followerPose.HasValue && !CanFollowOnFoot()) _followerPose = null;
+        if (_followerPersonality.HasValue && FollowerMember is null) SetFollower(null);
         if (EvolutionOwnsInput105) return Snapshot;
         if (Events?.TrainerBattles is { Phase: TrainerCampaignPhase098.Evolving105, Evolutions105: { } evolution } trainer)
         {
@@ -287,8 +287,15 @@ public sealed partial class TraversalSession : IEventWarpService
         _warpTicks > 0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true ||
         Events?.Menus001?.IsOpen == true;
     private bool TryTrainerSight002() => IsCampaign && !FieldInputBlocked() && Events?.TryTrainerSight002() == true;
-    public EventCommandResult Interact() => TryTrainerSight002() ? new(true, "TrainerSight")
-        : Events?.Interact(FieldInputBlocked()) ?? new(false, "NarrativeDisabledRegressionProfile");
+    public EventCommandResult Interact()
+    {
+        if (TryTrainerSight002()) return new(true, "TrainerSight");
+        bool blocked = FieldInputBlocked();
+        var result = Events?.Interact(blocked) ?? new(false, "NarrativeDisabledRegressionProfile");
+        if (!blocked && (Events is null || result.Reason == "NoEventInFront") && TryReactWithFollower())
+            return new(true, "FollowerReacted");
+        return result;
+    }
     public EventCommandResult UseRegisteredKeyItem002() => TryTrainerSight002() ? new(true, "TrainerSight")
         : Events?.UseRegisteredKeyItem002(FieldInputBlocked()) ?? new(false, "NarrativeDisabledRegressionProfile");
     private bool HasCoordinateCandidate()=>Catalogue.Find(_world.CurrentMap)!.CoordEvents.Any(e=>e.X==_world.Position.X && e.Y==_world.Position.Y
@@ -297,6 +304,7 @@ public sealed partial class TraversalSession : IEventWarpService
     private void BeginWarp()
     {
         if (_warpTicks>0 || Events?.IsActive==true) return;
+        ClearFollowerTrail();
         var resolution=WorldWarpResolver.Resolve(Catalogue,_world.Position,_world.Elevation,_world.Facing,_world.DynamicWarp);
         _pendingWarp=resolution.Warp;
         _warpSequence++;
@@ -390,6 +398,7 @@ public sealed partial class TraversalSession : IEventWarpService
         if(Events?.Snapshot.ExecutionId!=execution||!Events.IsActive||Events.MovementPoses.Any(p=>p.ElapsedTicks<p.DurationTicks))throw new InvalidOperationException("Stale or moving event warp owner.");
         var resolution=WorldWarpResolver.ResolveScripted(Catalogue,_world.Position,destination,x,y,allowDoorExit:!silent);
         if(!resolution.Accepted)throw new InvalidOperationException(resolution.Reason);
+        ClearFollowerTrail();
         _scriptWarpOwner=execution;_pendingWarp=resolution.Warp;_warpRollback=_world.Position;_warpSequence++;
         _warpPhase="Preparing";_warpResult=resolution.Reason;_warpTicks=6;
         WarpSignal("ScriptWarpRequested",$"{execution}; silent={silent}; {destination}({x},{y})");

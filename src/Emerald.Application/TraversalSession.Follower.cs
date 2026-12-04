@@ -4,13 +4,18 @@ using MapPosition = Emerald.World.MapPosition;
 
 namespace Emerald.Application;
 
-public readonly record struct FollowerPose(MapPosition From, MapPosition To, Facing Facing);
+public readonly record struct FollowerPose(MapPosition From, MapPosition To, Facing Facing, bool Jumping = false);
 
 public sealed partial class TraversalSession
 {
+    public const int FollowerReactionTicks = 16;
     private uint? _followerPersonality;
     private FollowerPose? _followerPose;
+    private MapPosition _followerLeader;
     private Facing _lastPlayerStepFacing;
+    private bool _lastPlayerStepWasJump;
+    private long _followerReactionUntil;
+    private Func<PartyPokemon, bool>? _canPresentFollower;
 
     private PartyPokemon? FollowerMember => _followerPersonality is { } personality
         ? Party.Slots.FirstOrDefault(member => member?.Personality == personality && member.Origin005?.IsEgg != true)
@@ -20,12 +25,16 @@ public sealed partial class TraversalSession
 
     public (PartyPokemon Member, FollowerPose Pose)? Follower =>
         _followerPose is { } pose && FollowerMember is { IsFainted: false } member &&
-        !FollowerIsSuppressed() && CanFollowerStand(pose.To) && (pose.From == pose.To || CanFollowerStand(pose.From))
+        _world.Position == _followerLeader && !FollowerIsSuppressed()
             ? (member, pose)
             : null;
+    public int FollowerReactionElapsed => _followerReactionUntil > _tick
+        ? FollowerReactionTicks - (int)(_followerReactionUntil - _tick) + 1
+        : 0;
 
     public void ConfigureFollowerMenu(Func<PartyPokemon, bool> canPresent)
     {
+        _canPresentFollower = canPresent;
         if (Events?.Menus001 is not { } menu) return;
         menu.FollowerAction = member => member.Personality == FollowerPersonality ? "STOP FOLLOW"
             : member is { IsFainted: false } && member.Origin005?.IsEgg != true && canPresent(member) ? "FOLLOW" : null;
@@ -38,7 +47,13 @@ public sealed partial class TraversalSession
             !Party.Slots.Any(member => member?.Personality == id && member.Origin005?.IsEgg != true))
             throw new InvalidDataException("A follower must be a non-egg member of the party.");
         _followerPersonality = personality;
+        ClearFollowerTrail();
+    }
+
+    private void ClearFollowerTrail()
+    {
         _followerPose = null;
+        _followerReactionUntil = 0;
     }
 
     private bool CanFollowOnFoot() => FollowerMember is { IsFainted: false } && !FollowerIsSuppressed();
@@ -46,36 +61,61 @@ public sealed partial class TraversalSession
     private bool FollowerIsSuppressed() =>
         IsSurfing002 || SurfOwnsInput002 || EvolutionOwnsInput105 || RecoveryOwnsInput ||
         WildOwnsInput || _world.IsPlayerHidden || _warpTicks > 0 || _warpNeutral ||
-        Truck?.Snapshot.InputLocked == true || _lifecycle?.Snapshot.InputLocked == true ||
+        Truck?.Snapshot.InputLocked == true ||
+        // A queued map callback never hides the companion on its own. A
+        // cutscene will take event ownership separately if it starts.
         Events is { IsActive: true } or { RequiresNeutralInput: true };
 
-    private bool CanFollowerStand(MapPosition position) =>
+    private bool CanSeedFollowerAt(MapPosition position) =>
         _world.EffectiveCell(position.Map, position.X, position.Y) is { Collision: 0 } cell &&
-        TerrainRules.SupportedWalkBehavior(cell.Behavior) &&
+        (TerrainRules.SupportedWalkBehavior(cell.Behavior) ||
+            (_warpResources is not null && WorldWarpResolver.IsSupported(cell.Behavior) &&
+                WorldWarpResolver.Find(Catalogue.Find(position.Map)!, position.X, position.Y, cell.Elevation) >= 0)) &&
         !_objects.IsOccupied(position.Map, position.X, position.Y);
 
     private void StartFollowerStep()
     {
-        if (_followerPose is not { } pose) return;
-        // The leader can double back or be moved by a scene. Re-anchor on the
-        // next completed step instead of inventing a route through the world.
-        if (_phase is not ("Walking" or "Transition") || !CanFollowOnFoot() ||
-            _to == pose.To || !CanFollowerStand(_from) || !CanFollowerStand(pose.To))
+        if (_followerPose is not { } pose || _followerLeader != _from || !IsFollowerFootStep() || !CanFollowOnFoot())
         {
-            _followerPose = null;
+            ClearFollowerTrail();
             return;
         }
-        _followerPose = new(pose.To, _from, _lastPlayerStepFacing);
+
+        // The follower traverses the previous accepted step. If the player
+        // doubles back, both actors swap cells using the same step clock.
+        _followerReactionUntil = 0;
+        _followerPose = new(pose.To, _from, _lastPlayerStepFacing, _lastPlayerStepWasJump);
+        _followerLeader = _to;
     }
 
     private void FinishFollowerStep()
     {
-        if (_phase is not ("Walking" or "Transition") || !CanFollowOnFoot() || !CanFollowerStand(_from))
+        if (!IsFollowerFootStep() || !CanFollowOnFoot() || (_followerPose is null && !CanSeedFollowerAt(_from)))
         {
-            _followerPose = null;
+            ClearFollowerTrail();
             return;
         }
         _followerPose = new(_from, _from, _followerPose?.Facing ?? _world.Facing);
+        _followerLeader = _to;
         _lastPlayerStepFacing = _world.Facing;
+        _lastPlayerStepWasJump = _phase == "LedgeJump";
+    }
+
+    private bool IsFollowerFootStep() => _phase is "Walking" or "Transition" or "LedgeJump";
+
+    private bool TryReactWithFollower()
+    {
+        if (Follower is not { } follower || _canPresentFollower?.Invoke(follower.Member) == false) return false;
+
+        var position = _world.Position;
+        var facing = _world.Facing;
+        int x = position.X + (facing == Facing.Right ? 1 : facing == Facing.Left ? -1 : 0);
+        int y = position.Y + (facing == Facing.Down ? 1 : facing == Facing.Up ? -1 : 0);
+        if (WorldConnectionCoordinates002.Resolve(Catalogue, position.Map, x, y) != (MapFramePoint002)follower.Pose.To)
+            return false;
+
+        _followerPose = follower.Pose with { Facing = TerrainRules.Opposite(facing) };
+        _followerReactionUntil = _tick + FollowerReactionTicks;
+        return true;
     }
 }

@@ -1,0 +1,16 @@
+{
+  "Schema": 1,
+  "Entries": [
+    {
+      "Species": 263,
+      "Form": "base",
+      "Variant": "default",
+      "Gender": null,
+      "Shiny": false,
+      "ActorCatalog": "res://Actors066/catalog.json",
+      "GraphicsId": "OBJ_EVENT_GFX_ZIGZAGOON_1",
+      "AnchorX": 16,
+      "AnchorY": 32
+    }
+  ]
+}

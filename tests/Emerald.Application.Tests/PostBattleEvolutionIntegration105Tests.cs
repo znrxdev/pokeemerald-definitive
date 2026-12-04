@@ -346,6 +346,10 @@ public sealed class PostBattleEvolutionIntegration105Tests
         var member = NearEvolution(SpeciesId.Treecko, 15, 65, 0, [new(33, 22, 35)])
             with { Nickname = "LEAF", OriginalTrainerId = 0x1234, AbilitySlotMask107 = 1 };
         var session = Wild(active: member);
+        var followerArt = FollowerArtCatalogTests.EvolutionCatalog();
+        session.ConfigureFollowerMenu(pokemon => followerArt.Find(pokemon) is not null);
+        session.SetFollower(member.Personality);
+        Assert.Equal("before", followerArt.Find(member)!.Actor.GraphicsId);
         FinishWild(session);
         var leveled = Assert.IsType<PartyPokemon>(session.Party.Active);
         Assert.Equal((byte)16, leveled.Pokemon.Level);
@@ -360,6 +364,8 @@ public sealed class PostBattleEvolutionIntegration105Tests
         var expected = cancel ? SpeciesId.Treecko : SpeciesId.Grovyle;
         Assert.Equal(leveled.Pokemon with { Species = expected }, current.Pokemon);
         Assert.Equal(leveled.Personality, current.Personality);
+        Assert.Equal(leveled.Personality, session.FollowerPersonality);
+        Assert.Equal(cancel ? "before" : "after", followerArt.Find(current)!.Actor.GraphicsId);
         Assert.Equal(leveled.OriginalTrainerId, current.OriginalTrainerId);
         Assert.Equal(leveled.Nickname, current.Nickname);
         Assert.Equal(leveled.AbilitySlot105, current.AbilitySlot105);
@@ -377,6 +383,8 @@ public sealed class PostBattleEvolutionIntegration105Tests
         byte[] bytes = GameSaveIdentityCodec001.Encode(session);
         var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(bytes), advanceBerryTime002: false);
         Assert.Equal(bytes, GameSaveIdentityCodec001.Encode(restored));
+        Assert.Equal(current.Personality, restored.FollowerPersonality);
+        Assert.Equal(cancel ? "before" : "after", followerArt.Find(restored.Party.Active!)!.Actor.GraphicsId);
         for (int tick = 0; tick < 4000 && restored.WildMenu is null; tick++)
             restored.Tick(restored.Snapshot.X == 14 ? Facing.Right : Facing.Left);
         var menu = Assert.IsType<EncounterBattleMenu067>(restored.WildMenu);

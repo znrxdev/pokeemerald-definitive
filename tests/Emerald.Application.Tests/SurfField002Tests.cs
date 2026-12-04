@@ -94,6 +94,41 @@ public sealed class SurfField002Tests
         Assert.Null(session.SaveBlockedReason);
     }
 
+    [Fact]
+    public void FollowingResumesOnLandAfterSurfWithoutLosingTheSelection()
+    {
+        var session = AtShore(PlayerAvatar.Brendan, true, true, x: 38);
+        uint personality = session.Party.Active!.Personality;
+        session.SetFollower(personality);
+
+        Assert.True(session.TryCommand(Facing.Right));
+        for (int tick = 0; tick < TraversalSession.WalkTicks; tick++) session.Tick(null);
+        Assert.NotNull(session.Follower);
+        AnswerShore(session, true);
+        for (int tick = 0; tick < 139; tick++)
+        {
+            Assert.Null(session.Follower);
+            session.Tick(null);
+        }
+        Assert.True(session.IsSurfing002);
+        Assert.Equal(personality, session.FollowerPersonality);
+
+        Assert.True(session.TryCommand(Facing.Left));
+        for (int tick = 0; tick < TraversalSession.TurnTicks; tick++) session.Tick(null);
+        Assert.True(session.TryCommand(Facing.Left));
+        Assert.Equal("SurfDismount", session.Snapshot.Phase);
+        for (int tick = 0; tick < SourceSurfRules002.JumpTicks; tick++)
+        {
+            Assert.Null(session.Follower);
+            session.Tick(null);
+        }
+        Assert.False(session.IsSurfing002);
+        Assert.True(session.TryCommand(Facing.Left));
+        for (int tick = 0; tick < TraversalSession.WalkTicks; tick++) session.Tick(null);
+        Assert.Equal(personality, session.Follower!.Value.Member.Personality);
+        Assert.Equal((39, 2), ((int)session.Follower.Value.Pose.To.X, (int)session.Follower.Value.Pose.To.Y));
+    }
+
     [Theory]
     [InlineData(PlayerAvatar.Brendan)]
     [InlineData(PlayerAvatar.May)]
