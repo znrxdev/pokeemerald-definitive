@@ -51,7 +51,8 @@ public static class MapImporter
     public static byte Expand5(int value) => (byte)((value << 3) | (value >> 2));
 
     public static ImportResult Import(SourceBundle source, string mapName, bool allowSourceGaps = false,
-        IReadOnlyList<int>? extraMetatiles = null, bool timedSourceAnimations = false)
+        IReadOnlyList<int>? extraMetatiles = null, bool timedSourceAnimations = false,
+        IReadOnlySet<string>? timedAnimationTracks = null)
     {
         string headerText = source.Text($"data/maps/{mapName}/map.json");
         var header = JsonDocument.Parse(headerText).RootElement.Clone();
@@ -73,7 +74,10 @@ public static class MapImporter
         var secondary = ReadTileset(source, layout.GetProperty("secondary_tileset").GetString()!, headers, graphics, metaHeaders);
         if (primary.Info.IsSecondary || !secondary.Info.IsSecondary)throw new InvalidDataException("Primary/secondary identity mismatch.");
         bool timed = timedSourceAnimations || secondary.Info.Callback == "InitTilesetAnim_Rustboro";
-        var tracks = ReadAnimations(source, animationSource, primary.Info.Callback, timed).Concat(ReadAnimations(source, animationSource, secondary.Info.Callback, timed)).ToArray();
+        var tracks = ReadAnimations(source, animationSource, primary.Info.Callback, timed, timedAnimationTracks)
+            .Concat(ReadAnimations(source, animationSource, secondary.Info.Callback, timed, timedAnimationTracks)).ToArray();
+        if (timedAnimationTracks?.Except(tracks.Select(track => track.Name)).ToArray() is { Length: > 0 } missingTracks)
+            throw new InvalidDataException("Unknown animation tracks: " + string.Join(", ", missingTracks));
         MapAnimationState.Validate(tracks);
         ushort[][] palettes = Enumerable.Range(0, paletteTotal).Select(bank => ReadPalette(source.Text(bank < primaryPalettes ? primary.Palettes[bank] : secondary.Palettes[bank]))).ToArray();
         var mapWords = Words(source.Bytes(layout.GetProperty("blockdata_filepath").GetString()!));
@@ -127,7 +131,10 @@ public static class MapImporter
         var indices = atlas.ToDictionary(a => (a.TileId,a.Palette),a => a.Index);
         var draw = pending.OrderBy(p => p.Bg).ThenBy(p => p.Y).ThenBy(p => p.X).Select(p => new DrawCell(p.X,p.Y,p.Bg,p.Tile.Raw,indices[(p.Tile.TileId,p.Tile.Palette)],p.Tile.FlipH,p.Tile.FlipV)).ToArray();
         var border = Words(source.Bytes(layout.GetProperty("border_filepath").GetString()!));
-        return new(new(1,mapName,width,height,"emerald",primaryTiles,primaryMetatiles,primaryPalettes,header,layout,border,[primary.Info,secondary.Info],cells,metatiles,draw,atlas,palettes,tracks,source.Sources,gaps.ToArray(),timed ? "Source base tiles at load; counter starts at zero; increment then queued indexed uploads at fixed 60 Hz; reset on map load." : "Static first declared frame per imported animation track; frame order and timing retained, not played.","JASC → BGR555 → replicated RGB5; palette index 0 transparent on all BG; backdrop black."),atlasWidth,atlasHeight,rgba);
+        string animationPolicy = timed ? "Source base tiles at load; counter starts at zero; increment then queued indexed uploads at fixed 60 Hz; reset on map load."
+            : timedAnimationTracks is { Count: > 0 } ? "Selected tracks play source indexed uploads at fixed 60 Hz; remaining tracks retain the first declared frame."
+            : "Static first declared frame per imported animation track; frame order and timing retained, not played.";
+        return new(new(1,mapName,width,height,"emerald",primaryTiles,primaryMetatiles,primaryPalettes,header,layout,border,[primary.Info,secondary.Info],cells,metatiles,draw,atlas,palettes,tracks,source.Sources,gaps.ToArray(),animationPolicy,"JASC → BGR555 → replicated RGB5; palette index 0 transparent on all BG; backdrop black."),atlasWidth,atlasHeight,rgba);
     }
 
     private sealed record TilesetData(TilesetInfo Info, IndexedImage Image, ushort[] Words, ushort[] Attributes, string[] Palettes);
@@ -150,7 +157,8 @@ public static class MapImporter
         if (words.Length % 8 != 0 || attributes.Length != words.Length / 8)throw new InvalidDataException("Metatile/attribute count mismatch.");
         return new(new(id,Field("isSecondary") == "TRUE",tilePath,tileCount,meta,attrs,Field("callback")),image,words,attributes,palettes);
     }
-    private static AnimationTrack[] ReadAnimations(SourceBundle source,string text,string init,bool timed)
+    private static AnimationTrack[] ReadAnimations(SourceBundle source,string text,string init,bool timed,
+        IReadOnlySet<string>? timedTracks)
     {
         if (init == "NULL")return [];
         string Body(string name) => Match(text,@"\b"+Regex.Escape(name)+@"\([^;{}]*\)\s*\{(.*?)\}").Groups[1].Value;
@@ -169,7 +177,7 @@ public static class MapImporter
             if (frames.Length == 0)throw new InvalidDataException("Empty animation.");foreach (string frame in frames)source.Bytes(frame);
             int destination = int.Parse(upload.Groups[2].Value), count = int.Parse(upload.Groups[3].Value), period = int.Parse(request.Groups[4].Value), phase = int.Parse(request.Groups[2].Value);
             var track = new AnimationTrack(callback,queue,destination,count,period,phase,frames,"First frame frozen; source sequence retained.");
-            if (timed)track = track with { Policy="Increment before callback; source indexed uploads", Program=Program(source,frames,count,Enumerable.Range(0,256).Where(t=>t%period==phase).Select(t=>new AnimationUpload(t,t/period%frames.Length,destination)).ToArray()) };
+            if (timed || timedTracks?.Contains(queue) == true)track = track with { Policy="Increment before callback; source indexed uploads", Program=Program(source,frames,count,Enumerable.Range(0,256).Where(t=>t%period==phase).Select(t=>new AnimationUpload(t,t/period%frames.Length,destination)).ToArray()) };
             tracks.Add(track);
         }
         return tracks.ToArray();

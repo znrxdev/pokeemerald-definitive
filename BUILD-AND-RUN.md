@@ -58,7 +58,9 @@ $env:PYTHONPATH = (Resolve-Path 'docs/continuity/2026-11-28/forge-installation/s
 
 Cada `map.json` puede expresar su geometría con `rows` o apuntar a un archivo contiguo con `"tiled_map": "terreno.tmj"`. En Tiled crea un mapa ortogonal finito con celdas de 16 × 16, un tileset y una capa de teselas llamada `Terrain`. Guarda el JSON con datos de capa sin comprimir. El ID local de la tesela se corresponde con `tiles[*].index`. El PNG o atlas declarado en `map.json` aporta el arte, y `tiles` conserva las colisiones y los comportamientos de terreno. La primera versión admite una capa completa con teselas sin transformaciones. Los actores, carteles, puertas y enlaces se definen en los campos habituales de Forge. [Formato JSON de Tiled](https://doc.mapeditor.org/en/stable/reference/json-map-format/) · [IDs de teselas](https://doc.mapeditor.org/en/stable/reference/global-tile-ids/)
 
-Para generar el lote en una carpeta local, copia una vez el código de Forge al área de trabajo y ejecuta el compilador con un nombre de destino disponible.
+### Preparar e integrar un lote
+
+Copia una vez el código de Forge al área de trabajo y compila el host en Debug. Usa la variable `EMERALD_GODOT_EXE` de la guía de exportación y un nombre de lote disponible.
 
 ```powershell
 $forgeInstall = '.artifacts/forge-installation'
@@ -66,10 +68,21 @@ if (-not (Test-Path -LiteralPath $forgeInstall)) {
     Copy-Item -LiteralPath 'docs/continuity/2026-11-28/forge-installation' -Destination $forgeInstall -Recurse
 }
 $env:PYTHONPATH = (Resolve-Path "$forgeInstall/src").Path
-& $forgePython -B tools/forge/project_maps.py . lote-mapas
+dotnet build src/Emerald.Godot/Emerald.Godot.csproj -c Debug
+& $forgePython -B tools/forge/project_map_batch.py . lote-mapas --godot $env:EMERALD_GODOT_EXE
 ```
 
-El resultado queda bajo `.artifacts/forge-output/lote-mapas/compiled/`. La integración en una distribución requiere los catálogos del host, los recursos de mapa de Godot y una prueba de navegación. `--check` comprueba las entradas sin promover mapas.
+Forge compila los mapas de `WorldExtensions.json`. El lote compara conexiones y puertas con el catálogo integrado, construye las escenas y los TileSets con el constructor del juego en un proyecto headless aislado y valida el manifiesto. La salida queda en `.artifacts/forge-output/lote-mapas/`. Si contiene cambios, `integrate.patch` incluye los archivos generados y pasa `git apply --check`. Revisa el parche y aplícalo en el checkout con las mismas entradas mediante `git apply .artifacts/forge-output/lote-mapas/integrate.patch`. Prueba desde `BootHost.tscn` el cruce de cada entrada afectada antes de exportar.
+
+Para usar Emerald.MapImport con un paquete local, añade `--source` y una opción `--map` por mapa. Este ejemplo reimporta dos mapas registrados con las fuentes del repositorio.
+
+```powershell
+& $forgePython -B tools/forge/project_map_batch.py . lote-fuente-local --godot $env:EMERALD_GODOT_EXE --source content/original --map Route101 --map OldaleTown
+```
+
+El importador conserva las pistas animadas y los metatiles adicionales de mapas registrados y comprueba que su cabecera se mantenga. Para mapas nuevos, el lote prepara el registro, los callbacks y los programas en los catálogos que el juego ya carga. El compilador rechaza el parche si faltan destinos, retornos de conexiones, gráficos de actores o servicios de eventos que el host pueda ejecutar. Un mapa nuevo requiere las dependencias de su paquete, incluyendo tilesets y scripts compartidos. Revisa las condiciones de uso del paquete antes de compartir la salida. [Procedencia](docs/licenses/ASSET-PROVENANCE.md)
+
+### Revisar el catálogo integrado
 
 Para revisar el catálogo que ya está en el repositorio, usa el mismo entorno de Forge.
 
@@ -78,3 +91,12 @@ Para revisar el catálogo que ya está en el repositorio, usa el mismo entorno d
 ```
 
 La salida JSON indica los recursos presentes, las conexiones, las puertas y los bloqueos de eventos agrupados por comando. El camino desde la entrada usa el grafo estático. El acceso efectivo en campaña también depende de eventos y flags. Los programas compilados en otros paquetes se enumeran como alternativas potenciales.
+
+| Pendiente | Dependencia comprobada |
+| --- | --- |
+| Ruta 104 | El checkout declara su layout y conserva sus tilesets General y Rustboro. La referencia histórica `origin/phase2/native-runtime` enumera las cabeceras, bloques y scripts de la ruta y sus interiores. El clon parcial activo carece de la cabecera, del bloque principal y de los scripts de Ruta 104. Las conexiones de Petalia y Férrica se desvían hoy hacia EstuaryTrail mediante `WorldExtensions.json`. Integrar una ruta que las use requiere revisar esos enlaces y los retornos, junto con los interiores y el bosque. [Rama nativa](https://github.com/znrxdev/pokeemerald-definitive/tree/phase2/native-runtime) |
+| Eventos de Ruta 104 | La referencia de Expansion incluye callbacks de transición y por variable, combates dobles de entrenadores, combates con continuación, revanchas y registro de contactos. El importador acepta los dos tipos de callback, pero su IR de entrenador admite combates individuales básicos y sin introducción. Quedan por vincular `trainerbattle_double`, la variante de cuatro argumentos de `trainerbattle_single`, `trainerbattle_rematch` y `register_matchcall`. Falta comprobar el guion de la revisión local cuando se disponga de un paquete autorizado. [Guion técnico de referencia](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/data/maps/Route104/scripts.inc) |
+| Destinos de puertas y Ruta 103 | Faltan los segundos pisos de los Centros Pokémon de Oldale, Petalia y Férrica, la entrada a Altering Cave y el enlace este de Ruta 103 hacia Ruta 110. La política de mantenimiento cubre las tres escaleras en la campaña. Los mapas destino figuran en la rama nativa, con sus bloques principales ausentes del checkout actual. |
+| Atlas de Villa Raíz | Las celdas `(4, 13)` y `(5, 13)` usan los metatiles 586 y 587. Ocho referencias de su capa inferior apuntan a teselas fuera de la hoja secundaria declarada y al banco 14, fuera de los 13 bancos que carga el tileset normal. Siguen marcadas como huecos mientras no se identifique una fuente válida para esa capa. Las celdas y su colisión se preservan. |
+
+La referencia de Expansion sirve para comprobar formatos y comandos. La redistribución de cada plano, imagen y guion requiere su propio permiso. El lote puede prepararse con un paquete local que el propietario pueda usar y deja los resultados fuera de la distribución vigente. [Herramientas y formatos de Expansion](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/INSTALL.md) · [Procedencia](docs/licenses/ASSET-PROVENANCE.md)

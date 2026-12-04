@@ -50,6 +50,8 @@ foreach (var argument in args.Where(argument => argument.StartsWith("--dialogue=
 }
 string macro=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(root,"data/scripts/std_msgbox.inc"))));
 var bundle=new SourceEventBundle(1,entries.ToArray(),dialogues.Values.ToArray(),macro);var catalogue=new EventContentCatalog(bundle,movementEnabled:timed,trainerBattlesEnabled:args.Contains("--trainer-battles"),sourceObjectsEnabled:args.Contains("--source-objects"),sceneServicesEnabled:args.Contains("--scene-services"));
+bool requireExecutable = args.Contains("--require-executable");
+var blocked = requireExecutable ? new List<string>() : null;
 int supported=0,guarded=0;
 foreach(var entry in entries)
 {
@@ -67,7 +69,17 @@ foreach(var entry in entries)
         }
         catalogue.GetExecutable(entry.Id,declaredContext);supported++;
     }
-    catch(NotSupportedException){}
+    catch (NotSupportedException error)
+    {
+        blocked?.Add($"{entry.Id}: {error.Message}");
+    }
+}
+if (blocked is { Count: > 0 })
+{
+    foreach (string failure in blocked)
+        Console.Error.WriteLine(failure);
+    Environment.ExitCode = 1;
+    return;
 }
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);File.WriteAllText(output,JsonSerializer.Serialize(bundle,EventContentCatalog.JsonOptions));
 Console.WriteLine($"SOURCE_EVENTS events={entries.Count} executable={supported} guarded={guarded} validation=HOST_CAPABILITIES_NOT_GAMEPLAY dialogues={dialogues.Count} macro={macro}");

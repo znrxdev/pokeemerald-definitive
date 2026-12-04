@@ -36,6 +36,15 @@ Check("K","Attributes preserved without losing unused bits",() => town.Map.Metat
 Check("K","Header events preserved",() => town.Map.Header.GetProperty("object_events").GetArrayLength() == 8 && town.Map.Header.GetProperty("warp_events").GetArrayLength() == 3 && town.Map.Header.GetProperty("bg_events").GetArrayLength() == 4 && town.Map.Header.GetProperty("connections").GetArrayLength() == 1);
 Check("K","Warp direct fixture",() => town.Map.Header.GetProperty("warp_events")[2].GetProperty("x").GetInt32() == 7 && town.Map.Header.GetProperty("warp_events")[2].GetProperty("y").GetInt32() == 16);
 Check("K","Animation metadata and declared sequence",() => town.Map.Animations.Length == 5 && town.Map.Animations.Single(a => a.DestinationTile == 508).Frames.Select(Path.GetFileName).SequenceEqual(new[]{"0.png","1.png","0.png","2.png"}));
+const string flowerTrack = "QueueAnimTiles_General_Flower";
+var selective = MapImporter.Import(new SourceBundle(root), "Route101",
+    timedAnimationTracks: new HashSet<string>(StringComparer.Ordinal) { flowerTrack });
+Check("K", "Selected source track keeps other atlas animation tracks static", () =>
+    selective.Map.Animations.Where(track => track.Program is not null).Select(track => track.Name).SequenceEqual([flowerTrack]) &&
+    selective.Map.Animations.Single(track => track.Name == flowerTrack).Program!.Uploads[1] == new AnimationUpload(16, 1, 508));
+Check("K", "Unknown timed source track is rejected", () =>
+    Reject(() => MapImporter.Import(new SourceBundle(root), "Route101",
+        timedAnimationTracks: new HashSet<string>(StringComparer.Ordinal) { "UnknownTrack" })));
 var second = MapImporter.Import(new SourceBundle(root),"LittlerootTown",true);
 Check("L","IR byte determinism",() => JsonSerializer.Serialize(town.Map,MapJson.Options) == JsonSerializer.Serialize(second.Map,MapJson.Options));
 Check("L","Atlas byte determinism",() => PngCodec.WriteRgba(town.AtlasWidth,town.AtlasHeight,town.AtlasRgba).SequenceEqual(PngCodec.WriteRgba(second.AtlasWidth,second.AtlasHeight,second.AtlasRgba)));
