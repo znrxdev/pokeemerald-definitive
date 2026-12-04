@@ -1,0 +1,11 @@
+---
+name: emerald-architecture
+description: Diseña o refactoriza contratos C# entre dominio, sesiones y Godot. Úsala al cambiar límites de módulos, propiedad del estado o compatibilidad de partidas.
+---
+
+# Arquitectura y persistencia
+
+- Ubica la regla en [Core](../../../src/Emerald.Core), [Battle](../../../src/Emerald.Battle) o [World](../../../src/Emerald.World). [Application](../../../src/Emerald.Application) coordina sesiones y flujo. [Godot](../../../src/Emerald.Godot) recibe entradas, representa el estado y adapta las dependencias del host. Mantén la dirección de dependencias al refactorizar.
+- Revisa los llamadores y las pruebas de comportamiento del contrato. Expón una operación que resuelva un caso de uso completo y deja los pasos internos en el módulo. Haz explícitos sus datos requeridos, el orden relevante y el resultado cuando se rechaza una operación. Inyecta dependencias cuando el límite tenga una necesidad concreta de sustitución.
+- Usa `TraversalSession` para el estado y las transiciones del jugador y `OverworldSessionOwner` para su ciclo de vida en Godot. Si cambia el guardado, revisa `GameSaveStore`, `GameSaveJson` y `GameSaveValidation` como un flujo. Usa fixtures de prueba para comprobar lectura de partidas anteriores, guardado y carga y rechazo de datos inválidos.
+- Si la estructura impide cubrir el comportamiento, separa primero el refactor que preserva el contrato cuando eso facilite revisarlo. Registra el motivo de una decisión difícil de revertir en la documentación del sistema al que afecta.
