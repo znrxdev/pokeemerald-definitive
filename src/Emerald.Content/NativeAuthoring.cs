@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Emerald.Content;
 
 public readonly record struct NativeRegion(int X, int Y, int Width, int Height)
@@ -26,4 +28,8 @@ public sealed record NativePrefab(string Id, string Name, string Category, strin
 public enum NativeBrushKind { Uniform, Edges }
 public sealed record NativeTerrainTileRule(int Mask, string Tile);
 public sealed record NativeTerrainBrush(string Id, string Name, string Category, string Tileset,
-    NativeBrushKind Kind, NativeTerrain? Navigation, NativeTerrainTileRule[] Tiles, string Provenance);
+    NativeBrushKind Kind, NativeTerrain? Navigation, NativeTerrainTileRule[] Tiles, string Provenance)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ConnectionGroup { get; init; }
+}

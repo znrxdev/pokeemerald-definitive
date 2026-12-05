@@ -12,7 +12,9 @@ public partial class TraversalHost
     private const string ForgeProofGarden = "MAP_FORGE_GARDEN";
     private const string ForgeProofTerrace = "MAP_FORGE_TERRACE";
     private const string ForgeProofCabin = "MAP_FORGE_CABIN";
+    private const string CompositionDemo = "forge-creekside-composition";
     private static string ForgeProofFlag => NativeWorldAdapter.FlagKey("met-guide");
+    private static string TrailNotice => NativeWorldAdapter.VariableKey("read-trail-notice");
 
     private async void RunForgeProof(string mode)
     {
@@ -33,7 +35,8 @@ public partial class TraversalHost
                 throw new InvalidOperationException("Forge did not open through the normal campaign services.");
             if (mode is "write" or "edited") await ProveForgeTraversal(garden, terrace, cabin, gardenDoor, mode == "edited", gameArtwork);
             else if (_session.WorldSnapshot.Position != gardenDoor ||
-                     !_session.WorldSnapshot.Flags.Contains(ForgeProofFlag) || _session.GameState.Inventory.Count(ItemId.Potion) != 31)
+                     !_session.WorldSnapshot.Flags.Contains(ForgeProofFlag) || _session.GameState.Inventory.Count(ItemId.Potion) != 31 ||
+                     _forgeLaunch!.Package.Project.Id == CompositionDemo && _session.WorldSnapshot.Vars.GetValueOrDefault(TrailNotice) != 1)
                 throw new InvalidOperationException("The package did not restore native position and event state.");
 
             await CaptureForgeViewport($"forge-{mode}-final");
@@ -55,7 +58,9 @@ public partial class TraversalHost
         if (_session.WorldSnapshot.Position != new MapPosition(garden.Id, 2, 4) || File.Exists(SaveFile))
             throw new InvalidOperationException("Use a fresh Forge playtest session on the sample.");
         int supplies = _session.GameState.Inventory.Count(ItemId.Potion);
-        bool semantic = _forgeLaunch?.Package.Project.Id == "forge-creekside-semantic";
+        string? packageId = _forgeLaunch?.Package.Project.Id;
+        bool composition = packageId == CompositionDemo;
+        bool semantic = composition || packageId == "forge-creekside-semantic";
         if (gameArtwork)
         {
             var guide = garden.Objects.Single(actor => actor.LocalId == "guide");
@@ -66,8 +71,9 @@ public partial class TraversalHost
             var flowers = ground.GetCellAtlasCoords(new(9, 3));
             if (ground.TileSet.GetSource(0) is not TileSetAtlasSource atlas || atlas.GetTileAnimationFramesCount(flowers) != 4)
                 throw new InvalidOperationException("The authored flower tile did not retain the original animation frames.");
-            if (semantic && atlas.GetTileAnimationFramesCount(ground.GetCellAtlasCoords(new(13, 3))) != 4)
-                throw new InvalidOperationException("The authored waterfall did not retain its source animation.");
+            if (composition && _forgeLaunch!.Package.Project.Maps.Single(map => map.Id == garden.Id).Terrain
+                .Count(terrain => terrain == Emerald.Content.NativeTerrain.Water) != (studioEdited ? 21 : 18))
+                throw new InvalidOperationException("Creekside must have only the single rounded pond.");
         }
         await ForgeCollision("Right", "Terrain");
         await ForgeCollision("Up", "Object");
@@ -118,18 +124,21 @@ public partial class TraversalHost
             if (canopy.GetCellSourceId(new(5, 0)) < 0 || canopy.ZIndex <= _actorLayer.ZIndex)
                 throw new InvalidOperationException("The walkable house roof must draw above the actor layer.");
             await CaptureForgeViewport("forge-roof-foreground");
+            if (composition) await ProveTreeForeground(garden);
             await WalkForgeRoute(garden, 9, 8);
             await ForgeCollision("Right", "UnsupportedMode");
             await CaptureForgeViewport("forge-pond-shore");
         }
 
-        var edge = Enumerable.Range(0, garden.Height).Select(y => (From: garden.Cell(garden.Width - 1, y), To: terrace.Cell(0, y)))
+        var edge = Enumerable.Range(0, garden.Height).OrderBy(y => Math.Abs(y - (composition ? 5 : 4)))
+            .Select(y => (From: garden.Cell(garden.Width - 1, y), To: terrace.Cell(0, y)))
             .First(pair => pair.From is { } from && pair.To is { } to && AllowedForgeStep(from, to, Facing.Right));
         await WalkForgeRoute(garden, edge.From!.X, edge.From.Y);
         if (gameArtwork) await WaitForge(() => _followerSprite?.Visible == true, "show the campaign follower on the authored route");
         await ForgeStep(Facing.Right);
         if (_session.Snapshot.Map != terrace.Id) throw new InvalidOperationException("The east connection did not enter the terrace.");
         await CaptureForgeViewport("forge-terrace");
+        if (composition) await ProveTrailNotice(terrace);
         await ForgeStep(Facing.Left);
         if (_session.Snapshot.Map != garden.Id) throw new InvalidOperationException("The west connection did not return to the garden.");
 
@@ -187,6 +196,11 @@ public partial class TraversalHost
     private async Task ForgeDialogue(string text, string image)
     {
         TrainerProofKey(Key.Z);
+        await AcknowledgeForgeDialogue(text, image);
+    }
+
+    private async Task AcknowledgeForgeDialogue(string text, string image)
+    {
         await WaitForge(() => _session.Events!.Snapshot.Dialogue?.RawText == text && _campaignOverlay?.DialogueVisible == true,
             "open authored dialogue in the campaign window");
         if (!_session.Events!.Snapshot.InputLocked) throw new InvalidOperationException("The dialogue did not own field input.");
@@ -200,6 +214,76 @@ public partial class TraversalHost
             TrainerProofKey(Key.Z);
         }
         await WaitForge(() => _session.SaveBlockedReason is null && !_session.Events!.RequiresNeutralInput, "finish authored dialogue");
+    }
+
+    private async Task ProveTrailNotice(WorldMap orchard)
+    {
+        Inject("Right");
+        await WaitForge(() => _session.WorldSnapshot.Position == new MapPosition(orchard.Id, 1, 5), "reach the Orchard notice");
+        Inject(null);
+        await AcknowledgeForgeDialogue("Stay on the path near the tall grass.", "forge-trail-notice");
+        if (_session.WorldSnapshot.Vars.GetValueOrDefault(TrailNotice) != 1)
+            throw new InvalidOperationException("The authored step trigger did not persist its progression variable.");
+        await ForgeStep(Facing.Left);
+        await ForgeStep(Facing.Right);
+        await ForgeStep(Facing.Left);
+    }
+
+    private async Task ProveTreeForeground(WorldMap map)
+    {
+        await WalkForgeRoute(map, 3, 3);
+        await ForgeStep(Facing.Right);
+        await WaitForge(() => _followerSprite?.Visible == true, "show both actors under the tree");
+        var canopy = _nodes[map.Id].GetNode<TileMapLayer>("canopy");
+        var tree = _placements[map.Id];
+        var origin = new Vector2(tree.X + 3 * 16, tree.Y + 3 * 16) - _camera.GetScreenCenterPosition() + new Vector2(120, 80);
+        var left = new Vector2I((int)origin.X, (int)origin.Y);
+        var right = left + new Vector2I(16, 0);
+        if (!_followerSprite!.Position.IsEqualApprox(new(tree.X + 3 * 16 + 8, tree.Y + 4 * 16)) ||
+            !_avatar.Position.IsEqualApprox(new(tree.X + 4 * 16 + 8, tree.Y + 4 * 16)))
+            throw new InvalidOperationException("The follower and player must stand on adjacent walkable canopy cells.");
+
+        await CaptureForgeViewport("forge-tree-behind");
+        using var composed = await ForgeFrame();
+        try
+        {
+            _actorLayer.Hide();
+            using var canopyOnly = await ForgeFrame();
+            canopy.Hide();
+            using var groundOnly = await ForgeFrame();
+            _actorLayer.Show();
+            using var actorsOnly = await ForgeFrame();
+            foreach (var corner in new[] { left, right })
+            {
+                int exposed = VisiblePixels(actorsOnly, groundOnly, corner);
+                int covered = VisiblePixels(composed, canopyOnly, corner);
+                if (covered == 0 || exposed <= covered)
+                    throw new InvalidOperationException($"The tree should cover part of each actor's sprite (visible {covered}/{exposed}).");
+            }
+        }
+        finally
+        {
+            _actorLayer.Show();
+            canopy.Show();
+        }
+        await ForgeCollision("Down", "Terrain");
+        await WalkForgeRoute(map, 3, 6);
+        await CaptureForgeViewport("forge-tree-in-front");
+
+        static int VisiblePixels(Image actors, Image empty, Vector2I at)
+        {
+            int changed = 0;
+            for (int y = at.Y; y < at.Y + 16; y++)
+            for (int x = at.X; x < at.X + 16; x++)
+                if (actors.GetPixel(x, y) != empty.GetPixel(x, y)) changed++;
+            return changed;
+        }
+    }
+
+    private async Task<Image> ForgeFrame()
+    {
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        return _viewport.GetTexture().GetImage();
     }
 
     private async Task ForgeStep(Facing direction)

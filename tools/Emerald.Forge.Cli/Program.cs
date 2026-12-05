@@ -36,13 +36,13 @@ internal static class ForgeCli
           map remove-actor MAP ACTOR
           map put-event MAP EVENT.json
           map remove-event MAP EVENT
-          map render MAP --output FILE.png [--grid] [--collision] [--elevation] [--markers] [--crop X,Y,W,H]
+          map render MAP --output FILE.png [--grid] [--collision] [--elevation] [--markers] [--crop X,Y,W,H] [--scale 1-8]
           world apply CHANGES.json [--dry-run] [--expected-hash SHA256]
           world validate
           tileset list
           tileset inspect TILESET [--output FILE.png]
           prefab list
-          prefab inspect PREFAB [--output FILE.png]
+          prefab inspect PREFAB [--output FILE.png] [--scale 1-8]
           prefab extract MAP PREFAB --legacy CHECKOUT --region X,Y,W,H --output FILE.json [--name NAME] [--category NAME] [--anchor X,Y]
           prefab add FILE.json
           terrain list
@@ -209,14 +209,16 @@ internal static class ForgeCli
             layers = map.Layers.Select(l => new { l.Id, l.Foreground, tile = l.Tiles[index] }),
             prefabs = source.PrefabInstances.Where(p => ForgeWorkspace.Footprint(ForgeWorkspace.Prefab(project, p.Prefab), p.At).Contains(point)),
             brushes = source.Authoring?.Terrain.Where(t => t.Cells.Contains(point)).Select(t => t.Brush).ToArray() ?? [],
-            actors = map.Actors.Where(a => a.At == point), warps = map.Warps.Where(w => w.At == point) };
+            actors = map.Actors.Where(a => a.At == point), warps = map.Warps.Where(w => w.At == point),
+            stepTriggers = (map.StepTriggers ?? []).Where(trigger => trigger.At == point) };
     }
 
     private static object InspectPrefab(Arguments fields, ForgeProjectFile source, string id)
     {
         var prefab = ForgeWorkspace.Prefab(source.Project, id);
         string? output = fields.Get("output");
-        if (output is not null) output = WriteImage(output, ForgeWorkspace.RenderPrefab(source, prefab));
+        if (output is not null) output = WriteImage(output, ScalePreview(fields, ForgeWorkspace.RenderPrefab(source, prefab)));
+        else if (fields.Has("scale")) throw new ArgumentException("Choose --output FILE.png when scaling a prefab preview.");
         return new { prefab, output };
     }
 
@@ -292,8 +294,23 @@ internal static class ForgeCli
                 throw new ArgumentException("Use --crop X,Y,WIDTH,HEIGHT in map cells.");
             image = ForgeWorkspace.Crop(image, values[0] * cell, values[1] * cell, values[2] * cell, values[3] * cell);
         }
+        image = ScalePreview(fields, image);
         string output = WriteImage(fields.Require("output"), image);
         return new { map, output, image.Width, image.Height };
+    }
+
+    private static ForgeImage ScalePreview(Arguments fields, ForgeImage image)
+    {
+        int scale = Int(fields.Get("scale") ?? "1");
+        if (scale is < 1 or > 8) throw new ArgumentException("Choose an integer preview scale from 1 to 8.");
+        if (scale == 1) return image;
+        int width = image.Width * scale, height = image.Height * scale;
+        if (width > 4096 || height > 4096) throw new ArgumentException("Crop the preview before scaling beyond 4096 pixels.");
+        var pixels = new byte[width * height * 4];
+        for (int y = 0; y < height; y++)
+        for (int x = 0; x < width; x++)
+            image.Rgba.AsSpan((y / scale * image.Width + x / scale) * 4, 4).CopyTo(pixels.AsSpan((y * width + x) * 4, 4));
+        return new(width, height, pixels);
     }
 
     private static string WriteImage(string path, ForgeImage image)
@@ -387,7 +404,7 @@ internal static class ForgeCli
     {
         private static readonly HashSet<string> Switches = ["json", "dry-run", "grid", "collision", "elevation", "markers", "erase"];
         private static readonly HashSet<string> ValueOptions =
-            ["project", "legacy", "tileset", "name", "map", "size", "expected-hash", "output", "crop", "spawn", "game", "at", "region", "anchor", "category", "offset", "to", "previous"];
+            ["project", "legacy", "tileset", "name", "map", "size", "expected-hash", "output", "crop", "spawn", "game", "at", "region", "anchor", "category", "offset", "to", "previous", "scale"];
         private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
         public string[] Positionals { get; }
 
@@ -438,8 +455,9 @@ internal static class ForgeCli
                 ["map", "put-actor", ..] => ["previous", "dry-run", "expected-hash"],
                 ["map", "put-event" or "remove-actor" or "remove-event", ..] => ["dry-run", "expected-hash"],
                 ["prefab", "extract", ..] => ["region", "output", "name", "category", "anchor"],
-                ["map", "render", ..] => ["output", "crop", "grid", "collision", "elevation", "markers"],
-                ["tileset" or "prefab", "inspect", ..] or ["content", "build", ..] => ["output"],
+                ["map", "render", ..] => ["output", "crop", "grid", "collision", "elevation", "markers", "scale"],
+                ["prefab", "inspect", ..] => ["output", "scale"],
+                ["tileset", "inspect", ..] or ["content", "build", ..] => ["output"],
                 ["map", "playtest", ..] => ["spawn", "game", "output"],
                 _ => []
             };

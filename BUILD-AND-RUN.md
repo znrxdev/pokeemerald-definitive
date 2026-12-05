@@ -94,7 +94,11 @@ En Studio, **Open legacy…** recibe la raíz del repositorio. Abre Ruta 101, Pe
 
 La paleta ofrece **Raw tiles**, **Prefabs** y **Terrain brushes**. Usa **Prefabs** para colocar una huella completa y **Inspect** para moverla, sustituirla o retirarla. En un mapa legado, **Extract prefab…** exporta la región que arrastres, incluidas capas, colisión, elevación y anclajes locales de puertas. Importa la definición en un proyecto con el mismo tileset. **Paint manual overrides** edita el resultado de una composición sin cambiar su definición. **Clear cell overrides** recupera la composición de esa celda.
 
+**Standalone Tree** incluye la punta de la copa, el tronco y la sombra en una huella de 2 × 3. El jugador y su seguidor pueden pasar detrás de la copa. Para una hilera de bosque usa **Left End**, tantos tramos **Middle** como necesites y **Right End**. La vista aislada y la referencia integrada se pueden ampliar por vecino más cercano con `--scale`.
+
 **Pond Water** resuelve el centro, los cuatro lados y las cuatro esquinas exteriores. Al pintar o borrar se recalculan las celdas vecinas. Studio y CLI rechazan la pincelada completa cuando una forma requiere una pieza que el tileset no contiene. Para el estanque de Petalburg, el proyecto usa el banco completo de `content/original` si el paquete local está disponible.
+
+**Sand Path** usa bordes y esquinas de Petalburg. Pinta al menos dos celdas de ancho. El pincel usa el mismo grupo de conexión en Creekside y Orchard para conservar la orilla al cruzar de un mapa a otro.
 
 Selecciona una celda y abre **NPC at selected cell…** para buscar y previsualizar un sprite del catálogo de campaña, definir su posición y asignarle un evento. **Events…** edita las acciones, su orden y las ramas. **Links…** muestra la alineación de bordes y crea conexiones o puertas recíprocas. Seleccionar el anclaje de una casa rellena el origen de la puerta.
 
@@ -102,22 +106,25 @@ La distribución de Studio incluye la CLI en `build/forge-studio/windows-x64/cli
 
 ```powershell
 $forge = 'build/forge-studio/windows-x64/cli/forge.exe'
-$project = '.artifacts/forge/creekside-semantic/project.json'
+$project = '.artifacts/forge/creekside-composition/project.json'
 & $forge map inspect MAP_ROUTE101 --legacy . --json
-& $forge demo create --legacy . --output .artifacts/forge/creekside-semantic
-& $forge prefab inspect petalburg-house --project $project --output .artifacts/house-preview.png
+& $forge demo create --legacy . --output .artifacts/forge/creekside-composition
+& $forge prefab inspect hoenn-tree --project $project --scale 3 --output .artifacts/tree-preview.png
+& $forge map render MAP_RUSTBORO_CITY --legacy . --crop 25,25,4,5 --scale 3 --output .artifacts/tree-reference.png
 & $forge map paint-terrain MAP_FORGE_CREEK pond-water --region 15,7,2,3 --project $project --dry-run
 & $forge map cell MAP_FORGE_CREEK 3 4 --project $project --json
-& $forge map render MAP_FORGE_CREEK --project $project --collision --markers --output .artifacts/creekside-preview.png
+& $forge map render MAP_FORGE_CREEK --project $project --scale 3 --output .artifacts/creekside-preview.png
 & $forge world validate --project $project
 & $forge map playtest MAP_FORGE_CREEK --project $project
 ```
 
-`demo create` prepara los mapas en una carpeta nueva o vacía. `Jugar-Forge.cmd` crea la demostración si hace falta y abre el juego. Usa **Z** con el guía, sigue la senda hacia Orchard Lookout y usa la puerta del taller para ir y volver. Abre **BAG**, **SAVE**, **OPTION** y **DEV OPTIONS** desde la pausa habitual. El paquete arranca mediante `BootHost` con los servicios, el diálogo, la tipografía, las animaciones y el audio de campaña. La revisión semántica usa el ID `forge-creekside-semantic` y tiene su propio guardado y preferencias bajo `developer/saves/forge` y `developer/config/forge`.
+`demo create` prepara los mapas en una carpeta nueva o vacía. `Jugar-Forge.cmd` crea la demostración si hace falta y abre el juego. Usa **Z** con el guía, sigue la senda hacia Orchard Lookout y usa la puerta del taller para ir y volver. Abre **BAG**, **SAVE**, **OPTION** y **DEV OPTIONS** desde la pausa habitual. El paquete arranca mediante `BootHost` con los servicios, el diálogo, la tipografía, las animaciones y el audio de campaña. La geometría revisada usa el ID `forge-creekside-composition` y tiene sus propios guardados y preferencias bajo `developer/saves/forge` y `developer/config/forge`.
 
 Reconstruye el paquete y reinicia el juego para ensayar una edición. `map playtest` abre el mapa seleccionado en su entrada. Al abrir un manifiesto guardado sin `--forge-spawn`, el juego retoma la posición guardada. La sesión Forge permite las herramientas de la partida activa. Los escenarios manuales se abren desde `Jugar-desarrollo.cmd`.
 
 ### Editar y preparar paquetes
+
+Un disparador de paso puede llamar a un evento nativo al pisar una celda válida con el valor indicado de una variable. En Orchard Lookout aparece un aviso al primer paso sobre la celda `(1,5)`. Se configura con `map apply` y se localiza en **Objects** y en el inspector de Studio. El evento puede actualizar la variable para limitarse a la primera visita.
 
 - El documento `project.json` usa `schemaVersion: 1`. Cada mapa tiene teselas por capa, terreno y altura por celda, en orden de izquierda a derecha y de arriba abajo. Las teselas de los atlas tienen 16 × 16 píxeles y se identifican por ID. Un valor nulo deja una celda visual transparente. Las alturas omitidas valen 3.
 - `project init` crea un proyecto con un descriptor de tileset y su PNG ya en la carpeta del proyecto. `project from-legacy MAP --legacy . --output CARPETA` parte de un atlas integrado. `map create` añade un mapa a un proyecto existente. `map apply` admite cambios de tamaño, nombre, capas, spawn, actores, eventos, conexiones, portales y una lista `paint` de rectángulos inclusivos. Usa `world apply` para validar ambos extremos de un enlace en una sola operación.

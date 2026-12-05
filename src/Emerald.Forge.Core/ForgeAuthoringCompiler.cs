@@ -59,6 +59,8 @@ public static partial class ForgeWorkspace
                     rule.Tile is null || !tileIds.Contains(rule.Tile)) ||
                 !masks.Contains(0) || brush.Kind == NativeBrushKind.Uniform && masks.Count != 1)
                 throw AuthoringError("brush-pattern", brush.Id, "A brush needs a valid default tile and unique rules for its tileset.");
+            if (brush.ConnectionGroup is { } group && (brush.Kind != NativeBrushKind.Edges || !NativeContentValidation.IsId(group)))
+                throw AuthoringError("brush-connection-group", brush.Id, "Use a stable connection group ID on an edge brush.");
         }
 
         void CheckResource(string id, string name, string category, string tileset, string provenance)
@@ -97,6 +99,7 @@ public static partial class ForgeWorkspace
             var members = area.Cells.ToHashSet();
             if (members.Count != area.Cells.Length)
                 throw AuthoringError("duplicate-terrain-cell", map.Id, $"Brush '{brush.Id}' contains a repeated cell.");
+            IncludeConnectedBrushCells(project, map, brush, members);
             var tiles = brush.Tiles.ToDictionary(rule => rule.Mask, rule => rule.Tile);
             var layer = Layer("ground", false);
             foreach (var cell in area.Cells)
@@ -186,6 +189,38 @@ public static partial class ForgeWorkspace
         {
             elevations ??= Enumerable.Repeat((byte)3, length).ToArray();
             elevations[index] = value;
+        }
+    }
+
+    private static void IncludeConnectedBrushCells(NativeProject project, NativeMap map, NativeTerrainBrush brush,
+        HashSet<NativePoint> members)
+    {
+        if (brush.ConnectionGroup is not { } group || map.Connections is not { Length: > 0 }) return;
+        foreach (var connection in map.Connections)
+        {
+            if (connection is null) continue;
+            var peer = project.Maps.FirstOrDefault(candidate => candidate?.Id == connection.Map);
+            if (peer?.Authoring?.Terrain is not { Length: > 0 } areas) continue;
+            foreach (var area in areas)
+            {
+                if (area?.Cells is not { } cells ||
+                    !project.TerrainBrushes.Any(item => item.Id == area.Brush && item.ConnectionGroup == group)) continue;
+                foreach (var point in cells)
+                {
+                    if (!peer.Contains(point)) continue;
+                    bool horizontal = connection.Direction is NativeFacing.Left or NativeFacing.Right;
+                    long along = (horizontal ? point.Y : point.X) + (long)connection.Offset;
+                    if (along < 0 || along >= (horizontal ? map.Height : map.Width)) continue;
+                    int local = (int)along;
+                    switch (connection.Direction)
+                    {
+                        case NativeFacing.Right when point.X == 0: members.Add(new(map.Width, local)); break;
+                        case NativeFacing.Left when point.X == peer.Width - 1: members.Add(new(-1, local)); break;
+                        case NativeFacing.Down when point.Y == 0: members.Add(new(local, map.Height)); break;
+                        case NativeFacing.Up when point.Y == peer.Height - 1: members.Add(new(local, -1)); break;
+                    }
+                }
+            }
         }
     }
 

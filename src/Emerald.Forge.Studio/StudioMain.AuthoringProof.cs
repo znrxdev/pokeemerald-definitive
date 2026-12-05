@@ -15,8 +15,11 @@ public sealed partial class StudioMain : Control
             if (Argument(args, "--legacy=") is { } checkout) await VerifyPrefabExtraction(checkout, evidence);
             LoadNative(copy, "MAP_FORGE_CREEK");
             await NextFrame();
+            if (Argument(args, "--legacy=") is { } art && ActiveMap!.PrefabInstances.Any(p => p.Id == "forest-0-11"))
+                VerifyTreeSource(art);
             await VerifyPrefabAuthoring();
             await VerifyTerrainAuthoring();
+            if (_source!.Project.Id == "forge-creekside-composition") await VerifyPathAuthoring();
             string eventId = await VerifyEventAuthoring();
             await VerifyActorAuthoring(eventId);
             await VerifyWarpAuthoring();
@@ -55,6 +58,23 @@ public sealed partial class StudioMain : Control
         }
     }
 
+    private void VerifyTreeSource(string checkout)
+    {
+        var reference = LegacyWorkspace.Render(LegacyWorkspace.Open(checkout, "MAP_RUSTBORO_CITY"));
+        var expected = ForgeWorkspace.Crop(reference, 26 * 16, 26 * 16, 32, 48);
+        foreach (string id in new[] { "hoenn-tree", "route-tree" })
+        {
+            var prefab = ForgeWorkspace.Prefab(_source!.Project, id);
+            var preview = ForgeWorkspace.RenderPrefab(_source, prefab);
+            Require(preview.Width == 32 && preview.Height == 48 && preview.Rgba.AsSpan().SequenceEqual(expected.Rgba),
+                $"The complete {id} preview differs from its Rustboro source pixels.");
+            Require(prefab.Navigation is [NativeTerrain.Walk, NativeTerrain.Walk, NativeTerrain.Blocked,
+                NativeTerrain.Blocked, NativeTerrain.Blocked, NativeTerrain.Blocked] &&
+                prefab.Elevations is [3, 3, 0, 0, 0, 0],
+                "The tree lost the original walkable foreground or trunk collision.");
+        }
+    }
+
     private async Task VerifyPrefabExtraction(string checkout, string evidence)
     {
         LoadLegacy(checkout, "MAP_PETALBURG_CITY");
@@ -84,8 +104,9 @@ public sealed partial class StudioMain : Control
         await Click(CanvasPoint(new(5, 8)));
         Require(InstanceAt(new(5, 8)) is { Id: "hoenn-tree-1", At: { X: 5, Y: 8 } } && InstanceAt(new(7, 8)) is null,
             "Moving the tree did not release its original footprint.");
+        int canopyY = ForgeWorkspace.Prefab(_source!.Project, "hoenn-tree").Height == 3 ? 8 : 9;
         Require(_composedMap!.Layers.Any(layer => layer.Id == "canopy" && layer.Foreground &&
-            layer.Tiles[_composedMap.Index(new(5, 9))] is not null), "The moved tree did not retain canopy depth.");
+            layer.Tiles[_composedMap.Index(new(5, canopyY))] is not null), "The moved tree did not retain canopy depth.");
         await Click(CanvasPoint(new(6, 0)));
         Require(ActiveMap!.PrefabInstances.All(instance => instance.At != new NativePoint(6, 0)),
             "An overlapping stamp was accepted.");
@@ -93,6 +114,9 @@ public sealed partial class StudioMain : Control
 
     private async Task VerifyTerrainAuthoring()
     {
+        foreach (var (x, y, tile) in new[] { (10, 7, "0200"), (12, 7, "0201"), (15, 7, "0202"),
+            (10, 8, "0208"), (12, 8, "0209"), (15, 8, "0210"), (10, 9, "0216"), (12, 9, "0217"), (15, 9, "0218") })
+            VerifyTile(new(x, y), $"metatile-{tile}");
         PickResource(ResourceKind.TerrainBrushes, "pond-water");
         _eraseTerrain.SetPressedNoSignal(true);
         await DragCells(new(15, 7), new(15, 9));
@@ -135,6 +159,24 @@ public sealed partial class StudioMain : Control
         _actorDialog.GetOkButton().EmitSignal(Button.SignalName.Pressed);
         Require(!_actorDialog.Visible && ActiveMap!.Actors.Any(actor => actor.Id == "studio-guide" && actor.Facing == NativeFacing.Up &&
             actor.At == new NativePoint(8, 7) && PreviewActor(actor) is not null), "The NPC's move or facing edit was lost.");
+    }
+
+    private async Task VerifyPathAuthoring()
+    {
+        const string top = "metatile-0281", bottom = "metatile-0297";
+        VerifyTile(new(17, 4), top);
+        VerifyTile(new(17, 5), bottom);
+        var orchard = ForgeWorkspace.MaterializeMap(_source!.Project, "MAP_FORGE_ORCHARD");
+        Require(orchard.Layers[0].Tiles[orchard.Index(new(0, 4))] == top &&
+            orchard.Layers[0].Tiles[orchard.Index(new(0, 5))] == bottom, "The path breaks across the map connection.");
+
+        PickResource(ResourceKind.TerrainBrushes, "survey-path");
+        await DragCells(new(1, 8), new(2, 8));
+        VerifyTile(new(1, 8), "metatile-0296");
+        VerifyTile(new(1, 7), "metatile-0288");
+        await Click(_undoCommand.GetGlobalRect().GetCenter());
+        VerifyTile(new(1, 7), "metatile-0296");
+        VerifyTile(new(1, 8), "metatile-0001");
     }
 
     private async Task VerifyWarpAuthoring()
