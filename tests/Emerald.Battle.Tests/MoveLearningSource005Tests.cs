@@ -47,4 +47,19 @@ public sealed class MoveLearningSource005Tests
         Assert.Throws<ArgumentException>(()=>MoveLearningSession.ForReminder(reminder.Moves,MoveId.WaterGun));
         Assert.Throws<ArgumentException>(()=>MoveLearningSession.ForReminder([],0));
     }
+
+    [Fact]
+    public void ARepeatedMoveInAMultiLevelAwardIsOnlyOfferedAgainWhenUnknown()
+    {
+        LevelUpMove[] moves = [new(7, MoveId.Pound), new(8, MoveId.Pound), new(9, MoveId.Growl)];
+        var accepted = new MoveLearningSession(6, 9, [], moves);
+        Assert.Equal(MoveLearningStatus.Pending, accepted.Resolve());
+        Assert.Equal(MoveId.Growl, accepted.PendingMove);
+        Assert.Equal(MoveLearningStatus.Completed, accepted.Resolve());
+        Assert.Equal(new[] { MoveId.Pound, MoveId.Growl }, accepted.Moves);
+
+        var declined = new MoveLearningSession(6, 9, [], moves);
+        Assert.Equal(MoveLearningStatus.Pending, declined.CancelPendingMove());
+        Assert.Equal(MoveId.Pound, declined.PendingMove);
+    }
 }

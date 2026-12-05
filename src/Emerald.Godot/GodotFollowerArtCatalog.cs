@@ -38,6 +38,9 @@ internal sealed class GodotFollowerArtCatalog
         return _local?.Find(appearance, IsUsable) ?? _integrated.Find(appearance, IsUsable);
     }
 
+    public IReadOnlyList<FollowerAppearance> AvailableAppearances() => Array.AsReadOnly(
+        (_local?.AvailableAppearances(IsUsable) ?? []).Concat(_integrated.AvailableAppearances(IsUsable)).Distinct().ToArray());
+
     public Texture2D Texture(FollowerArt art) => _textures[art.Actor.Texture]!;
 
     private bool IsUsable(FollowerArt art)

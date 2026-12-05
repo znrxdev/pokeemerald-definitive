@@ -33,7 +33,6 @@ public partial class TraversalHost
             GD.Print("SOURCE_SAVE_REJECTED "+ex.GetType().Name);
         }
         _held.Clear();
-        _productPause=true;
         PresentSourceSave008();
     }
 

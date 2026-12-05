@@ -15,7 +15,7 @@ public partial class TraversalHost
     private static string PersistentFingerprint(TraversalSession session) => Convert.ToHexString(SHA256.HashData(
         Encoding.UTF8.GetBytes(JsonSerializer.Serialize(session.CaptureGameSave()))));
 
-    private void ReadGameSaveArguments(string[] args)
+    private void ReadGameSaveArguments(string[] args, bool? developerProfile)
     {
         _gameSaveProof = args.FirstOrDefault(a => a.StartsWith("--gamesave-proof="))?.Split('=', 2)[1];
         if (_gameSaveProof is not (null or "write" or "read")) throw new ArgumentException("Unknown GameSave proof phase.");
@@ -23,7 +23,7 @@ public partial class TraversalHost
         if (_gameSaveProof is not null && string.IsNullOrWhiteSpace(privateDirectory))
             throw new ArgumentException("Cross-process proofs require an explicit private save directory.");
         _launchStorage = GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), args,
-            enterDeveloperMode: _developerScenario is not null);
+            enterDeveloperMode: developerProfile);
         _saveDirectory = _launchStorage.SaveDirectory;
         _saveSlot = _developerScenario?.SaveSlot ?? _launchStorage.SaveSlot;
         _requestedLoad = _launchStorage.DeveloperMode ? null : args.FirstOrDefault(a => a.StartsWith("--load-save="))?.Split('=', 2)[1];
@@ -62,9 +62,10 @@ public partial class TraversalHost
         var loaded = _saveStore.Load(_saveSlot, _session);
         if (!loaded.Success) { _inspect.Text = "Carga rechazada: " + loaded.Reason;if(_normalCampaign&&_campaignSaveStatus is not null)_campaignSaveStatus.Text=_inspect.Text;return true; }
         _session = loaded.Candidate!;
-        if (_developerScenario is not null) _session.EnableDeveloperTools();
         _departingActorSprites008.Clear();
-        var owner = GetTree().Root.GetNode<OverworldSessionOwner>("OverworldSessionOwner"); owner.Session = _session;
+        var owner = _overworldOwner!;
+        owner.Session = _session;
+        if (_session.IsCampaign) _session.BindDeveloperAccess(() => owner.DeveloperAccessEnabled);
         _trainerMenu = _session.Events is null ? null : new(_session.Events,_session.GameState.PlayerIdentity,_session.PlayerName,(PlayerAvatar)_session.PlayerGender); _trainerOverlay?.Present(null);
         _held.Clear(); _lastMap = null; _shownExecution = null; _shownRevision = -1;
         _inspect.Text = $"GameSave {(_session.GameState.PlayerIdentity is null?"V1":"V2")} cargado: " + SaveFile;

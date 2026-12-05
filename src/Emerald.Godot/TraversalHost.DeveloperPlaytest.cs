@@ -18,6 +18,9 @@ public partial class TraversalHost
                 throw new InvalidOperationException("Expected the isolated developer scenario.");
             await WaitDeveloperFrame(() => _session.SaveBlockedReason is null, "scenario ready");
             if (_developerFieldProof == "battle") await VerifyDeveloperBattlePreset();
+            else if (_developerFieldProof == "battle-outcomes") await VerifyDeveloperCaptureAndDefeat();
+            else if (_developerFieldProof == "ordinary-encounters") await VerifyOrdinaryFieldEncounters();
+            else if (_developerFieldProof == "battle-lifecycle") await VerifyDeveloperBattleLifecycle();
             else if (_developerFieldProof == "fixed-damage") await VerifyDeveloperFixedDamage();
             else if (_developerFieldProof == "rematch") await VerifyDeveloperRematch();
             else if (_developerFieldProof is "evolution-battle" or "evolution-trainer")
@@ -88,20 +91,19 @@ public partial class TraversalHost
             _session.Snapshot.Map != (restoredProgress ? "MAP_ROUTE102" : "MAP_PETALBURG_CITY") ||
             _session.GameState.Wallet.Money < 200_000 || _session.GameState.CampaignServices005?.Storage.Count < 1)
             throw new InvalidOperationException("The scenario did not load its expected saved state.");
+        if (restoredProgress && !_session.Party.Active!.Moves.Any(move => move.MoveId == (int)MoveId.Pursuit))
+            throw new InvalidOperationException("The trained move did not survive loading the scenario.");
 
         if (_developerFieldProof != "write") return;
         VerifyDeveloperFieldPreferences();
         await VerifyDeveloperTeam();
-        uint personality = _session.Party.Active!.Personality;
-        OpenDeveloperTool(DeveloperText.Team);
-        await CaptureDeveloperViewport("developer-tools");
-        SelectDeveloperEntry(DeveloperText.UseRareCandy);
-        TrainerProofKey(Key.Z);
-        await WaitDeveloperFrame(() => _session.Evolution105 is not null, "open real evolution");
-        await CaptureDeveloperViewport("developer-evolution");
-        await WaitDeveloperFrame(() => !_session.EvolutionOwnsInput105, "finish real evolution", 1800);
-        if (_session.Party.Active?.Pokemon.Species != SpeciesId.Grovyle || _session.Party.Active.Personality != personality)
-            throw new InvalidOperationException("The candy did not commit the actual evolution by identity.");
+        await VerifyDeveloperTrainingEditors();
+        await VerifyDeveloperCandyLearningAndEvolution();
+        OpenDeveloperTool(DeveloperText.Followers, DeveloperText.FollowerCoverage);
+        if (_developerFieldMenu?.SelectedLabel?.StartsWith("Zigzagoon ·", StringComparison.Ordinal) != true)
+            throw new InvalidOperationException("The integrated Zigzagoon art is missing from follower coverage.");
+        await CaptureDeveloperViewport("developer-follower-coverage");
+        TrainerProofKey(Key.F10);
 
         await VerifyDeveloperMap();
         OpenDeveloperTool(DeveloperText.Battle, DeveloperText.StartBattle);
@@ -115,8 +117,88 @@ public partial class TraversalHost
         await WaitDeveloperFrame(() => _session.SaveBlockedReason is null && !_battleVisual003.Busy, "return from battle", 1200);
         OpenDeveloperTool(DeveloperText.Scenario, DeveloperText.SaveScenario);
         TrainerProofKey(Key.F10);
-        if (_saveStore.Load(_saveSlot, _session).Candidate?.Party.Active?.Pokemon.Species != SpeciesId.Grovyle)
-            throw new InvalidOperationException("The development save did not persist the evolution.");
+        var loaded = _saveStore.Load(_saveSlot, _session).Candidate?.Party.Active;
+        if (loaded?.Pokemon.Species != SpeciesId.Grovyle || !loaded.Moves.Any(move => move.MoveId == (int)MoveId.Pursuit))
+            throw new InvalidOperationException("The development save did not persist the evolution and learned move.");
+    }
+
+    private async Task VerifyDeveloperTrainingEditors()
+    {
+        int slot = _session.Party.Slots.ToList().FindIndex(member => member?.Pokemon.Species == SpeciesId.Zigzagoon);
+        if (slot < 0) throw new InvalidOperationException("Expected the scenario's reserve Zigzagoon.");
+        var before = _session.Party.Slots[slot]!;
+        uint exp = before.Pokemon.Experience;
+        byte target = (byte)(before.Pokemon.Level + 1);
+
+        OpenDeveloperTool(DeveloperText.Team, DeveloperText.GiveExp, DeveloperMemberLabel(before));
+        TypeDeveloperNumber(7);
+        await CaptureDeveloperViewport("developer-give-exp");
+        TrainerProofKey(Key.Enter);
+        if (_session.Party.Slots[slot]!.Pokemon.Experience != exp + 7 || _session.EvolutionOwnsInput105)
+            throw new InvalidOperationException("Give EXP did not apply the requested amount to the reserve slot.");
+
+        TrainerProofKey(Key.X);
+        SelectDeveloperEntry(DeveloperText.SetLevel);
+        SelectDeveloperEntry(DeveloperMemberLabel(before));
+        TypeDeveloperNumber(target);
+        await CaptureDeveloperViewport("developer-set-level");
+        TrainerProofKey(Key.Enter);
+        var updated = _session.Party.Slots[slot]!;
+        if (updated.Pokemon.Level != target || updated.Pokemon.Experience !=
+                ExperienceTables.For(updated.Pokemon.GetSpeciesFacts().GrowthRate, target) ||
+            !updated.Moves.SequenceEqual(before.Moves) || updated.MaxHp <= before.MaxHp || _session.EvolutionOwnsInput105)
+            throw new InvalidOperationException("Set Level did not update the requested level and stats while keeping the moves.");
+        TrainerProofKey(Key.F10);
+    }
+
+    private static void TypeDeveloperNumber(int value)
+    {
+        foreach (char digit in value.ToString(System.Globalization.CultureInfo.InvariantCulture))
+        {
+            var code = (Key)((int)Key.Key0 + digit - '0');
+            using var down = new InputEventKey { PhysicalKeycode = code, Keycode = code, Unicode = digit, Pressed = true };
+            using var up = new InputEventKey { PhysicalKeycode = code, Keycode = code, Unicode = digit, Pressed = false };
+            Input.ParseInputEvent(down);
+            Input.ParseInputEvent(up);
+            Input.FlushBufferedEvents();
+        }
+    }
+
+    private async Task VerifyDeveloperCandyLearningAndEvolution()
+    {
+        var before = _session.Party.Active!;
+        var moves = MovePpPersistence.Learn([], SourceProgressionRules067.InitialMoves(before.Pokemon.Species, before.Pokemon.Level));
+        if (before.Pokemon.Species != SpeciesId.Treecko || before.Pokemon.Level != 15 || moves.Length != 4)
+            throw new InvalidOperationException("Expected Treecko's four level-15 moves for the candy fixture.");
+        moves[0] = moves[0] with { CurrentPp = (byte)(moves[0].MaxPp - 1) };
+        _session.Party.SetSlot(_session.Party.ActiveSlot, before with { Moves = moves });
+        ushort candies = _session.GameState.Inventory.Count(ItemId.RareCandy);
+
+        OpenDeveloperTool(DeveloperText.Team);
+        await CaptureDeveloperViewport("developer-tools");
+        SelectDeveloperEntry(DeveloperText.UseRareCandy);
+        SelectDeveloperEntry(DeveloperMemberLabel(before));
+        await WaitDeveloperFrame(() => _session.Evolution105?.Phase == EvolutionPhase105.YesNo, "offer a move replacement", 500);
+        if (_session.Party.Active?.Pokemon is not { Species: SpeciesId.Treecko, Level: 16 } ||
+            _session.GameState.Inventory.Count(ItemId.RareCandy) != candies - 1)
+            throw new InvalidOperationException("The candy did not raise Treecko by one level and consume one item.");
+        await CaptureDeveloperViewport("developer-rare-candy-choice");
+        TrainerProofKey(Key.Z);
+        await WaitDeveloperFrame(() => _session.Evolution105?.MoveSummary?.Summary?.LearningMove is not null,
+            "render the move summary picker");
+        TrainerProofKey(Key.Down);
+        if (_session.Evolution105?.SelectedMove != 1)
+            throw new InvalidOperationException("The Summary picker did not select the second move.");
+        await CaptureDeveloperViewport("developer-rare-candy-summary");
+        TrainerProofKey(Key.Z);
+        await WaitDeveloperFrame(() => _session.Evolution105?.Phase == EvolutionPhase105.IntroText, "start the real evolution", 750);
+        if (_session.Party.Active!.Moves[0] != moves[0] || _session.Party.Active.Moves[1].MoveId != (int)MoveId.Pursuit)
+            throw new InvalidOperationException("Treecko did not replace only the requested move before evolution.");
+        await CaptureDeveloperViewport("developer-evolution");
+        await WaitDeveloperFrame(() => !_session.EvolutionOwnsInput105, "finish the real evolution", 1800);
+        if (_session.Party.Active.Pokemon is not { Species: SpeciesId.Grovyle, Level: 16 } ||
+            _session.Party.Active.Personality != before.Personality)
+            throw new InvalidOperationException("The candy did not commit the actual evolution by identity.");
     }
 
     private void VerifyDeveloperFieldPreferences()

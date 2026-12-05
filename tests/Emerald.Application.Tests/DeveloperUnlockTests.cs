@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Xunit;
 
 namespace Emerald.Application.Tests;
@@ -6,25 +7,26 @@ namespace Emerald.Application.Tests;
 public sealed class DeveloperUnlockTests
 {
     [Fact]
-    public void UnlockSurvivesReopeningAndChangingOrdinaryFrontendPreferences()
+    public void PreferencesIgnoreLegacyUnlockAndPreserveOrdinaryOptionsAndControls()
     {
         string directory = Path.Combine(Path.GetTempPath(), "DeveloperUnlock", Guid.NewGuid().ToString("N"));
         var store = new FrontendPreferencesStore001(directory);
-        Assert.False(store.Load().DeveloperModeUnlocked);
-        Assert.False(store.TryUnlockDeveloperMode("DEVX"));
-        Assert.False(File.Exists(store.Path));
-
         var options = new GameOptions(TextSpeed.Fast, WindowFrame: 6);
         var bindings = new GameKeyBindings001().Rebind(GameAction001.A, "K");
-        store.Save(new(1, options, bindings));
-        Assert.True(store.TryUnlockDeveloperMode(" devmode "));
+        var expected = new FrontendPreferences001(1, options, bindings);
+        store.Save(expected);
+        var legacy = JsonNode.Parse(File.ReadAllText(store.Path))!.AsObject();
+        legacy["DeveloperModeUnlocked"] = true;
+        string original = legacy.ToJsonString();
+        File.WriteAllText(store.Path, original);
 
         var reopened = new FrontendPreferencesStore001(directory);
-        var unlocked = reopened.Load();
-        Assert.Equal(new FrontendPreferences001(1, options, bindings) { DeveloperModeUnlocked = true }, unlocked);
-        Assert.DoesNotContain("devmode", File.ReadAllText(store.Path), StringComparison.Ordinal);
-        reopened.Save(unlocked with { Options = options with { WindowFrame = 7 } });
-        Assert.True(store.Load().DeveloperModeUnlocked);
+        var loaded = reopened.Load();
+        Assert.Equal(expected, loaded);
+        Assert.Equal(original, File.ReadAllText(store.Path));
+        reopened.Save(loaded);
+        Assert.Equal(expected, store.Load());
+        Assert.DoesNotContain("DeveloperModeUnlocked", File.ReadAllText(store.Path), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -32,7 +34,8 @@ public sealed class DeveloperUnlockTests
     {
         var content = JsonSerializer.Deserialize<FrontendContent>(
             File.ReadAllText(Path.Combine(LegalNewGameTests.Root, "frontend.json")))!;
-        var session = new FrontendSession(content, canContinue: true);
+        bool access = false;
+        var session = new FrontendSession(content, canContinue: true, readDeveloperAccess: () => access);
         session.Confirm();
         Assert.False(session.OpenDeveloperScenarios());
         session.Navigate(-1);
@@ -41,7 +44,7 @@ public sealed class DeveloperUnlockTests
         session.MoveOption(-2);
         Assert.True(session.EnterCodeSelected);
 
-        session.UnlockDeveloperOptions();
+        access = true;
         session.Cancel();
         session.Navigate(1);
         session.Confirm();
@@ -50,10 +53,18 @@ public sealed class DeveloperUnlockTests
         session.Navigate(1);
         session.Confirm();
         Assert.Equal(FrontendPhase.ContinueRequested, session.Snapshot.Phase);
+
+        var launcher = new FrontendSession(content, developerLauncher: true, readDeveloperAccess: () => access);
+        Assert.True(launcher.OpenDeveloperScenarios());
+        launcher.Cancel();
+        access = false;
+        Assert.False(launcher.OpenDeveloperScenarios());
+        launcher.Confirm();
+        Assert.Equal(FrontendPhase.Options, launcher.Snapshot.Phase);
     }
 
     [Fact]
-    public void PauseAddsDeveloperEntryAfterOptionsAndRestoresItsCursorAfterCancel()
+    public void PauseAddsDeveloperEntryAfterOptionsAndHandsOffExactlyOnce()
     {
         var menus = new CampaignMenuSession001(ApplicationGameState.Empty(0), () => true);
         menus.OpenField();
@@ -69,9 +80,8 @@ public sealed class DeveloperUnlockTests
         menus.Handle(menus.Snapshot.Revision, CampaignMenuCommand001.Down);
         menus.Handle(menus.Snapshot.Revision, CampaignMenuCommand001.Confirm);
         Assert.False(menus.IsOpen);
-        Assert.True(menus.DeveloperOptionsRequested);
-        menus.ReturnFromDeveloperOptions();
-        Assert.False(menus.DeveloperOptionsRequested);
-        Assert.Equal(DeveloperText.DevOptions, menus.Snapshot.Entries[menus.Snapshot.Selection]);
+        Assert.True(menus.TakeDeveloperOptionsRequest());
+        Assert.False(menus.TakeDeveloperOptionsRequest());
+        Assert.False(menus.IsOpen);
     }
 }

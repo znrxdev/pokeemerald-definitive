@@ -21,11 +21,11 @@ public partial class TraversalHost
         {GD.Print("FIELD_OPTIONS_CONFIG_REJECTED; existing file kept: "+ex.Message);return;}
         _fieldOptions008=FrontendSession.ForFieldOptions008(
             JsonSerializer.Deserialize<FrontendContent>(Godot.FileAccess.GetFileAsString("res://Frontend/content.json"))!,
-            _productOptions??_session.EffectiveOptions008, _launchStorage.DeveloperMode);
+            _productOptions??_session.EffectiveOptions008);
         _fieldBindings008=_productBindings;_fieldControls008=_fieldCapture008=false;_fieldControlSelection008=0;
         _fieldOptionsCanvas008??=CreateFieldOptionsCanvas008();
         _fieldOptionsCanvas008.Session=_fieldOptions008;_fieldOptionsCanvas008.Notice="";
-        _productPause=true;_held.Clear();RenderFieldOptions008();
+        _held.Clear();RenderFieldOptions008();
     }
 
     private FrontendCanvas001 CreateFieldOptionsCanvas008()
@@ -82,7 +82,7 @@ public partial class TraversalHost
             {
                 if(editor.OptionSelection==FrontendSession.ControlsOptionIndex){_fieldControls008=true;_fieldControlSelection008=0;}
                 else if(editor.EnterCodeSelected)OpenFieldDeveloperCode();
-                else if(editor.OptionSelection==editor.SaveOptionIndex){CloseFieldOptions008();return true;}
+                else if(editor.OptionSelection==FrontendSession.SaveOptionIndex){CloseFieldOptions008();return true;}
                 else editor.ChangeOption(1);
             }
             else if(action==GameAction001.B){CloseFieldOptions008();return true;}
@@ -116,6 +116,6 @@ public partial class TraversalHost
         _fieldOptions008=null;_fieldOptionsCanvas008!.Visible=false;
         _fieldOptionsBackdrop008!.Visible=false;
         _session.Events!.Menus001!.ReturnFromFieldOptions008(ShowFieldDeveloperOptions);
-        _held.Clear();_productPause=true;UpdateServicesOverlay001();
+        _held.Clear();UpdateServicesOverlay001();
     }
 }

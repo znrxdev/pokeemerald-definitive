@@ -17,7 +17,8 @@ public partial class TraversalHost
         if (!_normalCampaign) return;
         if (!ReferenceEquals(_followerMenuSession, _session))
         {
-            _session.ConfigureFollowerMenu(member => FindFollowerArt(member) is not null);
+            var catalog = _followerArtCatalog ??= new();
+            _session.ConfigureFollowerMenu(member => catalog.Find(member) is not null);
             _followerMenuSession = _session;
         }
 #if DEBUG

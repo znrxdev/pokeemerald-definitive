@@ -8,19 +8,15 @@ public partial class BootHost
     private GameLaunchStorage _developerStorage = null!;
     private string? _developerFrontendProof;
     private int _developerProofStep;
+    private bool? _developerMegaAvailable;
 
     private void InitializeDeveloperFrontend(string[] arguments)
     {
         _developerStorage = GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), arguments,
             enterDeveloperMode: true);
         _developerFrontendProof = DeveloperPlaytestArguments.Read(arguments);
-        var owner = GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
-        if (owner?.RequestedDeveloperScenarios == true)
-        {
-            owner.RequestedDeveloperScenarios = false;
-            owner.DeveloperScenario = null;
+        if (_overworldOwner.TakeDeveloperScenarioRequest())
             _session.OpenDeveloperScenarios();
-        }
     }
 
     private void OpenDeveloperCode()
@@ -30,10 +26,9 @@ public partial class BootHost
             _codeDialog = new();
             AddChild(_codeDialog);
         }
-        _codeDialog.Open(_preferencesStore, () =>
+        _codeDialog.Open(() =>
         {
-            _preferencesBlocked = false;
-            _session.UnlockDeveloperOptions();
+            _overworldOwner.EnableDeveloperAccess();
             _notice = DeveloperText.DeveloperModeUnlocked;
             Render();
         });
@@ -53,18 +48,39 @@ public partial class BootHost
             _developerFrontend = new();
             AddChild(_developerFrontend);
         }
-        var entries = DeveloperScenario.All.Select(scenario =>
+        _developerMegaAvailable ??= new GodotBattleFormCatalog().DeveloperSetup() is not null;
+        var entries = DeveloperScenario.All.Where(scenario => scenario.Id != DeveloperScenarioId.Mega || _developerMegaAvailable == true).Select(scenario =>
             new DeveloperMenuEntry(scenario.Name, scenario.Details, () => ShowDeveloperScenario(scenario))).ToList();
-        if (!_session.DeveloperMode)
-            entries.Add(new(DeveloperText.ReturnToPersonalPlay, DeveloperText.ReturnToPersonalPlayDetails, CloseDeveloperScenarios));
+        entries.Add(new(DeveloperText.ReturnToPersonalPlay,
+            _overworldOwner.HasParkedPersonalSession ? DeveloperText.ResumePersonalPlayDetails : DeveloperText.ReturnToPersonalPlayDetails,
+            ReturnFromDeveloperScenarios));
         _developerFrontend.ShowEntries(DeveloperText.DeveloperScenarios, entries, CloseDeveloperScenarios);
     }
 
     private void CloseDeveloperScenarios()
     {
+        if (_overworldOwner.HasParkedPersonalSession)
+        {
+            ReturnFromDeveloperScenarios();
+            return;
+        }
         _developerFrontend!.Hide();
         _session.Cancel();
         Render();
+    }
+
+    private void ReturnFromDeveloperScenarios()
+    {
+        if (_finishing) return;
+        if (!_session.DeveloperLauncher && !_overworldOwner.HasParkedPersonalSession)
+        {
+            CloseDeveloperScenarios();
+            return;
+        }
+        bool resumed = _overworldOwner.ReturnToPersonalPlay();
+        _finishing = true;
+        GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,
+            resumed ? "res://TraversalHost.tscn" : "res://BootHost.tscn");
     }
 
     private void ShowDeveloperScenario(DeveloperScenario scenario)
@@ -86,14 +102,16 @@ public partial class BootHost
 
     private void StartDeveloperScenario(DeveloperScenario scenario, bool restore)
     {
-        if (_finishing) return;
+        if (_finishing || !_overworldOwner.DeveloperAccessEnabled) return;
         if (_developerFrontendProof == "evolution-trainer" && scenario.Id == DeveloperScenarioId.Evolution)
             scenario = scenario with { Spawn = new("MAP_ROUTE102", 25, 16), Facing = Emerald.World.Facing.Up };
-        var owner = SessionOwner();
+        if (_developerFrontendProof == "ordinary-encounters" && scenario.Id == DeveloperScenarioId.General)
+            scenario = scenario with { Spawn = new("MAP_ROUTE101", 14, 12), Facing = Emerald.World.Facing.Right };
+        var owner = _overworldOwner;
         owner.Session = null;
         owner.NewGameProfile = null;
         owner.RequestedContinue = false;
-        if (_session.DeveloperMode)
+        if (_session.DeveloperLauncher)
         {
             owner.Options = _session.Options;
             owner.Bindings = _bindings;
@@ -115,8 +133,8 @@ public partial class BootHost
         if (_developerFrontendProof is null || _session.Snapshot.Tick % 7 != 0 || _finishing) return;
         var scenario = _developerFrontendProof switch
         {
-            "mega" => DeveloperScenarioId.General,
-            "battle" or "fixed-damage" => DeveloperScenarioId.Battle,
+            "mega" or "battle-outcomes" or "ordinary-encounters" => DeveloperScenarioId.General,
+            "battle" or "battle-lifecycle" or "fixed-damage" => DeveloperScenarioId.Battle,
             "rematch" => DeveloperScenarioId.SurveyRematch,
             _ => DeveloperScenarioId.Evolution
         };

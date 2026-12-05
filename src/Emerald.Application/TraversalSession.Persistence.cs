@@ -8,7 +8,8 @@ public sealed partial class TraversalSession
     private EventContentCatalog? _persistentContent;
     private TrainerCampaignConfiguration098? _persistentTrainers;
 
-    public string? SaveBlockedReason => EvolutionOwnsInput105 ? "A postbattle evolution is unsettled." : SurfOwnsInput002?"A source Surf field effect is unsettled.": Events?.Menus001?.IsOpen==true ? "A campaign menu owns the controls." : RecoveryOwnsInput ? "Original whiteout recovery is unsettled." : WildOwnsInput||_wildNeutral ? "A wild battle or its input return boundary is unsettled." : Events?.Fanfare?.Snapshot?.TaskActive==true ? "A source fanfare task is still active." : _lifecycle?.Snapshot.InputLocked==true||Truck?.Snapshot.InputLocked==true
+    public string? SaveBlockedReason => _developerLevelUp is not null ? "A level-up move decision is unsettled."
+        : EvolutionOwnsInput105 ? "An evolution is unsettled." : SurfOwnsInput002?"A source Surf field effect is unsettled.": Events?.Menus001?.IsOpen==true ? "A campaign menu owns the controls." : RecoveryOwnsInput ? "Original whiteout recovery is unsettled." : WildOwnsInput||_wildNeutral ? "A wild battle or its input return boundary is unsettled." : Events?.Fanfare?.Snapshot?.TaskActive==true ? "A source fanfare task is still active." : _lifecycle?.Snapshot.InputLocked==true||Truck?.Snapshot.InputLocked==true
         ? "A campaign entry callback or truck scene is unsettled."
         : _objects.RetainedConnectedActors002.Count!=0 ? "A connected source scene still owns actors from its original map."
         : Events?.WallyTutorial002?.IsActive==true ? "Wally's temporary tutorial resources have not returned."

@@ -4,10 +4,9 @@ using Godot;
 public partial class TraversalHost
 {
     private GameLaunchStorage _launchStorage = null!;
-    private bool _developerModeUnlocked;
+    private OverworldSessionOwner? _overworldOwner;
     private DeveloperCodeDialog? _fieldCodeDialog;
-    private DeveloperMenuPanel? _leaveForDeveloper;
-    private bool ShowFieldDeveloperOptions => _developerModeUnlocked || _developerScenario is not null;
+    private bool ShowFieldDeveloperOptions => _overworldOwner?.DeveloperAccessEnabled == true;
 
     private void OpenFieldDeveloperCode()
     {
@@ -18,10 +17,9 @@ public partial class TraversalHost
             _fieldCodeDialog = new();
             layer.AddChild(_fieldCodeDialog);
         }
-        _fieldCodeDialog.Open(_fieldPreferences008!, () =>
+        _fieldCodeDialog.Open(() =>
         {
-            _developerModeUnlocked = true;
-            GetTree().Root.GetNode<OverworldSessionOwner>("OverworldSessionOwner").DeveloperModeUnlocked = true;
+            _overworldOwner!.EnableDeveloperAccess();
             _fieldOptionsCanvas008!.Notice = DeveloperText.DeveloperModeUnlocked;
             RenderFieldOptions008();
         });
@@ -29,46 +27,30 @@ public partial class TraversalHost
 
     private void OpenFieldDeveloperOptions()
     {
-        if (_developerScenario is not null)
-        {
+        if (ShowFieldDeveloperOptions)
             ShowDeveloperTools();
-            return;
-        }
-
-        if (_leaveForDeveloper is null)
-        {
-            _leaveForDeveloper = new();
-            AddChild(_leaveForDeveloper);
-        }
-        _leaveForDeveloper.ShowEntries(DeveloperText.ConfirmLeaveForScenarios,
-        [
-            new(DeveloperText.Cancel, DeveloperText.LeaveForScenariosPrompt, CancelLeaveForDeveloper),
-            new(DeveloperText.LeaveForScenarios, DeveloperText.LeaveForScenariosPrompt, LeaveForDeveloperScenarios)
-        ], CancelLeaveForDeveloper, rememberSelection: false);
     }
 
-    private bool HandleLeaveForDeveloper(InputEventKey key, Key physical)
+    private void DisableDeveloperMode() => _overworldOwner!.DisableDeveloperAccess();
+
+    private void OpenDeveloperScenariosFromField()
     {
-        if (_leaveForDeveloper is not { Visible: true } menu) return false;
-        if (key.Pressed && !key.Echo)
-            menu.Handle(physical == Key.Escape ? GameAction001.B : _productBindings.Resolve(physical.ToString()));
-        return true;
+        _overworldOwner!.RequestDeveloperScenarios(_productOptions ?? _session.EffectiveOptions008, _productBindings);
+        if (_session.Events?.Menus001 is { } menus)
+            menus.ReadPokedexCryPlaying002 = null;
+        ChangeDeveloperHost("res://BootHost.tscn");
     }
 
-    private void CancelLeaveForDeveloper()
+    private void ReturnToPersonalPlayFromField()
     {
-        _leaveForDeveloper!.Hide();
-        _session.Events!.Menus001!.ReturnFromDeveloperOptions();
-        _productPause = true;
-        UpdateServicesOverlay001();
+        bool resumed = _overworldOwner!.ReturnToPersonalPlay();
+        ChangeDeveloperHost(resumed ? "res://TraversalHost.tscn" : "res://BootHost.tscn");
     }
 
-    private void LeaveForDeveloperScenarios()
+    private void ChangeDeveloperHost(string scene)
     {
-        var owner = GetTree().Root.GetNode<OverworldSessionOwner>("OverworldSessionOwner");
-        owner.Session = null;
-        owner.RequestedDeveloperScenarios = true;
+        CloseDeveloperField();
         _finishing = true;
-        GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://BootHost.tscn");
+        GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, scene);
     }
 }

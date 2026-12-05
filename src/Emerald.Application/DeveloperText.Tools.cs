@@ -4,18 +4,22 @@ public static partial class DeveloperText
 {
     public const string Back = "Back";
     public const string Select = "Select";
+    public const string SearchPlaceholder = "Search  (/)";
+    public const string NumberPlaceholder = "Enter a number";
+    public const string NoSearchMatches = "No entries match your search.";
+    public const string MapStorySetup = "This map needs its story setup. Enter through the campaign or choose a prepared scenario.";
     public const string Team = "Team";
-    public const string TeamDetails = "Heal, level, restock, or change your party.";
+    public const string TeamDetails = "Heal, level, or choose the lead for your active party.";
     public const string Map = "Map";
     public const string MapDetails = "Travel to an integrated map or inspect campaign state.";
     public const string Battle = "Battle";
-    public const string BattleDetails = "Start an encounter or prepare a Mega Evolution test.";
+    public const string BattleDetails = "Choose a preset or build an opponent for a singles battle.";
     public const string Followers = "Followers";
     public const string FollowersDetails = "Choose a party member to follow you.";
-    public const string Scenario = "Scenario";
+    public const string Scenario = "Scenarios";
     public const string ScenarioDetails = "Manage this scenario's progress or switch scenarios.";
     public const string HealParty = "Heal party";
-    public const string HealPartyDetails = "Restore HP and PP and clear status conditions, as at a Pokémon Center.";
+    public const string HealPartyDetails = "Fully restore HP and PP, cure status, and revive the active party.";
     public const string PartyHealed = "Party fully healed.";
     public const string HealStatus = "Heal status conditions";
     public const string HealStatusDetails = "Clear party status conditions.";
@@ -35,10 +39,7 @@ public static partial class DeveloperText
     public const string SuppliesRestocked = "Supplies restocked.";
     public const string AddPokemon = "Add Pokémon";
     public const string AddPokemonDetails = "Choose a species, level, and appearance. Overflow goes to the PC.";
-    public const string ChooseLevel = "Choose a level and appearance.";
-    public const string ChooseAppearance = "Choose a regular or shiny appearance.";
     public const string Regular = "Regular";
-    public const string RegularDetails = "Use the standard color palette.";
     public const string Shiny = "Shiny";
     public const string ShinyDetails = "Use the shiny palette where artwork is available.";
     public const string ChooseLead = "Choose lead";
@@ -47,12 +48,10 @@ public static partial class DeveloperText
     public const string FastTravel = "Fast travel";
     public const string FastTravelDetails = "Choose a map and arrive on an open, walkable tile.";
     public const string NoDestinations = "No integrated destinations are ready.";
-    public const string WorldState = "Inspect map state";
-    public const string WorldStateDetails = "View campaign flags and variables for the current area.";
     public const string CampaignVariable = "Campaign variable";
     public const string ActiveFlag = "Active campaign flag";
     public const string NoMapState = "No matching flags or variables.";
-    public const string StartBattle = "Start a singles battle";
+    public const string StartBattle = "Start Single Battle";
     public const string StartBattleDetails = "Pick an opponent for a regular encounter.";
     public const string PrepareMega = "Prepare Mega Evolution";
     public const string PrepareMegaDetails = "Add an eligible Pokémon with its Mega Stone and a Mega Ring.";
@@ -69,8 +68,6 @@ public static partial class DeveloperText
     public const string ScenarioSaved = "Scenario saved.";
     public const string SelectScenario = "Open scenario selection";
     public const string SelectScenarioDetails = "Choose a different development scenario.";
-    public const string ConfirmScenarioSelection = "Return to scenario selection?";
-    public const string LeaveScenario = "Leave scenario";
     public const string LeaveScenarioDetails = "Keep the last saved progress and return to the selector.";
     public const string StayInScenario = "Keep playing this scenario.";
     public const string GeneralScenario = "General play";
@@ -90,16 +87,16 @@ public static partial class DeveloperText
     public const string GrovyleDetails = "Face Grovyle and test Quick Attack's priority.";
     public const string NeedBagSpace = "Make room in the Bag before restocking.";
     public const string NeedCandy = "No Rare Candies left. Refill supplies from Team.";
-    public const string CandyLearning = "Gain experience in battle to choose which move to replace at this level.";
     public const string NeedUsableParty = "Heal your party before starting a battle.";
     public const string NeedPartySpace = "Free a party slot using the PC.";
     public const string NeedMegaRingSpace = "Make room for the Mega Ring in the Bag.";
     public const string NeedDryLand = "Return to land before using Fast travel.";
     public const string InvalidArrival = "The arrival tile must be walkable and clear.";
     public const string MissingMapResources = "This destination's map resources are unavailable.";
-    public const string FieldBusy = "Wait until you regain control in the scenario.";
+    public const string FieldBusy = "Unlock Developer Mode and wait until you regain field control.";
 
     public static string Level(int level) => $"Lv. {level}";
+    public static string NumberRange(int min, int max) => $"Enter a whole number from {min:N0} to {max:N0}.";
     public static string AtLevel(string name, int level) => $"{name} · {Level(level)}";
     public static string PokemonAdded(string name, bool boxed) => boxed
         ? $"{name} was sent to the PC."

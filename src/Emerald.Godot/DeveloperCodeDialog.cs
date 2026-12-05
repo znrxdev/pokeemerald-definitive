@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Emerald.Application;
 using Godot;
 
@@ -6,7 +5,6 @@ public partial class DeveloperCodeDialog : ColorRect
 {
     private LineEdit _input = null!;
     private Label _feedback = null!;
-    private FrontendPreferencesStore001 _preferences = null!;
     private Action _unlocked = null!;
 
     public override void _Ready()
@@ -69,9 +67,8 @@ public partial class DeveloperCodeDialog : ColorRect
         Hide();
     }
 
-    internal void Open(FrontendPreferencesStore001 preferences, Action unlocked)
+    internal void Open(Action unlocked)
     {
-        _preferences = preferences;
         _unlocked = unlocked;
         _input.Clear();
         _feedback.Text = "";
@@ -89,21 +86,10 @@ public partial class DeveloperCodeDialog : ColorRect
 
     private void Submit(string code)
     {
-        try
+        if (!string.Equals(code.Trim(), "DEVMODE", StringComparison.OrdinalIgnoreCase))
         {
-            if (!_preferences.TryUnlockDeveloperMode(code))
-            {
-                _feedback.Text = DeveloperText.InvalidCode;
-                _input.GrabFocus();
-                return;
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException
-            or InvalidDataException or NotSupportedException)
-        {
-            _feedback.Text = DeveloperText.CodeSaveFailed;
+            _feedback.Text = DeveloperText.InvalidCode;
             _input.GrabFocus();
-            GD.Print("DEV_CODE_SAVE_FAILED " + ex.Message);
             return;
         }
 

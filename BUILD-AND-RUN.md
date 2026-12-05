@@ -42,9 +42,9 @@ $buildExe = Join-Path $buildDirectory 'PokemonEmeraldDefinitive.exe'
 Copy-Item -LiteralPath 'tools/windows/Jugar-desarrollo.cmd' -Destination $buildDirectory
 ```
 
-En el ejecutable habitual, **OPTION → Enter Code** acepta `DEVMODE` y guarda el desbloqueo en las preferencias del perfil personal. **DEV OPTIONS** en la pausa abre la selección de escenarios, y dentro de cada escenario abre las herramientas agrupadas. También puedes usar **F10** dentro del escenario o entrar directamente con `Jugar-desarrollo.cmd`, que inicia el mismo ejecutable con `--developer-mode`.
+En el ejecutable habitual, **OPTION → Enter Code** acepta `DEVMODE` durante el proceso actual. **DEV OPTIONS** en la pausa y **F10** abren las herramientas sobre la partida activa. **System → Disable Developer Mode** retira el acceso. El frontend acepta las preferencias anteriores y omite la propiedad histórica de desbloqueo.
 
-El modo usa `user://developer/saves` y `user://developer/config`. Si se pasan directorios explícitos de guardado o preferencias, crea allí un subdirectorio `developer`. Cada escenario conserva su propia ranura y se regenera desde código al restaurarlo.
+**Scenarios** permite abrir un escenario de forma explícita y conserva en memoria la campaña activa. Cada escenario usa su propia ranura en `user://developer/saves` y sus preferencias en `user://developer/config`. Si se pasan directorios explícitos, crea allí un subdirectorio `developer`. El lanzador `Jugar-desarrollo.cmd` inicia el selector con `--developer-mode`. Los recorridos automáticos usan los directorios temporales del lanzador privado.
 
 Usa `.artifacts/` para herramientas, logs y pruebas de componentes. Revisa el permiso de redistribución de forma independiente del arranque local. [Continuidad](docs/continuity/2026-11-28/README.md) · [Procedencia](docs/licenses/ASSET-PROVENANCE.md) · [Exportación por terminal](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html)
 

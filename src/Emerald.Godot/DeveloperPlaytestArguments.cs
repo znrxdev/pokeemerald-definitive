@@ -6,8 +6,8 @@ internal static class DeveloperPlaytestArguments
             .Split('=', 2)[1];
         if (mode is null) return null;
         var root = new DirectoryInfo(Path.GetTempPath()).Parent;
-        if (mode is not ("write" or "read" or "reset" or "mega" or "battle" or "rematch" or
-            "evolution-battle" or "evolution-trainer" or "fixed-damage") || root is null ||
+        if (mode is not ("write" or "read" or "reset" or "mega" or "battle" or "battle-lifecycle" or "battle-outcomes" or "rematch" or
+            "ordinary-encounters" or "evolution-battle" or "evolution-trainer" or "fixed-damage") || root is null ||
             !root.Name.StartsWith("EmeraldTesting-", StringComparison.Ordinal) ||
             !arguments.Contains("--developer-mode") ||
             !Matches("--save-dir", "saves") || !Matches("--preferences-dir", "preferences") ||

@@ -5,7 +5,7 @@ using MapPosition = Emerald.World.MapPosition;
 
 namespace Emerald.Application;
 
-public enum DeveloperScenarioId { General, Followers, Evolution, Battle, Exploration, SurveyRematch }
+public enum DeveloperScenarioId { General, Followers, Evolution, Battle, Exploration, SurveyRematch, Mega }
 
 public sealed record DeveloperScenario(DeveloperScenarioId Id, string Name, string Details, string SaveSlot,
     MapPosition Spawn, Facing Facing)
@@ -23,7 +23,9 @@ public sealed record DeveloperScenario(DeveloperScenarioId Id, string Name, stri
         new DeveloperScenario(DeveloperScenarioId.Exploration, DeveloperText.ExplorationScenario, DeveloperText.ExplorationScenarioDetails,
             "dev-exploration.json", new("MAP_PETALBURG_CITY", 28, 17), Facing.Right),
         new DeveloperScenario(DeveloperScenarioId.SurveyRematch, DeveloperText.SurveyScenario, DeveloperText.SurveyScenarioDetails,
-            "dev-survey-rematch.json", new("MAP_SURVEY_CAMP", 17, 13), Facing.Up)
+            "dev-survey-rematch.json", new("MAP_SURVEY_CAMP", 17, 13), Facing.Up),
+        new DeveloperScenario(DeveloperScenarioId.Mega, DeveloperText.MegaScenario, DeveloperText.MegaScenarioDetails,
+            "dev-mega.json", new("MAP_PETALBURG_CITY", 20, 17), Facing.Up)
     });
 }
 

@@ -28,6 +28,8 @@ public sealed class DeveloperScenarioTests
         var ordinaryOverride = GameLaunchStorage.Resolve(profile, overrides);
         var developerOverride = GameLaunchStorage.Resolve(profile, [.. overrides, "--developer-mode"]);
         Assert.Equal(developerOverride, GameLaunchStorage.Resolve(profile, overrides, enterDeveloperMode: true));
+        Assert.Equal(ordinaryOverride,
+            GameLaunchStorage.Resolve(profile, [.. overrides, "--developer-mode"], enterDeveloperMode: false));
         Assert.Equal(saves, ordinaryOverride.SaveDirectory);
         Assert.Equal(settings, ordinaryOverride.PreferencesDirectory);
         Assert.Equal("manual.json", ordinaryOverride.SaveSlot);
@@ -69,7 +71,7 @@ public sealed class DeveloperScenarioTests
         Assert.Equal(first.FollowerPersonality, loaded.FollowerPersonality);
         Assert.Equal(first.GameState.CampaignServices005.Storage.Count, loaded.GameState.CampaignServices005!.Storage.Count);
         Assert.Throws<InvalidOperationException>(() => loaded.SupplyDeveloperParty());
-        loaded.EnableDeveloperTools();
+        loaded.BindDeveloperAccess(static () => true);
         loaded.SupplyDeveloperParty();
     }
 
@@ -86,8 +88,9 @@ public sealed class DeveloperScenarioTests
         Assert.Equal(before.Personality, session.Party.Active.Personality);
         Assert.Equal(before.OriginalTrainerId, session.Party.Active.OriginalTrainerId);
         Assert.True(session.EvolutionOwnsInput105);
-        session.StartEvolutionScene105();
-        Assert.Equal(SpeciesId.Grovyle, session.Evolution105!.Proposal.After.Pokemon.Species);
+        var evolution = DeveloperTrainingTests.Advance(session, EvolutionPhase105.FadeIn)!;
+        Assert.Contains(session.Party.Active.Moves, move => move.MoveId == (int)MoveId.Pursuit);
+        Assert.Equal(SpeciesId.Grovyle, evolution.Proposal.After.Pokemon.Species);
     }
 
     [Fact]
@@ -125,7 +128,7 @@ public sealed class DeveloperScenarioTests
         Assert.Equal(move, result.Turn?.Player.Move);
     }
 
-    private static TraversalSession Create(DeveloperScenarioId id)
+    internal static TraversalSession Create(DeveloperScenarioId id)
     {
         var (maps, events, reset, scripts, doors) = LegalNewGameTests.Content();
         var city = JsonSerializer.Deserialize<ImportedMap>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Petalburg002", "City.json")))!;
@@ -135,6 +138,7 @@ public sealed class DeveloperScenarioTests
             scripts, doors, _ => WarpResourceStatus.Available, testEntropySeed: 87453, clockState: new WorldClock(() => 0));
         game.PrepareDeveloperScenario(DeveloperScenario.All.Single(scenario => scenario.Id == id),
             member => member.Pokemon.Species == SpeciesId.Zigzagoon && PokemonAppearanceRules002.IsShiny(member) == false);
+        game.BindDeveloperAccess(static () => true);
         return game;
     }
 }

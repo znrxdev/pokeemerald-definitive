@@ -48,6 +48,9 @@ public sealed class FollowerArtCatalogTests
         Assert.Null(catalog.Find(appearance with { Species = SpeciesId.Mudkip }));
         Assert.Equal("shared", catalog.Find(appearance with { Species = SpeciesId.Grovyle },
             art => art.Actor.GraphicsId != "specific")!.Actor.GraphicsId);
+        Assert.Equal(2, catalog.AvailableAppearances().Count);
+        Assert.Equal(appearance with { Species = SpeciesId.Grovyle, Gender = null },
+            Assert.Single(catalog.AvailableAppearances(art => art.Actor.GraphicsId != "specific")));
     }
 
     [Fact]

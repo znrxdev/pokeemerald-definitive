@@ -70,7 +70,9 @@ public sealed partial class TraversalSession
         {
             ushort section = originRegion ?? LandWildEncounter067.RegionMapSection(_world.CurrentMap);
             opponent = opponent with { Pokerus = 0, Origin005 = new(PlayerName, (byte)PlayerGender,
-                opponent.Pokemon.Level, section, 3, 1, SpeciesCatalog.Get(opponent.Pokemon.Species).Friendship, 0, 0, false, false) };
+                opponent.Pokemon.Level, section, 3, 1,
+                opponent.Origin005?.Friendship ?? SpeciesCatalog.Get(opponent.Pokemon.Species).Friendship,
+                0, 0, false, opponent.Origin005?.ShinyModifier ?? false) };
         }
         bool capture = GameState.CampaignServices005?.Acquisition006?.Pokedex is { Obtained: true } &&
             _world.HasFlag("FLAG_SYS_POKEDEX_GET") && _world.HasFlag("FLAG_ADVENTURE_STARTED");

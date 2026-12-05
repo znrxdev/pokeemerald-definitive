@@ -57,7 +57,6 @@ public partial class TraversalHost : Control
             var args=OS.GetCmdlineUserArgs();
             var menuOwner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
             _developerScenario = menuOwner?.DeveloperScenario;
-            _developerModeUnlocked = menuOwner?.DeveloperModeUnlocked == true;
             if(args.FirstOrDefault(a=>a.StartsWith("--build-world-presentation001=")) is{} worldAssets){WorldPresentationAssets001.Build(worldAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.FirstOrDefault(a=>a.StartsWith("--build-battle-visual-assets003=")) is{} visualAssets){BattleVisualAssets003.Build(visualAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.Contains("--startup-art-proof")){var gallery=new HeroArtGallery001();AddChild(gallery);gallery.Run(args.First(a=>a.StartsWith("--evidence-dir="))[15..]);return;}
@@ -65,7 +64,7 @@ public partial class TraversalHost : Control
             if(args.FirstOrDefault(a=>a.StartsWith("--build-startup-assets=")) is {} startupAssets){StartupAssets001.Build(startupAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.Contains("--build-battle-cards001")){BattleArtAssets001.BuildOriginalCards(args.FirstOrDefault(a=>a.StartsWith("--card-output="))?[14..]);GetTree().Quit();return;}
             if(args.Contains("--build-battle-art001")){BattleArtAssets001.Build(args.First(a=>a.StartsWith("--art-source="))[13..]);GetTree().Quit();return;}
-            ReadGameSaveArguments(args);
+            ReadGameSaveArguments(args, menuOwner is null ? null : _developerScenario is not null);
             var development=ReadTrainerDevelopmentStart(args);
             if(args.Contains("--map-replay")){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://MapHost.tscn");return;}
             if(args.Contains("--poc-replay")){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://Main.tscn");return;}
@@ -100,6 +99,7 @@ public partial class TraversalHost : Control
             var maps = _maps.Values.Select(ImportedWorldAdapter.Adapt)
                 .Select(map => _normalCampaign ? PokemonCenterMaintenance001.Apply(map) : map);
             var catalogue = extensions?.Apply(maps) ?? new WorldMapCatalogue(maps);
+            var validateWarpResources = CaptureWarpResourceValidator(_maps);
             var content=_replay is null?EventContentCatalog.Read(Godot.FileAccess.GetFileAsString("res://Events/source-events.json")):null;
             InteriorStartupState? startup=null;
             if(_replay is null && _eventReplay is null)
@@ -136,7 +136,7 @@ public partial class TraversalHost : Control
                 var reset = campaignBundles.SelectMany(bundle => bundle.Events)
                     .Last(entry => entry.Id == "EventScript_ResetAllMapFlags").Program!;
                 var prepared = NewGameSessionFactory.Create(catalogue, content!, new("PRUEBA", PlayerAvatar.Brendan), reset,
-                    campaignScripts, ReadCampaignDoors(), ValidateWarpResources, existingOwner.Options, 87453);
+                    campaignScripts, ReadCampaignDoors(), validateWarpResources, existingOwner.Options, 87453);
                 PublishDeveloperStart(prepared, scenario, existingOwner.RestoreDeveloperScenario);
                 existingOwner.RestoreDeveloperScenario = false;
             }
@@ -144,7 +144,7 @@ public partial class TraversalHost : Control
             {
                 var reset=campaignBundles.SelectMany(bundle=>bundle.Events)
                     .Last(entry=>entry.Id=="EventScript_ResetAllMapFlags").Program!;
-                _session=NewGameSessionFactory.Create(catalogue,content!,profile,reset,campaignScripts,ReadCampaignDoors(),ValidateWarpResources,existingOwner.Options);
+                _session=NewGameSessionFactory.Create(catalogue,content!,profile,reset,campaignScripts,ReadCampaignDoors(),validateWarpResources,existingOwner.Options);
                 existingOwner.NewGameProfile=null;
             }
             else if(_normalCampaign)
@@ -155,34 +155,36 @@ public partial class TraversalHost : Control
                 WorldClock? clock = null;
 #endif
                 // Only an unpublished load template. It never becomes a new party or invents an OTID.
-                _session=existingOwner?.Session??new(catalogue,"MAP_INSIDE_OF_TRUCK",2,2,eventContent:content,warpResources:ValidateWarpResources,
+                _session=existingOwner?.Session??new(catalogue,"MAP_INSIDE_OF_TRUCK",2,2,eventContent:content,warpResources:validateWarpResources,
                     gameState:ApplicationGameState.Empty(0),mapScripts:campaignScripts,doors:ReadCampaignDoors(),options:existingOwner?.Options,deferLifecycle:true,clockState:clock);
                 if(existingOwner?.RequestedContinue==true){_requestedLoad=_saveSlot;existingOwner.RequestedContinue=false;}
                 if (_developerScenario is not null) _requestedLoad = _saveSlot;
             }
             else
             _session=new(catalogue,start?.Map??development?.Map??"MAP_LITTLEROOT_TOWN",start?.X??development?.X??10,start?.Y??development?.Y??10,start?.Facing??development?.Facing??Facing.Down,eventContent:content,
-                warpResources:_replay is null && _eventReplay is null ? ValidateWarpResources:null,startup:startup,
+                warpResources:_replay is null && _eventReplay is null ? validateWarpResources:null,startup:startup,
                 gameState:PrepareBreakthroughIdentity(existingOwner?.Session?.GameState??development?.CreateState(),args),trainers:BreakthroughTrainerConfiguration(args,development));
             ApplyGameSaveStartup();
-            if (_developerScenario is not null) _session.EnableDeveloperTools();
             if(_replay is null)
             {
-                var owner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
-                if(owner is null){owner=new(){Name="OverworldSessionOwner"};GetTree().Root.CallDeferred(Node.MethodName.AddChild,owner);}
+                var owner=menuOwner??OverworldSessionOwner.ForTree(GetTree());
+                _overworldOwner=owner;
+                owner.InitializeDeveloperAccess(args.Contains("--developer-mode",StringComparer.Ordinal));
                 if(owner.Session is not null && !_normalCampaign && _requestedLoad is null && development is null && _movementReplay is null && _interiorReplay is null && _eventReplay is null)_session=owner.Session;else owner.Session=_session;
+                if (_session.IsCampaign) _session.BindDeveloperAccess(() => owner.DeveloperAccessEnabled);
             }
             var placements=new Dictionary<string,MapPlacement>(ConnectedMapLayout.Place(catalogue,"MAP_LITTLEROOT_TOWN"));
             foreach(var map in catalogue.Maps)placements.TryAdd(map.Id,new(map.Id,0,0));
             _placements=placements;
             BuildUi();BuildWorld();SetupTrainerPresentation();SetupGameSavePresentation();SetupCampaignPresentation();
-            if (_developerScenario is not null) SetupDeveloperField(args);
+            if (_normalCampaign) SetupDeveloperField(args);
             _ready=true;UpdateVisual(0);
+            ShowScenarioRecoveryNotice();
             if(args.Contains("--world-fixes-validation=depth")){RunActorDepthProof001();return;}
             if(args.Contains("--battle-presentation-proof")){RunBattlePresentationProof001();return;}
             GD.Print($"TRAVERSAL_READY original avatar; Application→World; maps={_maps.Count}; fixed ticks=60; no Godot collision authority");
         }
-        catch(Exception ex){Fail(ex);}
+        catch(Exception ex){if(!RecoverPersonalPlayAfterScenarioFailure(ex))Fail(ex);}
     }
     private static Label Text(string text,int size=16)
     {var l=new Label{Text=text,AutowrapMode=TextServer.AutowrapMode.WordSmart};l.AddThemeFontSizeOverride("font_size",size);l.AddThemeColorOverride("font_color",new Color("dcebe4"));return l;}
@@ -244,13 +246,23 @@ public partial class TraversalHost : Control
     public override void _Input(InputEvent input)
     {
         if(!_ready || _finishing || input is not InputEventKey key)return;
-        if(ProductControls001.HandleWindowShortcut(key)){GetViewport().SetInputAsHandled();return;}
         if (_fieldCodeDialog is { Visible: true } dialog) { dialog.HandleEscape(key); return; }
         Key physical=key.PhysicalKeycode!=Key.None?key.PhysicalKeycode:key.Keycode;
-        if (HandleLeaveForDeveloper(key, physical)) { GetViewport().SetInputAsHandled(); return; }
+        if (_developerFieldMenu?.AcceptingText != true && ProductControls001.HandleWindowShortcut(key))
+        {GetViewport().SetInputAsHandled();return;}
         if(HandleFieldOptions008(key,physical)){GetViewport().SetInputAsHandled();return;}
         Key code=ProductControls001.Normalize(_productBindings,physical,_productOptions);
-        if (HandleDeveloperField(key, physical, code)) { GetViewport().SetInputAsHandled(); return; }
+        if (_developerFieldMenu is { Visible: true } developer)
+        {
+            if (physical == Key.F10 && !developer.AcceptingText)
+            {
+                if (key is { Pressed: true, Echo: false }) CloseDeveloperField();
+                GetViewport().SetInputAsHandled();
+            }
+            else if (developer.HandleKey(key, physical, DeveloperMenuAction(physical, code)))
+                GetViewport().SetInputAsHandled();
+            return;
+        }
         if (_evolutionPlayback105.HandleInput(_session, _battleVisual003.Busy, key, code))
         { GetViewport().SetInputAsHandled(); return; }
         if(HandleEasyChatInput002(key,code)){GetViewport().SetInputAsHandled();return;}
@@ -277,6 +289,7 @@ public partial class TraversalHost : Control
         }
         if(_session.Events?.WallyTutorial002 is {Snapshot:not null})return;
         if(HandleSourceSave008(code,key.Pressed))return;
+        if (HandleDeveloperShortcut(key, physical)) { GetViewport().SetInputAsHandled(); return; }
         if(HandleProductPause(code,key.Pressed))return;
         if(key.Pressed)_held.Add(code);else _held.Remove(code);
         _inputEvents.Add(new{tick=_session.Snapshot.Tick+1,key=code.ToString(),physical=physical.ToString(),pressed=key.Pressed,origin=_replay is null&&_eventReplay is null&&_interiorReplay is null&&_movementReplay is null?"product keyboard":"Godot Input.ParseInputEvent → _Input"});
@@ -313,7 +326,7 @@ public partial class TraversalHost : Control
     public override void _PhysicsProcess(double delta)
     {
         if(!_ready||_finishing)return;
-        if (_developerFieldMenu?.Visible == true || _leaveForDeveloper?.Visible == true) return;
+        if (_developerFieldMenu?.Visible == true) return;
         if(_worldFixCapturePending)return;
         CompletePcMosaicConfirmation005();
 #if DEBUG
@@ -325,20 +338,19 @@ public partial class TraversalHost : Control
 #endif
         DriveStartupWorldValidation();
         if(_finishing)return;
-        if(_productPause)
-        {
-            bool keyItemHandoff=_session.Events?.Menus001?.Page=="KeyItemField002";
-            AdvanceSourceSave008();_session.Events?.TickFieldMenuFrame005();UpdateServicesOverlay001();
-            if(keyItemHandoff && _session.Events?.Menus001 is {IsOpen:false})
-            { _productPause=false;_held.Clear(); }
-            AnimatePokedexCry002();
-            return;
-        }
         try
         {
             DriveNewGamePresentationValidation();
             if(AdvanceBattleVisual003())return;
             if(AdvanceEvolution105())return;
+            if (_productPause)
+            {
+                AdvanceSourceSave008();
+                _session.Events?.TickFieldMenuFrame005();
+                UpdateServicesOverlay001();
+                AnimatePokedexCry002();
+                return;
+            }
             if(PerformanceEnabled103&&DrivePerformance103())return;
             long next=_session.Snapshot.Tick+1;
             DriveWorldFixes001(next);
@@ -398,6 +410,8 @@ public partial class TraversalHost : Control
         long reviewStarted102=ReviewEnabled102?System.Diagnostics.Stopwatch.GetTimestamp():0;
 #endif
         float fraction=(float)Engine.GetPhysicsInterpolationFraction();UpdateVisual(fraction);
+        UpdateDeveloperCollision();
+        UpdateDeveloperDiagnostics(delta);
         DriveDeveloperFieldProof();
         if(visualStart103!=0)RecordFrame103(delta,visualStart103);
 #if DEBUG
@@ -562,13 +576,20 @@ public partial class TraversalHost : Control
         GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(_evidence,"movement-final.png"));
         GD.Print($"MOVEMENT_REPLAY_COMPLETE ticks={_movementFrames.Count} locks={_session.Events.Snapshot.LockCount} releases={_session.Events.Snapshot.ReleaseCount}");GetTree().Quit();
     }
-    private WarpResourceStatus ValidateWarpResources(WorldMap map)
+    private static Func<WorldMap, WarpResourceStatus> CaptureWarpResourceValidator(
+        IReadOnlyDictionary<string, ImportedMap> maps)
     {
-        if(!_nodes.ContainsKey(map.Id))return new(false,"PresentationMapMissing");
-        if(!ResourceLoader.Exists($"res://Imported/{map.Name}/{map.Name}.tscn") ||
-            !ResourceLoader.Exists(MapResourceBuilder.AtlasTexturePath(_maps[map.Id])))
-            return new(false,"PresentationResourceMissing");
-        return WarpResourceStatus.Available;
+        var paths = maps.ToDictionary(entry => entry.Key, entry =>
+            (Scene: $"res://Imported/{entry.Value.Name}/{entry.Value.Name}.tscn",
+             Atlas: MapResourceBuilder.AtlasTexturePath(entry.Value)));
+        return map =>
+        {
+            if (!paths.TryGetValue(map.Id, out var resource))
+                return new(false, "PresentationMapMissing");
+            if (!ResourceLoader.Exists(resource.Scene) || !ResourceLoader.Exists(resource.Atlas))
+                return new(false, "PresentationResourceMissing");
+            return WarpResourceStatus.Available;
+        };
     }
     private async void FinishInteriorReplay()
     {

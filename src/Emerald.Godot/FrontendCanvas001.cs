@@ -86,9 +86,9 @@ public partial class FrontendCanvas001 : Control
     }
     private string[] MainMenuLabels(string optionsLabel)
     {
-        if (Session.DeveloperMode) return [DeveloperText.DevOptions, optionsLabel];
+        if (Session.DeveloperLauncher) return Session.DeveloperOptionsAvailable ? [DeveloperText.DevOptions, optionsLabel] : [optionsLabel];
         string[] labels = Session.CanContinue ? ["CONTINUE", "NEW GAME", optionsLabel] : ["NEW GAME", optionsLabel];
-        return Session.DeveloperModeUnlocked ? [.. labels, DeveloperText.DevOptions] : labels;
+        return Session.DeveloperOptionsAvailable ? [.. labels, DeveloperText.DevOptions] : labels;
     }
     private void Options()
     {
@@ -96,16 +96,13 @@ public partial class FrontendCanvas001 : Control
         string[] names=["TEXT SPEED","BATTLE SCENE","BATTLE STYLE","SOUND","BUTTON MODE","TEXT FRAME","KEY MAPPING"];
         string[] values=[o.TextSpeed.ToString().ToUpperInvariant(),o.BattleScenes?"ON":"OFF",o.ShiftBattleStyle?"SHIFT":"SET",o.MonoSound?"MONO":"STEREO",o.ButtonMode==ButtonMode001.LEqualsA?"L=A":o.ButtonMode.ToString().ToUpperInvariant(),"TYPE "+(o.WindowFrame+1),"EDIT CONTROLS"];
         string[] hints=["LEFT / RIGHT: CHANGE VALUE","BATTLE ANIMATION PREFERENCE","SWITCH PROMPT PREFERENCE","AUDIO OUTPUT PREFERENCE","L / R BUTTON BEHAVIOUR","SELECT A TEXT WINDOW STYLE","SET YOUR OWN KEY BINDINGS"];
-        if (!Session.DeveloperMode)
-        {
-            names = [.. names, DeveloperText.EnterCode];
-            values = [.. values, ""];
-            hints = [.. hints, DeveloperText.EnterCodePrompt];
-        }
+        names = [.. names, DeveloperText.EnterCode];
+        values = [.. values, ""];
+        hints = [.. hints, DeveloperText.EnterCodePrompt];
         names = [.. names, "SAVE & BACK"];
         values = [.. values, "SAVE"];
         hints = [.. hints, "SAVE OPTIONS AND RETURN"];
-        int rowHeight = Session.DeveloperMode ? 18 : 16;
+        const int rowHeight = 16;
         for(int i=0;i<names.Length;i++)
         {
             int y=29+i*rowHeight;if(i==Session.OptionSelection){DrawRect(new(7,y,306,rowHeight-1),new Color("d0e2e4"));Pointer(10,y);}

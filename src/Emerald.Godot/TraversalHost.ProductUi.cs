@@ -4,7 +4,9 @@ using Emerald.Application;
 public partial class TraversalHost
 {
     private CampaignOverlay001? _campaignOverlay;
-    private bool _productPause;private int _pauseSelection;
+    private int _pauseSelection;
+    private bool _productPause => _fieldOptions008 is not null || _sourceSave008 != SourceSavePhase.Closed ||
+        _session?.Events?.Menus001 is { IsOpen: true, EventOwned: false } || _campaignOverlay?.MenuVisible == true;
     private CampaignServicesOverlay001? _servicesOverlay001;
     private void SetupProductUi()
     {
@@ -38,7 +40,7 @@ public partial class TraversalHost
                     return true;
                 }
                 if(!pressed||key!=Key.Enter||_session.SaveBlockedReason is not null)return false;
-                menus.OpenField(ShowFieldDeveloperOptions);_productPause=true;_held.Clear();
+                menus.OpenField(ShowFieldDeveloperOptions);_held.Clear();
                 _sourceSounds005?.PlayUiCue013("SE_WIN_OPEN");
             }
             else if(pressed)
@@ -61,18 +63,18 @@ public partial class TraversalHost
             UpdateServicesOverlay001();
             if(!menus.IsOpen)
             {
-                _productPause=false;_held.Clear();
+                _held.Clear();
                 if(menus.SaveRequested)OpenSourceSave008();
                 if(menus.OptionsRequested008)OpenFieldOptions008();
-                if(menus.DeveloperOptionsRequested)OpenFieldDeveloperOptions();
-                if(menus.ControlsRequested){_productPause=true;_campaignOverlay.ShowControls=true;_campaignOverlay.MenuVisible=true;}
+                if(menus.TakeDeveloperOptionsRequest())OpenFieldDeveloperOptions();
+                if(menus.ControlsRequested){_campaignOverlay.ShowControls=true;_campaignOverlay.MenuVisible=true;}
             }
             return true;
         }
         if(!_productPause)
         {
             if(!pressed||key!=Key.Enter||_session.SaveBlockedReason is not null)return false;
-            _productPause=true;_held.Clear();_pauseSelection=0;_campaignOverlay.MenuVisible=true;_campaignOverlay.QueueRedraw();
+            _held.Clear();_pauseSelection=0;_campaignOverlay.MenuVisible=true;_campaignOverlay.QueueRedraw();
             _sourceSounds005?.PlayUiCue013("SE_WIN_OPEN");return true;
         }
         if(!pressed)return true;
@@ -89,7 +91,7 @@ public partial class TraversalHost
         }
         _campaignOverlay.Selection=_pauseSelection;_campaignOverlay.QueueRedraw();return true;
     }
-    private void CloseProductPause(){_productPause=false;_held.Clear();_campaignOverlay!.MenuVisible=false;_campaignOverlay.ShowControls=false;}
+    private void CloseProductPause(){_held.Clear();_campaignOverlay!.MenuVisible=false;_campaignOverlay.ShowControls=false;}
     private void UpdateNativeCampaignDialogue()
     {
         if(_campaignOverlay is null)return;

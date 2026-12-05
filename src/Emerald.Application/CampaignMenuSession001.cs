@@ -65,7 +65,13 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     public bool ControlsRequested {get;private set;}
     public bool OptionsRequested008 {get;private set;}
     public bool DeveloperOptionsAvailable { get; private set; }
-    public bool DeveloperOptionsRequested { get; private set; }
+    private bool _developerOptionsRequested;
+    public bool TakeDeveloperOptionsRequest()
+    {
+        bool requested = _developerOptionsRequested;
+        _developerOptionsRequested = false;
+        return requested;
+    }
     public bool EventOwned=>_eventOwner is not null;
     public string Page=>_page;
     private int[] Slots=>Enumerable.Range(0,PartyState.MaxPartySize).Where(i=>state.Party.Slots[i] is not null).ToArray();
@@ -94,7 +100,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     {
         if(IsOpen||_eventOwner is not null)throw new InvalidOperationException("A menu already owns the controls.");
         DeveloperOptionsAvailable = developerOptionsAvailable;
-        DeveloperOptionsRequested = false;
+        _developerOptionsRequested = false;
         SaveRequested=ControlsRequested=OptionsRequested008=false;
         _origin="Pause";
         _pauseReturnEntry001=null;
@@ -104,13 +110,6 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     {
         if(IsOpen||!OptionsRequested008)throw new InvalidOperationException("No completed field-options handoff.");
         OpenField(developerOptionsAvailable ?? DeveloperOptionsAvailable);_selected=Array.IndexOf(Entries,"OPTION");_revision++;
-    }
-    public void ReturnFromDeveloperOptions()
-    {
-        if (IsOpen || !DeveloperOptionsRequested) throw new InvalidOperationException("No developer-options handoff.");
-        OpenField(developerOptionsAvailable: true);
-        _selected = Array.IndexOf(Entries, DeveloperText.DevOptions);
-        _revision++;
     }
     public bool Execute(string owner,string service,IReadOnlyList<ItemId>? stock=null)
     {
@@ -134,7 +133,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 _tvPurchases002=[new(0,0),new(0,0),new(0,0)];
             }
             SaveRequested=ControlsRequested=OptionsRequested008=false;
-            DeveloperOptionsRequested = false;
+            _developerOptionsRequested = false;
             if(service=="BerryPlantBag002")
             {
                 _pocket=Array.IndexOf(Pockets,"POCKET_BERRIES");
@@ -421,7 +420,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 if(label==PokedexEntry002)OpenPokedex002();
                 else if(label=="POKéMON")Set("Party");else if(label=="BAG")Set("Bag");
                 else if(label=="SAVE"){SaveRequested=true;Close();}else if(label=="OPTION"){OptionsRequested008=true;Close();}
-                else if(label==DeveloperText.DevOptions){DeveloperOptionsRequested=true;Close();}else Close();break;
+                else if(label==DeveloperText.DevOptions){_developerOptionsRequested=true;Close();}else Close();break;
             case "Party":_partySlot=Slots[_selected];Set("PartyAction");break;
             case "PartyAction":
                 if(label=="SUMMARY"){_summaryPage=0;_summarySelectedMove005=_summarySwapFrom005=null;Set("Summary");}

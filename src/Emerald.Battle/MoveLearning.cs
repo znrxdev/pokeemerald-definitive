@@ -70,15 +70,19 @@ public sealed class MoveLearningSession
             if(!CanReplace(replacementSlot.Value))throw new InvalidOperationException("HM moves can't be forgotten.");
             _moves[replacementSlot.Value] = _pending.Dequeue();
         }
-        Status = _pending.Count == 0 ? MoveLearningStatus.Completed : MoveLearningStatus.Pending;
-        return Status;
+        return Advance();
     }
 
     public MoveLearningStatus CancelPendingMove()
     {
         if (Status is MoveLearningStatus.Completed or MoveLearningStatus.Cancelled) return Status;
         if (_pending.Count > 0) _pending.Dequeue();
-        Status = _pending.Count == 0 ? MoveLearningStatus.Completed : MoveLearningStatus.Pending;
-        return Status;
+        return Advance();
+    }
+
+    private MoveLearningStatus Advance()
+    {
+        while (_pending.TryPeek(out var move) && _moves.Contains(move)) _pending.Dequeue();
+        return Status = _pending.Count == 0 ? MoveLearningStatus.Completed : MoveLearningStatus.Pending;
     }
 }

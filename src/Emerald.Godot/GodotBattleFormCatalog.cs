@@ -65,6 +65,11 @@ internal sealed class GodotBattleFormCatalog
     public bool CanPresent(PartyPokemon member, SpeciesId form) =>
         _sprites.ContainsKey((form, true, PokemonAppearanceRules002.IsShiny(member) == true));
 
+    public (BattleFormRule Rule, bool Shiny)? DeveloperSetup() => Rules.FirstOrDefault() is { } rule
+        ? (rule, NeedsShinySetup(rule)) : null;
+
+    public bool NeedsShinySetup(BattleFormRule rule) => !_sprites.ContainsKey((rule.FormSpecies, true, false));
+
     public BattleSpriteTexture? Sprite(SpeciesId species, bool player, bool shiny) =>
         _sprites.GetValueOrDefault((species, player, shiny));
 

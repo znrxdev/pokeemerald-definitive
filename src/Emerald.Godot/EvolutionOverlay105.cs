@@ -66,8 +66,8 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
         DrawRect(new(Vector2.Zero, Size), Colors.Black);
         if (scene.Phase == EvolutionPhase105.Transformation && scene.Graphics is { } frame)
         {
-            DrawCreature(scene.AfterArt, scene.Proposal.After, frame.Post);
-            DrawCreature(scene.BeforeArt, scene.Proposal.Before, frame.Pre);
+            DrawCreature(scene.AfterArt, scene.After, frame.Post);
+            DrawCreature(scene.BeforeArt, scene.Before, frame.Pre);
             foreach (var particle in frame.Particles.OrderByDescending(value => value.Subpriority)
                          .ThenByDescending(value => value.Ordinal))
             {
@@ -111,7 +111,7 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
     private void DrawCurrentFront(EvolutionScene105 scene)
     {
         bool after = scene.AfterVisible;
-        var member = after ? scene.Proposal.After : scene.Proposal.Before;
+        var member = after ? scene.After : scene.Before;
         var art = after ? scene.AfterArt : scene.BeforeArt;
         int age = scene.Phase is EvolutionPhase105.BeforeAnimation or EvolutionPhase105.AfterAnimation
             ? scene.PhaseTick : -1;

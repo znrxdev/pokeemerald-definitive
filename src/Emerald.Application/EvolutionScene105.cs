@@ -7,16 +7,18 @@ public enum EvolutionPhase105
 {
     FadeIn, IntroText, BeforeAnimation, IntroSound, BackdropFade, Transformation, AfterAnimation,
     Congratulations, Stopped, LearnIntro, LearnLimit, LearnQuestion, YesNo, Summary,
-    CannotForget, ForgetCount, Forgot, And, Learned, NotLearned, LearnDelay, FadeOut, Completed
+    CannotForget, ForgetCount, Forgot, And, Learned, NotLearned, LearnDelay, FadeOut, Completed, LevelUp
 }
 public sealed record EvolutionCue105(long Sequence, string Kind, string Identity, SpeciesId? Species = null);
 public readonly record struct EvolutionAudioFeedback105(long AppliedSequence, bool EffectPlaying, bool CryPlaying);
 
-/// <summary>Source evolution continuation. Application owns text, identity and explicit particle draws.</summary>
+/// <summary>Source evolution and move learning presentation. Application owns text, identity and particle draws.</summary>
 public sealed class EvolutionScene105
 {
     private readonly ApplicationGameState _state;
-    private readonly BattleEvolutionBatch105 _batch;
+    private readonly BattleEvolutionBatch105? _batch;
+    private readonly EvolutionProposal105? _proposal;
+    private readonly PartyMoveLearningSession? _levelUpLearning;
     private readonly GameOptions _options;
     private readonly string _playerName;
     private readonly PlayerAvatar _avatar;
@@ -31,21 +33,38 @@ public sealed class EvolutionScene105
     private EvolutionAudioFeedback105 _audio;
 
     public EvolutionScene105(ApplicationGameState state, BattleEvolutionBatch105 batch, GameOptions options,
-        string playerName, PlayerAvatar avatar)
+        string playerName, PlayerAvatar avatar) : this(state, options, playerName, avatar)
     {
-        _state = state;
         _batch = batch;
-        _options = options;
-        _playerName = playerName;
-        _avatar = avatar;
-        Proposal = batch.Current ?? throw new InvalidOperationException("An evolution proposal is required.");
-        BeforeArt = ResolveArt(Proposal.Before.Pokemon.Species);
-        AfterArt = ResolveArt(Proposal.After.Pokemon.Species);
+        _proposal = batch.Current ?? throw new InvalidOperationException("An evolution proposal is required.");
+        BeforeArt = ResolveArt(Before.Pokemon.Species);
+        AfterArt = ResolveArt(After.Pokemon.Species);
         Change(EvolutionPhase105.FadeIn);
         Cue("STOP", "");
     }
 
-    public EvolutionProposal105 Proposal { get; }
+    internal EvolutionScene105(ApplicationGameState state, PartyMoveLearningSession learning, GameOptions options,
+        string playerName, PlayerAvatar avatar) : this(state, options, playerName, avatar)
+    {
+        _levelUpLearning = learning;
+        BeforeArt = ResolveArt(Before.Pokemon.Species);
+        Message(EvolutionPhase105.LevelUp, $"{LearnerName} grew to Lv. {Before.Pokemon.Level}!");
+        Cue("SE", "MUS_LEVEL_UP");
+    }
+
+    private EvolutionScene105(ApplicationGameState state, GameOptions options, string playerName, PlayerAvatar avatar)
+    {
+        _state = state;
+        _options = options;
+        _playerName = playerName;
+        _avatar = avatar;
+    }
+
+    public EvolutionProposal105 Proposal => _proposal ?? throw new InvalidOperationException("This scene only owns move learning.");
+    public PartyPokemon Before => _proposal?.Before ?? _levelUpLearning!.Member;
+    public PartyPokemon After => _proposal?.After ?? Before;
+    private int Slot => _proposal?.Slot ?? _levelUpLearning!.Slot;
+    private MoveId? PendingMove => _batch?.PendingMove ?? _levelUpLearning?.PendingMove;
     public EvolutionSpeciesArt105? BeforeArt { get; }
     public EvolutionSpeciesArt105? AfterArt { get; }
     public EvolutionPhase105 Phase { get; private set; }
@@ -60,16 +79,16 @@ public sealed class EvolutionScene105
     public int SelectedMove { get; private set; }
     public int SummaryPage { get; private set; } = 2;
     public IReadOnlyList<EvolutionCue105> Cues => _cues.AsReadOnly();
-    public bool AfterVisible => !_canceled && (_batch.Committed || Phase == EvolutionPhase105.AfterAnimation);
+    public bool AfterVisible => !_canceled && (_batch?.Committed == true || Phase == EvolutionPhase105.AfterAnimation);
     public bool WaitingForConfirmation => _text.Complete && !WaitingForSound && Phase is
-        EvolutionPhase105.Congratulations or EvolutionPhase105.Stopped or EvolutionPhase105.LearnIntro or
+        EvolutionPhase105.LevelUp or EvolutionPhase105.Congratulations or EvolutionPhase105.Stopped or EvolutionPhase105.LearnIntro or
         EvolutionPhase105.LearnLimit or EvolutionPhase105.CannotForget or
         EvolutionPhase105.ForgetCount or EvolutionPhase105.Forgot or EvolutionPhase105.And or
         EvolutionPhase105.Learned or EvolutionPhase105.NotLearned;
-    private bool WaitingForSound => Phase is EvolutionPhase105.Congratulations or EvolutionPhase105.Learned
+    private bool WaitingForSound => Phase is EvolutionPhase105.LevelUp or EvolutionPhase105.Congratulations or EvolutionPhase105.Learned
         && _audio.EffectPlaying;
-    private string BeforeName => DisplayName(Proposal.Before);
-    private string LearnerName => DisplayName(Proposal.After);
+    private string BeforeName => DisplayName(Before);
+    private string LearnerName => DisplayName(After);
     private static string DisplayName(PartyPokemon member) => member.Nickname ?? SpeciesCatalog.Get(member.Pokemon.Species).Name;
     private string MoveName => _learningName;
     public SourceEvolutionPresentation105.Frame? Graphics => AnimationTick < 0 ? null
@@ -79,9 +98,9 @@ public sealed class EvolutionScene105
     public CampaignMenuView001? MoveSummary => Phase == EvolutionPhase105.Summary
         ? new("Summary", "", [], 0, [], "", 0)
         {
-            Summary = CampaignPokemonSummary005.Create(_state.Party.Slots[Proposal.Slot]!,
+            Summary = CampaignPokemonSummary005.Create(_state.Party.Slots[Slot]!,
                 SummaryPage, SelectedMove, null, _state.PlayerIdentity, _playerName, _avatar)
-                with { LearningMove = CampaignPokemonSummary005.MoveView005(_batch.PendingMove!.Value) }
+                with { LearningMove = CampaignPokemonSummary005.MoveView005(PendingMove!.Value) }
         } : null;
 
     public void Tick(EvolutionAudioFeedback105 audio, bool cancelHeld = false, bool otherKeyHeld = false)
@@ -100,7 +119,7 @@ public sealed class EvolutionScene105
                 if (_text.Complete)
                 {
                     Change(EvolutionPhase105.BeforeAnimation);
-                    Cry(BeforeArt, Proposal.Before.Pokemon.Species);
+                    Cry(BeforeArt, Before.Pokemon.Species);
                 }
                 break;
             case EvolutionPhase105.BeforeAnimation:
@@ -136,9 +155,9 @@ public sealed class EvolutionScene105
                 }
                 else if (!audio.CryPlaying)
                 {
-                    _batch.Commit();
+                    _batch!.Commit();
                     Message(EvolutionPhase105.Congratulations,
-                        $"Congratulations! Your {BeforeName}\nevolved into {SpeciesCatalog.Get(Proposal.After.Pokemon.Species).Name}!");
+                        $"Congratulations! Your {BeforeName}\nevolved into {SpeciesCatalog.Get(After.Pokemon.Species).Name}!");
                     Cue("SE", "MUS_EVOLVED");
                 }
                 break;
@@ -151,7 +170,7 @@ public sealed class EvolutionScene105
             case EvolutionPhase105.FadeOut:
                 if (_phaseTick >= SourceEvolutionPresentation105.FadeEndAge(0))
                 {
-                    _batch.Finish(_canceled);
+                    _batch?.Finish(_canceled);
                     Change(EvolutionPhase105.Completed);
                     Cue("RESTORE", "");
                 }
@@ -177,7 +196,7 @@ public sealed class EvolutionScene105
             if (next == SourceEvolutionPresentation105.CancellationAt(_canceledAt.Value).CryStartsAt)
             {
                 Change(EvolutionPhase105.AfterAnimation);
-                Cry(BeforeArt, Proposal.Before.Pokemon.Species);
+                Cry(BeforeArt, Before.Pokemon.Species);
             }
             return;
         }
@@ -196,7 +215,7 @@ public sealed class EvolutionScene105
         if (next == SourceEvolutionPresentation105.PostCryTick)
         {
             Change(EvolutionPhase105.AfterAnimation);
-            Cry(AfterArt, Proposal.After.Pokemon.Species);
+            Cry(AfterArt, After.Pokemon.Species);
         }
     }
 
@@ -228,12 +247,12 @@ public sealed class EvolutionScene105
             else if (command == CampaignMenuCommand001.Confirm)
             {
                 if (SelectedMove == 4) Decline();
-                else if (!SourceMoveLearningRules005.CanForget((MoveId)_state.Party.Slots[Proposal.Slot]!.Moves[SelectedMove].MoveId))
+                else if (!SourceMoveLearningRules005.CanForget((MoveId)_state.Party.Slots[Slot]!.Moves[SelectedMove].MoveId))
                     Message(EvolutionPhase105.CannotForget, "HM moves can't be\nforgotten now.");
                 else
                 {
-                    _forgotten = MoveCatalog.Get((MoveId)_state.Party.Slots[Proposal.Slot]!.Moves[SelectedMove].MoveId).Name;
-                    _batch.ResolveMove(SelectedMove);
+                    _forgotten = MoveCatalog.Get((MoveId)_state.Party.Slots[Slot]!.Moves[SelectedMove].MoveId).Name;
+                    ResolveMove(SelectedMove);
                     Message(EvolutionPhase105.ForgetCount,
                         "One…{PAUSE 10}two…{PAUSE 10}and…{PAUSE 10}{PAUSE 20}{PLAY_SE SE_BALL_BOUNCE_1}ta-da!");
                 }
@@ -250,6 +269,7 @@ public sealed class EvolutionScene105
         Cue("SE", "SE_SELECT");
         switch (Phase)
         {
+            case EvolutionPhase105.LevelUp:
             case EvolutionPhase105.Congratulations: NextMove(); break;
             case EvolutionPhase105.Stopped: Change(EvolutionPhase105.FadeOut); break;
             case EvolutionPhase105.LearnIntro:
@@ -273,14 +293,17 @@ public sealed class EvolutionScene105
 
     private void NextMove()
     {
-        if (_batch.BeginNextMove() is not { } move) { Change(EvolutionPhase105.FadeOut); return; }
+        if ((_batch?.BeginNextMove() ?? _levelUpLearning?.PendingMove) is not { } move)
+        { Change(EvolutionPhase105.FadeOut); return; }
         _learningName = MoveCatalog.Get(move).Name;
-        if (_state.Party.Slots[Proposal.Slot]!.Moves.Count == 4)
+        SelectedMove = 0;
+        SummaryPage = 2;
+        if (_state.Party.Slots[Slot]!.Moves.Count == 4)
             Message(EvolutionPhase105.LearnIntro, $"{LearnerName} wants to learn the move {MoveName}.");
         else
         {
             string learned = MoveName;
-            _batch.ResolveMove();
+            ResolveMove();
             Learned(learned);
         }
     }
@@ -294,13 +317,19 @@ public sealed class EvolutionScene105
     private void Decline()
     {
         string move = MoveName;
-        _batch.ResolveMove(decline: true);
+        ResolveMove(decline: true);
         Message(EvolutionPhase105.NotLearned, $"{LearnerName} did not learn {move}.");
     }
     private void Message(EvolutionPhase105 phase, string text)
     {
         Change(phase);
         _text.Load(text, sound => Cue("SE", sound));
+    }
+
+    private void ResolveMove(int? slot = null, bool decline = false)
+    {
+        if (_batch is not null) _batch.ResolveMove(slot, decline);
+        else _levelUpLearning!.Resolve(slot, decline);
     }
     private void Change(EvolutionPhase105 phase) { Phase = phase; _phaseTick = 0; }
     private void Cue(string kind, string identity, SpeciesId? species = null) => _cues.Add(new(_cues.Count + 1, kind, identity, species));

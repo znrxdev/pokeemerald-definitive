@@ -8,7 +8,7 @@ namespace Emerald.Application;
 public sealed partial class TraversalSession
 {
     private const uint DeveloperWallet = 250_000;
-    private bool _developerToolsEnabled;
+    private Func<bool>? _developerAccess;
     private static readonly (ItemId Item, ushort Count)[] DeveloperSupplies =
     [
         (ItemId.Potion, 30), (ItemId.SuperPotion, 30), (ItemId.Antidote, 20), (ItemId.ParalyzeHeal, 20),
@@ -32,10 +32,13 @@ public sealed partial class TraversalSession
             SpeciesId.Grovyle, 18, [MoveId.QuickAttack])
     });
 
-    public void PrepareDeveloperScenario(DeveloperScenario scenario, Func<PartyPokemon, bool> hasFollowerArt)
+    public void PrepareDeveloperScenario(DeveloperScenario scenario, Func<PartyPokemon, bool> hasFollowerArt,
+        (BattleFormRule Rule, bool Shiny)? mega = null)
     {
         if (Truck is null || !IsCampaign || Party.Count != 0 || GameState.CampaignServices005 is not { } services)
             throw new InvalidOperationException("A developer scenario requires a fresh campaign factory session.");
+        if (scenario.Id == DeveloperScenarioId.Mega && mega is null)
+            throw new InvalidOperationException(DeveloperText.MegaArtMissing);
 
         // Set the opening milestones that otherwise affect movement or replay
         // one-time story events. The ordinary reset still owns all other flags.
@@ -68,9 +71,8 @@ public sealed partial class TraversalSession
         Events!.ClockState.Configure(12, 0);
         services.Acquisition006!.ReceiveSourcePokedex();
         Truck = null;
-        EnableDeveloperTools();
-        RelocateDeveloperPlayer(scenario.Spawn, scenario.Facing, settled: true);
-        SupplyDeveloperParty();
+        RelocateDeveloperPlayer(scenario.Spawn, scenario.Facing);
+        RestockDeveloperSupplies();
 
         if (scenario.Id == DeveloperScenarioId.Followers)
         {
@@ -118,12 +120,16 @@ public sealed partial class TraversalSession
                 [MoveId.NightShade, MoveId.WillOWisp, MoveId.ShadowBall]));
         foreach (var species in new[] { SpeciesId.Poochyena, SpeciesId.Ralts, SpeciesId.Shroomish, SpeciesId.Wingull })
             PlaceDeveloperPokemon(MakeDeveloperPokemon(species, 16, [MoveId.Tackle]), box: true);
+        if (scenario.Id == DeveloperScenarioId.Mega && mega is { } form)
+            PrepareDeveloperBattleFormCore(form.Rule, form.Shiny);
     }
 
     public void HealDeveloperParty()
     {
         RequireDeveloperField();
-        GameState.HealPlayerParty005();
+        Party.HealAll();
+        if (Party.Active is null && Party.UsableSlots().FirstOrDefault(-1) is int slot && slot >= 0)
+            Party.SelectActive(slot);
     }
 
     public void ClearDeveloperPartyStatus() =>
@@ -158,15 +164,20 @@ public sealed partial class TraversalSession
         SetFollower(personality);
     }
 
-    public void EnableDeveloperTools()
+    public void BindDeveloperAccess(Func<bool> developerAccess)
     {
         if (!IsCampaign) throw new InvalidOperationException("Developer tools require a campaign session.");
-        _developerToolsEnabled = true;
+        _developerAccess = developerAccess ?? throw new ArgumentNullException(nameof(developerAccess));
     }
 
     public void SupplyDeveloperParty()
     {
         RequireDeveloperField();
+        RestockDeveloperSupplies();
+    }
+
+    private void RestockDeveloperSupplies()
+    {
         var bag = GameState.Inventory;
         var checkpoint = bag.CaptureCheckpoint104();
         try
@@ -187,54 +198,18 @@ public sealed partial class TraversalSession
             GameState.Wallet.TryAdd(DeveloperWallet - GameState.Wallet.Money);
     }
 
-    public bool AddDeveloperPokemon(SpeciesId species, byte level, bool shiny = false)
+    public void StartDeveloperEncounter(DeveloperOpponent opponent) =>
+        StartDeveloperEncounter(new DeveloperPokemonSetup(opponent.Species, opponent.Level)
+            { AbilitySlot = 0, Moves = opponent.Moves, Nature = null });
+
+    public void PrepareDeveloperBattleForm(BattleFormRule rule, bool shiny = false)
     {
         RequireDeveloperField();
-        var member = MakeDeveloperPokemon(species, level, [MoveId.Tackle], shiny);
-        return PlaceDeveloperPokemon(member);
+        PrepareDeveloperBattleFormCore(rule, shiny);
     }
 
-    public void UseDeveloperRareCandy(int slot)
+    private void PrepareDeveloperBattleFormCore(BattleFormRule rule, bool shiny)
     {
-        RequireDeveloperField();
-        if (slot is < 0 or >= PartyState.MaxPartySize || Party.Slots[slot] is not { IsFainted: false } member || member.Pokemon.Level >= 100)
-            throw new InvalidOperationException(DeveloperText.NoCandyTargets);
-        var pokemon = member.Pokemon;
-        var growth = SpeciesCatalog.Get(pokemon.Species).GrowthRate;
-        uint reward = ExperienceTables.For(growth, (byte)(pokemon.Level + 1)) - pokemon.Experience;
-        var progression = ExperienceProgression.ApplyToPartyMember(member, reward, SourceProgressionRules067.Learnset(pokemon.Species));
-        if (progression.MoveLearning?.PendingMove is not null)
-            throw new InvalidOperationException(DeveloperText.CandyLearning);
-        var entries = BattleEvolutionBatch105.Capture(Party);
-        if (!GameState.Inventory.TryRemove(ItemId.RareCandy, 1))
-            throw new InvalidOperationException(DeveloperText.NeedCandy);
-        Party.UpdateSlot(slot, _ => progression.Member);
-        QueueEvolution105(new(GameState, entries), () => { });
-    }
-
-    public void StartDeveloperEncounter(DeveloperOpponent opponent)
-    {
-        RequireDeveloperField();
-        if (Party.UsableSlots().Count == 0) throw new InvalidOperationException(DeveloperText.NeedUsableParty);
-        var before = GameState.CaptureBattleRollback();
-        try
-        {
-            var enemy = MakeDeveloperPokemon(opponent.Species, opponent.Level, opponent.Moves, abilitySlot: 0);
-            ushort origin = CampaignSummaryMetadata005.Instance.LocationId(Catalogue.Find(_world.CurrentMap)) ?? 0;
-            BeginFieldEncounter(enemy, CampaignBattleTerrain002.Grass, origin);
-        }
-        catch
-        {
-            GameState.RestoreBattleRollback(before);
-            WildBattle = null;
-            WildMenu = null;
-            throw;
-        }
-    }
-
-    public void PrepareDeveloperBattleForm(BattleFormRule rule)
-    {
-        RequireDeveloperField();
         if (Party.Count == PartyState.MaxPartySize)
             throw new InvalidOperationException(DeveloperText.NeedPartySpace);
         var bag = GameState.Inventory;
@@ -242,7 +217,7 @@ public sealed partial class TraversalSession
         if (needsRing && !bag.CanAdd(ApplicationGameState.MegaRing, 1))
             throw new InvalidOperationException(DeveloperText.NeedMegaRingSpace);
         var member = MakeDeveloperPokemon(rule.BaseSpecies, 30,
-            [MoveId.Thunderbolt, MoveId.ThunderWave, MoveId.Protect]) with { HeldItem = rule.RequiredItem };
+            [MoveId.Thunderbolt, MoveId.ThunderWave, MoveId.Protect], shiny) with { HeldItem = rule.RequiredItem };
         member.Validate();
         if (needsRing) bag.TryAdd(ApplicationGameState.MegaRing, 1);
         PlaceDeveloperPokemon(member);
@@ -250,7 +225,8 @@ public sealed partial class TraversalSession
     }
 
     public IReadOnlyList<DeveloperDestination> DeveloperDestinations() => Catalogue.Maps
-        .Where(map => map.Id != "MAP_INSIDE_OF_TRUCK" && _warpResources?.Invoke(map).Ready == true)
+        .Where(map => map.Id != "MAP_INSIDE_OF_TRUCK" && _warpResources?.Invoke(map).Ready == true &&
+            _lifecycle?.RequiresStorySetupForDeveloperTravel(map.Id) != true)
         .Select(map => (Name: SaveLocationName013(map.Id), Position: FindDeveloperArrival(map)))
         .Where(destination => destination.Position.HasValue)
         .Select(destination => new DeveloperDestination(destination.Name, destination.Position!.Value))
@@ -260,11 +236,17 @@ public sealed partial class TraversalSession
     {
         RequireDeveloperField();
         if (IsSurfing002) throw new InvalidOperationException(DeveloperText.NeedDryLand);
-        RelocateDeveloperPlayer(destination, Facing.Down, settled: false);
+        if (_lifecycle?.RequiresStorySetupForDeveloperTravel(destination.Map) == true)
+            throw new InvalidOperationException(DeveloperText.MapStorySetup);
+        if (Catalogue.Find(destination.Map) is not { } map || map.Id == "MAP_INSIDE_OF_TRUCK" ||
+            _warpResources?.Invoke(map).Ready != true)
+            throw new InvalidOperationException(DeveloperText.MissingMapResources);
+        RelocateDeveloperPlayer(destination, Facing.Down);
     }
 
     private bool IsDeveloperArrival(WorldMap map, ushort x, ushort y) =>
-        map.Cell(x, y) is { Collision: 0 } cell && TerrainRules.SupportedWalkBehavior(cell.Behavior) &&
+        _world.EffectiveCell(map.Id, x, y) is { Collision: 0, Elevation: < 15 } cell &&
+        TerrainRules.SupportedWalkBehavior(cell.Behavior) &&
         !map.Warps.Any(warp => warp.X == x && warp.Y == y) &&
         !map.CoordEvents.Any(trigger => trigger.X == x && trigger.Y == y) &&
         !map.Objects.Any(actor => actor.X == x && actor.Y == y) &&
@@ -280,25 +262,23 @@ public sealed partial class TraversalSession
         return null;
     }
 
-    private void RelocateDeveloperPlayer(MapPosition destination, Facing facing, bool settled)
+    private void RelocateDeveloperPlayer(MapPosition destination, Facing facing)
     {
         if (Catalogue.Find(destination.Map) is not { } map || !IsDeveloperArrival(map, destination.X, destination.Y))
             throw new InvalidOperationException(DeveloperText.InvalidArrival);
-        if (!settled && _warpResources?.Invoke(map).Ready != true)
-            throw new InvalidOperationException(DeveloperText.MissingMapResources);
         _lifecycle?.ValidateEntry(map.Id);
         ClearFollowerTrail();
         _world.SetPosition(map.Id, destination.X, destination.Y);
         _world.Face(facing);
         _world.SetPlayerHidden(false);
         _from = _to = _fromBeforeStep = _world.Position;
-        EnterMap(restoreStable: settled);
-        if (settled) _lifecycle?.RestoreSettledEntry();
+        EnterMap(restoreStable: true);
+        _lifecycle?.RestoreSettledEntry();
     }
 
     private void RequireDeveloperField()
     {
-        if (!_developerToolsEnabled || SaveBlockedReason is not null)
+        if (_developerAccess?.Invoke() != true || SaveBlockedReason is not null)
             throw new InvalidOperationException(DeveloperText.FieldBusy);
     }
 
@@ -316,7 +296,7 @@ public sealed partial class TraversalSession
             (NatureId)(personality % 25), IndividualValues.Max, new(), (ushort)data.Abilities[ability]);
         var member = PartyPokemon.Create(personality, pokemon, moves.Select(move =>
         {
-            if (!BattleState.HasPrimaryHandler(move)) throw new InvalidOperationException($"Movimiento de prueba indisponible: {move}.");
+            if (!BattleState.HasPrimaryHandler(move)) throw new InvalidOperationException(DeveloperText.InvalidPokemonMoves);
             byte pp = MoveCatalog.Get(move).Pp;
             return new MoveState((int)move, pp, pp);
         }));
@@ -336,7 +316,7 @@ public sealed partial class TraversalSession
         bool stored = box || Party.Count == PartyState.MaxPartySize;
         if (stored)
         {
-            if (!services.Storage.TryFindFree(out var slot)) throw new InvalidOperationException("El PC está lleno.");
+            if (!services.Storage.TryFindFree(out var slot)) throw new InvalidOperationException(DeveloperText.PcFull);
             services.Storage.Deposit(slot, member);
         }
         else

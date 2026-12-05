@@ -84,6 +84,9 @@ public sealed class FollowerArtCatalog
     public FollowerArt? Find(PartyPokemon member, string form = BaseForm, string variant = DefaultVariant,
         Func<FollowerArt, bool>? usable = null) => Find(AppearanceOf(member, form, variant), usable);
 
+    public IReadOnlyList<FollowerAppearance> AvailableAppearances(Func<FollowerArt, bool>? usable = null) =>
+        Array.AsReadOnly(_entries.Where(entry => usable is null || usable(entry.Value)).Select(entry => entry.Key).ToArray());
+
     public FollowerArt? Find(FollowerAppearance appearance, Func<FollowerArt, bool>? usable = null)
     {
         if (_entries.TryGetValue(appearance, out var exact) && (usable is null || usable(exact)))

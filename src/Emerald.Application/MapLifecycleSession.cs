@@ -32,6 +32,10 @@ internal sealed class MapLifecycleSession
         _phase=_entryCallbacks.Count>0?"EntryPending":"Ready";
     }
     public void RestoreSettledEntry(){_entryCallbacks.Clear();_callback=_reason=null;_phase=_maps.ContainsKey(_world.CurrentMap)?"Ready":"NotRegistered";}
+    internal bool RequiresStorySetupForDeveloperTravel(string id) =>
+        _maps.TryGetValue(id, out var map) && map.Conditions.Any(condition =>
+            (condition.Kind == "MAP_SCRIPT_ON_FRAME_TABLE" || _full && condition.Kind == "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE") &&
+            _world.GetVar(condition.Variable) == condition.Value);
     public void ValidateEntry(string id)
     {
         if(!_maps.TryGetValue(id,out var map))return;

@@ -18,6 +18,7 @@ public sealed record FrontendSnapshot(long Tick,FrontendPhase Phase,int MenuSele
 public sealed class FrontendSession
 {
     private readonly FrontendContent _content;
+    private readonly Func<bool>? _readDeveloperAccess;
     private readonly string[] _speech=["gText_Birch_Welcome","gText_ThisIsAPokemon","gText_Birch_MainSpeech","gText_Birch_AndYouAre","gText_Birch_BoyOrGirl"];
     private readonly SourceTextPlayback _playback=new();
     private long _tick;private int _speechIndex=-1,_page,_selection;
@@ -25,15 +26,15 @@ public sealed class FrontendSession
     public GameOptions Options{get;private set;}
     public FrontendSnapshot Snapshot=>new(_tick,_phase,_selection,_message,_page,_playback.VisibleCharacters,_playback.PauseRemaining,_avatar,_name,_yes,Options);
     public bool CanContinue {get;}
-    public bool DeveloperMode { get; }
-    public bool DeveloperModeUnlocked { get; private set; }
+    public bool DeveloperLauncher { get; }
+    public bool DeveloperOptionsAvailable => _readDeveloperAccess?.Invoke() == true;
     private int PersonalMenuEntryCount => CanContinue ? 3 : 2;
-    private int MainMenuEntryCount => DeveloperMode ? 2 : PersonalMenuEntryCount + (DeveloperModeUnlocked ? 1 : 0);
+    private int MainMenuEntryCount => (DeveloperLauncher ? 1 : PersonalMenuEntryCount) + (DeveloperOptionsAvailable ? 1 : 0);
     public StartupSequence001 Opening {get;}=new();
     public const int ControlsOptionIndex = 6;
     public const int EnterCodeOptionIndex = 7;
-    public int SaveOptionIndex => DeveloperMode ? EnterCodeOptionIndex : EnterCodeOptionIndex + 1;
-    public bool EnterCodeSelected => !DeveloperMode && OptionSelection == EnterCodeOptionIndex;
+    public const int SaveOptionIndex = EnterCodeOptionIndex + 1;
+    public bool EnterCodeSelected => OptionSelection == EnterCodeOptionIndex;
     public int OptionSelection {get;private set;}
     public void MoveOption(int direction)
     {
@@ -55,24 +56,22 @@ public sealed class FrontendSession
     public string VisibleText=>CurrentPage[..Math.Min(_playback.VisibleCharacters,CurrentPage.Length)];
     public PlayerProfile Profile=>_phase==FrontendPhase.ReadyForTruck?new(_name,_avatar):throw new InvalidOperationException("New-game introduction not confirmed.");
     public FrontendSession(FrontendContent content,GameOptions? options=null,bool canContinue=false,bool playOpening=false,
-        bool developerMode=false,bool developerModeUnlocked=false)
+        bool developerLauncher=false,Func<bool>? readDeveloperAccess=null)
     {
-        _content=content;DeveloperMode=developerMode;DeveloperModeUnlocked=developerModeUnlocked;CanContinue=canContinue&&!developerMode;Options=options??new();Options.Validate();
-        if(developerMode)_phase=FrontendPhase.MainMenu;
+        _content=content;_readDeveloperAccess=readDeveloperAccess;DeveloperLauncher=developerLauncher;CanContinue=canContinue&&!developerLauncher;Options=options??new();Options.Validate();
+        if(developerLauncher)_phase=FrontendPhase.MainMenu;
         else if(playOpening)_phase=FrontendPhase.Opening;
         foreach(string id in _speech.Concat(["gText_Birch_WhatsYourName","gText_Birch_SoItsPlayer","gText_Birch_YourePlayer","gText_Birch_AreYouReady"]))
             if(!content.Texts.ContainsKey(id))throw new InvalidDataException("Original intro text unavailable: "+id);
     }
     // A field caller borrows the same editor and rules; it does not enter or
     // restart the introduction, create identity, or construct a campaign owner.
-    public static FrontendSession ForFieldOptions008(FrontendContent content,GameOptions options,bool developerMode=false)
-        =>new(content,options,developerMode:developerMode){_phase=FrontendPhase.Options};
-
-    public void UnlockDeveloperOptions() => DeveloperModeUnlocked = true;
+    public static FrontendSession ForFieldOptions008(FrontendContent content,GameOptions options)
+        =>new(content,options){_phase=FrontendPhase.Options};
 
     public bool OpenDeveloperScenarios()
     {
-        if (!DeveloperMode && !DeveloperModeUnlocked) return false;
+        if (!DeveloperOptionsAvailable) return false;
         _phase = FrontendPhase.DeveloperScenarios;
         return true;
     }
@@ -104,7 +103,7 @@ public sealed class FrontendSession
     {
         if(_phase==FrontendPhase.Options)_phase=FrontendPhase.MainMenu;
         else if(_phase==FrontendPhase.DeveloperScenarios)_phase=FrontendPhase.MainMenu;
-        else if(_phase==FrontendPhase.MainMenu&&!DeveloperMode)_phase=FrontendPhase.Title;
+        else if(_phase==FrontendPhase.MainMenu&&!DeveloperLauncher)_phase=FrontendPhase.Title;
         else if(_phase==FrontendPhase.NameConfirmation)RejectName();
     }
     private void RejectName()
@@ -128,12 +127,16 @@ public sealed class FrontendSession
             case FrontendPhase.Opening:Opening.Skip();_phase=FrontendPhase.Title;return;
             case FrontendPhase.Title:_phase=FrontendPhase.MainMenu;return;
             case FrontendPhase.MainMenu:
-                if(DeveloperMode)
+                if(DeveloperLauncher)
                 {
-                    if(_selection==0)OpenDeveloperScenarios();else _phase=FrontendPhase.Options;
+                    if(_selection!=0||!OpenDeveloperScenarios())_phase=FrontendPhase.Options;
                     return;
                 }
-                if(_selection==PersonalMenuEntryCount&&OpenDeveloperScenarios())return;
+                if(_selection>=PersonalMenuEntryCount)
+                {
+                    if(!OpenDeveloperScenarios()){_selection=PersonalMenuEntryCount-1;_phase=FrontendPhase.Options;}
+                    return;
+                }
                 if(CanContinue&&_selection==0){_phase=FrontendPhase.ContinueRequested;return;}
                 if(_selection==(CanContinue?2:1)){_phase=FrontendPhase.Options;return;}
                 _name="";_avatar=PlayerAvatar.Brendan;_speechIndex=0;Message(_speech[0]);return;

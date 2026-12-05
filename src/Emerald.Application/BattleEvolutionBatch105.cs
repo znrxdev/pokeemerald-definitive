@@ -18,7 +18,7 @@ public sealed class BattleEvolutionBatch105
     private readonly List<EvolutionDeferred107> _deferred107 = [];
     private PartyPokemon? _owned;
     private Queue<MoveId> _moves = new();
-    private MoveLearningSession? _learning;
+    private PartyMoveLearningSession? _learning;
     private bool _committed;
 
     public BattleEvolutionBatch105(ApplicationGameState state, IEnumerable<EvolutionEntry105> beforeBattle)
@@ -124,7 +124,8 @@ public sealed class BattleEvolutionBatch105
         if (!_committed) throw new InvalidOperationException("Evolution must commit before learning.");
         if (_learning?.PendingMove is not null) return _learning.PendingMove;
         _learning = _moves.TryDequeue(out var move)
-            ? MoveLearningSession.ForReminder(_owned!.Moves.Select(value => (MoveId)value.MoveId), move)
+            ? new(_state.Party, Current!.Slot, _owned!,
+                MoveLearningSession.ForReminder(_owned!.Moves.Select(value => (MoveId)value.MoveId), move))
             : null;
         return _learning?.PendingMove;
     }
@@ -134,17 +135,7 @@ public sealed class BattleEvolutionBatch105
         ValidateOwner();
         if (!_committed || _learning?.PendingMove is null)
             throw new InvalidOperationException("No evolution move is awaiting a decision.");
-        if (decline)
-        {
-            _learning.CancelPendingMove();
-            return;
-        }
-        _learning.Resolve(replacementSlot);
-        if (_learning.Status == MoveLearningStatus.NeedsReplacement) return;
-        var moves = MovePpPersistence.Learn(_owned!.Moves, _learning.Moves);
-        var updated = (_owned with { Moves = Array.AsReadOnly(moves) }).Validate();
-        _state.Party.UpdateSlot(Current!.Slot, _ => updated);
-        _owned = updated;
+        _owned = _learning.Resolve(replacementSlot, decline);
     }
 
     public void Finish(bool canceled = false)

@@ -12,9 +12,9 @@ Para llevar un acompañante, abre el menú del equipo, elige un Pokémon con gr�
 
 ## Modo de desarrollo
 
-Desde el ejecutable habitual, abre **OPTION → Enter Code**, escribe `DEVMODE` y confirma con Intro. **DEV OPTIONS** aparece debajo de **OPTION** en la pausa. Guarda tu progreso personal antes de confirmar la salida al selector. Los escenarios tienen sus propias partidas y preferencias. **Return to Personal Play** vuelve al título para continuar tu partida habitual.
+Desde el ejecutable habitual, abre **OPTION → Enter Code**, escribe `DEVMODE` y confirma con Intro. **DEV OPTIONS** aparece debajo de **OPTION** y se abre sobre la partida activa. El acceso dura hasta cerrar el juego o elegir **System → Disable Developer Mode**. **F10** abre el mismo menú mientras el acceso siga habilitado.
 
-Dentro de un escenario, abre **DEV OPTIONS** desde la pausa o con **F10**. **Team** gestiona el equipo y sus suministros, **Map** permite viajar a mapas integrados, y **Battle** inicia combates individuales. **Followers** elige al acompañante y **Scenario** permite guardar, restaurar o cambiar de escenario. En **Evolution**, vence al Zigzagoon de nivel 6 desde **Battle → Start a singles battle** para que Treecko alcance el nivel 16 y evolucione. **Team → Use Rare Candy** prueba la evolución desde el campo. `Jugar-desarrollo.cmd` sigue abriendo directamente el acceso a los escenarios.
+Las herramientas operan sobre la partida activa. **Pokémon** prepara el equipo, **Team** cura y entrena, y **Battle → Configure Opponent** prepara encuentros individuales. Pulsa **/** en las listas con buscador. **Scenarios** abre sesiones con sus propios guardados y preferencias. **Return to Personal Play** reanuda la campaña que quedó en memoria. `Jugar-desarrollo.cmd` sigue abriendo directamente el acceso a escenarios.
 
 ## Código
 

@@ -6,7 +6,7 @@ public sealed partial class TraversalSession
     private Action? _afterEvolution105;
     private IReadOnlyList<EvolutionDeferred107> _lastEvolutionDeferred107 = [];
     public EvolutionScene105? Evolution105 { get; private set; }
-    public bool EvolutionOwnsInput105 => _evolutionBatch105 is not null;
+    public bool EvolutionOwnsInput105 => _evolutionBatch105 is not null || _developerLevelUp is not null;
     public bool BattleEvolutionOwnsInput105 { get; private set; }
     public CampaignBattleSnapshot? WildEvolutionResult105 { get; private set; }
     public string? EvolutionFailure105 => EvolutionDeferred107.LastOrDefault()?.Reason;
@@ -15,7 +15,7 @@ public sealed partial class TraversalSession
 
     private bool QueueEvolution105(BattleEvolutionBatch105 batch, Action after, bool fromBattle = false)
     {
-        if (_evolutionBatch105 is not null)
+        if (EvolutionOwnsInput105)
             throw new InvalidOperationException("A postbattle evolution already owns World.");
         if (batch.Complete)
         {
@@ -30,7 +30,13 @@ public sealed partial class TraversalSession
 
     public void StartEvolutionScene105()
     {
-        if (Evolution105 is not null || _evolutionBatch105 is not { } batch) return;
+        if (Evolution105 is not null) return;
+        if (_developerLevelUp is { } levelUp)
+        {
+            Evolution105 = new(GameState, levelUp.Learning, EffectiveOptions008, PlayerName, (PlayerAvatar)PlayerGender);
+            return;
+        }
+        if (_evolutionBatch105 is not { } batch) return;
         if (batch.Current is not null)
         {
             Evolution105 = new(GameState, batch, EffectiveOptions008, PlayerName, (PlayerAvatar)PlayerGender);
@@ -45,6 +51,7 @@ public sealed partial class TraversalSession
         scene.Tick(audio, cancelHeld, otherHeld);
         if (!scene.Complete) return;
         Evolution105 = null;
+        FinishDeveloperLevelUp();
         StartEvolutionScene105();
     }
 

@@ -1,18 +1,27 @@
 using Emerald.Application;
 using Godot;
+using System.Globalization;
 
-internal sealed record DeveloperMenuEntry(string Label, string Details, Action Activate);
+internal sealed record DeveloperMenuEntry(string Label, string Details, Action? Activate, string? SearchTerms = null);
 
 public partial class DeveloperMenuPanel : ColorRect
 {
     private Label _title = null!, _details = null!, _status = null!;
     private ItemList _list = null!;
-    private IReadOnlyList<DeveloperMenuEntry> _entries = [];
+    private LineEdit _search = null!, _number = null!;
+    private Button _confirm = null!;
+    private IReadOnlyList<DeveloperMenuEntry> _entries = [], _visibleEntries = [];
+    private readonly Dictionary<string, string> _selectionByPage = [];
+    private readonly Dictionary<string, string> _queryByPage = [];
     private Action? _back;
     private string _emptyDetails = "";
+    private (int Min, int Max, Action<int> Apply)? _numberInput;
 
-    internal int EntryCount => _entries.Count;
-    internal string? SelectedLabel => _list.GetSelectedItems() is [int index] ? _entries[index].Label : null;
+    internal int EntryCount => _visibleEntries.Count;
+    internal string? SelectedLabel => _list.GetSelectedItems() is [int index] ? _visibleEntries[index].Label : null;
+    internal bool AcceptingText => _search.HasFocus() || _number.HasFocus();
+    internal string PageTitle => _title.Text;
+    internal Action? PlaySelect { get; set; }
     internal static Color DimColor => new(0.025f, 0.06f, 0.07f, 0.58f);
 
     public override void _Ready()
@@ -34,6 +43,12 @@ public partial class DeveloperMenuPanel : ColorRect
         _title.AddThemeFontSizeOverride("font_size", 24);
         _title.AddThemeColorOverride("font_color", new("234744"));
         layout.AddChild(_title);
+        _search = CreateInput(DeveloperText.SearchPlaceholder);
+        _search.TextChanged += _ => RebuildEntries(SelectedLabel);
+        layout.AddChild(_search);
+        _number = CreateInput(DeveloperText.NumberPlaceholder);
+        _number.TextSubmitted += _ => ActivateSelection();
+        layout.AddChild(_number);
         _list = new() { FocusMode = FocusModeEnum.None };
         _list.AddThemeFontSizeOverride("font_size", 17);
         _list.AddThemeColorOverride("font_color", new("243a39"));
@@ -44,7 +59,7 @@ public partial class DeveloperMenuPanel : ColorRect
         _list.AddThemeStyleboxOverride("hovered", BoxStyle("e4ece0", "e4ece0", 0, 0));
         _list.AddThemeStyleboxOverride("selected", BoxStyle("326660", "234744", 0, 1));
         _list.AddThemeStyleboxOverride("selected_focus", BoxStyle("326660", "234744", 0, 1));
-        _list.ItemSelected += _ => RefreshDetails();
+        _list.ItemSelected += _ => { PlaySelect?.Invoke(); RefreshDetails(); };
         _list.ItemActivated += _ => ActivateSelection();
         layout.AddChild(_list);
         _details = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new(0, 41) };
@@ -55,11 +70,11 @@ public partial class DeveloperMenuPanel : ColorRect
         layout.AddChild(_status);
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
         var back = CreateButton(DeveloperText.Back);
-        var confirm = CreateButton(DeveloperText.Select);
-        back.Pressed += () => _back?.Invoke();
-        confirm.Pressed += ActivateSelection;
+        _confirm = CreateButton(DeveloperText.Select);
+        back.Pressed += Back;
+        _confirm.Pressed += ActivateSelection;
         buttons.AddChild(back);
-        buttons.AddChild(confirm);
+        buttons.AddChild(_confirm);
         layout.AddChild(buttons);
         Hide();
     }
@@ -85,6 +100,18 @@ public partial class DeveloperMenuPanel : ColorRect
         return button;
     }
 
+    private static LineEdit CreateInput(string placeholder)
+    {
+        var input = new LineEdit { PlaceholderText = placeholder, Visible = false, MaxLength = 64 };
+        input.AddThemeStyleboxOverride("normal", BoxStyle("fffdf4", "8ea9a1", 8, 1));
+        input.AddThemeStyleboxOverride("focus", BoxStyle("fffdf4", "326660", 8, 2));
+        input.AddThemeColorOverride("font_color", new("243a39"));
+        input.AddThemeColorOverride("font_placeholder_color", new("5c746e"));
+        input.AddThemeColorOverride("caret_color", new("234744"));
+        input.AddThemeColorOverride("selection_color", new("326660"));
+        return input;
+    }
+
     internal static StyleBoxFlat BoxStyle(string background, string border, float margin, int borderWidth) => new()
     {
         BgColor = new(background), BorderColor = new(border), BorderWidthLeft = borderWidth,
@@ -95,50 +122,170 @@ public partial class DeveloperMenuPanel : ColorRect
     };
 
     internal void ShowEntries(string title, IReadOnlyList<DeveloperMenuEntry> entries, Action back, string emptyDetails = "",
-        bool rememberSelection = true)
+        bool rememberSelection = true, bool filterable = false)
     {
-        string? previous = rememberSelection && _title.Text == title ? SelectedLabel : null;
+        RememberCurrentSelection();
+        ReleaseTextFocus();
+        _numberInput = null;
+        _number.Hide();
+        _list.Show();
+        _search.Text = filterable && rememberSelection ? _queryByPage.GetValueOrDefault(title, "") : "";
+        _search.Visible = filterable;
         _title.Text = title;
         _entries = entries;
         _back = back;
         _emptyDetails = emptyDetails;
-        _list.CustomMinimumSize = new(0, Math.Clamp(entries.Count, 2, 8) * 29 + 10);
-        _list.Clear();
-        foreach (var entry in entries) _list.AddItem(entry.Label);
-        if (entries.Count > 0)
-        {
-            int index = previous is null ? 0 : Array.FindIndex(entries.ToArray(), entry => entry.Label == previous);
-            _list.Select(Math.Max(0, index));
-            _list.EnsureCurrentIsVisible();
-        }
-        RefreshDetails();
+        _confirm.Text = DeveloperText.Select;
+        RebuildEntries(rememberSelection ? _selectionByPage.GetValueOrDefault(title) : null);
         Status("");
         Show();
     }
 
-    internal void Status(string text)
+    private void RebuildEntries(string? selectedLabel)
     {
-        _status.Text = text;
+        string query = _search.Text.Trim();
+        _visibleEntries = query.Length == 0 ? _entries : _entries.Where(entry =>
+            entry.Label.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            entry.SearchTerms?.Contains(query, StringComparison.OrdinalIgnoreCase) == true).ToArray();
+        _list.CustomMinimumSize = new(0, Math.Clamp(_visibleEntries.Count, 2, 9) * 29 + 10);
+        _list.Clear();
+        foreach (var entry in _visibleEntries)
+        {
+            int index = _list.AddItem(entry.Label);
+            if (entry.Activate is null) _list.SetItemCustomFgColor(index, new("697975"));
+        }
+        if (_visibleEntries.Count > 0)
+        {
+            int index = selectedLabel is null ? 0 : _visibleEntries.ToList().FindIndex(entry => entry.Label == selectedLabel);
+            _list.Select(Math.Max(0, index));
+            _list.EnsureCurrentIsVisible();
+        }
+        _confirm.Disabled = _visibleEntries.Count == 0;
+        RefreshDetails();
+    }
+
+    internal void ShowNumber(string title, string prompt, int value, int min, int max, Action<int> apply, Action back)
+    {
+        if (min > max) throw new ArgumentException("Invalid developer value range.");
+        RememberCurrentSelection();
+        ReleaseTextFocus();
+        _numberInput = (min, max, apply);
+        _title.Text = title;
+        _back = back;
+        _details.Text = prompt;
+        _search.Hide();
+        _list.Hide();
+        _number.Text = Math.Clamp(value, min, max).ToString(CultureInfo.InvariantCulture);
+        _number.Show();
+        _confirm.Text = DeveloperText.Submit;
+        _confirm.Disabled = false;
+        Status("");
+        Show();
+        _number.GrabFocus();
+        _number.SelectAll();
+    }
+
+    internal void Close()
+    {
+        RememberCurrentSelection();
+        ReleaseTextFocus();
+        Hide();
+    }
+
+    internal void Status(string text) => _status.Text = text;
+
+    internal bool HandleKey(InputEventKey key, Key physical, GameAction001? action)
+    {
+        if (AcceptingText)
+        {
+            if (!key.Pressed) return false;
+            if (physical == Key.Escape)
+            {
+                if (_numberInput is not null) Back();
+                else _search.ReleaseFocus();
+                return true;
+            }
+            if (_search.HasFocus() && physical is Key.Up or Key.Down or Key.Enter or Key.KpEnter)
+            {
+                _search.ReleaseFocus();
+                if (physical is Key.Up or Key.Down)
+                    Handle(physical == Key.Up ? GameAction001.Up : GameAction001.Down);
+                return true;
+            }
+            return false;
+        }
+        if (key.Pressed && !key.Echo && _search.Visible && physical == Key.Slash)
+        {
+            _search.GrabFocus();
+            _search.SelectAll();
+            return true;
+        }
+        if (key.Pressed && (!key.Echo || action is GameAction001.Up or GameAction001.Down))
+            Handle(action);
+        return true;
     }
 
     internal void Handle(GameAction001? action)
     {
-        if (action == GameAction001.B) { _back?.Invoke(); return; }
+        if (action == GameAction001.B) { Back(); return; }
         if (action is GameAction001.A or GameAction001.Start) { ActivateSelection(); return; }
-        if (_entries.Count == 0 || action is not (GameAction001.Up or GameAction001.Down)) return;
+        if (_numberInput is not null || _visibleEntries.Count == 0 || action is not (GameAction001.Up or GameAction001.Down)) return;
         int current = _list.GetSelectedItems().FirstOrDefault();
-        int next = (current + (action == GameAction001.Up ? -1 : 1) + _entries.Count) % _entries.Count;
+        int next = (current + (action == GameAction001.Up ? -1 : 1) + _visibleEntries.Count) % _visibleEntries.Count;
         _list.Select(next);
         _list.EnsureCurrentIsVisible();
+        PlaySelect?.Invoke();
         RefreshDetails();
     }
 
-    private void RefreshDetails() => _details.Text = _list.GetSelectedItems() is [int index] ? _entries[index].Details : _emptyDetails;
+    private void RememberCurrentSelection()
+    {
+        if (_numberInput is null && SelectedLabel is { } label) _selectionByPage[_title.Text] = label;
+        if (_numberInput is null && _search.Visible) _queryByPage[_title.Text] = _search.Text;
+    }
+
+    private void ReleaseTextFocus()
+    {
+        if (_search.HasFocus()) _search.ReleaseFocus();
+        if (_number.HasFocus()) _number.ReleaseFocus();
+    }
+
+    private void Back()
+    {
+        PlaySelect?.Invoke();
+        _back?.Invoke();
+    }
+
+    private void RefreshDetails()
+    {
+        var entry = _list.GetSelectedItems() is [int index] ? _visibleEntries[index] : null;
+        _details.Text = entry?.Details ?? (_search.Text.Length > 0 ? DeveloperText.NoSearchMatches : _emptyDetails);
+        _confirm.Disabled = entry?.Activate is null;
+    }
 
     private void ActivateSelection()
     {
-        if (_list.GetSelectedItems() is not [int index]) return;
-        try { _entries[index].Activate(); }
+        try
+        {
+            if (_numberInput is { } input)
+            {
+                if (!int.TryParse(_number.Text, NumberStyles.None, CultureInfo.InvariantCulture, out int value) ||
+                    value < input.Min || value > input.Max)
+                {
+                    Status(DeveloperText.NumberRange(input.Min, input.Max));
+                    return;
+                }
+                PlaySelect?.Invoke();
+                input.Apply(value);
+            }
+            else if (_list.GetSelectedItems() is [int index])
+            {
+                var entry = _visibleEntries[index];
+                if (entry.Activate is null) { Status(entry.Details); return; }
+                PlaySelect?.Invoke();
+                entry.Activate.Invoke();
+            }
+        }
         catch (Exception error) when (error is InvalidOperationException or InvalidDataException or NotSupportedException or IOException or ArgumentException)
         { Status(error.Message); }
     }

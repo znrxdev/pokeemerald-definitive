@@ -8,6 +8,7 @@ public partial class BootHost : Control
 {
     private FrontendSession _session=null!;
     private FrontendCanvas001 _canvas=null!;
+    private OverworldSessionOwner _overworldOwner=null!;
     private readonly NamingKeyboard001 _naming=new();
     private FrontendPreferencesStore001 _preferencesStore=null!;
     private GameKeyBindings001 _bindings=new();
@@ -83,22 +84,25 @@ public partial class BootHost : Control
             }
 #endif
             _evidence=args.FirstOrDefault(a=>a.StartsWith("--evidence-dir="))?[15..];
-            var storage = GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), args);
+            _overworldOwner = OverworldSessionOwner.ForTree(GetTree());
+            _overworldOwner.InitializeDeveloperAccess(args.Contains("--developer-mode", StringComparer.Ordinal));
+            bool returnToPersonalMenu = _overworldOwner.TakePersonalMenuRequest();
+            var storage = GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), args,
+                enterDeveloperMode: _overworldOwner.DeveloperLauncherFrontend);
             var summary = storage.DeveloperMode ? null : new GameSaveStore(storage.SaveDirectory).ReadSummary(storage.SaveSlot);
             _preferencesStore = new(storage.PreferencesDirectory);
             var preferences = LoadFrontendPreferences(_preferencesStore, out _preferencesBlocked);
             if (_preferencesBlocked) _notice = "CONFIG INVALID; KEPT";
             _bindings=preferences.EffectiveBindings;
             _session=new(JsonSerializer.Deserialize<FrontendContent>(Godot.FileAccess.GetFileAsString("res://Frontend/content.json"))!,
-                preferences.EffectiveOptions,summary is not null,playOpening:true,developerMode:storage.DeveloperMode,
-                developerModeUnlocked:preferences.DeveloperModeUnlocked);
+                preferences.EffectiveOptions,summary is not null,playOpening:!returnToPersonalMenu,developerLauncher:storage.DeveloperMode,
+                readDeveloperAccess: () => _overworldOwner.DeveloperAccessEnabled);
+            if (returnToPersonalMenu) _session.Confirm();
             _canvas=new(){Session=_session,Naming=_naming,Bindings=_bindings,SaveSummary=summary};AddChild(_canvas);Resized+=Layout;Layout();
             InitializeStartupValidation(args);
             InitializeOriginalOpening012();
             InitializeDeveloperFrontend(args);
-#if DEBUG
             DeveloperUnlockPlaytest.Attach(GetTree(), args);
-#endif
             DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus,_replay||_startupValidation is not null);
             _ready=true;Render();GD.Print("FRONTEND_READY native pixel UI; source text; independent configuration; fixed60Hz");
         }
@@ -170,7 +174,7 @@ public partial class BootHost : Control
                 {
                     if(_session.OptionSelection==FrontendSession.ControlsOptionIndex){_controls=true;_controlSelection=0;_notice="";}
                     else if(_session.EnterCodeSelected)OpenDeveloperCode();
-                    else if(_session.OptionSelection==_session.SaveOptionIndex){_session.Cancel();SavePreferences();}
+                    else if(_session.OptionSelection==FrontendSession.SaveOptionIndex){_session.Cancel();SavePreferences();}
                     else _session.ChangeOption(1);
                 }
                 else if(action==GameAction001.B){_session.Cancel();SavePreferences();}
@@ -247,21 +251,14 @@ public partial class BootHost : Control
         RenderOriginalOpening012(s,phaseChanged);
         if (phaseChanged && s.Phase == FrontendPhase.DeveloperScenarios) ShowDeveloperScenarios();
     }
-    private OverworldSessionOwner SessionOwner()
-    {
-        var owner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
-        if(owner is null){owner=new(){Name="OverworldSessionOwner"};GetTree().Root.AddChild(owner);}return owner;
-    }
     private void StartCampaign(PlayerProfile profile,GameOptions options)
     {
-        var owner=SessionOwner();owner.NewGameProfile=profile;owner.Options=options;owner.Bindings=_bindings;owner.RequestedContinue=false;
-        owner.DeveloperModeUnlocked = _session.DeveloperModeUnlocked;
+        _overworldOwner.NewGameProfile=profile;_overworldOwner.Options=options;_overworldOwner.Bindings=_bindings;_overworldOwner.RequestedContinue=false;
         GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://TraversalHost.tscn");
     }
     private void StartContinue()
     {
-        SessionOwner().RequestedContinue=true;SessionOwner().Options=_session.Options;SessionOwner().Bindings=_bindings;
-        SessionOwner().DeveloperModeUnlocked = _session.DeveloperModeUnlocked;
+        _overworldOwner.RequestedContinue=true;_overworldOwner.Options=_session.Options;_overworldOwner.Bindings=_bindings;
         GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://TraversalHost.tscn");
     }
     private void Fail(Exception ex){GD.PushError(ex.ToString());GetTree().Quit(1);}
