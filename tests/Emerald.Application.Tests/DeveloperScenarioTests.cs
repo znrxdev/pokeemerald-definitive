@@ -27,6 +27,7 @@ public sealed class DeveloperScenarioTests
         string[] overrides = [$"--save-dir={saves}", $"--preferences-dir={settings}", "--save-slot=manual.json"];
         var ordinaryOverride = GameLaunchStorage.Resolve(profile, overrides);
         var developerOverride = GameLaunchStorage.Resolve(profile, [.. overrides, "--developer-mode"]);
+        Assert.Equal(developerOverride, GameLaunchStorage.Resolve(profile, overrides, enterDeveloperMode: true));
         Assert.Equal(saves, ordinaryOverride.SaveDirectory);
         Assert.Equal(settings, ordinaryOverride.PreferencesDirectory);
         Assert.Equal("manual.json", ordinaryOverride.SaveSlot);

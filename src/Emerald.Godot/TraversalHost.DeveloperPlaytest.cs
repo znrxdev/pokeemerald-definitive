@@ -18,7 +18,10 @@ public partial class TraversalHost
                 throw new InvalidOperationException("Expected the isolated developer scenario.");
             await WaitDeveloperFrame(() => _session.SaveBlockedReason is null, "scenario ready");
             if (_developerFieldProof == "battle") await VerifyDeveloperBattlePreset();
+            else if (_developerFieldProof == "fixed-damage") await VerifyDeveloperFixedDamage();
             else if (_developerFieldProof == "rematch") await VerifyDeveloperRematch();
+            else if (_developerFieldProof is "evolution-battle" or "evolution-trainer")
+                await VerifyBattleEvolution(trainer: _developerFieldProof == "evolution-trainer");
             else await VerifyDeveloperEvolutionSave();
 
             GD.Print("DEVELOPER_MODE PASS " + _developerFieldProof);
@@ -31,7 +34,7 @@ public partial class TraversalHost
     {
         if (_developerScenario?.Id != DeveloperScenarioId.Battle || _session.Party.Active?.Pokemon.Species != SpeciesId.Ralts)
             throw new InvalidOperationException("Expected the prepared Ralts and singles scenario.");
-        OpenDeveloperTool(2);
+        OpenDeveloperTool(DeveloperText.Battle, DeveloperText.StartBattle);
         TrainerProofKey(Key.Z);
         await WaitDeveloperFrame(() => !_battleVisual003.Busy && _session.WildMenu?.Phase == "Actions", "select a move", 1500);
         TrainerProofKey(Key.Z);
@@ -40,6 +43,26 @@ public partial class TraversalHost
         if (LastTurn003()?.Player is not { Executed: true, Move: MoveId.Hypnosis })
             throw new InvalidOperationException("The first prepared move did not execute: " +
                 (_session.WildMenu?.Diagnostic ?? _session.WildMenu?.Snapshot.Message));
+    }
+
+    private async Task VerifyDeveloperFixedDamage()
+    {
+        OpenDeveloperTool(DeveloperText.Team, DeveloperText.ChooseLead, DeveloperText.AtLevel("Duskull", 22));
+        if (_session.Party.Active?.Pokemon.Species != SpeciesId.Duskull)
+            throw new InvalidOperationException("The Battle scenario needs Duskull as its lead for Night Shade.");
+        TrainerProofKey(Key.F10);
+        OpenDeveloperTool(DeveloperText.Battle, DeveloperText.StartBattle,
+            TraversalSession.DeveloperOpponents.Single(opponent => opponent.Species == SpeciesId.Nosepass).Name);
+        await WaitDeveloperFrame(() => !_battleVisual003.Busy && _session.WildMenu?.Phase == "Actions", "start the Night Shade battle", 1500);
+        var before = _session.WildMenu!.Snapshot;
+        TrainerProofKey(Key.Z);
+        TrainerProofKey(Key.Z);
+        if (LastTurn003() is not { Player: { Executed: true, Move: MoveId.NightShade } } turn ||
+            before.OpponentHp - turn.OpponentHp != before.PlayerLevel)
+            throw new InvalidOperationException("Night Shade did not apply damage equal to Duskull's level: " + _session.WildMenu.Diagnostic);
+        await WaitDeveloperFrame(() => _battleVisual003.Sample.Event is { Kind: BattleVisualKind003.Hp, Actor: 1 },
+            "render the fixed damage");
+        await CaptureDeveloperViewport("battle-night-shade");
     }
 
     private async Task VerifyDeveloperRematch()
@@ -68,10 +91,11 @@ public partial class TraversalHost
 
         if (_developerFieldProof != "write") return;
         VerifyDeveloperFieldPreferences();
+        await VerifyDeveloperTeam();
         uint personality = _session.Party.Active!.Personality;
-        OpenDeveloperTool(3);
+        OpenDeveloperTool(DeveloperText.Team);
         await CaptureDeveloperViewport("developer-tools");
-        TrainerProofKey(Key.Z);
+        SelectDeveloperEntry(DeveloperText.UseRareCandy);
         TrainerProofKey(Key.Z);
         await WaitDeveloperFrame(() => _session.Evolution105 is not null, "open real evolution");
         await CaptureDeveloperViewport("developer-evolution");
@@ -79,15 +103,8 @@ public partial class TraversalHost
         if (_session.Party.Active?.Pokemon.Species != SpeciesId.Grovyle || _session.Party.Active.Personality != personality)
             throw new InvalidOperationException("The candy did not commit the actual evolution by identity.");
 
-        var destinations = _session.DeveloperDestinations();
-        int route = destinations.ToList().FindIndex(destination => destination.Position.Map == "MAP_ROUTE102");
-        if (route < 0) throw new InvalidOperationException("Route 102 is missing from the travel menu.");
-        OpenDeveloperTool(4);
-        for (int i = 0; i < route; i++) TrainerProofKey(Key.Down);
-        TrainerProofKey(Key.Z);
-        await WaitDeveloperFrame(() => _session.Snapshot.Map == "MAP_ROUTE102" && _session.SaveBlockedReason is null,
-            "travel through the integrated world");
-        OpenDeveloperTool(2);
+        await VerifyDeveloperMap();
+        OpenDeveloperTool(DeveloperText.Battle, DeveloperText.StartBattle);
         TrainerProofKey(Key.Z);
         await WaitDeveloperFrame(() => !_battleVisual003.Busy && _session.WildMenu?.Snapshot.Phase == "Actions",
             "open real battle", 1500);
@@ -96,7 +113,7 @@ public partial class TraversalHost
         TrainerProofKey(Key.Right);
         TrainerProofKey(Key.Z);
         await WaitDeveloperFrame(() => _session.SaveBlockedReason is null && !_battleVisual003.Busy, "return from battle", 1200);
-        OpenDeveloperTool(6);
+        OpenDeveloperTool(DeveloperText.Scenario, DeveloperText.SaveScenario);
         TrainerProofKey(Key.F10);
         if (_saveStore.Load(_saveSlot, _session).Candidate?.Party.Active?.Pokemon.Species != SpeciesId.Grovyle)
             throw new InvalidOperationException("The development save did not persist the evolution.");
@@ -127,13 +144,27 @@ public partial class TraversalHost
             throw new InvalidOperationException("The development options did not save in their own profile.");
     }
 
-    private void OpenDeveloperTool(int index)
+    private void OpenDeveloperTool(params string[] path)
     {
         TrainerProofKey(Key.F10);
         if (_developerFieldMenu?.Visible != true) throw new InvalidOperationException("F10 did not open the development tools.");
-        for (int i = 0; i < index; i++) TrainerProofKey(Key.Down);
-        if (index == 3) return; // Capture the main tool menu before opening the candy targets.
-        TrainerProofKey(Key.Z);
+        foreach (var entry in path) SelectDeveloperEntry(entry);
+    }
+
+    private void SelectDeveloperEntry(string label)
+    {
+        if (_developerFieldMenu is not { Visible: true } menu)
+            throw new InvalidOperationException("Expected the development menu to be visible.");
+        for (int item = 0; item < menu.EntryCount; item++)
+        {
+            if (menu.SelectedLabel == label)
+            {
+                TrainerProofKey(Key.Z);
+                return;
+            }
+            TrainerProofKey(Key.Down);
+        }
+        throw new InvalidOperationException("Development menu entry is unavailable: " + label);
     }
 
     private async Task WaitDeveloperFrame(Func<bool> ready, string stage, int frames = 240)
@@ -155,6 +186,6 @@ public partial class TraversalHost
         Directory.CreateDirectory(_evidence!);
         using var image = GetViewport().GetTexture().GetImage();
         if (image.SavePng(Path.Combine(_evidence!, name + ".png")) != Error.Ok)
-            throw new IOException("No se pudo capturar el modo de desarrollo.");
+            throw new IOException("Could not capture the development menu.");
     }
 }

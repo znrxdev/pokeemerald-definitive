@@ -13,7 +13,7 @@ public partial class BootHost : Control
     private GameKeyBindings001 _bindings=new();
     private bool _preferencesBlocked,_ready,_replay,_female,_genderSelected,_nameSent,_finishing,_capturePending;
     private bool _controls,_bindingCapture;private int _controlSelection;
-    private string _notice="",_saveDirectory="";
+    private string _notice="";
     private FrontendPhase? _previous;
     private string? _evidence;
     private readonly List<object> _trace=[];
@@ -84,31 +84,50 @@ public partial class BootHost : Control
 #endif
             _evidence=args.FirstOrDefault(a=>a.StartsWith("--evidence-dir="))?[15..];
             var storage = GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), args);
-            _saveDirectory = storage.SaveDirectory;
-            var summary = storage.DeveloperMode ? null : new GameSaveStore(_saveDirectory).ReadSummary(storage.SaveSlot);
-            _preferencesStore=new(storage.PreferencesDirectory);FrontendPreferences001 preferences;
-            try{preferences=_preferencesStore.Load();}catch(Exception ex)when(ex is IOException or InvalidDataException or JsonException or NotSupportedException){preferences=new();_preferencesBlocked=true;_notice="CONFIG INVALID; KEPT";GD.Print("FRONTEND_CONFIG_REJECTED "+ex.Message);}
+            var summary = storage.DeveloperMode ? null : new GameSaveStore(storage.SaveDirectory).ReadSummary(storage.SaveSlot);
+            _preferencesStore = new(storage.PreferencesDirectory);
+            var preferences = LoadFrontendPreferences(_preferencesStore, out _preferencesBlocked);
+            if (_preferencesBlocked) _notice = "CONFIG INVALID; KEPT";
             _bindings=preferences.EffectiveBindings;
-            _session=new(JsonSerializer.Deserialize<FrontendContent>(Godot.FileAccess.GetFileAsString("res://Frontend/content.json"))!,preferences.EffectiveOptions,summary is not null,playOpening:true,developerMode:storage.DeveloperMode);
+            _session=new(JsonSerializer.Deserialize<FrontendContent>(Godot.FileAccess.GetFileAsString("res://Frontend/content.json"))!,
+                preferences.EffectiveOptions,summary is not null,playOpening:true,developerMode:storage.DeveloperMode,
+                developerModeUnlocked:preferences.DeveloperModeUnlocked);
             _canvas=new(){Session=_session,Naming=_naming,Bindings=_bindings,SaveSummary=summary};AddChild(_canvas);Resized+=Layout;Layout();
             InitializeStartupValidation(args);
             InitializeOriginalOpening012();
-            if (storage.DeveloperMode) InitializeDeveloperFrontend(args);
+            InitializeDeveloperFrontend(args);
+#if DEBUG
+            DeveloperUnlockPlaytest.Attach(GetTree(), args);
+#endif
             DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus,_replay||_startupValidation is not null);
             _ready=true;Render();GD.Print("FRONTEND_READY native pixel UI; source text; independent configuration; fixed60Hz");
         }
         catch(Exception ex){Fail(ex);}
     }
     private void Layout(){_originalOpening012?.Resize(Size);if(_canvas is null)return;var logical=FrontendCanvas001.LogicalSize;_canvas.Scale=Size/logical;_canvas.Position=Vector2.Zero;}
+    private static FrontendPreferences001 LoadFrontendPreferences(FrontendPreferencesStore001 store, out bool blocked)
+    {
+        blocked = false;
+        try { return store.Load(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException
+            or JsonException or NotSupportedException)
+        {
+            blocked = true;
+            GD.Print("FRONTEND_CONFIG_REJECTED " + ex.Message);
+            return new();
+        }
+    }
+
     private void SavePreferences()
     {
         if(_preferencesBlocked)return;
-        _preferencesStore.Save(new(1,_session.Options,_bindings));
+        _preferencesStore.Save(_preferencesStore.Load() with { Options = _session.Options, Bindings = _bindings });
     }
     public override void _Input(InputEvent input)
     {
-        if(!_ready||input is not InputEventKey key)return;
+        if(!_ready||_finishing||input is not InputEventKey key)return;
         if(ProductControls001.HandleWindowShortcut(key)){GetViewport().SetInputAsHandled();return;}
+        if (_codeDialog is { Visible: true } dialog) { dialog.HandleEscape(key); return; }
         if(!key.Pressed||key.Echo&&_session.Snapshot.Phase!=FrontendPhase.NameEntry)return;
         try
         {
@@ -149,8 +168,9 @@ public partial class BootHost : Control
                 else if(action==GameAction001.Right)_session.ChangeOption(1);
                 else if(action is GameAction001.A or GameAction001.Start)
                 {
-                    if(_session.OptionSelection==6){_controls=true;_controlSelection=0;_notice="";}
-                    else if(_session.OptionSelection==7){_session.Cancel();SavePreferences();}
+                    if(_session.OptionSelection==FrontendSession.ControlsOptionIndex){_controls=true;_controlSelection=0;_notice="";}
+                    else if(_session.EnterCodeSelected)OpenDeveloperCode();
+                    else if(_session.OptionSelection==_session.SaveOptionIndex){_session.Cancel();SavePreferences();}
                     else _session.ChangeOption(1);
                 }
                 else if(action==GameAction001.B){_session.Cancel();SavePreferences();}
@@ -235,11 +255,13 @@ public partial class BootHost : Control
     private void StartCampaign(PlayerProfile profile,GameOptions options)
     {
         var owner=SessionOwner();owner.NewGameProfile=profile;owner.Options=options;owner.Bindings=_bindings;owner.RequestedContinue=false;
+        owner.DeveloperModeUnlocked = _session.DeveloperModeUnlocked;
         GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://TraversalHost.tscn");
     }
     private void StartContinue()
     {
         SessionOwner().RequestedContinue=true;SessionOwner().Options=_session.Options;SessionOwner().Bindings=_bindings;
+        SessionOwner().DeveloperModeUnlocked = _session.DeveloperModeUnlocked;
         GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://TraversalHost.tscn");
     }
     private void Fail(Exception ex){GD.PushError(ex.ToString());GetTree().Quit(1);}

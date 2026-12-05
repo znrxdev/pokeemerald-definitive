@@ -42,24 +42,46 @@ $buildExe = Join-Path $buildDirectory 'PokemonEmeraldDefinitive.exe'
 Copy-Item -LiteralPath 'tools/windows/Jugar-desarrollo.cmd' -Destination $buildDirectory
 ```
 
-`Jugar-desarrollo.cmd` abre el mismo ejecutable con `--developer-mode`. El modo usa `user://developer/saves` y `user://developer/config`. Si se pasan directorios explícitos de guardado o preferencias, crea allí un subdirectorio `developer`. Cada escenario conserva su propia ranura y se regenera desde código al restaurarlo.
+En el ejecutable habitual, **OPTION → Enter Code** acepta `DEVMODE` y guarda el desbloqueo en las preferencias del perfil personal. **DEV OPTIONS** en la pausa abre la selección de escenarios, y dentro de cada escenario abre las herramientas agrupadas. También puedes usar **F10** dentro del escenario o entrar directamente con `Jugar-desarrollo.cmd`, que inicia el mismo ejecutable con `--developer-mode`.
+
+El modo usa `user://developer/saves` y `user://developer/config`. Si se pasan directorios explícitos de guardado o preferencias, crea allí un subdirectorio `developer`. Cada escenario conserva su propia ranura y se regenera desde código al restaurarlo.
 
 Usa `.artifacts/` para herramientas, logs y pruebas de componentes. Revisa el permiso de redistribución de forma independiente del arranque local. [Continuidad](docs/continuity/2026-11-28/README.md) · [Procedencia](docs/licenses/ASSET-PROVENANCE.md) · [Exportación por terminal](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html)
 
+### Paquete local de sprites de combate
+
+El combate muestra por separado el sprite trasero del jugador y el frontal del rival. La distribución incluye ambas vistas de Treecko, Torchic, Mudkip y Marshtomp. Grovyle, Sceptile, Combusken, Blaziken y Swampert comparten con la Pokédex un fotograma frontal identificado por su hoja de combate original. Para mostrar a Grovyle de espaldas cuando lo usa el jugador, hace falta un sprite trasero autorizado. La vista de resumen conserva su propio retrato.
+
+Para incorporar una vista local, coloca un PNG de 64 × 64 píxeles con transparencia y un `catalog.json` en `user://battle-sprites/`. El siguiente ejemplo identifica la vista que falta de Grovyle. Usa `"front"` para la vista del rival, `"female"` para una variante femenina y una entrada con `"Shiny": true` para variocolor.
+
+```json
+{
+  "Schema": 1,
+  "Sprites": [
+    {
+      "Species": 253, "Direction": "back", "Gender": null, "Shiny": false,
+      "Image": "grovyle-back.png", "Provenance": "Fuente, autor y permiso de uso del sprite"
+    }
+  ]
+}
+```
+
+La rama nativa histórica enumera `graphics/pokemon/grovyle/back.png` y `normal.pal`, además de `shiny.pal` para la vista variocolor. El catálogo local usa el fotograma ya preparado en RGBA. [Procedencia](docs/licenses/ASSET-PROVENANCE.md)
+
 ### Paquete local para megaevolución
 
-El perfil de Mega Manectric usa el identificador de combate `935`, Manectite y el Mega Ring. Para habilitarlo, coloca tu retrato autorizado `935.png` de 64 × 64 píxeles con transparencia en `user://battle-forms/` y añade `935-shiny.png` si tienes el retrato variocolor. Guarda `catalog.json` en la misma carpeta con este formato.
+El perfil de Mega Manectric usa el identificador de combate `935`, Manectite y el Mega Ring. Coloca el sprite trasero autorizado `935-back.png` de 64 × 64 píxeles con transparencia en `user://battle-forms/`. Puedes añadir `935-front.png` para la vista del rival. Para variocolor, usa `935-back-shiny.png` y `935-front-shiny.png`. Los nombres antiguos `935.png` y `935-shiny.png` identifican únicamente la vista frontal. Guarda `catalog.json` en la misma carpeta con este formato.
 
 ```json
 {
   "Schema": 1,
   "Forms": [
-    { "Form": 935, "Provenance": "Fuente, autor y permiso de uso del retrato" }
+    { "Form": 935, "Provenance": "Fuente, autor y permiso de uso de los sprites" }
   ]
 }
 ```
 
-Windows resuelve `user://` en `%APPDATA%\Godot\app_userdata\Pokémon Esmeralda · Beta Frontend 003`. Reinicia el juego y elige **Preparar megaevolución** en **F10** desde una partida de desarrollo para preparar un Manectric equipado y recibir el anillo. Abre un combate individual, elige **FIGHT**, pulsa la tecla asignada a **SELECT** y confirma un movimiento. Si falta el retrato de la apariencia actual, la opción sigue oculta. El paquete se carga desde el perfil local y la exportación incluye el código y las reglas de combate. [Datos de Manectric](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/src/data/pokemon/species_info/gen_3_families.h) · [Reglas de transformación y piedra](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/src/data/pokemon/form_change_tables.h) · [Orden de acciones](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/include/config/battle.h)
+Windows resuelve `user://` en `%APPDATA%\Godot\app_userdata\Pokémon Esmeralda · Beta Frontend 003`. Reinicia el juego y prepara un Manectric con la piedra y el anillo desde las opciones de desarrollo. Abre un combate individual, elige **FIGHT**, pulsa la tecla asignada a **SELECT** y confirma un movimiento. La opción requiere la vista trasera de la apariencia actual. El paquete se carga desde el perfil local y la exportación incluye el código y las reglas de combate. [Datos de Manectric](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/src/data/pokemon/species_info/gen_3_families.h) · [Reglas de transformación y piedra](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/src/data/pokemon/form_change_tables.h) · [Orden de acciones](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/include/config/battle.h)
 
 ## Mapas de proyecto con Forge
 

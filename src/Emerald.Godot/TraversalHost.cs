@@ -56,7 +56,8 @@ public partial class TraversalHost : Control
         {
             var args=OS.GetCmdlineUserArgs();
             var menuOwner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
-            if (args.Contains("--developer-mode", StringComparer.Ordinal)) _developerScenario = menuOwner?.DeveloperScenario;
+            _developerScenario = menuOwner?.DeveloperScenario;
+            _developerModeUnlocked = menuOwner?.DeveloperModeUnlocked == true;
             if(args.FirstOrDefault(a=>a.StartsWith("--build-world-presentation001=")) is{} worldAssets){WorldPresentationAssets001.Build(worldAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.FirstOrDefault(a=>a.StartsWith("--build-battle-visual-assets003=")) is{} visualAssets){BattleVisualAssets003.Build(visualAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.Contains("--startup-art-proof")){var gallery=new HeroArtGallery001();AddChild(gallery);gallery.Run(args.First(a=>a.StartsWith("--evidence-dir="))[15..]);return;}
@@ -242,9 +243,11 @@ public partial class TraversalHost : Control
     }
     public override void _Input(InputEvent input)
     {
-        if(!_ready || input is not InputEventKey key)return;
+        if(!_ready || _finishing || input is not InputEventKey key)return;
         if(ProductControls001.HandleWindowShortcut(key)){GetViewport().SetInputAsHandled();return;}
+        if (_fieldCodeDialog is { Visible: true } dialog) { dialog.HandleEscape(key); return; }
         Key physical=key.PhysicalKeycode!=Key.None?key.PhysicalKeycode:key.Keycode;
+        if (HandleLeaveForDeveloper(key, physical)) { GetViewport().SetInputAsHandled(); return; }
         if(HandleFieldOptions008(key,physical)){GetViewport().SetInputAsHandled();return;}
         Key code=ProductControls001.Normalize(_productBindings,physical,_productOptions);
         if (HandleDeveloperField(key, physical, code)) { GetViewport().SetInputAsHandled(); return; }
@@ -310,7 +313,7 @@ public partial class TraversalHost : Control
     public override void _PhysicsProcess(double delta)
     {
         if(!_ready||_finishing)return;
-        if (_developerFieldMenu?.Visible == true) return;
+        if (_developerFieldMenu?.Visible == true || _leaveForDeveloper?.Visible == true) return;
         if(_worldFixCapturePending)return;
         CompletePcMosaicConfirmation005();
 #if DEBUG

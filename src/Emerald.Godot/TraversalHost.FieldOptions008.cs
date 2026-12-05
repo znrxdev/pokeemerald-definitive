@@ -15,15 +15,13 @@ public partial class TraversalHost
     private void OpenFieldOptions008()
     {
         if(_session.SaveBlockedReason is not null)throw new InvalidOperationException("Field options boundary is unsettled.");
-        var args=OS.GetCmdlineUserArgs();
-        string directory=GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), args).PreferencesDirectory;
-        _fieldPreferences008=new(directory);
+        _fieldPreferences008=new(_launchStorage.PreferencesDirectory);
         try{_fieldPreferences008.Load();}
-        catch(Exception ex)when(ex is IOException or JsonException or InvalidDataException or NotSupportedException)
+        catch(Exception ex)when(ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or NotSupportedException)
         {GD.Print("FIELD_OPTIONS_CONFIG_REJECTED; existing file kept: "+ex.Message);return;}
         _fieldOptions008=FrontendSession.ForFieldOptions008(
             JsonSerializer.Deserialize<FrontendContent>(Godot.FileAccess.GetFileAsString("res://Frontend/content.json"))!,
-            _productOptions??_session.EffectiveOptions008);
+            _productOptions??_session.EffectiveOptions008, _launchStorage.DeveloperMode);
         _fieldBindings008=_productBindings;_fieldControls008=_fieldCapture008=false;_fieldControlSelection008=0;
         _fieldOptionsCanvas008??=CreateFieldOptionsCanvas008();
         _fieldOptionsCanvas008.Session=_fieldOptions008;_fieldOptionsCanvas008.Notice="";
@@ -82,8 +80,9 @@ public partial class TraversalHost
             else if(action==GameAction001.Right)editor.ChangeOption(1);
             else if(action is GameAction001.A or GameAction001.Start)
             {
-                if(editor.OptionSelection==6){_fieldControls008=true;_fieldControlSelection008=0;}
-                else if(editor.OptionSelection==7){CloseFieldOptions008();return true;}
+                if(editor.OptionSelection==FrontendSession.ControlsOptionIndex){_fieldControls008=true;_fieldControlSelection008=0;}
+                else if(editor.EnterCodeSelected)OpenFieldDeveloperCode();
+                else if(editor.OptionSelection==editor.SaveOptionIndex){CloseFieldOptions008();return true;}
                 else editor.ChangeOption(1);
             }
             else if(action==GameAction001.B){CloseFieldOptions008();return true;}
@@ -101,9 +100,13 @@ public partial class TraversalHost
 
     private void CloseFieldOptions008()
     {
-        var value=new FrontendPreferences001(1,_fieldOptions008!.Options,_fieldBindings008);
-        try{_fieldPreferences008!.Save(value);}
-        catch(Exception ex)when(ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        FrontendPreferences001 value;
+        try
+        {
+            value=_fieldPreferences008!.Load() with { Options = _fieldOptions008!.Options, Bindings = _fieldBindings008 };
+            _fieldPreferences008.Save(value);
+        }
+        catch(Exception ex)when(ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or NotSupportedException)
         {_fieldOptionsCanvas008!.Notice="COULD NOT SAVE OPTIONS";_fieldOptionsCanvas008.QueueRedraw();GD.Print("FIELD_OPTIONS_SAVE_FAILED "+ex.Message);return;}
         _session.ApplyFieldOptions008(value.EffectiveOptions);
         _productOptions=value.EffectiveOptions;_productBindings=value.EffectiveBindings;
@@ -112,7 +115,7 @@ public partial class TraversalHost
         _campaignOverlay!.Options=_productOptions;_campaignOverlay.Bindings=_productBindings;
         _fieldOptions008=null;_fieldOptionsCanvas008!.Visible=false;
         _fieldOptionsBackdrop008!.Visible=false;
-        _session.Events!.Menus001!.ReturnFromFieldOptions008();
+        _session.Events!.Menus001!.ReturnFromFieldOptions008(ShowFieldDeveloperOptions);
         _held.Clear();_productPause=true;UpdateServicesOverlay001();
     }
 }

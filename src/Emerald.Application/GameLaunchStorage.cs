@@ -2,14 +2,15 @@ namespace Emerald.Application;
 
 public sealed record GameLaunchStorage(string SaveDirectory, string PreferencesDirectory, string SaveSlot, bool DeveloperMode)
 {
-    public static GameLaunchStorage Resolve(string userDirectory, IReadOnlyList<string> arguments)
+    public static GameLaunchStorage Resolve(string userDirectory, IReadOnlyList<string> arguments,
+        bool enterDeveloperMode = false)
     {
         string? Option(string name) => arguments.FirstOrDefault(argument =>
             argument.StartsWith(name + "=", StringComparison.Ordinal))?.Split('=', 2)[1];
 
         var saveOverride = Option("--save-dir");
         var preferencesOverride = Option("--preferences-dir");
-        if (arguments.Contains("--developer-mode", StringComparer.Ordinal))
+        if (enterDeveloperMode || arguments.Contains("--developer-mode", StringComparer.Ordinal))
         {
             string developer = Path.Combine(userDirectory, "developer");
             string saves = saveOverride is null ? Path.Combine(developer, "saves") : Path.Combine(saveOverride, "developer");

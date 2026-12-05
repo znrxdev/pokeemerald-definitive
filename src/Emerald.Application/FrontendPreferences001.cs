@@ -34,6 +34,8 @@ public sealed record GameKeyBindings001(string Up="Up",string Down="Down",string
 
 public sealed record FrontendPreferences001(int Schema=1,GameOptions? Options=null,GameKeyBindings001? Bindings=null)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool DeveloperModeUnlocked { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]public GameOptions EffectiveOptions=>Options??new();
     [System.Text.Json.Serialization.JsonIgnore]public GameKeyBindings001 EffectiveBindings=>Bindings??new();
     public void Validate(){if(Schema!=1)throw new NotSupportedException("Unsupported frontend configuration schema.");EffectiveOptions.Validate();EffectiveBindings.Validate();}
@@ -49,6 +51,18 @@ public sealed class FrontendPreferencesStore001
         if(!File.Exists(Path))return new();
         var value=JsonSerializer.Deserialize<FrontendPreferences001>(File.ReadAllBytes(Path))??throw new InvalidDataException("Empty frontend configuration.");value.Validate();return value;
     }
+
+    public bool TryUnlockDeveloperMode(string code)
+    {
+        if (!string.Equals(code.Trim(), "DEVMODE", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        var preferences = Load();
+        if (!preferences.DeveloperModeUnlocked)
+            Save(preferences with { DeveloperModeUnlocked = true });
+        return true;
+    }
+
     public void Save(FrontendPreferences001 value)
     {
         value.Validate();Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)!);

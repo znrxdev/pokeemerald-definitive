@@ -38,7 +38,7 @@ public partial class TraversalHost
                     return true;
                 }
                 if(!pressed||key!=Key.Enter||_session.SaveBlockedReason is not null)return false;
-                menus.OpenField();_productPause=true;_held.Clear();
+                menus.OpenField(ShowFieldDeveloperOptions);_productPause=true;_held.Clear();
                 _sourceSounds005?.PlayUiCue013("SE_WIN_OPEN");
             }
             else if(pressed)
@@ -64,6 +64,7 @@ public partial class TraversalHost
                 _productPause=false;_held.Clear();
                 if(menus.SaveRequested)OpenSourceSave008();
                 if(menus.OptionsRequested008)OpenFieldOptions008();
+                if(menus.DeveloperOptionsRequested)OpenFieldDeveloperOptions();
                 if(menus.ControlsRequested){_productPause=true;_campaignOverlay.ShowControls=true;_campaignOverlay.MenuVisible=true;}
             }
             return true;

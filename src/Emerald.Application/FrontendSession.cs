@@ -26,9 +26,20 @@ public sealed class FrontendSession
     public FrontendSnapshot Snapshot=>new(_tick,_phase,_selection,_message,_page,_playback.VisibleCharacters,_playback.PauseRemaining,_avatar,_name,_yes,Options);
     public bool CanContinue {get;}
     public bool DeveloperMode { get; }
+    public bool DeveloperModeUnlocked { get; private set; }
+    private int PersonalMenuEntryCount => CanContinue ? 3 : 2;
+    private int MainMenuEntryCount => DeveloperMode ? 2 : PersonalMenuEntryCount + (DeveloperModeUnlocked ? 1 : 0);
     public StartupSequence001 Opening {get;}=new();
+    public const int ControlsOptionIndex = 6;
+    public const int EnterCodeOptionIndex = 7;
+    public int SaveOptionIndex => DeveloperMode ? EnterCodeOptionIndex : EnterCodeOptionIndex + 1;
+    public bool EnterCodeSelected => !DeveloperMode && OptionSelection == EnterCodeOptionIndex;
     public int OptionSelection {get;private set;}
-    public void MoveOption(int direction)=>OptionSelection=(OptionSelection+direction+8)%8;
+    public void MoveOption(int direction)
+    {
+        int count = SaveOptionIndex + 1;
+        OptionSelection = (OptionSelection + direction % count + count) % count;
+    }
     public void ChangeOption(int direction)
     {
         if(direction is not(-1 or 1))throw new ArgumentOutOfRangeException(nameof(direction));
@@ -43,9 +54,10 @@ public sealed class FrontendSession
     public string CurrentPage=>_message is null?"":_playback.Text;
     public string VisibleText=>CurrentPage[..Math.Min(_playback.VisibleCharacters,CurrentPage.Length)];
     public PlayerProfile Profile=>_phase==FrontendPhase.ReadyForTruck?new(_name,_avatar):throw new InvalidOperationException("New-game introduction not confirmed.");
-    public FrontendSession(FrontendContent content,GameOptions? options=null,bool canContinue=false,bool playOpening=false,bool developerMode=false)
+    public FrontendSession(FrontendContent content,GameOptions? options=null,bool canContinue=false,bool playOpening=false,
+        bool developerMode=false,bool developerModeUnlocked=false)
     {
-        _content=content;DeveloperMode=developerMode;CanContinue=canContinue&&!developerMode;Options=options??new();Options.Validate();
+        _content=content;DeveloperMode=developerMode;DeveloperModeUnlocked=developerModeUnlocked;CanContinue=canContinue&&!developerMode;Options=options??new();Options.Validate();
         if(developerMode)_phase=FrontendPhase.MainMenu;
         else if(playOpening)_phase=FrontendPhase.Opening;
         foreach(string id in _speech.Concat(["gText_Birch_WhatsYourName","gText_Birch_SoItsPlayer","gText_Birch_YourePlayer","gText_Birch_AreYouReady"]))
@@ -53,8 +65,17 @@ public sealed class FrontendSession
     }
     // A field caller borrows the same editor and rules; it does not enter or
     // restart the introduction, create identity, or construct a campaign owner.
-    public static FrontendSession ForFieldOptions008(FrontendContent content,GameOptions options)
-        =>new(content,options){_phase=FrontendPhase.Options};
+    public static FrontendSession ForFieldOptions008(FrontendContent content,GameOptions options,bool developerMode=false)
+        =>new(content,options,developerMode:developerMode){_phase=FrontendPhase.Options};
+
+    public void UnlockDeveloperOptions() => DeveloperModeUnlocked = true;
+
+    public bool OpenDeveloperScenarios()
+    {
+        if (!DeveloperMode && !DeveloperModeUnlocked) return false;
+        _phase = FrontendPhase.DeveloperScenarios;
+        return true;
+    }
     public void ReplayOpeningFromTitle()
     {
         if (_phase != FrontendPhase.Title)
@@ -74,7 +95,7 @@ public sealed class FrontendSession
     public void Navigate(int direction)
     {
         if(direction is not (-1 or 1))throw new ArgumentOutOfRangeException(nameof(direction));
-        if(_phase==FrontendPhase.MainMenu)_selection=(_selection+direction+(CanContinue?3:2))%(CanContinue?3:2);
+        if(_phase==FrontendPhase.MainMenu)_selection=(_selection+direction+MainMenuEntryCount)%MainMenuEntryCount;
         else if(_phase==FrontendPhase.Gender)_avatar=_avatar==PlayerAvatar.Brendan?PlayerAvatar.May:PlayerAvatar.Brendan;
         else if(_phase==FrontendPhase.NameConfirmation)_yes=!_yes;
         else if(_phase==FrontendPhase.Options)Options=Options with{TextSpeed=(TextSpeed)(((int)Options.TextSpeed+direction+4)%4)};
@@ -107,7 +128,12 @@ public sealed class FrontendSession
             case FrontendPhase.Opening:Opening.Skip();_phase=FrontendPhase.Title;return;
             case FrontendPhase.Title:_phase=FrontendPhase.MainMenu;return;
             case FrontendPhase.MainMenu:
-                if(DeveloperMode){_phase=_selection==0?FrontendPhase.DeveloperScenarios:FrontendPhase.Options;return;}
+                if(DeveloperMode)
+                {
+                    if(_selection==0)OpenDeveloperScenarios();else _phase=FrontendPhase.Options;
+                    return;
+                }
+                if(_selection==PersonalMenuEntryCount&&OpenDeveloperScenarios())return;
                 if(CanContinue&&_selection==0){_phase=FrontendPhase.ContinueRequested;return;}
                 if(_selection==(CanContinue?2:1)){_phase=FrontendPhase.Options;return;}
                 _name="";_avatar=PlayerAvatar.Brendan;_speechIndex=0;Message(_speech[0]);return;

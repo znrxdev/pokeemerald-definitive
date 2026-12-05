@@ -17,15 +17,15 @@ public partial class TraversalHost
             if (_developerScenario?.Id != DeveloperScenarioId.General || _evidence is null ||
                 !Path.GetFileName(_saveDirectory).Equals("developer", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("The Mega playtest requires the private general scenario.");
-            var rule = _battleForms?.Rules.SingleOrDefault() ?? throw new InvalidOperationException("The temporary portrait pack was not loaded.");
+            var rule = _battleForms?.Rules.SingleOrDefault() ?? throw new InvalidOperationException("The temporary battle-form art pack was not loaded.");
             await WaitDeveloperFrame(() => _session.SaveBlockedReason is null, "Mega scenario ready");
-            OpenDeveloperTool(9);
+            OpenDeveloperTool(DeveloperText.Battle, DeveloperText.PrepareMega);
             TrainerProofKey(Key.Z);
             if (_session.Party.Active is not { } lead || lead.Pokemon.Species != rule.BaseSpecies ||
                 lead.HeldItem != rule.RequiredItem || _session.GameState.Inventory.Count(ItemId.MegaRing) == 0)
                 throw new InvalidOperationException("F10 did not prepare the equipped lead and Mega Ring.");
             CloseDeveloperField();
-            OpenDeveloperTool(2);
+            OpenDeveloperTool(DeveloperText.Battle, DeveloperText.StartBattle);
             TrainerProofKey(Key.Z);
             await WaitDeveloperFrame(() => !_battleVisual003.Busy && _session.WildMenu?.Snapshot.Phase == "Actions", "open Mega battle", 1500);
 
@@ -36,7 +36,7 @@ public partial class TraversalHost
             await CaptureDeveloperViewport("mega-selected");
             TrainerProofKey(Key.Z);
             await WaitDeveloperFrame(() => _battleVisual003.Sample is { Event.MessageTag008: "MegaEvolution" } sample &&
-                sample.Snapshot?.Player == rule.FormSpecies, "show transformed portrait");
+                sample.Snapshot?.Player == rule.FormSpecies, "show transformed battler");
             await CaptureDeveloperViewport("mega-transformed");
             if (LastTurn003()?.PlayerFormChange?.FormSpecies != rule.FormSpecies || _session.Party.Active?.Pokemon.Species != rule.BaseSpecies)
                 throw new InvalidOperationException("The move turn did not preserve the battle-only form boundary.");

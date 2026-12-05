@@ -20,14 +20,16 @@ public sealed partial class TraversalSession
 
     public static IReadOnlyList<DeveloperOpponent> DeveloperOpponents { get; } = Array.AsReadOnly(new[]
     {
-        new DeveloperOpponent("Zigzagoon · Nv. 6", "Un combate breve para ganar experiencia o practicar la captura.",
+        new DeveloperOpponent(DeveloperText.AtLevel("Zigzagoon", 6), DeveloperText.ZigzagoonDetails,
             SpeciesId.Zigzagoon, 6, [MoveId.Tackle]),
-        new DeveloperOpponent("Shroomish · Nv. 23", "Usa Stun Spore y comprueba sus interacciones con las habilidades.",
+        new DeveloperOpponent(DeveloperText.AtLevel("Shroomish", 23), DeveloperText.ShroomishDetails,
             SpeciesId.Shroomish, 23, [MoveId.StunSpore, MoveId.MegaDrain]),
-        new DeveloperOpponent("Nosepass · Nv. 22", "Combina la parálisis de Thunder Wave con el efecto de Rock Tomb.",
+        new DeveloperOpponent(DeveloperText.AtLevel("Nosepass", 22), DeveloperText.NosepassDetails,
             SpeciesId.Nosepass, 22, [MoveId.ThunderWave, MoveId.RockTomb]),
-        new DeveloperOpponent("Duskull · Nv. 22", "Prueba Will-O-Wisp y la inmunidad a los ataques normales.",
-            SpeciesId.Duskull, 22, [MoveId.WillOWisp, MoveId.ShadowBall])
+        new DeveloperOpponent(DeveloperText.AtLevel("Duskull", 22), DeveloperText.DuskullDetails,
+            SpeciesId.Duskull, 22, [MoveId.WillOWisp, MoveId.ShadowBall, MoveId.NightShade]),
+        new DeveloperOpponent(DeveloperText.AtLevel("Grovyle", 18), DeveloperText.GrovyleDetails,
+            SpeciesId.Grovyle, 18, [MoveId.QuickAttack])
     });
 
     public void PrepareDeveloperScenario(DeveloperScenario scenario, Func<PartyPokemon, bool> hasFollowerArt)
@@ -95,7 +97,9 @@ public sealed partial class TraversalSession
                 [MoveId.MegaDrain, MoveId.BodySlam, MoveId.Protect, MoveId.QuickAttack]));
 
         byte level = scenario.Id == DeveloperScenarioId.Evolution ? (byte)15 : (byte)18;
-        var treecko = MakeDeveloperPokemon(SpeciesId.Treecko, level, [MoveId.MegaDrain, MoveId.QuickAttack]);
+        var treecko = MakeDeveloperPokemon(SpeciesId.Treecko, level,
+            scenario.Id == DeveloperScenarioId.Evolution
+                ? [MoveId.QuickAttack, MoveId.MegaDrain] : [MoveId.MegaDrain, MoveId.QuickAttack]);
         if (scenario.Id == DeveloperScenarioId.Evolution)
         {
             uint threshold = ExperienceTables.For(SpeciesCatalog.Get(SpeciesId.Treecko).GrowthRate, 16);
@@ -109,6 +113,9 @@ public sealed partial class TraversalSession
             PlaceDeveloperPokemon(MakeDeveloperPokemon(SpeciesId.Torchic, level, [MoveId.Ember, MoveId.FireSpin]));
         if (scenario.Id != DeveloperScenarioId.Battle && !Party.Slots.Any(member => member?.Pokemon.Species == SpeciesId.Zigzagoon))
             PlaceDeveloperPokemon(MakeDeveloperPokemon(SpeciesId.Zigzagoon, 12, [MoveId.Tackle, MoveId.Pursuit]));
+        if (scenario.Id == DeveloperScenarioId.Battle)
+            PlaceDeveloperPokemon(MakeDeveloperPokemon(SpeciesId.Duskull, 22,
+                [MoveId.NightShade, MoveId.WillOWisp, MoveId.ShadowBall]));
         foreach (var species in new[] { SpeciesId.Poochyena, SpeciesId.Ralts, SpeciesId.Shroomish, SpeciesId.Wingull })
             PlaceDeveloperPokemon(MakeDeveloperPokemon(species, 16, [MoveId.Tackle]), box: true);
     }
@@ -117,6 +124,38 @@ public sealed partial class TraversalSession
     {
         RequireDeveloperField();
         GameState.HealPlayerParty005();
+    }
+
+    public void ClearDeveloperPartyStatus() =>
+        UpdateDeveloperParty(member => member with { Status = default });
+
+    public void RestoreDeveloperPartyPp() =>
+        UpdateDeveloperParty(member => BattleItemEffects.Apply(ItemId.MaxElixir, member).Pokemon);
+
+    public void ReviveDeveloperParty() =>
+        UpdateDeveloperParty(member => BattleItemEffects.Apply(ItemId.Revive, member).Pokemon);
+
+    private void UpdateDeveloperParty(Func<PartyPokemon, PartyPokemon> update)
+    {
+        RequireDeveloperField();
+        for (int slot = 0; slot < PartyState.MaxPartySize; slot++)
+            if (Party.Slots[slot] is not null) Party.UpdateSlot(slot, update);
+    }
+
+    public void SelectDeveloperLead(int slot)
+    {
+        RequireDeveloperField();
+        Party.SelectActive(slot);
+    }
+
+    public void SelectDeveloperFollower(uint? personality)
+    {
+        RequireDeveloperField();
+        if (personality is { } id && !Party.Slots.Any(member => member?.Personality == id &&
+                member is { IsFainted: false } && member.Origin005?.IsEgg != true &&
+                _canPresentFollower?.Invoke(member) == true))
+            throw new InvalidOperationException(DeveloperText.FollowersDetails);
+        SetFollower(personality);
     }
 
     public void EnableDeveloperTools()
@@ -136,7 +175,7 @@ public sealed partial class TraversalSession
             {
                 int missing = count - bag.Count(item);
                 if (missing > 0 && !bag.TryAdd(item, (ushort)missing))
-                    throw new InvalidOperationException("No hay espacio en la mochila para reponer los suministros.");
+                    throw new InvalidOperationException(DeveloperText.NeedBagSpace);
             }
         }
         catch
@@ -159,16 +198,16 @@ public sealed partial class TraversalSession
     {
         RequireDeveloperField();
         if (slot is < 0 or >= PartyState.MaxPartySize || Party.Slots[slot] is not { IsFainted: false } member || member.Pokemon.Level >= 100)
-            throw new InvalidOperationException("Elige un Pokémon que pueda subir de nivel.");
+            throw new InvalidOperationException(DeveloperText.NoCandyTargets);
         var pokemon = member.Pokemon;
         var growth = SpeciesCatalog.Get(pokemon.Species).GrowthRate;
         uint reward = ExperienceTables.For(growth, (byte)(pokemon.Level + 1)) - pokemon.Experience;
         var progression = ExperienceProgression.ApplyToPartyMember(member, reward, SourceProgressionRules067.Learnset(pokemon.Species));
         if (progression.MoveLearning?.PendingMove is not null)
-            throw new InvalidOperationException("Gana experiencia en combate para elegir qué movimiento sustituir en este nivel.");
+            throw new InvalidOperationException(DeveloperText.CandyLearning);
         var entries = BattleEvolutionBatch105.Capture(Party);
         if (!GameState.Inventory.TryRemove(ItemId.RareCandy, 1))
-            throw new InvalidOperationException("No quedan caramelos raros.");
+            throw new InvalidOperationException(DeveloperText.NeedCandy);
         Party.UpdateSlot(slot, _ => progression.Member);
         QueueEvolution105(new(GameState, entries), () => { });
     }
@@ -176,7 +215,7 @@ public sealed partial class TraversalSession
     public void StartDeveloperEncounter(DeveloperOpponent opponent)
     {
         RequireDeveloperField();
-        if (Party.UsableSlots().Count == 0) throw new InvalidOperationException("Cura a tu equipo antes de combatir.");
+        if (Party.UsableSlots().Count == 0) throw new InvalidOperationException(DeveloperText.NeedUsableParty);
         var before = GameState.CaptureBattleRollback();
         try
         {
@@ -197,11 +236,11 @@ public sealed partial class TraversalSession
     {
         RequireDeveloperField();
         if (Party.Count == PartyState.MaxPartySize)
-            throw new InvalidOperationException("Deja una plaza libre en el equipo usando el PC.");
+            throw new InvalidOperationException(DeveloperText.NeedPartySpace);
         var bag = GameState.Inventory;
         bool needsRing = bag.Count(ApplicationGameState.MegaRing) == 0;
         if (needsRing && !bag.CanAdd(ApplicationGameState.MegaRing, 1))
-            throw new InvalidOperationException("Deja espacio para el Mega Ring en la mochila.");
+            throw new InvalidOperationException(DeveloperText.NeedMegaRingSpace);
         var member = MakeDeveloperPokemon(rule.BaseSpecies, 30,
             [MoveId.Thunderbolt, MoveId.ThunderWave, MoveId.Protect]) with { HeldItem = rule.RequiredItem };
         member.Validate();
@@ -220,7 +259,7 @@ public sealed partial class TraversalSession
     public void TravelForDevelopment(MapPosition destination)
     {
         RequireDeveloperField();
-        if (IsSurfing002) throw new InvalidOperationException("Vuelve a tierra antes de viajar.");
+        if (IsSurfing002) throw new InvalidOperationException(DeveloperText.NeedDryLand);
         RelocateDeveloperPlayer(destination, Facing.Down, settled: false);
     }
 
@@ -244,9 +283,9 @@ public sealed partial class TraversalSession
     private void RelocateDeveloperPlayer(MapPosition destination, Facing facing, bool settled)
     {
         if (Catalogue.Find(destination.Map) is not { } map || !IsDeveloperArrival(map, destination.X, destination.Y))
-            throw new InvalidOperationException("La casilla de llegada debe estar libre y ser transitable.");
+            throw new InvalidOperationException(DeveloperText.InvalidArrival);
         if (!settled && _warpResources?.Invoke(map).Ready != true)
-            throw new InvalidOperationException("Faltan recursos del mapa de destino.");
+            throw new InvalidOperationException(DeveloperText.MissingMapResources);
         _lifecycle?.ValidateEntry(map.Id);
         ClearFollowerTrail();
         _world.SetPosition(map.Id, destination.X, destination.Y);
@@ -260,7 +299,7 @@ public sealed partial class TraversalSession
     private void RequireDeveloperField()
     {
         if (!_developerToolsEnabled || SaveBlockedReason is not null)
-            throw new InvalidOperationException("Espera a recuperar el control de la partida.");
+            throw new InvalidOperationException(DeveloperText.FieldBusy);
     }
 
     private PartyPokemon MakeDeveloperPokemon(SpeciesId species, byte level, IReadOnlyList<MoveId> moves,

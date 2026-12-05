@@ -22,11 +22,12 @@ public partial class TraversalHost
         string? privateDirectory = args.FirstOrDefault(a => a.StartsWith("--save-dir="))?.Split('=', 2)[1];
         if (_gameSaveProof is not null && string.IsNullOrWhiteSpace(privateDirectory))
             throw new ArgumentException("Cross-process proofs require an explicit private save directory.");
-        var storage = GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), args);
-        _saveDirectory = storage.SaveDirectory;
-        _saveSlot = _developerScenario?.SaveSlot ?? storage.SaveSlot;
-        _requestedLoad = storage.DeveloperMode ? null : args.FirstOrDefault(a => a.StartsWith("--load-save="))?.Split('=', 2)[1];
-        if (_gameSaveProof == "read" && !storage.DeveloperMode) _requestedLoad = _saveSlot;
+        _launchStorage = GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), args,
+            enterDeveloperMode: _developerScenario is not null);
+        _saveDirectory = _launchStorage.SaveDirectory;
+        _saveSlot = _developerScenario?.SaveSlot ?? _launchStorage.SaveSlot;
+        _requestedLoad = _launchStorage.DeveloperMode ? null : args.FirstOrDefault(a => a.StartsWith("--load-save="))?.Split('=', 2)[1];
+        if (_gameSaveProof == "read" && !_launchStorage.DeveloperMode) _requestedLoad = _saveSlot;
         _saveStore = new(_saveDirectory);
     }
 

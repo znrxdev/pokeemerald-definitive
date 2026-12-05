@@ -30,11 +30,13 @@ public sealed partial class CampaignMenuSession001
 
     private string[] FieldEntries002()
     {
-        var entries = new List<string>(6);
+        var entries = new List<string>(7);
         if (PokedexHistory002?.Obtained == true || hasFlag?.Invoke("FLAG_SYS_POKEDEX_GET") == true)
             entries.Add(PokedexEntry002);
         if (state.Party.Count != 0) entries.Add("POKéMON");
-        entries.AddRange(["BAG", "SAVE", "OPTION", "EXIT"]);
+        entries.AddRange(["BAG", "SAVE", "OPTION"]);
+        if (DeveloperOptionsAvailable) entries.Add(DeveloperText.DevOptions);
+        entries.Add("EXIT");
         return entries.ToArray();
     }
 

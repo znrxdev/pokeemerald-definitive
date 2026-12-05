@@ -76,24 +76,40 @@ public partial class FrontendCanvas001 : Control
     private void MainMenu()
     {
         MenuBackground();Header("POKéMON ESMERALDA");bool saved=Session.CanContinue;int selected=Session.Snapshot.MenuSelection;
-        string[] labels=saved?["CONTINUE","NEW GAME","OPTIONS"]:["NEW GAME","OPTIONS"];
+        string[] labels=MainMenuLabels("OPTIONS");
         for(int i=0;i<labels.Length;i++)
         {
-            int top=saved?40+i*42:53+i*49;Box(35,top,250,36);
+            int top=labels.Length==4?29+i*37:saved?40+i*42:53+i*40;Box(35,top,250,36);
             if(i==selected){DrawRect(new(43,top+8,234,20),new Color("d8e5e6"));Pointer(49,top+10);}Text(labels[i],64,top+10,202);
         }
         Footer(Notice.Length>0?Notice:Bindings.A.ToUpperInvariant()+": SELECT   "+Bindings.B.ToUpperInvariant()+": BACK");
     }
+    private string[] MainMenuLabels(string optionsLabel)
+    {
+        if (Session.DeveloperMode) return [DeveloperText.DevOptions, optionsLabel];
+        string[] labels = Session.CanContinue ? ["CONTINUE", "NEW GAME", optionsLabel] : ["NEW GAME", optionsLabel];
+        return Session.DeveloperModeUnlocked ? [.. labels, DeveloperText.DevOptions] : labels;
+    }
     private void Options()
     {
         MenuBackground();Header("OPTIONS");var o=Session.Options;
-        string[] names=["TEXT SPEED","BATTLE SCENE","BATTLE STYLE","SOUND","BUTTON MODE","TEXT FRAME","KEY MAPPING","SAVE & BACK"];
-        string[] values=[o.TextSpeed.ToString().ToUpperInvariant(),o.BattleScenes?"ON":"OFF",o.ShiftBattleStyle?"SHIFT":"SET",o.MonoSound?"MONO":"STEREO",o.ButtonMode==ButtonMode001.LEqualsA?"L=A":o.ButtonMode.ToString().ToUpperInvariant(),"TYPE "+(o.WindowFrame+1),"EDIT CONTROLS","SAVE"];
-        string[] hints=["LEFT / RIGHT: CHANGE VALUE","BATTLE ANIMATION PREFERENCE","SWITCH PROMPT PREFERENCE","AUDIO OUTPUT PREFERENCE","L / R BUTTON BEHAVIOUR","SELECT A TEXT WINDOW STYLE","SET YOUR OWN KEY BINDINGS","SAVE OPTIONS AND RETURN"];
+        string[] names=["TEXT SPEED","BATTLE SCENE","BATTLE STYLE","SOUND","BUTTON MODE","TEXT FRAME","KEY MAPPING"];
+        string[] values=[o.TextSpeed.ToString().ToUpperInvariant(),o.BattleScenes?"ON":"OFF",o.ShiftBattleStyle?"SHIFT":"SET",o.MonoSound?"MONO":"STEREO",o.ButtonMode==ButtonMode001.LEqualsA?"L=A":o.ButtonMode.ToString().ToUpperInvariant(),"TYPE "+(o.WindowFrame+1),"EDIT CONTROLS"];
+        string[] hints=["LEFT / RIGHT: CHANGE VALUE","BATTLE ANIMATION PREFERENCE","SWITCH PROMPT PREFERENCE","AUDIO OUTPUT PREFERENCE","L / R BUTTON BEHAVIOUR","SELECT A TEXT WINDOW STYLE","SET YOUR OWN KEY BINDINGS"];
+        if (!Session.DeveloperMode)
+        {
+            names = [.. names, DeveloperText.EnterCode];
+            values = [.. values, ""];
+            hints = [.. hints, DeveloperText.EnterCodePrompt];
+        }
+        names = [.. names, "SAVE & BACK"];
+        values = [.. values, "SAVE"];
+        hints = [.. hints, "SAVE OPTIONS AND RETURN"];
+        int rowHeight = Session.DeveloperMode ? 18 : 16;
         for(int i=0;i<names.Length;i++)
         {
-            int y=29+i*18;if(i==Session.OptionSelection){DrawRect(new(7,y+1,306,16),new Color("d0e2e4"));Pointer(10,y);}
-            Text(names[i],22,y,138);Text(values[i],177,y,124);DrawRect(new(22,y+17,279,1),new Color("c6d2cf"));
+            int y=29+i*rowHeight;if(i==Session.OptionSelection){DrawRect(new(7,y,306,rowHeight-1),new Color("d0e2e4"));Pointer(10,y);}
+            Text(names[i],22,y,138);Text(values[i],177,y,124);DrawRect(new(22,y+rowHeight-1,279,1),new Color("c6d2cf"));
         }
         Footer(Notice.Length>0?Notice:hints[Session.OptionSelection]);
     }

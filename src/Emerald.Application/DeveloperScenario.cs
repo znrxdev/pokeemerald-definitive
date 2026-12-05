@@ -12,17 +12,17 @@ public sealed record DeveloperScenario(DeveloperScenarioId Id, string Name, stri
 {
     public static IReadOnlyList<DeveloperScenario> All { get; } = Array.AsReadOnly(new[]
     {
-        new DeveloperScenario(DeveloperScenarioId.General, "Partida general", "Equipo, objetos, dinero y acceso al PC.",
+        new DeveloperScenario(DeveloperScenarioId.General, DeveloperText.GeneralScenario, DeveloperText.GeneralScenarioDetails,
             "dev-general.json", new("MAP_PETALBURG_CITY", 20, 17), Facing.Up),
-        new DeveloperScenario(DeveloperScenarioId.Followers, "Seguidores", "Prueba FOLLOW entre Petalia, Ruta 102 y sus edificios.",
+        new DeveloperScenario(DeveloperScenarioId.Followers, DeveloperText.Followers, DeveloperText.FollowerScenarioDetails,
             "dev-followers.json", new("MAP_PETALBURG_CITY", 6, 11), Facing.Right),
-        new DeveloperScenario(DeveloperScenarioId.Evolution, "Evoluciones", "Iniciales al nivel 15. Usa un caramelo desde F10 o gana un combate.",
+        new DeveloperScenario(DeveloperScenarioId.Evolution, DeveloperText.EvolutionScenario, DeveloperText.EvolutionScenarioDetails,
             "dev-evolution.json", new("MAP_PETALBURG_CITY", 20, 17), Facing.Up),
-        new DeveloperScenario(DeveloperScenarioId.Battle, "Combate", "Equipo y oponentes para probar efectos en combates individuales.",
+        new DeveloperScenario(DeveloperScenarioId.Battle, DeveloperText.Battle, DeveloperText.BattleScenarioDetails,
             "dev-battle.json", new("MAP_ROUTE102", 1, 7), Facing.Right),
-        new DeveloperScenario(DeveloperScenarioId.Exploration, "Exploración", "Cruza a Ruta 102 o viaja a mapas integrados desde F10.",
+        new DeveloperScenario(DeveloperScenarioId.Exploration, DeveloperText.ExplorationScenario, DeveloperText.ExplorationScenarioDetails,
             "dev-exploration.json", new("MAP_PETALBURG_CITY", 28, 17), Facing.Right),
-        new DeveloperScenario(DeveloperScenarioId.SurveyRematch, "Revancha de Noa", "Habla con Noa para aceptar su revancha en Survey Camp.",
+        new DeveloperScenario(DeveloperScenarioId.SurveyRematch, DeveloperText.SurveyScenario, DeveloperText.SurveyScenarioDetails,
             "dev-survey-rematch.json", new("MAP_SURVEY_CAMP", 17, 13), Facing.Up)
     });
 }

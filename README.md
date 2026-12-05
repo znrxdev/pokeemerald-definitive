@@ -12,9 +12,9 @@ Para llevar un acompañante, abre el menú del equipo, elige un Pokémon con gr�
 
 ## Modo de desarrollo
 
-Abre `Jugar-desarrollo.cmd` junto al ejecutable y selecciona **Developer Mode**. Puedes iniciar, continuar o restaurar partidas independientes. **Partida general** dispone de equipo, dinero, suministros y acceso al PC. **Seguidores** empieza en Petalia con un acompañante seleccionado. **Evoluciones** prepara a Treecko, Torchic y Mudkip al nivel 15. **Combate** prepara movimientos de estado, de campo y de estadísticas. **Exploración** empieza junto a la salida hacia Ruta 102. **Revancha de Noa** comienza frente a la entrenadora en Survey Camp.
+Desde el ejecutable habitual, abre **OPTION → Enter Code**, escribe `DEVMODE` y confirma con Intro. **DEV OPTIONS** aparece debajo de **OPTION** en la pausa. Guarda tu progreso personal antes de confirmar la salida al selector. Los escenarios tienen sus propias partidas y preferencias. **Return to Personal Play** vuelve al título para continuar tu partida habitual.
 
-Pulsa **F10** en el campo para curar al equipo, reponer suministros, empezar un combate individual, usar un caramelo, viajar a mapas integrados, añadir Pokémon o consultar permisos. Puedes guardar y restaurar el escenario desde el mismo menú. Para probar a Grovyle directamente, selecciona **Evoluciones**, abre **Usar un caramelo raro** y elige a Treecko. Los guardados y las preferencias de estos escenarios viven en el espacio de desarrollo del juego.
+Dentro de un escenario, abre **DEV OPTIONS** desde la pausa o con **F10**. **Team** gestiona el equipo y sus suministros, **Map** permite viajar a mapas integrados, y **Battle** inicia combates individuales. **Followers** elige al acompañante y **Scenario** permite guardar, restaurar o cambiar de escenario. En **Evolution**, vence al Zigzagoon de nivel 6 desde **Battle → Start a singles battle** para que Treecko alcance el nivel 16 y evolucione. **Team → Use Rare Candy** prueba la evolución desde el campo. `Jugar-desarrollo.cmd` sigue abriendo directamente el acceso a los escenarios.
 
 ## Código
 
