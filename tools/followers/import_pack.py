@@ -66,11 +66,37 @@ def referenced_frames(animations, frame_count):
     return referenced
 
 
+def source_path(entry, key, suffix, root):
+    value = entry[key]
+    path = (root / value).resolve()
+    if not path.is_relative_to(root) or path.suffix.lower() != suffix:
+        raise ValueError(f"{key} must refer to a {suffix} file inside the source folder.")
+    return path
+
+
+def apply_palette(png, data):
+    if png.mode != "P" or png.getextrema()[1] >= 16:
+        raise ValueError("A separate palette needs an indexed PNG with pixel indices from 0 to 15.")
+    lines = data.decode("ascii").splitlines()
+    if lines[:3] != ["JASC-PAL", "0100", "16"] or len(lines) != 19:
+        raise ValueError("Palette must be a 16-color JASC-PAL file.")
+    colors = [tuple(map(int, line.split())) for line in lines[3:]]
+    if any(len(row) != 3 or any(channel < 0 or channel > 255 for channel in row) for row in colors):
+        raise ValueError("Palette channels must be RGB bytes.")
+
+    def expand_rgb5(channel):
+        quantized = channel >> 3
+        return (quantized << 3) | (quantized >> 2)
+
+    png.putpalette([expand_rgb5(channel) for row in colors for channel in row])
+    png.info["transparency"] = 0
+    return png.convert("RGBA")
+
+
 def write_atlas(entry, source_root, destination):
-    image_path = (source_root / entry["Image"]).resolve()
-    if not image_path.is_relative_to(source_root) or image_path.suffix.lower() != ".png":
-        raise ValueError("Image must refer to a PNG inside the source folder.")
+    image_path = source_path(entry, "Image", ".png", source_root)
     source = image_path.read_bytes()
+    external_palette = source_path(entry, "Palette", ".pal", source_root).read_bytes() if "Palette" in entry else None
     width, height = entry["Width"], entry["Height"]
     with Image.open(io.BytesIO(source)) as png:
         if png.format != "PNG" or png.is_animated or png.width % width or png.height % height:
@@ -80,7 +106,7 @@ def write_atlas(entry, source_root, destination):
         if width * count > MAX_ATLAS_WIDTH:
             raise ValueError("The horizontal atlas exceeds the texture size limit.")
         used = referenced_frames(entry.get("Animations"), count)
-        sheet = png.convert("RGBA")
+        sheet = apply_palette(png, external_palette) if external_palette is not None else png.convert("RGBA")
         atlas = Image.new("RGBA", (width * count, height))
         for frame in range(count):
             x = (frame % columns) * width
@@ -90,7 +116,8 @@ def write_atlas(entry, source_root, destination):
                 raise ValueError(f"Animation uses transparent frame {frame} in {image_path.name}.")
             atlas.paste(cell, (frame * width, 0))
         atlas.save(destination, format="PNG")
-    return count, hashlib.sha256(source).hexdigest()
+    palette_hash = {"SourcePaletteSha256": hashlib.sha256(external_palette).hexdigest()} if external_palette is not None else {}
+    return count, hashlib.sha256(source).hexdigest(), palette_hash
 
 
 def import_pack(manifest, output):
@@ -123,13 +150,13 @@ def import_pack(manifest, output):
         for entry in plan["Entries"]:
             image_file = entry["Id"] + ".png"
             destination = image_directory / image_file
-            frame_count, source_sha = write_atlas(entry, manifest.parent, destination)
+            frame_count, source_sha, palette_hash = write_atlas(entry, manifest.parent, destination)
             actors.append({
                 "GraphicsId": entry["Id"], "Width": entry["Width"], "Height": entry["Height"],
                 "FrameCount": frame_count, "Texture": LOCAL_ROOT + "images/" + image_file,
                 "Animations": entry["Animations"], "Inanimate": False,
                 "OutputSha256": hashlib.sha256(destination.read_bytes()).hexdigest(),
-                "SourceSha256": source_sha, "Provenance": entry["Provenance"]
+                "SourceSha256": source_sha, "Provenance": entry["Provenance"], **palette_hash
             })
             entries.append({
                 **{field: entry.get(field) for field in APPEARANCE_FIELDS},

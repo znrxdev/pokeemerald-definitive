@@ -64,6 +64,37 @@ class FollowerPackTests(unittest.TestCase):
             import_pack(self.manifest, self.output)
         self.assertFalse(self.output.exists())
 
+    def test_imports_normal_and_shiny_from_the_same_indexed_sheet_with_separate_palettes(self):
+        shape = Image.new("P", (8, 8))
+        shape.putpalette([0] * 48)
+        for x, y in ((1, 1), (5, 1), (1, 5), (5, 5)):
+            shape.putpixel((x, y), 1)
+        shape.save(self.root / "indices.png", bits=4)
+        normal = self.root / "normal.pal"
+        shiny = self.root / "shiny.pal"
+        for palette, color in ((normal, "245 37 9"), (shiny, "41 201 155")):
+            palette.write_text("JASC-PAL\n0100\n16\n255 255 255\n" + color + "\n" + "0 0 0\n" * 14, encoding="ascii")
+        self.write_manifest([
+            {**self.entry, "Shiny": False, "Image": "indices.png", "Palette": normal.name},
+            {**self.entry, "Id": "fixture-shiny", "Image": "indices.png", "Palette": shiny.name},
+        ])
+
+        self.assertEqual(import_pack(self.manifest, self.output), 2)
+        for identifier, expected in (("fixture", (247, 33, 8, 255)), ("fixture-shiny", (41, 206, 156, 255))):
+            with Image.open(self.output / "images" / (identifier + ".png")) as atlas:
+                self.assertEqual(atlas.getpixel((1, 1)), expected)
+                self.assertEqual(atlas.getpixel((0, 0))[3], 0)
+        actors = json.loads((self.output / "actors.json").read_bytes())["Actors"]
+        self.assertEqual(actors[0]["SourceSha256"], actors[1]["SourceSha256"])
+        self.assertEqual(actors[1]["SourcePaletteSha256"], hashlib.sha256(shiny.read_bytes()).hexdigest())
+
+    def test_separate_palettes_reject_unindexed_images(self):
+        (self.root / "colors.pal").write_text("JASC-PAL\n0100\n16\n" + "0 0 0\n" * 16, encoding="ascii")
+        self.write_manifest([{**self.entry, "Palette": "colors.pal"}])
+        with self.assertRaisesRegex(ValueError, "indexed PNG"):
+            import_pack(self.manifest, self.output)
+        self.assertFalse(self.output.exists())
+
     def test_rejects_invalid_or_empty_animation_frames_without_partial_output(self):
         self.entry["Animations"]["ANIM_STD_FACE_NORTH"][0]["Frame"] = 4
         self.write_manifest([self.entry])

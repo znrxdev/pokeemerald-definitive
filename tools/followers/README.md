@@ -4,11 +4,13 @@ El juego busca gráficos de exploración por ID nativo de especie, forma, varian
 
 El [catálogo integrado](../../src/Emerald.Godot/Followers/catalog.json) reutiliza el actor direccional de Zigzagoon normal. Los muñecos de los iniciales, sus iconos y retratos, y los Vigoroth de la mudanza carecen de una hoja direccional apropiada para su uso como acompañantes. Las opciones se habilitan a medida que se incorporan hojas compatibles con su procedencia.
 
-El árbol histórico `phase2/native-runtime` en `e3ecd96` enumera las hojas y paletas de los tres iniciales, sus evoluciones y varias especies tempranas. La comprobación local de objetos Git encontró las rutas en el árbol y los blobs gráficos ausentes del clon parcial. Las hojas adicionales requieren una copia disponible con autorización de uso. El proyecto conserva las fuentes y permisos de cualquier paquete local por separado de la distribución.
+El árbol histórico `phase2/native-runtime` enumera las hojas y paletas de los tres iniciales, sus evoluciones y varias especies tempranas. Una lectura ordinaria de Git recuperó el blob faltante de la hoja de Treecko en el almacén del clon parcial. Es un PNG indexado de 192 × 32 píxeles. En la misma carpeta se listan `overworld_normal.pal` y `overworld_shiny.pal`. La carpeta de Torchic también lista `overworldf.png`. Los créditos históricos consultados no identifican el permiso aplicable a estas hojas concretas y la búsqueda en las copias de desarrollo y respaldos disponibles no encontró un paquete acreditado. [Rama histórica](https://github.com/znrxdev/pokeemerald-definitive/tree/phase2/native-runtime)
 
 ## Importar un paquete local
 
 `import_pack.py` requiere Python y Pillow. Toma un manifiesto y ruta de salida nueva. Cada `Image` es un PNG local junto al manifiesto o en una subcarpeta. La herramienta lee la rejilla de izquierda a derecha y de arriba abajo, valida los fotogramas en uso y la transforma en una tira horizontal. Conserva las huellas SHA-256 y el campo `Provenance` con el origen y las condiciones de cada hoja.
+
+En un paquete autorizado que use hojas indexadas, añade `Palette` con el nombre del archivo JASC-PAL contiguo o en una subcarpeta. El importador admite 16 colores, convierte cada canal a RGB5 expandido y trata el índice 0 como transparente. Para una apariencia normal y su versión variocolor, declara dos entradas con su propio ID, condición `Shiny` y paleta. Pueden compartir el mismo PNG y las definiciones de animación. Una variante de género con hoja propia usa su propio PNG y animaciones.
 
 ```powershell
 python -B tools/followers/import_pack.py ruta/al/manifiesto.json --out .artifacts/followers
