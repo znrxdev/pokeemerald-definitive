@@ -42,6 +42,10 @@ public static class SourceTurnOrderRules067
         }
         foreach (var item in SourcePowerRules067.TypePowerItems)
             rows.Add(item.Id, new(item.Id, item.Symbol, item.Parameter));
+        // Expansion item entries have no hold-effect parameter for these items.
+        rows.Add((ushort)ItemId.RareCandy, new((ushort)ItemId.RareCandy, "ITEM_RARE_CANDY", 0));
+        rows.Add((ushort)ItemId.Manectite, new((ushort)ItemId.Manectite, "ITEM_MANECTITE", 0));
+        rows.Add((ushort)ItemId.MegaRing, new((ushort)ItemId.MegaRing, "ITEM_MEGA_RING", 0));
         var required=Enum.GetValues<ItemId>().Select(id=>(ushort)id).Concat(expected).ToHashSet();
         if(!required.SetEquals(rows.Keys)) throw new InvalidDataException("Unreviewed source order identity.");
         return data with{Items=rows.Values.ToArray()};

@@ -47,7 +47,7 @@ public sealed partial class BattleState
         var participant = _participants[actor];
         bool started = participant.Volatile.TryApplyAquaRing();
         LastMessage = started
-            ? $"{SpeciesCatalog.Get(participant.Pokemon.Species).Name} surrounded itself with a veil of water!"
+            ? $"{participant.Pokemon.GetSpeciesFacts().Name} surrounded itself with a veil of water!"
             : "But it failed!";
         return new(true, started, MoveId.AquaRing, null, null, AquaRingStarted: started);
     }

@@ -4,6 +4,7 @@ namespace Emerald.Core;
 public enum ItemId : ushort
 {
     PrettyFeather = 156,
+    Manectite = 321,
     MysticWater = 427,
     PoisonBarb = 432,
     BrightPowder = 459,
@@ -56,10 +57,12 @@ public enum ItemId : ushort
     OrangeMail = 199,
     // Mirrors include/constants/items.h (ITEM_REVIVE = 33).
     Revive = 33,
+    RareCandy = 102,
     // Mirrors include/constants/items.h (ITEM_ORAN_BERRY = 520).
     CheriBerry = 514,
     OranBerry = 520,
     SitrusBerry = 523,
+    MegaRing = 703,
     WailmerPail = 720,
     // Mirrors ITEM_BIG_ROOT; affects health restored by drain moves.
     BigRoot = 491,

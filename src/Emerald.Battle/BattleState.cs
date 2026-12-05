@@ -64,6 +64,10 @@ public readonly record struct ActionResult(
     public PursuitInterception? SwitchInterception { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Recharged { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<PrimaryStatusTarget067>? PrimaryStatusTargets { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<int>? ResetStageTargets { get; init; }
 }
 public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState)
 {
@@ -79,6 +83,8 @@ public readonly record struct TurnResult(ActionResult Player, ActionResult Oppon
     public IReadOnlyList<EndTurnAbility106>? EndTurnAbilities106 { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<bool>? PlayerActionOrder003 {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public BattleFormChange? PlayerFormChange { get; init; }
 }
 
 public sealed partial class BattleState
@@ -252,7 +258,7 @@ public sealed partial class BattleState
     {
         if(!MoveCatalog.TryGet(move,out var data))return false;
         if (move == MoveId.Bide) return true;
-        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing or MoveId.RainDance or MoveId.Stockpile or MoveId.Swallow or MoveId.Soak or MoveId.HelpingHand)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
+        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing or MoveId.RainDance or MoveId.Stockpile or MoveId.Swallow or MoveId.Soak or MoveId.HelpingHand or MoveId.Haze)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
         return move is not(MoveId.SelfDestruct or MoveId.Rage);
     }
     /// <summary>Resolves one legal single battle turn. Wild policy chooses its first damaging move; this is not full trainer AI.</summary>
@@ -264,17 +270,16 @@ public sealed partial class BattleState
     /// <summary>Resolves a turn while preserving the caller-owned SFC32 stream.
     /// World sessions use this boundary so rendering or a later turn cannot
     /// silently restart the battle RNG from a copied value.</summary>
-    public TurnResult ResolveTurn(MoveId playerMove, ref Sfc32Random random, MoveId? selectedOpponentMove = null)
+    public TurnResult ResolveTurn(MoveId playerMove, ref Sfc32Random random, MoveId? selectedOpponentMove = null,
+        BattleFormRule? playerForm = null)
     {
         RequireSingles();
         if (Status != BattleStatus.AwaitingAction) throw new InvalidOperationException("Battle is not awaiting an action.");
-        ValidateSelectedMove(playerMove,true);
         var opponentMove=selectedOpponentMove??DefaultOpponentMove();
-        ValidateSelectedMove(opponentMove,false);
-        PreflightEncoreSemantic067(playerMove,opponentMove);
-        foreach(var participant in _participants)_=SourceTurnOrderRules067.Parameter(participant.HeldItem);
+        var preparedForm = PrepareSinglesTurn(playerMove, opponentMove, playerForm);
         ResolveEntryEvents067(ref random);
         if(Status!=BattleStatus.AwaitingAction)return new(new(false,false,null,null,null),new(false,false,null,null,null),Status,PlayerHp,OpponentHp,random.State);
+        var formChange = preparedForm is not null ? CommitBattleForm(preparedForm) : null;
         _actionEpoch++;
         CurrentTurnTieIndex=_nextTieIndex??ActionOrderResolver.DrawTieIndex(ref random);_nextTieIndex=null;
         LastOrderPreparation=Array.AsReadOnly(new[]{
@@ -301,7 +306,7 @@ public sealed partial class BattleState
             Status = CurrentHpOutcome();
         }
         if (Status == BattleStatus.Won && !DeferVictoryRewards) FinalizeVictory();
-        return new(playerResult, opponentResult, Status, PlayerHp, OpponentHp, random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{playerFirst,!playerFirst}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals,RainEndTurn=rainEndTurn,EndTurnAbilities106=endTurnAbilities106};
+        return new(playerResult, opponentResult, Status, PlayerHp, OpponentHp, random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{playerFirst,!playerFirst}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals,RainEndTurn=rainEndTurn,EndTurnAbilities106=endTurnAbilities106,PlayerFormChange=formChange};
     }
 
     /// <summary>Resolves the opponent's action after a voluntary switch. The switch itself consumes the player's action.</summary>
@@ -516,8 +521,8 @@ public sealed partial class BattleState
         LevelUpOccurred |= result.LevelUpOccurred;
         CurrentOpponentRewarded = true;
         LastMessage = result.LevelUpOccurred
-            ? $"{SpeciesCatalog.Get(Player.Species).Name} grew to level {result.NewLevel}"
-            : $"{SpeciesCatalog.Get(Player.Species).Name} gained {reward} EXP";
+            ? $"{Player.GetSpeciesFacts().Name} grew to level {result.NewLevel}"
+            : $"{Player.GetSpeciesFacts().Name} gained {reward} EXP";
     }
 
     /// <summary>Applies a battle-item recovery to the active opponent without
@@ -646,7 +651,7 @@ public sealed partial class BattleState
         if(move!=MoveId.Struggle)
         {
             var pp=player?PlayerPp:OpponentPp;
-            int cost=IsDoubleBattle&&((IsGroupStatMove(move)||IsSpreadDamageMove(move))&&BattleSourceRules.Target(move) is "TARGET_BOTH" or "TARGET_FOES_AND_ALLY"||IsEntryHazardMove067(move)||move==MoveId.RainDance)
+            int cost=IsDoubleBattle&&((IsGroupStatMove(move)||IsGroupStatusMove(move)||IsSpreadDamageMove(move))&&BattleSourceRules.Target(move) is "TARGET_BOTH" or "TARGET_FOES_AND_ALLY"||IsEntryHazardMove067(move)||move is MoveId.RainDance or MoveId.Haze)
                 ?1+_participants.Where((p,id)=>(id&1)!=(_attackerIndex&1)&&p.Hp>0).Sum(p=>SourcePpRules067.Cost(move,p.Pokemon.AbilityId)-1)
                 :SourcePpRules067.Cost(move,(player?Opponent:Player).AbilityId);
             if (!locked.HasValue) pp[move]=(byte)Math.Max(0,pp[move]-cost);
@@ -659,6 +664,7 @@ public sealed partial class BattleState
         if(SourceProtectionRules067.Contains(move))return ExecuteProtection067(player,move,targetHasActed,actedParticipants,ref random);
         if(IsEntryHazardMove067(move))return PlaceEntryHazard067(player?_attackerIndex:_defenderIndex,move);
         if(move==MoveId.AquaRing)return ExecuteAquaRing067(player?_attackerIndex:_defenderIndex);
+        if (move == MoveId.Haze) return ExecuteHaze();
         if (BattleSourceRules.Target(move) == "TARGET_ALLY" && (!IsDoubleBattle || OpponentHp == 0))
         {
             LastMessage = "But it failed!";
@@ -677,6 +683,7 @@ public sealed partial class BattleState
         if(SourceDirectMoveCatalog067.IsHpRecovery(move))return ExecuteRecovery067(player?_attackerIndex:_defenderIndex,move);
         bool primaryStat=SourceDirectMoveCatalog067.IsPrimaryStatChange(move);
         if(IsDoubleBattle&&IsGroupStatMove(move))return ExecuteGroupStatAction(data,ref random);
+        if(IsDoubleBattle&&IsGroupStatusMove(move))return ExecuteGroupStatusAction(data,ref random);
         if(IsDoubleBattle&&IsSpreadDamageMove(move))return ExecuteSpreadDamageAction(data,actedParticipants!,ref random);
         if (AvoidsAirborne002(move,player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex))
             return new(true,false,move,null,null,AvoidedAirborne002:true);
@@ -701,6 +708,12 @@ public sealed partial class BattleState
             return new(true,true,move,new DamageResult(0,100,false,0,random.State),null);
         if(primaryStat)
         {
+            int recipient = player ? _defenderIndex : _attackerIndex;
+            if (StatPowderFailure(move, recipient) is var powder && powder != StatusApplicationFailure.None)
+            {
+                LastMessage = $"{data.Name} was blocked: {powder}";
+                return new(true, false, move, null, null, PrimaryStatTargets: [new(recipient, null, [], PowderFailure: powder)]);
+            }
             // Source StatChangeCanAnyChange precedes StatChangeAccuracy. A move
             // blocked on every vector consumes PP, but never an accuracy draw.
             var preview=data.SecondaryEffects!.Select(e=>ResolveStatEffect(e,player,0,false)).ToArray();
@@ -781,6 +794,12 @@ public sealed partial class BattleState
         if (data.RequiresRecharge && targetHp < targetHpBefore)
             volatileState.RechargeMove = move;
         var secondaryEffects = ApplySecondaryEffects(data, player, ref random, targetHasActed);
+        int[]? resetTargets = null;
+        if (move == MoveId.ClearSmog && targetHp > 0 && HasChangedStatStages(_participants[contactTarget]))
+        {
+            ResetStatStages(_participants[contactTarget]);
+            resetTargets = [contactTarget];
+        }
         var (drainHeal,drainDamage)=ApplyDrain067(data,player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex,targetHpBefore-targetHp);
         var hitStats=ApplyHitStatReaction067(contactActor,contactTarget,data,targetHpBefore,targetHp,damageHit:true);
         var contact=ApplyContactReaction067(contactActor,contactTarget,move,targetHpBefore,targetHp,ref random,damageHit:true);
@@ -803,7 +822,10 @@ public sealed partial class BattleState
         var outcome=CurrentHpOutcome();
         if(move==MoveId.Struggle&&(player?PlayerHp:OpponentHp)>0)volatileState.RecordMove(move);
         if(outcome!=BattleStatus.AwaitingAction)Status=outcome;
-        return new(true, true, move, damage, accuracy, null, secondaryEffects, Critical:critical,RecoilHp:recoil,DrainHealHp:drainHeal,DrainDamageHp:drainDamage,Survival:prepared.Survival,MoveRecoil:moveRecoil,ThawedTargets:thawed?[contactTarget]:null,RemovedHazards:removedHazards,ContactReactions:contact is null?null:Array.AsReadOnly(new[]{contact}),StatItems:hitItems?.Count>0?hitItems:null,HitStats:hitStats is null?null:[hitStats],HpItems:_hpItemEvents097.Count>hpItemStart?_hpItemEvents097.Skip(hpItemStart).ToArray():null,BindingRemoved:bindingRemoved);
+        return new(true, true, move, damage, accuracy, null, secondaryEffects, Critical:critical,RecoilHp:recoil,DrainHealHp:drainHeal,DrainDamageHp:drainDamage,Survival:prepared.Survival,MoveRecoil:moveRecoil,ThawedTargets:thawed?[contactTarget]:null,RemovedHazards:removedHazards,ContactReactions:contact is null?null:Array.AsReadOnly(new[]{contact}),StatItems:hitItems?.Count>0?hitItems:null,HitStats:hitStats is null?null:[hitStats],HpItems:_hpItemEvents097.Count>hpItemStart?_hpItemEvents097.Skip(hpItemStart).ToArray():null,BindingRemoved:bindingRemoved)
+        {
+            ResetStageTargets = resetTargets
+        };
     }
 
     private MoveId DefaultOpponentMove()
@@ -984,15 +1006,13 @@ public sealed partial class BattleState
 
     private void ResetPlayerBattleLocalState()
     {
-        foreach (var stat in Enum.GetValues<Stat>()) PlayerStages[stat] = BattleStages.Default;
-        foreach (var stat in Enum.GetValues<AccuracyStat>()) PlayerAccuracyStages[stat] = BattleStages.Default;
+        ResetStatStages(Acting);
         PlayerVolatile.Reset();
     }
 
     private void ResetOpponentBattleLocalState()
     {
-        foreach (var stat in Enum.GetValues<Stat>()) OpponentStages[stat] = BattleStages.Default;
-        foreach (var stat in Enum.GetValues<AccuracyStat>()) OpponentAccuracyStages[stat] = BattleStages.Default;
+        ResetStatStages(Target);
         OpponentVolatile.Reset();
     }
 

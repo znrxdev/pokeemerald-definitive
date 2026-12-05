@@ -45,8 +45,8 @@ public sealed partial class BattleState
         RequireDoubles();CheckBattler(actor);ValidateDoublesMove(move);
         if(_participants[actor].Hp==0)return [];
         if(IsEntryHazardMove067(move))return [Enumerable.Range(0,4).First(id=>(id&1)!=(actor&1)&&_participants[id].Hp>0)];
-        if(IsGroupStatMove(move)||IsSpreadDamageMove(move))return BattleSourceRules.Target(move)=="TARGET_USER_AND_ALLY"?[actor]:[Enumerable.Range(0,4).First(id=>(id&1)!=(actor&1)&&_participants[id].Hp>0)];
-        if(BattleSourceRules.Target(move)=="TARGET_USER"||move==MoveId.RainDance||_participants[actor].Volatile.RechargeMove is not null)return [actor];
+        if(IsGroupStatMove(move)||IsGroupStatusMove(move)||IsSpreadDamageMove(move))return BattleSourceRules.Target(move)=="TARGET_USER_AND_ALLY"?[actor]:[Enumerable.Range(0,4).First(id=>(id&1)!=(actor&1)&&_participants[id].Hp>0)];
+        if(BattleSourceRules.Target(move)=="TARGET_USER"||move is MoveId.RainDance or MoveId.Haze||_participants[actor].Volatile.RechargeMove is not null)return [actor];
         if(BattleSourceRules.Target(move)=="TARGET_ALLY")return [actor^2];
         return Array.AsReadOnly(Enumerable.Range(0,4).Where(id=>id!=actor&&_participants[id].Hp>0).ToArray());
     }
@@ -59,7 +59,7 @@ public sealed partial class BattleState
         if(!HasPrimaryHandler(move))throw new NotSupportedException("Primary move not implemented: "+move);
         _=SourceContactRules067.MoveFlags(move);
         string target=BattleSourceRules.Target(move);
-        if(!IsEntryHazardMove067(move)&&move!=MoveId.RainDance&&target is not("TARGET_SELECTED" or "TARGET_USER" or "TARGET_ALLY")&&!IsGroupStatMove(move)&&!IsSpreadDamageMove(move))throw new NotSupportedException("Four-active profile does not yet execute target group: "+target);
+        if(!IsEntryHazardMove067(move)&&move is not(MoveId.RainDance or MoveId.Haze)&&target is not("TARGET_SELECTED" or "TARGET_USER" or "TARGET_ALLY")&&!IsGroupStatMove(move)&&!IsGroupStatusMove(move)&&!IsSpreadDamageMove(move))throw new NotSupportedException("Four-active profile does not yet execute target group: "+target);
         if(move is not (MoveId.Struggle or MoveId.RainDance or MoveId.Bide)&&!SourceDirectMoveCatalog067.Rows.Any(r=>r.Id==(ushort)move)
             &&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment)&&!IsEntryHazardMove067(move)&&!SourcePrimaryStatusRules067.Contains(move)&&!IsPrimaryConfusion(move)&&move is not(MoveId.Confusion or MoveId.FocusEnergy))
             throw new NotSupportedException("Move requires a separate four-active source review: "+move);

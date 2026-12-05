@@ -17,14 +17,17 @@ public sealed partial class WorldEventSession
         Resume(false);
     }
 
-    public TurnResult? SubmitTrainerMove098(string executionId, MoveId move)
+    public TurnResult? SubmitTrainerMove098(string executionId, MoveId move, bool activateForm = false)
     {
         if (!OwnsTrainerCommand(executionId)) return null;
+        if (activateForm && !TrainerBattles!.CanChooseBattleForm) return null;
         try
         {
-            var result = TrainerBattles!.SubmitMove(executionId, move);
+            var result = TrainerBattles!.SubmitMove(executionId, move, activateForm);
             RefreshTrainer098(executionId); return result;
         }
+        // Form preflight rejects an unsupported turn before modifying data or RNG.
+        catch (BattleFormTurnRejected) { return null; }
         catch (Exception ex) { Recover(ex); return null; }
     }
 

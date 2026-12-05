@@ -6,6 +6,8 @@ using System.Text.Json;
 public partial class TraversalHost
 {
     private readonly BattleVisualPlayback003 _battleVisual003=new();
+    private GodotBattleFormCatalog? _battleForms;
+    private ApplicationGameState? _battleFormOwner;
     private readonly WallyTutorialPlayback002 _wallyPlayback002=new();
     private int _visualAdvance003=1;
     private long _visualObservedId003;
@@ -44,6 +46,13 @@ public partial class TraversalHost
     {
         _battleVisual003.TextOptions106 = _session.EffectiveOptions008;
         if(_trainerOverlay is null)return;
+        if (_normalCampaign && !ReferenceEquals(_battleFormOwner, _session.GameState))
+        {
+            _battleForms ??= new();
+            _battleFormOwner = _session.GameState;
+            _battleFormOwner.ConfigureBattleForms(_battleForms.Rules, _battleForms.CanPresent);
+            _trainerOverlay.BattleFormCatalog = _battleForms;
+        }
         bool wasBusy=_battleVisual003.Busy;
         _wallyPlayback002.Synchronize(_session.Events?.WallyTutorial002,_battleVisual003,_productOptions?.BattleScenes??true);
         var raw=RawBattle003();
@@ -218,7 +227,7 @@ public partial class TraversalHost
                 :starterOwnedBefore?starterBefore!.Turns.LastOrDefault()?.Result
                 :trainerOwnedBefore?trainerBefore?.LastResolvedTurn:null;
             TurnResult? turn=!Nullable.Equals(previousTurn,candidate)?candidate:null;
-            bool resolved=random!=_session.GameState.RandomState||turn?.PlayerItem002?.StatChange is not null;
+            bool resolved=random!=_session.GameState.RandomState||turn?.PlayerItem002?.StatChange is not null||turn?.PlayerFormChange is not null;
             if(before.Bag005 is { Page:"BattleBagAction" } && turn?.PlayerItem002?.StatChange is not null)
                 _sourceSounds005?.PlayCaptureCue006("SE_SELECT");
             if (before.CaptureYesNo006 && after is not null && before.Revision != after.Revision)
@@ -254,7 +263,7 @@ public partial class TraversalHost
         return handled;
     }
 
-    private bool HandleBattleMoveInfo013(Key physical,Key normalized)
+    private bool HandleBattleMoveMenuShortcut(Key physical,Key normalized)
     {
         if(_trainerOverlay is not {} overlay || _battleVisual003.Busy || RawBattle003() is not {Phase:"Moves"} moves)
             return false;

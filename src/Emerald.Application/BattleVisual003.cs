@@ -10,7 +10,7 @@ public static class BattleTransitionRules003
         =>trainer?enemyLevel<playerLevel?BattleTransition003.PokeballsTrail:BattleTransition003.AngledWipes
             :enemyLevel<playerLevel?BattleTransition003.Slice:BattleTransition003.WhiteBars;
 }
-public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats,BounceCharge002,BounceStrike002,ItemUse002,StatChange002,TrainerPartySummary002,HitFeedback104,AbilityCure106,BideCharge,BideRelease }
+public enum BattleVisualKind003 { Transition,TrainerEntrance,SendOut,Recall,Move,Impact,Hp,Status,Recovery,Faint,Outcome,Return,Capture,CaptureDexFade,SceneReveal,TrainerExit,WildEntrance,AppearanceMessage,Message,Experience,Settle,LevelFanfare,LevelStats,BounceCharge002,BounceStrike002,ItemUse002,StatChange002,TrainerPartySummary002,HitFeedback104,AbilityCure106,BideCharge,BideRelease,FormChange }
 public sealed record BattleLevelView013(SpeciesId Species,string Name,byte Level,bool Active,DerivedStats Before,DerivedStats After);
 public static class BattleEntranceTiming008
 {
@@ -187,6 +187,8 @@ public sealed partial class BattleVisualPlayback003
             var view=_shown;
             if(view is not null && clip is {Kind:BattleVisualKind003.SendOut})
                 view=Participant(view,clip.After,clip.Actor);
+            if (view is not null && clip is { Kind: BattleVisualKind003.FormChange } && _tick >= clip.Duration / 2)
+                view = Participant(view, clip.After, clip.Actor);
             if(view is not null && clip?.MessageTag008=="LevelUp")
                 view=view with{PlayerLevel=clip.After.PlayerLevel,PlayerExperience=clip.After.PlayerExperience,
                     PlayerHp=clip.After.PlayerHp,PlayerMaxHp=clip.After.PlayerMaxHp};
@@ -585,6 +587,8 @@ public sealed partial class BattleVisualPlayback003
         }
         if(turn is{} resolved)
         {
+            if (resolved.PlayerFormChange is { } form)
+                current = AddBattleFormChange(form, current, final);
             if (pursuit is { } attempted)
             {
                 string departing = Name(current, attempted.Target);
@@ -787,6 +791,10 @@ public sealed partial class BattleVisualPlayback003
                         bool self=BattleSourceRules.Target(move) is "TARGET_USER" or "TARGET_USER_AND_ALLY";
                         Add(BattleVisualKind003.Status,self?actor:actor^1,20,current,move);
                     }
+                    if (action.ResetStageTargets is { Count: > 0 })
+                        Message("StagesReset", actor, current, move == MoveId.Haze
+                            ? "Stat changes were cleared across the field!"
+                            : $"{Name(current, actor ^ 1)}'s stat changes were cleared!");
                     if(current.PlayerHp==0)Faint(0);
                     if(current.OpponentHp==0)Faint(1);
                     if (action.KnockoutBoost is { } boost)

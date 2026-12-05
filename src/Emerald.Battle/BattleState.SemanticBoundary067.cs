@@ -62,6 +62,9 @@ public sealed partial class BattleState
             if(members[id].HeldItem==ItemId.PechaBerry&&(data.Effect is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison||data.SecondaryEffects?.Any(e=>e.Kind is SecondaryEffectKind.Poison or SecondaryEffectKind.Toxic)==true))
                 throw new NotSupportedException("Pecha status-cure timing requires its source callback; no command committed.");
             ushort ability=members[id].Pokemon.AbilityId;
+            if(SourceMoveSupplement107.Flag(move, "magicCoatAffected") &&
+                ability==SourceHazardRules067.Ability("ABILITY_MAGIC_BOUNCE"))
+                throw new NotSupportedException("Reflecting this move with Magic Bounce requires its target callback; no command committed.");
             SourceMoveSupplement107.RequireWindTarget(move,ability);
             if(SourceAttackModifiers067.ThickFatApplies(data,ability)
                 &&(SourceAttackModifiers067.AbilityBypassRequiresReview(members[actor].Pokemon.AbilityId)

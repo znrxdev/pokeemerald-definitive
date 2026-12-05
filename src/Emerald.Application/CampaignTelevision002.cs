@@ -79,7 +79,7 @@ public sealed partial class EncounterBattleSession067
             throw new InvalidOperationException("TV cannot publish a missing caught Pokémon.");
         ushort attempts=checked((ushort)_televisionAttempts002.Values.Sum(n=>(int)n));
         ushort species=checked((ushort)Battle.Opponent.Species);
-        var next=SourceTelevisionRules002.EndBattle(tv,(ushort)Battle.Player.Species,species,
+        var next=SourceTelevisionRules002.EndBattle(tv,(ushort)Session.ActivePokemon.Pokemon.Species,species,
             caught is null?null:(ushort)caught.Pokemon.Species,caught?.Nickname,SpeciesCatalog.Get((SpeciesId)species).Name,
             caught?.Origin005?.BallId??0,attempts,Outcome switch{EncounterOutcome.Won=>(byte)1,
                 EncounterOutcome.OpponentEscaped=>(byte)6,_=>(byte)0},location,steps,

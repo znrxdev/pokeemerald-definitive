@@ -46,7 +46,7 @@ public sealed class DirectMoveFamily067Tests
         Assert.NotEmpty(SourceDirectMoveCatalog067.Rows);
         Assert.Equal(110,MoveCatalog.Get(MoveId.HydroPump).Power);Assert.Equal(80,MoveCatalog.Get(MoveId.HydroPump).Accuracy);
         Assert.Equal(0,MoveCatalog.Get(MoveId.AerialAce).Accuracy);Assert.Equal(-1,BattleSourceRules.Priority(MoveId.VitalThrow));
-        Assert.All(SourceDirectMoveCatalog067.Rows,row=>{Assert.True(BattleState.HasPrimaryHandler((MoveId)row.Id));Assert.Contains(BattleSourceRules.Target((MoveId)row.Id),new[]{"TARGET_SELECTED","TARGET_BOTH","TARGET_FOES_AND_ALLY","TARGET_USER","TARGET_USER_AND_ALLY","TARGET_ALLY"});});
+        Assert.All(SourceDirectMoveCatalog067.Rows,row=>{Assert.True(BattleState.HasPrimaryHandler((MoveId)row.Id));Assert.Contains(BattleSourceRules.Target((MoveId)row.Id),new[]{"TARGET_SELECTED","TARGET_BOTH","TARGET_FOES_AND_ALLY","TARGET_USER","TARGET_USER_AND_ALLY","TARGET_ALLY","TARGET_FIELD"});});
         Assert.True(BattleState.HasPrimaryHandler(MoveId.DoubleSlap)); // Explicit M65 ordinary multihit import.
         Assert.False(BattleState.HasPrimaryHandler((MoveId)594)); // Species override Water Shuriken remains excluded.
         Assert.False(BattleState.HasPrimaryHandler((MoveId)819));

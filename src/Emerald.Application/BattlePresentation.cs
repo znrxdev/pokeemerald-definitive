@@ -3,7 +3,7 @@ using Emerald.Core;
 using Emerald.World;
 namespace Emerald.Application;
 
-public enum CampaignBattleCommand { Up,Down,Left,Right,Confirm,Cancel }
+public enum CampaignBattleCommand { Up,Down,Left,Right,Confirm,Cancel,ToggleMega }
 public enum CampaignBattleTerrain002 { Grass, Pond, Water }
 
 public static class CampaignBattleTerrainRules002
@@ -24,6 +24,10 @@ public sealed record CampaignMoveView(MoveId Id,string Name,byte Pp,byte MaxPp)
 }
 public sealed record CampaignBattleSnapshot(string ExecutionId,long Revision,string Phase,int StarterSelection,bool Yes,int ActionSelection,int MoveSelection,string Message,SpeciesId? Player,SpeciesId? Opponent,byte PlayerLevel,byte OpponentLevel,ushort PlayerHp,ushort PlayerMaxHp,ushort OpponentHp,ushort OpponentMaxHp,IReadOnlyList<CampaignMoveView> Moves,string? Outcome,Sfc32State RandomState,IReadOnlyList<string>? Choices=null,int ChoiceSelection=0)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool MegaAvailable { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool MegaSelected { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public CampaignBattleTerrain002 Terrain002 {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]

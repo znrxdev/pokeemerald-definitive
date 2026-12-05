@@ -8,6 +8,7 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
     private string? _owner;
     private string _phase="Actions",_message="";
     private int _action,_move,_selection;
+    private bool _megaSelected;
     private long _revision;
     private ItemId _item;
     private int _itemTarget;
@@ -20,7 +21,7 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
         {
             if(!events.IsActive||events.TrainerBattles is not{Phase:TrainerCampaignPhase098.Active,ActiveSession:{} session} campaign)return null;
             string owner=events.Snapshot.ExecutionId!;
-            if(_owner!=owner){_owner=owner;_phase="Actions";_action=_move=0;_bag=new();_partyMenu005=null;_revision++;}
+            if(_owner!=owner){_owner=owner;_phase="Actions";_action=_move=0;_megaSelected=false;_bag=new();_partyMenu005=null;_revision++;}
             var battle=session.Battle;
             if(session.Phase==TrainerBattlePhase.AwaitingProgression){_phase="ProgressionGap";_message=session.ProgressionGap??"Trainer progression is blocked.";}
             var moves=battle.PlayerActionMoves.Select(id=>new CampaignMoveView(id,MoveCatalog.Get(id).Name,id==MoveId.Struggle?(byte)1:battle.PlayerPp[id],id==MoveId.Struggle?(byte)1:campaign.Party.Active!.Moves.First(m=>m.MoveId==(int)id).MaxPp){Type=MoveCatalog.Get(id).Type}).ToArray();
@@ -37,10 +38,12 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
                 _=>[]
             };
             string phase = _phase == "Actions" && battle.RequiredMove(true) is not null ? "LockedMove" : _phase;
+            bool megaAvailable = phase == "Moves" && campaign.CanChooseBattleForm;
             return new(owner,_revision,phase,0,true,_action,_move,_message,
                 battle.Player.Species,battle.Opponent.Species,battle.Player.Level,battle.Opponent.Level,battle.PlayerHp,battle.Player.CalculateStats().Hp,battle.OpponentHp,battle.Opponent.CalculateStats().Hp,moves,session.Phase.ToString(),campaign.RandomState,choices.Length==0?null:choices.Skip(_selection/4*4).Take(4).ToArray(),_selection%4)
             {
                 PlayerAirborne002=battle.PlayerAirborne002,OpponentAirborne002=battle.OpponentAirborne002,
+                MegaAvailable=megaAvailable,MegaSelected=megaAvailable && _megaSelected,
                 PlayerIdentity003=campaign.Party.Active!.Personality,OpponentIdentity003=session.TrainerParty.Active!.Personality,
                 PlayerShiny002=PokemonAppearanceRules002.IsShiny(campaign.Party.Active!),
                 PlayerBall002=(ItemId?)campaign.Party.Active!.Origin005?.BallId,
@@ -50,12 +53,12 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
                 OpponentShiny002=false,
                 TrainerSummary002=new(SourcePartySummary002.Icons(campaign.Party,true),
                     SourcePartySummary002.Icons(session.TrainerParty,false)),
-                PlayerName=campaign.Party.Active!.Nickname??SpeciesCatalog.Get(battle.Player.Species).Name,
-                OpponentName=session.TrainerParty.Active!.Nickname??SpeciesCatalog.Get(battle.Opponent.Species).Name,
+                PlayerName=campaign.Party.Active!.Nickname??battle.Player.GetSpeciesFacts().Name,
+                OpponentName=session.TrainerParty.Active!.Nickname??battle.Opponent.GetSpeciesFacts().Name,
                 PlayerStatus=battle.PlayerPersistentStatus.Condition,OpponentStatus=battle.OpponentPersistentStatus.Condition,
                 PlayerExperience=BattleExperienceView001.From(campaign.Party.Active!.Pokemon),
-                PlayerGender=BattleCardData001.Gender(campaign.Party.Active!.Personality,SpeciesCatalog.Get(battle.Player.Species).GenderRatio),
-                OpponentGender=BattleCardData001.Gender(session.TrainerParty.Active!.Personality,SpeciesCatalog.Get(battle.Opponent.Species).GenderRatio),
+                PlayerGender=BattleCardData001.Gender(campaign.Party.Active!.Personality,battle.Player.GetSpeciesFacts().GenderRatio),
+                OpponentGender=BattleCardData001.Gender(session.TrainerParty.Active!.Personality,battle.Opponent.GetSpeciesFacts().GenderRatio),
                 Bag005=_phase=="Bag"?_bag.View(campaign.Inventory!,campaign.RegisteredKeyItem002):null,
                 ItemTargetSlot005=_phase=="ItemTarget"?ItemTargets[_selection]:null,
                 Party005=_phase is "Party" or "Forced"?_partyMenu005!.Snapshot(_revision):null
@@ -66,6 +69,13 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
     {
         var snapshot=Snapshot;
         if(snapshot is null||snapshot.ExecutionId!=owner||snapshot.Revision!=revision||snapshot.Phase=="ProgressionGap")return false;
+        if (command == CampaignBattleCommand.ToggleMega)
+        {
+            if (!snapshot.MegaAvailable) return false;
+            _megaSelected = !_megaSelected;
+            _revision++;
+            return true;
+        }
         var campaign=events.TrainerBattles!;var battle=campaign.ActiveSession!.Battle;
         if(_phase=="Actions")
         {
@@ -79,7 +89,7 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
             _action=BattleMenuGrid001.Navigate(_action,4,command);
             if(command==CampaignBattleCommand.Confirm)
             {
-                if(_action==0){_phase="Moves";_move=0;}
+                if(_action==0){_phase="Moves";_move=0;_megaSelected=false;}
                 else if(_action==1&&campaign.Inventory is not null){_phase="Bag";_selection=0;}
                 else if(_action==2){_phase="Party";_selection=0;_partyMenu005=new(campaign.Party,false,ownerIdentity,playerName,avatar);}
                 else{_phase="Message";_message=_action==3?"No running from a TRAINER battle!":_action==1?"Your BAG is empty.":"No other POKéMON can battle.";}
@@ -181,9 +191,12 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
         =>session.Battle.MoveLearning is{Status:not MoveLearningStatus.Completed and not MoveLearningStatus.Cancelled}?null:session.PendingInactiveMoveLearning.Keys.Order().First();
     private void ResolvePlayerMove(string owner, MoveId move)
     {
-        var turn = events.SubmitTrainerMove098(owner, move);
+        bool activateForm = _phase == "Moves" && _megaSelected;
+        _megaSelected = false;
+        var turn = events.SubmitTrainerMove098(owner, move, activateForm);
         _phase = "Message";
-        _message = turn is { Player.Recharged: true } ? "Your Pokémon must recharge!" : "The turn has resolved.";
+        _message = turn is null && activateForm ? "Mega Evolution is unavailable for this turn."
+            : turn is { Player.Recharged: true } ? "Your Pokémon must recharge!" : "The turn has resolved.";
         _move = 0;
     }
 

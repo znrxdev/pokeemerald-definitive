@@ -111,7 +111,12 @@ public enum MoveId : ushort
     // Damage followed by a mandatory recharge turn.
     HyperBeam = 63, BlastBurn = 307, HydroCannon = 308, FrenzyPlant = 338,
     GigaImpact = 416, RockWrecker = 439, RoarOfTime = 459, PrismaticLaser = 665,
-    MeteorAssault = 722, Eternabeam = 723
+    MeteorAssault = 722, Eternabeam = 723,
+
+    Sing = 47, StunSpore = 78, Thunder = 87, Hypnosis = 95, Haze = 114, Glare = 137,
+    PoisonGas = 139, LovelyKiss = 142, Spore = 147, CottonSpore = 178, WillOWisp = 261,
+    PoisonFang = 305, GrassWhistle = 320, ClearSmog = 499, Bulldoze = 523, Hurricane = 542, VCreate = 557,
+    FloatyFall = 678, BleakwindStorm = 774, WildboltStorm = 775, SandsearStorm = 776
 }
 public enum MoveCategory : byte { Physical, Special, Status }
 public enum SecondaryEffectKind : byte { Burn, Poison, Paralysis, StatStage, AccuracyStage, Flinch, Freeze, Toxic, StatGroup, Confusion, Binding }

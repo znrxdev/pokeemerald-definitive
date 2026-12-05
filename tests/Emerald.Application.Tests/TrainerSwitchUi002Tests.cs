@@ -8,12 +8,13 @@ namespace Emerald.Application.Tests;
 
 public sealed class TrainerSwitchUi002Tests
 {
-    private static TraversalSession Session()
+    internal static TraversalSession Session(Action<ApplicationGameState>? prepare = null)
     {
         string Corpus(string name)=>File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Corpus",name));
         var start=TrainerDevelopmentStart.Read(Corpus("win.json"));var state=start.CreateState();
         state.BeginNewGamePlayerIdentity(1);state.CompleteNewGamePlayerIdentity();
         var original=state.Party.Active!;state.Party.SetSlot(1,original with{Personality=101});
+        prepare?.Invoke(state);
         var map=JsonSerializer.Deserialize<ImportedMap>(Corpus("route102.json"))!;
         var content=new EventContentCatalog(JsonSerializer.Deserialize<SourceEventBundle>(Corpus("trainer-events.json"),EventContentCatalog.JsonOptions)!,trainerBattlesEnabled:true);
         var session=new TraversalSession(new([ImportedWorldAdapter.Adapt(map)]),start.Map,start.X,start.Y,start.Facing,eventContent:content,gameState:state,trainers:TrainerCampaignConfiguration098.SemanticV1());

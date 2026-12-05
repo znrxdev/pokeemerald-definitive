@@ -39,6 +39,8 @@ public sealed record PartyPokemon(
 
     public PartyPokemon Validate()
     {
+        if (Pokemon.HasBattleForm)
+            throw new InvalidDataException("A temporary battle form cannot occupy a party or PC slot.");
         if (AbilitySlot105 is { } slot &&
             !SourceEvolutionRules105.ValidateAbilitySlot(Pokemon.Species, Pokemon.AbilityId, slot))
             throw new InvalidDataException("The explicit ability slot disagrees with its species and ability.");

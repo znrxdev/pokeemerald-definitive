@@ -5,7 +5,11 @@ namespace Emerald.Application;
 
 public enum EncounterActionKind { Move,Switch,ForcedSwitch,Item,Run,Interrupt,LearnMove,DeclineMove,SendCapturedToPc,SwapCapturedIntoParty }
 public enum EncounterOutcome { Active,AwaitingForcedSwitch,Won,Lost,Escaped,OpponentEscaped,Captured,Interrupted,AwaitingMoveLearning,AwaitingCapturePlacement }
-public sealed record EncounterAction(string Owner,long Revision,EncounterActionKind Kind,MoveId Move=default,int Slot=-1,ItemId Item=default,int MoveSlot=-1);
+public sealed record EncounterAction(string Owner,long Revision,EncounterActionKind Kind,MoveId Move=default,int Slot=-1,ItemId Item=default,int MoveSlot=-1)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ActivateForm { get; init; }
+}
 public sealed record EncounterActionResult(bool Accepted,string Reason,long Revision,EncounterOutcome Outcome,TurnResult? Turn=null,ActiveCaptureResult? Capture=null,EscapeAttempt? Escape=null)
 {
     public CapturePresentation006? Presentation006 { get; init; }
@@ -65,6 +69,7 @@ public sealed partial class EncounterBattleSession067
     public CampaignBattleTerrain002 Terrain002 {get;}
     public bool CaptureAllowed {get;}
     public bool RunAllowed {get;}
+    public bool CanChooseBattleForm => Outcome == EncounterOutcome.Active && _state.AvailableBattleForm(Battle) is not null;
     public Sfc32State RandomState=>_random.Capture();
     public IReadOnlyList<EvolutionEntry105> EvolutionEntry105 { get; }
     public bool RewardsPending=>FatalFailure006 is null&&((!_rewardsSettled&&Session.Phase is PartyBattlePhase.Won or PartyBattlePhase.Captured)||_learning.Count>0||CapturePlacementPending);
@@ -120,6 +125,8 @@ public sealed partial class EncounterBattleSession067
     {
         EncounterActionResult Reject(string why)=>new(false,why,Revision,Outcome);
         if(action.Owner!=Id||action.Revision!=Revision)return Reject("Stale encounter owner or revision");
+        if (action.ActivateForm && action.Kind != EncounterActionKind.Move)
+            return Reject("Mega Evolution must be selected with a move.");
         if(Outcome==EncounterOutcome.AwaitingCapturePlacement)
         {
             if(!_rewardsSettled)return Reject("Capture progression must be resolved before placement");
@@ -176,8 +183,12 @@ public sealed partial class EncounterBattleSession067
             case EncounterActionKind.Move:
                 if(action.Move==MoveId.Struggle?!Battle.RequiresStruggle(true):!Battle.CanSelectMove(action.Move,true))
                     return Reject("Move is restricted or out of PP");
+                var form = action.ActivateForm ? _state.AvailableBattleForm(Battle) : null;
+                if (action.ActivateForm && form is null) return Reject("Mega Evolution is unavailable.");
                 // Battle validates both selected moves before RNG or battle mutation.
-                turn=Session.ResolveTurn(action.Move,ref _random);reason="Turn resolved";break;
+                try { turn=Session.ResolveTurn(action.Move,ref _random,playerForm:form); }
+                catch (BattleFormTurnRejected ex) { return Reject(ex.Message); }
+                reason="Turn resolved";break;
             case EncounterActionKind.Switch:
                 if(action.Slot==Party.ActiveSlot||!Party.IsSelectable(action.Slot))return Reject("Illegal switch target");
                 try { Battle.ValidateVoluntarySwitch002(); }
@@ -283,7 +294,8 @@ public sealed partial class EncounterBattleSession067
             if(slot==Party.ActiveSlot)
             {
                 Battle.AwardEffort(SourceProgressionRules067.YieldFor(Battle.Opponent.Species,Party.Slots[slot]!),252);
-                Battle.AwardExperience(preview.Member.Pokemon.Experience-Battle.Player.Experience,SourceProgressionRules067.Learnset(Battle.Player.Species));
+                var owned = Party.Slots[slot]!.Pokemon;
+                Battle.AwardExperience(preview.Member.Pokemon.Experience-owned.Experience,SourceProgressionRules067.Learnset(owned.Species));
                 Session.Snapshot();
                 if(Battle.MoveLearning is {Status:MoveLearningStatus.Pending or MoveLearningStatus.NeedsReplacement} active)_learning.Add(slot,active);
             }

@@ -116,10 +116,15 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
         Phase = TrainerCampaignPhase098.Completed;
     }
 
-    public TurnResult SubmitMove(string execution, MoveId move)
+    public bool CanChooseBattleForm => Phase == TrainerCampaignPhase098.Active &&
+        ActiveSession is { } session && _state.AvailableBattleForm(session.Battle) is { } rule && session.CanChooseBattleForm(rule);
+
+    public TurnResult SubmitMove(string execution, MoveId move, bool activateForm = false)
     {
         Require(execution, TrainerCampaignPhase098.Active);
-        var result = ActiveSession!.ResolveTurn(move, ref _state.Random);
+        var rule = activateForm ? _state.AvailableBattleForm(ActiveSession!.Battle)
+            ?? throw new InvalidOperationException("Mega Evolution is unavailable.") : null;
+        var result = ActiveSession!.ResolveTurn(move, ref _state.Random, rule);
         ActiveSession.PrepareEntryEvents109(ref _state.Random); ObserveOutcome();
         return result;
     }

@@ -72,9 +72,9 @@ public static class DamageCalculator
         attack=SourceAttackModifiers067.Apply(attack,move,input);
         var defense = SourceDirectMoveCatalog067.DefendingStat(move)==Stat.Defense ? def.Defense : def.SpecialDefense;
         if (defense == 0) throw new ArgumentOutOfRangeException(nameof(input), "Defense must be non-zero.");
-        var type = TypeEffectiveness.Multiplier(move.Type, input.DefenderTypes??SpeciesCatalog.Get(input.Defender.Species).Types);
+        var type = TypeEffectiveness.Multiplier(move.Type, input.DefenderTypes??input.Defender.GetSpeciesFacts().Types);
         return CalculateRaw(input.Attacker.Level, attack, defense, move, input.Critical,
-            (input.AttackerTypes??SpeciesCatalog.Get(input.Attacker.Species).Types).Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain,input.DefenderAirborne107);
+            (input.AttackerTypes??input.Attacker.GetSpeciesFacts().Types).Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain,input.DefenderAirborne107);
     }
 
     public static DamageResult Calculate(DamageInput input, byte attackStage, byte defenseStage, Sfc32Random? random = null)
@@ -92,8 +92,8 @@ public static class DamageCalculator
         var attack = BattleStages.Apply(AttackValue(input,move),attackStage);
         attack=SourceAttackModifiers067.Apply(attack,move,input);
         var defense = SourceDirectMoveCatalog067.DefendingStat(move)==Stat.Defense ? BattleStages.Apply(def.Defense, defenseStage) : BattleStages.Apply(def.SpecialDefense, defenseStage);
-        var type = TypeEffectiveness.Multiplier(move.Type, input.DefenderTypes??SpeciesCatalog.Get(input.Defender.Species).Types);
+        var type = TypeEffectiveness.Multiplier(move.Type, input.DefenderTypes??input.Defender.GetSpeciesFacts().Types);
         return CalculateRaw(input.Attacker.Level, attack, defense, move, input.Critical,
-            (input.AttackerTypes??SpeciesCatalog.Get(input.Attacker.Species).Types).Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain,input.DefenderAirborne107);
+            (input.AttackerTypes??input.Attacker.GetSpeciesFacts().Types).Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain,input.DefenderAirborne107);
     }
 }

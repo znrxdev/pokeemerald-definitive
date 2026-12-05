@@ -99,12 +99,20 @@ public sealed partial class TrainerBattleSession
            || _pendingInactiveMoveLearning.Values.Any(learning => learning.Status is not MoveLearningStatus.Completed and not MoveLearningStatus.Cancelled);
 
     public TurnResult ResolveTurn(MoveId playerMove,Sfc32Random random)=>ResolveTurn(playerMove,ref random);
-    public TurnResult ResolveTurn(MoveId playerMove,ref Sfc32Random random)
+    public bool CanChooseBattleForm(BattleFormRule rule) => Phase == TrainerBattlePhase.Active &&
+        Battle.CanActivateBattleForm(0, rule) && SelectTrainerSwitch002() is null;
+
+    public TurnResult ResolveTurn(MoveId playerMove,ref Sfc32Random random,BattleFormRule? playerForm = null)
     {
         EnsureActive();
-        if(SelectTrainerSwitch002() is{} slot)return ResolveTrainerSwitch002(slot,playerMove,ref random);
+        if(SelectTrainerSwitch002() is{} slot)
+        {
+            if (playerForm is not null)
+                throw new BattleFormTurnRejected("Form activation against a voluntary trainer switch requires a reviewed action pair.");
+            return ResolveTrainerSwitch002(slot,playerMove,ref random);
+        }
         var actionRandom=random;var intent=SelectOpponentIntent107(ref actionRandom);
-        var result = Battle.ResolveTurn(playerMove, ref actionRandom, intent.Move);random=actionRandom;
+        var result = Battle.ResolveTurn(playerMove, ref actionRandom, intent.Move, playerForm);random=actionRandom;
         LastTrainerDecision=intent.Decision;LastTrainerSwitch002=null;LastResolvedTurn=result;
         CompleteTurn(result);
         return result;

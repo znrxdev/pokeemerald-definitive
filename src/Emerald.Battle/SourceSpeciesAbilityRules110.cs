@@ -15,13 +15,13 @@ public static class SourceSpeciesAbilityRules110
     {
         const uint neutral = 4096;
         if (input.Attacker.AbilityId != Rivalry) return neutral;
-        bool? attackerFemale = Female(input.Attacker.Species, input.AttackerPersonality);
-        bool? defenderFemale = Female(input.Defender.Species, input.DefenderPersonality);
+        bool? attackerFemale = Female(input.Attacker.GetSpeciesFacts().GenderRatio, input.AttackerPersonality);
+        bool? defenderFemale = Female(input.Defender.GetSpeciesFacts().GenderRatio, input.DefenderPersonality);
         if (attackerFemale is null || defenderFemale is null) return neutral;
         return attackerFemale == defenderFemale ? 5120u : 3072u;
     }
 
-    private static bool? Female(SpeciesId species, uint? personality) => SpeciesCatalog.Get(species).GenderRatio switch
+    private static bool? Female(byte genderRatio, uint? personality) => genderRatio switch
     {
         255 => null,
         254 => true,

@@ -36,10 +36,18 @@ public sealed record PersistentPokemon(
     SpeciesId Species, byte Level, uint Experience, NatureId Nature,
     IndividualValues IVs, EffortValues EVs, ushort AbilityId)
 {
+    private SpeciesData? BattleFormData { get; init; }
+    internal bool HasBattleForm => BattleFormData is not null;
+
+    public SpeciesData GetSpeciesFacts() => BattleFormData ?? SpeciesCatalog.Get(Species);
+
+    internal PersistentPokemon ProjectBattleForm(SpeciesData data, ushort ability) =>
+        this with { Species = data.Id, AbilityId = ability, BattleFormData = data };
+
     public DerivedStats CalculateStats()
     {
         if (Level is < 1 or > 100) throw new ArgumentOutOfRangeException(nameof(Level));
-        var species = SpeciesCatalog.Get(Species);
+        var species = GetSpeciesFacts();
         IVs.Validate(); EVs.Validate();
         static ushort NonHp(byte b, byte iv, ushort ev, byte level) => (ushort)((((2 * b + iv + ev / 4) * level) / 100) + 5);
         var hp = (ushort)((((2 * species.BaseStats.Hp + IVs.Hp + EVs.Hp / 4) * Level) / 100) + Level + 10);

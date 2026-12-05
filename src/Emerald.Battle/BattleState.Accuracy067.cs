@@ -22,7 +22,8 @@ public sealed partial class BattleState
     private AccuracyResult RollAccuracy067(MoveData move,int actor,int target,ref Sfc32Random random,bool alwaysHits=false)
     {
         var user=_participants[actor];var defender=_participants[target];
-        if(alwaysHits||SourceAccuracyRules067.Bypasses(user.Pokemon.AbilityId,defender.Pokemon.AbilityId))return new(100,0,true,random.State);
+        if(alwaysHits || RainAffectsBattle067 && SourceMoveSupplement107.Flag(move.Id, "alwaysHitsInRain") ||
+            SourceAccuracyRules067.Bypasses(user.Pokemon.AbilityId,defender.Pokemon.AbilityId))return new(100,0,true,random.State);
         return AccuracyCalculator.Roll(move, ref random,
             (sbyte)(user.AccuracyStages[AccuracyStat.Accuracy] - BattleStages.Default),
             (sbyte)(defender.AccuracyStages[AccuracyStat.Evasion] - BattleStages.Default),

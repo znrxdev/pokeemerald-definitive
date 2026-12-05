@@ -19,6 +19,8 @@ public partial class BattleOverlay066 : Control
     private readonly Dictionary<(SpeciesId Species, bool Player, bool Female, bool Shiny), SpriteSource> _sprites = [];
     private readonly Dictionary<string, Texture2D> _reactionFrames002 = [];
     public bool ShowSafeAreas { get; set; }
+    internal GodotBattleFormCatalog? BattleFormCatalog { get; set; }
+    public string MegaSelectKey { get; set; } = "Shift";
     public BattleVisualSample003? Visual003 {get;set;}
     private Texture2D? _worldBefore003;
     public Texture2D? WorldBefore003
@@ -110,7 +112,8 @@ public partial class BattleOverlay066 : Control
         if (_sprites.TryGetValue((species, player, false, shiny), out var original)) return original;
         var key = (species, gender, shiny);
         if (!_staticSprites.TryGetValue(key, out var portrait))
-            _staticSprites[key] = portrait = SpeciesPortraitTexture.Find(species, gender, shiny) is { } texture
+            _staticSprites[key] = portrait = (BattleFormCatalog?.Portrait(species, shiny) ??
+                SpeciesPortraitTexture.Find(species, gender, shiny)) is { } texture
                 ? SpriteFromTexture(texture) : null;
         return portrait;
     }
@@ -224,6 +227,11 @@ public partial class BattleOverlay066 : Control
         if(!DrawWaterWindow002()&&Visual003?.Event?.Kind==BattleVisualKind003.SceneReveal)
             DrawRect(new(0,0,240,160),new Color(0,0,0,1f-Visual003.Tick/(float)(Visual003.Event.Duration-1)));
         if(Visual003?.Event?.Kind==BattleVisualKind003.Return)DrawRect(new(0,0,240,160),new Color(0,0,0,(float)Visual003.Tick/(Visual003.Event.Duration-1)));
+        if (Visual003 is { Event: { Kind: BattleVisualKind003.FormChange, Duration: > 1 } form } transformation)
+        {
+            float opacity = 0.8f * MathF.Sin(MathF.PI * transformation.Tick / (form.Duration - 1));
+            DrawRect(new Rect2(0, 0, 240, BattleLayout001.Commands.Y), new Color(1, 1, 1, opacity));
+        }
         if(ShowSafeAreas)foreach(var area in new[]{BattleLayout001.PlayerArea,BattleLayout001.OpponentArea,BattleLayout001.PlayerHud,BattleLayout001.OpponentHud,BattleLayout001.Commands})
             DrawRect(Rect(area),new Color(1,0,1,0.8f),false,1);
     }
@@ -422,6 +430,12 @@ public partial class BattleOverlay066 : Control
             }
             if(s.MoveSelection>=0&&s.MoveSelection<s.Moves.Count)
             {var selected=s.Moves[s.MoveSelection];var details=BattleLayout001.MoveDetails;Text($"PP {selected.Pp}/{selected.MaxPp}",details.X,details.Y,details.Width);Text(selected.Type?.ToString().ToUpperInvariant()??"",details.X,details.Y+16,details.Width);}
+            if (s.MegaAvailable && !MoveInfoOpen013)
+            {
+                string label = MegaSelectKey.ToUpperInvariant() + (s.MegaSelected ? " MEGA ON" : " MEGA");
+                DrawRect(new Rect2(119, 6, 104, 16), new Color(s.MegaSelected ? "185b58" : "484858"));
+                Text(label, 124, 5, 94, light: true);
+            }
             DrawMoveInfo013(s);
         }
         else

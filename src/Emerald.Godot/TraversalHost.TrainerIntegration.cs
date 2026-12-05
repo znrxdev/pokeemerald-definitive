@@ -55,7 +55,7 @@ public partial class TraversalHost
         if(_session.WildMenu is {} wild)
         {
             var before=wild.Snapshot.Party005;
-            CampaignBattleCommand? c=code switch{Key.Up or Key.W=>CampaignBattleCommand.Up,Key.Down or Key.S=>CampaignBattleCommand.Down,Key.Left or Key.A=>CampaignBattleCommand.Left,Key.Right or Key.D=>CampaignBattleCommand.Right,Key.Z or Key.Enter or Key.Space=>CampaignBattleCommand.Confirm,Key.X or Key.Escape=>CampaignBattleCommand.Cancel,_=>null};
+            CampaignBattleCommand? c=code switch{Key.Up or Key.W=>CampaignBattleCommand.Up,Key.Down or Key.S=>CampaignBattleCommand.Down,Key.Left or Key.A=>CampaignBattleCommand.Left,Key.Right or Key.D=>CampaignBattleCommand.Right,Key.Z or Key.Enter or Key.Space=>CampaignBattleCommand.Confirm,Key.X or Key.Escape=>CampaignBattleCommand.Cancel,Key.Shift=>CampaignBattleCommand.ToggleMega,_=>null};
             if(c is {} wildCommand)
             {
                 string owner=wild.Snapshot.ExecutionId;
@@ -71,7 +71,7 @@ public partial class TraversalHost
             Key.Up or Key.W => CampaignBattleCommand.Up, Key.Down or Key.S => CampaignBattleCommand.Down,
             Key.Left or Key.A => CampaignBattleCommand.Left, Key.Right or Key.D => CampaignBattleCommand.Right,
             Key.Z or Key.Enter or Key.Space => CampaignBattleCommand.Confirm,
-            Key.X or Key.Escape => CampaignBattleCommand.Cancel, _ => null
+            Key.X or Key.Escape => CampaignBattleCommand.Cancel, Key.Shift => CampaignBattleCommand.ToggleMega, _ => null
         };
         if (command.HasValue)
         {

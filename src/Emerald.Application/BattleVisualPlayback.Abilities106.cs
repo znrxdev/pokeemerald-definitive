@@ -37,6 +37,33 @@ public sealed partial class BattleVisualPlayback003
         Message("KnockoutAbilityBoost", boost.Actor, current, animation.Message(Name(current, boost.Actor)));
     }
 
+    private CampaignBattleSnapshot AddBattleFormChange(BattleFormChange form, CampaignBattleSnapshot current,
+        CampaignBattleSnapshot final)
+    {
+        string before = Name(current, form.Actor);
+        var transformed = Visual(current with { Player = form.FormSpecies,
+            PlayerName = final.Player == form.FormSpecies ? final.PlayerName ?? form.FormName : form.FormName },
+            $"{before} Mega Evolved!");
+        Add(BattleVisualKind003.FormChange, form.Actor, _battleScenes002 ? 24 : 1, transformed);
+        Message("MegaEvolution", form.Actor, transformed, transformed.Message, automatic002: true);
+        if (form.AbilityEvent is { } ability)
+        {
+            string abilityName = CampaignSummaryMetadata005.Instance.Ability(ability.Ability).Name;
+            _pending.Enqueue(new(++_nextId, BattleVisualKind003.Outcome, form.Actor,
+                SourceAbilityPopup106.IntroPause, transformed, transformed) { AbilityPopupName = abilityName });
+            foreach (var target in ability.Targets)
+                if (target.Change.Stat is { } stat && target.Change.Before != target.Change.After)
+                {
+                    var animation = new SourceStatItemPresentation002(stat, target.Change.After - target.Change.Before);
+                    Message("MegaAbilityStat", target.Target, transformed, animation.Message(Name(transformed, target.Target)));
+                }
+        }
+        foreach (var item in form.StatItems ?? [])
+            Message("MegaStatItem", item.Actor, transformed,
+                $"{Name(transformed, item.Actor)} used its {CampaignItemServices001.Describe(item.Item).Name}!");
+        return transformed;
+    }
+
     private void AddEndTurnAbilities106(IReadOnlyList<EndTurnAbility106>? results,
         ref CampaignBattleSnapshot current)
     {

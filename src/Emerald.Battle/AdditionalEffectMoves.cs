@@ -64,6 +64,33 @@ internal static class AdditionalEffectMoves
         Recharge(MoveId.PrismaticLaser),
         Recharge(MoveId.MeteorAssault),
         Recharge(MoveId.Eternabeam),
+
+        Status(MoveId.Hypnosis, PrimaryStatusCondition.Sleep),
+        Status(MoveId.LovelyKiss, PrimaryStatusCondition.Sleep),
+        Status(MoveId.Sing, PrimaryStatusCondition.Sleep, ["soundMove", "ignoresSubstitute"]),
+        Status(MoveId.GrassWhistle, PrimaryStatusCondition.Sleep, ["soundMove", "ignoresSubstitute"]),
+        Status(MoveId.Spore, PrimaryStatusCondition.Sleep, ["powderMove"]),
+        Status(MoveId.StunSpore, PrimaryStatusCondition.Paralysis, ["powderMove"]),
+        Status(MoveId.Glare, PrimaryStatusCondition.Paralysis),
+        Status(MoveId.WillOWisp, PrimaryStatusCondition.Burn),
+        Status(MoveId.PoisonGas, PrimaryStatusCondition.Poison, target: "TARGET_BOTH"),
+
+        Register(MoveId.CottonSpore, "TARGET_BOTH", ["powderMove", "magicCoatAffected"],
+            [new(SecondaryEffectKind.StatStage, 0, Stat.Speed, -2)], "EFFECT_STAT_CHANGE"),
+        Damage(MoveId.Bulldoze, [new(SecondaryEffectKind.StatStage, 100, Stat.Speed, -1)], target: "TARGET_FOES_AND_ALLY"),
+        Damage(MoveId.VCreate, [new(SecondaryEffectKind.StatGroup, 0, Self: true, Changes:
+            [new(Stat.Defense, -1), new(Stat.SpecialDefense, -1), new(Stat.Speed, -1)])], ["makesContact"]),
+        Damage(MoveId.PoisonFang, [new(SecondaryEffectKind.Toxic, 50)], ["makesContact", "bitingMove"]),
+        Damage(MoveId.FloatyFall, [new(SecondaryEffectKind.Flinch, 30)], ["makesContact"]),
+
+        Damage(MoveId.Thunder, [new(SecondaryEffectKind.Paralysis, 30)], ["alwaysHitsInRain", "damagesAirborne"]),
+        Damage(MoveId.Hurricane, [new(SecondaryEffectKind.Confusion, 30)], ["alwaysHitsInRain", "damagesAirborne", "windMove"]),
+        Damage(MoveId.BleakwindStorm, [new(SecondaryEffectKind.StatStage, 30, Stat.Speed, -1)], ["alwaysHitsInRain", "windMove"], "TARGET_BOTH"),
+        Damage(MoveId.WildboltStorm, [new(SecondaryEffectKind.Paralysis, 20)], ["alwaysHitsInRain", "windMove"], "TARGET_BOTH"),
+        Damage(MoveId.SandsearStorm, [new(SecondaryEffectKind.Burn, 20)], ["alwaysHitsInRain", "windMove"], "TARGET_BOTH"),
+
+        Register(MoveId.Haze, "TARGET_FIELD", ["ignoresProtect", "ignoresSubstitute"], primary: "EFFECT_HAZE"),
+        Register(MoveId.ClearSmog, "TARGET_SELECTED", []),
     });
 
     private static readonly HashSet<MoveId> SheerForceMoves = Rows
@@ -85,6 +112,10 @@ internal static class AdditionalEffectMoves
 
     private static SourceDirectMoveCatalog067.Row Recharge(MoveId move, params string[] flags) =>
         Register(move, "TARGET_SELECTED", flags) with { RequiresRecharge = true };
+
+    private static SourceDirectMoveCatalog067.Row Status(MoveId move, PrimaryStatusCondition condition,
+        string[]? flags = null, string target = "TARGET_SELECTED") =>
+        Register(move, target, [.. flags ?? [], "magicCoatAffected"], primary: "EFFECT_NON_VOLATILE_STATUS") with { Status = condition };
 
     private static SourceDirectMoveCatalog067.Row Register(MoveId move, string target, string[] flags,
         SecondaryEffectData[]? effects = null, string primary = "EFFECT_HIT")

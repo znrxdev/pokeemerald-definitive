@@ -7,7 +7,16 @@ public sealed partial class SourceBackedTrainerActionPolicy
     // bounded scorer (whose full damage/viability scores remain edition-specific).
     private static int StatusBadMovePenalty(BattleState b,MoveData move)
     {
-        if (BattleSourceRules.Target(move.Id) == "TARGET_ALLY") return -10;
+        string target = BattleSourceRules.Target(move.Id);
+        if (target == "TARGET_ALLY") return -10;
+        if (target is "TARGET_SELECTED" or "TARGET_BOTH" && SourceTargetAbilityRules067.Blocks(move, b.Player.AbilityId))
+            return -10;
+        if (SourceMoveSupplement107.Flag(move.Id, "powderMove") &&
+            SourcePrimaryStatusRules067.PowderFailure(b.Player, b.PlayerHeldItem, b.PlayerTypes) != StatusApplicationFailure.None)
+            return -10;
+        if (move.Id == MoveId.Haze && b.PlayerStages.Values.Concat(b.PlayerAccuracyStages.Values)
+            .Concat(b.OpponentStages.Values).Concat(b.OpponentAccuracyStages.Values).All(stage => stage == BattleStages.Default))
+            return -10;
         if(move.Id==MoveId.FocusEnergy&&b.OpponentVolatile.FocusEnergy)return -10;
         if(move.Id is MoveId.ConfuseRay or MoveId.Supersonic)
             return b.PlayerVolatile.ConfusionTurns>0||b.Player.AbilityId==20||move.Id==MoveId.Supersonic&&b.Player.AbilityId==43?-10:0;

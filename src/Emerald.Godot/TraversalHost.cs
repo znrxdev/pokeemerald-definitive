@@ -241,7 +241,7 @@ public partial class TraversalHost : Control
         if(HandleNicknameKey005(key)){GetViewport().SetInputAsHandled();return;}
         if(key.Echo&&(_session.Events?.Menus001?.StorageGroupActive005!=true||
             code is not(Key.Up or Key.Down or Key.Left or Key.Right)))return;
-        if(key.Pressed && HandleBattleMoveInfo013(physical,code)){GetViewport().SetInputAsHandled();return;}
+        if(key.Pressed && HandleBattleMoveMenuShortcut(physical,code)){GetViewport().SetInputAsHandled();return;}
         if(_battleVisual003.Busy)
         {
             _held.Clear();

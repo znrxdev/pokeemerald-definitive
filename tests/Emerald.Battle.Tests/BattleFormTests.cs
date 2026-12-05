@@ -112,6 +112,34 @@ public sealed class BattleFormTests
         Assert.Null(battle.TryActivateBattleForm(2, [FastForm]));
     }
 
+    [Fact]
+    public void InvalidTurnLeavesFormBudgetPartyAndRandomUnchanged()
+    {
+        var rule = Assert.Single(ReviewedMegaForms.Rules);
+        var player = Member(1, SpeciesId.Manectric, 25, ItemId.Manectite);
+        var foe = Member(2, SpeciesId.Mudkip, 25, ItemId.WhiteHerb);
+        var party = new PartyState([player]);
+        party.SelectActive(0);
+        var session = new PartyBattleSession(party, foe.Pokemon, [MoveId.Harden]);
+        session.Battle.SwitchOpponent(foe);
+        var random = new Sfc32Random(31);
+        session.ResolveEntryEvents067(ref random);
+        var prior = random.Capture();
+
+        Assert.Throws<BattleFormTurnRejected>(() => session.ResolveTurn(MoveId.Bide, ref random, MoveId.Harden, rule));
+        Assert.Equal(prior, random.Capture());
+        Assert.Equal(player, session.Party.Active);
+        Assert.Equal(SpeciesId.Manectric, session.Battle.Player.Species);
+
+        var result = session.ResolveTurn(MoveId.Harden, ref random, MoveId.Harden, rule);
+        var form = Assert.IsType<BattleFormChange>(result.PlayerFormChange);
+        Assert.Equal(rule.FormSpecies, session.Battle.Player.Species);
+        Assert.Equal(ItemId.WhiteHerb, Assert.Single(form.StatItems!).Item);
+        Assert.Equal(6, session.Battle.OpponentStages[Stat.Attack]);
+        Assert.Equal(player.Pokemon, session.Party.Active!.Pokemon);
+        Assert.Throws<InvalidDataException>(() => (player with { Pokemon = session.Battle.Player }).Validate());
+    }
+
     private static PartyPokemon Member(uint identity, SpeciesId species, byte level, ItemId? held = null)
     {
         var creature = new PersistentPokemon(species, level, ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate, level),

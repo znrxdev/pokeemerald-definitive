@@ -35,10 +35,11 @@ public sealed class PartyBattleSession
         return ResolveTurn(move, ref random);
     }
 
-    public TurnResult ResolveTurn(MoveId move, ref Sfc32Random random,MoveId? selectedOpponentMove=null)
+    public TurnResult ResolveTurn(MoveId move, ref Sfc32Random random,MoveId? selectedOpponentMove=null,
+        BattleFormRule? playerForm = null)
     {
         EnsureActive();
-        var result = Battle.ResolveTurn(move, ref random,selectedOpponentMove);
+        var result = Battle.ResolveTurn(move, ref random,selectedOpponentMove,playerForm);
         SynchronizeActive();
         UpdatePhaseAfterBattleResult();
         return result;

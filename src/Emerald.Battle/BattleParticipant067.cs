@@ -8,10 +8,11 @@ internal sealed class BattleParticipant067
     private static readonly IReadOnlyList<PokemonType> WaterType = Array.AsReadOnly(new[] { PokemonType.Water });
     private PartyPokemon _original;
     private ushort _battleAbility;
-    public IReadOnlyList<PokemonType> Types => Volatile.Soaked ? WaterType : SpeciesCatalog.Get(Pokemon.Species).Types;
+    private SpeciesData? _formData;
+    public IReadOnlyList<PokemonType> Types => Volatile.Soaked ? WaterType : (_formData ?? OwnedPokemon.GetSpeciesFacts()).Types;
     public PersistentPokemon OwnedPokemon { get; set; }
-    public PersistentPokemon Pokemon => BattleSpecies == OwnedPokemon.Species && _battleAbility == OwnedPokemon.AbilityId
-        ? OwnedPokemon : OwnedPokemon with { Species = BattleSpecies, AbilityId = _battleAbility };
+    public PersistentPokemon Pokemon => _formData is { } form ? OwnedPokemon.ProjectBattleForm(form, _battleAbility)
+        : _battleAbility == OwnedPokemon.AbilityId ? OwnedPokemon : OwnedPokemon with { AbilityId = _battleAbility };
     public SpeciesId BattleSpecies { get; private set; }
     public ushort Hp;
     public uint Personality => _original.Personality;
@@ -27,6 +28,7 @@ internal sealed class BattleParticipant067
         member.Validate();
         _original = member;
         OwnedPokemon = member.Pokemon;
+        _formData = form?.FormData;
         BattleSpecies = form?.FormSpecies ?? member.Pokemon.Species;
         _battleAbility = form?.FormAbility ?? member.Pokemon.AbilityId;
         Hp=member.CurrentHp;HeldItem=member.HeldItem;
@@ -38,6 +40,7 @@ internal sealed class BattleParticipant067
     {
         _original = member;
         OwnedPokemon = member.Pokemon;
+        _formData = form?.FormData;
         BattleSpecies = form?.FormSpecies ?? member.Pokemon.Species;
         _battleAbility = form?.FormAbility ?? member.Pokemon.AbilityId;
     }
@@ -45,6 +48,7 @@ internal sealed class BattleParticipant067
     internal void ActivateBattleForm(BattleFormChange form)
     {
         BattleSpecies = form.FormSpecies;
+        _formData = form.FormData;
         _battleAbility = form.FormAbility;
     }
 
