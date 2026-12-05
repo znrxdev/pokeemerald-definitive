@@ -82,6 +82,8 @@ internal static class AdditionalEffectMoves
             [new(Stat.Defense, -1), new(Stat.SpecialDefense, -1), new(Stat.Speed, -1)])], ["makesContact"]),
         Damage(MoveId.PoisonFang, [new(SecondaryEffectKind.Toxic, 50)], ["makesContact", "bitingMove"]),
         Damage(MoveId.FloatyFall, [new(SecondaryEffectKind.Flinch, 30)], ["makesContact"]),
+        Damage(MoveId.BarbBarrage, [new(SecondaryEffectKind.Poison, 50)]),
+        Damage(MoveId.InfernalParade, [new(SecondaryEffectKind.Burn, 30)]),
 
         Damage(MoveId.Thunder, [new(SecondaryEffectKind.Paralysis, 30)], ["alwaysHitsInRain", "damagesAirborne"]),
         Damage(MoveId.Hurricane, [new(SecondaryEffectKind.Confusion, 30)], ["alwaysHitsInRain", "damagesAirborne", "windMove"]),

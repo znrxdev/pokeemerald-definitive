@@ -15,7 +15,12 @@ public static class SourceConditionalPower067
         var data=JsonSerializer.Deserialize<Profile>(stream)!;
         if(data.Schema!=1||data.Generation!=9||data.Moves.Length!=18||data.Comatose!=213||data.Gas!=256||!data.BurnFacadeExempt||data.Frostbite||data.PositiveStageStep!=20||data.PunishmentBase!=60||data.PunishmentCap!=200||!data.SpeedRatioPowers.SequenceEqual(new ushort[]{40,60,80,120,150})||data.GyroNumerator!=25||data.GyroCap!=150||data.GyroZeroPower!=1||data.HpFractionScale!=48||data.HpMinimumPower!=1||!data.FlailThresholds.SequenceEqual(new[]{new HpThreshold(1,200),new(4,150),new(9,100),new(16,80),new(32,40),new(48,20)})||!data.Moves.Select(r=>r.Rule).Order().SequenceEqual(new[]{"Brine","Facade","Flail","Flail","GyroBall","NoItem","Punishment","SpeedRatio","StoredPower","StoredPower","TargetHp","TargetHp","TargetHp","TargetPoison","TargetStatus","UserHp","UserHp","UserHp"}))throw new InvalidDataException("Unreviewed conditional power profile.");return data;
     }
-    private static string? Rule(MoveId move)=>Data.Moves.SingleOrDefault(r=>r.Id==(ushort)move)?.Rule;
+    private static string? Rule(MoveId move) => move switch
+    {
+        MoveId.BarbBarrage => "TargetPoison",
+        MoveId.InfernalParade => "TargetStatus",
+        _ => Data.Moves.SingleOrDefault(row => row.Id == (ushort)move)?.Rule
+    };
     public static bool Contains(MoveId move)=>Rule(move) is not null;
     internal static bool NeedsNonzeroTargetSpeed(MoveId move)=>Rule(move)=="SpeedRatio";
     public static bool IgnoresBurn(MoveId move)=>Rule(move)=="Facade";
@@ -89,7 +94,8 @@ public sealed partial class BattleState
         if(SourceConditionalPower067.NeedsNonzeroTargetSpeed(move)&&(_participants.Where((p,id)=>id!=actor&&p.Hp>0).Any(p=>p.Pokemon.CalculateStats().Speed<8)
             ||_doublesReserves.SelectMany(side=>side).Any(p=>!p.IsFainted&&p.Pokemon.CalculateStats().Speed<8)))
             throw new NotSupportedException("Electro Ball potential low-speed target requires native zero-divisor review; no command committed.");
-        if(!ConditionalUserAbilities067.Contains(_participants[actor].Pokemon.AbilityId)
+        ushort userAbility = _participants[actor].Pokemon.AbilityId;
+        if(!(ConditionalUserAbilities067.Contains(userAbility) || AdditionalEffectMoves.SheerForceApplies(move, userAbility))
             ||_participants[actor].HeldItem is{} item&&item is not(ItemId.BigRoot or ItemId.ProtectivePads or ItemId.WhiteHerb)
             ||_participants.Where((p,id)=>id!=actor&&p.Hp>0).Any(p=>!ConditionalTargetAbilities067.Contains(p.Pokemon.AbilityId)
                 ||p.HeldItem is{} held&&held is not(ItemId.WhiteHerb or ItemId.CovertCloak or ItemId.ProtectivePads))

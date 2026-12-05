@@ -73,7 +73,7 @@ public enum MoveId : ushort
     GigaDrain = 202, DrainPunch = 409, HornLeech = 532, DrainingKiss = 577, OblivionWing = 613, BouncyBubble = 680, BitterBlade = 817
 ,
     // Reviewed source family M84.
-    Facade = 263, Brine = 362, Venoshock = 474, Hex = 506, Acrobatics = 512
+    Facade = 263, Brine = 362, Venoshock = 474, Hex = 506, Acrobatics = 512, BarbBarrage = 767, InfernalParade = 772
 ,
     // Reviewed source family M85.
     LowKick = 67, GrassKnot = 447, HeavySlam = 484, HeatCrash = 535

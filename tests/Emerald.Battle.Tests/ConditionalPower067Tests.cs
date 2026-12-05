@@ -15,6 +15,44 @@ public sealed class ConditionalPower067Tests
     [Theory][InlineData(MoveId.Hex,PrimaryStatusCondition.Burn,130)][InlineData(MoveId.Hex,PrimaryStatusCondition.Sleep,130)][InlineData(MoveId.Venoshock,PrimaryStatusCondition.Burn,65)][InlineData(MoveId.Venoshock,PrimaryStatusCondition.ToxicPoison,130)]
     public void TargetMasksResolveIntrinsicPowerBeforeOtherModifiers(MoveId move,PrimaryStatusCondition status,ushort power)
     {var input=Input(move) with{DefenderStatus=status};Assert.Equal(power,SourceConditionalPower067.Intrinsic(MoveCatalog.Get(move),input).Power);}
+    [Theory]
+    [InlineData(MoveId.BarbBarrage, PrimaryStatusCondition.None, 60)]
+    [InlineData(MoveId.BarbBarrage, PrimaryStatusCondition.Burn, 60)]
+    [InlineData(MoveId.BarbBarrage, PrimaryStatusCondition.Poison, 120)]
+    [InlineData(MoveId.BarbBarrage, PrimaryStatusCondition.ToxicPoison, 120)]
+    [InlineData(MoveId.InfernalParade, PrimaryStatusCondition.None, 60)]
+    [InlineData(MoveId.InfernalParade, PrimaryStatusCondition.Paralysis, 120)]
+    [InlineData(MoveId.InfernalParade, PrimaryStatusCondition.Sleep, 120)]
+    public void AdditionalStatusMovesUseTheTargetConditionBeforeTechnician(MoveId move, PrimaryStatusCondition status, ushort power)
+    {
+        var input = Input(move) with { DefenderStatus = status, Attacker = Mon(SpeciesId.Treecko, 101) };
+        var resolved = SourceConditionalPower067.Intrinsic(MoveCatalog.Get(move), input);
+        Assert.Equal(power, resolved.Power);
+        Assert.Equal(power == 60 ? 90 : 120, SourcePowerRules067.Apply(resolved, 101).Power);
+    }
+
+    [Theory]
+    [InlineData(MoveId.BarbBarrage, SecondaryEffectKind.Poison, 50)]
+    [InlineData(MoveId.InfernalParade, SecondaryEffectKind.Burn, 30)]
+    public void StatusDamageUsesOneSecondaryRollAndSupportsSheerForce(MoveId move, SecondaryEffectKind ailment, int chance)
+    {
+        var ordinary = new BattleState(Mon(SpeciesId.Treecko), Mon(SpeciesId.Mudkip), [move], [MoveId.Withdraw]);
+        var boosted = new BattleState(Mon(SpeciesId.Treecko, 125), Mon(SpeciesId.Mudkip), [move], [MoveId.Withdraw]);
+        var random = new Sfc32Random(7);
+        var boostedRandom = random;
+        var hit = ordinary.ResolveTurn(move, ref random, MoveId.Withdraw).Player;
+        var boostedHit = boosted.ResolveTurn(move, ref boostedRandom, MoveId.Withdraw).Player;
+        var effect = Assert.Single(hit.SecondaryEffects!);
+        var expectedRoll = new Sfc32Random(0);
+        expectedRoll.Restore(hit.Damage!.Value.RandomState);
+        Assert.Equal(ailment, effect.Kind);
+        Assert.Equal(SecondaryEffectRules.RollPercent(ref expectedRoll), effect.Roll);
+        Assert.Equal(chance, Assert.Single(MoveCatalog.Get(move).SecondaryEffects!).Chance);
+        Assert.Equal(effect.Roll >= 100 - chance, effect.Applied);
+        Assert.Equal(MoveCatalog.Get(move).Pp - 1, ordinary.PlayerPp[move]);
+        Assert.True(boostedHit.Damage!.Value.Damage > hit.Damage.Value.Damage);
+        Assert.Empty(boostedHit.SecondaryEffects!);
+    }
     [Fact] public void ComatoseIsSleepForHexButNotVenoshock()
     {foreach(var move in new[]{MoveId.Hex,MoveId.Venoshock}){var input=Input(move) with{Defender=Mon(SpeciesId.Mudkip,213)};Assert.Equal(move==MoveId.Hex?130:65,SourceConditionalPower067.Intrinsic(MoveCatalog.Get(move),input).Power);}}
     [Theory][InlineData(false,110)][InlineData(true,82)]
