@@ -161,6 +161,9 @@ public static partial class ForgeWorkspace
         foreach (var actor in resolved.Actors)
             if (!NativeContentValidation.IsWalkable(resolved, actor.At))
                 throw AuthoringError("blocked-actor", resolved.Id, $"The edit would block actor '{actor.Id}'.");
+        foreach (var trigger in resolved.StepTriggers ?? [])
+            if (!NativeContentValidation.IsWalkable(resolved, trigger.At))
+                throw AuthoringError("blocked-step-trigger", resolved.Id, $"The edit would block step trigger '{trigger.Id}'.");
         foreach (var warp in resolved.Warps)
             if (!resolved.Contains(warp.At) || resolved.Terrain[resolved.Index(warp.At)] != NativeTerrain.Portal)
                 throw AuthoringError("covered-warp", resolved.Id, $"The edit would cover portal '{warp.Id}'.");

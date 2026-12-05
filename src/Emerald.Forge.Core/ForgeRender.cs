@@ -100,6 +100,8 @@ public static partial class ForgeWorkspace
         }
         if (options.Markers)
         {
+            foreach (var trigger in map.StepTriggers ?? [])
+                if (trigger is not null) Frame(canvas, trigger.At, [114, 184, 255, 255]);
             Frame(canvas, map.Spawn, [147, 255, 157, 255]);
             foreach (var actor in map.Actors ?? [])
                 if (actor is not null) Frame(canvas, actor.At, [255, 202, 106, 255]);

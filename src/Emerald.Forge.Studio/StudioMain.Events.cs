@@ -154,10 +154,13 @@ public sealed partial class StudioMain
                 _eventPicker.Select(i);
         _eventNew.Disabled = _eventOriginalId is null;
         var assigned = ActiveMap?.Actors.Where(actor => actor.Event == _eventOriginalId).Select(actor => actor.Id).ToArray() ?? [];
-        _eventRemove.Disabled = _eventOriginalId is null || assigned.Length > 0;
-        _eventRemove.TooltipText = assigned.Length == 0
-            ? Tr("Remove an event with no actor using it")
-            : Tr("Used by {0}. Reassign these actors before removing it.").FormatWith(string.Join(", ", assigned));
+        var triggers = ActiveMap?.StepTriggers?.Where(trigger => trigger.Event == _eventOriginalId).Select(trigger => trigger.Id).ToArray() ?? [];
+        _eventRemove.Disabled = _eventOriginalId is null || assigned.Length > 0 || triggers.Length > 0;
+        _eventRemove.TooltipText = triggers.Length > 0
+            ? Tr("Used by step triggers {0}. Reassign them before removing the event.").FormatWith(string.Join(", ", triggers))
+            : assigned.Length > 0
+                ? Tr("Used by {0}. Reassign these actors before removing it.").FormatWith(string.Join(", ", assigned))
+                : Tr("Remove an unused event");
     }
 
     private void ApplyEventDraft()

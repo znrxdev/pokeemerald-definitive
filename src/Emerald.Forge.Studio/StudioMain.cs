@@ -327,6 +327,8 @@ public sealed partial class StudioMain : Control
                 .Select(actor => $"{Tr("Actor")} {actor.Id} · {Tr(actor.Facing.ToString())}\n" +
                     $"{Tr("Graphics")} {actor.CampaignGraphics ?? actor.Tile}\n{Tr("Event")} {actor.Event}"));
             details.AddRange(map.Warps.Where(warp => warp.At == point).Select(warp => $"{warp.Id} → {warp.Map} / {warp.Destination}"));
+            details.AddRange((map.StepTriggers ?? []).Where(trigger => trigger.At == point).Select(trigger =>
+                Tr("Step trigger {0} → {1}\n{2} = {3}").FormatWith(trigger.Id, trigger.Event, trigger.Variable, trigger.Value)));
         }
         else if (_legacyMap?.Cell(point.X, point.Y) is { } cell)
         {

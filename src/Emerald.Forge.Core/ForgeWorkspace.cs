@@ -8,7 +8,7 @@ public sealed record ForgePaint(NativePoint From, NativePoint To, string? Layer 
 public sealed record ForgeChanges(
     ForgePaint[]? Paint = null, NativePoint? Spawn = null, NativeActor[]? Actors = null, NativeEvent[]? Events = null,
     NativeConnection[]? Connections = null, NativeWarp[]? Warps = null, int? Width = null, int? Height = null,
-    NativeLayer[]? Layers = null, string? Name = null);
+    NativeLayer[]? Layers = null, string? Name = null, NativeStepTrigger[]? StepTriggers = null);
 
 public sealed class ForgeConflictException() : IOException("The project changed on disk. Reopen it before saving.");
 
@@ -87,6 +87,7 @@ public static partial class ForgeWorkspace
             Spawn = changes.Spawn ?? map.Spawn,
             Actors = changes.Actors ?? map.Actors,
             Events = changes.Events ?? map.Events,
+            StepTriggers = changes.StepTriggers is { } triggers ? (triggers.Length == 0 ? null : triggers) : map.StepTriggers,
             Connections = changes.Connections ?? map.Connections,
             Warps = changes.Warps ?? map.Warps,
             Layers = changes.Layers ?? map.Layers,

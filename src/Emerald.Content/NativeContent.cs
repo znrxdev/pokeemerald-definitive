@@ -21,6 +21,7 @@ public sealed record NativeActor(string Id, NativePoint At, NativeFacing Facing,
 public sealed record NativeConnection(NativeFacing Direction, string Map, int Offset = 0, bool OneWay = false);
 public sealed record NativeWarp(string Id, NativePoint At, string Map, string Destination, bool OneWay = false);
 public sealed record NativeEvent(string Id, NativeAction[] Actions);
+public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, string Variable, ushort Value);
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "action")]
 [JsonDerivedType(typeof(SayAction), "say")]
@@ -51,6 +52,8 @@ public sealed record NativeMap(string Id, string Name, int Width, int Height, st
     public NativeConnection[] Connections { get; init; } = [];
     public NativeWarp[] Warps { get; init; } = [];
     public NativeEvent[] Events { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeStepTrigger[]? StepTriggers { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeMapAuthoring? Authoring { get; init; }
     [JsonIgnore]

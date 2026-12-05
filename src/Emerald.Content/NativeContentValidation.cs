@@ -183,6 +183,7 @@ public static class NativeContentValidation
         }
         if (map.Terrain.Count(t => t == NativeTerrain.Portal) != portalCells.Count)
             error("orphan-portal", at, "Each portal terrain cell needs a warp.");
+        ValidateStepTriggers(map, events, actors.Values.Select(actor => actor.At).ToHashSet(), at, error);
         var directions = new HashSet<NativeFacing>();
         foreach (var connection in map.Connections)
         {
@@ -193,6 +194,33 @@ public static class NativeContentValidation
         {
             int budget = 128;
             ValidateActions(entry.Actions, $"{at}/events/{entry.Id}", actors, error, 1, ref budget);
+        }
+    }
+
+    private static void ValidateStepTriggers(NativeMap map, Dictionary<string, NativeEvent> events, HashSet<NativePoint> actorCells,
+        string location, Action<string, string, string> error)
+    {
+        if (map.StepTriggers is not { } triggers) return;
+        string at = $"{location}/stepTriggers";
+        if (triggers.Length > 64)
+        {
+            error("step-trigger-count", at, "Use at most 64 step triggers per map.");
+            return;
+        }
+        var conditions = new Dictionary<NativePoint, (string Variable, HashSet<ushort> Values)>();
+        foreach (var trigger in Index(triggers, trigger => trigger.Id, at, error).Values)
+        {
+            string entry = $"{at}/{trigger.Id}";
+            if (!IsWalkable(map, trigger.At) || actorCells.Contains(trigger.At))
+                error("unsafe-step-trigger", entry, "Choose a walkable step trigger cell without an actor.");
+            if (trigger.Event is null || !events.ContainsKey(trigger.Event))
+                error("unknown-event", entry, $"Event '{trigger.Event}' does not exist on this map.");
+            if (!IsId(trigger.Variable))
+                error("step-trigger-variable", entry, "Provide a valid world variable for the step condition.");
+            else if (!conditions.TryGetValue(trigger.At, out var condition))
+                conditions[trigger.At] = (trigger.Variable, [trigger.Value]);
+            else if (condition.Variable != trigger.Variable || !condition.Values.Add(trigger.Value))
+                error("ambiguous-step-trigger", entry, "Triggers on one cell must test distinct values of the same variable.");
         }
     }
 

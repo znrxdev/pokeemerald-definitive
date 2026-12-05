@@ -95,6 +95,95 @@ public sealed class ForgeNativeTraversalTests
         Assert.Throws<InvalidOperationException>(() => GameLaunchStorage.ResolveForge(root, [], "native-fixture"));
     }
 
+    [Fact]
+    public void StepTriggerUsesCompletedMovementAndRetainsItsVariableConditionAfterReload()
+    {
+        var project = TriggerProject();
+        var content = NativeWorldAdapter.Adapt(project, new string('a', 64));
+        string map = project.Maps[0].Id;
+        string variable = NativeWorldAdapter.VariableKey("trail-state");
+        var ineligible = new TraversalSession(content.Maps, map, 1, 2, Facing.Right,
+            diagnosticVariables: new Dictionary<string, int> { [variable] = 2 }, eventContent: content.Events);
+        Step(ineligible, Facing.Right);
+        Assert.False(ineligible.Events!.IsActive);
+        Assert.Equal(2, ineligible.WorldSnapshot.Vars[variable]);
+
+        var game = new TraversalSession(content.Maps, map, 1, 2, Facing.Right, eventContent: content.Events);
+        game.Tick(Facing.Right);
+        Assert.Equal("Walking", game.Snapshot.Phase);
+        Assert.False(game.Events!.IsActive);
+        while (game.Snapshot.Phase == "Walking") game.Tick(null);
+        Assert.True(game.Events.IsActive);
+        Assert.Equal("Follow the trail.", game.Events.Snapshot.Dialogue?.Text);
+        Assert.NotNull(game.SaveBlockedReason);
+        long step = game.Snapshot.StepId;
+        game.Tick(Facing.Right);
+        Assert.Equal(step, game.Snapshot.StepId);
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        game.Tick(null);
+        Assert.Equal(1, game.WorldSnapshot.Vars[variable]);
+
+        var restored = game.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(game)));
+        Assert.Equal(new MapPosition(map, 2, 2), restored.WorldSnapshot.Position);
+        Assert.Equal(1, restored.WorldSnapshot.Vars[variable]);
+        Step(restored, Facing.Left);
+        Step(restored, Facing.Right);
+        Assert.False(restored.Events!.IsActive);
+    }
+
+    [Theory]
+    [InlineData("missing-event", "unknown-event")]
+    [InlineData("outside", "unsafe-step-trigger")]
+    [InlineData("actor-cell", "unsafe-step-trigger")]
+    [InlineData("blocked-cell", "unsafe-step-trigger")]
+    [InlineData("invalid-variable", "step-trigger-variable")]
+    [InlineData("overlap", "ambiguous-step-trigger")]
+    public void InvalidStepTriggerConfigurationReportsAnAuthoringDiagnostic(string change, string diagnostic)
+    {
+        var project = TriggerProject();
+        var map = project.Maps[0];
+        var trigger = Assert.Single(map.StepTriggers!);
+        map = change switch
+        {
+            "missing-event" => map with { StepTriggers = [trigger with { Event = "missing" }] },
+            "outside" => map with { StepTriggers = [trigger with { At = new(-1, 1) }] },
+            "actor-cell" => map with { Actors = [new("guide", trigger.At, NativeFacing.Down, "ground", trigger.Event)] },
+            "invalid-variable" => map with { StepTriggers = [trigger with { Variable = "trail state" }] },
+            "overlap" => map with { StepTriggers = [trigger, trigger with { Id = "different-checkpoint", Variable = "other-state" }] },
+            _ => map
+        };
+        if (change == "blocked-cell") map.Terrain[map.Index(trigger.At)] = NativeTerrain.Blocked;
+        Assert.Contains(NativeContentValidation.Validate(project with { Maps = [map] }, ReadFixtureArt), issue => issue.Code == diagnostic);
+    }
+
+    [Fact]
+    public void OptionalStepTriggersKeepExistingMapJsonAndAllowExclusiveStatesOnOneCell()
+    {
+        var project = TriggerProject();
+        var map = project.Maps[0];
+        var trigger = Assert.Single(map.StepTriggers!);
+        byte[] originalMap = NativeContentFiles.Encode(map with { StepTriggers = null });
+        Assert.Null(NativeContentFiles.Parse<NativeMap>(originalMap).StepTriggers);
+        Assert.DoesNotContain("stepTriggers", System.Text.Encoding.UTF8.GetString(originalMap));
+        var multiple = map with { StepTriggers = [trigger, trigger with { Id = "next-stage", Value = 1 }] };
+        Assert.Empty(NativeContentValidation.Validate(project with { Maps = [multiple] }, ReadFixtureArt));
+    }
+
+    private static NativeProject TriggerProject()
+    {
+        string?[] tiles = Enumerable.Repeat<string?>("ground", 25).ToArray();
+        var map = new NativeMap("MAP_FORGE_TRAIL", "Forge Trail", 5, 5, "tiles", new(1, 2),
+            Enumerable.Repeat(NativeTerrain.Walk, 25).ToArray(), [new("ground", false, tiles)])
+        {
+            Events = [new("trail-checkpoint", [new SetVariableAction("trail-state", 1), new SayAction("Follow the trail.")])],
+            StepTriggers = [new("checkpoint", new(2, 2), "trail-checkpoint", "trail-state", 0)]
+        };
+        return new(1, "native-trigger", "Step trigger fixture",
+            [new("tiles", "tiles.png", "Synthetic PNG for trigger validation tests.", [new("ground", 0, 0)])], [map]);
+    }
+
+    private static byte[] ReadFixtureArt(string _) => ForgePng.Write(new(16, 16, new byte[16 * 16 * 4]));
+
     private static TraversalSession Create(IEnumerable<WorldMap>? historical = null)
     {
         static NativeMap Map(string id) => new(id, id, 5, 5, "tiles", new(1, 2),

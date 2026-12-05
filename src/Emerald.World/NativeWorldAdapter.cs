@@ -63,8 +63,11 @@ public static class NativeWorldAdapter
         var warps = map.Warps.Select(warp => new WorldWarp(warp.At.X, warp.At.Y, warp.Map,
             Array.FindIndex(maps[warp.Map].Warps, candidate => candidate.Id == warp.Destination), "{}")
         { AuthoredElevation = map.ElevationAt(map.Index(warp.At)) }).ToArray();
+        var triggers = (map.StepTriggers ?? []).Select((trigger, index) =>
+            new WorldCoordEvent(index, trigger.At.X, trigger.At.Y, map.ElevationAt(map.Index(trigger.At)),
+                VariableKey(trigger.Variable), trigger.Value, EventKey(map.Id, trigger.Event), "{}")).ToArray();
         return new(map.Id, map.Name, map.Width, map.Height, Array.AsReadOnly(cells), Array.AsReadOnly(connections),
-            Array.AsReadOnly(objects), Array.AsReadOnly(warps), [], "{}", "{}", JsonSerializer.Serialize(new { package = project.Id }))
+            Array.AsReadOnly(objects), Array.AsReadOnly(warps), Array.AsReadOnly(triggers), "{}", "{}", JsonSerializer.Serialize(new { package = project.Id }))
         { AuthoredPackageId = project.Id, AuthoredMusic = map.CampaignMusic };
     }
 
