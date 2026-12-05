@@ -68,6 +68,8 @@ public readonly record struct ActionResult(
     public IReadOnlyList<PrimaryStatusTarget067>? PrimaryStatusTargets { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<int>? ResetStageTargets { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool FailedHpRequirement { get; init; }
 }
 public readonly record struct TurnResult(ActionResult Player, ActionResult Opponent, BattleStatus Status, ushort PlayerHp, ushort OpponentHp, (uint A, uint B, uint C, uint Counter) RandomState)
 {
@@ -323,7 +325,7 @@ public sealed partial class BattleState
         RequireSingles();
         if(Status!=BattleStatus.AwaitingAction)throw new InvalidOperationException("Battle is not awaiting an action.");
         var move=selected??DefaultOpponentMove();
-        if(incomingPlayer is not null)PreflightIncoming067((0,new(incomingPlayer)));
+        if (incomingPlayer is not null) PreflightIncoming067((0, CreateBattleParticipant(0, incomingPlayer)));
         ValidateSelectedMove(move,false,move == MoveId.Pursuit ? null : incomingPlayer);return move;
     }
 
@@ -335,13 +337,14 @@ public sealed partial class BattleState
     {
         RequireSingles();
         if(Status!=BattleStatus.AwaitingAction)throw new InvalidOperationException("Battle is not awaiting an action.");
-        PreflightIncoming067((1,new(incomingOpponent)));
+        var incoming = CreateBattleParticipant(1, incomingOpponent);
+        PreflightIncoming067((1, incoming));
         if (move == MoveId.Pursuit)
         {
             ValidateSelectedMove(move, true);
             return move;
         }
-        var outgoing=_participants[1];_participants[1]=CreateBattleParticipant(1,incomingOpponent);
+        var outgoing=_participants[1];_participants[1]=incoming;
         try{ValidateSelectedMove(move,true);}finally{_participants[1]=outgoing;}
         return move;
     }
@@ -706,6 +709,11 @@ public sealed partial class BattleState
         // Target failure/type immunity precedes native accuracy and damage phases.
         if(data.Category!=MoveCategory.Status&&TypeEffectiveness.Multiplier(data.Type,player?Target.Types:Acting.Types)==0)
             return new(true,true,move,new DamageResult(0,100,false,0,random.State),null);
+        if (FixedDamageRules.FailsOnHp(move, player ? PlayerHp : OpponentHp, player ? OpponentHp : PlayerHp))
+        {
+            LastMessage = "But it failed!";
+            return new(true, false, move, null, null) { FailedHpRequirement = true };
+        }
         if(primaryStat)
         {
             int recipient = player ? _defenderIndex : _attackerIndex;

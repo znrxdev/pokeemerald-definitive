@@ -216,6 +216,21 @@ public sealed class BattleVisualPlayback003Tests
     }
 
     [Fact]
+    public void EndeavorWithInsufficientHpDifferenceAnnouncesFailureWithoutAnAttack()
+    {
+        var before = Snapshot();
+        var visual = Ready(before);
+        var endeavor = new ActionResult(true, false, MoveId.Endeavor, null, null) { FailedHpRequirement = true };
+        visual.Commit(before, before, Turn(endeavor, NoAction, 60, 60));
+
+        Assert.Equal("Mudkip used Endeavor!", visual.Pending[0].After.Message);
+        var failure = Assert.Single(visual.Pending, clip => clip.MessageTag008 == "MoveHpRequirementFailed");
+        Assert.True(failure.RequiresConfirmation);
+        Assert.Equal("But it failed!", failure.After.Message);
+        Assert.DoesNotContain(visual.Pending, clip => clip.Kind is BattleVisualKind003.Move or BattleVisualKind003.Impact or BattleVisualKind003.Hp);
+    }
+
+    [Fact]
     public void HelpingHandFailureHasTheSourceWaitsWithoutAnAttackAnimationOrImpact()
     {
         var before = Snapshot();

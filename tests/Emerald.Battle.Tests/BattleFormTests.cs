@@ -140,11 +140,46 @@ public sealed class BattleFormTests
         Assert.Throws<InvalidDataException>(() => (player with { Pokemon = session.Battle.Player }).Validate());
     }
 
-    private static PartyPokemon Member(uint identity, SpeciesId species, byte level, ItemId? held = null)
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void ReenteringMegaPreflightsItsAbilityBeforeResolvingPursuit(int megaActor)
+    {
+        const ushort mirrorArmor = 240;
+        var rule = Assert.Single(ReviewedMegaForms.Rules);
+        var manectric = Member(1, rule.BaseSpecies, 28, rule.RequiredItem);
+        var reserve = Member(2, SpeciesId.Mudkip, 30);
+        var ordinaryFoe = Member(3, SpeciesId.Treecko, 32);
+        var mirrorArmorFoe = Member(4, SpeciesId.Taillow, 32, move: MoveId.Pursuit, ability: mirrorArmor);
+        var battle = new BattleState(reserve.Pokemon, ordinaryFoe.Pokemon, [MoveId.Harden], [MoveId.Harden]);
+        var random = new Sfc32Random(31);
+
+        void Switch(int actor, PartyPokemon member)
+        {
+            if (actor == 0) battle.SwitchPlayer(member);
+            else battle.SwitchOpponent(member);
+            battle.ResolveEntryEvents067(ref random);
+        }
+
+        Switch(megaActor, manectric);
+        Assert.NotNull(battle.TryActivateBattleForm(megaActor, [rule]));
+        Switch(megaActor, reserve);
+        Switch(megaActor ^ 1, mirrorArmorFoe);
+
+        var rejected = Assert.Throws<NotSupportedException>(() => megaActor == 0
+            ? battle.PrepareOpponentMove(MoveId.Pursuit, manectric)
+            : battle.PreparePlayerResponse002(MoveId.Pursuit, manectric));
+        Assert.Contains("Intimidate entry", rejected.Message);
+        Assert.Equal(reserve.Personality, battle.ParticipantSnapshots()[megaActor].Member.Personality);
+        Assert.False(battle.RequiresEntryEvents067);
+    }
+
+    private static PartyPokemon Member(uint identity, SpeciesId species, byte level, ItemId? held = null,
+        MoveId move = MoveId.Harden, ushort ability = 0)
     {
         var creature = new PersistentPokemon(species, level, ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate, level),
-            NatureId.Hardy, IndividualValues.Max, default, 0);
-        byte pp = MoveCatalog.Get(MoveId.Harden).Pp;
-        return PartyPokemon.Create(identity, creature, [new MoveState((int)MoveId.Harden, pp, pp)], heldItem: held);
+            NatureId.Hardy, IndividualValues.Max, default, ability);
+        byte pp = MoveCatalog.Get(move).Pp;
+        return PartyPokemon.Create(identity, creature, [new MoveState((int)move, pp, pp)], heldItem: held);
     }
 }

@@ -20,6 +20,7 @@ public static class DamageCalculator
     private static MoveData ResolveMove(DamageInput input)
     {
         var move=MoveCatalog.Get(input.Move);
+        if (FixedDamageRules.Applies(move)) return move;
         if(input.PowerOverride is{} power)move=move with{Power=power};
         move=SourceWeightPower067.Intrinsic(move,input);
         move=SourceConditionalPower067.Intrinsic(move,input);
@@ -27,14 +28,16 @@ public static class DamageCalculator
         modifier = (modifier * SourceSpeciesAbilityRules110.RivalryPower(input) + 2048) / 4096;
         return SourcePowerRules067.Apply(move,input.Attacker.AbilityId,modifier,input.HeldItem);
     }
-    public static DamageResult CalculateRaw(ushort level, ushort attack, ushort defense, MoveData move, bool critical, bool stab, double typeMultiplier, Sfc32Random? random = null, bool randomize = true,bool burned=false,int presentTargets=1,bool rain=false,bool defenderAirborne107=false)
+    public static DamageResult CalculateRaw(ushort level, ushort attack, ushort defense, MoveData move, bool critical, bool stab, double typeMultiplier, Sfc32Random? random = null, bool randomize = true,bool burned=false,int presentTargets=1,bool rain=false,bool defenderAirborne107=false,
+        ushort? currentHp = null, ushort? defenderHp = null)
     {
         if (move.Category == MoveCategory.Status || defense == 0) throw new ArgumentOutOfRangeException(nameof(move));
         var rng = random ?? new Sfc32Random(0);
         if(typeMultiplier==0.0)return new(0,100,false,0,rng.State);
         // Source DoMoveDamageCalc: immunity precedes fixed damage; fixed
         // damage then bypasses stats, STAB, resistances, criticals and RNG.
-        if(move.FixedHpDamage>0)return new(move.FixedHpDamage,100,false,1,rng.State);
+        if (FixedDamageRules.Damage(move, level, currentHp, defenderHp, randomize, ref rng) is uint fixedHp)
+            return new(fixedHp, 100, false, 1, rng.State);
         uint damage = checked((uint)((ulong)move.Power * attack * (uint)(2 * level / 5 + 2) / defense / 50 + 2));
         damage=SourceDamagePhaseRules067.ApplyTargetModifier(damage,presentTargets);
         if (rain)
@@ -74,7 +77,8 @@ public static class DamageCalculator
         if (defense == 0) throw new ArgumentOutOfRangeException(nameof(input), "Defense must be non-zero.");
         var type = TypeEffectiveness.Multiplier(move.Type, input.DefenderTypes??input.Defender.GetSpeciesFacts().Types);
         return CalculateRaw(input.Attacker.Level, attack, defense, move, input.Critical,
-            (input.AttackerTypes??input.Attacker.GetSpeciesFacts().Types).Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain,input.DefenderAirborne107);
+            (input.AttackerTypes??input.Attacker.GetSpeciesFacts().Types).Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain,input.DefenderAirborne107,
+            input.CurrentHp ?? input.Attacker.CalculateStats().Hp, input.DefenderHp ?? def.Hp);
     }
 
     public static DamageResult Calculate(DamageInput input, byte attackStage, byte defenseStage, Sfc32Random? random = null)
@@ -94,6 +98,7 @@ public static class DamageCalculator
         var defense = SourceDirectMoveCatalog067.DefendingStat(move)==Stat.Defense ? BattleStages.Apply(def.Defense, defenseStage) : BattleStages.Apply(def.SpecialDefense, defenseStage);
         var type = TypeEffectiveness.Multiplier(move.Type, input.DefenderTypes??input.Defender.GetSpeciesFacts().Types);
         return CalculateRaw(input.Attacker.Level, attack, defense, move, input.Critical,
-            (input.AttackerTypes??input.Attacker.GetSpeciesFacts().Types).Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain,input.DefenderAirborne107);
+            (input.AttackerTypes??input.Attacker.GetSpeciesFacts().Types).Contains(move.Type), type, random, input.Randomize,input.Burned&&!CampaignBattleRules066.IgnoresBurn(input.Attacker.AbilityId),input.PresentTargets,input.Rain,input.DefenderAirborne107,
+            input.CurrentHp ?? input.Attacker.CalculateStats().Hp, input.DefenderHp ?? def.Hp);
     }
 }

@@ -91,6 +91,15 @@ internal static class AdditionalEffectMoves
 
         Register(MoveId.Haze, "TARGET_FIELD", ["ignoresProtect", "ignoresSubstitute"], primary: "EFFECT_HAZE"),
         Register(MoveId.ClearSmog, "TARGET_SELECTED", []),
+
+        Register(MoveId.DragonRage, "TARGET_SELECTED", [], primary: "EFFECT_FIXED_HP_DAMAGE") with { FixedHpDamage = 40 },
+        Register(MoveId.SeismicToss, "TARGET_SELECTED", ["makesContact"], primary: "EFFECT_LEVEL_DAMAGE"),
+        Register(MoveId.NightShade, "TARGET_SELECTED", [], primary: "EFFECT_LEVEL_DAMAGE"),
+        Register(MoveId.Psywave, "TARGET_SELECTED", [], primary: "EFFECT_PSYWAVE"),
+        Register(MoveId.SuperFang, "TARGET_SELECTED", ["makesContact"], primary: "EFFECT_FIXED_PERCENT_DAMAGE"),
+        Register(MoveId.NaturesMadness, "TARGET_SELECTED", [], primary: "EFFECT_FIXED_PERCENT_DAMAGE"),
+        Register(MoveId.Ruination, "TARGET_SELECTED", [], primary: "EFFECT_FIXED_PERCENT_DAMAGE"),
+        Register(MoveId.Endeavor, "TARGET_SELECTED", ["makesContact"], primary: "EFFECT_ENDEAVOR"),
     });
 
     private static readonly HashSet<MoveId> SheerForceMoves = Rows

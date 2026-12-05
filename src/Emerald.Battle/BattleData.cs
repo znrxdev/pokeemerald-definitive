@@ -116,7 +116,10 @@ public enum MoveId : ushort
     Sing = 47, StunSpore = 78, Thunder = 87, Hypnosis = 95, Haze = 114, Glare = 137,
     PoisonGas = 139, LovelyKiss = 142, Spore = 147, CottonSpore = 178, WillOWisp = 261,
     PoisonFang = 305, GrassWhistle = 320, ClearSmog = 499, Bulldoze = 523, Hurricane = 542, VCreate = 557,
-    FloatyFall = 678, BleakwindStorm = 774, WildboltStorm = 775, SandsearStorm = 776
+    FloatyFall = 678, BleakwindStorm = 774, WildboltStorm = 775, SandsearStorm = 776,
+
+    SeismicToss = 69, DragonRage = 82, NightShade = 101, Psywave = 149, SuperFang = 162,
+    Endeavor = 283, NaturesMadness = 671, Ruination = 803
 }
 public enum MoveCategory : byte { Physical, Special, Status }
 public enum SecondaryEffectKind : byte { Burn, Poison, Paralysis, StatStage, AccuracyStage, Flinch, Freeze, Toxic, StatGroup, Confusion, Binding }

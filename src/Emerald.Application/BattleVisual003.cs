@@ -631,6 +631,12 @@ public sealed partial class BattleVisualPlayback003
                 {
                     string name=Name(current,actor);
                     current=Visual(current,name+" used "+MoveCatalog.Get(move).Name+"!");
+                    if (action.FailedHpRequirement)
+                    {
+                        Add(BattleVisualKind003.Outcome, actor, 30, current);
+                        Message("MoveHpRequirementFailed", actor, current, "But it failed!");
+                        continue;
+                    }
                     if (action.RainStarted is { } rainStarted)
                     {
                         Add(BattleVisualKind003.Outcome,actor,30,current);
