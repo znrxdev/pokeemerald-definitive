@@ -22,10 +22,11 @@ public partial class TraversalHost
         string? privateDirectory = args.FirstOrDefault(a => a.StartsWith("--save-dir="))?.Split('=', 2)[1];
         if (_gameSaveProof is not null && string.IsNullOrWhiteSpace(privateDirectory))
             throw new ArgumentException("Cross-process proofs require an explicit private save directory.");
-        _saveDirectory = Path.GetFullPath(privateDirectory ?? ProjectSettings.GlobalizePath("user://saves"));
-        _saveSlot = args.FirstOrDefault(a => a.StartsWith("--save-slot="))?.Split('=', 2)[1] ?? _saveSlot;
-        _requestedLoad = args.FirstOrDefault(a => a.StartsWith("--load-save="))?.Split('=', 2)[1];
-        if (_gameSaveProof == "read") _requestedLoad = _saveSlot;
+        var storage = GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), args);
+        _saveDirectory = storage.SaveDirectory;
+        _saveSlot = _developerScenario?.SaveSlot ?? storage.SaveSlot;
+        _requestedLoad = storage.DeveloperMode ? null : args.FirstOrDefault(a => a.StartsWith("--load-save="))?.Split('=', 2)[1];
+        if (_gameSaveProof == "read" && !storage.DeveloperMode) _requestedLoad = _saveSlot;
         _saveStore = new(_saveDirectory);
     }
 
@@ -60,6 +61,7 @@ public partial class TraversalHost
         var loaded = _saveStore.Load(_saveSlot, _session);
         if (!loaded.Success) { _inspect.Text = "Carga rechazada: " + loaded.Reason;if(_normalCampaign&&_campaignSaveStatus is not null)_campaignSaveStatus.Text=_inspect.Text;return true; }
         _session = loaded.Candidate!;
+        if (_developerScenario is not null) _session.EnableDeveloperTools();
         _departingActorSprites008.Clear();
         var owner = GetTree().Root.GetNode<OverworldSessionOwner>("OverworldSessionOwner"); owner.Session = _session;
         _trainerMenu = _session.Events is null ? null : new(_session.Events,_session.GameState.PlayerIdentity,_session.PlayerName,(PlayerAvatar)_session.PlayerGender); _trainerOverlay?.Present(null);

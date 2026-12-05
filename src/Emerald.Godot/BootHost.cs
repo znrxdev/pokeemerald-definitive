@@ -83,17 +83,17 @@ public partial class BootHost : Control
             }
 #endif
             _evidence=args.FirstOrDefault(a=>a.StartsWith("--evidence-dir="))?[15..];
-            _saveDirectory=Path.GetFullPath(args.FirstOrDefault(a=>a.StartsWith("--save-dir="))?.Split('=',2)[1]??ProjectSettings.GlobalizePath("user://saves"));
-            string slot=args.FirstOrDefault(a=>a.StartsWith("--save-slot=",StringComparison.Ordinal))?.Split('=',2)[1]??"gamesave-v1.json";
-            var summary=new GameSaveStore(_saveDirectory).ReadSummary(slot);
-            string config=args.FirstOrDefault(a=>a.StartsWith("--preferences-dir="))?.Split('=',2)[1]??(args.Any(a=>a.StartsWith("--save-dir="))?Path.Combine(_saveDirectory,"config"):ProjectSettings.GlobalizePath("user://config"));
-            _preferencesStore=new(config);FrontendPreferences001 preferences;
+            var storage = GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), args);
+            _saveDirectory = storage.SaveDirectory;
+            var summary = storage.DeveloperMode ? null : new GameSaveStore(_saveDirectory).ReadSummary(storage.SaveSlot);
+            _preferencesStore=new(storage.PreferencesDirectory);FrontendPreferences001 preferences;
             try{preferences=_preferencesStore.Load();}catch(Exception ex)when(ex is IOException or InvalidDataException or JsonException or NotSupportedException){preferences=new();_preferencesBlocked=true;_notice="CONFIG INVALID; KEPT";GD.Print("FRONTEND_CONFIG_REJECTED "+ex.Message);}
             _bindings=preferences.EffectiveBindings;
-            _session=new(JsonSerializer.Deserialize<FrontendContent>(Godot.FileAccess.GetFileAsString("res://Frontend/content.json"))!,preferences.EffectiveOptions,summary is not null,playOpening:true);
+            _session=new(JsonSerializer.Deserialize<FrontendContent>(Godot.FileAccess.GetFileAsString("res://Frontend/content.json"))!,preferences.EffectiveOptions,summary is not null,playOpening:true,developerMode:storage.DeveloperMode);
             _canvas=new(){Session=_session,Naming=_naming,Bindings=_bindings,SaveSummary=summary};AddChild(_canvas);Resized+=Layout;Layout();
             InitializeStartupValidation(args);
             InitializeOriginalOpening012();
+            if (storage.DeveloperMode) InitializeDeveloperFrontend(args);
             DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus,_replay||_startupValidation is not null);
             _ready=true;Render();GD.Print("FRONTEND_READY native pixel UI; source text; independent configuration; fixed60Hz");
         }
@@ -132,6 +132,7 @@ public partial class BootHost : Control
             if(action==GameAction001.L&&_session.Options.ButtonMode==ButtonMode001.LEqualsA)action=GameAction001.A;
             else if(_session.Options.ButtonMode==ButtonMode001.LR&&_session.Snapshot.Phase is FrontendPhase.Options or FrontendPhase.NameEntry)
             {if(action==GameAction001.L)action=GameAction001.Left;else if(action==GameAction001.R)action=GameAction001.Right;}
+            if (HandleDeveloperFrontend(action)) { GetViewport().SetInputAsHandled(); return; }
             if(HandleOriginalOpeningInput012(action)){GetViewport().SetInputAsHandled();Render();return;}
             if(_controls)
             {
@@ -173,6 +174,7 @@ public partial class BootHost : Control
             if(ProcessOriginalOpening012())return;
             if(_startupValidation is not null){DriveStartupValidation();if(_finishing)return;}
             else if(_replay&&_session.Snapshot.Tick%2==0)ReplayInput();
+            DriveDeveloperFrontendProof();
             _session.Tick();Render();
             if(_replay&&_session.Snapshot.Tick>6000)throw new InvalidOperationException("Frontend replay exceeded budget.");
             if(_session.Snapshot.Phase==FrontendPhase.ContinueRequested)
@@ -223,6 +225,7 @@ public partial class BootHost : Control
         _canvas.Controls=_controls;_canvas.ControlSelection=_controlSelection;_canvas.CapturingBinding=_bindingCapture;_canvas.Bindings=_bindings;_canvas.Notice=_notice;_canvas.QueueRedraw();
         _canvas.Visible=s.Phase is not(FrontendPhase.Opening or FrontendPhase.Title);
         RenderOriginalOpening012(s,phaseChanged);
+        if (phaseChanged && s.Phase == FrontendPhase.DeveloperScenarios) ShowDeveloperScenarios();
     }
     private OverworldSessionOwner SessionOwner()
     {

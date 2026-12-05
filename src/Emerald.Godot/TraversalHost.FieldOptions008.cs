@@ -16,9 +16,7 @@ public partial class TraversalHost
     {
         if(_session.SaveBlockedReason is not null)throw new InvalidOperationException("Field options boundary is unsettled.");
         var args=OS.GetCmdlineUserArgs();
-        string? saves=args.FirstOrDefault(a=>a.StartsWith("--save-dir="))?.Split('=',2)[1];
-        string directory=args.FirstOrDefault(a=>a.StartsWith("--preferences-dir="))?.Split('=',2)[1]??
-            (saves is not null?Path.Combine(saves,"config"):ProjectSettings.GlobalizePath("user://config"));
+        string directory=GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), args).PreferencesDirectory;
         _fieldPreferences008=new(directory);
         try{_fieldPreferences008.Load();}
         catch(Exception ex)when(ex is IOException or JsonException or InvalidDataException or NotSupportedException)

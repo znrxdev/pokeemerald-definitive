@@ -10,6 +10,12 @@ La entrada normal es `src/Emerald.Godot/project.godot`, que inicia `BootHost.tsc
 
 Para llevar un acompañante, abre el menú del equipo, elige un Pokémon con gráficos de campo compatibles y selecciona **FOLLOW**. La distribución incluye los de Zigzagoon normal. Aparece tras el siguiente paso seguro. Gira hacia el acompañante y pulsa el botón de acción para que se vuelva hacia ti y dé un salto corto. **STOP FOLLOW** desactiva el seguimiento. El guardado recuerda la elección por identidad y las partidas anteriores se cargan con el seguimiento desactivado. [Catálogo de seguidores e importación local](tools/followers/README.md)
 
+## Modo de desarrollo
+
+Abre `Jugar-desarrollo.cmd` junto al ejecutable y selecciona **Developer Mode**. Puedes iniciar, continuar o restaurar partidas independientes. **Partida general** dispone de equipo, dinero, suministros y acceso al PC. **Seguidores** empieza en Petalia con un acompañante seleccionado. **Evoluciones** prepara a Treecko, Torchic y Mudkip al nivel 15. **Combate** prepara movimientos de estado, de campo y de estadísticas. **Exploración** empieza junto a la salida hacia Ruta 102. **Revancha de Noa** comienza frente a la entrenadora en Survey Camp.
+
+Pulsa **F10** en el campo para curar al equipo, reponer suministros, empezar un combate individual, usar un caramelo, viajar a mapas integrados, añadir Pokémon o consultar permisos. Puedes guardar y restaurar el escenario desde el mismo menú. Para probar a Grovyle directamente, selecciona **Evoluciones**, abre **Usar un caramelo raro** y elige a Treecko. Los guardados y las preferencias de estos escenarios viven en el espacio de desarrollo del juego.
+
 ## Código
 
 | Módulo | Responsabilidad |

@@ -2,7 +2,7 @@ using System.Text.Json;
 namespace Emerald.Application;
 
 public enum PlayerAvatar : byte { Brendan, May }
-public enum FrontendPhase { Title, MainMenu, Options, Dialogue, Gender, NameEntry, NameConfirmation, ReadyForTruck, ContinueRequested, Opening }
+public enum FrontendPhase { Title, MainMenu, Options, Dialogue, Gender, NameEntry, NameConfirmation, ReadyForTruck, ContinueRequested, Opening, DeveloperScenarios }
 public enum TextSpeed : byte { Slow, Mid, Fast, Instant }
 public sealed record GameOptions(TextSpeed TextSpeed=TextSpeed.Mid,int WindowFrame=0,bool MonoSound=true,bool ShiftBattleStyle=true,bool BattleScenes=true,ButtonMode001 ButtonMode=ButtonMode001.Normal)
 {
@@ -25,6 +25,7 @@ public sealed class FrontendSession
     public GameOptions Options{get;private set;}
     public FrontendSnapshot Snapshot=>new(_tick,_phase,_selection,_message,_page,_playback.VisibleCharacters,_playback.PauseRemaining,_avatar,_name,_yes,Options);
     public bool CanContinue {get;}
+    public bool DeveloperMode { get; }
     public StartupSequence001 Opening {get;}=new();
     public int OptionSelection {get;private set;}
     public void MoveOption(int direction)=>OptionSelection=(OptionSelection+direction+8)%8;
@@ -42,10 +43,11 @@ public sealed class FrontendSession
     public string CurrentPage=>_message is null?"":_playback.Text;
     public string VisibleText=>CurrentPage[..Math.Min(_playback.VisibleCharacters,CurrentPage.Length)];
     public PlayerProfile Profile=>_phase==FrontendPhase.ReadyForTruck?new(_name,_avatar):throw new InvalidOperationException("New-game introduction not confirmed.");
-    public FrontendSession(FrontendContent content,GameOptions? options=null,bool canContinue=false,bool playOpening=false)
+    public FrontendSession(FrontendContent content,GameOptions? options=null,bool canContinue=false,bool playOpening=false,bool developerMode=false)
     {
-        _content=content;CanContinue=canContinue;Options=options??new();Options.Validate();
-        if(playOpening)_phase=FrontendPhase.Opening;
+        _content=content;DeveloperMode=developerMode;CanContinue=canContinue&&!developerMode;Options=options??new();Options.Validate();
+        if(developerMode)_phase=FrontendPhase.MainMenu;
+        else if(playOpening)_phase=FrontendPhase.Opening;
         foreach(string id in _speech.Concat(["gText_Birch_WhatsYourName","gText_Birch_SoItsPlayer","gText_Birch_YourePlayer","gText_Birch_AreYouReady"]))
             if(!content.Texts.ContainsKey(id))throw new InvalidDataException("Original intro text unavailable: "+id);
     }
@@ -80,7 +82,8 @@ public sealed class FrontendSession
     public void Cancel()
     {
         if(_phase==FrontendPhase.Options)_phase=FrontendPhase.MainMenu;
-        else if(_phase==FrontendPhase.MainMenu)_phase=FrontendPhase.Title;
+        else if(_phase==FrontendPhase.DeveloperScenarios)_phase=FrontendPhase.MainMenu;
+        else if(_phase==FrontendPhase.MainMenu&&!DeveloperMode)_phase=FrontendPhase.Title;
         else if(_phase==FrontendPhase.NameConfirmation)RejectName();
     }
     private void RejectName()
@@ -104,6 +107,7 @@ public sealed class FrontendSession
             case FrontendPhase.Opening:Opening.Skip();_phase=FrontendPhase.Title;return;
             case FrontendPhase.Title:_phase=FrontendPhase.MainMenu;return;
             case FrontendPhase.MainMenu:
+                if(DeveloperMode){_phase=_selection==0?FrontendPhase.DeveloperScenarios:FrontendPhase.Options;return;}
                 if(CanContinue&&_selection==0){_phase=FrontendPhase.ContinueRequested;return;}
                 if(_selection==(CanContinue?2:1)){_phase=FrontendPhase.Options;return;}
                 _name="";_avatar=PlayerAvatar.Brendan;_speechIndex=0;Message(_speech[0]);return;

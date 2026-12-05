@@ -90,7 +90,8 @@ public partial class FrontendCanvas001
         NativeTransform012();
         DrawRect(new(0,0,240,160),new Color("8c94ff"));
         bool saved=Session.CanContinue;
-        string[] labels = saved ? ["CONTINUE", "NEW GAME", "OPTION"] : ["NEW GAME", "OPTION"];
+        string[] labels = Session.DeveloperMode ? ["DEVELOPER MODE", "OPTION"]
+            : saved ? ["CONTINUE", "NEW GAME", "OPTION"] : ["NEW GAME", "OPTION"];
         for (int i=0; i<labels.Length; i++)
         {
             int y = saved && i > 0 ? 72 + (i-1)*32 : 8+i*32;

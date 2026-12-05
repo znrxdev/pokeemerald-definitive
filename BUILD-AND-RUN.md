@@ -39,9 +39,27 @@ $buildDirectory = Join-Path (Get-Location).Path 'build/windows-x64'
 New-Item -ItemType Directory -Force -Path $buildDirectory | Out-Null
 $buildExe = Join-Path $buildDirectory 'PokemonEmeraldDefinitive.exe'
 & $env:EMERALD_GODOT_EXE --headless --path src/Emerald.Godot --export-release 'Windows x64' $buildExe
+Copy-Item -LiteralPath 'tools/windows/Jugar-desarrollo.cmd' -Destination $buildDirectory
 ```
 
+`Jugar-desarrollo.cmd` abre el mismo ejecutable con `--developer-mode`. El modo usa `user://developer/saves` y `user://developer/config`. Si se pasan directorios explícitos de guardado o preferencias, crea allí un subdirectorio `developer`. Cada escenario conserva su propia ranura y se regenera desde código al restaurarlo.
+
 Usa `.artifacts/` para herramientas, logs y pruebas de componentes. Revisa el permiso de redistribución de forma independiente del arranque local. [Continuidad](docs/continuity/2026-11-28/README.md) · [Procedencia](docs/licenses/ASSET-PROVENANCE.md) · [Exportación por terminal](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html)
+
+### Paquete local para megaevolución
+
+El perfil de Mega Manectric usa el identificador de combate `935`, Manectite y el Mega Ring. Para habilitarlo, coloca tu retrato autorizado `935.png` de 64 × 64 píxeles con transparencia en `user://battle-forms/` y añade `935-shiny.png` si tienes el retrato variocolor. Guarda `catalog.json` en la misma carpeta con este formato.
+
+```json
+{
+  "Schema": 1,
+  "Forms": [
+    { "Form": 935, "Provenance": "Fuente, autor y permiso de uso del retrato" }
+  ]
+}
+```
+
+Windows resuelve `user://` en `%APPDATA%\Godot\app_userdata\Pokémon Esmeralda · Beta Frontend 003`. Reinicia el juego y elige **Preparar megaevolución** en **F10** desde una partida de desarrollo para preparar un Manectric equipado y recibir el anillo. Abre un combate individual, elige **FIGHT**, pulsa la tecla asignada a **SELECT** y confirma un movimiento. Si falta el retrato de la apariencia actual, la opción sigue oculta. El paquete se carga desde el perfil local y la exportación incluye el código y las reglas de combate. [Datos de Manectric](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/src/data/pokemon/species_info/gen_3_families.h) · [Reglas de transformación y piedra](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/src/data/pokemon/form_change_tables.h) · [Orden de acciones](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/include/config/battle.h)
 
 ## Mapas de proyecto con Forge
 
@@ -94,9 +112,15 @@ La salida JSON indica los recursos presentes, las conexiones, las puertas y los 
 
 | Pendiente | Dependencia comprobada |
 | --- | --- |
-| Ruta 104 | El checkout declara su layout y conserva sus tilesets General y Rustboro. La referencia histórica `origin/phase2/native-runtime` enumera las cabeceras, bloques y scripts de la ruta y sus interiores. El clon parcial activo carece de la cabecera, del bloque principal y de los scripts de Ruta 104. Las conexiones de Petalia y Férrica se desvían hoy hacia EstuaryTrail mediante `WorldExtensions.json`. Integrar una ruta que las use requiere revisar esos enlaces y los retornos, junto con los interiores y el bosque. [Rama nativa](https://github.com/znrxdev/pokeemerald-definitive/tree/phase2/native-runtime) |
-| Eventos de Ruta 104 | La referencia de Expansion incluye callbacks de transición y por variable, combates dobles de entrenadores, combates con continuación, revanchas y registro de contactos. El importador acepta los dos tipos de callback, pero su IR de entrenador admite combates individuales básicos y sin introducción. Quedan por vincular `trainerbattle_double`, la variante de cuatro argumentos de `trainerbattle_single`, `trainerbattle_rematch` y `register_matchcall`. Falta comprobar el guion de la revisión local cuando se disponga de un paquete autorizado. [Guion técnico de referencia](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/data/maps/Route104/scripts.inc) |
-| Destinos de puertas y Ruta 103 | Faltan los segundos pisos de los Centros Pokémon de Oldale, Petalia y Férrica, la entrada a Altering Cave y el enlace este de Ruta 103 hacia Ruta 110. La política de mantenimiento cubre las tres escaleras en la campaña. Los mapas destino figuran en la rama nativa, con sus bloques principales ausentes del checkout actual. |
-| Atlas de Villa Raíz | Las celdas `(4, 13)` y `(5, 13)` usan los metatiles 586 y 587. Ocho referencias de su capa inferior apuntan a teselas fuera de la hoja secundaria declarada y al banco 14, fuera de los 13 bancos que carga el tileset normal. Siguen marcadas como huecos mientras no se identifique una fuente válida para esa capa. Las celdas y su colisión se preservan. |
+| Ruta 104 | `content/original` declara el layout y conserva los tilesets General y Rustboro. La rama histórica permitió leer la cabecera y el guion mediante Git. La ruta enlaza al norte con Férrica, al este con Petalia y al sur con Ruta 105. También requiere `PetalburgWoods`, `Route104_MrBrineysHouse` y `Route104_PrettyPetalFlowerShop` para sus puertas. Las conexiones de Petalia y Férrica hoy pasan por EstuaryTrail. Integrar el grupo requiere revisar los pares de enlace en `WorldExtensions.json` y preservar el acceso a la extensión. [Rama nativa](https://github.com/znrxdev/pokeemerald-definitive/tree/phase2/native-runtime) |
+| Eventos de Ruta 104 | El importador acepta callbacks de transición y por variable y `trainerbattle_single` con un cuarto argumento para saltar a un guion después de ganar. El guion histórico usa también `PlayerFaceTrainerAfterBattle`, `trainerbattle_double`, `trainerbattle_rematch`, `ShouldTryRematchBattle`, `IsTrainerRegistered` y `register_matchcall`. Los dobles de entrenador y el servicio de contactos y revanchas de la fuente necesitan integración con los catálogos del host. Noa ofrece una revancha propia de la edición con un segundo equipo y una victoria persistente. [Guion técnico de referencia](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/data/maps/Route104/scripts.inc) |
+| Destinos de puertas y Ruta 103 | Los tres centros requieren `data/maps/{OldaleTown,PetalburgCity,RustboroCity}_PokemonCenter_2F` y comparten `data/layouts/PokemonCenter_2F`. El otro warp requiere `AlteringCave` y el enlace este de Ruta 103 requiere `Route110`, ambos con sus propias carpetas de mapa y layout. La política de mantenimiento cubre las tres escaleras en la campaña. |
+| Atlas de Villa Raíz | Las celdas `(4, 13)` y `(5, 13)` usan los metatiles 586 y 587. La capa inferior referencia los índices locales 288–291 y 304–307, que no están en `data/tilesets/secondary/petalburg/tiles.png`. El archivo `palettes/14.pal` existe, pero el cargador normal usa los bancos 0–12. Se necesitan los píxeles indexados de esas ocho teselas y una fuente que confirme cómo se cargan junto con el banco 14. La referencia a `NativeLittlerootVisuals_LoadTiles` en `src/fieldmap.c` del paquete local carece de su implementación. |
+
+### Estructura del paquete local de mapas
+
+Coloca el paquete autorizado en una carpeta como `.artifacts/fuente-hoenn/` y pasa esa raíz a `--source`. Para cada mapa, incluye `data/maps/<Mapa>/map.json` y `scripts.inc`. El layout debe figurar en `data/layouts/layouts.json` con `layout_version: "emerald"` y rutas a `map.bin` y `border.bin`. Los bloques son palabras de 16 bits little-endian con los metatiles, la colisión y la altura de la fuente.
+
+El árbol necesita los PNG indexados, las paletas JASC de 16 colores, `metatiles.bin` y `metatile_attributes.bin` de los tilesets que declare el layout. Conserva en la misma revisión sus declaraciones en `src/data/tilesets/{headers,graphics,metatiles}.h`, `src/graphics.c` y `src/tileset_anims.c`, y los contratos de `include/fieldmap.h`, `include/global.fieldmap.h`, `include/constants/metatile_behaviors.h`, `src/fieldmap.c` y `src/field_camera.c`. Para eventos, incluye también `data/scripts/std_msgbox.inc`, los scripts compartidos y sus macros originales. El lote verifica registros y recursos de actores. Los perfiles de entrenador, recursos de batalla y datos de encuentros deben estar activos en sus catálogos para comprobar la zona jugable.
 
 La referencia de Expansion sirve para comprobar formatos y comandos. La redistribución de cada plano, imagen y guion requiere su propio permiso. El lote puede prepararse con un paquete local que el propietario pueda usar y deja los resultados fuera de la distribución vigente. [Herramientas y formatos de Expansion](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/INSTALL.md) · [Procedencia](docs/licenses/ASSET-PROVENANCE.md)

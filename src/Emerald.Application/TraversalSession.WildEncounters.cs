@@ -51,34 +51,42 @@ public sealed partial class TraversalSession
                 if (result.Status == WildStepStatus.Unsupported) WildFailure = result.Reason;
                 return;
             }
-            if (Party.Active is null || Party.Active.IsFainted) Party.SelectActive(usable[0]);
-            if(GameState.PlayerIdentity is not null && GameState.CampaignServices005 is not null)
-            {
-                ushort section=LandWildEncounter067.RegionMapSection(_world.CurrentMap);
-                opponent=opponent with{Pokerus=0,Origin005=new(PlayerName,checked((byte)PlayerGender),opponent.Pokemon.Level,
-                    section,3,1,SpeciesCatalog.Get(opponent.Pokemon.Species).Friendship,0,0,false,false)};
-            }
-            bool capture=GameState.CampaignServices005?.Acquisition006?.Pokedex is {Obtained:true} &&
-                _world.HasFlag("FLAG_SYS_POKEDEX_GET") && _world.HasFlag("FLAG_ADVENTURE_STARTED");
-            int badges=Enumerable.Range(1,8).Count(badge=>_world.HasFlag($"FLAG_BADGE{badge:00}_GET"));
-            bool charm=GameState.Inventory.Snapshot().Keys.Any(item=>ItemCatalog.TryGet((ushort)item,out var data)&&data.Identifier=="ITEM_CATCHING_CHARM");
             var terrain = surfing ? CampaignBattleTerrainRules002.ForSurfTile(behavior) : CampaignBattleTerrain002.Grass;
-            var battle = new EncounterBattleSession067("wild:" + (_encounterSequence + 1), GameState, opponent,
-                new(badges, 0, charm), captureAllowed: capture, terrain: terrain,
-                regionMapSection: CampaignSummaryMetadata005.Instance.LocationId(_world.Maps.Find(_world.CurrentMap)));
-            WildMenu = new(battle, GameState.PlayerIdentity, PlayerName, (PlayerAvatar)PlayerGender);
-            WildBattle = battle;
-            RecordWildTelevisionStart002();
-            _encounterSequence++;
-            WildFailure = null;
+            BeginFieldEncounter(opponent, terrain);
             _wildObservations.Add(observation);
-            _signals.Add(new(_tick,_step,"WildBattleStarted",_world.CurrentMap,_world.Position.X,_world.Position.Y,result.Opponent.Pokemon.Species.ToString()));
         }
         catch(Exception ex) when(ex is NotSupportedException or InvalidOperationException or KeyNotFoundException or InvalidDataException)
         {
             GameState.RestoreBattleRollback(before);_wildEncounters.RestoreTransient(checkpoint);WildBattle=null;WildMenu=null;WildFailure=ex.Message;
             _signals.Add(new(_tick,_step,"WildEncounterRejected",_world.CurrentMap,_world.Position.X,_world.Position.Y,ex.Message));
         }
+    }
+
+    private void BeginFieldEncounter(PartyPokemon opponent, CampaignBattleTerrain002 terrain, ushort? originRegion = null)
+    {
+        _wildEncounters ??= new(GameState);
+        if (Party.Active is null || Party.Active.IsFainted) Party.SelectActive(Party.UsableSlots()[0]);
+        if (GameState.PlayerIdentity is not null && GameState.CampaignServices005 is not null)
+        {
+            ushort section = originRegion ?? LandWildEncounter067.RegionMapSection(_world.CurrentMap);
+            opponent = opponent with { Pokerus = 0, Origin005 = new(PlayerName, (byte)PlayerGender,
+                opponent.Pokemon.Level, section, 3, 1, SpeciesCatalog.Get(opponent.Pokemon.Species).Friendship, 0, 0, false, false) };
+        }
+        bool capture = GameState.CampaignServices005?.Acquisition006?.Pokedex is { Obtained: true } &&
+            _world.HasFlag("FLAG_SYS_POKEDEX_GET") && _world.HasFlag("FLAG_ADVENTURE_STARTED");
+        int badges = Enumerable.Range(1, 8).Count(badge => _world.HasFlag($"FLAG_BADGE{badge:00}_GET"));
+        bool charm = GameState.Inventory.Snapshot().Keys.Any(item => ItemCatalog.TryGet((ushort)item, out var data) &&
+            data.Identifier == "ITEM_CATCHING_CHARM");
+        var battle = new EncounterBattleSession067("wild:" + (_encounterSequence + 1), GameState, opponent,
+            new(badges, 0, charm), captureAllowed: capture, terrain: terrain,
+            regionMapSection: CampaignSummaryMetadata005.Instance.LocationId(_world.Maps.Find(_world.CurrentMap)));
+        WildMenu = new(battle, GameState.PlayerIdentity, PlayerName, (PlayerAvatar)PlayerGender);
+        WildBattle = battle;
+        RecordWildTelevisionStart002();
+        _encounterSequence++;
+        WildFailure = null;
+        _signals.Add(new(_tick, _step, "WildBattleStarted", _world.CurrentMap, _world.Position.X, _world.Position.Y,
+            opponent.Pokemon.Species.ToString()));
     }
     public bool SubmitWildCommand(string owner,long revision,CampaignBattleCommand command)
     {

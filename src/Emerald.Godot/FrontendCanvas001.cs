@@ -34,7 +34,7 @@ public partial class FrontendCanvas001 : Control
     {
         if(Session is null||_font is null)return;var s=Session.Snapshot;
         if(s.Phase is FrontendPhase.Opening or FrontendPhase.Title)return; // The opening compositor owns both.
-        if(s.Phase==FrontendPhase.ContinueRequested)
+        if(s.Phase is FrontendPhase.ContinueRequested or FrontendPhase.DeveloperScenarios)
         {
             DrawRect(new(Vector2.Zero,LogicalSize),Colors.Black);
             return;

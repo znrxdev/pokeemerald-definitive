@@ -55,6 +55,8 @@ public partial class TraversalHost : Control
         try
         {
             var args=OS.GetCmdlineUserArgs();
+            var menuOwner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
+            if (args.Contains("--developer-mode", StringComparer.Ordinal)) _developerScenario = menuOwner?.DeveloperScenario;
             if(args.FirstOrDefault(a=>a.StartsWith("--build-world-presentation001=")) is{} worldAssets){WorldPresentationAssets001.Build(worldAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.FirstOrDefault(a=>a.StartsWith("--build-battle-visual-assets003=")) is{} visualAssets){BattleVisualAssets003.Build(visualAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.Contains("--startup-art-proof")){var gallery=new HeroArtGallery001();AddChild(gallery);gallery.Run(args.First(a=>a.StartsWith("--evidence-dir="))[15..]);return;}
@@ -76,9 +78,8 @@ public partial class TraversalHost : Control
             if(args.Contains("--events-replay"))_eventReplay=JsonSerializer.Deserialize<EventReplayDefinition>(Godot.FileAccess.GetFileAsString("res://Fixtures/events-052-replay.json"))!;
             if(args.Contains("--interiors-replay"))_interiorReplay=JsonSerializer.Deserialize<EventReplayDefinition>(Godot.FileAccess.GetFileAsString("res://Fixtures/interiors-054-replay.json"))!;
             if(args.Contains("--movement-replay"))_movementReplay=JsonSerializer.Deserialize<MovementReplayDefinition>(Godot.FileAccess.GetFileAsString("res://Fixtures/movement-057-replay.json"))!;
-            var menuOwner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
             _productBindings=menuOwner?.Bindings??ProductControls001.Load(args);_productOptions=menuOwner?.Options;
-            _normalCampaign=menuOwner?.NewGameProfile is not null||menuOwner?.RequestedContinue==true||menuOwner?.Session?.IsCampaign==true;
+            _normalCampaign=menuOwner?.NewGameProfile is not null||menuOwner?.RequestedContinue==true||menuOwner?.Session?.IsCampaign==true||_developerScenario is not null;
             var extensions = _normalCampaign
                 ? ProjectWorldExtensions.Read(Godot.FileAccess.GetFileAsString("res://WorldExtensions.json"))
                 : null;
@@ -129,7 +130,16 @@ public partial class TraversalHost : Control
                 campaignScripts = [..ReadCampaignScripts(), ..centers.MapScripts];
                 startup = null;
             }
-            if(_normalCampaign&&existingOwner?.NewGameProfile is {} profile)
+            if (_developerScenario is { } scenario && (existingOwner!.RestoreDeveloperScenario || !File.Exists(SaveFile)))
+            {
+                var reset = campaignBundles.SelectMany(bundle => bundle.Events)
+                    .Last(entry => entry.Id == "EventScript_ResetAllMapFlags").Program!;
+                var prepared = NewGameSessionFactory.Create(catalogue, content!, new("PRUEBA", PlayerAvatar.Brendan), reset,
+                    campaignScripts, ReadCampaignDoors(), ValidateWarpResources, existingOwner.Options, 87453);
+                PublishDeveloperStart(prepared, scenario, existingOwner.RestoreDeveloperScenario);
+                existingOwner.RestoreDeveloperScenario = false;
+            }
+            else if(_normalCampaign&&existingOwner?.NewGameProfile is {} profile)
             {
                 var reset=campaignBundles.SelectMany(bundle=>bundle.Events)
                     .Last(entry=>entry.Id=="EventScript_ResetAllMapFlags").Program!;
@@ -147,12 +157,14 @@ public partial class TraversalHost : Control
                 _session=existingOwner?.Session??new(catalogue,"MAP_INSIDE_OF_TRUCK",2,2,eventContent:content,warpResources:ValidateWarpResources,
                     gameState:ApplicationGameState.Empty(0),mapScripts:campaignScripts,doors:ReadCampaignDoors(),options:existingOwner?.Options,deferLifecycle:true,clockState:clock);
                 if(existingOwner?.RequestedContinue==true){_requestedLoad=_saveSlot;existingOwner.RequestedContinue=false;}
+                if (_developerScenario is not null) _requestedLoad = _saveSlot;
             }
             else
             _session=new(catalogue,start?.Map??development?.Map??"MAP_LITTLEROOT_TOWN",start?.X??development?.X??10,start?.Y??development?.Y??10,start?.Facing??development?.Facing??Facing.Down,eventContent:content,
                 warpResources:_replay is null && _eventReplay is null ? ValidateWarpResources:null,startup:startup,
                 gameState:PrepareBreakthroughIdentity(existingOwner?.Session?.GameState??development?.CreateState(),args),trainers:BreakthroughTrainerConfiguration(args,development));
             ApplyGameSaveStartup();
+            if (_developerScenario is not null) _session.EnableDeveloperTools();
             if(_replay is null)
             {
                 var owner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
@@ -162,7 +174,9 @@ public partial class TraversalHost : Control
             var placements=new Dictionary<string,MapPlacement>(ConnectedMapLayout.Place(catalogue,"MAP_LITTLEROOT_TOWN"));
             foreach(var map in catalogue.Maps)placements.TryAdd(map.Id,new(map.Id,0,0));
             _placements=placements;
-            BuildUi();BuildWorld();SetupTrainerPresentation();SetupGameSavePresentation();SetupCampaignPresentation();_ready=true;UpdateVisual(0);
+            BuildUi();BuildWorld();SetupTrainerPresentation();SetupGameSavePresentation();SetupCampaignPresentation();
+            if (_developerScenario is not null) SetupDeveloperField(args);
+            _ready=true;UpdateVisual(0);
             if(args.Contains("--world-fixes-validation=depth")){RunActorDepthProof001();return;}
             if(args.Contains("--battle-presentation-proof")){RunBattlePresentationProof001();return;}
             GD.Print($"TRAVERSAL_READY original avatar; Application→World; maps={_maps.Count}; fixed ticks=60; no Godot collision authority");
@@ -233,6 +247,7 @@ public partial class TraversalHost : Control
         Key physical=key.PhysicalKeycode!=Key.None?key.PhysicalKeycode:key.Keycode;
         if(HandleFieldOptions008(key,physical)){GetViewport().SetInputAsHandled();return;}
         Key code=ProductControls001.Normalize(_productBindings,physical,_productOptions);
+        if (HandleDeveloperField(key, physical, code)) { GetViewport().SetInputAsHandled(); return; }
         if (_evolutionPlayback105.HandleInput(_session, _battleVisual003.Busy, key, code))
         { GetViewport().SetInputAsHandled(); return; }
         if(HandleEasyChatInput002(key,code)){GetViewport().SetInputAsHandled();return;}
@@ -295,6 +310,7 @@ public partial class TraversalHost : Control
     public override void _PhysicsProcess(double delta)
     {
         if(!_ready||_finishing)return;
+        if (_developerFieldMenu?.Visible == true) return;
         if(_worldFixCapturePending)return;
         CompletePcMosaicConfirmation005();
 #if DEBUG
@@ -379,6 +395,7 @@ public partial class TraversalHost : Control
         long reviewStarted102=ReviewEnabled102?System.Diagnostics.Stopwatch.GetTimestamp():0;
 #endif
         float fraction=(float)Engine.GetPhysicsInterpolationFraction();UpdateVisual(fraction);
+        DriveDeveloperFieldProof();
         if(visualStart103!=0)RecordFrame103(delta,visualStart103);
 #if DEBUG
         if(reviewStarted102!=0&&_reviewCpu102.Count<18000)
@@ -564,6 +581,7 @@ public partial class TraversalHost : Control
     private void Fail(Exception e){GD.PushError(e.ToString());if(_evidence is not null){System.IO.Directory.CreateDirectory(_evidence);File.WriteAllText(System.IO.Path.Combine(_evidence,"failure.txt"),e.ToString());}GetTree().Quit(1);}
     private void OpenDiagnostic(string scene)
     {
+        if (_normalCampaign) return;
         if(_session.Events?.IsActive==true || _session.WarpSnapshot.InputLocked){_inspect.Text="El evento conserva el control; termina el diálogo antes de cambiar de pantalla.";return;}
         GetTree().ChangeSceneToFile(scene);
     }

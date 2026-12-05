@@ -89,10 +89,14 @@ public partial class TraversalHost
         if(_battleVisual003.Busy)_held.Clear();
         _trainerOverlay.CaptureWindowFrame006=_productOptions?.WindowFrame??0;
         _trainerOverlay.MoveInfoKey013=_productOptions?.ButtonMode==ButtonMode001.LEqualsA?null:_productBindings.L;
+        _trainerOverlay.MegaSelectKey = _productBindings.Select;
         _trainerOverlay.Visual003=sample.Snapshot is not null?sample:null;
         _trainerOverlay.Present(sample.Snapshot??raw);
         if(raw is{Player:null}or{Opponent:null})_trainerOverlay.Present(raw);
         if(!_trainerOverlay.StarterBusy008)_cries001?.ObserveStarter(raw,_productOptions);
+#if DEBUG
+        DriveMegaPlaytest();
+#endif
         if (raw is null && sample.Snapshot is null && !sample.Busy)
         {
             _trainerOverlay.WorldBefore003?.Dispose();
@@ -279,6 +283,7 @@ public partial class TraversalHost
             }
             return true;
         }
+        if (normalized == Key.Shift) return HandleTrainerKey(normalized);
         if(!toggle || (uint)moves.MoveSelection>=(uint)moves.Moves.Count) return false;
         overlay.MoveInfoOpen013=true;
         overlay.QueueRedraw();

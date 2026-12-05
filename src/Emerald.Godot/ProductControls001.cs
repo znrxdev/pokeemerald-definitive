@@ -18,8 +18,7 @@ public static class ProductControls001
     }
     public static GameKeyBindings001 Load(string[] args)
     {
-        string? saves=args.FirstOrDefault(a=>a.StartsWith("--save-dir="))?.Split('=',2)[1];
-        string directory=args.FirstOrDefault(a=>a.StartsWith("--preferences-dir="))?.Split('=',2)[1]??(saves is not null?Path.Combine(saves,"config"):ProjectSettings.GlobalizePath("user://config"));
+        string directory=GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"),args).PreferencesDirectory;
         try{return new FrontendPreferencesStore001(directory).Load().EffectiveBindings;}
         catch(Exception ex)when(ex is IOException or JsonException or InvalidDataException or NotSupportedException){GD.Print("CONTROLS_CONFIG_REJECTED "+ex.Message);return new();}
     }

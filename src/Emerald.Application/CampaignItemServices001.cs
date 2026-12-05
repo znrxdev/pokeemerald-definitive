@@ -60,6 +60,9 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
         if (item == ItemId.PremierBall)
             return new(item, "Premier Ball", 20, "POCKET_POKE_BALLS",
                 "A rare Ball made\nin commemoration\nof some event.", true, "src/data/items.h:119; I_PRICE=GEN9");
+        if (item == ItemId.RareCandy)
+            return new(item, "Rare Candy", 0, "POCKET_ITEMS", "A candy for raising\na Pokémon's level.",
+                false, "ITEM_RARE_CANDY");
         var early = EarlyMedicine.FirstOrDefault(row => row.Item == item);
         if (early is not null) return early;
         var shop = CampaignShopItems002.FirstOrDefault(row => row.Item == item);

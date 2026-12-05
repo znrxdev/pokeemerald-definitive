@@ -9,4 +9,6 @@ public partial class OverworldSessionOwner : Node
     public GameOptions? Options {get;set;}
     public GameKeyBindings001? Bindings {get;set;}
     public bool RequestedContinue {get;set;}
+    public DeveloperScenario? DeveloperScenario { get; set; }
+    public bool RestoreDeveloperScenario { get; set; }
 }
