@@ -7,11 +7,13 @@ public sealed partial class TraversalSession
     private IReadOnlyList<EvolutionDeferred107> _lastEvolutionDeferred107 = [];
     public EvolutionScene105? Evolution105 { get; private set; }
     public bool EvolutionOwnsInput105 => _evolutionBatch105 is not null;
+    public bool BattleEvolutionOwnsInput105 { get; private set; }
+    public CampaignBattleSnapshot? WildEvolutionResult105 { get; private set; }
     public string? EvolutionFailure105 => EvolutionDeferred107.LastOrDefault()?.Reason;
     public IReadOnlyList<EvolutionDeferred107> EvolutionDeferred107 => _evolutionBatch105?.Deferred107
         ?? _lastEvolutionDeferred107;
 
-    private bool QueueEvolution105(BattleEvolutionBatch105 batch, Action after)
+    private bool QueueEvolution105(BattleEvolutionBatch105 batch, Action after, bool fromBattle = false)
     {
         if (_evolutionBatch105 is not null)
             throw new InvalidOperationException("A postbattle evolution already owns World.");
@@ -22,6 +24,7 @@ public sealed partial class TraversalSession
         }
         _evolutionBatch105 = batch;
         _afterEvolution105 = after;
+        BattleEvolutionOwnsInput105 = fromBattle;
         return true;
     }
 
@@ -52,6 +55,8 @@ public sealed partial class TraversalSession
         _lastEvolutionDeferred107 = batch.Deferred107;
         _evolutionBatch105 = null;
         _afterEvolution105 = null;
+        BattleEvolutionOwnsInput105 = false;
+        WildEvolutionResult105 = null;
         resume();
     }
 }

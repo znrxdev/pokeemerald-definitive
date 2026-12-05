@@ -66,11 +66,16 @@ public sealed class PostBattleEvolutionIntegration105Tests
             Assert.NotNull(session.WildBattle);
             Assert.Equal(EncounterOutcome.Won, session.WildBattle.Outcome);
             Assert.True(session.EvolutionOwnsInput105);
+            Assert.True(session.BattleEvolutionOwnsInput105);
+            var result = Assert.IsType<CampaignBattleSnapshot>(session.WildEvolutionResult105);
+            Assert.Equal(session.WildBattle.Id, result.ExecutionId);
+            Assert.Equal("Won", result.Outcome);
         }
         else
         {
             Assert.Null(session.WildBattle);
             Assert.False(session.EvolutionOwnsInput105);
+            Assert.Null(session.WildEvolutionResult105);
             Assert.Equal(EncounterOutcome.Won.ToString(),
                 Assert.Single(session.Signals, signal => signal.Kind == "WildBattleReturned").Detail);
         }
@@ -551,6 +556,11 @@ public sealed class PostBattleEvolutionIntegration105Tests
     {
         var session = Trainer();
         var trainer = ReachTrainerResult(session);
+        var menu = new TrainerBattleMenu098(session.Events!);
+        var result = Assert.IsType<CampaignBattleSnapshot>(menu.Snapshot);
+        Assert.Equal(trainer.Request!.ExecutionId, result.ExecutionId);
+        Assert.Equal("Won", result.Outcome);
+        Assert.False(menu.Handle(result.ExecutionId, result.Revision, CampaignBattleCommand.Confirm));
         Assert.All(session.Party.Slots.OfType<PartyPokemon>(), member => Assert.True(member.Pokemon.Level >= 7));
         Assert.Equal(0u, session.GameState.Wallet.Money);
         ConfirmTrainer(session);
@@ -559,9 +569,13 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Contains("FLAG_NATIVE_BIT_1895", session.WorldSnapshot.Flags);
         session.Tick(null);
         Assert.True(session.EvolutionOwnsInput105);
+        Assert.True(session.BattleEvolutionOwnsInput105);
+        Assert.Equal(result.ExecutionId, menu.Snapshot?.ExecutionId);
         var random = session.GameState.Random;
         for (int draw = 0; draw < 320; draw++) random.Next16();
         Assert.Equal(2, CompleteEvolution(session).Count);
+        Assert.False(session.BattleEvolutionOwnsInput105);
+        Assert.Null(menu.Snapshot);
         for (int tick = 0; tick < 32 && session.Events!.IsActive; tick++)
         {
             if (session.Events.Snapshot.Dialogue is not null) ConfirmTrainer(session);

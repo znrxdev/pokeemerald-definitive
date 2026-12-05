@@ -65,6 +65,7 @@ public partial class TraversalHost
             return true;
         }
         if(HandleCampaignSceneKey(code))return true;
+        if (_session.Events?.TrainerBattles?.Phase == TrainerCampaignPhase098.DefeatText) return false;
         if (_trainerMenu?.Snapshot is not { } snapshot) return false;
         CampaignBattleCommand? command = code switch
         {

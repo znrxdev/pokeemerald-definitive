@@ -29,7 +29,7 @@ public partial class EvolutionGallery105 : Control
         {
             var args = OS.GetCmdlineUserArgs();
             if (args.Contains("--evolution-gallery-static"))
-                _cases = [new("static-portrait", 0x12345678, null, SpeciesId.Treecko, 16, 65, SpeciesId.Grovyle)];
+                _cases = [new("static-front", 0x12345678, null, SpeciesId.Treecko, 16, 65, SpeciesId.Grovyle)];
             if (!args.Any(arg => arg.StartsWith("--save-dir=")) || !args.Any(arg => arg.StartsWith("--evidence-dir=")))
                 throw new InvalidOperationException("Evolution fixtures require private directories.");
             _output = args.First(arg => arg.StartsWith("--evidence-dir=")).Split('=', 2)[1];
@@ -84,7 +84,7 @@ public partial class EvolutionGallery105 : Control
                 if (!_batch.Complete) throw new InvalidDataException("Evolution did not settle its party owner.");
                 if (_cases[_case].Expected is { } expectedSpecies &&
                     _state.Party.Slots[0]?.Pokemon.Species != expectedSpecies)
-                    throw new InvalidDataException("The portrait fixture did not evolve into the expected species.");
+                    throw new InvalidDataException("The static-front fixture did not evolve into the expected species.");
                 var expected = new Sfc32Random();
                 expected.Restore(_initial);
                 int count = _cases[_case].Cancel.HasValue ? 0 : 160;

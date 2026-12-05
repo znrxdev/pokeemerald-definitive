@@ -10,7 +10,7 @@ internal sealed class GodotBattleFormCatalog
     private const string Directory = "user://battle-forms/";
     private sealed record Document(int Schema, Entry[] Forms);
     private sealed record Entry(ushort Form, string Provenance);
-    private readonly Dictionary<(SpeciesId, bool), Texture2D> _portraits = [];
+    private readonly Dictionary<(SpeciesId Species, bool Player, bool Shiny), BattleSpriteTexture> _sprites = [];
     public IReadOnlyList<BattleFormRule> Rules { get; } = [];
 
     public GodotBattleFormCatalog()
@@ -35,7 +35,7 @@ internal sealed class GodotBattleFormCatalog
         }
         catch (Exception error) when (error is JsonException or InvalidDataException or ArgumentException or KeyNotFoundException)
         {
-            _portraits.Clear();
+            _sprites.Clear();
             GD.PushWarning("Local battle forms were ignored: " + error.Message);
         }
     }
@@ -44,7 +44,7 @@ internal sealed class GodotBattleFormCatalog
     {
         var formSpecies = (SpeciesId)entry.Form;
         if (string.IsNullOrWhiteSpace(entry.Provenance))
-            throw new InvalidDataException($"Battle form {entry.Form} has no portrait provenance.");
+            throw new InvalidDataException($"Battle form {entry.Form} has no sprite provenance.");
         var rule = ReviewedMegaForms.Rules.SingleOrDefault(rule => rule.FormSpecies == formSpecies);
         if (rule is null)
         {
@@ -52,28 +52,27 @@ internal sealed class GodotBattleFormCatalog
             return null;
         }
 
-        if (LoadPortrait($"{entry.Form}.png") is not { } normal)
+        foreach (bool shiny in new[] { false, true })
         {
-            GD.PushWarning($"Local battle form {entry.Form} has no compatible normal portrait.");
-            return null;
+            string palette = shiny ? "-shiny" : "";
+            Register(formSpecies, true, shiny, $"{entry.Form}-back{palette}.png");
+            if (!Register(formSpecies, false, shiny, $"{entry.Form}-front{palette}.png"))
+                Register(formSpecies, false, shiny, $"{entry.Form}{palette}.png"); // Legacy files are front views only.
         }
-        _portraits.Add((formSpecies, false), normal);
-        if (LoadPortrait($"{entry.Form}-shiny.png") is { } shiny) _portraits.Add((formSpecies, true), shiny);
-        return rule;
+        return _sprites.ContainsKey((formSpecies, true, false)) || _sprites.ContainsKey((formSpecies, true, true)) ? rule : null;
     }
 
     public bool CanPresent(PartyPokemon member, SpeciesId form) =>
-        _portraits.ContainsKey((form, PokemonAppearanceRules002.IsShiny(member) == true));
+        _sprites.ContainsKey((form, true, PokemonAppearanceRules002.IsShiny(member) == true));
 
-    public Texture2D? Portrait(SpeciesId species, bool shiny) => _portraits.GetValueOrDefault((species, shiny));
+    public BattleSpriteTexture? Sprite(SpeciesId species, bool player, bool shiny) =>
+        _sprites.GetValueOrDefault((species, player, shiny));
 
-    private static Texture2D? LoadPortrait(string name)
+    private bool Register(SpeciesId species, bool player, bool shiny, string name)
     {
-        string file = Directory + name;
-        if (!Godot.FileAccess.FileExists(file)) return null;
-        using var image = new Image();
-        return image.Load(file) == Error.Ok && image.GetWidth() == 64 && image.GetHeight() == 64 &&
-            image.DetectAlpha() != Image.AlphaMode.None && image.GetUsedRect().HasArea()
-            ? ImageTexture.CreateFromImage(image) : null;
+        string resource = Directory + name;
+        if (GodotBattleSpriteCatalog.LoadFrame(resource) is not { } texture) return false;
+        _sprites.Add((species, player, shiny), new(texture, resource));
+        return true;
     }
 }

@@ -25,8 +25,9 @@ public sealed partial class TraversalSession
             Events is not { IsActive: true, TrainerBattles: { Phase: TrainerCampaignPhase098.Lost, Request: { } request } } ||
             Events.Snapshot.ExecutionId != executionId || request.ExecutionId != executionId)
             return false;
-        if (QueueEvolution105(new(GameState, Events.TrainerBattles!.EvolutionEntry105),
-            () => BeginWhiteout(executionId, () => Events.ReleaseTrainerForWhiteout098(executionId)))) return true;
+        var trainer = Events.TrainerBattles;
+        if (QueueEvolution105(trainer.Evolutions105 ?? new(GameState, trainer.EvolutionEntry105),
+            () => BeginWhiteout(executionId, () => Events.ReleaseTrainerForWhiteout098(executionId)), fromBattle: true)) return true;
         return BeginWhiteout(executionId,()=>Events.ReleaseTrainerForWhiteout098(executionId));
     }
     private bool BeginWhiteout(string owner,Action releaseOwner)

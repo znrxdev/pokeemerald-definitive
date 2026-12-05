@@ -1,27 +1,22 @@
 using Emerald.Application;
 using Emerald.Core;
 using Godot;
-using System.Text.Json;
 
 /// <summary>Original evolution scene pixels driven by Application's source clock.</summary>
 public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
 {
     private const string Root = "res://EvolutionOriginal105/";
     private EvolutionScene105? _scene;
-    private readonly Dictionary<string, Image> _images = [];
+    private readonly Dictionary<ulong, Image> _images = [];
     private readonly Dictionary<string, Texture2D> _frames = [];
     private SourceMenuArt001 _art = null!;
-    private Texture2D _plain = null!, _message = null!, _sparkle = null!, _arrow = null!;
+    private Texture2D _message = null!, _sparkle = null!, _arrow = null!;
     private CampaignServicesOverlay001 _summary = null!;
-    private ImageTexture? _background;
-    private byte[] _inner = [], _outer = [];
-    private int[][][] _palettes = [];
-    private int[][] _introPalette = [];
-    private string? _backgroundKey;
     public IReadOnlyList<object> Geometry => _geometry;
     private readonly List<object> _geometry = [];
     private readonly NativePaletteCache008 _palette = new();
     private int _globalBlack;
+    internal Func<SpeciesId, BattleDisplayGender001, bool, Texture2D?>? BattleFront { get; init; }
 
     public Texture2D PaletteTexture005(Texture2D texture, bool sprite = false) =>
         _palette.Texture(texture, _globalBlack);
@@ -39,19 +34,9 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
         TextureFilter = TextureFilterEnum.Nearest;
         Size = new(240, 160);
         _art = new();
-        _plain = GD.Load<Texture2D>(Root + "plain-background.png");
         _message = GD.Load<Texture2D>("res://BattleOriginal008/message-frame.png");
         _sparkle = GD.Load<Texture2D>(Root + "sparkle.png");
         _arrow = GD.Load<Texture2D>("res://BattleOriginal008/continue-arrow008.png");
-        using var inner = GD.Load<Texture2D>(Root + "bg-inner-indices.png").GetImage();
-        using var outer = GD.Load<Texture2D>(Root + "bg-outer-indices.png").GetImage();
-        inner.Convert(Image.Format.Rgba8);
-        outer.Convert(Image.Format.Rgba8);
-        _inner = inner.GetData();
-        _outer = outer.GetData();
-        using var palette = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(Root + "palette.json"));
-        _palettes = palette.RootElement.GetProperty("StageColors").Deserialize<int[][][]>()!;
-        _introPalette = palette.RootElement.GetProperty("IntroColors").Deserialize<int[][]>()!;
         _summary = new();
         AddChild(_summary);
         Present(null);
@@ -63,7 +48,6 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
         {
             foreach (var frame in _frames.Values) frame.Dispose();
             _frames.Clear();
-            _backgroundKey = null;
         }
         _scene = scene;
         Visible = scene is not null;
@@ -79,47 +63,22 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
             ? SourceEvolutionPresentation105.FadeCoefficientAt(scene.PhaseTick, 0,
                 scene.Phase == EvolutionPhase105.FadeIn ? 16 : 0,
                 scene.Phase == EvolutionPhase105.FadeIn ? 0 : 16) : 0;
-        DrawTexture(_plain, Vector2.Zero);
-        var graphics = scene.Graphics;
-        if (graphics is { } frame)
+        DrawRect(new(Vector2.Zero, Size), Colors.Black);
+        if (scene.Phase == EvolutionPhase105.Transformation && scene.Graphics is { } frame)
         {
-            if (frame.Background.Visible)
+            DrawCreature(scene.AfterArt, scene.Proposal.After, frame.Post);
+            DrawCreature(scene.BeforeArt, scene.Proposal.Before, frame.Pre);
+            foreach (var particle in frame.Particles.OrderByDescending(value => value.Subpriority)
+                         .ThenByDescending(value => value.Ordinal))
             {
-                DrawRect(new(0, 0, 240, 112), Colors.Black);
-                DrawMovingBackground(frame.Background);
+                var texture = Sprite(_sparkle, 8, 8, particle.MatrixCoefficient, 0, 0,
+                    particle.MatrixCoefficient, frame.ParticleWhiteCoefficient);
+                DrawTexture(texture, new(particle.X - 4, particle.Y - 4));
+                _geometry.Add(new { Kind = "sparkle", Family = particle.Kind, particle.Ordinal,
+                    particle.X, particle.Y, particle.MatrixCoefficient });
             }
-            else
-            {
-                if (frame.PlainWhiteCoefficient > 0)
-                    DrawTexture(_palette.Texture(_plain, frame.PlainWhiteCoefficient, 31), Vector2.Zero);
-                if (frame.PlainBlackCoefficient > 0)
-                    DrawTexture(_palette.Texture(_plain, frame.PlainBlackCoefficient), Vector2.Zero);
-            }
-            if (scene.Phase is EvolutionPhase105.Transformation)
-            {
-                DrawCreature(scene.AfterArt, scene.Proposal.After, frame.Post);
-                DrawCreature(scene.BeforeArt, scene.Proposal.Before, frame.Pre);
-                foreach (var particle in frame.Particles.OrderByDescending(value => value.Subpriority)
-                             .ThenByDescending(value => value.Ordinal))
-                {
-                    var texture = Sprite(_sparkle, 8, 8, particle.MatrixCoefficient, 0, 0,
-                        particle.MatrixCoefficient, frame.ParticleWhiteCoefficient);
-                    DrawTexture(texture, new(particle.X - 4, particle.Y - 4));
-                    _geometry.Add(new { Kind = "sparkle", Family = particle.Kind, particle.Ordinal,
-                        particle.X, particle.Y, particle.MatrixCoefficient });
-                }
-            }
-            else DrawCurrentFront(scene);
         }
-        else
-        {
-            if (scene.Phase == EvolutionPhase105.BackdropFade)
-            {
-                int black = SourceEvolutionPresentation105.FadeCoefficientAt(scene.PhaseTick, 4, 0, 16);
-                DrawTexture(_palette.Texture(_plain, black), Vector2.Zero);
-            }
-            DrawCurrentFront(scene);
-        }
+        else DrawCurrentFront(scene);
 
         DrawTexture(_message, new(0, 112));
         string text = Wrap(scene.Text);
@@ -138,41 +97,6 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
             _art.Text(this, "YES\nNO", 194, 80, "normal", new("606060"), new("d8d8d8"));
             _art.Selector(this, 184, scene.Yes ? 80 : 96, new("606060"), new("d8d8d8"));
         }
-    }
-
-    private void DrawMovingBackground(SourceEvolutionPresentation105.BackgroundFrame frame)
-    {
-        string key = $"{frame.PaletteRow}/{frame.InnerX}/{frame.InnerY}/{frame.OuterX}/{frame.OuterY}/{frame.WhiteCoefficient}";
-        if (_backgroundKey != key)
-        {
-            var palette = frame.PaletteRow < 0 ? _introPalette : _palettes[frame.PaletteRow];
-            var pixels = new byte[240 * 112 * 4];
-            for (int y = 0; y < 112; y++)
-            for (int x = 0; x < 240; x++)
-            {
-                int a = _inner[(((y + frame.InnerY) & 255) * 256 + ((x + frame.InnerX) & 255)) * 4];
-                int b = _outer[(((y + frame.OuterY) & 255) * 256 + ((x + frame.OuterX) & 255)) * 4];
-                if (a == 0 && b == 0) continue;
-                int offset = (y * 240 + x) * 4;
-                for (int channel = 0; channel < 3; channel++)
-                {
-                    int first = palette[a][channel];
-                    int second = palette[b][channel];
-                    first += (31 - first) * frame.WhiteCoefficient >> 4;
-                    second += (31 - second) * frame.WhiteCoefficient >> 4;
-                    int c = a == 0 ? second : b == 0 ? first : (first * 8 + second * 8) >> 4;
-                    pixels[offset + channel] = Expand(c);
-                }
-                pixels[offset + 3] = 255;
-            }
-            using var image = Image.CreateFromData(240, 112, false, Image.Format.Rgba8, pixels);
-            if (_background is null) _background = ImageTexture.CreateFromImage(image);
-            else _background.Update(image);
-            _backgroundKey = key;
-        }
-        DrawTexture(_background!, Vector2.Zero);
-        _geometry.Add(new { Kind = "background", frame.PaletteRow, frame.InnerX, frame.InnerY,
-            frame.OuterX, frame.OuterY, frame.WhiteCoefficient });
     }
 
     private void DrawCreature(EvolutionSpeciesArt105? art, PartyPokemon member,
@@ -202,7 +126,7 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
         if (art is null)
         {
             DrawTexture(texture, new(88, 32));
-            _geometry.Add(new { Kind = "front-portrait", Species = (ushort)member.Pokemon.Species, texture.ResourcePath });
+            _geometry.Add(new { Kind = "front-static", Species = (ushort)member.Pokemon.Species, texture.ResourcePath });
             return;
         }
         var motion = new SourceEntryMotion002(member.Pokemon.Species, false, member.Personality, age >= 0);
@@ -217,7 +141,7 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
         _geometry.Add(new { Kind = "front-animation", Species = (ushort)member.Pokemon.Species, age, graphic });
     }
 
-    private static Texture2D? FrontTexture(EvolutionSpeciesArt105? art, PartyPokemon member, bool second)
+    private Texture2D? FrontTexture(EvolutionSpeciesArt105? art, PartyPokemon member, bool second)
     {
         bool shiny = PokemonAppearanceRules002.IsShiny(member) == true;
         var species = member.Pokemon.Species;
@@ -231,7 +155,9 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
                 resource = second ? shiny ? art.ShinyFemaleFrontSecondResource : art.FemaleFrontSecondResource
                     : shiny ? art.ShinyFemaleFrontResource : art.FemaleFrontResource;
         }
-        return SpeciesPortraitTexture.TryLoad(resource) ?? SpeciesPortraitTexture.Find(species, gender, shiny);
+        return SpeciesPortraitTexture.TryLoad(resource) ?? BattleFront?.Invoke(species, gender, shiny)
+            ?? (!shiny && SharedBattleFrontFrames.Resources.TryGetValue(species, out var shared)
+                ? SpeciesPortraitTexture.TryLoad(shared) : null);
     }
 
     private Texture2D Sprite(Texture2D original, int sourceSize, int canvasSize,
@@ -239,12 +165,12 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
     {
         string key = $"{original.GetInstanceId()}/{canvasSize}/{pa}/{pb}/{pc}/{pd}/{white}";
         if (_frames.TryGetValue(key, out var frame)) return frame;
-        string resource = original.ResourcePath;
-        if (!_images.TryGetValue(resource, out var image))
+        ulong textureId = original.GetInstanceId();
+        if (!_images.TryGetValue(textureId, out var image))
         {
             image = original.GetImage();
             image.Convert(Image.Format.Rgba8);
-            _images.Add(resource, image);
+            _images.Add(textureId, image);
         }
         using var sample = NativeObjAffineSampler002.Raster(image, sourceSize, sourceSize, canvasSize, canvasSize, pa, pb, pc, pd);
         if (white != 0)
@@ -286,7 +212,6 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
     {
         foreach (var texture in _frames.Values) texture.Dispose();
         foreach (var image in _images.Values) image.Dispose();
-        _background?.Dispose();
         _palette.Clear();
     }
 }

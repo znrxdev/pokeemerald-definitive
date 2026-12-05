@@ -96,8 +96,12 @@ public sealed partial class TraversalSession
             FinishWildTelevision002();
             LastWildResults=WildMenu.Results.ToArray();
             if (WildBattle!.Outcome != EncounterOutcome.Interrupted &&
-                QueueEvolution105(new(GameState, WildBattle.EvolutionEntry105), FinishWildReturn105))
-            { WildMenu = null; return true; }
+                QueueEvolution105(new(GameState, WildBattle.EvolutionEntry105), FinishWildReturn105, fromBattle: true))
+            {
+                WildEvolutionResult105 = WildMenu.Snapshot;
+                WildMenu = null;
+                return true;
+            }
             FinishWildReturn105();
         }
         return true;

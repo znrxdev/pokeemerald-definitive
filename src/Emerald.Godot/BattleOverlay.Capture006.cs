@@ -39,7 +39,10 @@ public partial class BattleOverlay066
         string name = SourceBattleSpecies002.ArtKey(species);
         var entry = _captureDex006[name];
         DrawTexture(CaptureTexture006((Engine.GetPhysicsFrames() & 16) == 0 ? "dex-alt" : "dex"), Vector2.Zero);
-        DrawCaughtSprite008(species,48,56);
+        bool shiny = _snapshot?.OpponentShiny002 == true;
+        var portrait = shiny ? SpeciesPortraitTexture.Find(species, _snapshot?.OpponentGender, true)
+            : SpeciesPortraitTexture.TryLoad($"res://PokedexOriginal002/species/{entry.Number}.png");
+        DrawCaughtSprite008(portrait,48,56);
         DrawTexture(CaptureTexture006("footprint-" + name), new(200, 64));
         const string title = "POKéDEX registration completed.";
         Text(title, (240 - _font.Measure(title)) / 2, 0, 240);
@@ -53,10 +56,10 @@ public partial class BattleOverlay066
         _font.Draw(this, entry.Description, (240 - _font.Measure(entry.Description)) / 2, 95);
     }
 
-    private void DrawCaughtSprite008(SpeciesId species,int x,int y)
+    private void DrawCaughtSprite008(Texture2D? sprite,int x,int y)
     {
         if(DexFrame008 is {} frame){x=frame.X;y=frame.Y;}
-        if (SpriteFor(species, false)?.Texture is not { } sprite) return;
+        if (sprite is null) return;
         base.DrawTexture(PaletteTexture005(sprite,true),new Vector2(x,y)-sprite.GetSize()/2);
     }
 

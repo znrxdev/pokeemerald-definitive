@@ -19,7 +19,10 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
     {
         get
         {
-            if(!events.IsActive||events.TrainerBattles is not{Phase:TrainerCampaignPhase098.Active,ActiveSession:{} session} campaign)return null;
+            if (!events.IsActive || events.TrainerBattles is not { ActiveSession: { } session } campaign) return null;
+            bool postBattle = campaign.Phase != TrainerCampaignPhase098.Active;
+            if (postBattle && (campaign.Phase is not (TrainerCampaignPhase098.DefeatText or TrainerCampaignPhase098.Evolving105 or TrainerCampaignPhase098.Lost) ||
+                campaign.Evolutions105?.Current is null)) return null;
             string owner=events.Snapshot.ExecutionId!;
             if(_owner!=owner){_owner=owner;_phase="Actions";_action=_move=0;_megaSelected=false;_bag=new();_partyMenu005=null;_revision++;}
             var battle=session.Battle;
@@ -38,9 +41,13 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
                 _=>[]
             };
             string phase = _phase == "Actions" && battle.RequiredMove(true) is not null ? "LockedMove" : _phase;
+            var defeat = postBattle ? events.Snapshot.Dialogue : null;
+            if (postBattle) phase = defeat?.TextComplete == true ? "Message" : "PostBattle105";
             bool megaAvailable = phase == "Moves" && campaign.CanChooseBattleForm;
-            return new(owner,_revision,phase,0,true,_action,_move,_message,
-                battle.Player.Species,battle.Opponent.Species,battle.Player.Level,battle.Opponent.Level,battle.PlayerHp,battle.Player.CalculateStats().Hp,battle.OpponentHp,battle.Opponent.CalculateStats().Hp,moves,session.Phase.ToString(),campaign.RandomState,choices.Length==0?null:choices.Skip(_selection/4*4).Take(4).ToArray(),_selection%4)
+            string message = postBattle ? (defeat?.VisibleText ?? defeat?.Text ?? "") : _message;
+            return new(owner,defeat?.Revision??_revision,phase,0,true,_action,_move,message,
+                battle.Player.Species,battle.Opponent.Species,battle.Player.Level,battle.Opponent.Level,battle.PlayerHp,battle.Player.CalculateStats().Hp,battle.OpponentHp,battle.Opponent.CalculateStats().Hp,moves,session.Phase.ToString(),campaign.RandomState,
+                postBattle || choices.Length == 0 ? null : choices.Skip(_selection / 4 * 4).Take(4).ToArray(), _selection % 4)
             {
                 PlayerAirborne002=battle.PlayerAirborne002,OpponentAirborne002=battle.OpponentAirborne002,
                 MegaAvailable=megaAvailable,MegaSelected=megaAvailable && _megaSelected,
@@ -59,14 +66,15 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
                 PlayerExperience=BattleExperienceView001.From(campaign.Party.Active!.Pokemon),
                 PlayerGender=BattleCardData001.Gender(campaign.Party.Active!.Personality,battle.Player.GetSpeciesFacts().GenderRatio),
                 OpponentGender=BattleCardData001.Gender(session.TrainerParty.Active!.Personality,battle.Opponent.GetSpeciesFacts().GenderRatio),
-                Bag005=_phase=="Bag"?_bag.View(campaign.Inventory!,campaign.RegisteredKeyItem002):null,
-                ItemTargetSlot005=_phase=="ItemTarget"?ItemTargets[_selection]:null,
-                Party005=_phase is "Party" or "Forced"?_partyMenu005!.Snapshot(_revision):null
+                Bag005=phase=="Bag"?_bag.View(campaign.Inventory!,campaign.RegisteredKeyItem002):null,
+                ItemTargetSlot005=phase=="ItemTarget"?ItemTargets[_selection]:null,
+                Party005=phase is "Party" or "Forced"?_partyMenu005!.Snapshot(_revision):null
             };
         }
     }
     public bool Handle(string owner,long revision,CampaignBattleCommand command)
     {
+        if (events.TrainerBattles?.Phase != TrainerCampaignPhase098.Active) return false;
         var snapshot=Snapshot;
         if(snapshot is null||snapshot.ExecutionId!=owner||snapshot.Revision!=revision||snapshot.Phase=="ProgressionGap")return false;
         if (command == CampaignBattleCommand.ToggleMega)

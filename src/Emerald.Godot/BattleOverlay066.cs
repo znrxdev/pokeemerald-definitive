@@ -5,7 +5,7 @@ using Emerald.Core;
 /// <summary>The existing battle view, driven exclusively by Application snapshots.</summary>
 public partial class BattleOverlay066 : Control
 {
-    private sealed record SpriteSource(Texture2D Texture, BattleRect Ink);
+    private sealed record SpriteSource(Texture2D Texture, BattleRect Ink, string Resource);
     private CampaignBattleSnapshot? _snapshot;
     private SourceBitmapFont066 _font = null!;
     private Texture2D _background = null!, _hud = null!, _opponentHud = null!, _commands = null!, _hpBar008=null!, _expBar008=null!, _hpAlternate008=null!;
@@ -17,6 +17,7 @@ public partial class BattleOverlay066 : Control
     private Texture2D _continueArrow008=null!;
     private string? _arrowOwner008;
     private readonly Dictionary<(SpeciesId Species, bool Player, bool Female, bool Shiny), SpriteSource> _sprites = [];
+    private readonly Dictionary<(SpeciesId Species, bool Player, bool Female, bool Shiny), SpriteSource> _localSprites = [];
     private readonly Dictionary<string, Texture2D> _reactionFrames002 = [];
     public bool ShowSafeAreas { get; set; }
     internal GodotBattleFormCatalog? BattleFormCatalog { get; set; }
@@ -86,36 +87,51 @@ public partial class BattleOverlay066 : Control
         foreach (var (species, art) in SourceBattleSpecies002.ProjectOpponentArt)
             if (!_sprites.ContainsKey((species, false, false, false)))
                 AddSprite(species, false, false, $"res://PokedexOriginal002/species/{art.NationalNumber}.png");
+        foreach (var (species, resource) in SharedBattleFrontFrames.Resources)
+            if (!_sprites.ContainsKey((species, false, false, false)))
+                AddSprite(species, false, false, resource);
+        foreach (var (species, player, female, shiny, texture, resource) in GodotBattleSpriteCatalog.Load())
+            _localSprites.Add((species, player, female, shiny), SpriteFromTexture(texture, resource));
     }
     private void AddSprite(SpeciesId species, bool player, bool female, string resource, bool shiny=false)
     {
         var texture = GD.Load<Texture2D>(resource)
             ?? throw new InvalidDataException("Missing verified original battle resource: " + resource);
-        _sprites.Add((species, player, female, shiny), SpriteFromTexture(texture));
+        _sprites.Add((species, player, female, shiny), SpriteFromTexture(texture, resource));
     }
 
-    private static SpriteSource SpriteFromTexture(Texture2D texture)
+    private static SpriteSource SpriteFromTexture(Texture2D texture, string resource)
     {
         using var image = texture.GetImage();
         var ink = image.GetUsedRect();
-        return new(texture, new(ink.Position.X, ink.Position.Y, ink.Size.X, ink.Size.Y));
+        return new(texture, new(ink.Position.X, ink.Position.Y, ink.Size.X, ink.Size.Y), resource);
     }
 
-    private readonly Dictionary<(SpeciesId, BattleDisplayGender001?, bool), SpriteSource?> _staticSprites = [];
+    private readonly Dictionary<(SpeciesId Species, bool Player, bool Shiny), SpriteSource> _formSprites = [];
 
     private SpriteSource? SpriteFor(SpeciesId species, bool player)
     {
         var gender = player ? _snapshot?.PlayerGender : _snapshot?.OpponentGender;
         bool shiny=(player?_snapshot?.PlayerShiny002:_snapshot?.OpponentShiny002)==true;
-        if (gender == BattleDisplayGender001.Female && _sprites.TryGetValue((species, player, true, shiny), out var female))
+        if (BaseSpriteFor(species, player, gender, shiny) is { } original) return original;
+        var key = (species, player, shiny);
+        if (!_formSprites.TryGetValue(key, out var form) &&
+            BattleFormCatalog?.Sprite(species, player, shiny) is { } pose)
+            _formSprites[key] = form = SpriteFromTexture(pose.Texture, pose.Resource);
+        if (form is not null) return form;
+        return _localSprites.GetValueOrDefault((species, player, false, shiny));
+    }
+
+    internal Texture2D? EvolutionFront(SpeciesId species, BattleDisplayGender001 gender, bool shiny) =>
+        (BaseSpriteFor(species, false, gender, shiny) ?? _localSprites.GetValueOrDefault((species, false, false, shiny)))?.Texture;
+
+    private SpriteSource? BaseSpriteFor(SpeciesId species, bool player, BattleDisplayGender001? gender, bool shiny)
+    {
+        if (gender == BattleDisplayGender001.Female &&
+            (_sprites.TryGetValue((species, player, true, shiny), out var female) ||
+             _localSprites.TryGetValue((species, player, true, shiny), out female)))
             return female;
-        if (_sprites.TryGetValue((species, player, false, shiny), out var original)) return original;
-        var key = (species, gender, shiny);
-        if (!_staticSprites.TryGetValue(key, out var portrait))
-            _staticSprites[key] = portrait = (BattleFormCatalog?.Portrait(species, shiny) ??
-                SpeciesPortraitTexture.Find(species, gender, shiny)) is { } texture
-                ? SpriteFromTexture(texture) : null;
-        return portrait;
+        return _sprites.GetValueOrDefault((species, player, false, shiny));
     }
 
     public void Present(CampaignBattleSnapshot? snapshot)
@@ -161,7 +177,7 @@ public partial class BattleOverlay066 : Control
         if(s.CaptureDisplay008 is {} captured)
         {
             DrawTexture(_background,Vector2.Zero);
-            DrawCaughtSprite008(captured,120,80);
+            DrawCaughtSprite008(SpriteFor(captured, false)?.Texture,120,80);
             DrawTexture(_commands,new(BattleLayout001.Commands.X,BattleLayout001.Commands.Y));Menu(s);
             return;
         }
@@ -240,7 +256,11 @@ public partial class BattleOverlay066 : Control
     {
         if(Visual003 is {Event:{Kind:BattleVisualKind003.HitFeedback104} feedback} hit&&
             feedback.Actor==(player?0:1)&&!SourceTacklePresentation104.TargetVisibleDuringHitFeedback(hit.Tick))return;
-        if (SpriteFor(species, player) is not { } source) return;
+        if (SpriteFor(species, player) is not { } source)
+        {
+            _geometry.Add(new { kind = "battler-sprite-unavailable", species, player });
+            return;
+        }
         var reactionView = Visual003?.Knockout002?.LastOrDefault(view => view.Reaction.Actor == (player ? 0 : 1));
         bool shiny = (player ? _snapshot?.PlayerShiny002 : _snapshot?.OpponentShiny002) == true;
         bool female = (player ? _snapshot?.PlayerGender : _snapshot?.OpponentGender) == BattleDisplayGender001.Female;
@@ -248,7 +268,8 @@ public partial class BattleOverlay066 : Control
             ?entry.Animation.FrameResourceAt(entry.Tick,shiny,female):null;
         if(!player&&NativeWild002 is { } wildEntry)
             entryResource=wildEntry.Animation.FrameResourceAt(wildEntry.Tick,shiny,female);
-        if ((entryResource??reactionView?.Reaction.FrameResourceAt(reactionView.Tick, shiny, female)) is { } resource)
+        if (source.Resource.StartsWith("res://", StringComparison.Ordinal) &&
+            (entryResource ?? reactionView?.Reaction.FrameResourceAt(reactionView.Tick, shiny, female)) is { } resource)
         {
             if (!_reactionFrames002.TryGetValue(resource, out var texture))
             {
@@ -257,7 +278,7 @@ public partial class BattleOverlay066 : Control
                     throw new InvalidDataException("Source reaction frame must retain its native canvas.");
                 _reactionFrames002.Add(resource, texture);
             }
-            source = source with { Texture = texture };
+            source = source with { Texture = texture, Resource = resource };
         }
         var placed=BattleLayout001.Place(source.Ink,player);
         int drawnHeight=player?Math.Clamp(BattleLayout001.Commands.Y-placed.DrawY,0,source.Texture.GetHeight()):source.Texture.GetHeight();
@@ -327,7 +348,7 @@ public partial class BattleOverlay066 : Control
                 base.DrawTextureRectRegion(texture,new(position,size),new(0,0,source.Texture.GetWidth(),crop),new Color(1,1,1,visual.Alpha));
             }
         }
-        _geometry.Add(new{kind="battler",species,player,originalInk=source.Ink,placement=placed,
+        _geometry.Add(new{kind="battler",species,player,resource=source.Resource,originalInk=source.Ink,placement=placed,
             withinSafeArea=(player?BattleLayout001.PlayerArea:BattleLayout001.OpponentArea).Contains(placed.Visible),
             intersectsCommands=placed.Visible.Intersects(BattleLayout001.Commands),nativeScale=1,
             intentionalForegroundOcclusion=placed.HiddenBottomPixels,drawnSourceHeight=drawnHeight});

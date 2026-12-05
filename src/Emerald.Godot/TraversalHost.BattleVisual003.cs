@@ -17,7 +17,7 @@ public partial class TraversalHost
     private long _visualTicks003;
     private string? _resolvedTurnMenu008;
     private CampaignBattleSnapshot? RawBattle003()=>_session.Events?.WallyTutorial002 is {IsActive:true} tutorial
-        ?tutorial.Snapshot:_session.WildMenu?.Snapshot??_session.Events?.StarterBattle?.Snapshot??_trainerMenu?.Snapshot;
+        ?tutorial.Snapshot:_session.WildMenu?.Snapshot??_session.WildEvolutionResult105??_session.Events?.StarterBattle?.Snapshot??_trainerMenu?.Snapshot;
     private string? CurrentTrainerSymbol003()
     {
         var events=_session.Events;
@@ -260,6 +260,7 @@ public partial class TraversalHost
                 }
                 _battleVisual003.Commit(before,after,turn,capture,settled,partyMembersBefore,_session.Party.Slots);
                 if(turn is not null && (before.Phase is ("Moves" or "LockedMove") || turn.Value.PlayerItem002?.StatChange is not null)
+                    && _session.Events?.TrainerBattles?.Phase != TrainerCampaignPhase098.DefeatText
                     && after?.Phase=="Message")_resolvedTurnMenu008=after.ExecutionId;
                 _visualLockedRandom003=null;PresentBattle003();
             }

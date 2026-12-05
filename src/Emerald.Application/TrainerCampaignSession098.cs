@@ -104,8 +104,8 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
         if (ActiveSession!.Phase != TrainerBattlePhase.Won) throw new InvalidOperationException("Unconfirmed trainer outcome.");
         CommitConfirmedReward();
         _dialogue.Close(); _rollback = null;
-        Evolutions105 = new(_state, _evolutionEntry105);
-        Phase = Evolutions105.Complete && Evolutions105.Deferred107.Count == 0
+        var evolutions = Evolutions105 ?? throw new InvalidOperationException("The trainer evolution result is unavailable.");
+        Phase = evolutions.Complete && evolutions.Deferred107.Count == 0
             ? TrainerCampaignPhase098.Completed : TrainerCampaignPhase098.Evolving105;
     }
 
@@ -159,10 +159,13 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
 
     private void ObserveOutcome()
     {
-        _state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterSeen(ActiveSession!.Battle.Opponent.Species);
-        if (ActiveSession!.Phase == TrainerBattlePhase.Won)
+        var session = ActiveSession!;
+        _state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterSeen(session.Battle.Opponent.Species);
+        if (session.Phase is TrainerBattlePhase.Won or TrainerBattlePhase.Lost or TrainerBattlePhase.Draw)
+            Evolutions105 = new(_state, _evolutionEntry105);
+        if (session.Phase == TrainerBattlePhase.Won)
         { _dialogue.Show(_request!.DefeatText); Phase = TrainerCampaignPhase098.DefeatText; }
-        else if (ActiveSession.Phase is TrainerBattlePhase.Lost or TrainerBattlePhase.Draw)
+        else if (session.Phase is TrainerBattlePhase.Lost or TrainerBattlePhase.Draw)
         { Phase = TrainerCampaignPhase098.Lost; _rollback = null; }
     }
 

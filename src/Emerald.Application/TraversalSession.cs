@@ -208,9 +208,9 @@ public sealed partial class TraversalSession : IEventWarpService
         _tick++;
         if (_followerPersonality.HasValue && FollowerMember is null) SetFollower(null);
         if (EvolutionOwnsInput105) return Snapshot;
-        if (Events?.TrainerBattles is { Phase: TrainerCampaignPhase098.Evolving105, Evolutions105: { } evolution } trainer)
+        if (Events?.TrainerBattles is { Phase: TrainerCampaignPhase098.Evolving105, Evolutions105: { } evolution })
         {
-            if (!QueueEvolution105(evolution, Events.CompleteTrainerEvolution105))
+            if (!QueueEvolution105(evolution, Events.CompleteTrainerEvolution105, fromBattle: true))
                 Events.CompleteTrainerEvolution105();
             return Snapshot;
         }

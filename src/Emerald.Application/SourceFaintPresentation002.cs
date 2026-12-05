@@ -62,7 +62,7 @@ public sealed class SourceFaintPresentation002
         if (actor is not (0 or 1)) throw new ArgumentOutOfRangeException(nameof(actor));
         var species = (actor == 0 ? snapshot.Player : snapshot.Opponent)
             ?? throw new InvalidDataException("Fainted actor has no species.");
-        // Unprofiled species use the same fall with a centered portrait.
+        // An unprofiled battle pose uses the same fall with a neutral starting offset.
         return new(FindPictureYOffset(species, actor == 0) ?? 0, actor == 0, snapshot.CatchTutorial002);
     }
 
