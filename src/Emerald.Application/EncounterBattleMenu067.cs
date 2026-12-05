@@ -8,6 +8,8 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
     private string _phase="Actions",_message=$"Wild {SpeciesCatalog.Get(battle.Battle.Opponent.Species).Name} appeared!";
     private int _selection,_action,_move;
     private bool _megaSelected;
+    private bool _progressionGapShown;
+    private int _unavailableMoveNumber;
     private ItemId _item;
     private int _targetSlot;
     private long _revision,_battleRevision=battle.Revision;
@@ -37,7 +39,7 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
             var state=battle.Battle;var labels=Labels;
             var moves=battle.Session.Phase==PartyBattlePhase.Captured?[]:state.PlayerActionMoves.Select(id=>new CampaignMoveView(id,MoveCatalog.Get(id).Name,id==MoveId.Struggle?(byte)1:state.PlayerPp[id],
                 id==MoveId.Struggle?(byte)1:battle.Party.Active!.Moves.First(move=>move.MoveId==(int)id).MaxPp){Type=MoveCatalog.Get(id).Type}).ToArray();
-            string message=CaptureMessage006()??(_phase=="Placement"?"Add the caught POKéMON to your party?":_phase=="BoxParty"?"Choose a POKéMON to send to the PC.":_phase=="Result"?battle.ProgressionGap is null?battle.Outcome switch{EncounterOutcome.Won=>"You won the battle!",EncounterOutcome.Captured=>battle.CapturedBoxSlot is{} box?$"The POKéMON was sent to Box {box.Box+1}!":"The POKéMON joined your party!",EncounterOutcome.Escaped=>"Got away safely!",EncounterOutcome.Lost=>"You are out of usable POKéMON!",_=>"The battle has ended."}:"Battle progression is pending.":_message);
+            string message=CaptureMessage006()??(_phase=="Placement"?"Add the caught POKéMON to your party?":_phase=="BoxParty"?"Choose a POKéMON to send to the PC.":_phase=="Result"?battle.Outcome switch{EncounterOutcome.Won=>"You won the battle!",EncounterOutcome.Captured=>battle.CapturedBoxSlot is{} box?$"The POKéMON was sent to Box {box.Box+1}!":"The POKéMON joined your party!",EncounterOutcome.Escaped=>"Got away safely!",EncounterOutcome.Lost=>"You are out of usable POKéMON!",_=>"The battle has ended."}:_message);
             string phase = _phase == "Actions" && state.RequiredMove(true) is not null ? "LockedMove" : _phase;
             bool megaAvailable = phase == "Moves" && battle.CanChooseBattleForm;
             return new(battle.Id,_revision,phase,0,true,_action,_move,message,state.Player.Species,state.Opponent.Species,state.Player.Level,state.Opponent.Level,state.PlayerHp,state.Player.CalculateStats().Hp,state.OpponentHp,state.Opponent.CalculateStats().Hp,moves,battle.Outcome.ToString(),battle.RandomState,
@@ -79,6 +81,7 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
         if(_phase=="Message")
         {
             if(command!=CampaignBattleCommand.Confirm)return false;
+            if (ShowProgressionMessage()) { _revision++; return true; }
             if(_capture006 is {Result.Success:true} && battle.Outcome!=EncounterOutcome.AwaitingMoveLearning) BeginCaptureCallbacks006();
             else {_phase=battle.Outcome switch{EncounterOutcome.Active=>"Actions",EncounterOutcome.AwaitingForcedSwitch=>"Forced",EncounterOutcome.AwaitingMoveLearning=>"Learn",EncounterOutcome.AwaitingCapturePlacement=>"Placement",_=>"Result"};_selection=0;}
         }
@@ -191,6 +194,24 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
         }
         _revision++;return true;
     }
+
+    private bool ShowProgressionMessage()
+    {
+        if (!_progressionGapShown && battle.ProgressionGap is { } gap)
+        {
+            Diagnostic = gap;
+            _message = "Battle EXP and EVs could not be awarded.";
+            _progressionGapShown = true;
+            return true;
+        }
+        if (_unavailableMoveNumber >= battle.UnavailableLevelUpMoves.Count) return false;
+        var unavailable = battle.UnavailableLevelUpMoves[_unavailableMoveNumber++];
+        string moveName = MoveCatalog.ValidatedMetadata.TryGetValue((ushort)unavailable.Move, out var metadata)
+            ? metadata.Name : $"move {(ushort)unavailable.Move}";
+        _message = $"{unavailable.MemberName} couldn't learn {moveName} in this build.";
+        return true;
+    }
+
     private EncounterActionResult? Execute(EncounterActionKind kind,MoveId move=default,int slot=-1,ItemId item=default,int moveSlot=-1,bool activateForm=false)
     {
         try

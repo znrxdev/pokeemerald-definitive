@@ -14,6 +14,7 @@ public sealed record EncounterActionResult(bool Accepted,string Reason,long Revi
 {
     public CapturePresentation006? Presentation006 { get; init; }
 }
+public sealed record UnavailableEncounterMove(string MemberName, MoveId Move);
 public sealed record CapturePresentation006(ItemId Ball, ActiveCaptureResult Result, SpeciesId Species,
     uint Personality, bool PreviouslyCaught)
 {
@@ -74,6 +75,7 @@ public sealed partial class EncounterBattleSession067
     public IReadOnlyList<EvolutionEntry105> EvolutionEntry105 { get; }
     public bool RewardsPending=>FatalFailure006 is null&&((!_rewardsSettled&&Session.Phase is PartyBattlePhase.Won or PartyBattlePhase.Captured)||_learning.Count>0||CapturePlacementPending);
     public string? ProgressionGap {get;private set;}
+    public IReadOnlyList<UnavailableEncounterMove> UnavailableLevelUpMoves { get; private set; } = [];
     public int? PendingLearnerSlot=>_learning.Count==0?null:_learning.Keys.Min();
     public MoveId? PendingLearnedMove=>PendingLearnerSlot is {} slot?_learning[slot].PendingMove:null;
     public EncounterOutcome Outcome=>FatalFailure006 is not null?EncounterOutcome.Interrupted:_learning.Count>0?EncounterOutcome.AwaitingMoveLearning:CapturePlacementPending?EncounterOutcome.AwaitingCapturePlacement:Session.Phase switch
@@ -275,27 +277,40 @@ public sealed partial class EncounterBattleSession067
     private void SettleRewards()
     {
         if(_rewardsSettled||Session.Phase is not(PartyBattlePhase.Won or PartyBattlePhase.Captured))return;
-        var planned=new Dictionary<int,PartyExperienceProgressionResult>();
+        var planned = new List<(int Slot, PartyExperienceProgressionResult Result, LevelUpMove[] Learnset)>();
+        var unavailable = new List<UnavailableEncounterMove>();
         try
         {
             foreach(int slot in SourceProgressionRules067.Recipients(Party,_participants))
-                planned.Add(slot,SourceProgressionRules067.Preview(Party.Slots[slot]!,Battle.Opponent,
-                    sharedOnly:!_participants.Contains(slot)));
+            {
+                var member = Party.Slots[slot]!;
+                var moves = SourceProgressionRules067.Learnset(member.Pokemon.Species)
+                    .ToLookup(move => BattleState.HasPrimaryHandler(move.Move));
+                var executable = moves[true].ToArray();
+                var preview = SourceProgressionRules067.Preview(member, Battle.Opponent, executable,
+                    sharedOnly: !_participants.Contains(slot));
+                planned.Add((slot, preview, executable));
+                string name = member.Nickname ?? SpeciesCatalog.Get(member.Pokemon.Species).Name;
+                foreach (var move in moves[false].Where(move => move.Level > preview.OldLevel && move.Level <= preview.NewLevel
+                    && !member.Moves.Any(known => known.MoveId == (int)move.Move)).DistinctBy(move => move.Move))
+                    unavailable.Add(new(name, move.Move));
+            }
         }
         catch(Exception exception) when(exception is NotSupportedException or KeyNotFoundException)
         {
-            // Translate an unavailable source move into a recoverable progression gate.
-            // No EV/EXP mutation has occurred; keep the exact gap visible to UI and reports.
-            ProgressionGap=exception.Message;return;
+            // Missing reward data invalidates the entire preview. The result is
+            // still playable and the player sees why no reward was applied.
+            ProgressionGap = exception.Message;
+            _rewardsSettled = true;
+            return;
         }
-        foreach(var pair in planned)
+        foreach (var (slot, preview, learnset) in planned)
         {
-            int slot=pair.Key;var preview=pair.Value;
             if(slot==Party.ActiveSlot)
             {
                 Battle.AwardEffort(SourceProgressionRules067.YieldFor(Battle.Opponent.Species,Party.Slots[slot]!),252);
                 var owned = Party.Slots[slot]!.Pokemon;
-                Battle.AwardExperience(preview.Member.Pokemon.Experience-owned.Experience,SourceProgressionRules067.Learnset(owned.Species));
+                Battle.AwardExperience(preview.Member.Pokemon.Experience-owned.Experience,learnset);
                 Session.Snapshot();
                 if(Battle.MoveLearning is {Status:MoveLearningStatus.Pending or MoveLearningStatus.NeedsReplacement} active)_learning.Add(slot,active);
             }
@@ -305,6 +320,7 @@ public sealed partial class EncounterBattleSession067
                 if(preview.MoveLearning is {Status:MoveLearningStatus.Pending or MoveLearningStatus.NeedsReplacement} learning)_learning.Add(slot,learning);
             }
         }
+        UnavailableLevelUpMoves = unavailable.AsReadOnly();
         _rewardsSettled=true;ProgressionGap=null;
     }
 }
