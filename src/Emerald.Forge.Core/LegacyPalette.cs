@@ -12,10 +12,12 @@ public static partial class LegacyWorkspace
     public static string? NativeTileIdAt(LegacyMapFile map, int x, int y) =>
         map.Cell(x, y) is { } cell ? MetatileId(cell.MetatileId) : null;
 
-    /// <summary>Adapts integrated terrain art and the supported flower track into 16-pixel Forge tiles.</summary>
+    /// <summary>Adapts integrated terrain and repeating source animations into 16-pixel Forge tiles.</summary>
     public static LegacyTilesetPalette TilePalette(LegacyMapFile map)
     {
         var (atlas, sourceBytes) = ReadAtlas(map);
+        var (contract, artworkSource) = CompletePalette(map, atlas);
+        atlas = artworkSource;
         var representativeCells = new Dictionary<int, (int X, int Y)>();
         foreach (var cell in map.World.Cells)
             representativeCells.TryAdd(cell.MetatileId, (cell.X, cell.Y));
@@ -23,69 +25,74 @@ public static partial class LegacyWorkspace
         var partsByCell = new Dictionary<(int X, int Y), List<DrawCell>>();
         foreach (var cell in representativeCells.Values)
             partsByCell.Add(cell, []);
-        foreach (var part in map.Contract.DrawCells)
+        foreach (var part in contract.DrawCells)
             if (partsByCell.TryGetValue((part.X / 2, part.Y / 2), out var parts))
                 parts.Add(part);
 
-        var indices = map.Contract.Atlas.ToDictionary(part => (part.TileId, part.Palette), part => part.Index);
-        var metatiles = map.Contract.Metatiles.OrderBy(tile => tile.Id).ToArray();
+        var indices = contract.Atlas.ToDictionary(part => (part.TileId, part.Palette), part => part.Index);
+        var metatiles = contract.Metatiles.OrderBy(tile => tile.Id).ToArray();
         int count = metatiles.Length;
         if (count is < 1 or > 4096)
             throw new InvalidDataException("The integrated map must contain 1 to 4096 metatiles.");
 
-        int columns = Math.Min(16, count);
-        var tiles = new NativeTile[count];
-        var artwork = new DrawCell[count][];
-        var flower = map.Contract.Animations.FirstOrDefault(track =>
-            track.Name == "QueueAnimTiles_General_Flower" && track.PeriodTicks == 16 && track.Program is not null);
-        var frames = flower is null || columns < 4 ? new[] { atlas } : FlowerFrames(map, atlas, flower.PeriodTicks);
-        var animatedIndices = flower is null ? [] : map.Contract.Atlas
-            .Where(part => part.TileId >= flower.DestinationTile && part.TileId < flower.DestinationTile + flower.TileCount)
-            .Select(part => part.Index).ToHashSet();
+        int columns = 16;
+        var tiles = new List<NativeTile>();
+        var artwork = new List<(DrawCell[] Parts, int[] Ticks)>();
+        var animations = new LegacyPaletteAnimations(contract, atlas);
         int position = 0;
-        for (int index = 0; index < count; index++)
+        foreach (var metatile in metatiles)
         {
-            var metatile = metatiles[index];
             var parts = representativeCells.TryGetValue(metatile.Id, out var example)
                 ? partsByCell[example].ToArray() : AdditionalMetatileParts(metatile, indices);
-            artwork[index] = parts.OrderByDescending(part => part.Background).ToArray();
-            int frameCount = frames.Length > 1 && parts.Any(part => animatedIndices.Contains(part.AtlasIndex)) ? frames.Length : 1;
-            if (position % columns + frameCount > columns) position += columns - position % columns;
-            tiles[index] = new(MetatileId(metatile.Id), position % columns * CellSize, position / columns * CellSize)
+            string tileId = MetatileId(metatile.Id);
+            AddTile(tileId, parts);
+            var front = parts.Where(part => part.Background == 1).ToArray();
+            if (front.Any(part => animations.Samples.Any(frame => HasVisiblePixels(frame, part))))
             {
-                Animation = frameCount > 1 ? new(frameCount, flower!.PeriodTicks) : null
-            };
+                AddTile(tileId + "-base", parts.Where(part => part.Background != 1).ToArray());
+                AddTile(tileId + "-front", front);
+            }
+        }
+        if (tiles.Count > 4096) throw new InvalidDataException("The layered palette exceeds 4096 declared tiles.");
+        void AddTile(string tileId, DrawCell[] parts)
+        {
+            var (ticks, period) = animations.For(parts);
+            int frameCount = ticks.Length;
+            if (position % columns + frameCount > columns) position += columns - position % columns;
+            tiles.Add(new(tileId, position % columns * CellSize, position / columns * CellSize)
+            {
+                Animation = frameCount > 1 ? new(frameCount, period) : null
+            });
+            artwork.Add((parts.OrderByDescending(part => part.Background).ToArray(), ticks));
             position += frameCount;
         }
         int width = columns * CellSize, height = ((position + columns - 1) / columns) * CellSize;
         var image = new ForgeImage(width, height, new byte[width * height * 4]);
-        for (int index = 0; index < tiles.Length; index++)
+        for (int index = 0; index < tiles.Count; index++)
         {
             var tile = tiles[index];
             int frameCount = tile.Animation?.Frames ?? 1;
             for (int frame = 0; frame < frameCount; frame++)
-            foreach (var part in artwork[index])
-                DrawTile(image, frames[frame], part, (tile.X + frame * CellSize) / ArtworkTileSize + part.X % 2,
+            foreach (var part in artwork[index].Parts)
+                DrawTile(image, animations[artwork[index].Ticks[frame]], part, (tile.X + frame * CellSize) / ArtworkTileSize + part.X % 2,
                     tile.Y / ArtworkTileSize + part.Y % 2);
         }
 
         string id = $"legacy-{map.Name.ToLowerInvariant()}";
-        string provenance = $"Integrated map {map.Id}, atlas Imported/{map.AtlasName}/atlas.png. " +
-            $"SHA-256 {NativeContentFiles.Fingerprint(sourceBytes)}. Local development copy. See game asset provenance.";
-        return new(new(id, $"{id}.png", provenance, tiles), image);
+        string identity = contract == map.Contract ? $"Imported/{map.AtlasName}/atlas.png" : "Integrated map and local source tilesets";
+        string fingerprint = NativeContentFiles.Fingerprint(contract == map.Contract ? sourceBytes : atlas.Rgba);
+        string provenance = $"{map.Id} · {identity} · SHA-256 {fingerprint}. Local development copy. See game asset provenance.";
+        return new(new(id, $"{id}.png", provenance, tiles.ToArray()), image);
     }
 
-    private static ForgeImage[] FlowerFrames(LegacyMapFile map, ForgeImage atlas, int period)
+    private static bool HasVisiblePixels(ForgeImage atlas, DrawCell part)
     {
-        var timeline = new MapAnimationState(map.Contract, atlas.Width, atlas.Rgba);
-        var frames = new ForgeImage[4];
-        frames[0] = atlas;
-        for (int frame = 1; frame < frames.Length; frame++)
-        {
-            for (int tick = 0; tick < period; tick++) timeline.Advance();
-            frames[frame] = new(atlas.Width, atlas.Height, (byte[])timeline.AtlasRgba.Clone());
-        }
-        return frames;
+        int x = part.AtlasIndex % AtlasColumns * ArtworkTileSize;
+        int y = part.AtlasIndex / AtlasColumns * ArtworkTileSize;
+        for (int row = 0; row < ArtworkTileSize; row++)
+        for (int column = 0; column < ArtworkTileSize; column++)
+            if (atlas.Rgba[((y + row) * atlas.Width + x + column) * 4 + 3] != 0) return true;
+        return false;
     }
 
     /// <summary>Creates a detached map project with terrain art from the selected map.</summary>
@@ -111,6 +118,9 @@ public static partial class LegacyWorkspace
             new NativeTerrain[width * height], [ground]);
         var project = new NativeProject(NativeContentJson.SchemaVersion, palette.Tileset.Id, $"{selected.DisplayName} Workbench",
             [palette.Tileset], [map]);
+        var prefabs = Prefabs(selected, palette);
+        var brushes = TerrainBrushes(selected, palette);
+        if (prefabs.Count > 0 || brushes.Count > 0) project = ForgeWorkspace.WithResources(project, prefabs, brushes);
 
         string path = Path.Combine(directory, "project.json");
         string image = Path.Combine(directory, palette.Tileset.Image);

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "maps": [
+    {
+      "map": "MAP_PETALBURG_CITY",
+      "prefabs": [
+        { "id": "hoenn-tree", "name": "Hoenn Tree", "category": "Vegetation", "region": { "x": 0, "y": 0, "width": 2, "height": 2 }, "anchor": { "x": 0, "y": 0 } },
+        { "id": "petalburg-house", "name": "Petalburg House", "category": "Buildings", "region": { "x": 9, "y": 16, "width": 4, "height": 4 }, "anchor": { "x": 1, "y": 3 } }
+      ],
+      "brushes": [
+        {
+          "id": "pond-water", "name": "Pond Water", "category": "Water and Banks", "kind": "edges", "navigation": "water",
+          "tiles": [ { "mask": 0, "metatile": 209 }, { "mask": 1, "metatile": 201 }, { "mask": 2, "metatile": 210 },
+            { "mask": 3, "metatile": 202 }, { "mask": 4, "metatile": 217 }, { "mask": 6, "metatile": 218 },
+            { "mask": 8, "metatile": 208 }, { "mask": 9, "metatile": 200 }, { "mask": 12, "metatile": 216 } ]
+        },
+        { "id": "survey-path", "name": "Survey Path", "category": "Paths", "kind": "uniform", "navigation": "walk", "tiles": [ { "mask": 0, "metatile": 289 } ] },
+        { "id": "short-grass", "name": "Short Grass", "category": "Grass", "kind": "uniform", "navigation": "walk", "tiles": [ { "mask": 0, "metatile": 1 } ] },
+        { "id": "wildflowers", "name": "Wildflowers", "category": "Vegetation", "kind": "uniform", "tiles": [ { "mask": 0, "metatile": 4 } ] },
+        { "id": "falling-water", "name": "Falling Water", "category": "Water and Banks", "kind": "uniform", "navigation": "water", "tiles": [ { "mask": 0, "metatile": 185 } ] }
+      ]
+    },
+    {
+      "map": "MAP_ROUTE102",
+      "prefabs": [
+        { "id": "route-tree", "name": "Route Tree", "category": "Vegetation", "region": { "x": 0, "y": 0, "width": 2, "height": 2 }, "anchor": { "x": 0, "y": 0 } }
+      ],
+      "brushes": [
+        { "id": "orchard-path", "name": "Sandy Path", "category": "Paths", "kind": "uniform", "navigation": "walk", "tiles": [ { "mask": 0, "metatile": 2 } ] },
+        { "id": "tall-grass", "name": "Tall Grass", "category": "Grass", "kind": "uniform", "navigation": "grass", "tiles": [ { "mask": 0, "metatile": 13 } ] }
+      ]
+    }
+  ]
+}

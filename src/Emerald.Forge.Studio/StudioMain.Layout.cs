@@ -138,6 +138,10 @@ public sealed partial class StudioMain : Control
         content.AddChild(TextLabel("Connections", 14));
         _links = PlainText(12, 104, StudioTheme.Muted);
         content.AddChild(_links);
+        var commands = Row(5);
+        content.AddChild(commands);
+        _editLinks = Command(commands, "Links…", ShowLinks, "Pair map edges or place and link two door cells.");
+        _editEvents = Command(commands, "Events…", ShowEvents, "Create, edit or reorder the map's native event actions.");
     }
 
     private void BuildCanvas(HBoxContainer workbench)
@@ -168,9 +172,15 @@ public sealed partial class StudioMain : Control
         _brush = Toggle(tools, "Brush", pressed: true, "Paint along a stroke", modes);
         _rectangle = Toggle(tools, "Rectangle", pressed: false, "Paint a filled rectangle", modes);
         _inspect = Toggle(tools, "Inspect", pressed: false, "Select a cell to inspect its contents", modes);
-        _brush.Pressed += () => _canvas.Tool = CanvasTool.Brush;
-        _rectangle.Pressed += () => _canvas.Tool = CanvasTool.Rectangle;
-        _inspect.Pressed += () => _canvas.Tool = CanvasTool.Inspect;
+        _brush.Pressed += () => SelectTool(CanvasTool.Brush);
+        _rectangle.Pressed += () => SelectTool(CanvasTool.Rectangle);
+        _inspect.Pressed += () =>
+        {
+            _moveInstance = null;
+            _selectExtraction = false;
+            SelectTool(CanvasTool.Inspect);
+            UpdateCommands();
+        };
         tools.AddChild(Spacer());
         _grid = Overlay(tools, "Grid", pressed: false, "Show tile boundaries");
         _collision = Overlay(tools, "Collision", pressed: false, "Show terrain and collision overlays");
@@ -215,6 +225,8 @@ public sealed partial class StudioMain : Control
         content.AddChild(TextLabel("Cell inspector", 15));
         _inspector = PlainText(13, 106, StudioTheme.Muted);
         content.AddChild(_inspector);
+        BuildCellCommands(content);
+        _editActor = Command(content, "NPC at selected cell…", ShowActor, "Place or edit an NPC using the current cell.");
 
         _layers = Column(5);
         var layerSection = Column(7);
@@ -245,6 +257,7 @@ public sealed partial class StudioMain : Control
         paletteSection.AddChild(paletteHeading);
         _paletteNote = TextLabel("", 12, StudioTheme.Muted);
         paletteSection.AddChild(_paletteNote);
+        BuildResourcePalette(paletteSection);
 
         _initializeProject = Command(paletteSection, "New project using this tileset…", RequestInitializeProject,
             "Copy this atlas into a new local Forge project.");
@@ -371,6 +384,9 @@ public sealed partial class StudioMain : Control
         _createMapDialog.AddChild(form);
         _createMapDialog.Confirmed += CreateMap;
         AddChild(_createMapDialog);
+        BuildActorDialog();
+        BuildLinksDialog();
+        BuildEventDialog();
     }
 
     private void AddField(VBoxContainer form, string name, Control field)

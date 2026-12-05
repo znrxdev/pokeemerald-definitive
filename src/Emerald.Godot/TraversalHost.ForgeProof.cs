@@ -26,11 +26,13 @@ public partial class TraversalHost
                 ?? throw new InvalidOperationException("The connected development map is missing.");
             var cabin = _session.Catalogue.Find(gameArtwork ? "MAP_FORGE_WORKSHOP" : ForgeProofCabin)
                 ?? throw new InvalidOperationException("The interior is missing.");
+            var warp = garden.Warps.Single(item => item.DestinationMap == cabin.Id);
+            var gardenDoor = new MapPosition(garden.Id, checked((ushort)warp.X), checked((ushort)warp.Y));
             if (!_session.IsCampaign || _campaignOverlay is null || _sourceSounds005 is null || _servicesOverlay001 is null ||
                 _session.Catalogue.Find("MAP_ROUTE101") is null)
                 throw new InvalidOperationException("Forge did not open through the normal campaign services.");
-            if (mode is "write" or "edited") await ProveForgeTraversal(garden, terrace, cabin, mode == "edited", gameArtwork);
-            else if (_session.WorldSnapshot.Position != new MapPosition(garden.Id, 6, 2) ||
+            if (mode is "write" or "edited") await ProveForgeTraversal(garden, terrace, cabin, gardenDoor, mode == "edited", gameArtwork);
+            else if (_session.WorldSnapshot.Position != gardenDoor ||
                      !_session.WorldSnapshot.Flags.Contains(ForgeProofFlag) || _session.GameState.Inventory.Count(ItemId.Potion) != 31)
                 throw new InvalidOperationException("The package did not restore native position and event state.");
 
@@ -48,11 +50,12 @@ public partial class TraversalHost
         catch (Exception error) { Fail(error); }
     }
 
-    private async Task ProveForgeTraversal(WorldMap garden, WorldMap terrace, WorldMap cabin, bool studioEdited, bool gameArtwork)
+    private async Task ProveForgeTraversal(WorldMap garden, WorldMap terrace, WorldMap cabin, MapPosition gardenDoor, bool studioEdited, bool gameArtwork)
     {
         if (_session.WorldSnapshot.Position != new MapPosition(garden.Id, 2, 4) || File.Exists(SaveFile))
             throw new InvalidOperationException("Use a fresh Forge playtest session on the sample.");
         int supplies = _session.GameState.Inventory.Count(ItemId.Potion);
+        bool semantic = _forgeLaunch?.Package.Project.Id == "forge-creekside-semantic";
         if (gameArtwork)
         {
             var guide = garden.Objects.Single(actor => actor.LocalId == "guide");
@@ -63,6 +66,8 @@ public partial class TraversalHost
             var flowers = ground.GetCellAtlasCoords(new(9, 3));
             if (ground.TileSet.GetSource(0) is not TileSetAtlasSource atlas || atlas.GetTileAnimationFramesCount(flowers) != 4)
                 throw new InvalidOperationException("The authored flower tile did not retain the original animation frames.");
+            if (semantic && atlas.GetTileAnimationFramesCount(ground.GetCellAtlasCoords(new(13, 3))) != 4)
+                throw new InvalidOperationException("The authored waterfall did not retain its source animation.");
         }
         await ForgeCollision("Right", "Terrain");
         await ForgeCollision("Up", "Object");
@@ -94,6 +99,28 @@ public partial class TraversalHost
         {
             await WalkForgeRoute(garden, 1, 7);
             await ForgeCollision("Down", "Terrain");
+            if (semantic)
+            {
+                var guide = garden.Objects.Single(actor => actor.LocalId == "studio-guide");
+                if (!_campaignActorDefinitions.TryGetValue(_npcs[$"{garden.Id}:{guide.LocalId}"], out var graphics) ||
+                    graphics.GraphicsId != guide.GraphicsId || !_npcs[$"{garden.Id}:{guide.LocalId}"].Visible)
+                    throw new InvalidOperationException("The NPC placed in Studio did not use its campaign sprite.");
+                await WalkForgeRoute(garden, guide.X, guide.Y - 1);
+                await ForgeCollision("Down", "Object");
+                await ForgeDialogue("This is the Studio checkpoint.", "forge-studio-event");
+                await ForgeDialogue("Welcome back.", "forge-studio-event-repeat");
+            }
+        }
+        if (semantic)
+        {
+            await WalkForgeRoute(garden, 5, 0);
+            var canopy = _nodes[garden.Id].GetNode<TileMapLayer>("canopy");
+            if (canopy.GetCellSourceId(new(5, 0)) < 0 || canopy.ZIndex <= _actorLayer.ZIndex)
+                throw new InvalidOperationException("The walkable house roof must draw above the actor layer.");
+            await CaptureForgeViewport("forge-roof-foreground");
+            await WalkForgeRoute(garden, 9, 8);
+            await ForgeCollision("Right", "UnsupportedMode");
+            await CaptureForgeViewport("forge-pond-shore");
         }
 
         var edge = Enumerable.Range(0, garden.Height).Select(y => (From: garden.Cell(garden.Width - 1, y), To: terrace.Cell(0, y)))
@@ -106,7 +133,7 @@ public partial class TraversalHost
         await ForgeStep(Facing.Left);
         if (_session.Snapshot.Map != garden.Id) throw new InvalidOperationException("The west connection did not return to the garden.");
 
-        await WalkForgeRoute(garden, 6, 2);
+        await WalkForgeRoute(garden, gardenDoor.X, gardenDoor.Y);
         if (_session.WorldSnapshot.Position != new MapPosition(cabin.Id, 3, 5))
             throw new InvalidOperationException("The portal did not enter the authored cabin destination.");
         await CaptureForgeViewport("forge-cabin");
@@ -117,7 +144,7 @@ public partial class TraversalHost
         if (_session.GameState.Inventory.Count(ItemId.Potion) != supplies + 1)
             throw new InvalidOperationException("The workshop did not give exactly one Potion.");
         await WalkForgeRoute(cabin, 3, 5);
-        if (_session.WorldSnapshot.Position != new MapPosition(garden.Id, 6, 2))
+        if (_session.WorldSnapshot.Position != gardenDoor)
             throw new InvalidOperationException("The reciprocal portal did not return to the garden.");
 
         await ForgePauseEntry("SAVE");

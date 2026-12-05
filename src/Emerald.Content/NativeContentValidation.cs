@@ -231,7 +231,7 @@ public static class NativeContentValidation
             (long)x.Offset == -(long)connection.Offset) == true;
     }
 
-    private static bool EdgesMeet(NativeMap source, NativeMap target, NativeConnection connection)
+    public static bool EdgesMeet(NativeMap source, NativeMap target, NativeConnection connection)
     {
         bool horizontal = connection.Direction is NativeFacing.Left or NativeFacing.Right;
         int from = connection.Direction is NativeFacing.Right or NativeFacing.Down
@@ -255,7 +255,7 @@ public static class NativeContentValidation
         return false;
     }
 
-    private static bool PortalHasExit(NativeMap map, NativePoint portal, HashSet<NativePoint> occupied)
+    public static bool PortalHasExit(NativeMap map, NativePoint portal, IReadOnlySet<NativePoint> occupied)
     {
         NativePoint[] neighbors =
             [new(portal.X + 1, portal.Y), new(portal.X - 1, portal.Y), new(portal.X, portal.Y + 1), new(portal.X, portal.Y - 1)];

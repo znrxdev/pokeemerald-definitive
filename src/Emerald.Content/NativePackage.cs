@@ -36,6 +36,7 @@ public sealed class NativePackage
                 throw new InvalidDataException("Invalid image path or fingerprint in the Forge manifest.");
         }
 
+        RequireCompiled(document.Project);
         var assets = LoadAssets(document.Project, path =>
         {
             if (!document.Assets.TryGetValue(path, out var hash)) throw new FileNotFoundException($"Manifest does not list {path}.");
@@ -49,6 +50,7 @@ public sealed class NativePackage
 
     public static string Build(NativeProject project, string sourceDirectory, string outputDirectory)
     {
+        RequireCompiled(project);
         var assets = LoadAssets(project, path => NativeContentFiles.ReadImage(sourceDirectory, path));
         string root = Path.GetFullPath(outputDirectory);
         Directory.CreateDirectory(root);
@@ -79,6 +81,12 @@ public sealed class NativePackage
             NativeContentFiles.ReplaceFile(manifest, bytes);
             return manifest;
         });
+    }
+
+    private static void RequireCompiled(NativeProject project)
+    {
+        if (project.Authoring is not null || project.Maps?.Any(map => map?.Authoring is not null) == true)
+            throw new InvalidDataException("Compile prefab and terrain authoring data in Forge before packaging.");
     }
 
     private static NativePackageManifest ReadManifest(byte[] bytes)

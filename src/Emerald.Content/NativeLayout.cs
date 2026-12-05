@@ -58,7 +58,7 @@ public static class NativeLayout
         return components;
     }
 
-    internal static NativeFacing Opposite(NativeFacing direction) => direction switch
+    public static NativeFacing Opposite(NativeFacing direction) => direction switch
     {
         NativeFacing.Left => NativeFacing.Right, NativeFacing.Right => NativeFacing.Left,
         NativeFacing.Up => NativeFacing.Down, _ => NativeFacing.Up

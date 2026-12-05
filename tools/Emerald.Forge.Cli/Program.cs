@@ -21,11 +21,32 @@ internal static class ForgeCli
           map cell MAP X Y
           map create MAP --size WIDTHxHEIGHT [--name NAME] [--tileset ID]
           map apply MAP CHANGES.json [--dry-run] [--expected-hash SHA256]
+          map place-prefab MAP PREFAB INSTANCE --at X,Y
+          map move-prefab MAP INSTANCE --at X,Y
+          map replace-prefab MAP INSTANCE PREFAB
+          map remove-prefab MAP INSTANCE
+          map paint-terrain MAP BRUSH --region X,Y,W,H [--erase]
+          map override MAP CELL.json
+          map clear-overrides MAP --at X,Y
+          map connect MAP TARGET DIRECTION [--offset CELLS]
+          map disconnect MAP DIRECTION
+          map link-warps MAP WARP TARGET TARGET_WARP --at X,Y --to X,Y
+          map unlink-warps MAP WARP
+          map put-actor MAP ACTOR.json [--previous ID]
+          map remove-actor MAP ACTOR
+          map put-event MAP EVENT.json
+          map remove-event MAP EVENT
           map render MAP --output FILE.png [--grid] [--collision] [--elevation] [--markers] [--crop X,Y,W,H]
           world apply CHANGES.json [--dry-run] [--expected-hash SHA256]
           world validate
           tileset list
           tileset inspect TILESET [--output FILE.png]
+          prefab list
+          prefab inspect PREFAB [--output FILE.png]
+          prefab extract MAP PREFAB --legacy CHECKOUT --region X,Y,W,H --output FILE.json [--name NAME] [--category NAME] [--anchor X,Y]
+          prefab add FILE.json
+          terrain list
+          terrain inspect BRUSH
           actors list --legacy CHECKOUT
           content build --output DIRECTORY
           map playtest MAP [--spawn X,Y] [--game FILE.exe] [--output DIRECTORY]
@@ -54,7 +75,7 @@ internal static class ForgeCli
             return 2;
         }
         catch (Exception failure) when (failure is IOException or InvalidDataException or JsonException or
-            ArgumentException or KeyNotFoundException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+            ArgumentException or InvalidOperationException or OverflowException or KeyNotFoundException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
             string code = failure switch
             {
@@ -91,15 +112,47 @@ internal static class ForgeCli
         {
             ["map", "list"] => source.Project.Maps.Select(m => new { m.Id, m.Name, m.Width, m.Height, m.Tileset, m.Spawn }),
             ["map", "inspect", var map] => new { source.Fingerprint, map = ForgeWorkspace.Map(source.Project, map) },
-            ["map", "cell", var map, var x, var y] => Cell(ForgeWorkspace.Map(source.Project, map), Int(x), Int(y)),
+            ["map", "cell", var map, var x, var y] => Cell(source.Project, map, Int(x), Int(y)),
             ["map", "create", var map] => Create(fields, source, map),
             ["map", "apply", var map, var patch] =>
                 Write(fields, source, ForgeWorkspace.Apply(source.Project, map, Read<ForgeChanges>(patch)), [map]),
+            ["map", "place-prefab", var map, var prefab, var instance] => Write(fields, source,
+                ForgeWorkspace.PlacePrefab(source.Project, map, prefab, instance, Point(fields.Require("at"))), [map]),
+            ["map", "move-prefab", var map, var instance] => Write(fields, source,
+                ForgeWorkspace.MovePrefab(source.Project, map, instance, Point(fields.Require("at"))), [map]),
+            ["map", "replace-prefab", var map, var instance, var prefab] => Write(fields, source,
+                ForgeWorkspace.ReplacePrefab(source.Project, map, instance, prefab), [map]),
+            ["map", "remove-prefab", var map, var instance] => Write(fields, source,
+                ForgeWorkspace.RemovePrefab(source.Project, map, instance), [map]),
+            ["map", "paint-terrain", var map, var brush] => PaintTerrain(fields, source, map, brush),
+            ["map", "override", var map, var edit] => Write(fields, source,
+                ForgeWorkspace.OverrideCell(source.Project, map, Read<NativeCellOverride>(edit)), [map]),
+            ["map", "clear-overrides", var map] => Write(fields, source,
+                ForgeWorkspace.ClearOverrides(source.Project, map, Point(fields.Require("at"))), [map]),
+            ["map", "connect", var map, var target, var direction] => Write(fields, source,
+                ForgeWorkspace.ConnectMaps(source.Project, map, target, Direction(direction), Int(fields.Get("offset") ?? "0")), [map, target]),
+            ["map", "disconnect", var map, var direction] => Write(fields, source,
+                ForgeWorkspace.DisconnectMaps(source.Project, map, Direction(direction)), [map]),
+            ["map", "link-warps", var map, var warp, var target, var targetWarp] => Write(fields, source,
+                ForgeWorkspace.LinkWarps(source.Project, map, warp, Point(fields.Require("at")), target, targetWarp, Point(fields.Require("to"))), [map, target]),
+            ["map", "unlink-warps", var map, var warp] => Write(fields, source, ForgeWorkspace.UnlinkWarps(source.Project, map, warp),
+                [map, ForgeWorkspace.Map(source.Project, map).Warps.Single(w => w.Id == warp).Map]),
+            ["map", "put-actor", var map, var actor] => Write(fields, source,
+                ForgeWorkspace.PutActor(source.Project, map, Read<NativeActor>(actor), fields.Get("previous")), [map]),
+            ["map", "remove-actor", var map, var actor] => Write(fields, source, ForgeWorkspace.RemoveActor(source.Project, map, actor), [map]),
+            ["map", "put-event", var map, var entry] => Write(fields, source, ForgeWorkspace.PutEvent(source.Project, map, Read<NativeEvent>(entry)), [map]),
+            ["map", "remove-event", var map, var entry] => Write(fields, source, ForgeWorkspace.RemoveEvent(source.Project, map, entry), [map]),
             ["world", "apply", var patch] => ApplyWorld(fields, source, Read<Dictionary<string, ForgeChanges>>(patch)),
             ["map", "render", var map] => Render(fields, ForgeWorkspace.Render(source, map, fields.Render), map),
             ["world", "validate"] => Verify(source),
             ["tileset", "list"] => source.Project.Tilesets.Select(t => new { t.Id, t.Image, t.Provenance, tiles = t.Tiles.Length }),
             ["tileset", "inspect", var tilesetId] => InspectTileset(fields, source, tilesetId),
+            ["prefab", "list"] => source.Project.Prefabs.Select(p => new { p.Id, p.Name, p.Category, p.Tileset, p.Width, p.Height, p.Anchor }),
+            ["prefab", "inspect", var prefab] => InspectPrefab(fields, source, prefab),
+            ["prefab", "add", var file] => Write(fields, source,
+                ForgeWorkspace.WithResources(source.Project, [Read<NativePrefab>(file)], []), []),
+            ["terrain", "list"] => source.Project.TerrainBrushes.Select(t => new { t.Id, t.Name, t.Category, t.Tileset, t.Kind, t.Navigation }),
+            ["terrain", "inspect", var brush] => ForgeWorkspace.TerrainBrush(source.Project, brush),
             ["content", "build"] => new { manifest = ForgeWorkspace.Build(source, fields.Require("output")) },
             ["map", "playtest", var map] => Playtest(fields, source, map),
             _ => throw new ArgumentException("Unknown command. Run forge --help for available commands.")
@@ -119,6 +172,9 @@ internal static class ForgeCli
         ["map", "render", var map] => Render(fields, LegacyWorkspace.Render(LegacyWorkspace.Open(root, map), fields.Render), map),
         ["tileset", "list"] => LegacyWorkspace.List(root),
         ["tileset", "inspect", var map] => InspectLegacyTileset(fields, root, map),
+        ["prefab", "extract", var map, var prefab] => ExtractPrefab(fields, root, map, prefab),
+        ["prefab", "list", var map] => LegacyWorkspace.Prefabs(LegacyWorkspace.Open(root, map)),
+        ["terrain", "list", var map] => LegacyWorkspace.TerrainBrushes(LegacyWorkspace.Open(root, map)),
         ["actors", "list"] => GameArtwork.ListActors(root).Select(actor => new { id = actor.GraphicsId, actor.Width, actor.Height, actor.Texture }),
         _ => throw new ArgumentException("This command is unavailable for a legacy checkout. Run forge --help for available commands.")
     };
@@ -142,14 +198,44 @@ internal static class ForgeCli
         entities = map.Markers.Where(m => m.X == x && m.Y == y)
     };
 
-    private static object Cell(NativeMap map, int x, int y)
+    private static object Cell(NativeProject project, string id, int x, int y)
     {
+        var source = ForgeWorkspace.Map(project, id);
+        var map = ForgeWorkspace.MaterializeMap(project, id);
         var point = new NativePoint(x, y);
         if (!map.Contains(point)) throw new ArgumentOutOfRangeException(nameof(x), "The cell is outside the map.");
         int index = map.Index(point);
         return new { map.Id, x, y, terrain = map.Terrain[index], elevation = map.ElevationAt(index),
             layers = map.Layers.Select(l => new { l.Id, l.Foreground, tile = l.Tiles[index] }),
+            prefabs = source.PrefabInstances.Where(p => ForgeWorkspace.Footprint(ForgeWorkspace.Prefab(project, p.Prefab), p.At).Contains(point)),
+            brushes = source.Authoring?.Terrain.Where(t => t.Cells.Contains(point)).Select(t => t.Brush).ToArray() ?? [],
             actors = map.Actors.Where(a => a.At == point), warps = map.Warps.Where(w => w.At == point) };
+    }
+
+    private static object InspectPrefab(Arguments fields, ForgeProjectFile source, string id)
+    {
+        var prefab = ForgeWorkspace.Prefab(source.Project, id);
+        string? output = fields.Get("output");
+        if (output is not null) output = WriteImage(output, ForgeWorkspace.RenderPrefab(source, prefab));
+        return new { prefab, output };
+    }
+
+    private static object ExtractPrefab(Arguments fields, string root, string map, string id)
+    {
+        var prefab = LegacyWorkspace.ExtractPrefab(LegacyWorkspace.Open(root, map), id, fields.Get("name") ?? id,
+            fields.Get("category") ?? "Structures", Region(fields.Require("region")),
+            fields.Get("anchor") is { } anchor ? Point(anchor) : new(0, 0));
+        string output = Path.GetFullPath(fields.Require("output"));
+        NativeContentFiles.ReplaceFile(output, NativeContentFiles.Encode(prefab), overwrite: false);
+        return new { prefab, output };
+    }
+
+    private static object PaintTerrain(Arguments fields, ForgeProjectFile source, string map, string brush)
+    {
+        var region = Region(fields.Require("region"));
+        var project = ForgeWorkspace.PaintTerrain(source.Project, map, brush, new(region.X, region.Y),
+            new(checked(region.X + region.Width - 1), checked(region.Y + region.Height - 1)), fields.Has("erase"));
+        return Write(fields, source, project, [map]);
     }
 
     private static object Create(Arguments fields, ForgeProjectFile source, string id)
@@ -221,7 +307,7 @@ internal static class ForgeCli
 
     private static object Playtest(Arguments fields, ForgeProjectFile source, string id)
     {
-        var map = ForgeWorkspace.Map(source.Project, id);
+        var map = ForgeWorkspace.MaterializeMap(source.Project, id);
         var spawn = map.Spawn;
         if (fields.Get("spawn") is { } coordinates)
         {
@@ -262,6 +348,22 @@ internal static class ForgeCli
         return (Int(parts[0]), Int(parts[1]));
     }
 
+    private static NativePoint Point(string value) => value.Split(',').Select(Int).ToArray() switch
+    {
+        [var x, var y] => new(x, y),
+        _ => throw new ArgumentException("Specify coordinates as X,Y.")
+    };
+
+    private static NativeFacing Direction(string value) => Enum.TryParse<NativeFacing>(value, ignoreCase: true, out var direction) &&
+        Enum.GetNames<NativeFacing>().Contains(value, StringComparer.OrdinalIgnoreCase) ? direction :
+        throw new ArgumentException("Choose up, down, left or right.");
+
+    private static NativeRegion Region(string value) => value.Split(',').Select(Int).ToArray() switch
+    {
+        [var x, var y, > 0 and var width, > 0 and var height] => new(x, y, width, height),
+        _ => throw new ArgumentException("Specify a region as X,Y,WIDTH,HEIGHT with positive dimensions.")
+    };
+
     private static int Int(string value) => int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number)
         ? number : throw new ArgumentException($"Expected an integer, received '{value}'.");
 
@@ -283,9 +385,9 @@ internal static class ForgeCli
 
     private sealed class Arguments
     {
-        private static readonly HashSet<string> Switches = ["json", "dry-run", "grid", "collision", "elevation", "markers"];
+        private static readonly HashSet<string> Switches = ["json", "dry-run", "grid", "collision", "elevation", "markers", "erase"];
         private static readonly HashSet<string> ValueOptions =
-            ["project", "legacy", "tileset", "name", "map", "size", "expected-hash", "output", "crop", "spawn", "game"];
+            ["project", "legacy", "tileset", "name", "map", "size", "expected-hash", "output", "crop", "spawn", "game", "at", "region", "anchor", "category", "offset", "to", "previous"];
         private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
         public string[] Positionals { get; }
 
@@ -327,8 +429,17 @@ internal static class ForgeCli
                 ["project", "from-legacy", ..] or ["demo", "create"] => ["output"],
                 ["map", "create", ..] => ["tileset", "name", "size", "dry-run", "expected-hash"],
                 ["map", "apply", ..] or ["world", "apply", ..] => ["dry-run", "expected-hash"],
+                ["map", "place-prefab" or "move-prefab" or "clear-overrides", ..] => ["at", "dry-run", "expected-hash"],
+                ["map", "replace-prefab" or "remove-prefab" or "override" or "unlink-warps", ..] or ["prefab", "add", ..] => ["dry-run", "expected-hash"],
+                ["map", "paint-terrain", ..] => ["region", "erase", "dry-run", "expected-hash"],
+                ["map", "connect", ..] => ["offset", "dry-run", "expected-hash"],
+                ["map", "disconnect", ..] => ["dry-run", "expected-hash"],
+                ["map", "link-warps", ..] => ["at", "to", "dry-run", "expected-hash"],
+                ["map", "put-actor", ..] => ["previous", "dry-run", "expected-hash"],
+                ["map", "put-event" or "remove-actor" or "remove-event", ..] => ["dry-run", "expected-hash"],
+                ["prefab", "extract", ..] => ["region", "output", "name", "category", "anchor"],
                 ["map", "render", ..] => ["output", "crop", "grid", "collision", "elevation", "markers"],
-                ["tileset", "inspect", ..] or ["content", "build", ..] => ["output"],
+                ["tileset" or "prefab", "inspect", ..] or ["content", "build", ..] => ["output"],
                 ["map", "playtest", ..] => ["spawn", "game", "output"],
                 _ => []
             };

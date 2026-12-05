@@ -51,6 +51,10 @@ public sealed record NativeMap(string Id, string Name, int Width, int Height, st
     public NativeConnection[] Connections { get; init; } = [];
     public NativeWarp[] Warps { get; init; } = [];
     public NativeEvent[] Events { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeMapAuthoring? Authoring { get; init; }
+    [JsonIgnore]
+    public NativePrefabInstance[] PrefabInstances => Authoring?.Prefabs ?? [];
     public bool Contains(NativePoint point) => point.X >= 0 && point.Y >= 0 && point.X < Width && point.Y < Height;
     public int Index(NativePoint point) => point.Y * Width + point.X;
     public byte ElevationAt(int index) => Elevations?[index] ?? 3;
@@ -80,7 +84,15 @@ public sealed class ElevationArrayConverter : JsonConverter<byte[]>
     }
 }
 
-public sealed record NativeProject(int SchemaVersion, string Id, string Name, NativeTileset[] Tilesets, NativeMap[] Maps);
+public sealed record NativeProject(int SchemaVersion, string Id, string Name, NativeTileset[] Tilesets, NativeMap[] Maps)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeAuthoringCatalog? Authoring { get; init; }
+    [JsonIgnore]
+    public NativePrefab[] Prefabs => Authoring?.Prefabs ?? [];
+    [JsonIgnore]
+    public NativeTerrainBrush[] TerrainBrushes => Authoring?.TerrainBrushes ?? [];
+}
 
 public static class NativeContentJson
 {

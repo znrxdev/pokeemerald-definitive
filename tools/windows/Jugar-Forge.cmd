@@ -2,7 +2,7 @@
 setlocal
 pushd "%~dp0..\.." || exit /b 1
 set "forge=build\forge-studio\windows-x64\cli\forge.exe"
-set "demo=.artifacts\forge\creekside-demo"
+set "demo=.artifacts\forge\creekside-semantic"
 if not exist "%forge%" (
     echo Forge CLI was not found beside the Studio distribution.
     goto failure

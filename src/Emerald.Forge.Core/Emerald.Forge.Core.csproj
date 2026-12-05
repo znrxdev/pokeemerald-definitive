@@ -2,5 +2,6 @@
   <ItemGroup>
     <ProjectReference Include="../Emerald.Content/Emerald.Content.csproj" />
     <ProjectReference Include="../Emerald.Application/Emerald.Application.csproj" />
+    <EmbeddedResource Include="Resources/hoenn-authoring-v1.json" />
   </ItemGroup>
 </Project>

@@ -21,6 +21,7 @@ internal sealed partial class MapCanvas : Control
     private NativePoint _lastPoint;
     private NativePoint? _hover;
     private NativePoint? _selection;
+    private (NativeRegion Area, bool Fits)? _footprint;
     private readonly HashSet<NativePoint> _stroke = [];
 
     public CanvasTool Tool { get; set; } = CanvasTool.Brush;
@@ -93,6 +94,12 @@ internal sealed partial class MapCanvas : Control
 
     public Vector2 PointCenter(NativePoint point) => Origin + new Vector2(point.X + .5f, point.Y + .5f) * (NativeContentJson.CellSize * Zoom);
 
+    public void PreviewFootprint(NativeRegion? region, bool fits = true)
+    {
+        _footprint = region is { } area ? (area, fits) : null;
+        QueueRedraw();
+    }
+
     public override void _Draw()
     {
         DrawRect(new Rect2(Vector2.Zero, Size), StudioTheme.Page);
@@ -119,6 +126,12 @@ internal sealed partial class MapCanvas : Control
             DrawOutline(RectBetween(selection, selection), StudioTheme.Accent, fill: false);
         if (_hover is { } hover && hover != _selection)
             DrawOutline(RectBetween(hover, hover), Colors.White, fill: false);
+        if (_footprint is { } preview)
+        {
+            var region = preview.Area;
+            DrawOutline(RectBetween(new(region.X, region.Y), new(region.X + region.Width - 1, region.Y + region.Height - 1)),
+                preview.Fits ? StudioTheme.Accent : StudioTheme.Error);
+        }
     }
 
     public override void _GuiInput(InputEvent input)

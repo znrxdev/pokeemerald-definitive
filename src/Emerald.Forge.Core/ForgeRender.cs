@@ -2,7 +2,8 @@ using Emerald.Content;
 
 namespace Emerald.Forge.Core;
 
-public sealed record ForgeRenderOptions(bool Grid = false, bool Collision = false, bool Elevation = false, bool Markers = false);
+public sealed record ForgeRenderOptions(bool Grid = false, bool Collision = false, bool Elevation = false, bool Markers = false,
+    IReadOnlySet<string>? HiddenLayers = null, Func<NativeActor, ForgeImage?>? ActorArtwork = null);
 
 public static partial class ForgeWorkspace
 {
@@ -14,8 +15,20 @@ public static partial class ForgeWorkspace
 
     public static ForgeImage Render(ForgeProjectFile source, string mapId, ForgeRenderOptions? options = null)
     {
-        var map = Map(source.Project, mapId);
+        var map = MaterializeMap(source.Project, mapId);
         CheckDimensions(map.Width, map.Height);
+        return Render(source, map, options);
+    }
+
+    public static ForgeImage RenderPrefab(ForgeProjectFile source, NativePrefab prefab)
+    {
+        var preview = new NativeMap("prefab-preview", prefab.Name, prefab.Width, prefab.Height, prefab.Tileset, prefab.Anchor,
+            prefab.Navigation.Select(cell => cell ?? NativeTerrain.Walk).ToArray(), prefab.Layers);
+        return Render(source, preview, options: null);
+    }
+
+    private static ForgeImage Render(ForgeProjectFile source, NativeMap map, ForgeRenderOptions? options)
+    {
         var tileset = Tileset(source.Project, map.Tileset);
         var atlas = Palette(source, tileset.Id);
         var tiles = tileset.Tiles.ToDictionary(tile => tile.Id, StringComparer.Ordinal);
@@ -43,14 +56,25 @@ public static partial class ForgeWorkspace
 
         void DrawLayers(bool foreground)
         {
-            foreach (var layer in map.Layers.Where(layer => layer.Foreground == foreground))
+            foreach (var layer in map.Layers.Where(layer => layer.Foreground == foreground && options?.HiddenLayers?.Contains(layer.Id) != true))
                 for (int index = 0; index < length; index++)
                     if (layer.Tiles[index] is { } id) Place(id, index % map.Width * size, index / map.Width * size);
         }
 
         DrawLayers(foreground: false);
         foreach (var actor in map.Actors ?? [])
-            if (actor?.Tile is { } tile && map.Contains(actor.At)) Place(tile, actor.At.X * size, actor.At.Y * size);
+        {
+            if (actor is null || !map.Contains(actor.At)) continue;
+            if (options?.ActorArtwork?.Invoke(actor) is { } sprite)
+            {
+                int left = actor.At.X * size + (size - sprite.Width) / 2;
+                int top = (actor.At.Y + 1) * size - sprite.Height;
+                for (int y = Math.Max(0, -top); y < Math.Min(sprite.Height, height - top); y++)
+                for (int x = Math.Max(0, -left); x < Math.Min(sprite.Width, width - left); x++)
+                    Blend(canvas, left + x, top + y, sprite.Rgba.AsSpan((y * sprite.Width + x) * 4, 4));
+            }
+            else if (actor.Tile is { } tile) Place(tile, actor.At.X * size, actor.At.Y * size);
+        }
         DrawLayers(foreground: true);
         if (options is null) return canvas;
         for (int row = 0; row < map.Height; row++)

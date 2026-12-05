@@ -43,11 +43,18 @@ public static partial class ForgeWorkspace
         });
     }
 
-    public static IReadOnlyList<ContentDiagnostic> Validate(ForgeProjectFile source) =>
-        NativeContentValidation.Validate(source.Project, asset => NativeContentFiles.ReadImage(DirectoryOf(source), asset));
+    public static IReadOnlyList<ContentDiagnostic> Validate(ForgeProjectFile source)
+    {
+        try
+        {
+            return NativeContentValidation.Validate(Compile(source.Project),
+                asset => NativeContentFiles.ReadImage(DirectoryOf(source), asset));
+        }
+        catch (NativeContentException error) { return error.Diagnostics; }
+    }
 
     public static string Build(ForgeProjectFile source, string output) =>
-        NativePackage.Build(source.Project, DirectoryOf(source), output);
+        NativePackage.Build(Compile(source.Project), DirectoryOf(source), output);
 
     public static NativeMap Map(NativeProject project, string id) =>
         project.Maps?.FirstOrDefault(x => x?.Id == id) ?? throw new KeyNotFoundException($"Unknown map '{id}'.");

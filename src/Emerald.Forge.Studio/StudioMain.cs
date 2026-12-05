@@ -26,6 +26,7 @@ public sealed partial class StudioMain : Control
     private Action? _afterDiscard;
 
     private NativeMap? ActiveMap => _source?.Project.Maps.FirstOrDefault(map => map.Id == _mapId);
+    private NativeMap? _composedMap;
     private bool Dirty => _source is not null && !ReferenceEquals(_source.Project, _savedProject);
 
     public override void _Ready()
@@ -35,7 +36,7 @@ public sealed partial class StudioMain : Control
         GetWindow().CloseRequested += () => ConfirmDiscard(() => GetTree().Quit());
         GetWindow().FilesDropped += paths =>
         {
-            if (paths.Length == 1 && Path.GetExtension(paths[0]).Equals(".json", StringComparison.OrdinalIgnoreCase))
+            if (!AuthoringDialogOpen() && paths.Length == 1 && Path.GetExtension(paths[0]).Equals(".json", StringComparison.OrdinalIgnoreCase))
                 OpenProjectFromPath(paths[0]);
         };
         UpdateCommands();
@@ -43,7 +44,9 @@ public sealed partial class StudioMain : Control
 
         string[] args = OS.GetCmdlineUserArgs();
         string? proof = Argument(args, "--forge-studio-proof=");
-        if (proof is not null)
+        if (Argument(args, "--forge-studio-authoring-proof=") is { } authoringProof)
+            Callable.From(() => StartAuthoringProof(authoringProof, args)).CallDeferred();
+        else if (proof is not null)
             Callable.From(() => StartProof(proof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-legacy-proof=") is { } legacyProof)
             Callable.From(() => StartLegacyProof(legacyProof, args)).CallDeferred();
@@ -57,7 +60,7 @@ public sealed partial class StudioMain : Control
     {
         if (input is not InputEventKey { Pressed: true, Echo: false, CtrlPressed: true } key ||
             _projectChooser.Visible || _legacyChooser.Visible || _packageChooser.Visible || _initializeChooser.Visible ||
-            _discardDialog.Visible || _createMapDialog.Visible)
+            _discardDialog.Visible || _createMapDialog.Visible || AuthoringDialogOpen())
             return;
         Key code = key.PhysicalKeycode != Key.None ? key.PhysicalKeycode : key.Keycode;
         switch (code)
@@ -142,6 +145,8 @@ public sealed partial class StudioMain : Control
 
     private void ResetMapView(string? preferredTile = null)
     {
+        RefreshComposedMap();
+        ResetAuthoringTools();
         _activeLayer = ActiveMap?.Layers.FirstOrDefault()?.Id;
         _hiddenLayers.Clear();
         _hiddenLegacyBackgrounds.Clear();
@@ -164,6 +169,7 @@ public sealed partial class StudioMain : Control
         RefreshMapList();
         RefreshLayers();
         RefreshPalette();
+        RefreshResourceList();
         RefreshLinks();
         RenderCurrent(resetView: true);
         RefreshInspector();
@@ -197,8 +203,10 @@ public sealed partial class StudioMain : Control
             RefreshLegacyLayers();
             return;
         }
-        if (ActiveMap is not { } map)
+        if (_composedMap is not { } map)
             return;
+        if (!map.Layers.Any(layer => layer.Id == _activeLayer))
+            _activeLayer = map.Layers.FirstOrDefault()?.Id;
         var group = new ButtonGroup();
         foreach (NativeLayer layer in Enumerable.Reverse(map.Layers))
         {
@@ -249,23 +257,18 @@ public sealed partial class StudioMain : Control
         _brush.SetPressedNoSignal(tool == CanvasTool.Brush);
         _rectangle.SetPressedNoSignal(tool == CanvasTool.Rectangle);
         _inspect.SetPressedNoSignal(tool == CanvasTool.Inspect);
+        RefreshFootprint();
     }
 
     private void RenderCurrent(bool resetView = false)
     {
         TryWork(() =>
         {
-            var options = new ForgeRenderOptions(_grid.ButtonPressed, _collision.ButtonPressed, _elevations.ButtonPressed, _markers.ButtonPressed);
+            var options = new ForgeRenderOptions(_grid.ButtonPressed, _collision.ButtonPressed, _elevations.ButtonPressed,
+                _markers.ButtonPressed, _hiddenLayers, PreviewActor);
             ForgeImage? image = null;
             if (_source is { } source && ActiveMap is { } map)
-            {
-                if (_hiddenLayers.Count > 0)
-                {
-                    var preview = map with { Layers = map.Layers.Where(layer => !_hiddenLayers.Contains(layer.Id)).ToArray() };
-                    source = source with { Project = source.Project with { Maps = source.Project.Maps.Select(item => item == map ? preview : item).ToArray() } };
-                }
                 image = ForgeWorkspace.Render(source, map.Id, options);
-            }
             else if (_legacyMap is { } legacy)
             {
                 image = LegacyWorkspace.Render(legacy, options, _hiddenLegacyBackgrounds);
@@ -304,13 +307,14 @@ public sealed partial class StudioMain : Control
 
     private void RefreshInspector()
     {
+        UpdateCellCommands();
         if (_inspected is not { } point)
         {
             _inspector.Text = Tr("Click a map cell to inspect its tiles, terrain and objects.");
             return;
         }
         var details = new List<string>();
-        if (ActiveMap is { } map && map.Contains(point))
+        if (_composedMap is { } map && map.Contains(point))
         {
             int index = map.Index(point);
             details.Add(Tr("Cell {0}, {1}  ·  {2}").FormatWith(point.X, point.Y, Tr(map.Terrain[index].ToString())));
@@ -318,6 +322,7 @@ public sealed partial class StudioMain : Control
             if (point == map.Spawn)
                 details.Add(Tr("Player spawn"));
             details.AddRange(map.Layers.Select(layer => $"{layer.Id}: {layer.Tiles[index] ?? Tr("Empty")}"));
+            AddAuthoringDetails(details, point);
             details.AddRange(map.Actors.Where(actor => actor.At == point)
                 .Select(actor => $"{Tr("Actor")} {actor.Id} · {Tr(actor.Facing.ToString())}\n" +
                     $"{Tr("Graphics")} {actor.CampaignGraphics ?? actor.Tile}\n{Tr("Event")} {actor.Event}"));
@@ -338,17 +343,28 @@ public sealed partial class StudioMain : Control
 
     private void UpdatePointer(NativePoint? point)
     {
-        _pointerLabel.Text = point is not { } cell ? "" : ActiveMap is { } map ?
+        _hovered = point;
+        RefreshFootprint();
+        _pointerLabel.Text = point is not { } cell ? "" : _composedMap is { } map ?
             $"{cell.X}, {cell.Y}   ·   {Tr(map.Terrain[map.Index(cell)].ToString())}" : $"{cell.X}, {cell.Y}";
     }
 
     private void ApplyStroke(MapStroke stroke)
     {
+        if (TryExtractStroke(stroke)) return;
         if (_source is not { } source || ActiveMap is not { } map || !_canvas.CanPaint)
             return;
         TryWork(() =>
         {
             NativeProject draft = source.Project;
+            if (ApplyResourceStroke(stroke, source, map)) return;
+            if (_manualOverride.ButtonPressed)
+            {
+                var edit = Paint(stroke.Start, stroke.End);
+                Commit(ForgeWorkspace.OverrideCells(draft, map.Id, StrokeCells(stroke)
+                    .Select(point => new NativeCellOverride(point, edit.Layer, edit.Tile, edit.Terrain, edit.Elevation))));
+                return;
+            }
             if (stroke.Rectangle)
             {
                 draft = ForgeWorkspace.Paint(draft, map.Id, Paint(stroke.Start, stroke.End));
@@ -391,9 +407,13 @@ public sealed partial class StudioMain : Control
         }
         else
         {
+            RefreshComposedMap();
             RefreshMapList();
+            RefreshLayers();
+            RefreshLinks();
             RenderCurrent();
             RefreshInspector();
+            RefreshResourceList();
         }
         _diagnosticsPanel.Hide();
         UpdateCommands();
@@ -528,7 +548,9 @@ public sealed partial class StudioMain : Control
         bool tiles = _target == PaintTarget.Tiles;
         UpdatePaletteControls(native);
         bool hiddenLayer = _activeLayer is not null && _hiddenLayers.Contains(_activeLayer);
-        _canvas.CanPaint = native && (!tiles || (_activeLayer is not null && !hiddenLayer));
+        bool baseLayer = ActiveMap?.Layers.Any(layer => layer.Id == _activeLayer) == true;
+        _canvas.CanPaint = native && (!tiles || (_activeLayer is not null && !hiddenLayer && (baseLayer || _manualOverride.ButtonPressed)));
+        UpdateAuthoringCommands(native);
     }
 
     private void ConfirmDiscard(Action transition)

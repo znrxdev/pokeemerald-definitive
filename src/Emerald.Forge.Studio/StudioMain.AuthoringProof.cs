@@ -1,0 +1,188 @@
+using Emerald.Content;
+using Emerald.Forge.Core;
+using Godot;
+
+namespace Emerald.Forge.Studio;
+
+public sealed partial class StudioMain : Control
+{
+    private async void StartAuthoringProof(string projectPath, string[] args)
+    {
+        try
+        {
+            string evidence = PrivateEvidence(args);
+            string copy = CopyProofProject(projectPath, evidence);
+            if (Argument(args, "--legacy=") is { } checkout) await VerifyPrefabExtraction(checkout, evidence);
+            LoadNative(copy, "MAP_FORGE_CREEK");
+            await NextFrame();
+            await VerifyPrefabAuthoring();
+            await VerifyTerrainAuthoring();
+            string eventId = await VerifyEventAuthoring();
+            await VerifyActorAuthoring(eventId);
+            await VerifyWarpAuthoring();
+
+            PickResource(ResourceKind.RawTiles);
+            await Click(_terrain.GetGlobalRect().GetCenter());
+            _terrainPicker.Select(_terrainPicker.GetItemIndex((int)NativeTerrain.Blocked));
+            await Click(CanvasPoint(new(1, 8)));
+            Require(_composedMap!.Terrain[_composedMap.Index(new(1, 8))] == NativeTerrain.Blocked,
+                "Studio did not write the collision edit used by the game proof.");
+            await Click(_save.GetGlobalRect().GetCenter());
+            Require(!Dirty, $"Studio could not save the authoring proof. {_status.Text}");
+
+            LoadNative(copy, "MAP_FORGE_CREEK");
+            Require(_composedMap!.Actors.Any(actor => actor.Id == "studio-guide" && actor.Event == eventId && actor.At == new NativePoint(8, 7)) &&
+                ActiveMap!.PrefabInstances.Any(instance => instance.Id == "hoenn-tree-1" && instance.At == new NativePoint(5, 8)),
+                "The reopened draft did not preserve its actor and prefab instance.");
+            await Capture(Path.Combine(evidence, "semantic-editor.png"));
+
+            string package = Path.Combine(evidence, "studio-package");
+            Directory.CreateDirectory(package);
+            await Click(_buildPackage.GetGlobalRect().GetCenter());
+            Require(_packageChooser.Visible, "Studio did not offer a package folder.");
+            _packageChooser.EmitSignal(FileDialog.SignalName.DirSelected, package);
+            _packageChooser.Hide();
+            var built = NativePackage.Open(Path.Combine(package, NativeContentJson.PackageFileName));
+            Require(built.Project.Authoring is null && built.Project.Maps.All(map => map.Authoring is null),
+                "The runtime received authoring data in place of ordinary native maps.");
+            GD.Print($"FORGE_STUDIO_AUTHORING PASS {built.Fingerprint}");
+            GetTree().Quit();
+        }
+        catch (Exception error)
+        {
+            GD.PushError($"Forge semantic Studio proof failed: {error}");
+            GetTree().Quit(1);
+        }
+    }
+
+    private async Task VerifyPrefabExtraction(string checkout, string evidence)
+    {
+        LoadLegacy(checkout, "MAP_PETALBURG_CITY");
+        await NextFrame();
+        Require(_save.Disabled && !_canvas.CanPaint, "Legacy extraction must start with a read-only map.");
+        await Click(_extractPrefab.GetGlobalRect().GetCenter());
+        await DragCells(new(9, 16), new(12, 19));
+        Require(_prefabFile.Visible, "Selecting the legacy rectangle did not open prefab export.");
+        string path = Path.Combine(evidence, "extracted-house.json");
+        _prefabFile.EmitSignal(FileDialog.SignalName.FileSelected, path);
+        _prefabFile.Hide();
+        var prefab = NativeContentFiles.Parse<NativePrefab>(File.ReadAllBytes(path));
+        Require(prefab is { Width: 4, Height: 4 } && prefab.Attachments is [{ At: { X: 1, Y: 3 }, Kind: NativeAttachmentKind.Door }] &&
+            prefab.Layers.Any(layer => layer.Foreground), "The legacy extraction lost its full footprint, local door or foreground.");
+    }
+
+    private async Task VerifyPrefabAuthoring()
+    {
+        PickResource(ResourceKind.Prefabs, "hoenn-tree");
+        await Click(CanvasPoint(new(6, 8)));
+        Require(InstanceAt(new(6, 8))?.Id == "hoenn-tree-1", "The prefabricated tree did not stamp its footprint.");
+        await Click(_undoCommand.GetGlobalRect().GetCenter());
+        Require(InstanceAt(new(6, 8)) is null && !Dirty, "Undo did not restore all cells of the tree at once.");
+        await Click(_redoCommand.GetGlobalRect().GetCenter());
+        Require(InstanceAt(new(6, 8))?.Id == "hoenn-tree-1" && Dirty, "Redo did not restore the tree instance.");
+        BeginMoveInstance();
+        await Click(CanvasPoint(new(5, 8)));
+        Require(InstanceAt(new(5, 8)) is { Id: "hoenn-tree-1", At: { X: 5, Y: 8 } } && InstanceAt(new(7, 8)) is null,
+            "Moving the tree did not release its original footprint.");
+        Require(_composedMap!.Layers.Any(layer => layer.Id == "canopy" && layer.Foreground &&
+            layer.Tiles[_composedMap.Index(new(5, 9))] is not null), "The moved tree did not retain canopy depth.");
+        await Click(CanvasPoint(new(6, 0)));
+        Require(ActiveMap!.PrefabInstances.All(instance => instance.At != new NativePoint(6, 0)),
+            "An overlapping stamp was accepted.");
+    }
+
+    private async Task VerifyTerrainAuthoring()
+    {
+        PickResource(ResourceKind.TerrainBrushes, "pond-water");
+        _eraseTerrain.SetPressedNoSignal(true);
+        await DragCells(new(15, 7), new(15, 9));
+        VerifyTile(new(14, 9), "metatile-0218");
+        VerifyTile(new(15, 9), "metatile-0001");
+        _eraseTerrain.SetPressedNoSignal(false);
+        await DragCells(new(15, 7), new(16, 9));
+        VerifyTile(new(14, 9), "metatile-0217");
+        VerifyTile(new(16, 9), "metatile-0218");
+        _eraseTerrain.SetPressedNoSignal(true);
+        var before = _source!.Project;
+        await Click(CanvasPoint(new(12, 8)));
+        Require(ReferenceEquals(before, _source.Project) && _status.Text.Contains("mask", StringComparison.OrdinalIgnoreCase),
+            "A missing concave bank was accepted or left a partial edit.");
+        _eraseTerrain.SetPressedNoSignal(false);
+    }
+
+    private async Task VerifyActorAuthoring(string eventId)
+    {
+        PickResource(ResourceKind.RawTiles);
+        await Click(_inspect.GetGlobalRect().GetCenter());
+        await Click(CanvasPoint(new(7, 7)));
+        await Click(_editActor.GetGlobalRect().GetCenter());
+        Require(_actorDialog.Visible, "The NPC cell command did not open its form.");
+        _actorId.Text = "studio-guide";
+        _actorFilter.Text = "BOY_1";
+        _actorFilter.EmitSignal(LineEdit.SignalName.TextChanged, _actorFilter.Text);
+        int spriteIndex = Enumerable.Range(0, _actorArtList.ItemCount).Single(i =>
+            _actorArtList.GetItemMetadata(i).AsString() == "OBJ_EVENT_GFX_BOY_1");
+        _actorArtList.Select(spriteIndex);
+        _actorArtList.EmitSignal(ItemList.SignalName.ItemSelected, spriteIndex);
+        Require(_actorSprite.Texture is not null, "The campaign sprite could not be previewed.");
+        _actorEvent.Select(Array.IndexOf(_actorEventIds, eventId) + 1);
+        _actorDialog.GetOkButton().EmitSignal(Button.SignalName.Pressed);
+        Require(!_actorDialog.Visible && ActiveMap!.Actors.Any(actor => actor.Id == "studio-guide" && actor.At == new NativePoint(7, 7)),
+            $"The NPC form did not place its actor. {_actorError.Text}");
+        ShowActor();
+        _actorX.Value = 8;
+        _actorFacing.Select(_actorFacing.GetItemIndex((int)NativeFacing.Up));
+        _actorDialog.GetOkButton().EmitSignal(Button.SignalName.Pressed);
+        Require(!_actorDialog.Visible && ActiveMap!.Actors.Any(actor => actor.Id == "studio-guide" && actor.Facing == NativeFacing.Up &&
+            actor.At == new NativePoint(8, 7) && PreviewActor(actor) is not null), "The NPC's move or facing edit was lost.");
+    }
+
+    private async Task VerifyWarpAuthoring()
+    {
+        await Click(CanvasPoint(new(6, 3)));
+        await Click(_editLinks.GetGlobalRect().GetCenter());
+        Require(_linkDialog.Visible && LinkDoor && _fromX.Value == 6 && _fromY.Value == 3 && _toX.Value == 3 && _toY.Value == 5,
+            "Links did not pick up the inspected prefab door and arrival cell.");
+        _linkDialog.EmitSignal(ConfirmationDialog.SignalName.CustomAction, "remove");
+        Require(ActiveMap!.Warps.Length == 0 && _composedMap!.Terrain[_composedMap.Index(new(6, 3))] == NativeTerrain.Walk,
+            $"Unlinking did not release the prefab door. {_linkError.Text}");
+        ShowLinks();
+        _linkTarget.Select(Array.IndexOf(_linkTargets, "MAP_FORGE_WORKSHOP"));
+        _fromWarp.Text = "workshop-door";
+        _toWarp.Text = "creek-door";
+        _toX.Value = 3;
+        _toY.Value = 5;
+        _linkDialog.GetOkButton().EmitSignal(Button.SignalName.Pressed);
+        Require(!_linkDialog.Visible && ActiveMap.Warps.Single().At == new NativePoint(6, 3), $"The two doors could not be linked. {_linkError.Text}");
+    }
+
+    private void PickResource(ResourceKind kind, string? id = null)
+    {
+        _resourceKind.Select((int)kind);
+        ChangeResourceMode();
+        if (id is null) return;
+        int item = Enumerable.Range(0, _resourceList.ItemCount).Single(i => _resourceList.GetItemMetadata(i).AsString() == id);
+        _resourceList.Select(item);
+        _resourceList.EmitSignal(ItemList.SignalName.ItemSelected, item);
+    }
+
+    private void VerifyTile(NativePoint cell, string tile) => Require(_composedMap!.Layers.First(layer => layer.Id == "ground")
+        .Tiles[_composedMap.Index(cell)] == tile, $"Terrain at ({cell.X}, {cell.Y}) did not resolve to {tile}.");
+
+    private Vector2 CanvasPoint(NativePoint cell) => _canvas.GetGlobalRect().Position + _canvas.PointCenter(cell);
+
+    private async Task DragCells(NativePoint start, NativePoint end)
+    {
+        Vector2 origin = CanvasPoint(start), target = CanvasPoint(end);
+        using (var down = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = origin, GlobalPosition = origin })
+            Input.ParseInputEvent(down);
+        Input.FlushBufferedEvents();
+        await NextFrame();
+        using (var move = new InputEventMouseMotion { ButtonMask = MouseButtonMask.Left, Position = target, GlobalPosition = target, Relative = target - origin })
+            Input.ParseInputEvent(move);
+        using (var up = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = target, GlobalPosition = target })
+            Input.ParseInputEvent(up);
+        Input.FlushBufferedEvents();
+        await NextFrame();
+    }
+}

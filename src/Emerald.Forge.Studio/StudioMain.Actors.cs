@@ -1,0 +1,271 @@
+using Emerald.Application;
+using Emerald.Content;
+using Emerald.Forge.Core;
+using Godot;
+
+namespace Emerald.Forge.Studio;
+
+public sealed partial class StudioMain : Control
+{
+    private Button _editActor = null!;
+    private Button _editEvents = null!;
+    private ConfirmationDialog _actorDialog = null!;
+    private FileDialog _artChooser = null!;
+    private LineEdit _actorId = null!;
+    private LineEdit _actorFilter = null!;
+    private ItemList _actorArtList = null!;
+    private OptionButton _actorFacing = null!;
+    private OptionButton _actorEvent = null!;
+    private SpinBox _actorX = null!;
+    private SpinBox _actorY = null!;
+    private TextEdit _actorDialogue = null!;
+    private TextureRect _actorSprite = null!;
+    private Label _actorError = null!;
+    private NativeActor? _editedActor;
+    private string? _actorGraphics;
+    private string? _artworkRoot;
+    private string[] _actorEventIds = [];
+    private Dictionary<string, SourceActorDefinition>? _actorArt;
+    private readonly Dictionary<(string, NativeFacing), ForgeImage> _actorFrames = [];
+    private bool ActorDialogOpen => _actorDialog.Visible || _artChooser.Visible;
+
+    private void BuildActorDialog()
+    {
+        _actorDialog = new ConfirmationDialog { Title = Tr("Map NPC"), OkButtonText = Tr("Apply"), DialogHideOnOk = false };
+        AddChild(_actorDialog);
+        var form = Column(6);
+        _actorDialog.AddChild(form);
+        _actorId = new LineEdit();
+        AddField(form, "Actor ID", _actorId);
+        _actorX = Coordinate();
+        _actorY = Coordinate();
+        var position = Row(8);
+        position.AddChild(_actorX);
+        position.AddChild(_actorY);
+        AddField(form, "Position (X, Y)", position);
+        _actorFacing = FacingOptions();
+        _actorFacing.ItemSelected += _ => RefreshActorSprite();
+        AddField(form, "Facing", _actorFacing);
+        _actorEvent = new OptionButton();
+        _actorEvent.ItemSelected += _ => _actorDialogue.Visible = _actorEvent.Selected == 0;
+        AddField(form, "Event", _actorEvent);
+        _actorDialogue = new TextEdit { PlaceholderText = Tr("Enter the NPC's dialogue"), CustomMinimumSize = new Vector2(0, 60), WrapMode = TextEdit.LineWrappingMode.Boundary };
+        form.AddChild(_actorDialogue);
+
+        var tools = Row(8);
+        _actorFilter = new LineEdit { PlaceholderText = Tr("Filter campaign sprites…"), ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _actorFilter.TextChanged += _ => RefreshActorList();
+        tools.AddChild(_actorFilter);
+        Command(tools, "Artwork folder…", () => _artChooser.PopupCentered(new Vector2I(780, 520)), "Choose a local Emerald Engine checkout.");
+        form.AddChild(tools);
+        _actorArtList = new ItemList { CustomMinimumSize = new Vector2(0, 155), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _actorArtList.ItemSelected += index =>
+        {
+            _actorGraphics = _actorArtList.GetItemMetadata((int)index).AsString();
+            RefreshActorSprite();
+        };
+        var graphics = Row(8);
+        graphics.AddChild(_actorArtList);
+        _actorSprite = new TextureRect
+        {
+            CustomMinimumSize = new Vector2(96, 96), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest
+        };
+        graphics.AddChild(_actorSprite);
+        form.AddChild(graphics);
+        _actorError = FormError(form);
+        _actorDialog.GetOkButton().Pressed += () => ApplyObjectForm(_actorDialog, _actorError, SaveActor);
+        _actorDialog.AddButton(Tr("Remove NPC"), true, "remove");
+        _actorDialog.CustomAction += action =>
+        {
+            if (action != "remove" || _editedActor is not { } actor || ActiveMap is not { } map) return;
+            ApplyObjectForm(_actorDialog, _actorError, () => CommitObject(ForgeWorkspace.RemoveActor(_source!.Project, map.Id, actor.Id)));
+        };
+
+        _artChooser = new FileDialog { Title = Tr("Choose a local game checkout"), Access = FileDialog.AccessEnum.Filesystem, FileMode = FileDialog.FileModeEnum.OpenDir };
+        _artChooser.DirSelected += path => TryWork(() =>
+        {
+            LoadArtwork(path);
+            RefreshActorList();
+            RefreshActorSprite();
+            RenderCurrent();
+        });
+        AddChild(_artChooser);
+    }
+
+    private void UpdateObjectCommands()
+    {
+        _editActor.Visible = ActiveMap is not null && _inspected is not null;
+        _editEvents.Visible = ActiveMap is not null;
+        UpdateLinkCommands();
+    }
+
+    private void ShowActor()
+    {
+        if (ActiveMap is not { } map || _inspected is not { } point) return;
+        _editedActor = map.Actors.FirstOrDefault(actor => actor.At == point);
+        _actorId.Text = _editedActor?.Id ?? NewActorId(map);
+        _actorX.MaxValue = map.Width - 1;
+        _actorY.MaxValue = map.Height - 1;
+        _actorX.Value = point.X;
+        _actorY.Value = point.Y;
+        _actorFacing.Select(_actorFacing.GetItemIndex((int)(_editedActor?.Facing ?? NativeFacing.Down)));
+        _actorGraphics = _editedActor?.CampaignGraphics;
+        _actorEventIds = map.Events.Select(entry => entry.Id).Order(StringComparer.Ordinal).ToArray();
+        _actorEvent.Clear();
+        _actorEvent.AddItem(Tr("New dialogue"));
+        foreach (string id in _actorEventIds) _actorEvent.AddItem(id);
+        _actorEvent.Select(Array.IndexOf(_actorEventIds, _editedActor?.Event) + 1);
+        _actorDialogue.Clear();
+        _actorDialogue.Visible = _actorEvent.Selected == 0;
+        _actorFilter.Clear();
+        _actorError.Text = "";
+        EnsureArtwork();
+        RefreshActorList();
+        RefreshActorSprite();
+        _actorDialog.PopupCentered(new Vector2I(596, 580));
+    }
+
+    private static string NewActorId(NativeMap map)
+    {
+        string id = "npc-1";
+        for (int n = 2; map.Actors.Any(actor => actor.Id == id); n++) id = $"npc-{n}";
+        return id;
+    }
+
+    private void EnsureArtwork()
+    {
+        if (_actorArt is not null) return;
+        var starts = new[] { _legacyRoot, _source is { } source ? Path.GetDirectoryName(source.Path) : null,
+            Directory.GetCurrentDirectory(), Path.GetDirectoryName(OS.GetExecutablePath()) };
+        foreach (string? start in starts)
+        for (var dir = start is null ? null : new DirectoryInfo(start); dir is not null; dir = dir.Parent)
+            if (File.Exists(Path.Combine(dir.FullName, "src", "Emerald.Godot", "project.godot")) ||
+                File.Exists(Path.Combine(dir.FullName, "ActorsCampaign001", "catalog.json")))
+            {
+                LoadArtwork(dir.FullName);
+                return;
+            }
+    }
+
+    private void LoadArtwork(string path)
+    {
+        var art = GameArtwork.ListActors(path);
+        if (art.Count == 0) throw new InvalidDataException(Tr("No campaign actor graphics were found in this folder."));
+        _artworkRoot = path;
+        _actorArt = art.ToDictionary(actor => actor.GraphicsId, StringComparer.Ordinal);
+        _actorFrames.Clear();
+    }
+
+    private void RefreshActorList()
+    {
+        _actorArtList.Clear();
+        string filter = _actorFilter.Text.Trim().Replace(' ', '_');
+        foreach (var actor in _actorArt?.Values ?? Enumerable.Empty<SourceActorDefinition>())
+        {
+            if (!actor.GraphicsId.Contains(filter, StringComparison.OrdinalIgnoreCase)) continue;
+            string name = actor.GraphicsId.Replace("OBJ_EVENT_GFX_", "", StringComparison.Ordinal).Replace('_', ' ');
+            int index = _actorArtList.AddItem(name);
+            _actorArtList.SetItemMetadata(index, actor.GraphicsId);
+            _actorArtList.SetItemTooltip(index, actor.GraphicsId);
+            if (actor.GraphicsId == _actorGraphics) _actorArtList.Select(index);
+        }
+        if (_actorArtList.ItemCount == 0)
+            _actorArtList.SetItemDisabled(_actorArtList.AddItem(_actorArt is null ? Tr("Choose an artwork folder to browse sprites.") : Tr("No matching sprites.")), true);
+    }
+
+    private void RefreshActorSprite()
+    {
+        _actorSprite.Texture = null;
+        if (_actorGraphics is not { } id) return;
+        TryWork(() =>
+        {
+            if (ActorFrame(id, (NativeFacing)_actorFacing.GetSelectedId()) is not { } frame) return;
+            using Image pixels = Image.CreateFromData(frame.Width, frame.Height, false, Image.Format.Rgba8, frame.Rgba);
+            _actorSprite.Texture = ImageTexture.CreateFromImage(pixels);
+        });
+    }
+
+    private ForgeImage? PreviewActor(NativeActor actor)
+    {
+        if (actor.CampaignGraphics is not { } id) return null;
+        try
+        {
+            EnsureArtwork();
+            return ActorFrame(id, actor.Facing);
+        }
+        catch (Exception error) when (IsWorkspaceError(error)) { return null; }
+    }
+
+    private ForgeImage? ActorFrame(string id, NativeFacing facing)
+    {
+        if (_actorFrames.TryGetValue((id, facing), out var frame)) return frame;
+        if (_artworkRoot is not { } root || _actorArt?.GetValueOrDefault(id) is not { } definition) return null;
+        return _actorFrames[(id, facing)] = GameArtwork.ActorFrame(root, definition, facing);
+    }
+
+    private void SaveActor()
+    {
+        if (_source is not { } source || ActiveMap is not { } map) return;
+        string id = _actorId.Text.Trim();
+        if (_editedActor is null && map.Actors.Any(actor => actor.Id.Equals(id, StringComparison.OrdinalIgnoreCase)))
+            throw new ArgumentException(Tr("An actor already uses that ID."));
+        string? sprite = _actorGraphics;
+        string? tile = sprite is null ? _editedActor?.Tile : null;
+        if (sprite is null && tile is null) throw new ArgumentException(Tr("Choose a campaign sprite."));
+        NativeProject edit = source.Project;
+        string eventId;
+        if (_actorEvent.Selected == 0)
+        {
+            string dialogue = _actorDialogue.Text.Trim();
+            if (dialogue.Length == 0) throw new ArgumentException(Tr("Enter dialogue or select an existing event."));
+            string root = id + "-talk";
+            eventId = root;
+            for (int n = 2; map.Events.Any(entry => entry.Id == eventId); n++) eventId = $"{root}-{n}";
+            edit = ForgeWorkspace.PutEvent(edit, map.Id, new(eventId, [new SayAction(dialogue)]));
+        }
+        else eventId = _actorEventIds[_actorEvent.Selected - 1];
+        var actor = new NativeActor(id, new((int)_actorX.Value, (int)_actorY.Value), (NativeFacing)_actorFacing.GetSelectedId(), tile, eventId)
+        {
+            CampaignGraphics = sprite
+        };
+        CommitObject(ForgeWorkspace.PutActor(edit, map.Id, actor, _editedActor?.Id));
+    }
+
+    private static SpinBox Coordinate() => new() { MinValue = 0, MaxValue = 255, Step = 1, CustomMinimumSize = new Vector2(86, 0) };
+
+    private OptionButton FacingOptions()
+    {
+        var picker = new OptionButton();
+        foreach (var facing in Enum.GetValues<NativeFacing>()) picker.AddItem(Tr(facing.ToString()), (int)facing);
+        return picker;
+    }
+
+    private Label FormError(VBoxContainer form)
+    {
+        var label = TextLabel("", 12, StudioTheme.Error);
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        form.AddChild(label);
+        return label;
+    }
+
+    private void ApplyObjectForm(Window dialog, Label issue, Action edit)
+    {
+        try
+        {
+            edit();
+            dialog.Hide();
+        }
+        catch (Exception error) when (IsWorkspaceError(error))
+        {
+            issue.Text = error is NativeContentException content ? content.Diagnostics[0].Message : error.Message;
+        }
+    }
+
+    private void CommitObject(NativeProject project)
+    {
+        var diagnostics = ForgeWorkspace.Validate(_source! with { Project = project });
+        if (diagnostics.Count > 0) throw new NativeContentException(diagnostics);
+        Commit(project);
+    }
+}
