@@ -834,7 +834,7 @@
         "schemaVersion": 1,
         "sourcePath": "content/authored/maps/SurveyCamp/map.json",
         "sourceLine": 0,
-        "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+        "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
         "label": "SurveyCamp_EventScript_Sign1",
         "backend": "linear-event",
         "unsupportedCommands": [],
@@ -874,7 +874,7 @@
         "schemaVersion": 1,
         "sourcePath": "content/authored/maps/SurveyCamp/map.json",
         "sourceLine": 0,
-        "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+        "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
         "label": "SurveyCamp_EventScript_Sign2",
         "backend": "linear-event",
         "unsupportedCommands": [],
@@ -914,7 +914,7 @@
         "schemaVersion": 1,
         "sourcePath": "content/authored/maps/SurveyCamp/map.json",
         "sourceLine": 0,
-        "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+        "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
         "label": "SurveyCamp_EventScript_LOOKOUT",
         "backend": "control-flow",
         "unsupportedCommands": [],
@@ -949,7 +949,7 @@
         "schemaVersion": 1,
         "sourcePath": "content/authored/maps/SurveyCamp/map.json",
         "sourceLine": 0,
-        "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+        "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
         "label": "SurveyCamp_EventScript_NOA",
         "backend": "control-flow",
         "unsupportedCommands": [],
@@ -985,7 +985,46 @@
             "code": "startTrainerBattle",
             "argument": "TRAINER_PROJECT_SURVEY_NOA",
             "target": "SurveyCamp_EventScript_NOA_intro",
-            "argument2": "SurveyCamp_EventScript_NOA_defeat"
+            "argument2": "SurveyCamp_EventScript_NOA_defeat",
+            "value": 2,
+            "value2": 16
+          },
+          {
+            "code": "branchIfFlagSet",
+            "argument": "FLAG_PROJECT_TRAINER_SURVEY_NOA_REMATCH",
+            "target": "14"
+          },
+          {
+            "code": "message",
+            "value": 1,
+            "argument": "SurveyCamp_EventScript_NOA_rematch_prompt"
+          },
+          {
+            "code": "choice",
+            "argument": "VAR_RESULT"
+          },
+          {
+            "code": "closeMessage"
+          },
+          {
+            "code": "branchIfNot",
+            "argument": "VAR_RESULT",
+            "value": 1,
+            "target": "16"
+          },
+          {
+            "code": "startTrainerBattle",
+            "argument": "TRAINER_PROJECT_SURVEY_NOA_REMATCH",
+            "target": "SurveyCamp_EventScript_NOA_rematch_intro",
+            "argument2": "SurveyCamp_EventScript_NOA_rematch_defeat"
+          },
+          {
+            "code": "message",
+            "argument": "SurveyCamp_EventScript_NOA_rematch_after"
+          },
+          {
+            "code": "jump",
+            "argument": "17"
           },
           {
             "code": "message",
@@ -1326,7 +1365,7 @@
       "schemaVersion": 1,
       "sourcePath": "content/authored/maps/SurveyCamp/map.json",
       "sourceLine": 0,
-      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
       "id": "SurveyCamp_Text_Sign1",
       "rawText": "SURVEY CAMP\\nWEST: SURVEY TRAIL",
       "displayText": "SURVEY CAMP\nWEST: SURVEY TRAIL",
@@ -1336,7 +1375,7 @@
       "schemaVersion": 1,
       "sourcePath": "content/authored/maps/SurveyCamp/map.json",
       "sourceLine": 0,
-      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
       "id": "SurveyCamp_Text_Sign2",
       "rawText": "RIDGE LOOKOUT\\nWatch for loose stones.",
       "displayText": "RIDGE LOOKOUT\nWatch for loose stones.",
@@ -1346,7 +1385,7 @@
       "schemaVersion": 1,
       "sourcePath": "content/authored/maps/SurveyCamp/map.json",
       "sourceLine": 0,
-      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
       "id": "SurveyCamp_EventScript_LOOKOUT_speak",
       "rawText": "Wind comes up from the quarry.\\nWe mark the dry trails here.",
       "displayText": "Wind comes up from the quarry.\nWe mark the dry trails here.",
@@ -1358,7 +1397,7 @@
       "schemaVersion": 1,
       "sourcePath": "content/authored/maps/SurveyCamp/map.json",
       "sourceLine": 0,
-      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
       "id": "SurveyCamp_EventScript_NOA_before",
       "rawText": "Iria teaches the quarry course.\\nTrain with her, then come back.",
       "displayText": "Iria teaches the quarry course.\nTrain with her, then come back.",
@@ -1370,7 +1409,7 @@
       "schemaVersion": 1,
       "sourcePath": "content/authored/maps/SurveyCamp/map.json",
       "sourceLine": 0,
-      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
       "id": "SurveyCamp_EventScript_NOA_intro",
       "rawText": "The trail changes with the wind.\\nMy team is ready for both!",
       "displayText": "The trail changes with the wind.\nMy team is ready for both!",
@@ -1382,7 +1421,7 @@
       "schemaVersion": 1,
       "sourcePath": "content/authored/maps/SurveyCamp/map.json",
       "sourceLine": 0,
-      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
       "id": "SurveyCamp_EventScript_NOA_defeat",
       "rawText": "You took the wind in stride!",
       "displayText": "You took the wind in stride!",
@@ -1392,14 +1431,56 @@
       "schemaVersion": 1,
       "sourcePath": "content/authored/maps/SurveyCamp/map.json",
       "sourceLine": 0,
-      "sourceSha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
+      "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
+      "id": "SurveyCamp_EventScript_NOA_rematch_prompt",
+      "rawText": "Ready for a rematch?",
+      "displayText": "Ready for a rematch?",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
+      "id": "SurveyCamp_EventScript_NOA_rematch_intro",
+      "rawText": "I've practiced with a new team.",
+      "displayText": "I've practiced with a new team.",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
+      "id": "SurveyCamp_EventScript_NOA_rematch_defeat",
+      "rawText": "You held your own on the trail!",
+      "displayText": "You held your own on the trail!",
+      "controls": []
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
+      "id": "SurveyCamp_EventScript_NOA_rematch_after",
+      "rawText": "That settles our rematch.\\nSee you on the trail.",
+      "displayText": "That settles our rematch.\nSee you on the trail.",
+      "controls": [
+        "\\n"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "sourcePath": "content/authored/maps/SurveyCamp/map.json",
+      "sourceLine": 0,
+      "sourceSha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
       "id": "SurveyCamp_EventScript_NOA_after",
-      "rawText": "I'll take the next patrol west.\\nThe overlook is quiet again.",
-      "displayText": "I'll take the next patrol west.\nThe overlook is quiet again.",
+      "rawText": "I'll take the next patrol west.\\nAsk me about a rematch anytime.",
+      "displayText": "I'll take the next patrol west.\nAsk me about a rematch anytime.",
       "controls": [
         "\\n"
       ]
     }
   ],
-  "macroSourceSha256": "0a1891ff428fc2d5ebe16702e57d0a0008a87bbd9ea069ec3f0f6e778403aa5f"
+  "macroSourceSha256": "c1d51d14dc1984acdc0f8d828f0dcf8c0d846afb280a5e5d6580a8f2583b2f56"
 }

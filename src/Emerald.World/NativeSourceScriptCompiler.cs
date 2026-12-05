@@ -63,6 +63,8 @@ public static class NativeSourceScriptCompiler
                 // The flow backend already preserves their fallthrough edge.
                 if (active && System.Text.RegularExpressions.Regex.IsMatch(trimmed,@"^[A-Za-z_][A-Za-z0-9_]*:{1,2}(?:\s*@.*)?$"))
                     return true;
+                if (active && System.Text.RegularExpressions.Regex.IsMatch(trimmed, @"^trainerbattle_single\s+[^@]*,[^@]*,[^@]*,"))
+                    return true;
                 if (active && FlowCommands.Any(command => trimmed.StartsWith(command, StringComparison.Ordinal))) return true;
                 if (active && (trimmed=="end" || trimmed.StartsWith("end @",StringComparison.Ordinal))) return false;
             }

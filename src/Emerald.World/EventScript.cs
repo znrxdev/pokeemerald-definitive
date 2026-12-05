@@ -100,17 +100,25 @@ public sealed class EventScriptExecutor
                     if(op.Argument is not("TextColorUnused" or "FollowingPokemonDisabled" or "NormalContextRematchScanInactive002" or "SourceItemDescriptionsDisabled002"))throw new NotSupportedException("Unreviewed source no-op.");_pc++;break;
                 case EventOpCode.StartTrainerBattle:
                     var trainerService=services?.TrainerBattles??throw new NotSupportedException("Verified trainer battle context/service unavailable; no battle committed.");
-                    if(op.Value is not(0 or 1)||op.Value==1&&!string.IsNullOrEmpty(op.Target))throw new NotSupportedException("Unreviewed trainer entry profile.");
-                    bool trainerComplete=trainerService.Update(new(ExecutionId,op.Argument,op.Target,op.Argument2,Context.SelectedObject){NoIntroContinue131=op.Value==1});
+                    TrainerBattleEntry.Validate(op, _operations.Count);
+                    var trainerProgress = trainerService.Update(new(ExecutionId, op.Argument, op.Target, op.Argument2, Context.SelectedObject)
+                    {
+                        NoIntroContinue131 = op.Value == TrainerBattleEntry.NoIntro,
+                        Instruction = _pc
+                    });
                     // The native normal-trainer entry locks before its defeated check;
                     // the post-battle AUTOCLOSE message releases that same owner.
                     if(!services!.Host.InputLocked)services.Host.LockAll();
-                    if(!trainerComplete)
+                    if(trainerProgress == NativeTrainerBattleProgress.Pending)
                     {
                         Context.PendingTrainerBattleIntro=op.Target;Context.PendingTrainerBattleDefeat=op.Argument2;
                         Context.Phase=WorldEventPhase.SuspendedForBattle;return;
                     }
-                    Context.PendingTrainerBattleIntro=null;Context.PendingTrainerBattleDefeat=null;_pc++;break;
+                    Context.PendingTrainerBattleIntro = null;
+                    Context.PendingTrainerBattleDefeat = null;
+                    _pc = op.Value == TrainerBattleEntry.WithVictoryScript && trainerProgress == NativeTrainerBattleProgress.Won
+                        ? op.Value2 : _pc + 1;
+                    break;
                 case EventOpCode.PlayFanfare:
                     (services?.Fanfare??throw new NotSupportedException("Source fanfare service missing.")).Play(ExecutionId,op.Argument);_pc++;break;
                 case EventOpCode.WaitFanfare:

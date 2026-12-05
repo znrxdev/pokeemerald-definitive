@@ -191,14 +191,40 @@ def compile_trainer(binding, trainers, dialogue, start):
                     dict(code="message", argument=dialogue("before", binding["before"])),
                     dict(code="releaseAll"), dict(code="end")]
         branch["target"] = str(start + len(program))
-    program.append(dict(code="startTrainerBattle", argument=symbol,
-                        target=dialogue("intro", binding["intro"]), argument2=dialogue("defeat", binding["defeat"])))
+    battle = dict(code="startTrainerBattle", argument=symbol,
+                  target=dialogue("intro", binding["intro"]), argument2=dialogue("defeat", binding["defeat"]))
+    program.append(battle)
+    rematch = binding.get("rematch")
+    if rematch:
+        next_profile = rematch["profile"]
+        if next_profile == symbol:
+            raise ForgeError("A rematch needs its own team and defeat flag: " + symbol)
+        program[0]["target"] = str(start + len(program))
+        already_won = dict(code="branchIfFlagSet", argument=trainer_flag(next_profile, trainers))
+        decline = dict(code="branchIfNot", argument="VAR_RESULT", value=1)
+        finished = dict(code="jump")
+        program += [
+            already_won,
+            dict(code="message", value=1, argument=dialogue("rematch_prompt", rematch["prompt"])),
+            dict(code="choice", argument="VAR_RESULT"),
+            dict(code="closeMessage"),
+            decline,
+            dict(code="startTrainerBattle", argument=next_profile, target=dialogue("rematch_intro", rematch["intro"]),
+                 argument2=dialogue("rematch_defeat", rematch["defeat"])),
+        ]
+        already_won["target"] = str(start + len(program))
+        program += [dict(code="message", argument=dialogue("rematch_after", rematch["after"])), finished]
+        battle.update(value=2, value2=start + len(program))
     if award:
         program += [dict(code="setFlag", argument=award["badge_flag"]),
                     dict(code="setFlag", argument=award["gym_flag"]),
                     dict(code="playFanfare", argument="MUS_OBTAIN_ITEM"), dict(code="waitFanfare"),
                     dict(code="message", argument=dialogue("award", award["text"]))]
-    program[0]["target"] = str(start + len(program))
+    if rematch:
+        decline["target"] = str(start + len(program))
+        finished["argument"] = str(start + len(program) + 1)
+    else:
+        program[0]["target"] = str(start + len(program))
     program.append(dict(code="message", argument=dialogue("after", binding["after"])))
     return program
 
@@ -601,11 +627,13 @@ def select_inputs(project, plan_path):
                 files.append(actor_texture(original))
                 if "trainer" in actor:
                     files.append(TRAINERS)
-                    profile = authored_trainers.get(actor["trainer"]["profile"])
-                    if profile is None or not re.fullmatch(r"res://BattleAnimations003/[A-Za-z0-9_-]+\.png",
-                                                          profile["FrontResource"]):
-                        raise ForgeError("The trainer needs a registered battle portrait.")
-                    files.append(GODOT / profile["FrontResource"].removeprefix("res://"))
+                    binding = actor["trainer"]
+                    for trainer in (binding, binding.get("rematch", binding)):
+                        profile = authored_trainers.get(trainer["profile"])
+                        if profile is None or not re.fullmatch(r"res://BattleAnimations003/[A-Za-z0-9_-]+\.png",
+                                                              profile["FrontResource"]):
+                            raise ForgeError("The trainer needs a registered battle portrait.")
+                        files.append(GODOT / profile["FrontResource"].removeprefix("res://"))
         for warp in data.get("warps", []):
             target = warp["name"]
             if target not in originals:

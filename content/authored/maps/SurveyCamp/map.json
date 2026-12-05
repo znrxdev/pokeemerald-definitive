@@ -191,8 +191,15 @@
         ],
         "after": [
           "I'll take the next patrol west.",
-          "The overlook is quiet again."
-        ]
+          "Ask me about a rematch anytime."
+        ],
+        "rematch": {
+          "profile": "TRAINER_PROJECT_SURVEY_NOA_REMATCH",
+          "prompt": ["Ready for a rematch?"],
+          "intro": ["I've practiced with a new team."],
+          "defeat": ["You held your own on the trail!"],
+          "after": ["That settles our rematch.", "See you on the trail."]
+        }
       }
     }
   ],

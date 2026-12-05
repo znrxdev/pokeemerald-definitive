@@ -95,8 +95,8 @@ public sealed class EventContentCatalog
             if(op.Code==EventOpCode.ApplyMovement && !string.IsNullOrEmpty(op.Argument2))_=TimedMovementProgramCodec.Read(op.Argument2);
             if(op.Code==EventOpCode.StartTrainerBattle)
             {
-                if(op.Value is not(0 or 1)||op.Value==1&&!string.IsNullOrEmpty(op.Target))throw new NotSupportedException("Unreviewed trainer entry profile.");
-                if(op.Value==0)_=Dialogue(op.Target);_=Dialogue(op.Argument2);
+                if (op.Value != TrainerBattleEntry.NoIntro) _ = Dialogue(op.Target);
+                _ = Dialogue(op.Argument2);
             }
             if(op.Code==EventOpCode.Message)
             {

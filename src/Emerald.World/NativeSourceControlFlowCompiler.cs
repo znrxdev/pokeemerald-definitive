@@ -81,8 +81,8 @@ public static partial class NativeSourceControlFlowCompiler
             {
                 var current = pending.Dequeue();
                 if (!reachable.Add(current)) continue;
-                order.Add(current);
                 if (!allBlocks.TryGetValue(current, out var body)) { unsupported.Add($"missing-label:{current}"); continue; }
+                order.Add(current);
                 foreach (var line in body)
                 {
                     if(entryDomains is not null)ValidateDomainFootprint002(rawBlocks[current],line,entryDomains,root);
@@ -117,6 +117,7 @@ public static partial class NativeSourceControlFlowCompiler
                 {
                     EventOpCode.Call => old with { Argument = targetPc.ToString() },
                     EventOpCode.Jump => old with { Argument = targetPc.ToString() },
+                    EventOpCode.StartTrainerBattle => old with { Value2 = targetPc },
                     _ => old with { Target = targetPc.ToString() }
                 };
             }
@@ -184,9 +185,11 @@ public static partial class NativeSourceControlFlowCompiler
             var cm = Command.Match(lines[i]);
             if (!cm.Success) continue;
             string command = cm.Groups["name"].Value;
+            string arguments = cm.Groups["args"].Value;
+            if (command == "trainerbattle_single") arguments = arguments.Split('@', 2)[0];
             if (sourceMessageTiming && command is "message" or "waitmessage" or "waitbuttonpress")
                 command = "source_" + command;
-            result[current].Add(new(command, cm.Groups["args"].Value.Trim(), i + 1));
+            result[current].Add(new(command, arguments.Trim(), i + 1));
         }
         return result;
     }
@@ -198,10 +201,14 @@ public static partial class NativeSourceControlFlowCompiler
         {
             "case" => (p.LastOrDefault(),"branch"),
             "goto" or "call" => (p.LastOrDefault(), line.Command),
+            "trainerbattle_single" when p.Length == 4 && IsTrainerVictoryScript(p[3]) => (p[3], "branch"),
             "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" => (p.LastOrDefault(), "branch"),
             _ => (null, "")
         };
     }
+
+    private static bool IsTrainerVictoryScript(string name) =>
+        name is not ("NULL" or "FALSE") && Regex.IsMatch(name, @"^[A-Za-z_][A-Za-z0-9_]*$");
 
     private static bool IsSupportedCommand(string command) => command switch
     {
@@ -315,14 +322,21 @@ public static partial class NativeSourceControlFlowCompiler
             case "specialvar" when a.Length == 2 && !string.IsNullOrWhiteSpace(a[0]) && a[0].StartsWith("VAR_", StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(a[1]):
                 ops.Add(new(EventOpCode.SpecialVar, a[1], Target: a[0])); break;
             case "trainerbattle_no_intro" when a.Length==2&&a.All(value=>!string.IsNullOrWhiteSpace(value)):
-                SourceTrainerNoIntro131.VerifySource(root);ops.Add(new(EventOpCode.StartTrainerBattle,a[0],1,Target:"",Argument2:a[1]));break;
+                SourceTrainerNoIntro131.VerifySource(root);ops.Add(new(EventOpCode.StartTrainerBattle,a[0],TrainerBattleEntry.NoIntro,Target:"",Argument2:a[1]));break;
             case "switch" when a.Length==1&&a[0].StartsWith("VAR_",StringComparison.Ordinal):
                 SourceSwitch001.Verify(root);ops.Add(new(EventOpCode.CopyVar,"VAR_0x8000",Target:a[0]));break;
             case "case" when a.Length==2&&Literal(a[0],out int caseValue):
                 SourceSwitch001.Verify(root);ops.Add(new(EventOpCode.Compare,"VAR_0x8000",Target:caseValue.ToString(System.Globalization.CultureInfo.InvariantCulture)));
                 fixups.Add((ops.Count,a[1],false,null,0,EventOpCode.BranchIfComparison));ops.Add(new(EventOpCode.BranchIfComparison,Value:(int)SourceComparisonOperator.Equal,Target:"0"));break;
-            case "trainerbattle_single" when a.Length == 3 && a.All(value => !string.IsNullOrWhiteSpace(value)):
+            case "trainerbattle_single" when (a.Length == 3 || a is [_, _, _, "NULL" or "FALSE"]) &&
+                a.Take(3).All(value => !string.IsNullOrWhiteSpace(value)):
                 ops.Add(new(EventOpCode.StartTrainerBattle, a[0], Target: a[1], Argument2: a[2])); break;
+            case "trainerbattle_single" when a.Length == 4 && IsTrainerVictoryScript(a[3]) &&
+                a.Take(3).All(value => !string.IsNullOrWhiteSpace(value)):
+                fixups.Add((ops.Count, a[3], false, null, 0, EventOpCode.StartTrainerBattle));
+                ops.Add(new(EventOpCode.StartTrainerBattle, a[0], TrainerBattleEntry.WithVictoryScript,
+                    Target: a[1], Argument2: a[2]));
+                break;
             case "bufferleadmonspeciesname" when a.Length==1&&a[0]=="STR_VAR_1":ops.Add(new(EventOpCode.Special,"BufferLeadSpeciesName"));break;
             case "turnobject" when a.Length==2:
                 _=SourceSceneRules066.ResolveDirection(root,a[1]);ops.Add(new(EventOpCode.Face,a[1].Replace("DIR_","",StringComparison.Ordinal),Target:a[0]=="LOCALID_PLAYER"?"PLAYER":a[0]));break;

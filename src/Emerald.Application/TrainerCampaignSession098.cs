@@ -47,18 +47,22 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
         (!_configuration.EditionSemanticV1 || _state.PlayerIdentity is not null);
     public static string DefeatFlagKey(ushort index) => $"FLAG_NATIVE_BIT_{index}";
 
-    public bool Update(NativeTrainerBattleRequest098 request)
+    public bool Update(NativeTrainerBattleRequest098 request) => UpdateBattle(request) != NativeTrainerBattleProgress.Pending;
+
+    NativeTrainerBattleProgress INativeTrainerBattleService098.Update(NativeTrainerBattleRequest098 request) => UpdateBattle(request);
+
+    private NativeTrainerBattleProgress UpdateBattle(NativeTrainerBattleRequest098 request)
     {
-        if (_request?.ExecutionId == request.ExecutionId)
+        if (_request?.ExecutionId == request.ExecutionId && _request.Instruction == request.Instruction)
         {
             if (_request != request) throw new InvalidDataException("Trainer continuation identity changed.");
-            return Phase == TrainerCampaignPhase098.Completed;
+            return Phase == TrainerCampaignPhase098.Completed ? NativeTrainerBattleProgress.Won : NativeTrainerBattleProgress.Pending;
         }
         if (Phase is TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.Active or TrainerCampaignPhase098.DefeatText or TrainerCampaignPhase098.Evolving105)
             throw new InvalidOperationException("A different event already owns trainer Battle.");
         if(request.NoIntroContinue131&&!string.IsNullOrEmpty(request.IntroText)||string.IsNullOrWhiteSpace(request.DefeatText))throw new InvalidDataException("Source trainer entry text profile differs.");
         var reward = SourceTrainerRewards098.GetNormalSingle(request.TrainerSymbol);
-        if (!request.NoIntroContinue131&&_world.HasFlag(reward.DefeatFlag)) return true;
+        if (!request.NoIntroContinue131 && _world.HasFlag(reward.DefeatFlag)) return NativeTrainerBattleProgress.Skipped;
         if (Party.Active is null || Party.Active.IsFainted) throw new NotSupportedException("A usable owned party is required; no starter or team is invented.");
         if (_dialogue.IsOpen) throw new InvalidOperationException("A trainer cannot replace an open dialogue.");
         var rollback=_state.CaptureBattleRollback();var candidateRandom=_state.Random;
@@ -85,7 +89,7 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
         _sceneRewardKey=request.NoIntroContinue131?"trainer-scene:"+reward.DefeatFlag+":"+rollback.Random.A+":"+rollback.Random.B+":"+rollback.Random.C+":"+rollback.Random.Counter:null;
         if(request.NoIntroContinue131){ActiveSession.PrepareEntryEvents109(ref _state.Random);Phase=TrainerCampaignPhase098.Active;ObserveOutcome();}
         else{_dialogue.Show(request.IntroText); Phase = TrainerCampaignPhase098.Intro;}
-        return false;
+        return NativeTrainerBattleProgress.Pending;
     }
 
     public void ConfirmDialogue(string execution)

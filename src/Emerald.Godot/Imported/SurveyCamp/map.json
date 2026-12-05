@@ -61411,8 +61411,8 @@
   "Sources": [
     {
       "Path": "content/authored/maps/SurveyCamp/map.json",
-      "Sha256": "a051fcda9419f0d6d89f3c8bb915d61172f105f2f4e55fc69c1af2d27bfda706",
-      "Bytes": 4112
+      "Sha256": "48bca8c7cc2800c21311edcd28e56ea086a956e4a944f11c9ecb70ea47a2a1cc",
+      "Bytes": 4439
     },
     {
       "Path": "src/Emerald.Godot/Imported/PetalburgCity/atlas.png",

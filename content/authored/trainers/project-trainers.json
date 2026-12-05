@@ -38,6 +38,20 @@
         { "Species": 285, "Level": 9, "Ivs": [0, 0, 0, 0, 0, 0], "Nature": 0, "AbilitySlot": 0, "Moves": [33, 71] },
         { "Species": 276, "Level": 10, "Ivs": [0, 0, 0, 0, 0, 0], "Nature": 0, "AbilitySlot": 0, "Moves": [64, 98] }
       ]
+    },
+    {
+      "Symbol": "TRAINER_PROJECT_SURVEY_NOA_REMATCH",
+      "Id": 32772,
+      "Name": "NOA",
+      "ClassName": "TRAIL SCOUT",
+      "ClassSymbol": "TRAINER_CLASS_PROJECT_TRAIL_SCOUT",
+      "ClassMoney": 20,
+      "FrontResource": "res://BattleAnimations003/trainer-allen.png",
+      "Members": [
+        { "Species": 285, "Level": 12, "Ivs": [0, 0, 0, 0, 0, 0], "Nature": 0, "AbilitySlot": 0, "Moves": [33, 71] },
+        { "Species": 278, "Level": 13, "Ivs": [0, 0, 0, 0, 0, 0], "Nature": 0, "AbilitySlot": 0, "Moves": [55, 98] },
+        { "Species": 276, "Level": 14, "Ivs": [0, 0, 0, 0, 0, 0], "Nature": 0, "AbilitySlot": 0, "Moves": [64, 98] }
+      ]
     }
   ]
 }

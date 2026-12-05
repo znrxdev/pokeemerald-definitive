@@ -29,7 +29,8 @@ public sealed partial class WorldEventSession
             if (operations.Count < 6 || operations[0].Code != EventOpCode.LockAll ||
                 operations[1].Code != EventOpCode.BranchIfFlagSet || operations[2].Code != EventOpCode.PlayBgm ||
                 operations[3].Code != EventOpCode.FacePlayer ||
-                operations[4].Code != EventOpCode.StartTrainerBattle || operations[4].Value != 0) continue;
+                operations[4].Code != EventOpCode.StartTrainerBattle ||
+                operations[4].Value is not (TrainerBattleEntry.Normal or TrainerBattleEntry.WithVictoryScript)) continue;
             var start = operations[4];
             var reward = SourceTrainerRewards098.GetNormalSingle(start.Argument);
             string defeated = reward.DefeatFlag;

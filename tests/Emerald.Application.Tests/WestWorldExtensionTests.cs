@@ -185,7 +185,7 @@ public sealed class WestWorldExtensionTests
     public void TheSurveyScoutChecksTheQuarryWinAndOwnsAnIndependentDefeatFlag()
     {
         var raw = JsonSerializer.Deserialize<SourceEventBundle>(Read("project-world.json"), EventContentCatalog.JsonOptions)!;
-        var content = new EventContentCatalog(raw, trainerBattlesEnabled: true, sourceObjectsEnabled: true);
+        var content = new EventContentCatalog(raw, trainerBattlesEnabled: true, sourceObjectsEnabled: true, sceneServicesEnabled: true);
         var scout = Catalogue().Find("MAP_SURVEY_CAMP")!.Objects.Single(actor => actor.LocalId == "LOCALID_PROJECT_NOA");
         var operations = content.GetExecutable(TraversalSession.ScriptFor(scout)).Operations;
         var completed = Assert.Single(operations, operation => operation.Code == EventOpCode.BranchIfFlagSet
@@ -195,14 +195,90 @@ public sealed class WestWorldExtensionTests
         var battleAt = int.Parse(prerequisite.Target);
         Assert.Equal(EventOpCode.StartTrainerBattle, operations[battleAt].Code);
         Assert.Equal("TRAINER_PROJECT_SURVEY_NOA", operations[battleAt].Argument);
-        Assert.Equal(EventOpCode.Message, operations[int.Parse(completed.Target)].Code);
+        Assert.Equal(EventOpCode.BranchIfFlagSet, operations[int.Parse(completed.Target)].Code);
+        Assert.Equal(TrainerBattleEntry.WithVictoryScript, operations[battleAt].Value);
+        Assert.Equal(EventOpCode.Message, operations[operations[battleAt].Value2].Code);
         Assert.DoesNotContain(operations, operation => operation.Code == EventOpCode.SetFlag);
+    }
+
+    [Fact]
+    public void SurveyScoutOffersOneOptionalRematchThroughTheCampaignAfterReload()
+    {
+        var raw = JsonSerializer.Deserialize<SourceEventBundle>(Read("project-world.json"), EventContentCatalog.JsonOptions)!;
+        var content = new EventContentCatalog(raw, trainerBattlesEnabled: true, sourceObjectsEnabled: true, sceneServicesEnabled: true);
+        var start = TrainerDevelopmentStart.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Corpus", "win.json")));
+        var session = new TraversalSession(Catalogue(), "MAP_SURVEY_CAMP", 17, 13, Facing.Up,
+            startup: new(0, ["FLAG_PROJECT_TRAINER_QUARRY_IRIA"], "rematch-test", []), eventContent: content,
+            gameState: start.CreateState(), trainers: new(_ => new Sfc32Random(start.TrainerLocalSeed).Capture()),
+            options: new(TextSpeed.Instant));
+
+        void Confirm()
+        {
+            var dialogue = session.Events!.Snapshot.Dialogue!;
+            Assert.True(session.Events.Confirm(dialogue.ExecutionId, dialogue.Revision).Accepted);
+        }
+
+        void Win(string expectedSymbol)
+        {
+            var events = session.Events!;
+            var trainer = events.TrainerBattles!;
+            Assert.Equal(expectedSymbol, trainer.Request!.TrainerSymbol);
+            for (int page = 0; trainer.Phase == TrainerCampaignPhase098.Intro && page < 4; page++) Confirm();
+            for (int turn = 0; trainer.Phase == TrainerCampaignPhase098.Active && turn < 15; turn++)
+                Assert.NotNull(events.SubmitTrainerMove098(trainer.Request.ExecutionId, MoveId.QuickAttack));
+            Assert.Equal(TrainerCampaignPhase098.DefeatText, trainer.Phase);
+            Confirm();
+            for (int page = 0; events.IsActive && page < 4; page++)
+            {
+                Assert.Null(events.Choice);
+                Assert.NotNull(events.Snapshot.Dialogue);
+                Confirm();
+            }
+            Assert.False(events.IsActive);
+            session.Tick(null);
+        }
+
+        void Choose(bool yes)
+        {
+            Assert.True(session.Interact().Accepted);
+            var events = session.Events!;
+            var prompt = Assert.IsType<SourceChoiceSnapshot>(events.Choice);
+            Assert.Contains("Ready for a rematch?", prompt.Prompt);
+            Assert.True(events.SelectChoice(prompt.ExecutionId, prompt.Revision, yes).Accepted);
+        }
+
+        Assert.True(session.Interact().Accepted);
+        Win("TRAINER_PROJECT_SURVEY_NOA");
+        session = session.CreateGameSaveCandidate(session.CaptureGameSave());
+        uint firstPayout = session.GameState.Wallet.Money;
+        var random = session.GameState.RandomState;
+
+        Choose(false);
+        while (session.Events!.Snapshot.Dialogue is not null) Confirm();
+        Assert.False(session.Events.IsActive);
+        Assert.Equal(random, session.GameState.RandomState);
+        Assert.Equal(firstPayout, session.GameState.Wallet.Money);
+        session.Tick(null);
+
+        Choose(true);
+        Win("TRAINER_PROJECT_SURVEY_NOA_REMATCH");
+        uint finalPayout = session.GameState.Wallet.Money;
+        Assert.True(finalPayout > firstPayout);
+        var saved = session.CaptureGameSave();
+        Assert.Contains("FLAG_PROJECT_TRAINER_SURVEY_NOA_REMATCH", saved.World.Flags);
+        session = session.CreateGameSaveCandidate(saved);
+        Assert.True(session.Interact().Accepted);
+        Assert.Null(session.Events!.Choice);
+        while (session.Events.Snapshot.Dialogue is not null) Confirm();
+        Assert.False(session.Events.IsActive);
+        Assert.Equal(finalPayout, session.GameState.Wallet.Money);
     }
 
     [Theory]
     [InlineData("TRAINER_PROJECT_QUARRY_TIMO", 1)]
     [InlineData("TRAINER_PROJECT_QUARRY_IRIA", 2)]
     [InlineData("TRAINER_PROJECT_SURVEY_NOA", 2)]
+    [InlineData("TRAINER_PROJECT_SURVEY_NOA_REMATCH", 3)]
     public void AuthoredPartiesCanCompleteOrdinaryBattlesWithTheirConfiguredAi(string symbol, int opponents)
     {
         var start = TrainerDevelopmentStart.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Corpus", "win.json")));

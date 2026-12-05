@@ -81,7 +81,10 @@ public static class DataDrivenEventProgramCodec
             if (!Enum.IsDefined(operation.Code))
                 throw new NotSupportedException($"Event '{program.Label}' contains unknown opcode value {(byte)operation.Code}.");
             ValidateOperation(program.Label, operation);
-            operations.Add(operation.ToRuntime());
+            var runtime = operation.ToRuntime();
+            if (runtime.Code == EventOpCode.StartTrainerBattle)
+                TrainerBattleEntry.Validate(runtime, program.Operations.Count);
+            operations.Add(runtime);
         }
         return new(program.Label, program.Backend, program.SourcePath, program.SourceLine,
             program.SourceSha256, operations, []){EntryConditions=program.EntryConditions,EntryDomains=program.EntryDomains};
