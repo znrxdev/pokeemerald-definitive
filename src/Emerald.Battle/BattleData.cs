@@ -27,7 +27,8 @@ public enum MoveId : ushort
     SwordsDance = 14, Agility = 97, Smokescreen = 108, Withdraw = 110, Barrier = 112, Kinesis = 134, Flash = 148, AcidArmor = 151, Sharpen = 159, ScaryFace = 184, SweetScent = 230, TailGlow = 294, FeatherDance = 297, FakeTears = 313, MetalSound = 319, Tickle = 321, CosmicPower = 322, IronDefense = 334, BulkUp = 339, CalmMind = 347, DragonDance = 349, RockPolish = 397, NastyPlot = 417, DefendOrder = 455, QuiverDance = 483, Coil = 489, ShellSmash = 504, ShiftGear = 508, WorkUp = 526, CottonGuard = 538, NobleRoar = 568, PlayNice = 589, Confide = 590, EerieImpulse = 598, BabyDollEyes = 608, TearfulLook = 669, Decorate = 705, VictoryDance = 765, Shelter = 770, SpicyExtract = 786
 ,
     // Reviewed source family M63.
-    Recover = 105, SoftBoiled = 135, MilkDrink = 208, SlackOff = 303, HealOrder = 456
+    Recover = 105, SoftBoiled = 135, MilkDrink = 208, SlackOff = 303, HealOrder = 456,
+    MorningSun = 234, Synthesis = 235, Moonlight = 236
 ,
     // Reviewed source family M64.
     DoubleKick = 24, Bonemerang = 155, DoubleHit = 458, DualChop = 530, GearGrind = 544, DualWingbeat = 742, SurgingStrikes = 746, TripleDive = 793, TwinBeam = 814, TachyonCutter = 839

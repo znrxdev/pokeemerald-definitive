@@ -14,6 +14,9 @@ public static class SourceRecoveryRules067
         if(d.Schema!=1||d.Generation!=9||d.HealDivisor!=2||d.MinimumHeal!=1||d.AquaRingDivisor!=16||d.UnsupportedOrderAbilities.Count!=4)throw new InvalidDataException("Unreviewed recovery profile.");return d;
     }
     public static ushort Amount(ushort maximum)=>(ushort)Math.Max(Data.MinimumHeal,maximum/Data.HealDivisor);
+    internal static ushort Amount(MoveId move, ushort maximum, bool activeRain) =>
+        activeRain && move is MoveId.MorningSun or MoveId.Synthesis or MoveId.Moonlight
+            ? (ushort)Math.Max(Data.MinimumHeal, maximum / 4) : Amount(maximum);
     internal static ushort AquaRingAmount(ushort maximum, bool bigRoot)
     {
         int amount = maximum / Data.AquaRingDivisor;
@@ -71,7 +74,8 @@ public sealed partial class BattleState
 
     private ActionResult ExecuteRecovery067(int actor,MoveId move)
     {
-        var participant=_participants[actor];ushort before=participant.Hp,maximum=participant.Pokemon.CalculateStats().Hp,amount=SourceRecoveryRules067.Amount(maximum);
+        var participant=_participants[actor];ushort before=participant.Hp,maximum=participant.Pokemon.CalculateStats().Hp;
+        ushort amount = SourceRecoveryRules067.Amount(move, maximum, RainAffectsBattle067);
         participant.Hp=(ushort)Math.Min(maximum,before+amount);ushort restored=(ushort)(participant.Hp-before);
         var result=new MoveRecovery067(actor,before,participant.Hp,amount,restored,restored==0?"AlreadyAtFullHp":"Recovered");
         LastMessage=restored==0?"HP is already full":$"{participant.Pokemon.Species} recovered {restored} HP";

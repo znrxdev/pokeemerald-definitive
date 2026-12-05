@@ -100,6 +100,9 @@ internal static class AdditionalEffectMoves
         Register(MoveId.NaturesMadness, "TARGET_SELECTED", [], primary: "EFFECT_FIXED_PERCENT_DAMAGE"),
         Register(MoveId.Ruination, "TARGET_SELECTED", [], primary: "EFFECT_FIXED_PERCENT_DAMAGE"),
         Register(MoveId.Endeavor, "TARGET_SELECTED", ["makesContact"], primary: "EFFECT_ENDEAVOR"),
+        WeatherRecovery(MoveId.MorningSun, "EFFECT_MORNING_SUN"),
+        WeatherRecovery(MoveId.Synthesis, "EFFECT_SYNTHESIS"),
+        WeatherRecovery(MoveId.Moonlight, "EFFECT_MOONLIGHT") with { Type = "TYPE_FAIRY" }
     });
 
     private static readonly HashSet<MoveId> SheerForceMoves = Rows
@@ -121,6 +124,9 @@ internal static class AdditionalEffectMoves
 
     private static SourceDirectMoveCatalog067.Row Recharge(MoveId move, params string[] flags) =>
         Register(move, "TARGET_SELECTED", flags) with { RequiresRecharge = true };
+
+    private static SourceDirectMoveCatalog067.Row WeatherRecovery(MoveId move, string effect) =>
+        Register(move, "TARGET_USER", ["healingMove", "ignoresProtect", "snatchAffected", "mirrorMoveBanned"], primary: effect);
 
     private static SourceDirectMoveCatalog067.Row Status(MoveId move, PrimaryStatusCondition condition,
         string[]? flags = null, string target = "TARGET_SELECTED") =>
