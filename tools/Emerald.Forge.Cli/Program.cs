@@ -15,6 +15,7 @@ internal static class ForgeCli
         Select a source with --project <project.json> or --legacy <checkout>. Add --json to any command.
           project init ID --tileset <tileset.json> --map ID --size WIDTHxHEIGHT [--name NAME]
           project from-legacy MAP --legacy CHECKOUT --output NEW_FOLDER
+          project import-legacy MAP... --legacy CHECKOUT --output NEW_FOLDER
           demo create --legacy CHECKOUT --output NEW_FOLDER
           map list
           map inspect MAP
@@ -165,6 +166,7 @@ internal static class ForgeCli
         {
             LegacyWorkspace.InitializeProject(LegacyWorkspace.Open(root, map), fields.Require("output")).Path
         },
+        ["project", "import-legacy", .. var maps] => ImportLegacyProject(fields, root, maps),
         ["demo", "create"] => new { ExistingArtDemo.Create(root, fields.Require("output")).Path },
         ["map", "list"] => LegacyWorkspace.List(root),
         ["map", "inspect", var map] => LegacyInformation(LegacyWorkspace.Open(root, map)),
@@ -178,6 +180,20 @@ internal static class ForgeCli
         ["actors", "list"] => GameArtwork.ListActors(root).Select(actor => new { id = actor.GraphicsId, actor.Width, actor.Height, actor.Texture }),
         _ => throw new ArgumentException("This command is unavailable for a legacy checkout. Run forge --help for available commands.")
     };
+
+    private static object ImportLegacyProject(Arguments fields, string root, string[] maps)
+    {
+        if (maps.Length == 0) throw new ArgumentException("Select at least one imported map.");
+        var result = LegacyWorkspace.InitializeMapProject(
+            maps.Select(map => LegacyWorkspace.Open(root, map)).ToArray(),
+            fields.Require("output"));
+        return new
+        {
+            project = result.Project.Path,
+            maps = result.Maps,
+            scope = "Exact imported layout, artwork, terrain, collision, elevation and internal warps. Non-reciprocal source entrances remain one-way; source actors, scripts, encounters and external links require native authoring."
+        };
+    }
 
     private static object InspectLegacyTileset(Arguments fields, string root, string id)
     {
@@ -443,7 +459,7 @@ internal static class ForgeCli
             string[] commandOptions = Positionals switch
             {
                 ["project", "init", ..] => ["tileset", "name", "map", "size", "dry-run", "expected-hash"],
-                ["project", "from-legacy", ..] or ["demo", "create"] => ["output"],
+                ["project", "from-legacy", ..] or ["project", "import-legacy", ..] or ["demo", "create"] => ["output"],
                 ["map", "create", ..] => ["tileset", "name", "size", "dry-run", "expected-hash"],
                 ["map", "apply", ..] or ["world", "apply", ..] => ["dry-run", "expected-hash"],
                 ["map", "place-prefab" or "move-prefab" or "clear-overrides", ..] => ["at", "dry-run", "expected-hash"],
