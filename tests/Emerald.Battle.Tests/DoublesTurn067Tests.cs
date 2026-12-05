@@ -101,12 +101,20 @@ public sealed class DoublesTurn067Tests
         Assert.Throws<InvalidOperationException>(()=>battle.ResolveTurn(MoveId.WorkUp,ref random));Assert.Throws<InvalidOperationException>(()=>battle.UseMove(MoveId.WorkUp));Assert.Throws<InvalidOperationException>(()=>battle.SwitchPlayer(Mon(99)));
         Assert.Equal(before,random.Capture());Assert.Equal(BattleStatus.AwaitingAction,battle.Status);
     }
-    [Fact]
-    public void SelectedAllyFaintsBeforeActionAndIsNotRetargetedOrChargedPp()
+    [Theory]
+    [InlineData(MoveId.Tackle, 35)]
+    [InlineData(MoveId.HealPulse, 10)]
+    public void SelectedAllyFaintsBeforeActionAndIsNotRetargetedOrChargedPp(MoveId selectedMove, byte pp)
     {
-        var battle=new BattleState(new[]{Mon(1,MoveId.ExtremeSpeed,50),Mon(2,hp:1),Mon(3),Mon(4,MoveId.Tackle)});var random=new Sfc32Random(35);
-        var turn=battle.ResolveDoublesTurn([new(0,MoveId.ExtremeSpeed,1),new(1,MoveId.WorkUp,1),new(2,MoveId.WorkUp,2),new(3,MoveId.Tackle,1)],ref random);
-        var ally=turn.Actions.Single(a=>a.Actor==3);Assert.False(ally.Result.Executed);Assert.Equal(1,ally.ActualTarget);Assert.Equal(35,turn.Participants[3].Member.Moves[0].CurrentPp);Assert.Equal(BattleStatus.AwaitingAction,turn.Status);
+        var battle = new BattleState(new[] { Mon(1, MoveId.ExtremeSpeed, 50), Mon(2, hp: 1), Mon(3), Mon(4, selectedMove) });
+        var random = new Sfc32Random(35);
+        var turn = battle.ResolveDoublesTurn([new(0, MoveId.ExtremeSpeed, 1), new(1, MoveId.WorkUp, 1),
+            new(2, MoveId.WorkUp, 2), new(3, selectedMove, 1)], ref random);
+        var ally = turn.Actions.Single(action => action.Actor == 3);
+        Assert.False(ally.Result.Executed);
+        Assert.Equal(1, ally.ActualTarget);
+        Assert.Equal(pp, turn.Participants[3].Member.Moves[0].CurrentPp);
+        Assert.Equal(BattleStatus.AwaitingAction, turn.Status);
     }
     [Fact]
     public void SharedFlinchCancelerAndInnerFocusAffectOnlyTheActualTarget()

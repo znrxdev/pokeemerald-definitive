@@ -66,11 +66,12 @@ public static class SourcePowerRules067
     }
 
     public static bool IsReckless(ushort ability) => ability == Data.Reckless;
+    internal static bool MegaLauncherApplies(MoveId move, ushort ability) => ability == Data.MegaLauncher && PulseMoves.Contains(move);
     public static bool AppliesTo(MoveId move, ushort ability)
         => (IsReckless(ability) && RecoilMoves.Contains(move))
             || (ability == Data.IronFist && PunchMoves.Contains(move))
             || (ability == Data.Technician && TechnicianMoves.Contains(move))
-            || (ability == Data.MegaLauncher && PulseMoves.Contains(move))
+            || MegaLauncherApplies(move, ability)
             || StrongJawApplies(move, ability) || AdditionalEffectMoves.SheerForceApplies(move, ability);
 
     public static ushort BoostPower(ushort power) => ApplyModifier(power, Data.Modifier);
@@ -110,6 +111,7 @@ public sealed partial class BattleState
 {
     private void PreflightPower067(int actor, MoveId move)
     {
+        if (SourceDirectMoveCatalog067.IsTargetedHpRecovery(move)) return;
         var user = _participants[actor];
         if (SourcePowerRules067.IsUnreviewed(move, user.Pokemon.AbilityId))
             throw new NotSupportedException("Technician intrinsic-power or target contract requires review; no command committed.");

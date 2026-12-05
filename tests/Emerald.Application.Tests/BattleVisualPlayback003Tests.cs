@@ -586,6 +586,32 @@ public sealed class BattleVisualPlayback003Tests
     }
 
     [Fact]
+    public void HealPulseAnimatesTheRecipientsHpAndAcknowledgesAFullRecipient()
+    {
+        var before = Snapshot(hp: 30) with { OpponentHp = 30 };
+        var after = before with { Revision = 2, OpponentHp = 60 };
+        var action = new ActionResult(true, true, MoveId.HealPulse, null, null,
+            Recovery: new(1, 30, 60, 30, 30, "Recovered"));
+        var visual = Ready(before);
+        visual.Commit(before, after, Turn(action, NoAction, 30, 60));
+
+        var recovery = Assert.Single(visual.Pending, entry => entry.Kind == BattleVisualKind003.Recovery);
+        Assert.Equal(1, recovery.Actor);
+        Assert.Equal(30, recovery.Before.OpponentHp);
+        Assert.Equal(60, recovery.After.OpponentHp);
+        Assert.Equal(30, recovery.After.PlayerHp);
+        Assert.Contains(visual.Pending, entry => entry.MessageTag008 == "TargetRecovered" && entry.Actor == 1);
+        visual.CompleteForTest();
+        Assert.Equal(after, visual.Sample.Snapshot);
+
+        var failed = action with { Hit = false, Recovery = new(1, 60, 60, 30, 0, "AlreadyAtFullHp") };
+        var full = after with { Revision = 3 };
+        visual.Commit(after, full, Turn(failed, NoAction, 30, 60));
+        Assert.DoesNotContain(visual.Pending, entry => entry.Kind == BattleVisualKind003.Recovery);
+        Assert.Contains(visual.Pending, entry => entry.MessageTag008 == "TargetAtFullHp" && entry.Actor == 1);
+    }
+
+    [Fact]
     public void FastPlaybackAndSingleTicksHaveTheSameFinalSnapshotAndEventCount()
     {
         var before=Snapshot(hp:30);var after=before with{Revision=2,PlayerHp=40,OpponentHp=40};

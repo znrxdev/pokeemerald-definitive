@@ -772,12 +772,19 @@ public sealed partial class BattleVisualPlayback003
                     else if(action.Accuracy is {Hit:false})Message("Miss",actor,current,name+"'s attack missed!");
                     if(action.FixedStrikes is null && (action.DrainHealHp>0||action.Recovery is{Restored:>0}))
                     {
-                        ushort heal=action.DrainHealHp>0?action.DrainHealHp:action.Recovery!.Restored;
-                        current=player?current with{PlayerHp=(ushort)Math.Min(current.PlayerMaxHp,current.PlayerHp+heal)}:current with{OpponentHp=(ushort)Math.Min(current.OpponentMaxHp,current.OpponentHp+heal)};
-                        Add(BattleVisualKind003.Recovery,actor,24,current,move);
+                        int recipient = action.Recovery?.Actor ?? actor;
+                        ushort hp = recipient == 0 ? current.PlayerHp : current.OpponentHp;
+                        ushort maximum = recipient == 0 ? current.PlayerMaxHp : current.OpponentMaxHp;
+                        ushort restoredHp = action.Recovery?.HpAfter ?? (ushort)Math.Min(maximum, hp + action.DrainHealHp);
+                        current = recipient == 0 ? current with { PlayerHp = restoredHp } : current with { OpponentHp = restoredHp };
+                        Add(BattleVisualKind003.Recovery, recipient, 24, current, move);
                         if (move == MoveId.Swallow)
                             Message("SwallowRecovered",actor,current,name+"'s HP was restored.");
+                        else if (SourceDirectMoveCatalog067.IsTargetedHpRecovery(move))
+                            Message("TargetRecovered", recipient, current, Name(current, recipient)+"'s HP was restored.");
                     }
+                    else if (action.Recovery is { Reason: "AlreadyAtFullHp" } recovery && SourceDirectMoveCatalog067.IsTargetedHpRecovery(move))
+                        Message("TargetAtFullHp", recovery.Actor, current, Name(current, recovery.Actor)+"'s HP is full!");
                     if (action.Stockpile is { } stockpile)
                     {
                         if (move == MoveId.Stockpile && stockpile.Succeeded)
@@ -1005,7 +1012,7 @@ public static class MoveVisualRules003
         MoveId.WaterGun=>"WaterProjectile",MoveId.Ember=>"FireProjectile",
         MoveId.ConfuseRay=>"ConfuseRay",MoveId.Supersonic=>"SoundRings",MoveId.Confusion=>"Psychic",
         MoveId.FocusEnergy=>"Focus",MoveId.Growl=>"Sound",
-        MoveId.Recover=>"Recovery",
+        MoveId.Recover or MoveId.HealPulse=>"Recovery",
         MoveId.SandAttack=>"Sand",MoveId.StringShot=>"String",
         MoveId.Howl or MoveId.Leer or MoveId.Withdraw or MoveId.Harden=>"Stat",
         _=>"VisibleFallback"

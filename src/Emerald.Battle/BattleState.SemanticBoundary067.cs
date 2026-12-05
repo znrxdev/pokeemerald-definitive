@@ -16,6 +16,10 @@ public sealed partial class BattleState
         PreflightStockpile067(actor,move,members);
         PreflightSoak067(move,members);
         PreflightTwoTurn002(actor,move,members);
+        if (SourceDirectMoveCatalog067.IsTargetedHpRecovery(move) &&
+            SourcePowerRules067.MegaLauncherApplies(move, members[actor].Pokemon.AbilityId) &&
+            members.Any(member => member.Hp > 0 && member.Pokemon.AbilityId == SourceRecoilRules067.Gas))
+            throw new NotSupportedException("Targeted recovery under ability suppression requires source review; no command committed.");
         if (move == MoveId.Rollout && members[actor].Pokemon.AbilityId == 54)
             throw new NotSupportedException("Rollout with Truant requires its source canceler; no command committed.");
         if (data.RequiresRecharge && members[actor].Pokemon.AbilityId == 54)

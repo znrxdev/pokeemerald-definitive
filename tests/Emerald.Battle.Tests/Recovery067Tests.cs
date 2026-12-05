@@ -22,6 +22,71 @@ public sealed class Recovery067Tests
     }
 
     [Theory]
+    [InlineData(0, 1, 0, 37, 38)]
+    [InlineData(178, 1, 0, 55, 56)]
+    [InlineData(178, 1, 12, 55, 56)]
+    [InlineData(178, 70, 0, 55, 73)]
+    [InlineData(0, 73, 0, 37, 73)]
+    public void HealPulseUsesTheSelectedTargetsMaxHpAndCostsPpWithoutAnAccuracyDraw(
+        ushort ability, ushort before, ushort hpEffort, ushort requested, ushort after)
+    {
+        var user = Mon(1, MoveId.HealPulse, 24, ability) with { HeldItem = ItemId.BrightPowder };
+        var target = Mon(2, hp: before, ability: 46);
+        target = target with { Pokemon = target.Pokemon with { EVs = new(hpEffort, 0, 0, 0, 0, 0) }, HeldItem = ItemId.BrightPowder };
+        Assert.Equal(hpEffort > 0 ? 74 : 73, target.MaxHp);
+        var battle = Single(user, target);
+        var random = new Sfc32Random(17);
+        var outcome = battle.UseMove(MoveId.HealPulse, random);
+        Assert.Equal(random.State, outcome.RandomState);
+        Assert.Equal(24, battle.PlayerHp);
+        Assert.Equal(after, battle.OpponentHp);
+        Assert.Equal(8, battle.PlayerPp[MoveId.HealPulse]);
+
+        battle = Single(user, target);
+        var turn = battle.ResolveTurn(MoveId.HealPulse, ref random, MoveId.Withdraw);
+        Assert.Equal(before < after, turn.Player.Hit);
+        Assert.Null(turn.Player.Accuracy);
+        Assert.Equal(new MoveRecovery067(1, before, after, requested, (ushort)(after - before),
+            before == after ? "AlreadyAtFullHp" : "Recovered"), turn.Player.Recovery);
+    }
+
+    [Theory]
+    [InlineData(2, false, 9)]
+    [InlineData(1, false, 8)]
+    [InlineData(2, true, 9)]
+    public void HealPulseUsesTheSelectedPartnerOrFoeAndRespectsPartnerProtection(int target, bool protect, byte pp)
+    {
+        var battle = new BattleState(new[]
+        {
+            Mon(1, MoveId.HealPulse), Mon(2, hp: 1, ability: 46),
+            Mon(3, protect ? MoveId.Protect : MoveId.Withdraw, 1), Mon(4)
+        });
+        Assert.Equal(new[] { 1, 2, 3 }, battle.LegalDoublesTargets(0, MoveId.HealPulse));
+        var random = new Sfc32Random(7);
+        var turn = battle.ResolveDoublesTurn([new(0, MoveId.HealPulse, target), new(1, MoveId.Withdraw, 1),
+            new(2, protect ? MoveId.Protect : MoveId.Withdraw, 2), new(3, MoveId.Withdraw, 3)], ref random);
+        var action = turn.Actions.Single(result => result.Actor == 0).Result;
+        Assert.Equal(protect, action.BlockedByProtection);
+        Assert.Equal(pp, turn.Participants[0].Member.Moves[0].CurrentPp);
+        Assert.Equal(protect ? 1 : 38, turn.Participants[target].Member.CurrentHp);
+        int other = target == 1 ? 2 : 1;
+        Assert.Equal(1, turn.Participants[other].Member.CurrentHp);
+        if (protect)
+            Assert.Null(action.Recovery);
+        else
+            Assert.Equal(new MoveRecovery067(target, 1, 38, 37, 37, "Recovered"), action.Recovery);
+    }
+
+    [Fact]
+    public void SinglesTrainerDiscouragesHealingAnOpponentWithoutBanningTheMove()
+    {
+        var battle = Single(Mon(1, hp: 1), Mon(2, MoveId.HealPulse));
+        var decision = new SourceBackedTrainerActionPolicy().Decide(battle);
+        Assert.Equal(-10, decision.CandidateScores[MoveId.HealPulse]);
+        Assert.Equal(MoveId.HealPulse, decision.Move);
+    }
+
+    [Theory]
     [InlineData(MoveId.MorningSun)]
     [InlineData(MoveId.Synthesis)]
     [InlineData(MoveId.Moonlight)]

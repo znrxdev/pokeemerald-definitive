@@ -241,7 +241,12 @@ public partial class BattleOverlay066
         else if(family=="Focus")
         {for(int i=0;i<5;i++){int age=(t-i*4+56)%24;Particle003("focus-energy",user+new Vector2((i-2)*7,16-age),16,32,Math.Min(3,age/6));}}
         else if(family=="Recovery")
-        {for(int i=0;i<4;i++){int age=t-i*7;if(age is <0 or >21)continue;Particle003("heal-star",user+new Vector2((i-2)*10,-age),32,32,Math.Clamp(age/3,0,6));}}
+        {
+            bool targeted = SourceDirectMoveCatalog067.IsTargetedHpRecovery(move);
+            if (targeted && !e.Hit) return;
+            Vector2 recipient = targeted ? target : user;
+            for(int i=0;i<4;i++){int age=t-i*7;if(age is <0 or >21)continue;Particle003("heal-star",recipient+new Vector2((i-2)*10,-age),32,32,Math.Clamp(age/3,0,6));}
+        }
         else if(family=="Sound")
         {for(int i=0;i<3;i++)Particle003("noise-line",user+new Vector2((i+1)*14*(actor==0?1:-1),-i*4),32,32,t/4%4,.9f);}
         else if(family=="Sand")

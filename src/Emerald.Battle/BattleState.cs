@@ -683,20 +683,23 @@ public sealed partial class BattleState
             LastMessage = started ? "It started to rain!" : "But it failed!";
             return new(true,started,move,null,null,RainStarted:started);
         }
-        if(SourceDirectMoveCatalog067.IsHpRecovery(move))return ExecuteRecovery067(player?_attackerIndex:_defenderIndex,move);
+        int userIndex = player ? _attackerIndex : _defenderIndex;
+        int targetIndex = player ? _defenderIndex : _attackerIndex;
+        if (SourceDirectMoveCatalog067.IsSelfRecovery(move)) return ExecuteRecovery067(userIndex, userIndex, move);
         bool primaryStat=SourceDirectMoveCatalog067.IsPrimaryStatChange(move);
         if(IsDoubleBattle&&IsGroupStatMove(move))return ExecuteGroupStatAction(data,ref random);
         if(IsDoubleBattle&&IsGroupStatusMove(move))return ExecuteGroupStatusAction(data,ref random);
         if(IsDoubleBattle&&IsSpreadDamageMove(move))return ExecuteSpreadDamageAction(data,actedParticipants!,ref random);
-        if (AvoidsAirborne002(move,player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex))
+        if (AvoidsAirborne002(move, userIndex, targetIndex))
             return new(true,false,move,null,null,AvoidedAirborne002:true);
-        if(IsProtectedTarget067(move,player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex))return new(true,false,move,null,null,BlockedByProtection:true);
-        var targetAbility=ResolveTargetAbility067(player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex,data);
+        if (IsProtectedTarget067(move, userIndex, targetIndex)) return new(true,false,move,null,null,BlockedByProtection:true);
+        var targetAbility = ResolveTargetAbility067(userIndex, targetIndex, data);
         if(targetAbility is not null)
         {
             LastMessage=$"{data.Name} was blocked by target ability";
             return new(true,false,move,null,null,TargetAbilities:[targetAbility]);
         }
+        if (SourceDirectMoveCatalog067.IsTargetedHpRecovery(move)) return ExecuteRecovery067(userIndex, targetIndex, move);
         if(IsPrimaryConfusion(move)&&ConfusionFailure(player?_defenderIndex:_attackerIndex,move) is{} blockedConfusion)
             return new(true,true,move,null,null,SecondaryEffects:[new(SecondaryEffectKind.Confusion,false,0,0,blockedConfusion,null,0,0)]);
         bool primaryNonvolatile=SourcePrimaryStatusRules067.Contains(move);

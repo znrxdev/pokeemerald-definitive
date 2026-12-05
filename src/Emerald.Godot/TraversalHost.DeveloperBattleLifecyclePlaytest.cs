@@ -30,17 +30,17 @@ public partial class TraversalHost
         }, "finish the field interaction", 600);
 
         // Stage an otherwise ordinary lead one point short of the level where
-        // Ralts learns Heal Pulse, which is catalogued but not executable.
+        // Ralts learns Dream Eater, which is catalogued but not executable.
         var lead = _session.Party.Active!;
-        uint threshold = ExperienceTables.For(SpeciesCatalog.Get(lead.Pokemon.Species).GrowthRate, 33);
+        uint threshold = ExperienceTables.For(SpeciesCatalog.Get(lead.Pokemon.Species).GrowthRate, 36);
         _session.Party.UpdateSlot(_session.Party.ActiveSlot,
-            member => member with { Pokemon = member.Pokemon with { Level = 32, Experience = threshold - 1 } });
+            member => member with { Pokemon = member.Pokemon with { Level = 35, Experience = threshold - 1 } });
         var beforeLevelUp = _session.Snapshot;
         string second = await BeginDeveloperBattleFromPause("level-up");
         if (second == first) throw new InvalidOperationException("Reopening the developer menu reused the previous battle owner.");
-        await PlayDeveloperBattleToField("level-up", "Won", MoveId.Psybeam, expectedNotice: "Heal Pulse");
+        await PlayDeveloperBattleToField("level-up", "Won", MoveId.Psybeam, expectedNotice: "Dream Eater");
         CheckReturnCount(++returns, beforeLevelUp.Map, beforeLevelUp.X, beforeLevelUp.Y);
-        if (_session.Party.Active is not { Pokemon.Level: 33 } levelled || levelled.Personality != lead.Personality ||
+        if (_session.Party.Active is not { Pokemon.Level: 36 } levelled || levelled.Personality != lead.Personality ||
             SpeciesCatalog.Get(levelled.Pokemon.Species).Name != "Kirlia" ||
             !levelled.Moves.Select(move => move.MoveId).SequenceEqual(lead.Moves.Select(move => move.MoveId)))
             throw new InvalidOperationException("The unavailable move interfered with the level-up, evolution or current moves.");

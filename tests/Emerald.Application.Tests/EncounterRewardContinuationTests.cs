@@ -9,7 +9,7 @@ public sealed class EncounterRewardContinuationTests
     [Fact]
     public void VictoryAwardsExpAndEvsWhenANewMoveHasNoBattleHandler()
     {
-        var lead = BeforeLevel(SpeciesId.Ralts, 33, MoveId.Psybeam);
+        var lead = BeforeLevel(SpeciesId.Ralts, 36, MoveId.Psybeam);
         var (party, battle, menu) = Encounter(lead);
         var before = party.Active!;
         uint expectedExperience = SourceProgressionRules067.Experience(battle.Battle.Opponent, before.Pokemon);
@@ -21,8 +21,8 @@ public sealed class EncounterRewardContinuationTests
         Assert.Equal(EncounterOutcome.Won, battle.Outcome);
         Assert.Null(battle.ProgressionGap);
         Assert.False(battle.RewardsPending);
-        Assert.Equal(new UnavailableEncounterMove("Ralts", (MoveId)505), Assert.Single(battle.UnavailableLevelUpMoves));
-        Assert.Equal(33, party.Active!.Pokemon.Level);
+        Assert.Equal(new UnavailableEncounterMove("Ralts", (MoveId)138), Assert.Single(battle.UnavailableLevelUpMoves));
+        Assert.Equal(36, party.Active!.Pokemon.Level);
         Assert.Equal(before.Pokemon.Experience + expectedExperience, party.Active.Pokemon.Experience);
         Assert.Equal(expectedEffort, party.Active.Pokemon.EVs);
         Assert.Equal(before.Personality, party.Active.Personality);
@@ -31,7 +31,7 @@ public sealed class EncounterRewardContinuationTests
         Assert.Equal(before.Moves[0].CurrentPp - 1, move.CurrentPp);
 
         Press(menu);
-        Assert.Contains("Heal Pulse", menu.Snapshot.Message);
+        Assert.Contains("Dream Eater", menu.Snapshot.Message);
         Press(menu);
         Assert.Equal("Result", menu.Phase);
         Press(menu);
@@ -44,7 +44,7 @@ public sealed class EncounterRewardContinuationTests
     {
         var reserve = BeforeLevel(SpeciesId.Treecko, 16, MoveId.Leafage, MoveId.Pound, MoveId.Growl, MoveId.Absorb)
             with { Personality = 2, HeldItem = ItemId.ExpShare };
-        var (party, battle, menu) = Encounter(BeforeLevel(SpeciesId.Ralts, 33, MoveId.Psybeam), reserve);
+        var (party, battle, menu) = Encounter(BeforeLevel(SpeciesId.Ralts, 36, MoveId.Psybeam), reserve);
 
         Press(menu);
         Press(menu);
@@ -53,7 +53,7 @@ public sealed class EncounterRewardContinuationTests
         Assert.Equal(16, party.Slots[1]!.Pokemon.Level);
 
         Press(menu);
-        Assert.Contains("Heal Pulse", menu.Snapshot.Message);
+        Assert.Contains("Dream Eater", menu.Snapshot.Message);
         Press(menu);
         Assert.Equal("Learn", menu.Phase);
         Press(menu);
@@ -64,6 +64,22 @@ public sealed class EncounterRewardContinuationTests
         Press(menu);
         Assert.Equal("Result", menu.Phase);
         Press(menu);
+        Assert.True(menu.ReturnRequested);
+    }
+
+    [Fact]
+    public void RaltsLearnsHealPulseInAnOpenSlotAndReturnsFromVictory()
+    {
+        var (party, battle, menu) = Encounter(BeforeLevel(SpeciesId.Ralts, 33, MoveId.Psybeam));
+
+        Press(menu);
+        Press(menu);
+        var pulse = Assert.Single(party.Active!.Moves, move => move.MoveId == (int)MoveId.HealPulse);
+        Assert.Equal(10, pulse.CurrentPp);
+        Assert.Equal(33, party.Active.Pokemon.Level);
+        Assert.Empty(battle.UnavailableLevelUpMoves);
+
+        for (int i = 0; i < 5 && !menu.ReturnRequested; i++) Press(menu);
         Assert.True(menu.ReturnRequested);
     }
 

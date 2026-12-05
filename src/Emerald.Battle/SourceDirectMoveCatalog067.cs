@@ -11,9 +11,13 @@ public static class SourceDirectMoveCatalog067
     public static IReadOnlyList<Row> Rows {get;}=Array.AsReadOnly(Data.Moves);
     private static readonly HashSet<MoveId> StatMoves=Data.Moves.Where(r=>r.PrimaryEffect=="EFFECT_STAT_CHANGE").Select(r=>(MoveId)r.Id).ToHashSet();
     public static bool IsPrimaryStatChange(MoveId move)=>StatMoves.Contains(move);
-    private static readonly HashSet<MoveId> RecoveryMoves=Data.Moves.Where(r=>r.PrimaryEffect is "EFFECT_RESTORE_HP" or "EFFECT_SOFTBOILED" or
+    private static readonly HashSet<MoveId> SelfRecoveryMoves=Data.Moves.Where(r=>r.PrimaryEffect is "EFFECT_RESTORE_HP" or "EFFECT_SOFTBOILED" or
         "EFFECT_MORNING_SUN" or "EFFECT_SYNTHESIS" or "EFFECT_MOONLIGHT").Select(r=>(MoveId)r.Id).ToHashSet();
-    public static bool IsHpRecovery(MoveId move)=>RecoveryMoves.Contains(move);
+    private static readonly HashSet<MoveId> TargetedRecoveryMoves = Data.Moves.Where(row => row.PrimaryEffect == "EFFECT_HEAL_PULSE")
+        .Select(row => (MoveId)row.Id).ToHashSet();
+    public static bool IsHpRecovery(MoveId move) => IsSelfRecovery(move) || IsTargetedHpRecovery(move);
+    internal static bool IsSelfRecovery(MoveId move) => SelfRecoveryMoves.Contains(move);
+    public static bool IsTargetedHpRecovery(MoveId move) => TargetedRecoveryMoves.Contains(move);
     private static readonly HashSet<MoveId> NonlethalMoves=Data.Moves.Where(r=>r.PrimaryEffect=="EFFECT_FALSE_SWIPE").Select(r=>(MoveId)r.Id).ToHashSet();
     public static bool IsNonlethalDamage(MoveId move)=>NonlethalMoves.Contains(move);
     private static readonly HashSet<MoveId> MixedDefendingStatMoves=Data.Moves.Where(r=>r.PrimaryEffect=="EFFECT_PSYSHOCK").Select(r=>(MoveId)r.Id).ToHashSet();

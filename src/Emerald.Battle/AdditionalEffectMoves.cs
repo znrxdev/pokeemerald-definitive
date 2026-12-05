@@ -104,7 +104,8 @@ internal static class AdditionalEffectMoves
         Register(MoveId.Endeavor, "TARGET_SELECTED", ["makesContact"], primary: "EFFECT_ENDEAVOR"),
         WeatherRecovery(MoveId.MorningSun, "EFFECT_MORNING_SUN"),
         WeatherRecovery(MoveId.Synthesis, "EFFECT_SYNTHESIS"),
-        WeatherRecovery(MoveId.Moonlight, "EFFECT_MOONLIGHT") with { Type = "TYPE_FAIRY" }
+        WeatherRecovery(MoveId.Moonlight, "EFFECT_MOONLIGHT") with { Type = "TYPE_FAIRY" },
+        Register(MoveId.HealPulse, "TARGET_SELECTED", ["healingMove", "pulseMove", "magicCoatAffected", "mirrorMoveBanned"], primary: "EFFECT_HEAL_PULSE")
     });
 
     private static readonly HashSet<MoveId> SheerForceMoves = Rows

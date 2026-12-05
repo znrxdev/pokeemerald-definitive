@@ -8,7 +8,7 @@ public sealed partial class SourceBackedTrainerActionPolicy
     private static int StatusBadMovePenalty(BattleState b,MoveData move)
     {
         string target = BattleSourceRules.Target(move.Id);
-        if (target == "TARGET_ALLY") return -10;
+        if (target == "TARGET_ALLY" || SourceDirectMoveCatalog067.IsTargetedHpRecovery(move.Id)) return -10;
         if (target is "TARGET_SELECTED" or "TARGET_BOTH" && SourceTargetAbilityRules067.Blocks(move, b.Player.AbilityId))
             return -10;
         if (SourceMoveSupplement107.Flag(move.Id, "powderMove") &&
