@@ -1,6 +1,6 @@
-# Pokémon Esmeralda Edición Definitiva
+# Emerald Engine · Pokémon Esmeralda Edición Definitiva
 
-Pokémon Esmeralda Edición Definitiva es un videojuego para Windows x64 desarrollado en C# y Godot .NET. El proyecto conserva el tramo implementado de la campaña de Hoenn, sus Pokémon, escenarios, personajes y mecánicas, junto con las extensiones integradas. Su referencia principal es [pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion).
+Emerald Engine reúne los sistemas de exploración, eventos, combate y guardado en C# y Godot .NET. Pokémon Esmeralda Edición Definitiva es su primera campaña para Windows x64. Conserva el tramo implementado de Hoenn y sus extensiones. Emerald Forge Studio y la CLI permiten crear contenido nativo y probarlo con ese mismo motor.
 
 ## Estado y punto de entrada
 
@@ -24,11 +24,19 @@ Las herramientas operan sobre la partida activa. **Pokémon** prepara el equipo,
 | `Emerald.Battle` | Resolución de combates. |
 | `Emerald.World` | Mapas, desplazamiento y eventos. |
 | `Emerald.Application` | Sesiones, progresión y guardado. |
-| `Emerald.MapImport` | Contrato neutral de mapas e importación. |
+| `Emerald.Content` | Fuentes nativas, validación y paquetes externos versionados. |
+| `Emerald.Forge.Core` | Operaciones de autoría y previsualización compartidas entre Forge Studio y la CLI. |
+| `Emerald.MapImport` | Adaptador de mapas históricos. |
 | `Emerald.Godot` | Entrada, controles y presentación. |
+
+## Emerald Forge Studio
+
+Abre `build/forge-studio/windows-x64/EmeraldForgeStudio.exe`. **Open legacy…** abre el catálogo integrado para inspeccionar sus capas, entidades, colisiones y elevaciones. **New project using this tileset…** prepara una paleta para pintar con esos mismos recursos en un proyecto local. Studio y la CLI editan, validan y construyen el mismo formato.
+
+`build/windows-x64/Jugar-Forge.cmd` abre **Creekside Survey**, un proyecto de mapas nuevos con arte integrado de Petalburg, Ruta 102 y un interior de Oldale. Se juega con la presentación normal de la campaña y tiene guardados propios. [Comandos y recorrido de prueba](BUILD-AND-RUN.md#emerald-forge-studio-y-cli)
 
 ## Contenido y continuidad
 
-Los mapas y catálogos ya integrados son parte de la versión existente. `content/authored` contiene las especificaciones editables de las extensiones del proyecto. Forge produce el contrato que consumen Application y Godot. Admite planos de Tiled y las cuadrículas de texto existentes. La comprobación en lote localiza borradores y problemas de conexión antes de preparar los recursos.
+Para contenido de autoría nueva usa los proyectos nativos de Forge. Las extensiones integradas conservan sus especificaciones en `content/authored` y el adaptador histórico de planos de Tiled y cuadrículas de texto. [Importación opcional](BUILD-AND-RUN.md#mapas-de-proyecto-con-forge)
 
 El runtime anterior C/SDL está en la rama `phase2/native-runtime`. Los archivos usados para compilar y probar en local se preparan según sus condiciones de uso. Antes de publicar recursos, revisa los permisos de redistribución y conserva sus atribuciones. Las partidas, cachés y distribuciones de desarrollo están fuera del control de versiones. [Licencias y procedencia](docs/licenses/ASSET-PROVENANCE.md)

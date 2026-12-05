@@ -54,7 +54,9 @@ public sealed partial class TraversalSession
         if(_world.HasFlag("FLAG_SYS_GAME_CLEAR"))
             throw new NotSupportedException("Post-Champion capture news/outbreaks are not represented by the opening TV contract.");
         if(GameState.Television002 is null){battle.CompleteTelevision002(0,0,PlayerName);return;}
-        battle.CompleteTelevision002(SourceSteps002(),checked((byte)LandWildEncounter067.RegionMapSection(_world.CurrentMap)),PlayerName);
+        ushort? region = LandWildEncounter067.FindRegionMapSection(_world.CurrentMap)
+            ?? CampaignSummaryMetadata005.Instance.LocationId(Catalogue.Find(_world.CurrentMap));
+        battle.CompleteTelevision002(SourceSteps002(), region is <= byte.MaxValue ? (byte)region.Value : null, PlayerName);
     }
 }
 
@@ -64,7 +66,7 @@ public sealed partial class EncounterBattleSession067
     private bool _televisionSettled002;
     private void RecordCaptureAttemptTv002(ItemId ball)=>_televisionAttempts002[ball]=
         (byte)Math.Min(255,_televisionAttempts002.GetValueOrDefault(ball)+1);
-    internal void CompleteTelevision002(uint steps,byte location,string name)
+    internal void CompleteTelevision002(uint steps,byte? location,string name)
     {
         if(_televisionSettled002||FatalFailure006 is not null||Outcome==EncounterOutcome.Interrupted)return;
         if(RewardsPending||Outcome is EncounterOutcome.Active or EncounterOutcome.AwaitingForcedSwitch)
@@ -77,12 +79,18 @@ public sealed partial class EncounterBattleSession067
         var caught=Outcome==EncounterOutcome.Captured?CaughtPokemon006:null;
         if(Outcome==EncounterOutcome.Captured&&caught is null)
             throw new InvalidOperationException("TV cannot publish a missing caught Pokémon.");
+        if (location is null)
+        {
+            _state.TelevisionRestriction002 = "This map has no television region. Battle rewards remain recorded.";
+            _televisionSettled002 = true;
+            return;
+        }
         ushort attempts=checked((ushort)_televisionAttempts002.Values.Sum(n=>(int)n));
         ushort species=checked((ushort)Battle.Opponent.Species);
         var next=SourceTelevisionRules002.EndBattle(tv,(ushort)Session.ActivePokemon.Pokemon.Species,species,
             caught is null?null:(ushort)caught.Pokemon.Species,caught?.Nickname,SpeciesCatalog.Get((SpeciesId)species).Name,
             caught?.Origin005?.BallId??0,attempts,Outcome switch{EncounterOutcome.Won=>(byte)1,
-                EncounterOutcome.OpponentEscaped=>(byte)6,_=>(byte)0},location,steps,
+                EncounterOutcome.OpponentEscaped=>(byte)6,_=>(byte)0},location.Value,steps,
             _state.PlayerIdentity!.OriginalTrainerId,name);
         _state.Television002=next;_state.TelevisionRestriction002=null;_televisionSettled002=true;
     }

@@ -105,7 +105,11 @@ public sealed partial class WorldEventSession
             Fanfare = new();
             _specials = new(world, Clock, ClockState, StarterBattle, state, Sounds!, Fanfare,options,_movement,_dialogue);
         }
-        _services=new(_dialogue,_host,_movement,new SourceWorldStateService(world),objects,TrainerBattles,Doors,Sounds,warps,_specials,Fanfare);
+        _services=new(_dialogue,_host,_movement,new SourceWorldStateService(world),objects,TrainerBattles,Doors,Sounds,warps,_specials,Fanfare)
+        {
+            Authored = content.HasAuthoredPrograms ? new AuthoredPartyEvents(state ??
+                throw new InvalidOperationException("Authored events require an Application state owner.")) : null
+        };
         BindKeyItemUse002(state);
     }
     public void Tick(long tick,Facing? held)
@@ -153,6 +157,7 @@ public sealed partial class WorldEventSession
             return Begin(npc.Definition.ScriptSymbol,npc.Definition,npc.Definition.LocalId);
         }
         var map=_world.Maps.Find(_world.CurrentMap)!;
+        if (map.AuthoredPackageId is not null) return Result(false, "NoEventInFront");
         using var json=JsonDocument.Parse(map.OriginalHeaderJson);
         string? rejectedBackground=null;
         foreach(var bg in json.RootElement.GetProperty("bg_events").EnumerateArray())
@@ -400,7 +405,8 @@ internal sealed class EventDialogueService(EventContentCatalog content,WorldStat
         if(IsOpen)throw new InvalidOperationException("Dialogue already open.");
         _entry=entry;
         AutoPrinting002=autoPrint;
-        string text=content.SceneServicesEnabled && !autoPrint?SourceTextVariables.Expand(entry.DisplayText,world.TextVariables):entry.DisplayText;
+        string text=content.SceneServicesEnabled && !autoPrint && !content.IsAuthoredDialogue(entry.Id)
+            ?SourceTextVariables.Expand(entry.DisplayText,world.TextVariables):entry.DisplayText;
         LastText=text;
         _pages=content.SceneServicesEnabled?SourcePages(text):text.Split('\f').Select(p=>p.Replace('\u001b','\n')).ToArray();_page=0;_revision++;_history.Add(entry.Id);
         if(content.SceneServicesEnabled)_playback.Load(_pages[_page]);

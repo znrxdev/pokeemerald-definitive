@@ -1,6 +1,6 @@
 # Guía del repositorio
 
-Este repositorio desarrolla Pokémon Esmeralda Edición Definitiva para Windows en C# y Godot .NET. El proyecto conserva el tramo ya implementado de Hoenn, su contenido, sus mecánicas y las extensiones integradas. La referencia técnica principal es [pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion).
+Emerald Engine reúne los servicios de juego en C# y Godot .NET. Pokémon Esmeralda Edición Definitiva es su primera campaña y conserva el tramo jugable de Hoenn y sus extensiones. Emerald Forge Studio y su CLI comparten el modelo de contenido, las operaciones de autoría y la validación.
 
 Parte de la versión jugable existente y verifica los cambios desde la entrada normal, con `src/Emerald.Godot/project.godot` y la escena principal `BootHost.tscn`. Las escenas y mapas de prueba sirven para validar componentes. La base anterior a la reanudación se conserva en el historial. [Commit de referencia](https://github.com/znrxdev/pokeemerald-definitive/commit/4909f2599851fcdfd382c232ae1a6cc70e5e42cf)
 
@@ -10,12 +10,14 @@ Parte de la versión jugable existente y verifica los cambios desde la entrada n
 
 - Comprueba el estado de Git antes de editar y conserva los cambios del propietario. Usa commits descriptivos por cambio coherente. Revisa el diff y ejecuta las comprobaciones pertinentes antes de publicar. Mantén las partidas, las credenciales, las rutas privadas y los artefactos regenerables fuera de Git.
 - Conserva la procedencia de los recursos existentes. Para la ejecución local usa los archivos del proyecto y las copias de desarrollo disponibles, según las condiciones de uso aplicables. Reserva los mecanismos de importación local para las dependencias que deban permanecer en el equipo. Antes de publicar, comprueba por separado qué recursos están autorizados para redistribución.
+- Prefiere datos nativos y servicios reutilizables para mapas y eventos nuevos. Usa los importadores históricos como adaptadores cuando aporten contenido útil. Comprueba la fidelidad del comportamiento jugable con el motor vigente. Conserva IDs, partidas y rutas de campaña al integrar contenido.
 - Completa incrementos que se puedan probar por su entrada habitual. Reutiliza servicios y contratos existentes. Registra dependencias si afectan al orden de trabajo y delega cuando dos tareas puedan progresar de forma independiente. Mantén el backlog al día y usa Git para recuperar trabajo previo.
-- Gestiona los encargos del incremento sin pedir confirmación entre pasos autorizados. Publica commits coherentes y conserva una sola distribución vigente en `build/windows-x64`. Retira los artefactos regenerables cuando se pueda. Al comunicar la entrega, prioriza lo que el jugador puede probar, cómo acceder y los impedimentos que afectan al juego.
+- Gestiona los encargos del incremento sin pedir confirmación entre pasos autorizados. Publica commits coherentes en la rama de desarrollo. Mantén una distribución del juego en `build/windows-x64` y otra de Studio en `build/forge-studio/windows-x64`. Al comunicar la entrega, prioriza lo que el jugador puede probar, cómo acceder y los impedimentos que afectan al juego.
 - Empieza por la comprobación más directa que cubra el cambio. Amplía cuando afecte a contratos, guardado o sistemas compartidos. Reutiliza resultados satisfactorios mientras sus entradas relevantes sigan iguales. Para cambios de interacción o presentación, verifica el comportamiento en Godot con datos de prueba.
 - Añade escenarios reproducibles para probar nuevas mecánicas desde Developer Mode. Genera los estados con el motor vigente y utiliza sus guardados propios. Mantén separadas la campaña personal, las partidas manuales de desarrollo y las pruebas automatizadas.
 - Developer Mode concede acceso durante el proceso de juego. Abre **DEV OPTIONS** sobre la sesión activa y conserva su estado, guardado y preferencias. El selector de escenarios requiere una acción deliberada y conserva en memoria la campaña personal que deja en pausa. El código y **Disable Developer Mode** cambian únicamente el acceso.
 - Verifica los recorridos de principio a fin. En un combate, confirma la victoria, EXP, aprendizaje y evolución cuando correspondan. Comprueba la devolución del control al mundo, un desplazamiento, una interacción y el comienzo del siguiente combate. Usa entradas normales y comprueba el propietario de entrada si una transición queda pendiente.
+- Prueba cada edición representativa de Forge entre CLI, Studio y juego. Carga los paquetes en la presentación habitual, con guardados propios. Reutiliza recursos de juego integrados para las demostraciones y usa fixtures sintéticos para pruebas acotadas. Puedes pedir a Copilot investigación independiente mediante el handoff.
 - Ejecuta toda prueba gráfica automatizada en un escritorio Win32 privado e inactivo o en un entorno gráfico aislado equivalente. Usa audio Dummy, entradas dentro del motor, capturas del viewport y guardado y preferencias de prueba. Mantén el foco, el cursor, el teclado, el escritorio activo, el audio y las aplicaciones del propietario fuera de la automatización. La prueba headless cubre lógica y arranque. Si el entorno aislado no renderiza, registra qué aspecto visual queda pendiente.
 
 Usa el SDK .NET 10 estable y el runtime .NET 8 para el destino `net8.0`. El host usa Godot .NET 4.7.2. Desde la raíz puedes compilar el host y ejecutar las comprobaciones enfocadas en código.
@@ -32,6 +34,7 @@ La solución de referencia es `PokemonEmeraldDefinitive.slnx`. Antes de compilar
 - [Arquitectura y persistencia](.agents/skills/emerald-architecture/SKILL.md) para contratos, sesiones, refactorizaciones y partidas.
 - [Combate](.agents/skills/emerald-battle/SKILL.md) para resolución de turnos, RNG, efectos e IA.
 - [Contenido](.agents/skills/emerald-content/SKILL.md) para importación, catálogos, mapas y eventos.
+- [Forge](.agents/skills/emerald-forge/SKILL.md) para edición compartida, paquetes y recorridos de autoría a juego.
 - [Depuración y prueba en Godot](.agents/skills/emerald-playtesting/SKILL.md) para reproducciones, ejecución visual y verificación de la build.
 
 ## Referencias de trabajo

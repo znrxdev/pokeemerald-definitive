@@ -1,0 +1,148 @@
+using Emerald.Content;
+using Emerald.Core;
+using Emerald.World;
+using Xunit;
+using MapPosition = Emerald.World.MapPosition;
+
+namespace Emerald.Application.Tests;
+
+public sealed class ForgeNativeTraversalTests
+{
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AuthoredDialogueConditionsItemsAndTreatmentUseTheExistingEventExecutor(bool bagFull)
+    {
+        var game = Create();
+        var creature = new PersistentPokemon(SpeciesId.Zigzagoon, 5, 125, NatureId.Hardy, new(), new(), 0);
+        var partner = PartyPokemon.Create(23, creature, [new(33, 1, 35)]) with
+        { CurrentHp = 1, Status = new(PrimaryStatusCondition.Poison) };
+        game.Party.Add(partner);
+        if (bagFull) Assert.True(game.GameState.Inventory.TryAdd(ItemId.Potion, ushort.MaxValue));
+
+        FaceUp(game);
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        Assert.Equal(bagFull ? "Make room first." : "Take a potion.", game.Events!.Snapshot.Dialogue!.Text);
+        Assert.True(game.Events.Snapshot.InputLocked);
+        Assert.Throws<InvalidOperationException>(() => game.CaptureGameSave());
+        Assert.Equal(Facing.Left, Assert.Single(game.Actors).Facing);
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        game.Tick(null);
+        Assert.False(game.Events.IsActive);
+        Assert.Equal(partner.MaxHp, game.Party.Slots[0]!.CurrentHp);
+        Assert.Equal(35, Assert.Single(game.Party.Slots[0]!.Moves).CurrentPp);
+        Assert.Equal(PrimaryStatusCondition.None, game.Party.Slots[0]!.Status.Condition);
+        Assert.Equal(bagFull ? ushort.MaxValue : 1, game.GameState.Inventory.Count(ItemId.Potion));
+        Assert.Contains(NativeWorldAdapter.FlagKey("met-guide"), game.WorldSnapshot.Flags);
+        Assert.Equal(bagFull ? 2 : 1, game.WorldSnapshot.Vars[NativeWorldAdapter.VariableKey("received")]);
+
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        Assert.Equal(bagFull ? "Room was unavailable." : "Good to see you again.", game.Events.Snapshot.Dialogue!.Text);
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        game.Tick(null);
+        Assert.DoesNotContain(NativeWorldAdapter.FlagKey("met-guide"), game.WorldSnapshot.Flags);
+        Assert.Equal(Facing.Right, game.Snapshot.Facing);
+    }
+
+    [Fact]
+    public void AuthoredAndHistoricalMapsShareCatalogueAndNativeStateSurvivesSave()
+    {
+        var (maps, _, _, _, _) = LegalNewGameTests.Content();
+        var current = Create(maps.Maps);
+        Assert.Same(maps.Find("MAP_LITTLEROOT_TOWN"), current.Catalogue.Find("MAP_LITTLEROOT_TOWN"));
+        Assert.Equal("native-fixture", current.Catalogue.Find("MAP_FORGE_FIXTURE")!.AuthoredPackageId);
+        Assert.False(current.IsCampaign);
+        FaceUp(current);
+        EventProductCommands.Activate(current);
+        EventProductCommands.Activate(current);
+        current.Tick(null);
+
+        Step(current, Facing.Right);
+        Step(current, Facing.Right);
+        Step(current, Facing.Right);
+        Step(current, Facing.Right);
+        Assert.Equal(new MapPosition("MAP_FORGE_NEIGHBOR", 0, 2), current.WorldSnapshot.Position);
+        Step(current, Facing.Left);
+        Assert.Equal(new MapPosition("MAP_FORGE_FIXTURE", 4, 2), current.WorldSnapshot.Position);
+
+        Step(current, Facing.Down);
+        Assert.Equal(new MapPosition("MAP_FORGE_INTERIOR", 1, 1), current.WorldSnapshot.Position);
+        Step(current, Facing.Down);
+        Step(current, Facing.Up);
+        Assert.Equal(new MapPosition("MAP_FORGE_FIXTURE", 4, 3), current.WorldSnapshot.Position);
+
+        var saved = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(current));
+        var loaded = current.CreateGameSaveCandidate(saved, advanceBerryTime002: false);
+        Assert.Equal(current.WorldSnapshot.Position, loaded.WorldSnapshot.Position);
+        Assert.Contains(NativeWorldAdapter.FlagKey("met-guide"), loaded.WorldSnapshot.Flags);
+        Assert.Equal(1, loaded.GameState.Inventory.Count(ItemId.Potion));
+    }
+
+    [Fact]
+    public void PackagePathsUseDistinctPreferencesAndSaveDirectories()
+    {
+        string root = Path.GetFullPath("fixture");
+        string[] arguments = ["--developer-mode"];
+        var ordinary = GameLaunchStorage.Resolve(root, []);
+        var developer = GameLaunchStorage.Resolve(root, arguments);
+        var forge = GameLaunchStorage.ResolveForge(root, arguments, "native-fixture");
+        var second = GameLaunchStorage.ResolveForge(root, arguments, "Native-fixture");
+        Assert.NotEqual(ordinary.SaveDirectory, forge.SaveDirectory);
+        Assert.NotEqual(developer.SaveDirectory, forge.SaveDirectory);
+        Assert.False(forge.SaveDirectory.Equals(second.SaveDirectory, StringComparison.OrdinalIgnoreCase));
+        Assert.False(forge.PreferencesDirectory.Equals(second.PreferencesDirectory, StringComparison.OrdinalIgnoreCase));
+        Assert.Equal("world.json", forge.SaveSlot);
+        Assert.Throws<InvalidOperationException>(() => GameLaunchStorage.ResolveForge(root, [], "native-fixture"));
+    }
+
+    private static TraversalSession Create(IEnumerable<WorldMap>? historical = null)
+    {
+        static NativeMap Map(string id) => new(id, id, 5, 5, "tiles", new(1, 2),
+            Enumerable.Repeat(NativeTerrain.Walk, 25).ToArray(), []);
+        var garden = Map("MAP_FORGE_FIXTURE") with
+        {
+            Actors = [new("guide", new(1, 1), NativeFacing.Down, "npc", "talk")],
+            Connections = [new(NativeFacing.Right, "MAP_FORGE_NEIGHBOR")],
+            Warps = [new("inside", new(4, 3), "MAP_FORGE_INTERIOR", "outside")],
+            Events = [new("talk",
+            [new IfFlagAction("met-guide", false,
+            [
+                new FaceActorAction("guide", NativeFacing.Left),
+                new SetVariableAction("received", 1),
+                new GiveItemAction((ushort)ItemId.Potion, 1, [new SetVariableAction("received", 2)]),
+                new SetFlagAction("met-guide"),
+                new IfVariableAction("received", 1, [new SayAction("Take a potion.")], [new SayAction("Make room first.")]),
+                new HealPartyAction()
+            ],
+            [
+                new IfVariableAction("received", 1, [new SayAction("Good to see you again.")], [new SayAction("Room was unavailable.")]),
+                new FaceActorAction("PLAYER", NativeFacing.Right),
+                new SetFlagAction("met-guide", false)
+            ])])]
+        };
+        var neighbor = Map("MAP_FORGE_NEIGHBOR") with { Connections = [new(NativeFacing.Left, garden.Id)] };
+        var inside = Map("MAP_FORGE_INTERIOR") with { Warps = [new("outside", new(1, 1), garden.Id, "inside")] };
+        garden.Terrain[garden.Index(new(4, 3))] = NativeTerrain.Portal;
+        inside.Terrain[inside.Index(new(1, 1))] = NativeTerrain.Portal;
+        var content = NativeWorldAdapter.Adapt(new(1, "native-fixture", "Fixture", [], [garden, neighbor, inside]), new string('a', 64), historical);
+        return new TraversalSession(content.Maps, garden.Id, 1, 2, eventContent: content.Events,
+            warpResources: map => map.AuthoredPackageId is not null
+                ? WarpResourceStatus.Available : new(false, "Destination is outside the Forge package."));
+    }
+
+    private static void FaceUp(TraversalSession game)
+    {
+        game.Tick(Facing.Up);
+        for (int tick = 0; tick < TraversalSession.TurnTicks; tick++) game.Tick(null);
+        Assert.Equal(Facing.Up, game.Snapshot.Facing);
+    }
+
+    private static void Step(TraversalSession game, Facing direction)
+    {
+        long from = game.Snapshot.StepId;
+        for (int tick = 0; tick < 32 && game.Snapshot.StepId == from; tick++) game.Tick(direction);
+        Assert.Equal(from + 1, game.Snapshot.StepId);
+        for (int tick = 0; tick < 180 && game.SaveBlockedReason is not null; tick++) game.Tick(null);
+        Assert.Null(game.SaveBlockedReason);
+    }
+}

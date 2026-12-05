@@ -40,6 +40,7 @@ New-Item -ItemType Directory -Force -Path $buildDirectory | Out-Null
 $buildExe = Join-Path $buildDirectory 'PokemonEmeraldDefinitive.exe'
 & $env:EMERALD_GODOT_EXE --headless --path src/Emerald.Godot --export-release 'Windows x64' $buildExe
 Copy-Item -LiteralPath 'tools/windows/Jugar-desarrollo.cmd' -Destination $buildDirectory
+Copy-Item -LiteralPath 'tools/windows/Jugar-Forge.cmd' -Destination $buildDirectory
 ```
 
 En el ejecutable habitual, **OPTION → Enter Code** acepta `DEVMODE` durante el proceso actual. **DEV OPTIONS** en la pausa y **F10** abren las herramientas sobre la partida activa. **System → Disable Developer Mode** retira el acceso. El frontend acepta las preferencias anteriores y omite la propiedad histórica de desbloqueo.
@@ -83,9 +84,66 @@ El perfil de Mega Manectric usa el identificador de combate `935`, Manectite y e
 
 Windows resuelve `user://` en `%APPDATA%\Godot\app_userdata\Pokémon Esmeralda · Beta Frontend 003`. Reinicia el juego y prepara un Manectric con la piedra y el anillo desde las opciones de desarrollo. Abre un combate individual, elige **FIGHT**, pulsa la tecla asignada a **SELECT** y confirma un movimiento. La opción requiere la vista trasera de la apariencia actual. El paquete se carga desde el perfil local y la exportación incluye el código y las reglas de combate. [Datos de Manectric](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/src/data/pokemon/species_info/gen_3_families.h) · [Reglas de transformación y piedra](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/src/data/pokemon/form_change_tables.h) · [Orden de acciones](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/include/config/battle.h)
 
+## Emerald Forge Studio y CLI
+
+Abre `build/forge-studio/windows-x64/EmeraldForgeStudio.exe`. Para compilarlo desde el código, abre `src/Emerald.Forge.Studio/project.godot` con Godot .NET 4.7.2. El preset **Windows x64** genera un ejecutable, un PCK y un directorio de ensamblados que deben ir juntos.
+
+En Studio, **Open legacy…** recibe la raíz del repositorio. Abre Ruta 101, Petalburg u otro mapa integrado para inspeccionar BG1–BG3, colisión, elevación y entidades. Haz clic sobre una celda para tomar su metatile o búscalo en la paleta. **New project using this tileset…** crea un proyecto local en la carpeta vacía que elijas y conserva la selección. La paleta conserva el atlas de origen y sus IDs de metatile.
+
+**Open project…** abre un `project.json` nativo. Selecciona un mapa y una capa, elige tesela, terreno o altura y pinta. Usa el scroll para ampliar y el botón central para desplazar el lienzo. **Undo**, **Redo**, **Validate** y **Save** operan sobre el mismo proyecto que la CLI. **Build package…** prepara una salida jugable a partir del proyecto guardado. Puedes iniciar Studio desde terminal con `-- --project=<ruta absoluta>` o `-- --legacy=<raíz del checkout>`.
+
+La distribución de Studio incluye la CLI en `build/forge-studio/windows-x64/cli/forge.exe`. También puedes compilarla con `dotnet build tools/Emerald.Forge.Cli/Emerald.Forge.Cli.csproj` y usar el ejecutable en `tools/Emerald.Forge.Cli/bin/Debug/net8.0/`. Ejecuta `forge --help` para ver los subcomandos y añade `--json` para consumir sus resultados.
+
+```powershell
+$forge = 'build/forge-studio/windows-x64/cli/forge.exe'
+$project = '.artifacts/forge/creekside-demo/project.json'
+& $forge map inspect MAP_ROUTE101 --legacy . --json
+& $forge demo create --legacy . --output .artifacts/forge/creekside-demo
+& $forge map cell MAP_FORGE_CREEK 3 4 --project $project --json
+& $forge map render MAP_FORGE_CREEK --project $project --collision --markers --output .artifacts/creekside-preview.png
+& $forge world validate --project $project
+& $forge map playtest MAP_FORGE_CREEK --project $project
+```
+
+`demo create` prepara los mapas en una carpeta nueva o vacía. `Jugar-Forge.cmd` crea la demostración si hace falta y abre el juego. Usa **Z** con el guía, sigue la senda hacia Orchard Lookout y usa la puerta del taller para ir y volver. Abre **BAG**, **SAVE**, **OPTION** y **DEV OPTIONS** desde la pausa habitual. El paquete arranca mediante `BootHost` con los servicios, el diálogo, la tipografía, las animaciones de actores y el audio de campaña. Los guardados y preferencias se ubican por ID en `developer/saves/forge` y `developer/config/forge`.
+
+Reconstruye el paquete y reinicia el juego para ensayar una edición. `map playtest` abre el mapa seleccionado en su entrada. Al abrir un manifiesto guardado sin `--forge-spawn`, el juego retoma la posición guardada. La sesión Forge permite las herramientas de la partida activa. Los escenarios manuales se abren desde `Jugar-desarrollo.cmd`.
+
+### Editar y preparar paquetes
+
+- El documento `project.json` usa `schemaVersion: 1`. Cada mapa tiene teselas por capa, terreno y altura por celda, en orden de izquierda a derecha y de arriba abajo. Las teselas de los atlas tienen 16 × 16 píxeles y se identifican por ID. Un valor nulo deja una celda visual transparente. Las alturas omitidas valen 3.
+- `project init` crea un proyecto con un descriptor de tileset y su PNG ya en la carpeta del proyecto. `project from-legacy MAP --legacy . --output CARPETA` parte de un atlas integrado. `map create` añade un mapa a un proyecto existente. `map apply` admite cambios de tamaño, nombre, capas, spawn, actores, eventos, conexiones, portales y una lista `paint` de rectángulos inclusivos. Usa `world apply` para validar ambos extremos de un enlace en una sola operación.
+- `actors list --legacy . --json` lista los gráficos de actores disponibles. Usa `campaignGraphics` en un actor nativo para tomar el sprite y sus poses del catálogo del juego. `campaignMusic` selecciona una pista existente por ID. El atlas local incluye el ciclo de flores donde la fuente tiene su programa ejecutable. El resto de los metatiles nuevos usa su imagen de base.
+- Los eventos de NPC admiten diálogo, flags, variables, condiciones, orientación, entrega de objetos y curación de equipo. Usa páginas de hasta 84 caracteres separadas por `\f` en el texto JSON. El juego divide el texto según su tipografía y sus cuadros de diálogo habituales. Entrenadores, tiendas, encuentros y edición visual de eventos siguen pendientes en el formato.
+- `map apply --dry-run` comprueba cambios sin guardarlos. Usa `--expected-hash` con la huella devuelta por `map inspect` para aplicar una operación sobre una revisión concreta. Studio y la CLI detectan cambios en disco antes de guardar.
+
+Ejemplo de parche para `map apply MAP_FORGE_CREEK changes.json --project <ruta>`.
+
+```json
+{
+  "paint": [
+    {
+      "from": { "x": 1, "y": 8 },
+      "to": { "x": 1, "y": 8 },
+      "terrain": "blocked"
+    }
+  ]
+}
+```
+
+Para una prueba privada del juego, construye la salida con `content build` y pasa el manifiesto absoluto. El lanzador asigna sus propios guardados y preferencias. Usa `--session` con el identificador de la primera ejecución para probar la recarga en un segundo proceso. Omite `--forge-spawn` para recuperar la posición guardada.
+
+```powershell
+& $forge content build --project $project --output .artifacts/forge/creekside-proof
+$manifest = (Resolve-Path .artifacts/forge/creekside-proof/forge-package.json).Path
+python -B tools/run_private_godot.py --executable build/windows-x64/PokemonEmeraldDefinitive.exe -- --developer-mode "--forge-package=$manifest" --forge-proof=write
+```
+
+Para la prueba privada de Studio desde el arte integrado, usa el mismo lanzador y pasa `--forge-studio-legacy-proof=<raíz del checkout>`. `--forge-studio-proof=<project.json absoluto>` comprueba edición, guardado y construcción de un proyecto existente. Los recorridos escriben sus copias y paquetes en el espacio de evidencia.
+
 ## Mapas de proyecto con Forge
 
-Forge usa Python 3.12 y Pillow. La comprobación en lote abre los mapas registrados en `WorldExtensions.json`, verifica los recursos y las conexiones y descubre borradores por carpeta. `content/authored/maps` contiene las especificaciones editables.
+El adaptador de extensiones existentes usa Python 3.12 y Pillow. La comprobación en lote abre los mapas registrados en `WorldExtensions.json`, verifica los recursos y las conexiones y descubre borradores por carpeta. `content/authored/maps` contiene las especificaciones editables de esas extensiones.
 
 ```powershell
 python -m venv .artifacts/forge-venv
@@ -134,7 +192,7 @@ La salida JSON indica los recursos presentes, las conexiones, las puertas y los 
 
 | Pendiente | Dependencia comprobada |
 | --- | --- |
-| Ruta 104 | `content/original` declara el layout y conserva los tilesets General y Rustboro. La rama histórica permitió leer la cabecera y el guion mediante Git. La ruta enlaza al norte con Férrica, al este con Petalia y al sur con Ruta 105. También requiere `PetalburgWoods`, `Route104_MrBrineysHouse` y `Route104_PrettyPetalFlowerShop` para sus puertas. Las conexiones de Petalia y Férrica hoy pasan por EstuaryTrail. Integrar el grupo requiere revisar los pares de enlace en `WorldExtensions.json` y preservar el acceso a la extensión. [Rama nativa](https://github.com/znrxdev/pokeemerald-definitive/tree/phase2/native-runtime) |
+| Ruta 104 y Petalburg Woods | La rama histórica conserva cabeceras, guiones y layouts binarios de la ruta, el bosque, los dos interiores de Ruta 104 y Ruta 105. El checkout actual conserva las declaraciones de layout y parte de General/Rustboro. Los PNG de teselas y metatiles principales coinciden. Faltan algunos bancos de paleta y los atlas finales de Ruta 104 y el bosque. La floristería y el tileset de Dewford están en el historial. La publicación requiere verificar los permisos de esos recursos y la integración requiere resolver portales, Ruta 105 y eventos. Los enlaces actuales de Petalia y Férrica pasan por Estuary Trail. [Rama nativa](https://github.com/znrxdev/pokeemerald-definitive/tree/phase2/native-runtime) |
 | Eventos de Ruta 104 | El importador acepta callbacks de transición y por variable y `trainerbattle_single` con un cuarto argumento para saltar a un guion después de ganar. El guion histórico usa también `PlayerFaceTrainerAfterBattle`, `trainerbattle_double`, `trainerbattle_rematch`, `ShouldTryRematchBattle`, `IsTrainerRegistered` y `register_matchcall`. Los dobles de entrenador y el servicio de contactos y revanchas de la fuente necesitan integración con los catálogos del host. Noa ofrece una revancha propia de la edición con un segundo equipo y una victoria persistente. [Guion técnico de referencia](https://github.com/rh-hideout/pokeemerald-expansion/blob/master/data/maps/Route104/scripts.inc) |
 | Destinos de puertas y Ruta 103 | Los tres centros requieren `data/maps/{OldaleTown,PetalburgCity,RustboroCity}_PokemonCenter_2F` y comparten `data/layouts/PokemonCenter_2F`. El otro warp requiere `AlteringCave` y el enlace este de Ruta 103 requiere `Route110`, ambos con sus propias carpetas de mapa y layout. La política de mantenimiento cubre las tres escaleras en la campaña. |
 | Atlas de Villa Raíz | Las celdas `(4, 13)` y `(5, 13)` usan los metatiles 586 y 587. La capa inferior referencia los índices locales 288–291 y 304–307, que no están en `data/tilesets/secondary/petalburg/tiles.png`. El archivo `palettes/14.pal` existe, pero el cargador normal usa los bancos 0–12. Se necesitan los píxeles indexados de esas ocho teselas y una fuente que confirme cómo se cargan junto con el banco 14. La referencia a `NativeLittlerootVisuals_LoadTiles` en `src/fieldmap.c` del paquete local carece de su implementación. |

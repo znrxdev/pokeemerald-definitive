@@ -1,0 +1,280 @@
+using System.Text.Json;
+using Emerald.Content;
+using Emerald.Forge.Core;
+using Godot;
+
+namespace Emerald.Forge.Studio;
+
+public sealed partial class StudioMain : Control
+{
+    private async void StartProof(string projectPath, string[] args)
+    {
+        try
+        {
+            string evidence = PrivateEvidence(args);
+            string copy = CopyProofProject(projectPath, evidence);
+            LoadNative(copy, Argument(args, "--map="));
+            await NextFrame();
+            NativeMap map = ActiveMap ?? throw new InvalidDataException("The proof project has no active map.");
+            await VerifyMapCreation(map.Id);
+            NativePoint point = ProofPoint(map, Argument(args, "--cell="));
+            NativeTerrain original = map.Terrain[map.Index(point)];
+            NativeTerrain painted = original == NativeTerrain.Blocked ? NativeTerrain.Walk : NativeTerrain.Blocked;
+            Require(_canvas.HasMap, "The native map did not render in Studio.");
+
+            await Click(_terrain.GetGlobalRect().GetCenter());
+            Require(_target == PaintTarget.Terrain, "The Terrain brush did not receive its toolbar click.");
+            _terrainPicker.Select(_terrainPicker.GetItemIndex((int)painted));
+            await Click(_collision.GetGlobalRect().GetCenter());
+            Require(_collision.ButtonPressed, "The Collision overlay did not toggle.");
+            await Click(_canvas.GetGlobalRect().Position + _canvas.PointCenter(point));
+            Require(ReadTerrain(point) == painted && Dirty, "The canvas click did not edit the intended cell.");
+
+            await Click(_undoCommand.GetGlobalRect().GetCenter());
+            Require(ReadTerrain(point) == original && !Dirty, "Undo failed to restore the original cell and clean state.");
+            await Click(_redoCommand.GetGlobalRect().GetCenter());
+            Require(ReadTerrain(point) == painted && Dirty, "Redo failed to restore the pending edit.");
+            await Click(_save.GetGlobalRect().GetCenter());
+            Require(!Dirty, "The Save toolbar click failed.");
+
+            LoadNative(copy, map.Id);
+            Require(ReadTerrain(point) == painted, "The reopened project did not contain the edit.");
+            // Re-select the edited cell using the inspection tool for the evidence image.
+            await Click(_inspect.GetGlobalRect().GetCenter());
+            await Click(_canvas.GetGlobalRect().Position + _canvas.PointCenter(point));
+            Require(_inspected == point && !Dirty, "Inspect did not select the cell without modifying the project.");
+            await Capture(Path.Combine(evidence, "native-editor.png"));
+            await Click(_validate.GetGlobalRect().GetCenter());
+            Require(_diagnosticsPanel.Visible, "Validation did not expose its result.");
+            string package = Path.Combine(evidence, "studio-package");
+            Directory.CreateDirectory(package);
+            await Click(_buildPackage.GetGlobalRect().GetCenter());
+            Require(_packageChooser.Visible, "Build Package did not open a directory picker.");
+            _packageChooser.EmitSignal(FileDialog.SignalName.DirSelected, package);
+            _packageChooser.Hide();
+            var built = NativePackage.Open(Path.Combine(package, NativeContentJson.PackageFileName));
+            Require(ForgeWorkspace.Map(built.Project, map.Id).Terrain[map.Index(point)] == painted, "Studio built a package without the saved edit.");
+
+            string? legacy = Argument(args, "--legacy=");
+            if (legacy is not null)
+                await VerifyLegacyAuthoring(legacy, evidence, Argument(args, "--legacy-map=") ?? "MAP_ROUTE101");
+
+            File.WriteAllText(Path.Combine(evidence, "proof.json"), JsonSerializer.Serialize(new
+            {
+                project = copy, package, map = map.Id, x = point.X, y = point.Y,
+                before = original.ToString(), after = painted.ToString(), legacyPreview = legacy is not null
+            }, NativeContentJson.Options));
+            GD.Print("Forge Studio proof passed: paint, undo, redo, save and reopen.");
+            GetTree().Quit();
+        }
+        catch (Exception error)
+        {
+            GD.PushError($"Forge Studio proof failed: {error}");
+            GetTree().Quit(1);
+        }
+    }
+
+    private async void StartLegacyProof(string checkout, string[] args)
+    {
+        try
+        {
+            string evidence = PrivateEvidence(args);
+            await VerifyLegacyAuthoring(checkout, evidence, Argument(args, "--legacy-map=") ?? "MAP_ROUTE101");
+            GD.Print("Forge Studio proof passed: browse, reuse, paint, save and package the integrated atlas.");
+            GetTree().Quit();
+        }
+        catch (Exception error)
+        {
+            GD.PushError($"Forge Studio proof failed: {error}");
+            GetTree().Quit(1);
+        }
+    }
+
+    private async Task VerifyLegacyAuthoring(string checkout, string evidence, string mapId)
+    {
+        LoadLegacy(checkout, mapId);
+        await NextFrame();
+        LegacyMapFile legacy = _legacyMap ?? throw new InvalidDataException("The legacy map did not open.");
+        Require(_canvas.HasMap && !_canvas.CanPaint && _save.Disabled, "Legacy preview was not read only.");
+        Require(_paletteTiles is not null && _tileButtons.Count > 1, "The integrated palette was empty.");
+        if (_layers.GetChild(0) is not CheckBox firstLayer)
+            throw new InvalidOperationException("The legacy layers were missing.");
+        await Click(firstLayer.GetGlobalRect().GetCenter());
+        Require(_hiddenLegacyBackgrounds.Contains(1) && _canvas.HasMap, "Legacy layer visibility did not change.");
+        await Click(firstLayer.GetGlobalRect().GetCenter());
+
+        var firstActor = legacy.Markers.FirstOrDefault(marker => marker.Kind == "Actor" &&
+            marker.X >= 0 && marker.Y >= 0 && marker.X < legacy.Width && marker.Y < legacy.Height);
+        NativePoint inspected = firstActor is null ? new NativePoint(legacy.Width / 2, legacy.Height / 2) : new NativePoint(firstActor.X, firstActor.Y);
+        await Click(_canvas.GetGlobalRect().Position + _canvas.PointCenter(inspected));
+        string? tile = LegacyWorkspace.NativeTileIdAt(legacy, inspected.X, inspected.Y);
+        Require(_inspected == inspected && _inspector.Text.Contains("metatile", StringComparison.Ordinal)
+            && tile is not null && _selectedTile == tile && _tileButtons.ContainsKey(tile), "Legacy cell inspection did not select its original tile.");
+        await Capture(Path.Combine(evidence, "legacy-preview.png"));
+
+        // Use another source tile so both the original-cell pickup and the palette filter are exercised.
+        string? edgeTile = LegacyWorkspace.NativeTileIdAt(legacy, 0, 0);
+        if (edgeTile is not null && edgeTile != tile)
+        {
+            _tileFilter.Text = edgeTile;
+            _tileFilter.EmitSignal(LineEdit.SignalName.TextChanged, edgeTile);
+            await NextFrame();
+            Require(_tileButtons.Count == 1 && _tileButtons.ContainsKey(edgeTile), "Filtering by the integrated tile ID failed.");
+            await Click(_tileButtons[edgeTile].GetGlobalRect().GetCenter());
+            Require(_selectedTile == edgeTile, "The integrated palette did not receive its tile click.");
+            tile = edgeTile;
+        }
+
+        string directory = Path.Combine(evidence, "legacy-native-project");
+        Directory.CreateDirectory(directory);
+        await Click(_initializeProject.GetGlobalRect().GetCenter());
+        Require(_initializeChooser.Visible, "Creating a project did not open the directory picker.");
+        _initializeChooser.EmitSignal(FileDialog.SignalName.DirSelected, directory);
+        _initializeChooser.Hide();
+        await NextFrame();
+        NativeMap map = ActiveMap ?? throw new InvalidDataException(_status.Text);
+        Require(_legacyMap is null && _source is not null && _selectedTile == tile && _canvas.CanPaint,
+            "The new project did not open with the selected integrated tile ready to paint.");
+
+        NativePoint point = ProofPoint(map, null);
+        string? prior = map.Layers[0].Tiles[map.Index(point)];
+        if (tile == prior)
+        {
+            KeyValuePair<string, Button> replacement = _tileButtons.First(candidate => candidate.Key != prior);
+            _paletteScroll.EnsureControlVisible(replacement.Value);
+            await NextFrame();
+            await Click(replacement.Value.GetGlobalRect().GetCenter());
+            tile = replacement.Key;
+            Require(_selectedTile == tile, "The integrated tile did not receive its palette click.");
+        }
+        await Click(_canvas.GetGlobalRect().Position + _canvas.PointCenter(point));
+        Require(ActiveMap?.Layers[0].Tiles[map.Index(point)] == tile && Dirty, "The integrated tile did not paint onto the native map.");
+        await Click(_save.GetGlobalRect().GetCenter());
+        Require(!Dirty, "Saving the new project failed.");
+        string project = _source!.Path;
+        LoadNative(project, map.Id, tile);
+        Require(ActiveMap?.Layers[0].Tiles[map.Index(point)] == tile, "The reopened project did not contain the integrated tile edit.");
+        await Capture(Path.Combine(evidence, "legacy-native-editor.png"));
+
+        string package = Path.Combine(evidence, "legacy-native-package");
+        Directory.CreateDirectory(package);
+        await Click(_buildPackage.GetGlobalRect().GetCenter());
+        Require(_packageChooser.Visible, "Build Package did not open from the new local project.");
+        _packageChooser.EmitSignal(FileDialog.SignalName.DirSelected, package);
+        _packageChooser.Hide();
+        string manifest = Path.Combine(package, NativeContentJson.PackageFileName);
+        var built = NativePackage.Open(manifest);
+        Require(ForgeWorkspace.Map(built.Project, map.Id).Layers[0].Tiles[map.Index(point)] == tile, "The package lost the integrated tile edit.");
+        File.WriteAllText(Path.Combine(evidence, "legacy-proof.json"), JsonSerializer.Serialize(new
+        {
+            project, manifest, map = map.Id, x = point.X, y = point.Y, tile, sourceMap = legacy.Id
+        }, NativeContentJson.Options));
+    }
+
+    private static string PrivateEvidence(string[] args)
+    {
+        string? evidence = Argument(args, "--evidence-dir=");
+        string? temp = System.Environment.GetEnvironmentVariable("TEMP");
+        if (DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase) || evidence is null || temp is null)
+            throw new InvalidOperationException("Run the Studio proof through tools/run_private_godot.py.");
+        var session = new DirectoryInfo(Path.GetFullPath(temp)).Parent;
+        string full = Path.GetFullPath(evidence);
+        if (session is null || !session.Name.StartsWith("EmeraldTesting-", StringComparison.Ordinal) ||
+            !full.StartsWith(session.FullName + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("The Studio proof requires a private test evidence directory.");
+        Directory.CreateDirectory(full);
+        return full;
+    }
+
+    private static string CopyProofProject(string path, string evidence)
+    {
+        ForgeProjectFile original = ForgeWorkspace.Open(path);
+        Require(ForgeWorkspace.Validate(original).Count == 0, "The source proof project must pass validation.");
+        string output = Path.Combine(evidence, "edited-project");
+        Directory.CreateDirectory(output);
+        string sourceDirectory = Path.GetDirectoryName(original.Path)!;
+        foreach (string image in original.Project.Tilesets.Select(tileset => tileset.Image).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            string source = Path.GetFullPath(image, sourceDirectory);
+            string destination = Path.GetFullPath(image, output);
+            Require(destination.StartsWith(output + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase), "The asset path must stay inside the test project.");
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            File.Copy(source, destination);
+        }
+        string file = Path.Combine(output, "project.json");
+        File.Copy(original.Path, file);
+        return file;
+    }
+
+    private static NativePoint ProofPoint(NativeMap map, string? argument)
+    {
+        string[]? parts = argument?.Split(',');
+        if (parts is { Length: 2 } && int.TryParse(parts[0], out int x) && int.TryParse(parts[1], out int y) &&
+            map.Contains(new NativePoint(x, y)))
+            return new NativePoint(x, y);
+        if (argument is not null)
+            throw new ArgumentException("The Studio proof cell must be a valid x,y coordinate.");
+        for (int row = map.Height - 2; row > 0; row--)
+        for (int column = 1; column < map.Width - 1; column++)
+        {
+            var point = new NativePoint(column, row);
+            if (point != map.Spawn && !map.Warps.Any(warp => warp.At == point) && !map.Actors.Any(actor => actor.At == point) &&
+                map.Terrain[map.Index(point)] is NativeTerrain.Walk or NativeTerrain.Blocked)
+                return point;
+        }
+        throw new InvalidDataException("The map has no ordinary interior cell for the Studio proof.");
+    }
+
+    private async Task VerifyMapCreation(string originalMap)
+    {
+        string id = "MAP_STUDIO_PROOF_NEW";
+        while (_source!.Project.Maps.Any(map => map.Id.Equals(id, StringComparison.OrdinalIgnoreCase)))
+            id += "_";
+        await Click(_newMap.GetGlobalRect().GetCenter());
+        Require(_createMapDialog.Visible, "The New Map command did not open its form.");
+        _createId.Text = id;
+        _createName.Text = "Studio proof map";
+        Vector2 confirm = (Vector2)_createMapDialog.Position + _createMapDialog.GetOkButton().GetGlobalRect().GetCenter();
+        await Click(confirm);
+        Require(ActiveMap?.Id == id && Dirty && !_createMapDialog.Visible, "The New Map form failed to create a native map.");
+        await Click(_undoCommand.GetGlobalRect().GetCenter());
+        Require(!Dirty, "Undo failed to remove the new draft map.");
+        OpenMap(originalMap);
+        await NextFrame();
+    }
+
+    private NativeTerrain ReadTerrain(NativePoint point)
+    {
+        NativeMap map = ActiveMap!;
+        return map.Terrain[map.Index(point)];
+    }
+
+    private async Task Click(Vector2 position)
+    {
+        using (var motion = new InputEventMouseMotion { Position = position, GlobalPosition = position })
+            Input.ParseInputEvent(motion);
+        using (var pressed = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = position, GlobalPosition = position })
+            Input.ParseInputEvent(pressed);
+        Input.FlushBufferedEvents();
+        await NextFrame();
+        using (var released = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = position, GlobalPosition = position })
+            Input.ParseInputEvent(released);
+        Input.FlushBufferedEvents();
+        await NextFrame();
+    }
+
+    private async Task NextFrame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+
+    private async Task Capture(string path)
+    {
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using Image image = GetViewport().GetTexture().GetImage();
+        Require(!image.IsEmpty() && image.SavePng(path) == Error.Ok, "The private viewport could not be captured.");
+    }
+
+    private static void Require(bool condition, string message)
+    {
+        if (!condition)
+            throw new InvalidOperationException(message);
+    }
+}

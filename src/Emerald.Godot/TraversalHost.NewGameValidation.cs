@@ -107,7 +107,7 @@ public partial class TraversalHost
     }
     private async void FinishNewGameValidation()
     {
-        _newGameEnding=true;_finishing=true;Inject(null);
+        _newGameEnding=true;Inject(null);
         try
         {
             if(_newGameProbe is "opening" or "story")
@@ -115,6 +115,7 @@ public partial class TraversalHost
                 TrainerProofKey(Key.F5);
                 if(!File.Exists(SaveFile))throw new InvalidOperationException("F5 did not publish a save.");
             }
+            _finishing=true;
             await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
             Directory.CreateDirectory(_evidence!);
             using(var image=_viewport.GetTexture().GetImage())image.SavePng(Path.Combine(_evidence!,"new-game-final.png"));

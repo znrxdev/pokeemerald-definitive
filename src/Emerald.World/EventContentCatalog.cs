@@ -10,6 +10,8 @@ public sealed class EventContentCatalog
     public static JsonSerializerOptions JsonOptions { get; }=new(){WriteIndented=true,PropertyNamingPolicy=JsonNamingPolicy.CamelCase,Converters={new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)}};
     private readonly IReadOnlyDictionary<string,SourceEventEntry> _events;
     private readonly IReadOnlyDictionary<string,SourceDialogueEntry> _dialogues;
+    private readonly IReadOnlyDictionary<string, UnifiedSourceProgram> _authored = new Dictionary<string, UnifiedSourceProgram>();
+    public bool HasAuthoredPrograms => _authored.Count != 0;
     public bool MovementEnabled { get; }
     public bool TrainerBattlesEnabled { get; }
     public bool SourceObjectsEnabled {get;}
@@ -21,10 +23,25 @@ public sealed class EventContentCatalog
         _events=bundle.Events.ToDictionary(e=>e.Id,StringComparer.Ordinal);
         _dialogues=bundle.Dialogues.ToDictionary(e=>e.Id,StringComparer.Ordinal);
     }
+    internal EventContentCatalog(EventContentCatalog? campaign, IEnumerable<UnifiedSourceProgram> authored,
+        IEnumerable<SourceDialogueEntry> dialogues)
+    {
+        _events = campaign?._events ?? new Dictionary<string, SourceEventEntry>();
+        MovementEnabled = campaign?.MovementEnabled == true;
+        TrainerBattlesEnabled = campaign?.TrainerBattlesEnabled == true;
+        SourceObjectsEnabled = campaign?.SourceObjectsEnabled == true;
+        SceneServicesEnabled = campaign?.SceneServicesEnabled == true;
+        _authored = authored.ToDictionary(program => program.Label, StringComparer.Ordinal);
+        var all = new Dictionary<string, SourceDialogueEntry>(campaign?._dialogues ?? new Dictionary<string, SourceDialogueEntry>(), StringComparer.Ordinal);
+        foreach (var dialogue in dialogues) all.Add(dialogue.Id, dialogue);
+        _dialogues = all;
+    }
+    public bool IsAuthoredDialogue(string id) => HasAuthoredPrograms && id.StartsWith("forge:", StringComparison.Ordinal);
     public static EventContentCatalog Read(string json)=>new(JsonSerializer.Deserialize<SourceEventBundle>(json,JsonOptions)??throw new InvalidDataException("Empty event bundle."));
     public SourceDialogueEntry Dialogue(string id)=>_dialogues.GetValueOrDefault(id)??throw new InvalidDataException("Missing source dialogue: "+id);
     public UnifiedSourceProgram GetExecutable(string id,WorldState? world=null)
     {
+        if (_authored.TryGetValue(id, out var authored)) return authored;
         if(!_events.TryGetValue(id,out var entry))throw new NotSupportedException("Unimported source event: "+id);
         if(entry.BlockReason is not null || entry.Program is null)throw new NotSupportedException(entry.BlockReason??"No compiled program.");
         var result=DataDrivenEventProgramCodec.ToCompiled(entry.Program);

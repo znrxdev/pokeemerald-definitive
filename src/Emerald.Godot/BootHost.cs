@@ -25,6 +25,19 @@ public partial class BootHost : Control
         try
         {
             var args=OS.GetCmdlineUserArgs();
+            if (ForgeLaunch.Requested(args))
+            {
+                _evidence = args.FirstOrDefault(argument => argument.StartsWith("--evidence-dir=", StringComparison.Ordinal))?[15..];
+                var forge = ForgeLaunch.Open(args, ProjectSettings.GlobalizePath("user://"));
+                _overworldOwner = OverworldSessionOwner.ForTree(GetTree());
+                _overworldOwner.InitializeDeveloperAccess(commandLineOptIn: true);
+                _overworldOwner.Forge = forge;
+                var forgePreferences = LoadFrontendPreferences(new(forge.Storage.PreferencesDirectory), out _);
+                _overworldOwner.Options = forgePreferences.EffectiveOptions;
+                _overworldOwner.Bindings = forgePreferences.EffectiveBindings;
+                GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://TraversalHost.tscn");
+                return;
+            }
             if (args.Any(arg => arg.StartsWith("--evolution-save105=")))
             { AddChild(new EvolutionPersistenceProof105()); return; }
             if (args.Contains("--evolution-gallery105")) { AddChild(new EvolutionGallery105()); return; }

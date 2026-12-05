@@ -293,6 +293,16 @@ public partial class OriginalCampaignSound005 : Node
     {
         foreach(var map in maps.Maps)
         {
+            if (map.AuthoredPackageId is not null)
+            {
+                if (map.AuthoredMusic is { } authored && authored != "MUS_DUMMY")
+                {
+                    if (!_tracks.TryGetValue(authored, out var nativeTrack))
+                        throw new InvalidDataException($"Campaign music '{authored}' is unavailable for this Forge package.");
+                    PrepareMusic102(authored, nativeTrack);
+                }
+                continue;
+            }
             using var header=JsonDocument.Parse(map.OriginalHeaderJson);
             string id=header.RootElement.GetProperty("music").GetString()!;
             if(_tracks.TryGetValue(id,out var track))PrepareMusic102(id,track);

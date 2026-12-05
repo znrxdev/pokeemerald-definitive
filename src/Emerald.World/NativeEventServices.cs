@@ -81,6 +81,12 @@ public sealed class NoopEventHostService : IEventHostService
     public void ReleaseAll() { }
 }
 
+public interface IAuthoredPartyEvents
+{
+    bool TryGiveItem(ushort item, ushort quantity);
+    void HealParty();
+}
+
 public sealed class NativeEventServices
 {
     public IDialogueService Dialogue { get; }
@@ -94,6 +100,7 @@ public sealed class NativeEventServices
     public IEventWarpService? Warps {get;}
     public ISourceSpecialService? Specials {get;}
     public SourceFanfareService067? Fanfare {get;}
+    public IAuthoredPartyEvents? Authored { get; init; }
     public NativeEventServices(IDialogueService dialogue,IEventHostService host,IMovementScheduler? movement=null,
         SourceWorldStateService? state=null,NativeObjectRegistry? objects=null,INativeTrainerBattleService098? trainerBattles=null,SourceDoorService? doors=null,SourceSoundService? sounds=null,IEventWarpService? warps=null,ISourceSpecialService? specials=null,SourceFanfareService067? fanfare=null)
     { Dialogue=dialogue;Host=host;Movement=movement;State=state;Objects=objects;TrainerBattles=trainerBattles;Doors=doors;Sounds=sounds;Warps=warps;Specials=specials;Fanfare=fanfare; }

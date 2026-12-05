@@ -43,7 +43,8 @@ internal static class SourceSurfEligibility002
                 world.IsSourceObjectVisible(target.Value.Map,o.LocalId) && (o.Flag=="0" || !world.HasFlag(o.Flag))))
             return Reject("SurfDestinationOccupied");
         using var header=System.Text.Json.JsonDocument.Parse(world.Maps.Find(world.CurrentMap)!.OriginalHeaderJson);
-        if(header.RootElement.GetProperty("map_type").GetString() is not ("MAP_TYPE_TOWN" or "MAP_TYPE_CITY" or "MAP_TYPE_ROUTE"))
+        if(!header.RootElement.TryGetProperty("map_type", out var mapType) ||
+           mapType.GetString() is not ("MAP_TYPE_TOWN" or "MAP_TYPE_CITY" or "MAP_TYPE_ROUTE"))
             return Reject("IndoorFieldMoveBannerUnavailable");
         return new(slot,"SourceFieldRequirementsSatisfied");
     }

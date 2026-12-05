@@ -20,9 +20,7 @@ public static class WorldWarpResolver
         if (origin?.Cell(source.X, source.Y) is not { } originCell) return new(null,"ScriptWarpSourceInvalid");
         var destination=maps.Find(destinationMap);
         if(destination?.Cell(x,y) is not {} cell)return new(null,"ScriptWarpDestinationInvalid");
-        using var layout=JsonDocument.Parse(destination.OriginalLayoutJson);
-        using var header=JsonDocument.Parse(destination.OriginalHeaderJson);
-        if(layout.RootElement.GetProperty("id").GetString()!=header.RootElement.GetProperty("layout").GetString()||layout.RootElement.GetProperty("width").GetInt32()!=destination.Width||layout.RootElement.GetProperty("height").GetInt32()!=destination.Height)return new(null,"DestinationLayoutMismatch");
+        if(!LayoutMatches(destination))return new(null,"DestinationLayoutMismatch");
         var point=new MapPosition(destinationMap,x,y);
         var arrival = point;
         string policy = "OriginalScriptCoordinates";
@@ -49,9 +47,15 @@ public static class WorldWarpResolver
         for (int i = 0; i < map.Warps.Count; i++)
         {
             var warp = map.Warps[i];
+            if (warp.X != x || warp.Y != y) continue;
+            if (warp.AuthoredElevation is { } authored)
+            {
+                if (authored is 0 or 15 || authored == elevation) return i;
+                continue;
+            }
             using var json = JsonDocument.Parse(warp.RawJson);
             int sourceElevation = json.RootElement.GetProperty("elevation").GetInt32();
-            if (warp.X == x && warp.Y == y && (sourceElevation == 0 || sourceElevation == elevation)) return i;
+            if (sourceElevation == 0 || sourceElevation == elevation) return i;
         }
         return -1;
     }
@@ -71,12 +75,7 @@ public static class WorldWarpResolver
         if (destination is null) return Reject("DestinationMapMissing:" + sourceWarp.DestinationMap);
         try
         {
-            using var layout = JsonDocument.Parse(destination.OriginalLayoutJson);
-            using var header = JsonDocument.Parse(destination.OriginalHeaderJson);
-            if (layout.RootElement.GetProperty("id").GetString() != header.RootElement.GetProperty("layout").GetString()
-                || layout.RootElement.GetProperty("width").GetInt32() != destination.Width
-                || layout.RootElement.GetProperty("height").GetInt32() != destination.Height)
-                return Reject("DestinationLayoutMismatch");
+            if (!LayoutMatches(destination)) return Reject("DestinationLayoutMismatch");
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
         { return Reject("DestinationLayoutMissing"); }
@@ -97,7 +96,7 @@ public static class WorldWarpResolver
         Facing facing = ArrowDirection(cell.Behavior) is {} arrow ? TerrainRules.Opposite(arrow)
             : cell.Behavior == 0x61 ? entryFacing : Facing.Down;
         var arrival = warpPosition;
-        string policy = "OriginalWarpCell";
+        string policy = destination.AuthoredPackageId is null ? "OriginalWarpCell" : "AuthoredPortal";
         // Las puertas originales fuerzan un paso de salida; las flechas y escaleras conservan la celda del warp.
         if (cell.Behavior is 0x60 or 0x69)
         {
@@ -108,6 +107,16 @@ public static class WorldWarpResolver
         }
         byte arrivalElevation = destination.Cell(arrival.X, arrival.Y)!.Elevation;
         return new(new(source, index, destination.Id, id, warpPosition, arrival, facing, arrivalElevation, policy), "Resolved");
+    }
+
+    private static bool LayoutMatches(WorldMap destination)
+    {
+        if (destination.AuthoredPackageId is not null) return destination.Cells.Count == destination.Width * destination.Height;
+        using var layout = JsonDocument.Parse(destination.OriginalLayoutJson);
+        using var header = JsonDocument.Parse(destination.OriginalHeaderJson);
+        return layout.RootElement.GetProperty("id").GetString() == header.RootElement.GetProperty("layout").GetString()
+            && layout.RootElement.GetProperty("width").GetInt32() == destination.Width
+            && layout.RootElement.GetProperty("height").GetInt32() == destination.Height;
     }
 
     private static (MapPosition Arrival, string? Error) DoorExit(WorldMap destination, WorldCell door)

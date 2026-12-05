@@ -1,0 +1,351 @@
+using Emerald.Core;
+
+namespace Emerald.Content;
+
+public sealed record ContentDiagnostic(string Code, string Location, string Message);
+
+public static class NativeContentValidation
+{
+    public const int MaxMapExtent = 128;
+    public const int MaxAssetBytes = 16 * 1024 * 1024;
+    public const int MaxDocumentBytes = 16 * 1024 * 1024;
+
+    public static IReadOnlyList<ContentDiagnostic> Validate(NativeProject project, Func<string, byte[]> readAsset)
+    {
+        var errors = new List<ContentDiagnostic>();
+        void Error(string code, string at, string message) => errors.Add(new(code, at, message));
+        if (project.SchemaVersion != NativeContentJson.SchemaVersion)
+            Error("schema-version", "project", $"Expected schema version {NativeContentJson.SchemaVersion}.");
+        if (!IsId(project.Id) || !IsText(project.Name, 90))
+            Error("project-identity", "project", "Provide a stable project ID and a display name.");
+        if (project.Maps is not { Length: > 0 and <= 64 })
+            Error("map-count", "project", "Provide 1 to 64 maps.");
+        if (project.Tilesets is not { Length: > 0 and <= 32 })
+            Error("tileset-count", "project", "Provide 1 to 32 tilesets.");
+        if (errors.Count > 0) return errors;
+
+        var tilesets = Index(project.Tilesets, x => x.Id, "tilesets", Error);
+        var maps = Index(project.Maps, x => x.Id, "maps", Error);
+        var tileIds = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        var imageSizes = new Dictionary<string, (int Width, int Height)>(StringComparer.Ordinal);
+        var imagePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var tileset in tilesets.Values)
+        {
+            string at = $"tilesets/{tileset.Id}";
+            if (!IsText(tileset.Provenance, 300))
+                Error("asset-provenance", at, "Record the asset's origin and permission or license.");
+            if (!NativeContentFiles.IsImagePath(tileset.Image))
+            {
+                Error("asset-path", at, "Use a relative .png path with simple file and folder names.");
+                continue;
+            }
+            if (tileset.Tiles is not { Length: > 0 and <= 4096 })
+            {
+                Error("tile-count", at, "Provide 1 to 4096 atlas tiles.");
+                continue;
+            }
+            if (!imageSizes.TryGetValue(tileset.Image, out var size))
+            {
+                if (!imagePaths.Add(tileset.Image))
+                {
+                    Error("asset-path-case", at, "Use identical spelling for shared image paths.");
+                    continue;
+                }
+                try
+                {
+                    var bytes = readAsset(tileset.Image);
+                    if (bytes.Length > MaxAssetBytes) throw new InvalidDataException("Asset exceeds the 16 MiB limit.");
+                    var image = ForgePng.Read(bytes);
+                    size = (image.Width, image.Height);
+                    imageSizes.Add(tileset.Image, size);
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
+                {
+                    Error("asset-unreadable", at, $"{tileset.Image}: {exception.Message}");
+                    continue;
+                }
+            }
+            var tiles = Index(tileset.Tiles, x => x.Id, at, Error);
+            tileIds.Add(tileset.Id, tiles.Keys.ToHashSet(StringComparer.Ordinal));
+            var animations = new HashSet<NativePoint>();
+            var starts = tiles.Values.Select(tile => new NativePoint(tile.X, tile.Y)).ToHashSet();
+            foreach (var tile in tiles.Values)
+            {
+                int cell = NativeContentJson.CellSize;
+                if (tile.X < 0 || tile.Y < 0 || tile.X % cell != 0 || tile.Y % cell != 0 ||
+                    tile.X > size.Width - cell || tile.Y > size.Height - cell)
+                    Error("atlas-coordinates", $"{at}/{tile.Id}", "Tiles must be 16-pixel cells within the atlas.");
+                if (tile.Animation is not { } animation) continue;
+                if (animation.Frames is < 2 or > 16 || animation.TicksPerFrame is < 1 or > 180 ||
+                    (long)tile.X + animation.Frames * cell > size.Width)
+                {
+                    Error("tile-animation", $"{at}/{tile.Id}", "Provide 2 to 16 horizontal frames inside the atlas and a period of 1 to 180 ticks.");
+                    continue;
+                }
+                for (int frame = 1; frame < animation.Frames; frame++)
+                {
+                    var point = new NativePoint(tile.X + frame * cell, tile.Y);
+                    if (starts.Contains(point) || !animations.Add(point))
+                        Error("tile-animation-overlap", $"{at}/{tile.Id}", "Animation frames must occupy unused atlas cells.");
+                }
+            }
+        }
+
+        var usableMaps = new Dictionary<string, NativeMap>(StringComparer.Ordinal);
+        foreach (var map in maps.Values)
+        {
+            string at = $"maps/{map.Id}";
+            if (!IsText(map.Name, 90)) Error("map-name", at, "Provide a display name.");
+            if (map.CampaignMusic is { } music && !IsCatalogId(music, "MUS_"))
+                Error("music-id", at, "Use a music ID from the game catalog.");
+            if (map.Width is < 3 or > MaxMapExtent || map.Height is < 3 or > MaxMapExtent ||
+                map.Terrain?.Length != map.Width * map.Height ||
+                map.Elevations is { } elevations && elevations.Length != map.Width * map.Height)
+            {
+                Error("map-size", at, $"Use dimensions 3 to {MaxMapExtent} and one terrain and elevation value per cell.");
+                continue;
+            }
+            usableMaps.Add(map.Id, map);
+            if (map.Terrain.Any(t => !Enum.IsDefined(t)) || map.Elevations?.Any(e => e > 15) == true)
+                Error("navigation-value", at, "Terrain must be recognized and elevation must be between 0 and 15.");
+            if (!IsWalkable(map, map.Spawn))
+                Error("unsafe-spawn", at, "Spawn must be on a walkable cell.");
+            if (map.Tileset is null || !tileIds.TryGetValue(map.Tileset, out var tiles))
+            {
+                Error("unknown-tileset", at, $"Tileset '{map.Tileset}' is missing or invalid.");
+                continue;
+            }
+            if (map.Layers is not { Length: > 0 and <= 12 })
+                Error("layer-count", at, "Provide 1 to 12 map layers.");
+            else
+            {
+                var layers = Index(map.Layers, x => x.Id, $"{at}/layers", Error);
+                if (layers.Count == 0 || layers.Values.All(x => x.Foreground))
+                    Error("background-layer", at, "Provide a layer below the actors.");
+                foreach (var layer in layers.Values)
+                {
+                    if (layer.Tiles?.Length != map.Terrain.Length)
+                        Error("layer-size", $"{at}/{layer.Id}", "Each layer needs one entry per cell.");
+                    else
+                    {
+                        int cell = Array.FindIndex(layer.Tiles, tile => tile is not null && !tiles.Contains(tile));
+                        if (cell >= 0)
+                            Error("unknown-tile", $"{at}/{layer.Id}/{cell % map.Width},{cell / map.Width}",
+                                $"Tile '{layer.Tiles[cell]}' is not defined in '{map.Tileset}'.");
+                    }
+                }
+            }
+            ValidateLocal(map, tiles, at, Error);
+        }
+        foreach (var map in usableMaps.Values) ValidateLinks(map, usableMaps, Error);
+        if (errors.Count == 0)
+        {
+            try { NativeLayout.Place(project); }
+            catch (InvalidDataException exception) { Error("connection-layout", "maps", exception.Message); }
+        }
+        return errors;
+    }
+
+    private static void ValidateLocal(NativeMap map, HashSet<string> tiles, string at,
+        Action<string, string, string> error)
+    {
+        if (map.Actors is not { Length: <= 64 } || map.Events is not { Length: <= 64 } ||
+            map.Warps is not { Length: <= 64 } || map.Connections is not { Length: <= 4 })
+        {
+            error("map-object-count", at, "Use at most 64 actors, events and portals per map, and one connection per edge.");
+            return;
+        }
+        var actors = Index(map.Actors, x => x.Id, $"{at}/actors", error);
+        var events = Index(map.Events, x => x.Id, $"{at}/events", error);
+        var warps = Index(map.Warps, x => x.Id, $"{at}/warps", error);
+        var occupied = new HashSet<NativePoint> { map.Spawn };
+        foreach (var actor in actors.Values)
+        {
+            string location = $"{at}/actors/{actor.Id}";
+            if (actor.Id.Equals("PLAYER", StringComparison.OrdinalIgnoreCase) || !Enum.IsDefined(actor.Facing))
+                error("actor-identity", location, "Use an actor ID other than PLAYER and a cardinal direction.");
+            if (!IsWalkable(map, actor.At) || !occupied.Add(actor.At))
+                error("unsafe-actor", location, "Place the actor on an unoccupied walkable cell.");
+            if (actor.Tile is { } tile && !tiles.Contains(tile) || actor.Tile is null && actor.CampaignGraphics is null)
+                error("unknown-actor-tile", location, $"Actor tile '{actor.Tile}' is not in the map's tileset.");
+            if (actor.CampaignGraphics is { } graphics && !IsCatalogId(graphics, "OBJ_EVENT_GFX_"))
+                error("actor-graphics-id", location, "Use an actor graphics ID from the game catalog.");
+            if (actor.Event is null || !events.ContainsKey(actor.Event))
+                error("unknown-event", location, $"Event '{actor.Event}' does not exist on this map.");
+        }
+        var portalCells = new HashSet<NativePoint>();
+        foreach (var warp in warps.Values)
+        {
+            if (!map.Contains(warp.At) || map.Terrain[map.Index(warp.At)] != NativeTerrain.Portal || !portalCells.Add(warp.At))
+                error("unsafe-portal", $"{at}/warps/{warp.Id}", "Each warp needs its own in-bounds portal terrain cell.");
+            else if (!PortalHasExit(map, warp.At, occupied))
+                error("unwalkable-portal", $"{at}/warps/{warp.Id}", "Provide a neighboring walkable cell at a compatible elevation.");
+        }
+        if (map.Terrain.Count(t => t == NativeTerrain.Portal) != portalCells.Count)
+            error("orphan-portal", at, "Each portal terrain cell needs a warp.");
+        var directions = new HashSet<NativeFacing>();
+        foreach (var connection in map.Connections)
+        {
+            if (connection is null || !Enum.IsDefined(connection.Direction) || !directions.Add(connection.Direction))
+                error("connection-edge", at, "Use a single connection for each cardinal edge.");
+        }
+        foreach (var entry in events.Values)
+        {
+            int budget = 128;
+            ValidateActions(entry.Actions, $"{at}/events/{entry.Id}", actors, error, 1, ref budget);
+        }
+    }
+
+    private static void ValidateLinks(NativeMap map, Dictionary<string, NativeMap> maps,
+        Action<string, string, string> error)
+    {
+        string at = $"maps/{map.Id}";
+        foreach (var warp in map.Warps ?? [])
+        {
+            if (warp is null) continue;
+            string location = $"{at}/warps/{warp.Id}";
+            if (warp.Map is null || !maps.TryGetValue(warp.Map, out var target) ||
+                target.Warps?.FirstOrDefault(w => w is not null && w.Id == warp.Destination) is not { } destination ||
+                (target.Id == map.Id && warp.Id == destination.Id))
+                error("missing-warp-destination", location, "Choose a different, existing destination warp.");
+            else if (!warp.OneWay && (destination.Map != map.Id || destination.Destination != warp.Id))
+                error("warp-return", location, "The destination needs a return warp, or this warp must be explicitly one-way.");
+        }
+        foreach (var connection in map.Connections ?? [])
+        {
+            if (connection is null || !Enum.IsDefined(connection.Direction)) continue;
+            string location = $"{at}/connections/{connection.Direction}";
+            if (connection.Map is null || !maps.TryGetValue(connection.Map, out var target) || map.Id == target.Id)
+                error("missing-connection-map", location, "Choose a different, existing connection map.");
+            else if (!EdgesMeet(map, target, connection))
+                error("unwalkable-connection", location, "Align at least one walkable cell on the connected edges.");
+            else if (!connection.OneWay && !HasReturn(map, target, connection))
+                error("connection-return", location, "The destination needs the opposite edge and offset, or this link must be explicitly one-way.");
+        }
+    }
+
+    private static bool HasReturn(NativeMap map, NativeMap target, NativeConnection connection)
+    {
+        var opposite = NativeLayout.Opposite(connection.Direction);
+        return target.Connections?.Any(x => x is not null && x.Map == map.Id && x.Direction == opposite &&
+            (long)x.Offset == -(long)connection.Offset) == true;
+    }
+
+    private static bool EdgesMeet(NativeMap source, NativeMap target, NativeConnection connection)
+    {
+        bool horizontal = connection.Direction is NativeFacing.Left or NativeFacing.Right;
+        int from = connection.Direction is NativeFacing.Right or NativeFacing.Down
+            ? (horizontal ? source.Width : source.Height) - 1 : 0;
+        int to = connection.Direction is NativeFacing.Left or NativeFacing.Up
+            ? (horizontal ? target.Width : target.Height) - 1 : 0;
+        int extent = horizontal ? source.Height : source.Width;
+        int targetExtent = horizontal ? target.Height : target.Width;
+        for (int position = 0; position < extent; position++)
+        {
+            long projected = (long)position - connection.Offset;
+            if (projected < 0 || projected >= targetExtent) continue;
+            var sourcePoint = horizontal ? new NativePoint(from, position) : new(position, from);
+            var targetPoint = horizontal ? new NativePoint(to, (int)projected) : new((int)projected, to);
+            if (!IsWalkable(source, sourcePoint) || !IsWalkable(target, targetPoint)) continue;
+            if (source.Actors?.Any(actor => actor?.At == sourcePoint) == true ||
+                target.Actors?.Any(actor => actor?.At == targetPoint) == true) continue;
+            int a = source.ElevationAt(source.Index(sourcePoint)), b = target.ElevationAt(target.Index(targetPoint));
+            if (a == 0 || b == 0 || a == b) return true;
+        }
+        return false;
+    }
+
+    private static bool PortalHasExit(NativeMap map, NativePoint portal, HashSet<NativePoint> occupied)
+    {
+        NativePoint[] neighbors =
+            [new(portal.X + 1, portal.Y), new(portal.X - 1, portal.Y), new(portal.X, portal.Y + 1), new(portal.X, portal.Y - 1)];
+        int height = map.ElevationAt(map.Index(portal));
+        return neighbors.Any(neighbor =>
+        {
+            if (!IsWalkable(map, neighbor) || (occupied.Contains(neighbor) && neighbor != map.Spawn)) return false;
+            int other = map.ElevationAt(map.Index(neighbor));
+            return height == 0 || other == 0 || height == other;
+        });
+    }
+
+    private static void ValidateActions(NativeAction[]? actions, string at, Dictionary<string, NativeActor> actors,
+        Action<string, string, string> error, int depth, ref int budget)
+    {
+        if (actions is null || actions.Length > budget || depth > 8)
+        {
+            error("event-budget", at, "Provide an action list with at most 128 total actions and 8 levels of branching.");
+            budget = 0;
+            return;
+        }
+        for (int index = 0; index < actions.Length; index++)
+        {
+            if (--budget < 0)
+            {
+                error("event-budget", at, "The event exceeds 128 total actions.");
+                return;
+            }
+            string location = $"{at}/{index}";
+            switch (actions[index])
+            {
+                case SayAction { Text: var text } when IsDialogue(text):
+                case SetFlagAction { Flag: var flag } when IsId(flag):
+                case SetVariableAction { Variable: var variable } when IsId(variable):
+                case FaceActorAction { Actor: var actor, Direction: var direction }
+                    when actor is not null && (actor == "PLAYER" || actors.ContainsKey(actor)) && Enum.IsDefined(direction):
+                case HealPartyAction:
+                    break;
+                case IfFlagAction branch when IsId(branch.Flag):
+                    ValidateActions(branch.Then, $"{location}/then", actors, error, depth + 1, ref budget);
+                    if (branch.Otherwise is { } other)
+                        ValidateActions(other, $"{location}/otherwise", actors, error, depth + 1, ref budget);
+                    break;
+                case IfVariableAction branch when IsId(branch.Variable):
+                    ValidateActions(branch.Then, $"{location}/then", actors, error, depth + 1, ref budget);
+                    if (branch.Otherwise is { } fallback)
+                        ValidateActions(fallback, $"{location}/otherwise", actors, error, depth + 1, ref budget);
+                    break;
+                case GiveItemAction gift when gift.Item != 0 && gift.Quantity > 0 && Enum.IsDefined((ItemId)gift.Item):
+                    if (gift.IfFull is { } full)
+                        ValidateActions(full, $"{location}/ifFull", actors, error, depth + 1, ref budget);
+                    break;
+                default:
+                    error("invalid-action", location, "Check the event text, actor, variable, flag or runtime item ID and quantity. Limit dialogue pages to 84 characters.");
+                    break;
+            }
+        }
+    }
+
+    private static Dictionary<string, T> Index<T>(T[] entries, Func<T, string> id, string at,
+        Action<string, string, string> error) where T : class
+    {
+        var result = new Dictionary<string, T>(StringComparer.Ordinal);
+        var unique = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (int index = 0; index < entries.Length; index++)
+        {
+            if (entries[index] is not { } entry || !IsId(id(entry)))
+                error("invalid-id", $"{at}/{index}", "Use 1 to 64 ASCII letters, digits, underscores or hyphens, starting with a letter.");
+            else if (!unique.Add(id(entry)))
+                error("duplicate-id", $"{at}/{id(entry)}", "IDs must be unique within this list, including differences in case.");
+            else result.Add(id(entry), entry);
+        }
+        return result;
+    }
+
+    public static bool IsId(string? value) => value is { Length: > 0 and <= 64 } &&
+        char.IsAsciiLetter(value[0]) && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-');
+
+    private static bool IsCatalogId(string value, string prefix) => value.Length > prefix.Length && IsId(value) &&
+        value.StartsWith(prefix, StringComparison.Ordinal) &&
+        value.All(c => char.IsAsciiLetterUpper(c) || char.IsAsciiDigit(c) || c == '_');
+
+    public static bool IsWalkable(NativeMap map, NativePoint point) =>
+        map.Contains(point) && map.ElevationAt(map.Index(point)) != 15 &&
+        map.Terrain[map.Index(point)] is NativeTerrain.Walk or NativeTerrain.Grass;
+
+    private static bool IsText(string? text, int max) =>
+        !string.IsNullOrWhiteSpace(text) && text.Length <= max && !text.Any(char.IsControl);
+
+    private static bool IsDialogue(string? text) => text is { Length: > 0 and <= 300 } &&
+        text.Split('\f').All(page => !string.IsNullOrWhiteSpace(page) && page.Length <= 84 &&
+            page.Count(c => c == '\n') <= 3 && page.All(c => !char.IsControl(c) || c == '\n'));
+}

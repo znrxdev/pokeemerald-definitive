@@ -16,7 +16,7 @@ public sealed partial class WorldState
     public string? SavedMusic {get;private set;}
     public void SaveMusic(string id){if(!id.StartsWith("MUS_",StringComparison.Ordinal))throw new InvalidDataException("Unresolved music ID.");SavedMusic=id=="MUS_DUMMY"?null:id;}
     public string MapDefaultMusic002
-    {get{using var h=System.Text.Json.JsonDocument.Parse(Maps.Find(CurrentMap)!.OriginalHeaderJson);return h.RootElement.GetProperty("music").GetString()!;}}
+    {get{var map=Maps.Find(CurrentMap)!;if(map.AuthoredPackageId is not null)return map.AuthoredMusic??"MUS_DUMMY";using var h=System.Text.Json.JsonDocument.Parse(map.OriginalHeaderJson);return h.RootElement.GetProperty("music").GetString()!;}}
     public string DefaultMusic=>SavedMusic??MapDefaultMusic002;
     private readonly Dictionary<MapPosition,SourceMetatileChange> _sourceMetatiles=[];
     public IReadOnlyList<SourceMetatileChange> MetatileChanges=>_sourceMetatiles.Values.ToArray();

@@ -1,0 +1,23 @@
+config_version=5
+
+[application]
+config/name="Emerald Forge Studio"
+run/main_scene="res://StudioMain.tscn"
+config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
+
+[display]
+window/size/viewport_width=1340
+window/size/viewport_height=840
+window/size/window_width_override=1340
+window/size/window_height_override=840
+window/size/window_min_width=1060
+window/size/window_min_height=700
+window/subwindows/embed_subwindows=true
+
+[dotnet]
+project/assembly_name="Emerald.Forge.Studio"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.064,0.082,0.103,1)

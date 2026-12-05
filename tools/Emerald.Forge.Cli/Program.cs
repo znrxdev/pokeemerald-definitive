@@ -1,0 +1,340 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Emerald.Content;
+using Emerald.Forge.Core;
+
+return ForgeCli.Run(args);
+
+internal static class ForgeCli
+{
+    private const string Help = """
+        Emerald Forge
+
+        Select a source with --project <project.json> or --legacy <checkout>. Add --json to any command.
+          project init ID --tileset <tileset.json> --map ID --size WIDTHxHEIGHT [--name NAME]
+          project from-legacy MAP --legacy CHECKOUT --output NEW_FOLDER
+          demo create --legacy CHECKOUT --output NEW_FOLDER
+          map list
+          map inspect MAP
+          map cell MAP X Y
+          map create MAP --size WIDTHxHEIGHT [--name NAME] [--tileset ID]
+          map apply MAP CHANGES.json [--dry-run] [--expected-hash SHA256]
+          map render MAP --output FILE.png [--grid] [--collision] [--elevation] [--markers] [--crop X,Y,W,H]
+          world apply CHANGES.json [--dry-run] [--expected-hash SHA256]
+          world validate
+          tileset list
+          tileset inspect TILESET [--output FILE.png]
+          actors list --legacy CHECKOUT
+          content build --output DIRECTORY
+          map playtest MAP [--spawn X,Y] [--game FILE.exe] [--output DIRECTORY]
+        """;
+
+    public static int Run(string[] args)
+    {
+        bool json = args.Contains("--json", StringComparer.Ordinal);
+        Console.OutputEncoding = Encoding.UTF8;
+        try
+        {
+            if (args.Length == 0 || args is ["--help"] or ["help"])
+            {
+                Console.WriteLine(Help);
+                return 0;
+            }
+            var options = new Arguments(args);
+            options.CheckForCommand();
+            var result = Execute(options);
+            Print(new { ok = true, result }, json);
+            return 0;
+        }
+        catch (NativeContentException failure)
+        {
+            Print(new { ok = false, diagnostics = failure.Diagnostics }, json);
+            return 2;
+        }
+        catch (Exception failure) when (failure is IOException or InvalidDataException or JsonException or
+            ArgumentException or KeyNotFoundException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            string code = failure switch
+            {
+                ForgeConflictException => "write-conflict",
+                JsonException => "invalid-json",
+                KeyNotFoundException => "unknown-id",
+                _ => "forge-error"
+            };
+            Print(new { ok = false, diagnostics = new[] { new ContentDiagnostic(code, "forge", failure.Message) } }, json);
+            return 2;
+        }
+    }
+
+    private static object Execute(Arguments fields)
+    {
+        if (fields.Get("legacy") is { } legacy)
+        {
+            if (fields.Get("project") is not null) throw new ArgumentException("Choose one content source.");
+            return Legacy(fields, legacy);
+        }
+        string path = fields.Require("project");
+        var verb = fields.Positionals;
+        if (verb is ["project", "init", var id])
+        {
+            var (width, height) = Size(fields.Require("size"));
+            var tileset = NativeContentFiles.Parse<NativeTileset>(
+                NativeContentFiles.Read(fields.Require("tileset"), NativeContentValidation.MaxDocumentBytes));
+            var project = new NativeProject(NativeContentJson.SchemaVersion, id, fields.Get("name") ?? id, [tileset], []);
+            project = ForgeWorkspace.CreateMap(project, fields.Require("map"), fields.Require("map"), width, height, tileset.Id);
+            return Write(fields, new(Path.GetFullPath(path), project, ""), project, [fields.Require("map")]);
+        }
+        var source = ForgeWorkspace.Open(path);
+        return verb switch
+        {
+            ["map", "list"] => source.Project.Maps.Select(m => new { m.Id, m.Name, m.Width, m.Height, m.Tileset, m.Spawn }),
+            ["map", "inspect", var map] => new { source.Fingerprint, map = ForgeWorkspace.Map(source.Project, map) },
+            ["map", "cell", var map, var x, var y] => Cell(ForgeWorkspace.Map(source.Project, map), Int(x), Int(y)),
+            ["map", "create", var map] => Create(fields, source, map),
+            ["map", "apply", var map, var patch] =>
+                Write(fields, source, ForgeWorkspace.Apply(source.Project, map, Read<ForgeChanges>(patch)), [map]),
+            ["world", "apply", var patch] => ApplyWorld(fields, source, Read<Dictionary<string, ForgeChanges>>(patch)),
+            ["map", "render", var map] => Render(fields, ForgeWorkspace.Render(source, map, fields.Render), map),
+            ["world", "validate"] => Verify(source),
+            ["tileset", "list"] => source.Project.Tilesets.Select(t => new { t.Id, t.Image, t.Provenance, tiles = t.Tiles.Length }),
+            ["tileset", "inspect", var tilesetId] => InspectTileset(fields, source, tilesetId),
+            ["content", "build"] => new { manifest = ForgeWorkspace.Build(source, fields.Require("output")) },
+            ["map", "playtest", var map] => Playtest(fields, source, map),
+            _ => throw new ArgumentException("Unknown command. Run forge --help for available commands.")
+        };
+    }
+
+    private static object Legacy(Arguments fields, string root) => fields.Positionals switch
+    {
+        ["project", "from-legacy", var map] => new
+        {
+            LegacyWorkspace.InitializeProject(LegacyWorkspace.Open(root, map), fields.Require("output")).Path
+        },
+        ["demo", "create"] => new { ExistingArtDemo.Create(root, fields.Require("output")).Path },
+        ["map", "list"] => LegacyWorkspace.List(root),
+        ["map", "inspect", var map] => LegacyInformation(LegacyWorkspace.Open(root, map)),
+        ["map", "cell", var map, var x, var y] => LegacyCell(LegacyWorkspace.Open(root, map), Int(x), Int(y)),
+        ["map", "render", var map] => Render(fields, LegacyWorkspace.Render(LegacyWorkspace.Open(root, map), fields.Render), map),
+        ["tileset", "list"] => LegacyWorkspace.List(root),
+        ["tileset", "inspect", var map] => InspectLegacyTileset(fields, root, map),
+        ["actors", "list"] => GameArtwork.ListActors(root).Select(actor => new { id = actor.GraphicsId, actor.Width, actor.Height, actor.Texture }),
+        _ => throw new ArgumentException("This command is unavailable for a legacy checkout. Run forge --help for available commands.")
+    };
+
+    private static object InspectLegacyTileset(Arguments fields, string root, string id)
+    {
+        var palette = LegacyWorkspace.TilePalette(LegacyWorkspace.Open(root, id));
+        var output = fields.Get("output");
+        if (output is not null) WriteImage(output, palette.Image);
+        return new { tileset = palette.Tileset, output };
+    }
+
+    private static object LegacyInformation(LegacyMapFile map) =>
+        new { map.Id, map.Name, map.DisplayName, map.Width, map.Height, map.AtlasName, map.Markers, map.World.Connections };
+
+    private static object LegacyCell(LegacyMapFile map, int x, int y) => new
+    {
+        map.Id,
+        cell = map.Cell(x, y) ?? throw new ArgumentOutOfRangeException(nameof(x), "The cell is outside the map."),
+        artwork = map.ArtworkAt(x, y),
+        entities = map.Markers.Where(m => m.X == x && m.Y == y)
+    };
+
+    private static object Cell(NativeMap map, int x, int y)
+    {
+        var point = new NativePoint(x, y);
+        if (!map.Contains(point)) throw new ArgumentOutOfRangeException(nameof(x), "The cell is outside the map.");
+        int index = map.Index(point);
+        return new { map.Id, x, y, terrain = map.Terrain[index], elevation = map.ElevationAt(index),
+            layers = map.Layers.Select(l => new { l.Id, l.Foreground, tile = l.Tiles[index] }),
+            actors = map.Actors.Where(a => a.At == point), warps = map.Warps.Where(w => w.At == point) };
+    }
+
+    private static object Create(Arguments fields, ForgeProjectFile source, string id)
+    {
+        var (width, height) = Size(fields.Require("size"));
+        string tileset = fields.Get("tileset") ?? source.Project.Tilesets.FirstOrDefault()?.Id ??
+            throw new ArgumentException("Provide a tileset to create a map.");
+        var project = ForgeWorkspace.CreateMap(source.Project, id, fields.Get("name") ?? id, width, height, tileset);
+        return Write(fields, source, project, [id]);
+    }
+
+    private static object ApplyWorld(Arguments fields, ForgeProjectFile source, Dictionary<string, ForgeChanges> changes)
+    {
+        var project = source.Project;
+        var ids = changes.Keys.Order(StringComparer.Ordinal).ToArray();
+        if (ids.Length == 0) throw new ArgumentException("The world patch has no map edits.");
+        foreach (string id in ids) project = ForgeWorkspace.Apply(project, id, changes[id]);
+        return Write(fields, source, project, ids);
+    }
+
+    private static object Write(Arguments fields, ForgeProjectFile source, NativeProject project, string[] affected)
+    {
+        if (fields.Get("expected-hash") is { } expected &&
+            !expected.Equals(source.Fingerprint, StringComparison.OrdinalIgnoreCase)) throw new ForgeConflictException();
+        bool preview = fields.Has("dry-run");
+        var changed = source with { Project = project };
+        if (preview) Verify(changed);
+        else changed = ForgeWorkspace.Save(source.Path, project, source.Fingerprint);
+        return new { dryRun = preview, source.Path, fingerprint = changed.Fingerprint, maps = affected };
+    }
+
+    private static object Verify(ForgeProjectFile source)
+    {
+        var diagnostics = ForgeWorkspace.Validate(source);
+        if (diagnostics.Count > 0) throw new NativeContentException(diagnostics);
+        return new { project = source.Project.Id, maps = source.Project.Maps.Length, diagnostics };
+    }
+
+    private static object InspectTileset(Arguments fields, ForgeProjectFile source, string id)
+    {
+        var tileset = ForgeWorkspace.Tileset(source.Project, id);
+        string? output = fields.Get("output");
+        if (output is not null) WriteImage(output, ForgeWorkspace.Palette(source, id));
+        return new { tileset, output };
+    }
+
+    private static object Render(Arguments fields, ForgeImage image, string map)
+    {
+        if (fields.Get("crop") is { } crop)
+        {
+            int[] values = crop.Split(',').Select(Int).ToArray();
+            const int cell = NativeContentJson.CellSize;
+            if (values.Length != 4 || values.Any(v => v is < 0 or > 4096))
+                throw new ArgumentException("Use --crop X,Y,WIDTH,HEIGHT in map cells.");
+            image = ForgeWorkspace.Crop(image, values[0] * cell, values[1] * cell, values[2] * cell, values[3] * cell);
+        }
+        string output = WriteImage(fields.Require("output"), image);
+        return new { map, output, image.Width, image.Height };
+    }
+
+    private static string WriteImage(string path, ForgeImage image)
+    {
+        path = Path.GetFullPath(path);
+        if (!path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Choose a .png output path.");
+        NativeContentFiles.ReplaceFile(path, ForgePng.Write(image));
+        return path;
+    }
+
+    private static object Playtest(Arguments fields, ForgeProjectFile source, string id)
+    {
+        var map = ForgeWorkspace.Map(source.Project, id);
+        var spawn = map.Spawn;
+        if (fields.Get("spawn") is { } coordinates)
+        {
+            var parts = coordinates.Split(',');
+            if (parts.Length != 2) throw new ArgumentException("Use --spawn X,Y.");
+            spawn = new(Int(parts[0]), Int(parts[1]));
+        }
+        if (!NativeContentValidation.IsWalkable(map, spawn) || map.Actors.Any(actor => actor.At == spawn))
+            throw new ArgumentException("Choose a walkable spawn with no actor.");
+        string? root = Checkout();
+        string game = Path.GetFullPath(fields.Get("game") ?? Path.Combine(root ?? "", "build", "windows-x64", "PokemonEmeraldDefinitive.exe"));
+        if (!File.Exists(game)) throw new FileNotFoundException($"Game executable is missing: {game}");
+        string directory = fields.Get("output") ?? Path.Combine(root ?? "", ".artifacts", "forge", source.Project.Id);
+        string manifest = ForgeWorkspace.Build(source, directory);
+        var start = new ProcessStartInfo(game) { WorkingDirectory = Path.GetDirectoryName(game)!, UseShellExecute = false };
+        start.ArgumentList.Add("--");
+        start.ArgumentList.Add("--developer-mode");
+        start.ArgumentList.Add($"--forge-package={manifest}");
+        start.ArgumentList.Add($"--forge-spawn={map.Id},{spawn.X},{spawn.Y}");
+        using var process = Process.Start(start) ?? throw new IOException("Could not launch the game.");
+        return new { game, manifest, map = map.Id, spawn, process = process.Id };
+    }
+
+    private static string? Checkout()
+    {
+        for (var current = new DirectoryInfo(Environment.CurrentDirectory); current is not null; current = current.Parent)
+            if (File.Exists(Path.Combine(current.FullName, "src", "Emerald.Godot", "project.godot"))) return current.FullName;
+        return null;
+    }
+
+    private static T Read<T>(string path) where T : class =>
+        NativeContentFiles.Parse<T>(NativeContentFiles.Read(path, NativeContentValidation.MaxDocumentBytes));
+
+    private static (int Width, int Height) Size(string value)
+    {
+        var parts = value.Split('x');
+        if (parts.Length != 2) throw new ArgumentException("Use --size WIDTHxHEIGHT.");
+        return (Int(parts[0]), Int(parts[1]));
+    }
+
+    private static int Int(string value) => int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number)
+        ? number : throw new ArgumentException($"Expected an integer, received '{value}'.");
+
+    private static void Print<T>(T data, bool json)
+    {
+        if (json)
+        {
+            Console.WriteLine(JsonSerializer.Serialize(data, NativeContentJson.Options));
+            return;
+        }
+        var result = JsonSerializer.SerializeToElement(data, NativeContentJson.Options);
+        if (result.TryGetProperty("diagnostics", out var issues))
+            foreach (var issue in issues.EnumerateArray())
+                Console.Error.WriteLine($"{issue.GetProperty("code").GetString()} · {issue.GetProperty("location").GetString()}: {issue.GetProperty("message").GetString()}");
+        else if (result.GetProperty("result") is { ValueKind: JsonValueKind.Array } rows)
+            foreach (var row in rows.EnumerateArray()) Console.WriteLine($"{row.GetProperty("id").GetString()}  {row}");
+        else Console.WriteLine(JsonSerializer.Serialize(result.GetProperty("result"), NativeContentJson.Options));
+    }
+
+    private sealed class Arguments
+    {
+        private static readonly HashSet<string> Switches = ["json", "dry-run", "grid", "collision", "elevation", "markers"];
+        private static readonly HashSet<string> ValueOptions =
+            ["project", "legacy", "tileset", "name", "map", "size", "expected-hash", "output", "crop", "spawn", "game"];
+        private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
+        public string[] Positionals { get; }
+
+        public Arguments(string[] arguments)
+        {
+            var positionals = new List<string>();
+            for (int i = 0; i < arguments.Length; i++)
+            {
+                string token = arguments[i];
+                if (!token.StartsWith("--", StringComparison.Ordinal))
+                {
+                    positionals.Add(token);
+                    continue;
+                }
+                string key = token[2..];
+                string value = "";
+                if (!Switches.Contains(key))
+                {
+                    if (!ValueOptions.Contains(key)) throw new ArgumentException($"Unknown option '{token}'.");
+                    if (++i == arguments.Length || arguments[i].StartsWith("--", StringComparison.Ordinal))
+                        throw new ArgumentException($"Option '{token}' needs a value.");
+                    value = arguments[i];
+                }
+                if (!_values.TryAdd(key, value)) throw new ArgumentException($"Option '{token}' was repeated.");
+            }
+            Positionals = positionals.ToArray();
+        }
+
+        public string? Get(string name) => _values.GetValueOrDefault(name);
+        public string Require(string name) => Get(name) ?? throw new ArgumentException($"Provide --{name}.");
+        public bool Has(string name) => _values.ContainsKey(name);
+        public ForgeRenderOptions Render => new(Has("grid"), Has("collision"), Has("elevation"), Has("markers"));
+
+        public void CheckForCommand()
+        {
+            string[] commandOptions = Positionals switch
+            {
+                ["project", "init", ..] => ["tileset", "name", "map", "size", "dry-run", "expected-hash"],
+                ["project", "from-legacy", ..] or ["demo", "create"] => ["output"],
+                ["map", "create", ..] => ["tileset", "name", "size", "dry-run", "expected-hash"],
+                ["map", "apply", ..] or ["world", "apply", ..] => ["dry-run", "expected-hash"],
+                ["map", "render", ..] => ["output", "crop", "grid", "collision", "elevation", "markers"],
+                ["tileset", "inspect", ..] or ["content", "build", ..] => ["output"],
+                ["map", "playtest", ..] => ["spawn", "game", "output"],
+                _ => []
+            };
+            foreach (string option in _values.Keys)
+                if (option is not ("project" or "legacy" or "json") && !commandOptions.Contains(option))
+                    throw new ArgumentException($"Option '--{option}' is unavailable for this command.");
+        }
+    }
+}

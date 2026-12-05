@@ -6,18 +6,25 @@ public sealed record WorldCell(int X, int Y, ushort Raw, int MetatileId, byte Co
 public sealed record WorldConnection(string DestinationMap, Facing Direction, int Offset);
 public sealed record WorldObject(string LocalId, string GraphicsId, ushort X, ushort Y, byte Elevation, string MovementType, string Flag, string RawJson)
 {
+    public string? AuthoredScript { get; init; }
+    public string? AuthoredStillTile { get; init; }
     public byte MovementRangeX { get; init; }
     public byte MovementRangeY { get; init; }
     public byte NormalTrainerSightRange { get; init; }
     public int? BerryPlotId002 { get; init; }
 }
-public sealed record WorldWarp(int X,int Y,string DestinationMap,int DestinationWarpId,string RawJson);
+public sealed record WorldWarp(int X,int Y,string DestinationMap,int DestinationWarpId,string RawJson)
+{
+    public byte? AuthoredElevation { get; init; }
+}
 public sealed record WorldCoordEvent(int Index,int X,int Y,int Elevation,string Variable,int Value,string Script,string RawJson);
 public sealed record WorldMetatile(int Behavior,ushort RawAttributes);
 public sealed record WorldMap(string Id,string Name,int Width,int Height,
     IReadOnlyList<WorldCell> Cells,IReadOnlyList<WorldConnection> Connections,IReadOnlyList<WorldObject> Objects,
     IReadOnlyList<WorldWarp> Warps,IReadOnlyList<WorldCoordEvent> CoordEvents,string OriginalHeaderJson,string OriginalLayoutJson,string ProvenanceJson,IReadOnlyDictionary<int,WorldMetatile>? Metatiles=null)
 {
+    public string? AuthoredPackageId { get; init; }
+    public string? AuthoredMusic { get; init; }
     public WorldCell? Cell(int x,int y) => x >= 0 && y >= 0 && x < Width && y < Height ? Cells[y*Width+x] : null;
 }
 public interface IWorldMapData { WorldMap? Find(string id); }

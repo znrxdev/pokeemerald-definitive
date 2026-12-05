@@ -20,6 +20,7 @@ public partial class OverworldSessionOwner : Node
     public DeveloperScenario? DeveloperScenario { get; set; }
     public bool RestoreDeveloperScenario { get; set; }
     public bool ScenarioOpenFailed { get; set; }
+    internal ForgeLaunch? Forge { get; set; }
 
     internal static OverworldSessionOwner ForTree(SceneTree tree)
     {

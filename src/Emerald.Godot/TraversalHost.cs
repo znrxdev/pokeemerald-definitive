@@ -56,6 +56,8 @@ public partial class TraversalHost : Control
         {
             var args=OS.GetCmdlineUserArgs();
             var menuOwner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
+            _forgeLaunch = menuOwner?.Forge;
+            if (_forgeLaunch is null && ForgeLaunch.Requested(args)) throw new InvalidOperationException("Start Forge packages through BootHost.");
             _developerScenario = menuOwner?.DeveloperScenario;
             if(args.FirstOrDefault(a=>a.StartsWith("--build-world-presentation001=")) is{} worldAssets){WorldPresentationAssets001.Build(worldAssets.Split('=',2)[1]);GetTree().Quit();return;}
             if(args.FirstOrDefault(a=>a.StartsWith("--build-battle-visual-assets003=")) is{} visualAssets){BattleVisualAssets003.Build(visualAssets.Split('=',2)[1]);GetTree().Quit();return;}
@@ -79,7 +81,7 @@ public partial class TraversalHost : Control
             if(args.Contains("--interiors-replay"))_interiorReplay=JsonSerializer.Deserialize<EventReplayDefinition>(Godot.FileAccess.GetFileAsString("res://Fixtures/interiors-054-replay.json"))!;
             if(args.Contains("--movement-replay"))_movementReplay=JsonSerializer.Deserialize<MovementReplayDefinition>(Godot.FileAccess.GetFileAsString("res://Fixtures/movement-057-replay.json"))!;
             _productBindings=menuOwner?.Bindings??ProductControls001.Load(args);_productOptions=menuOwner?.Options;
-            _normalCampaign=menuOwner?.NewGameProfile is not null||menuOwner?.RequestedContinue==true||menuOwner?.Session?.IsCampaign==true||_developerScenario is not null;
+            _normalCampaign=_forgeLaunch is not null||menuOwner?.NewGameProfile is not null||menuOwner?.RequestedContinue==true||menuOwner?.Session?.IsCampaign==true||_developerScenario is not null;
             var extensions = _normalCampaign
                 ? ProjectWorldExtensions.Read(Godot.FileAccess.GetFileAsString("res://WorldExtensions.json"))
                 : null;
@@ -131,7 +133,28 @@ public partial class TraversalHost : Control
                 campaignScripts = [..ReadCampaignScripts(), ..centers.MapScripts];
                 startup = null;
             }
-            if (_developerScenario is { } scenario && (existingOwner!.RestoreDeveloperScenario || !File.Exists(SaveFile)))
+            if (_forgeLaunch is { } forge)
+            {
+                var native = MergeForgeContent(forge, catalogue, content!);
+                catalogue = native.Maps;
+                content = native.Events;
+                var legacyResources = validateWarpResources;
+                validateWarpResources = map => map.AuthoredPackageId is not null ? WarpResourceStatus.Available : legacyResources(map);
+                if (File.Exists(SaveFile))
+                {
+                    _session = CreateCampaignLoadTemplate(catalogue, content, campaignScripts, validateWarpResources, existingOwner!.Options);
+                    _requestedLoad = _saveSlot;
+                }
+                else
+                {
+                    var reset = campaignBundles.SelectMany(bundle => bundle.Events)
+                        .Last(entry => entry.Id == "EventScript_ResetAllMapFlags").Program!;
+                    _session = NewGameSessionFactory.Create(catalogue, content, new("FORGE", PlayerAvatar.Brendan), reset,
+                        campaignScripts, ReadCampaignDoors(), validateWarpResources, existingOwner!.Options, 87453);
+                    _session.PrepareForgeCampaign(forge.Spawn, member => FindFollowerArt(member) is not null);
+                }
+            }
+            else if (_developerScenario is { } scenario && (existingOwner!.RestoreDeveloperScenario || !File.Exists(SaveFile)))
             {
                 var reset = campaignBundles.SelectMany(bundle => bundle.Events)
                     .Last(entry => entry.Id == "EventScript_ResetAllMapFlags").Program!;
@@ -154,9 +177,8 @@ public partial class TraversalHost : Control
 #else
                 WorldClock? clock = null;
 #endif
-                // Only an unpublished load template. It never becomes a new party or invents an OTID.
-                _session=existingOwner?.Session??new(catalogue,"MAP_INSIDE_OF_TRUCK",2,2,eventContent:content,warpResources:validateWarpResources,
-                    gameState:ApplicationGameState.Empty(0),mapScripts:campaignScripts,doors:ReadCampaignDoors(),options:existingOwner?.Options,deferLifecycle:true,clockState:clock);
+                _session = existingOwner?.Session ??
+                    CreateCampaignLoadTemplate(catalogue, content!, campaignScripts, validateWarpResources, existingOwner?.Options, clock);
                 if(existingOwner?.RequestedContinue==true){_requestedLoad=_saveSlot;existingOwner.RequestedContinue=false;}
                 if (_developerScenario is not null) _requestedLoad = _saveSlot;
             }
@@ -165,6 +187,8 @@ public partial class TraversalHost : Control
                 warpResources:_replay is null && _eventReplay is null ? validateWarpResources:null,startup:startup,
                 gameState:PrepareBreakthroughIdentity(existingOwner?.Session?.GameState??development?.CreateState(),args),trainers:BreakthroughTrainerConfiguration(args,development));
             ApplyGameSaveStartup();
+            if (_forgeLaunch is { OverrideSpawn: true } explicitForge && _requestedLoad is not null)
+                _session.ApplyForgeSpawn(explicitForge.Spawn);
             if(_replay is null)
             {
                 var owner=menuOwner??OverworldSessionOwner.ForTree(GetTree());
@@ -174,6 +198,7 @@ public partial class TraversalHost : Control
                 if (_session.IsCampaign) _session.BindDeveloperAccess(() => owner.DeveloperAccessEnabled);
             }
             var placements=new Dictionary<string,MapPlacement>(ConnectedMapLayout.Place(catalogue,"MAP_LITTLEROOT_TOWN"));
+            if (_forgeLaunch is { } activeForge) AddForgePlacements(activeForge.Package.Project, placements);
             foreach(var map in catalogue.Maps)placements.TryAdd(map.Id,new(map.Id,0,0));
             _placements=placements;
             BuildUi();BuildWorld();SetupTrainerPresentation();SetupGameSavePresentation();SetupCampaignPresentation();
@@ -183,9 +208,18 @@ public partial class TraversalHost : Control
             if(args.Contains("--world-fixes-validation=depth")){RunActorDepthProof001();return;}
             if(args.Contains("--battle-presentation-proof")){RunBattlePresentationProof001();return;}
             GD.Print($"TRAVERSAL_READY original avatar; Application→World; maps={_maps.Count}; fixed ticks=60; no Godot collision authority");
+            if (_forgeLaunch?.Proof is { } forgeProof) RunForgeProof(forgeProof);
         }
         catch(Exception ex){if(!RecoverPersonalPlayAfterScenarioFailure(ex))Fail(ex);}
     }
+    // The load boundary requires a settled template. It never publishes a starting party or trainer ID.
+    private static TraversalSession CreateCampaignLoadTemplate(WorldMapCatalogue catalogue, EventContentCatalog content,
+        SourceMapScriptDefinition[] scripts, Func<WorldMap, WarpResourceStatus> resources, GameOptions? options,
+        WorldClock? clock = null) =>
+        new(catalogue, "MAP_INSIDE_OF_TRUCK", 2, 2, eventContent: content, warpResources: resources,
+            gameState: ApplicationGameState.Empty(0), mapScripts: scripts, doors: ReadCampaignDoors(), options: options,
+            deferLifecycle: true, clockState: clock);
+
     private static Label Text(string text,int size=16)
     {var l=new Label{Text=text,AutowrapMode=TextServer.AutowrapMode.WordSmart};l.AddThemeFontSizeOverride("font_size",size);l.AddThemeColorOverride("font_color",new Color("dcebe4"));return l;}
     private void BuildUi()
@@ -197,15 +231,13 @@ public partial class TraversalHost : Control
         root.AddChild(Text("Overworld 049 · recorrido lógico C# · Villa Raíz ↔ Ruta 101 ↔ Pueblo Escaso",17));
         var body=new HBoxContainer();body.AddThemeConstantOverride("separation",24);root.AddChild(body);
         var visual=new VBoxContainer();body.AddChild(visual);
-        _viewport=new SubViewport{Size=new Vector2I(240,160),RenderTargetUpdateMode=SubViewport.UpdateMode.Always,RenderTargetClearMode=SubViewport.ClearMode.Always,CanvasItemDefaultTextureFilter=Viewport.DefaultCanvasItemTextureFilter.Nearest};AddChild(_viewport);
+        BuildWorldViewport();
         _picture=new TextureRect{CustomMinimumSize=new Vector2(720,480),Texture=_viewport.GetTexture(),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,TextureFilter=TextureFilterEnum.Nearest};visual.AddChild(_picture);_picture.GuiInput+=Inspect;
         _dialoguePanel=new PanelContainer{Position=new Vector2(12,306),Size=new Vector2(696,162),Visible=false,MouseFilter=MouseFilterEnum.Ignore};_picture.AddChild(_dialoguePanel);
         var dialogueStyle=new StyleBoxFlat{BgColor=new Color("f8f8e8"),BorderColor=new Color("526578"),BorderWidthLeft=4,BorderWidthRight=4,BorderWidthTop=4,BorderWidthBottom=4,ContentMarginLeft=12,ContentMarginRight=12,ContentMarginTop=8,ContentMarginBottom=8};_dialoguePanel.AddThemeStyleboxOverride("panel",dialogueStyle);
         var dialogueBox=new VBoxContainer();_dialoguePanel.AddChild(dialogueBox);
         _dialogueSpeaker=Text("",14);_dialogueText=Text("",17);_dialogueHint=Text("",13);
         foreach(var label in new[]{_dialogueSpeaker,_dialogueText,_dialogueHint}){label.AddThemeColorOverride("font_color",new Color("263b50"));dialogueBox.AddChild(label);}
-        _warpShade=new ColorRect{Size=new Vector2(240,160),Color=new Color(0,0,0,0),MouseFilter=MouseFilterEnum.Ignore};
-        var fadeLayer=new CanvasLayer{Layer=90};_viewport.AddChild(fadeLayer);fadeLayer.AddChild(_warpShade);
         visual.AddChild(Text("Flechas / WASD: caminar · F2: visor de mapas 044 · F3: estadísticas 043",14));
         visual.AddChild(Text("Vista original 240 × 160 a escala 3× · clic: inspeccionar celda visible",14));
         var side=new VBoxContainer{CustomMinimumSize=new Vector2(390,0),SizeFlagsHorizontal=SizeFlags.ExpandFill};side.AddThemeConstantOverride("separation",10);body.AddChild(side);
@@ -218,12 +250,25 @@ public partial class TraversalHost : Control
         _inspect=Text("Selecciona una celda.",14);root.AddChild(_inspect);
         root.AddChild(Text("Z / Enter / Espacio: interactuar o continuar · X / Escape: solicitar cancelación.\nEventos originales 052: niño y carteles. Los servicios narrativos ausentes se diagnostican al completar el paso.\nNPC sin sprite: marcador diagnóstico · Villa Raíz conserva 8 SourceGaps (magenta).",14));
     }
+    private void BuildWorldViewport()
+    {
+        _viewport = new SubViewport
+        {
+            Size = new(240, 160), RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
+            RenderTargetClearMode = SubViewport.ClearMode.Always, CanvasItemDefaultTextureFilter = Viewport.DefaultCanvasItemTextureFilter.Nearest
+        };
+        AddChild(_viewport);
+        _warpShade = new ColorRect { Size = new(240, 160), Color = Colors.Transparent, MouseFilter = MouseFilterEnum.Ignore };
+        var fade = new CanvasLayer { Layer = 90 };
+        _viewport.AddChild(fade);
+        fade.AddChild(_warpShade);
+    }
     private void BuildWorld()
     {
         _actorLayer=new Node2D{Name="WorldActors",ZIndex=15,YSortEnabled=true};_viewport.AddChild(_actorLayer);
         foreach(var pair in _placements)
         {
-            var map=_maps[pair.Key];
+            if (!_maps.TryGetValue(pair.Key, out var map)) continue;
             if(!ResourceLoader.Exists($"res://Imported/{map.Name}/{map.Name}.tscn") || !ResourceLoader.Exists(MapResourceBuilder.AtlasTexturePath(map)))
             {GD.Print($"MAP_PRESENTATION_UNAVAILABLE {map.Name}; warps will reject before commit");continue;}
             var node=GD.Load<PackedScene>($"res://Imported/{map.Name}/{map.Name}.tscn").Instantiate<Node2D>();node.Position=new(pair.Value.X,pair.Value.Y);_viewport.AddChild(node);_nodes[pair.Key]=node;
@@ -240,8 +285,18 @@ public partial class TraversalHost : Control
             }
         }
         BuildWorldBorders();
-        _avatar=new Sprite2D{Texture=GD.Load<Texture2D>("res://Actors/brendan.png"),RegionEnabled=true,RegionRect=new Rect2(0,0,16,32),Offset=new Vector2(0,-16),TextureFilter=TextureFilterEnum.Nearest};_actorLayer.AddChild(_avatar);
-        _camera=new Camera2D{Enabled=true,PositionSmoothingEnabled=false,LimitLeft=_placements.Values.Min(p=>p.X),LimitTop=_placements.Values.Min(p=>p.Y),LimitRight=_placements.Max(p=>p.Value.X+_maps[p.Key].Width*16),LimitBottom=_placements.Max(p=>p.Value.Y+_maps[p.Key].Height*16)};_viewport.AddChild(_camera);
+        if (_forgeLaunch is { } forge) BuildForgeLayers(forge.Package);
+        AddWorldAvatar();
+        _camera=new Camera2D{Enabled=true,PositionSmoothingEnabled=false};_viewport.AddChild(_camera);
+    }
+    private void AddWorldAvatar()
+    {
+        _avatar = new Sprite2D
+        {
+            Texture = GD.Load<Texture2D>("res://Actors/brendan.png"), RegionEnabled = true,
+            RegionRect = new(0, 0, 16, 32), Offset = new(0, -16), TextureFilter = TextureFilterEnum.Nearest
+        };
+        _actorLayer.AddChild(_avatar);
     }
     public override void _Input(InputEvent input)
     {
@@ -298,8 +353,8 @@ public partial class TraversalHost : Control
         if(key.Pressed && code is Key.Z or Key.Enter or Key.Space)
             EventProductCommands.Activate(_session);
         if(key.Pressed && code is Key.X or Key.Escape)_session.Events?.CancelDialogue();
-        if(key.Pressed && code==Key.F2)OpenDiagnostic("res://MapHost.tscn");
-        if(key.Pressed && code==Key.F3)OpenDiagnostic("res://Main.tscn");
+        if(_forgeLaunch is null && key.Pressed && code==Key.F2)OpenDiagnostic("res://MapHost.tscn");
+        if(_forgeLaunch is null && key.Pressed && code==Key.F3)OpenDiagnostic("res://Main.tscn");
     }
     private Facing? HeldDirection()
     {
@@ -446,7 +501,7 @@ public partial class TraversalHost : Control
                 foreach(var npc in _npcs)
                     if(npc.Value.Visible&&npc.Key.StartsWith(s.From.Map+":",StringComparison.Ordinal))
                         _departingActorSprites008.Add(npc.Key);
-            var component=ConnectedMapLayout.Place(_session.Catalogue,s.Map);
+            var component = _forgeComponents?.GetValueOrDefault(s.Map) ?? ConnectedMapLayout.Place(_session.Catalogue,s.Map);
             foreach(var pair in _nodes)
             {
                 pair.Value.Visible=component.ContainsKey(pair.Key);
@@ -457,12 +512,12 @@ public partial class TraversalHost : Control
                 }
             }
             int left=component.Min(p=>_placements[p.Key].X),top=component.Min(p=>_placements[p.Key].Y);
-            int width=component.Max(p=>_placements[p.Key].X+_maps[p.Key].Width*16)-left;
-            int height=component.Max(p=>_placements[p.Key].Y+_maps[p.Key].Height*16)-top;
+            int width=component.Max(p=>_placements[p.Key].X+_session.Catalogue.Find(p.Key)!.Width*16)-left;
+            int height=component.Max(p=>_placements[p.Key].Y+_session.Catalogue.Find(p.Key)!.Height*16)-top;
             // Los interiores menores que la pantalla se centran sobre fondo negro, sin estirar sus tiles.
             _camera.LimitLeft=left-Math.Max(0,(240-width)/2);_camera.LimitRight=left+width+Math.Max(0,(240-width)/2);
             _camera.LimitTop=top-Math.Max(0,(160-height)/2);_camera.LimitBottom=top+height+Math.Max(0,(160-height)/2);
-            if(IsOutdoor(_maps[s.Map]))
+            if(_maps.TryGetValue(s.Map,out var imported) && IsOutdoor(imported))
             {_camera.LimitLeft=left-120;_camera.LimitRight=left+width+120;_camera.LimitTop=top-80;_camera.LimitBottom=top+height+80;}
             _visibleMap=s.Map;
         }
@@ -503,7 +558,7 @@ public partial class TraversalHost : Control
                 pair.Value.Visible=pair.Value.Visible&&!actor.IsInvisible;
                 pair.Value.Position=motion is null?Pixel(new(actor.Map,actor.X,actor.Y)):MotionPixel(motion,fraction);
             }
-            if(actor is not null && pair.Value.Texture is not null)
+            if(actor is not null && pair.Value.Texture is not null && !_forgeStillActors.Contains(pair.Value))
             {int standing=actor.Facing==Facing.Up?1:actor.Facing is Facing.Left or Facing.Right?2:0;pair.Value.RegionRect=new Rect2(standing*16,0,16,32);pair.Value.FlipH=actor.Facing==Facing.Right;}
         }
         if(!_normalCampaign)
@@ -517,7 +572,12 @@ public partial class TraversalHost : Control
             var e=events.Snapshot;
             if(!_normalCampaign)_details.Text+=$"\n\nEvento: {e.Phase}\nControl: {(e.InputLocked?"bloqueado":"libre")}\n{e.LastResult}";
             var d=e.Dialogue;_dialoguePanel.Visible=d is not null;
-            if(d is not null){_dialogueSpeaker.Text=$"{(d.Speaker=="LOCALID_3"?"Niño de Villa Raíz":d.Speaker=="Sign"?"Cartel":d.Speaker)}";_dialogueText.Text=d.VisibleText??d.Text;_dialogueHint.Text=$"Z / Enter: continuar     {d.Page} / {d.PageCount}";}
+            if(d is not null)
+            {
+                _dialogueSpeaker.Text=d.Speaker=="LOCALID_3"?"Niño de Villa Raíz":d.Speaker=="Sign"?"Cartel":d.Speaker;
+                _dialogueText.Text=d.VisibleText??d.Text;
+                _dialogueHint.Text=$"Z / Enter: continuar     {d.Page} / {d.PageCount}";
+            }
         }
         UpdateCampaignPresentation();
         UpdateFollowerPresentation(s, progress);

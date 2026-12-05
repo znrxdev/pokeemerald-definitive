@@ -55,7 +55,7 @@ public partial class TraversalHost
         bool opening = !_developerFieldMenu.Visible;
         _held.Clear();
         if (opening) _sourceSounds005?.PlayUiCue013("SE_WIN_OPEN");
-        _developerFieldMenu.ShowEntries(DeveloperText.DevOptions,
+        DeveloperMenuEntry[] entries =
         [
             new(DeveloperText.Team, DeveloperText.TeamDetails, ShowDeveloperTeam),
             new(DeveloperText.Pokemon, DeveloperText.PokemonToolsDetails, ShowDeveloperPokemon),
@@ -66,7 +66,9 @@ public partial class TraversalHost
             new(DeveloperText.Progression, DeveloperText.ProgressionDetails, ShowDeveloperProgression),
             new(DeveloperText.Scenario, DeveloperText.ScenarioDetails, ShowDeveloperScenarioActions),
             new(DeveloperText.System, DeveloperText.SystemDetails, ShowDeveloperSystem)
-        ], CloseDeveloperField);
+        ];
+        _developerFieldMenu.ShowEntries(DeveloperText.DevOptions, _forgeLaunch is null
+            ? entries : entries.Where(entry => entry.Label != DeveloperText.Scenario).ToArray(), CloseDeveloperField);
     }
 
     private void ShowDeveloperTeam() => _developerFieldMenu!.ShowEntries(DeveloperText.Team,

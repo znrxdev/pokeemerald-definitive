@@ -74,6 +74,7 @@ public partial class TraversalHost
         _campaignRivalMom008=new(Godot.FileAccess.GetFileAsString("res://ActorsRivalMom008/catalog.json"));
         _campaignTruck008=new(Godot.FileAccess.GetFileAsString("res://ActorsTruck008/catalog.json"));
         _campaignWateringActors002=new(Godot.FileAccess.GetFileAsString("res://ActorsBerryWatering002/catalog.json"));
+        if (_forgeLaunch is { } forge) CheckForgeCampaignGraphics(forge.Package.Project);
         BindCampaignActor(_avatar,_campaignActors.Find(_session.PlayerGender==0?"OBJ_EVENT_GFX_BRENDAN_NORMAL":"OBJ_EVENT_GFX_MAY_NORMAL")!);
         SetupProductUi();
         _cries001=new();AddChild(_cries001);
@@ -142,10 +143,12 @@ public partial class TraversalHost
             var definition=map.Objects.Single(o=>o.LocalId==actor.LocalId);
             if(definition.BerryPlotId002.HasValue) continue;
             string symbol=_session.ResolveSourceGraphics(definition.GraphicsId);
-            var asset=_campaignActors!.Find(symbol)??_campaignAdditionalActors001?.Find(symbol)??_campaignActors002?.Find(symbol)??_campaignNorman002?.Find(symbol)
-                ??_campaignWaldaActors005?.Find(symbol)??_campaignRustboroActors005?.Find(symbol)
-                ??_campaignRivalMom008?.Find(symbol)??_campaignTruck008?.Find(symbol);
-            if(asset is null){pair.Value.Hide();continue;}
+            var asset=FindCampaignActor(symbol);
+            if(asset is null)
+            {
+                if (definition.AuthoredStillTile is null) pair.Value.Hide();
+                continue;
+            }
             if(!_campaignActorDefinitions.TryGetValue(pair.Value,out var prior)||prior.GraphicsId!=symbol)BindCampaignActor(pair.Value,asset);
             if(definition.LocalId==PokemonCenterMaintenance001.LocalId)
                 pair.Value.ZIndex=(2-PokemonCenterMaintenance001.SourceVisualPriority(map,definition))*10;
@@ -209,6 +212,10 @@ public partial class TraversalHost
         UpdateGrassFieldEffects001();
         UpdateLocationTitle008();
     }
+    private SourceActorDefinition? FindCampaignActor(string symbol) =>
+        _campaignActors!.Find(symbol)??_campaignAdditionalActors001?.Find(symbol)??_campaignActors002?.Find(symbol)??_campaignNorman002?.Find(symbol)
+        ??_campaignWaldaActors005?.Find(symbol)??_campaignRustboroActors005?.Find(symbol)
+        ??_campaignRivalMom008?.Find(symbol)??_campaignTruck008?.Find(symbol);
     private bool PendingCampaignTrainerWhiteout008() =>
         _session.IsCampaign &&
         _session.Events is { IsActive:true, TrainerBattles:{ Phase:TrainerCampaignPhase098.Lost, Request:{} request } } &&

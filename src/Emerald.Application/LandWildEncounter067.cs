@@ -71,8 +71,11 @@ public sealed class LandWildEncounter067
         return water;
     }
 
-    internal static ushort RegionMapSection(string map) =>
-        Data.Maps.Concat(Water.Maps).First(entry=>entry.Map==map).RegionMapSection;
+    internal static ushort? FindRegionMapSection(string map) =>
+        Data.Maps.Concat(Water.Maps).FirstOrDefault(entry=>entry.Map==map)?.RegionMapSection;
+
+    internal static ushort RegionMapSection(string map) => FindRegionMapSection(map)
+        ?? throw new InvalidDataException($"Map '{map}' has no registered wild encounter region.");
 
     public WildStepResult Step(string map,int behavior,PartyPokemon lead,bool specialFieldState=false,int repelSteps=0,bool surfing=false)
     {

@@ -22,7 +22,7 @@ public partial class TraversalHost
         string? privateDirectory = args.FirstOrDefault(a => a.StartsWith("--save-dir="))?.Split('=', 2)[1];
         if (_gameSaveProof is not null && string.IsNullOrWhiteSpace(privateDirectory))
             throw new ArgumentException("Cross-process proofs require an explicit private save directory.");
-        _launchStorage = GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), args,
+        _launchStorage = _forgeLaunch?.Storage ?? GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), args,
             enterDeveloperMode: developerProfile);
         _saveDirectory = _launchStorage.SaveDirectory;
         _saveSlot = _developerScenario?.SaveSlot ?? _launchStorage.SaveSlot;

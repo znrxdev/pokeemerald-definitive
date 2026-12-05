@@ -1,0 +1,242 @@
+using System.Text.Json;
+using Emerald.Application;
+using Emerald.Battle;
+using Emerald.Core;
+using Emerald.World;
+using Godot;
+using File = System.IO.File;
+using MapPosition = Emerald.World.MapPosition;
+
+public partial class TraversalHost
+{
+    private const string ForgeProofGarden = "MAP_FORGE_GARDEN";
+    private const string ForgeProofTerrace = "MAP_FORGE_TERRACE";
+    private const string ForgeProofCabin = "MAP_FORGE_CABIN";
+    private static string ForgeProofFlag => NativeWorldAdapter.FlagKey("met-guide");
+
+    private async void RunForgeProof(string mode)
+    {
+        try
+        {
+            await WaitForge(() => _session.SaveBlockedReason is null, "settle package spawn");
+            bool gameArtwork = _session.Catalogue.Find("MAP_FORGE_CREEK") is not null;
+            var garden = _session.Catalogue.Find(gameArtwork ? "MAP_FORGE_CREEK" : ForgeProofGarden)
+                ?? throw new InvalidOperationException("A Forge demonstration is required.");
+            var terrace = _session.Catalogue.Find(gameArtwork ? "MAP_FORGE_ORCHARD" : ForgeProofTerrace)
+                ?? throw new InvalidOperationException("The connected development map is missing.");
+            var cabin = _session.Catalogue.Find(gameArtwork ? "MAP_FORGE_WORKSHOP" : ForgeProofCabin)
+                ?? throw new InvalidOperationException("The interior is missing.");
+            if (!_session.IsCampaign || _campaignOverlay is null || _sourceSounds005 is null || _servicesOverlay001 is null ||
+                _session.Catalogue.Find("MAP_ROUTE101") is null)
+                throw new InvalidOperationException("Forge did not open through the normal campaign services.");
+            if (mode is "write" or "edited") await ProveForgeTraversal(garden, terrace, cabin, mode == "edited", gameArtwork);
+            else if (_session.WorldSnapshot.Position != new MapPosition(garden.Id, 6, 2) ||
+                     !_session.WorldSnapshot.Flags.Contains(ForgeProofFlag) || _session.GameState.Inventory.Count(ItemId.Potion) != 31)
+                throw new InvalidOperationException("The package did not restore native position and event state.");
+
+            await CaptureForgeViewport($"forge-{mode}-final");
+            File.WriteAllText(Path.Combine(_evidence!, "forge-result.json"), JsonSerializer.Serialize(new
+            {
+                status = "PASS", mode, processId = System.Environment.ProcessId, package = _forgeLaunch!.Package.Project.Id,
+                fingerprint = _forgeLaunch.Package.Fingerprint, world = _session.Snapshot,
+                flags = _session.WorldSnapshot.Flags, events = _session.Events!.Signals,
+                file = SaveFile, signals = _session.Signals.Where(signal => signal.Kind is not ("StepStarted" or "PositionEntered")).ToArray()
+            }, new JsonSerializerOptions { WriteIndented = true }));
+            GD.Print($"FORGE_PLAYTEST PASS {mode}");
+            GetTree().Quit();
+        }
+        catch (Exception error) { Fail(error); }
+    }
+
+    private async Task ProveForgeTraversal(WorldMap garden, WorldMap terrace, WorldMap cabin, bool studioEdited, bool gameArtwork)
+    {
+        if (_session.WorldSnapshot.Position != new MapPosition(garden.Id, 2, 4) || File.Exists(SaveFile))
+            throw new InvalidOperationException("Use a fresh Forge playtest session on the sample.");
+        int supplies = _session.GameState.Inventory.Count(ItemId.Potion);
+        if (gameArtwork)
+        {
+            var guide = garden.Objects.Single(actor => actor.LocalId == "guide");
+            if (!_campaignActorDefinitions.TryGetValue(_npcs[$"{garden.Id}:{guide.LocalId}"], out var art) ||
+                art.GraphicsId != guide.GraphicsId || !_npcs[$"{garden.Id}:{guide.LocalId}"].Visible)
+                throw new InvalidOperationException("The demonstration NPC did not use its campaign sprite.");
+            var ground = _nodes[garden.Id].GetNode<TileMapLayer>("ground");
+            var flowers = ground.GetCellAtlasCoords(new(9, 3));
+            if (ground.TileSet.GetSource(0) is not TileSetAtlasSource atlas || atlas.GetTileAnimationFramesCount(flowers) != 4)
+                throw new InvalidOperationException("The authored flower tile did not retain the original animation frames.");
+        }
+        await ForgeCollision("Right", "Terrain");
+        await ForgeCollision("Up", "Object");
+        await ForgeDialogue(gameArtwork ? "The footpath is open." : "Welcome to the survey garden.", "forge-guide-first");
+        if (!_session.WorldSnapshot.Flags.Contains(ForgeProofFlag))
+            throw new InvalidOperationException("The guide's authored flag was not set.");
+        await ForgeDialogue(gameArtwork ? "Keep east for the orchard." : "The terrace is east of here.", "forge-guide-repeat");
+        await ForgePauseEntry("BAG");
+        await WaitForge(() => _session.Events!.Menus001!.Page == "Bag", "open the campaign Bag");
+        await CaptureForgeViewport("forge-campaign-bag");
+        TrainerProofKey(Key.X);
+        if (_session.Events!.Menus001!.IsOpen) TrainerProofKey(Key.X);
+        await WaitForge(() => !_productPause, "return from the campaign Bag");
+        TrainerProofKey(Key.F10);
+        await WaitForge(() => _developerFieldMenu?.Visible == true, "open DEV OPTIONS on the active authored map");
+        TrainerProofKey(Key.F10);
+        await WaitForge(() => _developerFieldMenu?.Visible == false, "close DEV OPTIONS");
+        if (gameArtwork)
+        {
+            var beforeBattle = _session.WorldSnapshot.Position;
+            await BeginDeveloperBattleFromPause("forge-native");
+            await PlayDeveloperBattleToField("forge-native", "Won", MoveId.QuickAttack);
+            if (_session.WorldSnapshot.Position != beforeBattle)
+                throw new InvalidOperationException("The campaign battle did not return to its authored tile.");
+            await ForgeCollision("Up", "Object");
+            await ForgeDialogue("Keep east for the orchard.", "forge-after-battle");
+        }
+        if (studioEdited)
+        {
+            await WalkForgeRoute(garden, 1, 7);
+            await ForgeCollision("Down", "Terrain");
+        }
+
+        var edge = Enumerable.Range(0, garden.Height).Select(y => (From: garden.Cell(garden.Width - 1, y), To: terrace.Cell(0, y)))
+            .First(pair => pair.From is { } from && pair.To is { } to && AllowedForgeStep(from, to, Facing.Right));
+        await WalkForgeRoute(garden, edge.From!.X, edge.From.Y);
+        if (gameArtwork) await WaitForge(() => _followerSprite?.Visible == true, "show the campaign follower on the authored route");
+        await ForgeStep(Facing.Right);
+        if (_session.Snapshot.Map != terrace.Id) throw new InvalidOperationException("The east connection did not enter the terrace.");
+        await CaptureForgeViewport("forge-terrace");
+        await ForgeStep(Facing.Left);
+        if (_session.Snapshot.Map != garden.Id) throw new InvalidOperationException("The west connection did not return to the garden.");
+
+        await WalkForgeRoute(garden, 6, 2);
+        if (_session.WorldSnapshot.Position != new MapPosition(cabin.Id, 3, 5))
+            throw new InvalidOperationException("The portal did not enter the authored cabin destination.");
+        await CaptureForgeViewport("forge-cabin");
+        await WalkForgeRoute(cabin, 5, 4);
+        await ForgeCollision("Up", "Object");
+        await ForgeDialogue("A Potion for your walk.", "forge-workshop-gift");
+        await ForgeDialogue("The workshop is yours to explore.", "forge-workshop-repeat");
+        if (_session.GameState.Inventory.Count(ItemId.Potion) != supplies + 1)
+            throw new InvalidOperationException("The workshop did not give exactly one Potion.");
+        await WalkForgeRoute(cabin, 3, 5);
+        if (_session.WorldSnapshot.Position != new MapPosition(garden.Id, 6, 2))
+            throw new InvalidOperationException("The reciprocal portal did not return to the garden.");
+
+        await ForgePauseEntry("SAVE");
+        await WaitForge(() => _sourceSave008 == SourceSavePhase.Confirm, "open the campaign save prompt");
+        TrainerProofKey(Key.Z);
+        await WaitForge(() => _sourceSave008 == SourceSavePhase.Success && _sourceSounds005?.CuesBusy005 != true,
+            "complete the campaign save");
+        TrainerProofKey(Key.Z);
+        await WaitForge(() => _sourceSave008 == SourceSavePhase.Closed && File.Exists(SaveFile), "close the campaign save");
+    }
+
+    private async Task ForgePauseEntry(string entry)
+    {
+        var menus = _session.Events!.Menus001!;
+        TrainerProofKey(Key.Enter);
+        await WaitForge(() => menus.Page == "Pause", "open the campaign pause menu");
+        for (int step = 0; step < menus.Snapshot.Entries.Count; step++)
+        {
+            if (menus.Snapshot.Entries[menus.Snapshot.Selection] == entry)
+            {
+                TrainerProofKey(Key.Z);
+                return;
+            }
+            TrainerProofKey(Key.Down);
+        }
+        throw new InvalidOperationException($"The campaign pause menu lacks {entry}.");
+    }
+
+    private async Task ForgeCollision(string direction, string expected)
+    {
+        var at = _session.WorldSnapshot.Position;
+        Inject(direction);
+        await WaitForge(() => _session.Snapshot is { Phase: "Blocked" } sample && sample.LastOutcome == expected,
+            $"verify {expected} blocking");
+        Inject(null);
+        await WaitForge(() => _session.SaveBlockedReason is null, "settle blocked step");
+        if (at != _session.WorldSnapshot.Position) throw new InvalidOperationException("A blocked step moved the player.");
+    }
+
+    private async Task ForgeDialogue(string text, string image)
+    {
+        TrainerProofKey(Key.Z);
+        await WaitForge(() => _session.Events!.Snapshot.Dialogue?.RawText == text && _campaignOverlay?.DialogueVisible == true,
+            "open authored dialogue in the campaign window");
+        if (!_session.Events!.Snapshot.InputLocked) throw new InvalidOperationException("The dialogue did not own field input.");
+        int pages = _session.Events.Snapshot.Dialogue!.PageCount;
+        for (int page = 1; page <= pages; page++)
+        {
+            int printedPage = page;
+            await WaitForge(() => _session.Events.Snapshot.Dialogue is { TextComplete: true } box && box.Page == printedPage,
+                "print authored text through campaign playback");
+            if (page == 1) await CaptureForgeViewport(image);
+            TrainerProofKey(Key.Z);
+        }
+        await WaitForge(() => _session.SaveBlockedReason is null && !_session.Events!.RequiresNeutralInput, "finish authored dialogue");
+    }
+
+    private async Task ForgeStep(Facing direction)
+    {
+        long before = _session.Snapshot.StepId;
+        Inject(direction.ToString());
+        await WaitForge(() => _session.Snapshot.StepId > before, $"complete {direction} input");
+        Inject(null);
+        await WaitForge(() => _session.SaveBlockedReason is null, $"settle {direction} step");
+    }
+
+    private async Task WalkForgeRoute(WorldMap map, int x, int y)
+    {
+        var position = _session.WorldSnapshot.Position;
+        if (position.Map != map.Id) throw new InvalidOperationException("Route must start on the expected map.");
+        var first = (X: (int)position.X, Y: (int)position.Y);
+        var target = (X: x, Y: y);
+        var pending = new Queue<(int X, int Y)>();
+        var previous = new Dictionary<(int X, int Y), (int X, int Y, Facing Direction)> { [first] = default };
+        pending.Enqueue(first);
+        while (!previous.ContainsKey(target) && pending.TryDequeue(out var from))
+        {
+            var cell = map.Cell(from.X, from.Y)!;
+            foreach (var (direction, dx, dy) in new[] { (Facing.Up, 0, -1), (Facing.Down, 0, 1), (Facing.Left, -1, 0), (Facing.Right, 1, 0) })
+            {
+                var next = (X: from.X + dx, Y: from.Y + dy);
+                if (previous.ContainsKey(next) || map.Cell(next.X, next.Y) is not { } arrival ||
+                    arrival.Behavior == 0x61 && next != target || !AllowedForgeStep(cell, arrival, direction) ||
+                    map.Objects.Any(actor => actor.X == next.X && actor.Y == next.Y)) continue;
+                previous.Add(next, (from.X, from.Y, direction));
+                pending.Enqueue(next);
+            }
+        }
+        if (!previous.ContainsKey(target)) throw new InvalidOperationException("No walkable route in the authored fixture.");
+        var route = new Stack<Facing>();
+        for (var step = target; step != first;)
+        {
+            var next = previous[step];
+            route.Push(next.Direction);
+            step = (next.X, next.Y);
+        }
+        foreach (var direction in route) await ForgeStep(direction);
+    }
+
+    private static bool AllowedForgeStep(WorldCell source, WorldCell target, Facing direction) => TerrainRules.Check(
+        source.Behavior == 0x61 ? source with { Behavior = 0 } : source,
+        target.Behavior == 0x61 ? target with { Behavior = 0 } : target, direction, source.Elevation) == WorldMovementBlockReason.None;
+
+    private async Task WaitForge(Func<bool> complete, string description)
+    {
+        for (int frame = 0; frame < 180; frame++)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (complete()) return;
+        }
+        throw new InvalidOperationException($"Forge playtest timed out while attempting to {description}. {_session.Snapshot}");
+    }
+
+    private async Task CaptureForgeViewport(string label)
+    {
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        Directory.CreateDirectory(_evidence!);
+        using var viewport = _viewport.GetTexture().GetImage();
+        if (viewport.SavePng(Path.Combine(_evidence!, label + ".png")) != Error.Ok)
+            throw new IOException("Failed to capture the private Forge viewport.");
+    }
+}

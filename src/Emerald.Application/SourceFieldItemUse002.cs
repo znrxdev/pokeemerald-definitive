@@ -18,7 +18,7 @@ internal sealed class SourceFieldItemUse002(WorldState world,ApplicationGameStat
         if(item==ItemId.EscapeRope)
         {
             using var header=JsonDocument.Parse(world.Maps.Find(world.CurrentMap)!.OriginalHeaderJson);
-            if(header.RootElement.GetProperty("allow_escaping").GetBoolean())
+            if(header.RootElement.TryGetProperty("allow_escaping", out var escape) && escape.GetBoolean())
                 throw new NotSupportedException("Escape-enabled maps require the source Dig/Escape destination and animation contract; no item or World state changed.");
         }
         else if(!SourceFieldItemText002.IsBattleOnly(item))

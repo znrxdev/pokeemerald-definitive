@@ -1,0 +1,99 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Emerald.Content;
+
+public enum NativeTerrain { Walk, Blocked, Grass, Water, Portal }
+public enum NativeFacing { Down, Up, Left, Right }
+public readonly record struct NativePoint(int X, int Y);
+
+public sealed record NativeTile(string Id, int X, int Y)
+{
+    public NativeTileAnimation? Animation { get; init; }
+}
+public sealed record NativeTileAnimation(int Frames, int TicksPerFrame);
+public sealed record NativeTileset(string Id, string Image, string Provenance, NativeTile[] Tiles);
+public sealed record NativeLayer(string Id, bool Foreground, string?[] Tiles);
+public sealed record NativeActor(string Id, NativePoint At, NativeFacing Facing, string? Tile, string Event)
+{
+    public string? CampaignGraphics { get; init; }
+}
+public sealed record NativeConnection(NativeFacing Direction, string Map, int Offset = 0, bool OneWay = false);
+public sealed record NativeWarp(string Id, NativePoint At, string Map, string Destination, bool OneWay = false);
+public sealed record NativeEvent(string Id, NativeAction[] Actions);
+
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "action")]
+[JsonDerivedType(typeof(SayAction), "say")]
+[JsonDerivedType(typeof(SetFlagAction), "setFlag")]
+[JsonDerivedType(typeof(SetVariableAction), "setVariable")]
+[JsonDerivedType(typeof(IfFlagAction), "ifFlag")]
+[JsonDerivedType(typeof(IfVariableAction), "ifVariable")]
+[JsonDerivedType(typeof(FaceActorAction), "face")]
+[JsonDerivedType(typeof(GiveItemAction), "giveItem")]
+[JsonDerivedType(typeof(HealPartyAction), "healParty")]
+public abstract record NativeAction;
+public sealed record SayAction(string Text) : NativeAction;
+public sealed record SetFlagAction(string Flag, bool Value = true) : NativeAction;
+public sealed record SetVariableAction(string Variable, ushort Value) : NativeAction;
+public sealed record IfFlagAction(string Flag, bool Value, NativeAction[] Then, NativeAction[]? Otherwise = null) : NativeAction;
+public sealed record IfVariableAction(string Variable, ushort Value, NativeAction[] Then, NativeAction[]? Otherwise = null) : NativeAction;
+public sealed record FaceActorAction(string Actor, NativeFacing Direction) : NativeAction;
+public sealed record GiveItemAction(ushort Item, ushort Quantity, NativeAction[]? IfFull = null) : NativeAction;
+public sealed record HealPartyAction : NativeAction;
+
+public sealed record NativeMap(string Id, string Name, int Width, int Height, string Tileset, NativePoint Spawn,
+    NativeTerrain[] Terrain, NativeLayer[] Layers)
+{
+    public string? CampaignMusic { get; init; }
+    [JsonConverter(typeof(ElevationArrayConverter))]
+    public byte[]? Elevations { get; init; }
+    public NativeActor[] Actors { get; init; } = [];
+    public NativeConnection[] Connections { get; init; } = [];
+    public NativeWarp[] Warps { get; init; } = [];
+    public NativeEvent[] Events { get; init; } = [];
+    public bool Contains(NativePoint point) => point.X >= 0 && point.Y >= 0 && point.X < Width && point.Y < Height;
+    public int Index(NativePoint point) => point.Y * Width + point.X;
+    public byte ElevationAt(int index) => Elevations?[index] ?? 3;
+}
+
+public sealed class ElevationArrayConverter : JsonConverter<byte[]>
+{
+    public override byte[] Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType != JsonTokenType.StartArray) throw new JsonException("Elevations must be an array of numbers.");
+        var elevations = new List<byte>();
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+        {
+            if (!reader.TryGetByte(out byte elevation) || elevations.Count >= 128 * 128)
+                throw new JsonException("Invalid elevation array.");
+            elevations.Add(elevation);
+        }
+        if (reader.TokenType != JsonTokenType.EndArray) throw new JsonException("Incomplete elevation array.");
+        return elevations.ToArray();
+    }
+
+    public override void Write(Utf8JsonWriter writer, byte[] value, JsonSerializerOptions options)
+    {
+        writer.WriteStartArray();
+        foreach (byte elevation in value) writer.WriteNumberValue(elevation);
+        writer.WriteEndArray();
+    }
+}
+
+public sealed record NativeProject(int SchemaVersion, string Id, string Name, NativeTileset[] Tilesets, NativeMap[] Maps);
+
+public static class NativeContentJson
+{
+    public const int SchemaVersion = 1;
+    public const int CellSize = 16;
+    public const string PackageFileName = "forge-package.json";
+
+    public static JsonSerializerOptions Options { get; } = new()
+    {
+        WriteIndented = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        MaxDepth = 32,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) }
+    };
+}

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Emerald.Core/Emerald.Core.csproj" />
+  </ItemGroup>
+</Project>

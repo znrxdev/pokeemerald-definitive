@@ -52,7 +52,9 @@ public sealed partial class TraversalSession : IEventWarpService
     public string? SourceLocationName008()
     {
         if (_world.HasFlag("FLAG_HIDE_MAP_NAME_POPUP")) return null;
-        using var header = System.Text.Json.JsonDocument.Parse(Catalogue.Find(_world.CurrentMap)!.OriginalHeaderJson);
+        var map = Catalogue.Find(_world.CurrentMap)!;
+        if (map.AuthoredPackageId is not null) return map.Name;
+        using var header = System.Text.Json.JsonDocument.Parse(map.OriginalHeaderJson);
         var fields = header.RootElement;
         return fields.TryGetProperty("show_map_name", out var show) && show.GetBoolean()
             ? DisplayLocationName(fields) : null;
@@ -125,7 +127,9 @@ public sealed partial class TraversalSession : IEventWarpService
     private SourceObjectEvent[] ObjectDefinitions002(WorldMap map) => map.Objects.Select(o=>new SourceObjectEvent(map.Id,o.LocalId,o.GraphicsId,o.X,o.Y,
         SourceNpcFacing002.InitialFacing(o.MovementType,
             o.MovementType.EndsWith("_UP",StringComparison.Ordinal)?Facing.Up:o.MovementType.EndsWith("_LEFT",StringComparison.Ordinal)?Facing.Left:o.MovementType.EndsWith("_RIGHT",StringComparison.Ordinal)?Facing.Right:Facing.Down),
-        o.MovementType,ScriptFor(o),"",$"data/maps/{map.Name}/map.json",o.Flag,o.MovementRangeX,o.MovementRangeY)).ToArray();
+        o.MovementType,ScriptFor(o),"",map.AuthoredPackageId is { } package
+            ? $"forge://{package}/{map.Id}/actors/{o.LocalId}" : $"data/maps/{map.Name}/map.json",
+        o.Flag,o.MovementRangeX,o.MovementRangeY)).ToArray();
     private void EnterMap(bool restoreStable=false,bool preserveSourceMovement002=false)
     {
         // LoadMap/LoadMapFromCameraTransition clear savedMusic before running
@@ -418,6 +422,7 @@ public sealed partial class TraversalSession : IEventWarpService
     }
     internal static string ScriptFor(WorldObject source)
     {
+        if (source.AuthoredScript is { } authored) return authored;
         using var json=System.Text.Json.JsonDocument.Parse(source.RawJson);
         return json.RootElement.GetProperty("script").GetString()!;
     }

@@ -1,7 +1,24 @@
+using Emerald.Content;
+
 namespace Emerald.Application;
 
 public sealed record GameLaunchStorage(string SaveDirectory, string PreferencesDirectory, string SaveSlot, bool DeveloperMode)
 {
+    public static GameLaunchStorage ResolveForge(string userDirectory, IReadOnlyList<string> arguments, string packageId)
+    {
+        if (!arguments.Contains("--developer-mode", StringComparer.Ordinal))
+            throw new InvalidOperationException("Forge packages require --developer-mode.");
+        if (!NativeContentValidation.IsId(packageId))
+            throw new ArgumentException("Invalid Forge package storage ID.", nameof(packageId));
+
+        var developer = Resolve(userDirectory, arguments, enterDeveloperMode: true);
+        // Escape uppercase letters so distinct IDs stay distinct on Windows.
+        string directory = "package-" + string.Concat(packageId.Select(character => char.IsAsciiLetterUpper(character)
+            ? "~" + char.ToLowerInvariant(character) : character.ToString()));
+        return new(Path.Combine(developer.SaveDirectory, "forge", directory),
+            Path.Combine(developer.PreferencesDirectory, "forge", directory), "world.json", true);
+    }
+
     public static GameLaunchStorage Resolve(string userDirectory, IReadOnlyList<string> arguments,
         bool? enterDeveloperMode = null)
     {
