@@ -2815,6 +2815,7 @@
     {
       "id": "MAP_ROUTE104",
       "name": "Route104",
+      "campaignMapType": "route",
       "width": 40,
       "height": 80,
       "tileset": "legacy-general-rustboro-db2b7d8f59d0",
@@ -15769,7 +15770,13 @@
           "facing": "left",
           "tile": null,
           "event": "route104-haley-talk",
-          "campaignGraphics": "OBJ_EVENT_GFX_LASS"
+          "campaignGraphics": "OBJ_EVENT_GFX_LASS",
+          "trainerSight": {
+            "trainer": "route104-haley",
+            "range": 7,
+            "intro": "My Lotad and Shroomish are ready to battle.",
+            "defeat": "You have won this match."
+          }
         },
         {
           "id": "route104-winston",
@@ -15780,7 +15787,13 @@
           "facing": "down",
           "tile": null,
           "event": "route104-winston-talk",
-          "campaignGraphics": "OBJ_EVENT_GFX_RICH_BOY"
+          "campaignGraphics": "OBJ_EVENT_GFX_RICH_BOY",
+          "trainerSight": {
+            "trainer": "route104-winston",
+            "range": 3,
+            "intro": "My Pokemon are a perfect match for this road.",
+            "defeat": "You have won this match."
+          }
         },
         {
           "id": "route104-cindy",
@@ -15791,7 +15804,13 @@
           "facing": "up",
           "tile": null,
           "event": "route104-cindy-talk",
-          "campaignGraphics": "OBJ_EVENT_GFX_WOMAN_2"
+          "campaignGraphics": "OBJ_EVENT_GFX_WOMAN_2",
+          "trainerSight": {
+            "trainer": "route104-cindy",
+            "range": 3,
+            "intro": "I have a Pokemon that will surprise you.",
+            "defeat": "You have won this match."
+          }
         },
         {
           "id": "route104-billy",
@@ -15802,7 +15821,13 @@
           "facing": "down",
           "tile": null,
           "event": "route104-billy-talk",
-          "campaignGraphics": "OBJ_EVENT_GFX_YOUNGSTER"
+          "campaignGraphics": "OBJ_EVENT_GFX_YOUNGSTER",
+          "trainerSight": {
+            "trainer": "route104-billy",
+            "range": 2,
+            "intro": "I have been waiting to test my team.",
+            "defeat": "You have won this match."
+          }
         },
         {
           "id": "route104-darian",
@@ -16343,6 +16368,42 @@
                 "species": 278,
                 "minLevel": 5,
                 "maxLevel": 5,
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "method": "water",
+            "rate": 4,
+            "slots": [
+              {
+                "species": 278,
+                "minLevel": 10,
+                "maxLevel": 30,
+                "weight": 60
+              },
+              {
+                "species": 278,
+                "minLevel": 15,
+                "maxLevel": 25,
+                "weight": 30
+              },
+              {
+                "species": 278,
+                "minLevel": 15,
+                "maxLevel": 25,
+                "weight": 5
+              },
+              {
+                "species": 279,
+                "minLevel": 25,
+                "maxLevel": 30,
+                "weight": 4
+              },
+              {
+                "species": 279,
+                "minLevel": 25,
+                "maxLevel": 30,
                 "weight": 1
               }
             ]
@@ -24951,7 +25012,13 @@
           "facing": "down",
           "tile": null,
           "event": "woods-lyle-talk",
-          "campaignGraphics": "OBJ_EVENT_GFX_BUG_CATCHER"
+          "campaignGraphics": "OBJ_EVENT_GFX_BUG_CATCHER",
+          "trainerSight": {
+            "trainer": "woods-lyle",
+            "range": 3,
+            "intro": "I have been studying the bugs in this forest.",
+            "defeat": "You have won this match."
+          }
         },
         {
           "id": "woods-james",
@@ -24962,7 +25029,13 @@
           "facing": "down",
           "tile": null,
           "event": "woods-james-talk",
-          "campaignGraphics": "OBJ_EVENT_GFX_BUG_CATCHER"
+          "campaignGraphics": "OBJ_EVENT_GFX_BUG_CATCHER",
+          "trainerSight": {
+            "trainer": "woods-james",
+            "range": 3,
+            "intro": "I have learned a lot from the Pokemon here.",
+            "defeat": "You have won this match."
+          }
         },
         {
           "id": "woods-devon-employee",
