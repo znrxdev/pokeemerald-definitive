@@ -18,6 +18,6 @@ The atlas PNGs are generated local development copies and are intentionally excl
   -ForgeCliProject 'C:\path\to\Emerald.Forge.Cli.csproj'
 ```
 
-After the Forge import change is integrated, `-ForgeCliProject` can be omitted. The script reimports all four maps with timed source animations, verifies that the generated native project matches this checked-in `project.json`, then materializes only the local atlas PNGs. Open this folder's `project.json` in Forge Studio after materialization.
+After the Forge import change is integrated, `-ForgeCliProject` can be omitted. The script reimports all four maps with timed source animations, verifies the authored map identities, dimensions, and geometry against the recovered source, then materializes only the local atlas PNGs. Open this folder's `project.json` in Forge Studio after materialization.
 
 The imported layouts were recovered from `phase2/native-runtime` at `e3ecd96adac04644015918cc891cd3261617b74e`. The native project can be rebuilt with `content build`; its external campaign connections must be coordinated with the existing Estuary Trail and Rustboro topology before integration.
