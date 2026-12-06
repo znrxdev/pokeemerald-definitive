@@ -37,6 +37,7 @@ public sealed partial class StudioMain : Control
     private Button _collision = null!;
     private Button _elevations = null!;
     private Button _markers = null!;
+    private Button _trainerSightOverlay = null!;
     private Button _tiles = null!;
     private Button _terrain = null!;
     private Button _height = null!;
@@ -147,6 +148,7 @@ public sealed partial class StudioMain : Control
         _combatMapCommands = Row(5);
         content.AddChild(_combatMapCommands);
         BuildCombatContentCommands(null, _combatMapCommands);
+        BuildMusicCommands(_combatMapCommands);
     }
 
     private void BuildCanvas(HBoxContainer workbench)
@@ -191,6 +193,7 @@ public sealed partial class StudioMain : Control
         _collision = Overlay(tools, "Collision", pressed: false, "Show terrain and collision overlays");
         _elevations = Overlay(tools, "Elevation", pressed: false, "Color each cell by elevation");
         _markers = Overlay(tools, "Objects", pressed: true, "Show spawn, actor and warp markers");
+        _trainerSightOverlay = Overlay(tools, "Trainer sight", pressed: false, "Show each trainer's facing and sight range");
         center.AddChild(Panel(tools, StudioTheme.Bar, 9, 6));
 
         var clip = new Control { ClipContents = true, SizeFlagsVertical = SizeFlags.ExpandFill };
@@ -393,6 +396,7 @@ public sealed partial class StudioMain : Control
         BuildLinksDialog();
         BuildEventDialog();
         BuildCombatContentDialogs();
+        BuildMusicDialog();
     }
 
     private void AddField(VBoxContainer form, string name, Control field)

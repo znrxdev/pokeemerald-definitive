@@ -77,6 +77,31 @@ public static partial class ForgeWorkspace
     public static NativeProject Paint(NativeProject project, string mapId, ForgePaint edit) =>
         ReplaceMap(project, PaintMap(project, Map(project, mapId), edit));
 
+    public static NativeProject SetCampaignMusic(NativeProject project, string mapId, string? campaignMusic)
+    {
+        if (campaignMusic is not null &&
+            (!campaignMusic.StartsWith("MUS_", StringComparison.Ordinal) || !NativeContentValidation.IsId(campaignMusic)))
+            throw new ArgumentException("Use a campaign music catalog ID or clear the assignment.", nameof(campaignMusic));
+        return ReplaceMap(project, Map(project, mapId) with { CampaignMusic = campaignMusic });
+    }
+
+    public static NativeProject SetEncounterTable(NativeProject project, string mapId, NativeEncounterMethod method,
+        NativeWildEncounterTable? table)
+    {
+        if (!Enum.IsDefined(method) || table is not null && table.Method != method)
+            throw new ArgumentException("The encounter table must match a supported method.", nameof(table));
+        NativeMap map = Map(project, mapId);
+        var tables = map.Encounters?.ToList() ?? [];
+        int index = tables.FindIndex(existing => existing.Method == method);
+        if (table is null)
+        {
+            if (index >= 0) tables.RemoveAt(index);
+        }
+        else if (index >= 0) tables[index] = table;
+        else tables.Add(table);
+        return ReplaceMap(project, map with { Encounters = tables.Count == 0 ? null : tables.ToArray() });
+    }
+
     public static NativeProject Apply(NativeProject project, string mapId, ForgeChanges changes)
     {
         ArgumentNullException.ThrowIfNull(changes);

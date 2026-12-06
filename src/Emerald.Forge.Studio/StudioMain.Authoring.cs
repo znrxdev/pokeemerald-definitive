@@ -87,7 +87,8 @@ public sealed partial class StudioMain : Control
         }), "Restore the composed tile, elevation and collision at this cell.");
     }
 
-    private bool AuthoringDialogOpen() => _prefabFile.Visible || ActorDialogOpen || LinksDialogOpen || EventDialogOpen || CombatContentDialogOpen;
+    private bool AuthoringDialogOpen() => _prefabFile.Visible || ActorDialogOpen || LinksDialogOpen || EventDialogOpen ||
+        CombatContentDialogOpen || MusicDialogOpen;
 
     private void RefreshComposedMap() => _composedMap = ActiveMap is { } map ? ForgeWorkspace.MaterializeMap(_source!.Project, map.Id) : null;
 

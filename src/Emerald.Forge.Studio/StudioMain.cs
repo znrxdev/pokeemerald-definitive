@@ -274,6 +274,9 @@ public sealed partial class StudioMain : Control
                 image = LegacyWorkspace.Render(legacy, options, _hiddenLegacyBackgrounds);
             }
             _canvas.Display(image, resetView);
+            _canvas.SetTrainerSightActors(_trainerSightOverlay.ButtonPressed
+                ? ActiveMap?.Actors.Where(actor => actor.TrainerSight is not null).ToArray() ?? []
+                : []);
         }, () => _canvas.Display(null, resetView: true));
     }
 
@@ -544,6 +547,8 @@ public sealed partial class StudioMain : Control
         _inspect.Disabled = !map;
         _zoomIn.Disabled = _zoomOut.Disabled = _fit.Disabled = !map;
         _grid.Disabled = _collision.Disabled = _elevations.Disabled = _markers.Disabled = !map;
+        _trainerSightOverlay.Disabled = !map;
+        if (_editMusic is not null) _editMusic.Disabled = !native;
         _layerPanel.Visible = map;
         _materialPanel.Visible = map;
         _welcome.Visible = !map;
