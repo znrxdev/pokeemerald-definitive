@@ -22,8 +22,9 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
     private readonly WorldState _world;
     private readonly IDialogueService _dialogue;
     private readonly TrainerCampaignConfiguration098 _configuration;
+    private readonly Func<string, WorldAuthoredTrainer?>? _authoredTrainer;
     private NativeTrainerBattleRequest098? _request;
-    private SourceTrainerReward098? _reward;
+    private (string DefeatFlag, uint Money) _reward;
     private BattleRollback? _rollback;
     private string? _sceneRewardKey;
     private IReadOnlyList<EvolutionEntry105> _evolutionEntry105 = [];
@@ -31,8 +32,8 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
     public IReadOnlyList<EvolutionEntry105> EvolutionEntry105 => _evolutionEntry105;
 
     public TrainerCampaignSession098(ApplicationGameState state, WorldState world, IDialogueService dialogue,
-        TrainerCampaignConfiguration098 configuration)
-    { _state = state; _world = world; _dialogue = dialogue; _configuration = configuration; }
+        TrainerCampaignConfiguration098 configuration, Func<string, WorldAuthoredTrainer?>? authoredTrainer = null)
+    { _state = state; _world = world; _dialogue = dialogue; _configuration = configuration; _authoredTrainer = authoredTrainer; }
 
     public PartyState Party => _state.Party;
     internal ItemId? RegisteredKeyItem002 => _state.RegisteredKeyItem002;
@@ -60,36 +61,64 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
         }
         if (Phase is TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.Active or TrainerCampaignPhase098.DefeatText or TrainerCampaignPhase098.Evolving105)
             throw new InvalidOperationException("A different event already owns trainer Battle.");
-        if(request.NoIntroContinue131&&!string.IsNullOrEmpty(request.IntroText)||string.IsNullOrWhiteSpace(request.DefeatText))throw new InvalidDataException("Source trainer entry text profile differs.");
-        var reward = SourceTrainerRewards098.GetNormalSingle(request.TrainerSymbol);
+        bool skipIntro = request.NoIntroContinue131 || request.AuthoredNoIntro;
+        if (skipIntro && !string.IsNullOrEmpty(request.IntroText) || string.IsNullOrWhiteSpace(request.DefeatText))
+            throw new InvalidDataException("Trainer entry text profile differs.");
+        var authored = _authoredTrainer?.Invoke(request.TrainerSymbol);
+        if (request.AuthoredNoIntro && authored is null || request.NoIntroContinue131 && authored is not null)
+            throw new InvalidDataException("Trainer entry does not match its definition.");
+        var reward = authored is { } native ? (native.DefeatFlag, native.Definition.RewardMoney) : SourceReward(request.TrainerSymbol);
         if (!request.NoIntroContinue131 && _world.HasFlag(reward.DefeatFlag)) return NativeTrainerBattleProgress.Skipped;
         if (Party.Active is null || Party.Active.IsFainted) throw new NotSupportedException("A usable owned party is required; no starter or team is invented.");
         if (_dialogue.IsOpen) throw new InvalidOperationException("A trainer cannot replace an open dialogue.");
         var rollback=_state.CaptureBattleRollback();var candidateRandom=_state.Random;
-        TrainerPartyProjection projection;SemanticTrainerTraceV1? generation=null;
-        if(_configuration.EditionSemanticV1)
+        SemanticTrainerTraceV1? generation = null;
+        TrainerBattleSession session;
+        if (authored is { } custom)
         {
-            if(_configuration.LocalPartyState is not null)throw new InvalidDataException("Do not mix semantic-v1 and directed local state.");
-            uint otid=_state.PlayerIdentity?.OriginalTrainerId??throw new NotSupportedException("Semantic-v1 requires an owned player OTID; legacy V1 does not invent identity.");
-            (projection,generation)=TrainerSeedContractV1.Generate(request.TrainerSymbol,otid,ref candidateRandom);
+            var party = AuthoredTrainerParty.Build(request.TrainerSymbol, custom.Definition);
+            session = new(Party, party.Definition, party.Party,
+                _configuration.ActionPolicy ?? new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove));
         }
-        else projection=SourceTrainerParties099.GenerateFromVerifiedLocalState(request.TrainerSymbol,
-            (_configuration.LocalPartyState??throw new NotSupportedException("No directed local state or semantic contract."))(request.TrainerSymbol));
-        var aiFlags=_configuration.EditionSemanticV1?SourceTrainerParties099.CampaignAiFlags(request.TrainerSymbol):TrainerAiFlags.CheckBadMove;
-        bool sourceBadMove=_configuration.EditionSemanticV1&&aiFlags==TrainerAiFlags.CheckBadMove;
-        bool sourceFaint=_configuration.EditionSemanticV1&&aiFlags==(TrainerAiFlags.CheckBadMove|TrainerAiFlags.TryToFaint|TrainerAiFlags.ForceSetupFirstTurn);
-        var session = new TrainerBattleSession(Party, request.TrainerSymbol, projection,
-            _configuration.ActionPolicy ?? new SourceBackedTrainerActionPolicy(aiFlags,editionUniformBestV1:_configuration.EditionSemanticV1&&!sourceBadMove&&!sourceFaint,sourceCheckBadMoveV2:sourceBadMove,sourceTryToFaintV3:sourceFaint));
-        if(request.NoIntroContinue131)session.Battle.ValidatePendingEntry131();
+        else session = BuildSourceBattle(request.TrainerSymbol, ref candidateRandom, out generation);
+        if(skipIntro)session.Battle.ValidatePendingEntry131();
         // Construction/preflight precedes ownership and does not consume the world stream.
         _rollback = rollback;_state.Random=candidateRandom;GenerationTrace=generation;
         _reward = reward; _request = request; ActiveSession = session;
         _evolutionEntry105 = BattleEvolutionBatch105.Capture(Party);
         Evolutions105 = null;
         _sceneRewardKey=request.NoIntroContinue131?"trainer-scene:"+reward.DefeatFlag+":"+rollback.Random.A+":"+rollback.Random.B+":"+rollback.Random.C+":"+rollback.Random.Counter:null;
-        if(request.NoIntroContinue131){ActiveSession.PrepareEntryEvents109(ref _state.Random);Phase=TrainerCampaignPhase098.Active;ObserveOutcome();}
+        if(skipIntro){ActiveSession.PrepareEntryEvents109(ref _state.Random);Phase=TrainerCampaignPhase098.Active;ObserveOutcome();}
         else{_dialogue.Show(request.IntroText); Phase = TrainerCampaignPhase098.Intro;}
         return NativeTrainerBattleProgress.Pending;
+    }
+
+    private static (string DefeatFlag, uint Money) SourceReward(string symbol)
+    {
+        var reward = SourceTrainerRewards098.GetNormalSingle(symbol);
+        return (reward.DefeatFlag, reward.NormalSinglePayout);
+    }
+
+    private TrainerBattleSession BuildSourceBattle(string symbol, ref Sfc32Random random, out SemanticTrainerTraceV1? generation)
+    {
+        TrainerPartyProjection projection;
+        generation = null;
+        if (_configuration.EditionSemanticV1)
+        {
+            if (_configuration.LocalPartyState is not null) throw new InvalidDataException("Do not mix semantic-v1 and directed local state.");
+            uint otid = _state.PlayerIdentity?.OriginalTrainerId ??
+                throw new NotSupportedException("Semantic-v1 requires an owned player OTID; legacy V1 does not invent identity.");
+            (projection, generation) = TrainerSeedContractV1.Generate(symbol, otid, ref random);
+        }
+        else projection = SourceTrainerParties099.GenerateFromVerifiedLocalState(symbol,
+            (_configuration.LocalPartyState ?? throw new NotSupportedException("No directed local state or semantic contract."))(symbol));
+        var aiFlags = _configuration.EditionSemanticV1 ? SourceTrainerParties099.CampaignAiFlags(symbol) : TrainerAiFlags.CheckBadMove;
+        bool sourceBadMove = _configuration.EditionSemanticV1 && aiFlags == TrainerAiFlags.CheckBadMove;
+        bool sourceFaint = _configuration.EditionSemanticV1 &&
+            aiFlags == (TrainerAiFlags.CheckBadMove | TrainerAiFlags.TryToFaint | TrainerAiFlags.ForceSetupFirstTurn);
+        return new(Party, symbol, projection, _configuration.ActionPolicy ?? new SourceBackedTrainerActionPolicy(aiFlags,
+            editionUniformBestV1: _configuration.EditionSemanticV1 && !sourceBadMove && !sourceFaint,
+            sourceCheckBadMoveV2: sourceBadMove, sourceTryToFaintV3: sourceFaint));
     }
 
     public void ConfirmDialogue(string execution)
@@ -171,7 +200,7 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
 
     private void CommitConfirmedReward()
     {
-        string flag = _reward!.DefeatFlag, key = _sceneRewardKey??"trainer:" + flag;
+        string flag = _reward.DefeatFlag, key = _sceneRewardKey??"trainer:" + flag;
         if (_sceneRewardKey is null&&_world.HasFlag(flag) || _world.HasCommittedReward(key)) return;
         // No fallible bag operation occurs after claiming a reward key. Normal-trainer
         // payout is a saturating wallet update; this callback-free, single-writer commit
@@ -179,7 +208,7 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
         uint previous = Wallet.Money;
         try
         {
-            Wallet.AddCapped(_reward.NormalSinglePayout);
+            Wallet.AddCapped(_reward.Money);
             _world.SetFlag(flag);
             if (!_world.TryCommitReward(key)) throw new InvalidOperationException("Unexpected concurrent reward claim.");
         }

@@ -96,7 +96,8 @@ public sealed partial class WorldEventSession
         _movement=new(world,objects);
         _movement.SourceExitInputLocked002=()=>_host.InputLocked;
         _movement.ConnectedMapOwner002=warps;
-        if(state is not null && trainers is not null)TrainerBattles=new(state,world,_dialogue,trainers);
+        if (state is not null && (trainers is not null || content.HasAuthoredTrainers))
+            TrainerBattles = new(state, world, _dialogue, trainers ?? TrainerCampaignConfiguration098.SemanticV1(), content.AuthoredTrainer);
         Doors=doors is null?null:new(world,doors);_movement.Doors=Doors;Sounds=content.SceneServicesEnabled?new():null;
         ClockState=clockState??new();Clock=new(ClockState);
         if (content.SceneServicesEnabled)
@@ -121,7 +122,7 @@ public sealed partial class WorldEventSession
         _effects.Tick(tick,_world.CurrentMap,_objects,_movement.Signals);
         if(Menus001 is { EventOwned:true } eventMenu)eventMenu.TickSourceUi005();
         if(!IsActive && held is null)RequiresNeutralInput=false;
-        if(!IsActive || !_content.MovementEnabled)return;
+        if(!IsActive || !UsesEventClock(_eventId))return;
         try
         {
             _movement.AdvanceClock(_executor!.ExecutionId,tick);
@@ -248,7 +249,7 @@ public sealed partial class WorldEventSession
             // Append the approach and enter there so source jump targets keep
             // their original program counters.
             var operations = prelude is null ? program.Operations : program.Operations.Concat(prelude).ToArray();
-            _eventId=id;_executor=new(operations,$"event-{++_sequence:D4}",externalMovementClock:_content.MovementEnabled,
+            _eventId=id;_executor=new(operations,$"event-{++_sequence:D4}",externalMovementClock:UsesEventClock(id),
                 entryPoint:prelude is null ? 0 : program.Operations.Count);
             if (program.Label==SourceItemBallLowering002.Entry && program.SourcePath==SourceItemBallLowering002.PathInSource)
                 (_specials??throw new InvalidOperationException("Source item-ball service unavailable."))
@@ -266,7 +267,9 @@ public sealed partial class WorldEventSession
             }
             foreach(string flag in _world.Flags)_executor.Context.Flags.Add(flag);
             var trainerEntry=program.Operations.FirstOrDefault(op=>op.Code==EventOpCode.StartTrainerBattle);
-            string displaySpeaker=trainerEntry.Code==EventOpCode.StartTrainerBattle?TrainerCatalog.Get(trainerEntry.Argument).Name:speaker;
+            string displaySpeaker = trainerEntry.Code == EventOpCode.StartTrainerBattle
+                ? _content.AuthoredTrainer(trainerEntry.Argument)?.Definition.Name ?? TrainerCatalog.Get(trainerEntry.Argument).Name
+                : speaker;
             _dialogue.Bind(_executor.ExecutionId,displaySpeaker);IsActive=true;RequiresNeutralInput=true;
             _signals.Add(new(_tick,"EventStarted",id,_executor.ExecutionId,program.SourcePath+":"+program.SourceLine));
             Resume(false);return Result(true,IsActive?(_executor.Context.Phase==WorldEventPhase.SuspendedForChoice?"DialogueSuspended":_executor.Context.Phase.ToString()):"EventCompleted");
@@ -337,12 +340,14 @@ public sealed partial class WorldEventSession
         if(_executor.Context.Phase==WorldEventPhase.Completed){Finish("EventCompleted");return;}
         if(_executor.Context.PendingChoiceVariable is not null)return;
         if(_executor.Context.Phase==WorldEventPhase.SuspendedForBattle && TrainerBattles is not null)return;
-        if(_content.MovementEnabled && _executor.Context.Phase is WorldEventPhase.SuspendedForMovement or WorldEventPhase.SuspendedForDelay or WorldEventPhase.SuspendedForDoor or WorldEventPhase.SuspendedForWarp or WorldEventPhase.SuspendedForSpecial or WorldEventPhase.SuspendedForFanfare or WorldEventPhase.SuspendedForText or WorldEventPhase.SuspendedForSound)
+        if(UsesEventClock(_eventId) && _executor.Context.Phase is WorldEventPhase.SuspendedForMovement or WorldEventPhase.SuspendedForDelay or WorldEventPhase.SuspendedForDoor or WorldEventPhase.SuspendedForWarp or WorldEventPhase.SuspendedForSpecial or WorldEventPhase.SuspendedForFanfare or WorldEventPhase.SuspendedForText or WorldEventPhase.SuspendedForSound)
         {_signals.Add(new(_tick,_executor.Context.Phase.ToString(),_eventId!,_executor.ExecutionId,"pc="+_executor.ProgramCounter));return;}
         if(_executor.Context.Phase!=WorldEventPhase.SuspendedForChoice || _dialogue.Snapshot is null)
             throw new NotSupportedException("Unavailable continuation: "+_executor.Context.Phase);
         _signals.Add(new(_tick,"DialogueSuspended",_eventId!,_executor.ExecutionId,_dialogue.Snapshot.MessageId));
     }
+
+    private bool UsesEventClock(string? id) => _content.MovementEnabled || _content.IsAuthoredProgram(id);
     private void Recover(Exception ex)
     {
         if(_executor is not null && IsActive)

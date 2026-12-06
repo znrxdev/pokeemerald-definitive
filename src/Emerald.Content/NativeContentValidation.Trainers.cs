@@ -1,0 +1,73 @@
+using Emerald.Battle;
+using Emerald.Core;
+
+namespace Emerald.Content;
+
+public static partial class NativeContentValidation
+{
+    private static IReadOnlyDictionary<string, NativeTrainerDefinition> ValidateTrainers(NativeTrainerDefinition[]? trainers,
+        Action<string, string, string> error)
+    {
+        if (trainers is { Length: > 256 })
+        {
+            error("trainer-count", "trainers", "Use at most 256 trainers in one package.");
+            return new Dictionary<string, NativeTrainerDefinition>();
+        }
+        var definitions = Index(trainers ?? [], trainer => trainer.Id, "trainers", error);
+        foreach (var trainer in definitions.Values)
+        {
+            string at = $"trainers/{trainer.Id}";
+            if (!IsText(trainer.Name, 24) || !IsText(trainer.ClassName, 24))
+                error("trainer-name", at, "Provide a trainer name and class of up to 24 characters each.");
+            if (trainer.BattleType != NativeTrainerBattleType.Single)
+                error("trainer-battle-type", at, "Only ordinary singles are supported.");
+            if (trainer.RewardMoney > 999_999)
+                error("trainer-reward", at, "Use a reward from 0 to 999999.");
+            if (trainer.Party is not { Length: >= 1 and <= 6 })
+            {
+                error("trainer-party", at, "Provide 1 to 6 party members.");
+                continue;
+            }
+            for (int i = 0; i < trainer.Party.Length; i++)
+                ValidateMember(trainer.Party[i], $"{at}/party/{i}", error);
+        }
+        return definitions;
+    }
+
+    private static void ValidateMember(NativeTrainerMember? member, string at, Action<string, string, string> error)
+    {
+        if (member is null || member.Level is < 1 or > 100 || !SpeciesCatalog.TryGetMetadata(member.Species, out _))
+        {
+            error("trainer-member", at, "Provide a supported species at level 1 to 100.");
+            return;
+        }
+        if (member.Ability is { } ability && (ability == 0 || !SpeciesCatalog.Get((SpeciesId)member.Species).Abilities.Contains((int)ability)))
+            error("trainer-ability", at, "Choose one of this species' abilities.");
+        if (member.HeldItem is { } item && (!Enum.IsDefined((ItemId)item) || !ItemCatalog.TryGet(item, out var held) ||
+            !held.OrdinaryTransferReviewed || held.Pocket is not ("POCKET_ITEMS" or "POCKET_BERRIES") ||
+            (ItemId)item == ItemId.OrangeMail || SourceEntryRules067.HasUnsupportedReactionItem067((ItemId)item)))
+            error("trainer-held-item", at, "Choose a supported holdable item.");
+        if (member.Moves is { } moves && (moves.Length is < 1 or > 4 || moves.Distinct().Count() != moves.Length))
+        {
+            error("trainer-moves", at, "Choose 1 to 4 distinct executable moves or omit moves to use the level-up set.");
+            return;
+        }
+
+        try
+        {
+            _ = SourceProgressionRules067.Yield((SpeciesId)member.Species);
+            var selected = member.Moves is { } specified ? specified.Select(move => (MoveId)move) :
+                SourceProgressionRules067.InitialMoves((SpeciesId)member.Species, member.Level);
+            foreach (var move in selected)
+            {
+                _ = MoveCatalog.Get(move);
+                _ = BattleSourceRules.Priority(move);
+                _ = SourceCriticalRules.Move(move);
+            }
+        }
+        catch (Exception ex) when (ex is KeyNotFoundException or ArgumentException or NotSupportedException)
+        {
+            error("trainer-runtime-data", at, $"This party member requires executable moves and experience data. {ex.Message}");
+        }
+    }
+}

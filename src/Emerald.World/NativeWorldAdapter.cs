@@ -8,7 +8,7 @@ namespace Emerald.World;
 public sealed record NativeTraversalContent(WorldMapCatalogue Maps, EventContentCatalog Events);
 
 /// <summary>Projects validated Forge maps and authored event operations onto the shared world runtime.</summary>
-public static class NativeWorldAdapter
+public static partial class NativeWorldAdapter
 {
     public static NativeTraversalContent Adapt(NativeProject project, string packageFingerprint,
         IEnumerable<WorldMap>? historicalMaps = null, EventContentCatalog? campaign = null,
@@ -24,17 +24,22 @@ public static class NativeWorldAdapter
             string key = EventKey(map.Id, entry.Id);
             string location = $"forge://{project.Id}/{map.Id}/{entry.Id}";
             var operations = new List<EventOperation> { new(EventOpCode.LockAll) };
-            Lower(entry.Actions, operations, dialogues, key, location, packageFingerprint, map, formatDialogue);
+            Lower(entry.Actions, operations, dialogues, project.Id, key, location, packageFingerprint, map, formatDialogue);
             operations.Add(new(EventOpCode.ReleaseAll));
             operations.Add(new(EventOpCode.End));
             if (operations.Count >= 4096) throw new InvalidDataException($"Authored event {key} exceeds the execution budget.");
             programs.Add(new(key, "forge-native-v1", location, 0, packageFingerprint, operations.AsReadOnly(), []));
         }
-        return new(catalogue, new(campaign, programs, dialogues));
+        var trainers = (project.Trainers ?? []).ToDictionary(
+            definition => AuthoredTrainerKey(project.Id, definition.Id),
+            definition => new WorldAuthoredTrainer(definition, TrainerDefeatFlag(project.Id, definition.Id)), StringComparer.Ordinal);
+        return new(catalogue, new(campaign, programs, dialogues, trainers));
     }
 
     public static string FlagKey(string id) => "FLAG_FORGE_" + id;
     public static string VariableKey(string id) => "VAR_FORGE_" + id;
+    public static string AuthoredTrainerKey(string package, string id) => $"forge:{package}:trainer:{id}";
+    private static string TrainerDefeatFlag(string package, string id) => $"FLAG_FORGE_TRAINER_{package}:{id}";
 
     private static WorldMap AdaptMap(NativeProject project, NativeMap map, IReadOnlyDictionary<string, NativeMap> maps)
     {
@@ -58,7 +63,8 @@ public static class NativeWorldAdapter
             "MOVEMENT_TYPE_FACE_" + ToFacing(actor.Facing).ToString().ToUpperInvariant(), "0", "{}")
         {
             AuthoredScript = EventKey(map.Id, actor.Event),
-            AuthoredStillTile = actor.CampaignGraphics is null ? actor.Tile : null
+            AuthoredStillTile = actor.CampaignGraphics is null ? actor.Tile : null,
+            AuthoredVisibility = actor.VisibleWhen is { } visibility ? new(FlagKey(visibility.Flag), visibility.Value) : null
         }).ToArray();
         var warps = map.Warps.Select(warp => new WorldWarp(warp.At.X, warp.At.Y, warp.Map,
             Array.FindIndex(maps[warp.Map].Warps, candidate => candidate.Id == warp.Destination), "{}")
@@ -66,9 +72,10 @@ public static class NativeWorldAdapter
         var triggers = (map.StepTriggers ?? []).Select((trigger, index) =>
             new WorldCoordEvent(index, trigger.At.X, trigger.At.Y, map.ElevationAt(map.Index(trigger.At)),
                 VariableKey(trigger.Variable), trigger.Value, EventKey(map.Id, trigger.Event), "{}")).ToArray();
+        var header = map.CampaignRegion is { } region ? JsonSerializer.Serialize(new { region_map_section = region }) : "{}";
         return new(map.Id, map.Name, map.Width, map.Height, Array.AsReadOnly(cells), Array.AsReadOnly(connections),
-            Array.AsReadOnly(objects), Array.AsReadOnly(warps), Array.AsReadOnly(triggers), "{}", "{}", JsonSerializer.Serialize(new { package = project.Id }))
-        { AuthoredPackageId = project.Id, AuthoredMusic = map.CampaignMusic };
+            Array.AsReadOnly(objects), Array.AsReadOnly(warps), Array.AsReadOnly(triggers), header, "{}", JsonSerializer.Serialize(new { package = project.Id }))
+        { AuthoredPackageId = project.Id, AuthoredMusic = map.CampaignMusic, LandEncounters = WorldEncounterTable.LandFor(map) };
     }
 
     private static Facing ToFacing(NativeFacing facing) => facing switch
@@ -81,17 +88,14 @@ public static class NativeWorldAdapter
     private static string EventKey(string map, string id) => $"forge:{map}:{id}";
 
     private static void Lower(NativeAction[] actions, List<EventOperation> operations, List<SourceDialogueEntry> dialogues,
-        string eventKey, string location, string fingerprint, NativeMap map, Func<string, string>? formatDialogue)
+        string package, string eventKey, string location, string fingerprint, NativeMap map, Func<string, string>? formatDialogue)
     {
         foreach (var action in actions)
         {
             switch (action)
             {
                 case SayAction say:
-                    string messageId = $"{eventKey}:text:{Address(operations.Count)}";
-                    dialogues.Add(new(1, messageId, location, 0, fingerprint, say.Text,
-                        formatDialogue?.Invoke(say.Text) ?? say.Text, []));
-                    operations.Add(new(EventOpCode.Message, messageId));
+                    operations.Add(new(EventOpCode.Message, AddDialogue(say.Text, "text")));
                     break;
                 case SetFlagAction setFlag:
                     operations.Add(new(setFlag.Value ? EventOpCode.SetFlag : EventOpCode.ClearFlag, FlagKey(setFlag.Flag)));
@@ -109,13 +113,33 @@ public static class NativeWorldAdapter
                 case FaceActorAction face when face.Actor == "PLAYER" || map.Actors.Any(actor => actor.Id == face.Actor):
                     operations.Add(new(EventOpCode.Face, ToFacing(face.Direction).ToString(), Target: face.Actor));
                     break;
+                case MoveActorAction move:
+                    var instructions = move.Steps.Select(step => NativeSourceMovementCompiler.DecodeTimed(
+                        $"walk_{ToFacing(step).ToString().ToLowerInvariant()}")).ToArray();
+                    var movement = new TimedMovementProgram($"{eventKey}:move:{Address(operations.Count)}", location, fingerprint, instructions);
+                    operations.Add(new(EventOpCode.AuthoredMove, Target: move.Actor, Argument2: JsonSerializer.Serialize(movement)));
+                    operations.Add(new(EventOpCode.WaitMovementAll));
+                    break;
+                case SetActorVisibleAction show:
+                    operations.Add(new(EventOpCode.AuthoredActorVisibility, Target: show.Actor, Value: show.Visible ? 1 : 0));
+                    break;
+                case TrainerBattleAction battle:
+                    string intro = battle.Intro is { } text ? AddDialogue(text, "intro") : "";
+                    string defeat = AddDialogue(battle.Defeat, "defeat");
+                    operations.Add(new(EventOpCode.StartTrainerBattle, AuthoredTrainerKey(package, battle.Trainer),
+                        battle.Intro is null ? TrainerBattleEntry.AuthoredNoIntro : TrainerBattleEntry.Normal, intro, Argument2: defeat));
+                    break;
+                case IfTrainerDefeatedAction trainer:
+                    Branch(new(EventOpCode.BranchIfFlagUnset, TrainerDefeatFlag(package, trainer.Trainer)),
+                        trainer.Then, trainer.Otherwise);
+                    break;
                 case GiveItemAction item when item.Item != 0 && Enum.IsDefined((ItemId)item.Item) && item.Quantity != 0:
                     int give = operations.Count;
                     operations.Add(new(EventOpCode.AuthoredGiveItem, Value: item.Item, Value2: item.Quantity));
                     int skipFull = operations.Count;
                     operations.Add(new(EventOpCode.Jump));
                     operations[give] = operations[give] with { Target = Address(operations.Count) };
-                    Lower(item.IfFull ?? [], operations, dialogues, eventKey, location, fingerprint, map, formatDialogue);
+                    Lower(item.IfFull ?? [], operations, dialogues, package, eventKey, location, fingerprint, map, formatDialogue);
                     operations[skipFull] = new(EventOpCode.Jump, Address(operations.Count));
                     break;
                 case HealPartyAction:
@@ -130,12 +154,19 @@ public static class NativeWorldAdapter
         {
             int branch = operations.Count;
             operations.Add(whenFalse);
-            Lower(then, operations, dialogues, eventKey, location, fingerprint, map, formatDialogue);
+            Lower(then, operations, dialogues, package, eventKey, location, fingerprint, map, formatDialogue);
             int done = operations.Count;
             operations.Add(new(EventOpCode.Jump));
             operations[branch] = whenFalse with { Target = Address(operations.Count) };
-            Lower(otherwise ?? [], operations, dialogues, eventKey, location, fingerprint, map, formatDialogue);
+            Lower(otherwise ?? [], operations, dialogues, package, eventKey, location, fingerprint, map, formatDialogue);
             operations[done] = new(EventOpCode.Jump, Address(operations.Count));
+        }
+
+        string AddDialogue(string text, string kind)
+        {
+            string id = $"{eventKey}:{kind}:{Address(operations.Count)}";
+            dialogues.Add(new(1, id, location, 0, fingerprint, text, formatDialogue?.Invoke(text) ?? text, []));
+            return id;
         }
     }
 

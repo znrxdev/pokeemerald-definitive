@@ -17,7 +17,10 @@ public sealed record NativeLayer(string Id, bool Foreground, string?[] Tiles);
 public sealed record NativeActor(string Id, NativePoint At, NativeFacing Facing, string? Tile, string Event)
 {
     public string? CampaignGraphics { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeActorVisibility? VisibleWhen { get; init; }
 }
+public sealed record NativeActorVisibility(string Flag, bool Value = true);
 public sealed record NativeConnection(NativeFacing Direction, string Map, int Offset = 0, bool OneWay = false);
 public sealed record NativeWarp(string Id, NativePoint At, string Map, string Destination, bool OneWay = false);
 public sealed record NativeEvent(string Id, NativeAction[] Actions);
@@ -30,6 +33,10 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 [JsonDerivedType(typeof(IfFlagAction), "ifFlag")]
 [JsonDerivedType(typeof(IfVariableAction), "ifVariable")]
 [JsonDerivedType(typeof(FaceActorAction), "face")]
+[JsonDerivedType(typeof(MoveActorAction), "move")]
+[JsonDerivedType(typeof(SetActorVisibleAction), "setActorVisible")]
+[JsonDerivedType(typeof(TrainerBattleAction), "trainerBattle")]
+[JsonDerivedType(typeof(IfTrainerDefeatedAction), "ifTrainerDefeated")]
 [JsonDerivedType(typeof(GiveItemAction), "giveItem")]
 [JsonDerivedType(typeof(HealPartyAction), "healParty")]
 public abstract record NativeAction;
@@ -39,6 +46,10 @@ public sealed record SetVariableAction(string Variable, ushort Value) : NativeAc
 public sealed record IfFlagAction(string Flag, bool Value, NativeAction[] Then, NativeAction[]? Otherwise = null) : NativeAction;
 public sealed record IfVariableAction(string Variable, ushort Value, NativeAction[] Then, NativeAction[]? Otherwise = null) : NativeAction;
 public sealed record FaceActorAction(string Actor, NativeFacing Direction) : NativeAction;
+public sealed record MoveActorAction(string Actor, NativeFacing[] Steps) : NativeAction;
+public sealed record SetActorVisibleAction(string Actor, bool Visible) : NativeAction;
+public sealed record TrainerBattleAction(string Trainer, string Defeat, string? Intro = null) : NativeAction;
+public sealed record IfTrainerDefeatedAction(string Trainer, NativeAction[] Then, NativeAction[]? Otherwise = null) : NativeAction;
 public sealed record GiveItemAction(ushort Item, ushort Quantity, NativeAction[]? IfFull = null) : NativeAction;
 public sealed record HealPartyAction : NativeAction;
 
@@ -54,6 +65,10 @@ public sealed record NativeMap(string Id, string Name, int Width, int Height, st
     public NativeEvent[] Events { get; init; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeStepTrigger[]? StepTriggers { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CampaignRegion { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeWildEncounterTable[]? Encounters { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeMapAuthoring? Authoring { get; init; }
     [JsonIgnore]
@@ -89,6 +104,8 @@ public sealed class ElevationArrayConverter : JsonConverter<byte[]>
 
 public sealed record NativeProject(int SchemaVersion, string Id, string Name, NativeTileset[] Tilesets, NativeMap[] Maps)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeTrainerDefinition[]? Trainers { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeAuthoringCatalog? Authoring { get; init; }
     [JsonIgnore]

@@ -7,6 +7,7 @@ public static class SourceDrainRules067
     private sealed record Row(ushort Id,byte Percent);
     private sealed record Profile(int Schema,int Generation,Row[] Moves,Dictionary<string,ushort> UserAbilities,Dictionary<string,ushort> TargetAbilities,ushort Gas);
     private static readonly Profile Data=Load();
+    private static readonly ushort RunAway=BattleConfiguration067.Ability("ABILITY_RUN_AWAY");
     private static Profile Load()
     {
         using var stream=typeof(SourceDrainRules067).Assembly.GetManifestResourceStream("Emerald.Battle.Data.drain-067.json")!;
@@ -18,10 +19,11 @@ public static class SourceDrainRules067
     public static bool Contains(MoveId move)=>Data.Moves.Any(r=>r.Id==(ushort)move);
     // EffectSpore is a defender contact reaction; it does not modify its owner's
     // outgoing HP-drain action. Keep target-side composition separately bounded.
-    internal static bool UserSupported(ushort ability)=>ability==SourceContactRules067.EffectSpore||Data.UserAbilities.Values.Contains(ability);
+    // Run Away changes escape, so the ordinary drain resolution is unchanged on either side.
+    internal static bool UserSupported(ushort ability)=>ability==RunAway||ability==SourceContactRules067.EffectSpore||Data.UserAbilities.Values.Contains(ability);
     // Illuminate's modern accuracy/evasion effects do not modify damage taken
     // or the drain callback. Its stat-loss protection is resolved separately.
-    internal static bool TargetSupported(ushort ability)=>ability==35||ability==SourceAttackModifiers067.ThickFat||Data.TargetAbilities.Values.Contains(ability);
+    internal static bool TargetSupported(ushort ability)=>ability==RunAway||ability==35||ability==SourceAttackModifiers067.ThickFat||Data.TargetAbilities.Values.Contains(ability);
     internal static ushort Gas=>Data.Gas;
 }
 
