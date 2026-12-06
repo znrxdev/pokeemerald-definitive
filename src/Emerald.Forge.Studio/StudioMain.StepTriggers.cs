@@ -55,7 +55,7 @@ public sealed partial class StudioMain
         _stepTriggerNotice.CustomMinimumSize = new Vector2(0, 40);
         columns.AddChild(Panel(form, StudioTheme.Page));
         _stepTriggerDialog.AddChild(columns);
-        AddChild(_stepTriggerDialog);
+        _eventDialog.AddChild(_stepTriggerDialog);
     }
 
     private static SpinBox TriggerCoordinate() => new()
@@ -69,6 +69,8 @@ public sealed partial class StudioMain
         if (ActiveMap is not { } map) return;
         _stepTriggerDraft = map.StepTriggers ?? [];
         _stepTriggerEventIds = map.Events.Select(entry => entry.Id).Order(StringComparer.Ordinal).ToArray();
+        _stepTriggerEvent.Clear();
+        foreach (string id in _stepTriggerEventIds) _stepTriggerEvent.AddItem(id);
         _updatingStepTriggerList = true;
         _stepTriggerList.Clear();
         foreach (var trigger in _stepTriggerDraft.OrderBy(item => item.Id, StringComparer.Ordinal))
@@ -78,7 +80,11 @@ public sealed partial class StudioMain
         }
         _updatingStepTriggerList = false;
         _stepTriggerOriginalId = null;
-        if (_stepTriggerList.ItemCount > 0) _stepTriggerList.Select(0);
+        if (_stepTriggerList.ItemCount > 0)
+        {
+            _stepTriggerList.Select(0);
+            SelectStepTrigger(0);
+        }
         else BeginStepTrigger();
         _stepTriggerDialog.PopupCentered(new Vector2I(690, 440));
     }
@@ -228,7 +234,7 @@ public sealed partial class StudioMain
             }
             Commit(draft);
             _stepTriggerDialog.Hide();
-            _eventDialog.Hide();
+            SelectCurrentEvent();
         }
         catch (Exception error) when (IsWorkspaceError(error))
         {
