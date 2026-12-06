@@ -28,7 +28,7 @@ El siguiente manifiesto pertenece al recorrido privado con una compilación de C
   ],
   "warps": [
     {
-      "from": { "map": "MAP_INSIDE_OF_TRUCK", "at": { "x": 1, "y": 2 } },
+      "from": { "map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB", "at": { "x": 6, "y": 6 } },
       "to": { "map": "MAP_FORGE_CREEK", "at": { "x": 2, "y": 4 } }
     }
   ]
@@ -41,12 +41,15 @@ El juego mantiene los mapas y eventos en el catálogo de la partida. La campaña
 
 ## Verificación privada
 
-El manifiesto anterior se usa en una copia de prueba de la distribución. Ejecuta estas tres fases mediante el lanzador Win32 privado. La segunda y tercera fase reutilizan la sesión temporal que imprime la primera.
+El manifiesto anterior se usa en una copia de prueba de la distribución. Crea la partida de prueba con una copia base del juego sin ese manifiesto. Usa la misma sesión temporal en las ejecuciones siguientes.
 
 ```powershell
-python -B tools/run_private_godot.py --executable $game -- --new-game-validation=opening --player-identity-seed=1
+python -B tools/run_private_godot.py --executable $baseGame -- --new-game-validation=opening --player-identity-seed=1
+python -B tools/run_private_godot.py --session $session --executable $baseGame --timeout 180 -- --new-game-validation=story
 python -B tools/run_private_godot.py --session $session --executable $game -- --native-campaign-proof=write
 python -B tools/run_private_godot.py --session $session --executable $game -- --native-campaign-proof=read
 ```
 
-La prueba arranca mediante el menú de campaña, cruza desde el camión a Creekside, habla con el guía y guarda en Creekside desde la pausa. La recarga comprueba la ubicación y el progreso del diálogo y permite cruzar de vuelta al camión. Los enlaces de esa demostración son temporales y se definen en la copia privada de la exportación.
+La prueba usa una partida de campaña que ya recibió su inicial en el laboratorio. Desde **Continue**, cruza del laboratorio a Creekside, habla con el guía y guarda desde la pausa. La recarga comprueba la ubicación y el progreso del diálogo y permite regresar al laboratorio. Los enlaces de esa demostración son temporales y se definen en la copia privada de la exportación.
+
+La campaña comprueba que todos los sprites de NPC y las pistas especificadas estén disponibles. Los sprites de campo históricos que faltan en la instalación se cargan desde `campaign-actors/catalog.json` y sus hojas PNG junto al juego. Haz una prueba aislada con `--forge-package` si todavía faltan pistas. Ese modo conserva sus IDs y deja en silencio el mapa correspondiente.

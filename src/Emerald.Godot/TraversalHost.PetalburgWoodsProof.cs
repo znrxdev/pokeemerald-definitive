@@ -38,9 +38,9 @@ public partial class TraversalHost
             uint beforeExperience = lead.Pokemon.Experience;
             uint beforeMoney = _session.GameState.Wallet.Money;
             int beforeBalls = _session.GameState.Inventory.Count(ItemId.GreatBall);
-            if (at != new MapPosition(woods, x, 24) || File.Exists(SaveFile) || FindActor(employee) is null ||
-                FindActor(grunt) is not null)
-                throw new InvalidOperationException("Start one tile south of the chosen approach on a fresh save.");
+            if (at != new MapPosition(woods, x, 24) || File.Exists(SaveFile) ||
+                FindActor(employee) is not null || FindActor(grunt) is not null)
+                throw new InvalidOperationException($"Expected a fresh save one tile south of the approach with both actors offstage, found {at}.");
 
             Inject(nameof(Facing.Up));
             await WaitForge(() => events.IsActive, "enter the Woods scene on foot");
@@ -84,7 +84,7 @@ public partial class TraversalHost
         _sourceSounds005?.PrepareProcessShutdown005();
         GetTree().Quit();
 
-        ActorSnapshot? FindActor(string id) => _session.Actors.FirstOrDefault(actor => actor.LocalId == id);
+        ActorSnapshot? FindActor(string id) => _session.Actors.FirstOrDefault(actor => actor.LocalId == id && !actor.IsInvisible);
         bool UsesCampaignSprite(string id, string graphics) => _npcs.TryGetValue($"{woods}:{id}", out var node) &&
             node.Visible && _campaignActorDefinitions.TryGetValue(node, out var definition) && definition.GraphicsId == graphics;
 

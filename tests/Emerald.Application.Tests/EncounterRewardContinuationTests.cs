@@ -86,7 +86,9 @@ public sealed class EncounterRewardContinuationTests
     [Fact]
     public void MissingRewardRulesReportTheUnawardedRewardAndReleaseTheResult()
     {
-        var lead = Member(1, (SpeciesId)290, 32, [MoveId.Psybeam]);
+        const SpeciesId whismur = (SpeciesId)293;
+        Assert.Throws<KeyNotFoundException>(() => SourceProgressionRules067.Learnset(whismur));
+        var lead = Member(1, whismur, 32, [MoveId.Psybeam]);
         var (party, battle, menu) = Encounter(lead);
 
         Press(menu);

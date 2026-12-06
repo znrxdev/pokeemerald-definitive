@@ -82,7 +82,7 @@ public partial class TraversalHost
         _cries001=new();AddChild(_cries001);
         _sourceSounds005 = new() { BattleCries002 = _cries001 };
         AddChild(_sourceSounds005);
-        _sourceSounds005.PrepareMapMusic102(_session.Catalogue);
+        _sourceSounds005.PrepareMapMusic102(_session.Catalogue, requireAuthoredMusic: _forgeLaunch is null);
         _centerHeal005 = new() { ZIndex = 14, Visible = false };
         _viewport.AddChild(_centerHeal005);
         _clockOverlay=new(){Size=new(240,160),Visible=false};var layer=new CanvasLayer{Layer=101};_viewport.AddChild(layer);layer.AddChild(_clockOverlay);
