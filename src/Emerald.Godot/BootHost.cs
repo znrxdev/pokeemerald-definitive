@@ -99,10 +99,15 @@ public partial class BootHost : Control
             _evidence=args.FirstOrDefault(a=>a.StartsWith("--evidence-dir="))?[15..];
             _overworldOwner = OverworldSessionOwner.ForTree(GetTree());
             _overworldOwner.InitializeDeveloperAccess(args.Contains("--developer-mode", StringComparer.Ordinal));
+            _overworldOwner.ResolveNativeCampaign();
+            string? nativeProof = NativeCampaignPlaytest.Read(args, _overworldOwner.NativeCampaign);
+            _replay |= nativeProof is not null;
             bool returnToPersonalMenu = _overworldOwner.TakePersonalMenuRequest();
             var storage = GameLaunchStorage.Resolve(ProjectSettings.GlobalizePath("user://"), args,
                 enterDeveloperMode: _overworldOwner.DeveloperLauncherFrontend);
             var summary = storage.DeveloperMode ? null : new GameSaveStore(storage.SaveDirectory).ReadSummary(storage.SaveSlot);
+            if (nativeProof is not null && summary is null)
+                throw new InvalidOperationException("Complete the ordinary private starter sequence before running the native campaign proof.");
             _preferencesStore = new(storage.PreferencesDirectory);
             var preferences = LoadFrontendPreferences(_preferencesStore, out _preferencesBlocked);
             if (_preferencesBlocked) _notice = "CONFIG INVALID; KEPT";

@@ -133,7 +133,7 @@ public partial class BootHost
         if (_developerFrontendProof is null || _session.Snapshot.Tick % 7 != 0 || _finishing) return;
         var scenario = _developerFrontendProof switch
         {
-            "mega" or "battle-outcomes" or "ordinary-encounters" => DeveloperScenarioId.General,
+            "mega" or "battle-outcomes" or "ordinary-encounters" or "slakoth" => DeveloperScenarioId.General,
             "battle" or "battle-lifecycle" or "fixed-damage" => DeveloperScenarioId.Battle,
             "rematch" => DeveloperScenarioId.SurveyRematch,
             _ => DeveloperScenarioId.Evolution

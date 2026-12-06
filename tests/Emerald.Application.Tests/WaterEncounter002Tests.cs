@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Emerald.Battle;
 using Emerald.Core;
+using Emerald.World;
 using Xunit;
 
 namespace Emerald.Application.Tests;
@@ -171,5 +172,50 @@ public sealed class WaterEncounter002Tests
         }
         Assert.Equal(expected,state.RandomState);
         Assert.Null(result.Opponent);
+    }
+
+    [Theory]
+    [InlineData(1u, 0, 72)]
+    [InlineData(3u, 1, 183)]
+    public void AuthoredWaterUsesOrderedSlotsAndOnlyRollsWhileSurfing(uint seed, int slot, ushort species)
+    {
+        const string map = "MAP_TEST_NATIVE_POND";
+        WorldEncounterTable land = new(180, [new(SpeciesId.Poochyena, 4, 5, 100)]);
+        WorldEncounterTable water = new(180, [new((SpeciesId)72, 5, 7, 90), new((SpeciesId)183, 8, 9, 10)]);
+        var field = new LandWildEncounter067(ApplicationGameState.Empty(seed));
+        var lead = Lead();
+        var before = field.RandomState;
+        for (int step = 0; step < 4; step++)
+            Assert.Equal(WildStepStatus.Immunity, field.Step(map, 16, lead, surfing: true, authoredWater: water).Status);
+
+        Assert.Equal(WildStepStatus.NoEncounter, field.Step(map, 16, lead, authoredLand: land, authoredWater: water).Status);
+        Assert.Equal(WildStepStatus.NoEncounter, field.Step(map, 2, lead, surfing: true, authoredLand: land, authoredWater: water).Status);
+        Assert.Equal(WildStepStatus.NoEncounter, field.Step(map, 16, lead, authoredLand: land, authoredWater: water).Status);
+        Assert.Equal(before, field.RandomState);
+
+        var result = field.Step(map, 16, lead, surfing: true, authoredLand: land, authoredWater: water);
+        Assert.Equal(WildStepStatus.Encountered, result.Status);
+        Assert.Equal(slot, result.Slot);
+        Assert.Equal((SpeciesId)species, result.Opponent!.Pokemon.Species);
+    }
+
+    [Theory]
+    [InlineData(5u, SourceTruantRules.VitalSpirit, 7, 24u)]
+    [InlineData(6u, SourceTruantRules.VitalSpirit, 6, 24u)]
+    [InlineData(6u, SourceTruantRules.Truant, 7, 23u)]
+    public void LeadAbilityAffectsTheLevelRollOnlyForVitalSpirit(uint seed, ushort ability, byte level, uint counter)
+    {
+        const string map = "MAP_TEST_NATIVE_POND";
+        WorldEncounterTable water = new(180, [new((SpeciesId)72, 5, 7, 100)]);
+        var field = new LandWildEncounter067(ApplicationGameState.Empty(seed));
+        var lead = Lead();
+        lead = lead with { Pokemon = lead.Pokemon with { AbilityId = ability } };
+        for (int step = 0; step < 4; step++)
+            Assert.Equal(WildStepStatus.Immunity, field.Step(map, 16, lead, surfing: true, authoredWater: water).Status);
+
+        var encounter = field.Step(map, 16, lead, surfing: true, authoredWater: water);
+        Assert.Equal(WildStepStatus.Encountered, encounter.Status);
+        Assert.Equal(level, encounter.Opponent!.Pokemon.Level);
+        Assert.Equal(counter, encounter.After.Counter);
     }
 }

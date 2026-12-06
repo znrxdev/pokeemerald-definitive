@@ -1,0 +1,153 @@
+using Emerald.Content;
+
+namespace Emerald.World;
+
+public sealed record NativeCampaignWorld(WorldMapCatalogue Maps, EventContentCatalog Events,
+    IReadOnlyList<IReadOnlyDictionary<string, NativePoint>> ConnectedComponents)
+{
+    public static NativeCampaignWorld Mount(WorldMapCatalogue legacy, EventContentCatalog events,
+        InstalledNativeCampaign installation, Func<string, string>? formatDialogue = null)
+    {
+        var catalogue = legacy;
+        var ids = legacy.Maps.Select(map => map.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var inheritedLinks = legacy.Maps.SelectMany(map => map.Connections.Select(link => link.DestinationMap)
+            .Concat(map.Warps.Select(warp => warp.DestinationMap))).ToHashSet(StringComparer.Ordinal);
+        foreach (var package in installation.Packages)
+        {
+            foreach (var map in package.Project.Maps)
+            {
+                if (!ids.Add(map.Id))
+                    throw new InvalidDataException($"A native campaign package would replace map '{map.Id}'.");
+                if (inheritedLinks.Contains(map.Id))
+                    throw new InvalidDataException($"Native map '{map.Id}' would activate an unresolved legacy connection or warp.");
+            }
+            var content = NativeWorldAdapter.Adapt(package.Project, package.Fingerprint, catalogue.Maps, events, formatDialogue,
+                scopeProgressToPackage: true);
+            catalogue = content.Maps;
+            events = content.Events;
+        }
+        var maps = catalogue.Maps.ToDictionary(map => map.Id, StringComparer.Ordinal);
+        foreach (var link in installation.Manifest.Connections)
+        {
+            if (link is null || !Enum.IsDefined(link.Direction) || link.Offset is < -NativeContentValidation.MaxMapExtent or > NativeContentValidation.MaxMapExtent)
+                throw new InvalidDataException("Invalid native campaign connection.");
+            var (origin, to) = Resolve(link.From, link.To);
+            Facing direction = Direction(link.Direction), opposite = TerrainRules.Opposite(direction);
+            if (origin.Connections.Any(edge => edge.Direction == direction || edge.DestinationMap == to.Id) ||
+                to.Connections.Any(edge => edge.Direction == opposite || edge.DestinationMap == origin.Id))
+                throw new InvalidDataException($"Campaign connection from '{origin.Id}' to '{to.Id}' would replace or duplicate an existing edge.");
+            if (!CanCross(origin, to, direction, link.Offset))
+                throw new InvalidDataException($"Campaign connection from '{origin.Id}' to '{to.Id}' has no mutually walkable edge.");
+            maps[origin.Id] = origin with { Connections = [..origin.Connections, new(to.Id, direction, link.Offset)] };
+            maps[to.Id] = to with { Connections = [..to.Connections, new(origin.Id, opposite, -link.Offset)] };
+        }
+        foreach (var link in installation.Manifest.Warps)
+        {
+            if (link?.From is null || link.To is null) throw new InvalidDataException("Invalid native campaign warp.");
+            var (from, to) = Resolve(link.From.Map, link.To.Map);
+            var entrance = PortalCell(from, link.From.At);
+            var exit = PortalCell(to, link.To.At);
+            maps[from.Id] = AddPortal(from, entrance, to.Id, to.Warps.Count);
+            maps[to.Id] = AddPortal(to, exit, from.Id, from.Warps.Count);
+        }
+        var components = NativeLayout.Place(NativeConnectedLayouts(maps));
+        return new(new(maps.Values), events, components);
+
+        (WorldMap From, WorldMap To) Resolve(string source, string destination)
+        {
+            if (source is null || destination is null || source == destination ||
+                !maps.TryGetValue(source, out var from) || !maps.TryGetValue(destination, out var to) ||
+                from.AuthoredPackageId is null && to.AuthoredPackageId is null)
+                throw new InvalidDataException($"A campaign link must join two distinct registered maps including a native map: '{source}', '{destination}'.");
+            return (from, to);
+        }
+    }
+
+    // Validate only newly assembled components. Historical routes can still reference maps not installed in this build.
+    private static IEnumerable<NativeLayoutMap> NativeConnectedLayouts(IReadOnlyDictionary<string, WorldMap> maps)
+    {
+        var connected = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (string map in maps.Keys) connected.Add(map, new(StringComparer.Ordinal));
+        foreach (var map in maps.Values)
+        foreach (var link in map.Connections)
+            if (connected.TryGetValue(link.DestinationMap, out var incoming))
+            {
+                incoming.Add(map.Id);
+                connected[map.Id].Add(link.DestinationMap);
+            }
+        var members = new HashSet<string>(StringComparer.Ordinal);
+        var queue = new Queue<string>();
+        foreach (var map in maps.Values.Where(map => map.AuthoredPackageId is not null))
+            if (members.Add(map.Id)) queue.Enqueue(map.Id);
+        while (queue.TryDequeue(out string? id))
+            foreach (string neighbour in connected[id])
+                if (members.Add(neighbour)) queue.Enqueue(neighbour);
+
+        foreach (var map in maps.Values.Where(map => members.Contains(map.Id)))
+            yield return new(map.Id, map.Width, map.Height, map.Connections
+                .Where(link => members.Contains(link.DestinationMap))
+                .Select(link => new NativeConnection(Direction(link.Direction), link.DestinationMap, link.Offset)).ToArray());
+    }
+
+    private static bool CanCross(WorldMap from, WorldMap to, Facing direction, int offset)
+    {
+        bool horizontal = direction is Facing.Left or Facing.Right;
+        int length = horizontal ? from.Height : from.Width;
+        for (int index = 0; index < length; index++)
+        {
+            int other = index - offset;
+            var a = horizontal ? from.Cell(direction == Facing.Left ? 0 : from.Width - 1, index)
+                : from.Cell(index, direction == Facing.Up ? 0 : from.Height - 1);
+            var b = horizontal ? to.Cell(direction == Facing.Left ? to.Width - 1 : 0, other)
+                : to.Cell(other, direction == Facing.Up ? to.Height - 1 : 0);
+            if (a is not null && b is not null && a.Elevation != 15 && b.Elevation != 15 &&
+                !Occupies(from, a) && !Occupies(to, b) &&
+                TerrainRules.Check(a, b, direction, a.Elevation) == WorldMovementBlockReason.None &&
+                TerrainRules.Check(b, a, TerrainRules.Opposite(direction), b.Elevation) == WorldMovementBlockReason.None)
+                return true;
+        }
+        return false;
+    }
+
+    private static bool Occupies(WorldMap map, WorldCell at) =>
+        map.Objects.Any(actor => actor.X == at.X && actor.Y == at.Y) ||
+        map.Warps.Any(warp => warp.X == at.X && warp.Y == at.Y) ||
+        map.CoordEvents.Any(trigger => trigger.X == at.X && trigger.Y == at.Y);
+
+    private static WorldCell PortalCell(WorldMap map, NativePoint at)
+    {
+        if (map.Cell(at.X, at.Y) is not { Collision: 0, Behavior: 0, Elevation: < 15 } cell || Occupies(map, cell))
+            throw new InvalidDataException($"Campaign warp cell '{map.Id}' ({at.X},{at.Y}) must be unused ordinary ground.");
+        foreach (var direction in Enum.GetValues<Facing>())
+        {
+            int x = at.X + (direction == Facing.Left ? -1 : direction == Facing.Right ? 1 : 0);
+            int y = at.Y + (direction == Facing.Up ? -1 : direction == Facing.Down ? 1 : 0);
+            if (map.Cell(x, y) is { Elevation: < 15 } neighbour && !Occupies(map, neighbour) &&
+                TerrainRules.Check(cell, neighbour, direction, cell.Elevation) == WorldMovementBlockReason.None &&
+                TerrainRules.Check(neighbour, cell, TerrainRules.Opposite(direction), neighbour.Elevation) == WorldMovementBlockReason.None)
+                return cell;
+        }
+        throw new InvalidDataException($"Campaign warp cell '{map.Id}' ({at.X},{at.Y}) has no usable approach.");
+    }
+
+    private static WorldMap AddPortal(WorldMap map, WorldCell cell, string destination, int targetIndex)
+    {
+        var cells = map.Cells.ToArray();
+        cells[cell.Y * map.Width + cell.X] = cell with { Behavior = 0x61 };
+        return map with
+        {
+            Cells = Array.AsReadOnly(cells),
+            Warps = [..map.Warps, new(cell.X, cell.Y, destination, targetIndex, "{}") { AuthoredElevation = cell.Elevation }]
+        };
+    }
+
+    private static Facing Direction(NativeFacing direction) => direction switch
+    {
+        NativeFacing.Up => Facing.Up, NativeFacing.Down => Facing.Down, NativeFacing.Left => Facing.Left, _ => Facing.Right
+    };
+
+    private static NativeFacing Direction(Facing direction) => direction switch
+    {
+        Facing.Up => NativeFacing.Up, Facing.Down => NativeFacing.Down, Facing.Left => NativeFacing.Left, _ => NativeFacing.Right
+    };
+}

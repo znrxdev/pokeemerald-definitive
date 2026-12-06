@@ -1,11 +1,13 @@
 using Godot;
 using Emerald.Application;
+using Emerald.Content;
 
 public partial class OverworldSessionOwner : Node
 {
     private bool _developerAccessInitialized;
     private bool _requestedDeveloperScenarios;
     private bool _requestedPersonalMenu;
+    private bool _nativeCampaignResolved;
     private ParkedPersonalSession? _personal;
 
     // El dominio puede sobrevivir a la sustitución del nodo visual mientras hay una continuación pendiente.
@@ -21,6 +23,16 @@ public partial class OverworldSessionOwner : Node
     public bool RestoreDeveloperScenario { get; set; }
     public bool ScenarioOpenFailed { get; set; }
     internal ForgeLaunch? Forge { get; set; }
+    internal InstalledNativeCampaign? NativeCampaign { get; private set; }
+
+    internal void ResolveNativeCampaign()
+    {
+        if (_nativeCampaignResolved) return;
+        string installation = OS.HasFeature("editor") ? ProjectSettings.GlobalizePath("res://")
+            : Path.GetDirectoryName(OS.GetExecutablePath())!;
+        NativeCampaign = InstalledNativeCampaign.OpenIfInstalled(installation);
+        _nativeCampaignResolved = true;
+    }
 
     internal static OverworldSessionOwner ForTree(SceneTree tree)
     {

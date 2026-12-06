@@ -7,7 +7,9 @@ public enum SpeciesId : ushort
     Ralts = 280, Wingull = 278, Shroomish = 285, Taillow = 276, Nosepass = 299,
     Grovyle = 253, Combusken = 256, Marshtomp = 259, Lombre = 271, Slugma = 218,
     Zubat = 41, Carvanha = 318, Electrike = 309, Voltorb = 100,
-    Magnemite = 81, Manectric = 310, Meditite = 307, Gulpin = 316, Volbeat = 313, Illumise = 314, Duskull = 355
+    Magnemite = 81, Manectric = 310, Meditite = 307, Gulpin = 316, Volbeat = 313, Illumise = 314, Duskull = 355,
+    Slakoth = 287, Vigoroth = 288, Slaking = 289, Magikarp = 129, Gyarados = 130,
+    Nincada = 290, Ninjask = 291
 }
 public enum PokemonType : byte
 {

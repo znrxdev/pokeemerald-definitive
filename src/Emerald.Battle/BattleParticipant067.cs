@@ -79,6 +79,8 @@ public sealed record DoublesSwitchEvent067(int Actor,PartyPokemon Outgoing,Party
 public sealed record DoublesTurn067(IReadOnlyList<DoublesAction067> Actions,BattleStatus Status,IReadOnlyList<BattlerSnapshot067> Participants,Sfc32State RandomState,int TieIndex,int? NextTieIndex,IReadOnlyList<DoublesResidual067> Residuals,IReadOnlyList<DoublesSwitchEvent067>? Switches=null,bool AwaitingResume=false)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<int>? YawnSleepTargets { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<MoveRecovery067>? AquaRingRecovery { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<BindingTurn067>? BindingResiduals { get; init; }

@@ -208,6 +208,143 @@ public sealed class ForgeNativeCampaignTests
         Assert.Contains(diagnostics, issue => issue.Code == "unknown-trainer");
     }
 
+    [Fact]
+    public void NativeGrassSlakothCanBeCaughtAndRestoredThroughCampaignSave()
+    {
+        var project = Project();
+        var map = project.Maps[0];
+        project.Maps[0] = map with
+        {
+            CampaignRegion = "MAPSEC_PETALBURG_WOODS",
+            Encounters = [new(NativeEncounterMethod.Land, 180, [new((ushort)SpeciesId.Slakoth, 5, 6, 100)])]
+        };
+        Assert.Empty(Validate(project));
+        var (maps, events, reset, scripts, doors) = LegalNewGameTests.Content();
+        var native = NativeWorldAdapter.Adapt(project, new string('a', 64), maps.Maps, events);
+        var session = NewGameSessionFactory.Create(native.Maps, native.Events, new("HOENN", PlayerAvatar.Brendan),
+            reset, scripts, doors, _ => WarpResourceStatus.Available, new(TextSpeed.Instant), 1, new WorldClock(() => 0));
+        session.PrepareForgeCampaign(new MapPosition(map.Id, 6, 6), _ => false);
+        foreach (var item in new[] { ItemId.PokeBall, ItemId.GreatBall, ItemId.PremierBall })
+            Assert.True(session.GameState.Inventory.TryRemove(item, session.GameState.Inventory.Count(item)));
+
+        for (int attempt = 0; attempt < 24 && session.WildMenu is null; attempt++)
+        {
+            Facing direction = session.WorldSnapshot.Position.X == 6 ? Facing.Right : Facing.Left;
+            long step = session.Snapshot.StepId;
+            Wait(session, () => session.Snapshot.StepId > step, () => session.Tick(direction));
+            Wait(session, () => session.Snapshot.Phase == "Idle");
+        }
+        var battle = Assert.IsType<EncounterBattleMenu067>(session.WildMenu);
+        Assert.Equal(SpeciesId.Slakoth, battle.Snapshot.Opponent);
+        var at = session.WorldSnapshot.Position;
+        int count = session.Party.Count;
+        ushort balls = session.GameState.Inventory.Count(ItemId.MasterBall);
+
+        Press(CampaignBattleCommand.Right);
+        Press(CampaignBattleCommand.Confirm);
+        Press(CampaignBattleCommand.Right);
+        Press(CampaignBattleCommand.Confirm);
+        Press(CampaignBattleCommand.Confirm);
+        for (int i = 0; session.WildMenu is { } menu && i < 12; i++)
+            Press(menu.Phase == "CaptureNameQuestion" ? CampaignBattleCommand.Cancel : CampaignBattleCommand.Confirm);
+        Assert.Null(session.WildMenu);
+        Assert.Equal(at, session.WorldSnapshot.Position);
+        Assert.Equal(balls - 1, session.GameState.Inventory.Count(ItemId.MasterBall));
+        Assert.Equal(count + 1, session.Party.Count);
+        var caught = Assert.Single(session.Party.Slots, member => member?.Pokemon.Species == SpeciesId.Slakoth)!;
+        Assert.Equal(SourceTruantRules.Truant, caught.Pokemon.AbilityId);
+        Assert.Equal((byte)ItemId.MasterBall, caught.Origin005!.BallId);
+        Assert.Contains(caught.Moves, move => (MoveId)move.MoveId == MoveId.Yawn);
+        Wait(session, () => session.SaveBlockedReason is null);
+        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session)));
+        Assert.Equal(at, restored.WorldSnapshot.Position);
+        Assert.Contains(restored.Party.Slots, member => member?.Personality == caught.Personality);
+
+        void Press(CampaignBattleCommand command)
+        {
+            var view = session.WildMenu!.Snapshot;
+            Assert.True(session.SubmitWildCommand(view.ExecutionId, view.Revision, command), $"{view.Phase}: {command}");
+        }
+    }
+
+    [Fact]
+    public void AuthoredLedgeUsesTheOrdinaryJumpAndRejectsReverseTraversal()
+    {
+        var project = Project();
+        var map = project.Maps[0];
+        var ledge = new NativePoint(3, 4);
+        map.Terrain[map.Index(ledge)] = NativeTerrain.LedgeUp;
+        project.Maps[0] = map with { StepTriggers = null };
+        Assert.Empty(Validate(project));
+        var game = Start(project, 3);
+        game.Tick(Facing.Up);
+        Assert.Equal("LedgeJump", game.Snapshot.Phase);
+        Wait(game, () => game.Snapshot.Phase == "Idle");
+        Assert.Equal(new MapPosition(map.Id, 3, 3), game.WorldSnapshot.Position);
+        Assert.Equal(1, game.Snapshot.CompletedSteps);
+        for (int tick = 0; tick < TraversalSession.TurnTicks + 3; tick++) game.Tick(Facing.Down);
+        Assert.Equal(new MapPosition(map.Id, 3, 3), game.WorldSnapshot.Position);
+        Assert.Equal(1, game.Snapshot.CompletedSteps);
+
+        map.Terrain[map.Index(new(3, 3))] = NativeTerrain.Blocked;
+        Assert.Contains(Validate(project), issue => issue.Code == "ledge-landing");
+    }
+
+    [Fact]
+    public void StudioAuthoredSceneFieldsSurviveNativeProjectRoundTrip()
+    {
+        var project = Project();
+        var map = project.Maps[0];
+        var actors = map.Actors.Select(actor => actor.Id == "guide"
+            ? actor with { VisibleWhen = new NativeActorVisibility("guide-on-stage", false) }
+            : actor).ToArray();
+        var events = map.Events.Select(entry => entry.Id switch
+        {
+            "trial" => entry with
+            {
+                Actions = entry.Actions.Select(action => action is MoveActorAction { Actor: "guide" } move
+                    ? move with { Steps = [NativeFacing.Left, NativeFacing.Down, NativeFacing.Up] }
+                    : action).ToArray()
+            },
+            "notice" => entry with
+            {
+                Actions = [new IfTrainerDefeatedAction("garden-ranger",
+                    [new FaceActorAction("ranger", NativeFacing.Right), new SayAction("Recorded.")],
+                    [new SetActorVisibleAction("ranger", false)])]
+            },
+            _ => entry
+        }).ToArray();
+        var triggers = map.StepTriggers!.Select((trigger, index) =>
+            trigger with { Variable = "garden-stage", Value = (ushort)(index + 1) }).ToArray();
+        var edited = project with { Maps = [map with { Actors = actors, Events = events, StepTriggers = triggers }] };
+
+        var reopened = NativeContentFiles.Parse<NativeProject>(NativeContentFiles.Encode(edited));
+        var roundTripMap = Assert.Single(reopened.Maps);
+        Assert.Equal(new NativeActorVisibility("guide-on-stage", false),
+            roundTripMap.Actors.Single(actor => actor.Id == "guide").VisibleWhen);
+        Assert.Equal(new[] { NativeFacing.Left, NativeFacing.Down, NativeFacing.Up },
+            Assert.IsType<MoveActorAction>(roundTripMap.Events.Single(entry => entry.Id == "trial").Actions
+                .First(action => action is MoveActorAction { Actor: "guide" })).Steps);
+        var trainerBattle = Assert.Single(roundTripMap.Events.Single(entry => entry.Id == "trial").Actions
+            .OfType<TrainerBattleAction>());
+        Assert.Equal(("garden-ranger", "Let's test your team.", "Well done, trainer."),
+            (trainerBattle.Trainer, trainerBattle.Intro, trainerBattle.Defeat));
+        var defeated = Assert.IsType<IfTrainerDefeatedAction>(Assert.Single(
+            roundTripMap.Events.Single(entry => entry.Id == "notice").Actions));
+        Assert.Equal("garden-ranger", defeated.Trainer);
+        var face = Assert.IsType<FaceActorAction>(defeated.Then[0]);
+        Assert.Equal("ranger", face.Actor);
+        Assert.Equal(NativeFacing.Right, face.Direction);
+        Assert.Equal(new SetActorVisibleAction("ranger", false), Assert.IsType<SetActorVisibleAction>(Assert.Single(defeated.Otherwise!)));
+        Assert.Equal(
+            new[] { ("west", new NativePoint(3, 4), "trial", "garden-stage", (ushort)1),
+                ("east", new NativePoint(5, 4), "trial", "garden-stage", (ushort)2) },
+            roundTripMap.StepTriggers!.Select(trigger =>
+                (trigger.Id, trigger.At, trigger.Event, trigger.Variable, trigger.Value)));
+        Assert.Empty(NativeContentValidation.Validate(reopened,
+            image => NativeContentFiles.ReadImage(Fixture, image)));
+    }
+
     private static IReadOnlyList<ContentDiagnostic> Validate(NativeProject project) =>
         NativeContentValidation.Validate(project, image => NativeContentFiles.ReadImage(Fixture, image));
 

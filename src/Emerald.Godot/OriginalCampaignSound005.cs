@@ -289,7 +289,7 @@ public partial class OriginalCampaignSound005 : Node
         GD.Print($"ORIGINAL_CAMPAIGN_MUSIC {id} playing={_music.Playing} loop={track.LoopBeginFrame}..{track.LoopEndFrame}");
     }
 
-    internal void PrepareMapMusic102(WorldMapCatalogue maps)
+    internal void PrepareMapMusic102(WorldMapCatalogue maps, bool requireAuthoredMusic)
     {
         foreach(var map in maps.Maps)
         {
@@ -297,9 +297,10 @@ public partial class OriginalCampaignSound005 : Node
             {
                 if (map.AuthoredMusic is { } authored && authored != "MUS_DUMMY")
                 {
-                    if (!_tracks.TryGetValue(authored, out var nativeTrack))
+                    if (_tracks.TryGetValue(authored, out var nativeTrack))
+                        PrepareMusic102(authored, nativeTrack);
+                    else if (requireAuthoredMusic)
                         throw new InvalidDataException($"Campaign music '{authored}' is unavailable for this Forge package.");
-                    PrepareMusic102(authored, nativeTrack);
                 }
                 continue;
             }

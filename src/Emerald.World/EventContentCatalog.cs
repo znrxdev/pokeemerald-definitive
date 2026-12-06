@@ -32,8 +32,12 @@ public sealed class EventContentCatalog
         TrainerBattlesEnabled = campaign?.TrainerBattlesEnabled == true;
         SourceObjectsEnabled = campaign?.SourceObjectsEnabled == true;
         SceneServicesEnabled = campaign?.SceneServicesEnabled == true;
-        _authored = authored.ToDictionary(program => program.Label, StringComparer.Ordinal);
-        _trainers = trainers;
+        var programs = new Dictionary<string, UnifiedSourceProgram>(campaign?._authored ?? _authored, StringComparer.Ordinal);
+        foreach (var program in authored) programs.Add(program.Label, program);
+        _authored = programs;
+        var allTrainers = new Dictionary<string, WorldAuthoredTrainer>(campaign?._trainers ?? _trainers, StringComparer.Ordinal);
+        foreach (var trainer in trainers) allTrainers.Add(trainer.Key, trainer.Value);
+        _trainers = allTrainers;
         var all = new Dictionary<string, SourceDialogueEntry>(campaign?._dialogues ?? new Dictionary<string, SourceDialogueEntry>(), StringComparer.Ordinal);
         foreach (var dialogue in dialogues) all.Add(dialogue.Id, dialogue);
         _dialogues = all;
