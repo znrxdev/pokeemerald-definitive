@@ -18,6 +18,8 @@ public sealed partial class StudioMain : Control
     private OptionButton _actorEvent = null!;
     private SpinBox _actorX = null!;
     private SpinBox _actorY = null!;
+    private CheckButton _actorHasVisibility = null!, _actorVisibilityValue = null!;
+    private LineEdit _actorVisibilityFlag = null!;
     private TextEdit _actorDialogue = null!;
     private TextureRect _actorSprite = null!;
     private Label _actorError = null!;
@@ -46,6 +48,19 @@ public sealed partial class StudioMain : Control
         _actorFacing = FacingOptions();
         _actorFacing.ItemSelected += _ => RefreshActorSprite();
         AddField(form, "Facing", _actorFacing);
+        _actorHasVisibility = new CheckButton { Text = Tr("Use a flag-based visibility condition") };
+        _actorHasVisibility.Toggled += visible =>
+        {
+            _actorVisibilityFlag.Visible = visible;
+            _actorVisibilityValue.Visible = visible;
+        };
+        form.AddChild(_actorHasVisibility);
+        var visibility = Row(6);
+        _actorVisibilityFlag = new LineEdit { MaxLength = 64, PlaceholderText = Tr("Visibility flag ID"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        visibility.AddChild(_actorVisibilityFlag);
+        _actorVisibilityValue = new CheckButton { Text = Tr("Flag set"), ButtonPressed = true };
+        visibility.AddChild(_actorVisibilityValue);
+        form.AddChild(visibility);
         _actorEvent = new OptionButton();
         _actorEvent.ItemSelected += _ => _actorDialogue.Visible = _actorEvent.Selected == 0;
         AddField(form, "Event", _actorEvent);
@@ -110,6 +125,11 @@ public sealed partial class StudioMain : Control
         _actorX.Value = point.X;
         _actorY.Value = point.Y;
         _actorFacing.Select(_actorFacing.GetItemIndex((int)(_editedActor?.Facing ?? NativeFacing.Down)));
+        _actorHasVisibility.SetPressedNoSignal(_editedActor?.VisibleWhen is not null);
+        _actorVisibilityFlag.Text = _editedActor?.VisibleWhen?.Flag ?? "";
+        _actorVisibilityValue.SetPressedNoSignal(_editedActor?.VisibleWhen?.Value ?? true);
+        _actorVisibilityFlag.Visible = _actorHasVisibility.ButtonPressed;
+        _actorVisibilityValue.Visible = _actorHasVisibility.ButtonPressed;
         _actorGraphics = _editedActor?.CampaignGraphics;
         _actorEventIds = map.Events.Select(entry => entry.Id).Order(StringComparer.Ordinal).ToArray();
         _actorEvent.Clear();
@@ -123,7 +143,7 @@ public sealed partial class StudioMain : Control
         EnsureArtwork();
         RefreshActorList();
         RefreshActorSprite();
-        _actorDialog.PopupCentered(new Vector2I(596, 580));
+        _actorDialog.PopupCentered(new Vector2I(596, 650));
     }
 
     private static string NewActorId(NativeMap map)
@@ -227,7 +247,10 @@ public sealed partial class StudioMain : Control
         else eventId = _actorEventIds[_actorEvent.Selected - 1];
         var actor = new NativeActor(id, new((int)_actorX.Value, (int)_actorY.Value), (NativeFacing)_actorFacing.GetSelectedId(), tile, eventId)
         {
-            CampaignGraphics = sprite
+            CampaignGraphics = sprite,
+            VisibleWhen = _actorHasVisibility.ButtonPressed
+                ? new NativeActorVisibility(_actorVisibilityFlag.Text.Trim(), _actorVisibilityValue.ButtonPressed)
+                : null
         };
         CommitObject(ForgeWorkspace.PutActor(edit, map.Id, actor, _editedActor?.Id));
     }

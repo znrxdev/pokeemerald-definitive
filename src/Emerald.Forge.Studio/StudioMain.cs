@@ -325,7 +325,10 @@ public sealed partial class StudioMain : Control
             AddAuthoringDetails(details, point);
             details.AddRange(map.Actors.Where(actor => actor.At == point)
                 .Select(actor => $"{Tr("Actor")} {actor.Id} · {Tr(actor.Facing.ToString())}\n" +
-                    $"{Tr("Graphics")} {actor.CampaignGraphics ?? actor.Tile}\n{Tr("Event")} {actor.Event}"));
+                    $"{Tr("Graphics")} {actor.CampaignGraphics ?? actor.Tile}\n{Tr("Event")} {actor.Event}" +
+                    (actor.VisibleWhen is { } visibility
+                        ? $"\n{Tr("Visible when")} {visibility.Flag} = {visibility.Value}"
+                        : "")));
             details.AddRange(map.Warps.Where(warp => warp.At == point).Select(warp => $"{warp.Id} → {warp.Map} / {warp.Destination}"));
             details.AddRange((map.StepTriggers ?? []).Where(trigger => trigger.At == point).Select(trigger =>
                 Tr("Step trigger {0} → {1}\n{2} = {3}").FormatWith(trigger.Id, trigger.Event, trigger.Variable, trigger.Value)));
@@ -553,6 +556,7 @@ public sealed partial class StudioMain : Control
         bool baseLayer = ActiveMap?.Layers.Any(layer => layer.Id == _activeLayer) == true;
         _canvas.CanPaint = native && (!tiles || (_activeLayer is not null && !hiddenLayer && (baseLayer || _manualOverride.ButtonPressed)));
         UpdateAuthoringCommands(native);
+        UpdateCombatContentCommands();
     }
 
     private void ConfirmDiscard(Action transition)
