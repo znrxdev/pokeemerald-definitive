@@ -2,6 +2,157 @@
   "schemaVersion": 1,
   "id": "legacy-route104",
   "name": "Imported map set (4)",
+  "trainers": [
+    {
+      "id": "route104-ivan",
+      "name": "Ivan",
+      "className": "Fisherman",
+      "battleType": "single",
+      "party": [
+        {
+          "species": 129,
+          "level": 5
+        },
+        {
+          "species": 129,
+          "level": 6
+        },
+        {
+          "species": 129,
+          "level": 7
+        }
+      ],
+      "rewardMoney": 280
+    },
+    {
+      "id": "route104-haley",
+      "name": "Haley",
+      "className": "Lass",
+      "battleType": "single",
+      "party": [
+        {
+          "species": 270,
+          "level": 6
+        },
+        {
+          "species": 285,
+          "level": 6
+        }
+      ],
+      "rewardMoney": 96
+    },
+    {
+      "id": "route104-winston",
+      "name": "Winston",
+      "className": "Rich Boy",
+      "battleType": "single",
+      "party": [
+        {
+          "species": 263,
+          "level": 7
+        }
+      ],
+      "rewardMoney": 1400
+    },
+    {
+      "id": "route104-cindy",
+      "name": "Cindy",
+      "className": "Lady",
+      "battleType": "single",
+      "party": [
+        {
+          "species": 263,
+          "level": 7
+        }
+      ],
+      "rewardMoney": 1400
+    },
+    {
+      "id": "route104-billy",
+      "name": "Billy",
+      "className": "Youngster",
+      "battleType": "single",
+      "party": [
+        {
+          "species": 263,
+          "level": 5
+        },
+        {
+          "species": 273,
+          "level": 7
+        }
+      ],
+      "rewardMoney": 112
+    },
+    {
+      "id": "route104-darian",
+      "name": "Darian",
+      "className": "Fisherman",
+      "battleType": "single",
+      "party": [
+        {
+          "species": 129,
+          "level": 9
+        }
+      ],
+      "rewardMoney": 360
+    },
+    {
+      "id": "woods-lyle",
+      "name": "Lyle",
+      "className": "Bug Catcher",
+      "battleType": "single",
+      "party": [
+        {
+          "species": 265,
+          "level": 3
+        },
+        {
+          "species": 265,
+          "level": 3
+        },
+        {
+          "species": 265,
+          "level": 3
+        },
+        {
+          "species": 265,
+          "level": 3
+        }
+      ],
+      "rewardMoney": 48
+    },
+    {
+      "id": "woods-james",
+      "name": "James",
+      "className": "Bug Catcher",
+      "battleType": "single",
+      "party": [
+        {
+          "species": 290,
+          "level": 6
+        },
+        {
+          "species": 290,
+          "level": 6
+        }
+      ],
+      "rewardMoney": 96
+    },
+    {
+      "id": "woods-aqua-grunt",
+      "name": "Aqua Grunt",
+      "className": "Team Aqua",
+      "battleType": "single",
+      "party": [
+        {
+          "species": 261,
+          "level": 9
+        }
+      ],
+      "rewardMoney": 180
+    }
+  ],
   "tilesets": [
     {
       "id": "legacy-building-genericbuilding-79dbe209fd6e",
@@ -15558,17 +15709,6 @@
           "campaignGraphics": "OBJ_EVENT_GFX_EXPERT_F"
         },
         {
-          "id": "route104-pp-up",
-          "at": {
-            "x": 39,
-            "y": 15
-          },
-          "facing": "down",
-          "tile": null,
-          "event": "route104-pp-up-item",
-          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
-        },
-        {
           "id": "route104-poke-ball",
           "at": {
             "x": 29,
@@ -15577,18 +15717,11 @@
           "facing": "down",
           "tile": null,
           "event": "route104-poke-ball-item",
-          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
-        },
-        {
-          "id": "route104-x-accuracy",
-          "at": {
-            "x": 37,
-            "y": 22
-          },
-          "facing": "down",
-          "tile": null,
-          "event": "route104-x-accuracy-item",
-          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL",
+          "visibleWhen": {
+            "flag": "route104-poke-ball-collected",
+            "value": false
+          }
         },
         {
           "id": "route104-potion",
@@ -15599,7 +15732,11 @@
           "facing": "down",
           "tile": null,
           "event": "route104-potion-item",
-          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL",
+          "visibleWhen": {
+            "flag": "route104-potion-collected",
+            "value": false
+          }
         },
         {
           "id": "route104-boy-two",
@@ -15611,6 +15748,72 @@
           "tile": null,
           "event": "route104-boy-two-talk",
           "campaignGraphics": "OBJ_EVENT_GFX_BOY_2"
+        },
+        {
+          "id": "route104-ivan",
+          "at": {
+            "x": 29,
+            "y": 8
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "route104-ivan-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_FISHERMAN"
+        },
+        {
+          "id": "route104-haley",
+          "at": {
+            "x": 31,
+            "y": 24
+          },
+          "facing": "left",
+          "tile": null,
+          "event": "route104-haley-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_LASS"
+        },
+        {
+          "id": "route104-winston",
+          "at": {
+            "x": 21,
+            "y": 25
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "route104-winston-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_RICH_BOY"
+        },
+        {
+          "id": "route104-cindy",
+          "at": {
+            "x": 11,
+            "y": 44
+          },
+          "facing": "up",
+          "tile": null,
+          "event": "route104-cindy-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_WOMAN_2"
+        },
+        {
+          "id": "route104-billy",
+          "at": {
+            "x": 18,
+            "y": 67
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "route104-billy-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_YOUNGSTER"
+        },
+        {
+          "id": "route104-darian",
+          "at": {
+            "x": 15,
+            "y": 59
+          },
+          "facing": "left",
+          "tile": null,
+          "event": "route104-darian-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_FISHERMAN"
         }
       ],
       "connections": [],
@@ -15743,20 +15946,11 @@
           ]
         },
         {
-          "id": "route104-chesto-berry-talk",
+          "id": "route104-boy-two-talk",
           "actions": [
             {
               "action": "say",
-              "text": "Chesto Berry reward pending native item support."
-            }
-          ]
-        },
-        {
-          "id": "route104-pp-up-item",
-          "actions": [
-            {
-              "action": "say",
-              "text": "This location contains a PP Up pickup pending native item-catalog support."
+              "text": "Some TMs can only be used once, so choose carefully."
             }
           ]
         },
@@ -15764,28 +15958,61 @@
           "id": "route104-poke-ball-item",
           "actions": [
             {
-              "action": "say",
-              "text": "You found a Poke Ball."
-            },
-            {
-              "action": "giveItem",
-              "item": 1,
-              "quantity": 1,
-              "ifFull": null
-            },
-            {
-              "action": "setFlag",
-              "flag": "FLAG_ITEM_ROUTE_104_POKE_BALL",
-              "value": true
-            }
-          ]
-        },
-        {
-          "id": "route104-x-accuracy-item",
-          "actions": [
-            {
-              "action": "say",
-              "text": "This location contains an X Accuracy pickup pending native item-catalog support."
+              "action": "ifFlag",
+              "flag": "route104-poke-ball-collected",
+              "value": true,
+              "then": [
+                {
+                  "action": "say",
+                  "text": "The Poke Ball has already been collected."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "setFlag",
+                  "flag": "route104-poke-ball-collected-bag-full",
+                  "value": false
+                },
+                {
+                  "action": "say",
+                  "text": "You found a Poke Ball."
+                },
+                {
+                  "action": "giveItem",
+                  "item": 1,
+                  "quantity": 1,
+                  "ifFull": [
+                    {
+                      "action": "setFlag",
+                      "flag": "route104-poke-ball-collected-bag-full",
+                      "value": true
+                    },
+                    {
+                      "action": "say",
+                      "text": "There is no room in the Bag."
+                    }
+                  ]
+                },
+                {
+                  "action": "ifFlag",
+                  "flag": "route104-poke-ball-collected-bag-full",
+                  "value": true,
+                  "then": [
+                    {
+                      "action": "setFlag",
+                      "flag": "route104-poke-ball-collected-bag-full",
+                      "value": false
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "setFlag",
+                      "flag": "route104-poke-ball-collected",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -15793,32 +16020,334 @@
           "id": "route104-potion-item",
           "actions": [
             {
-              "action": "say",
-              "text": "You found a Potion."
-            },
-            {
-              "action": "giveItem",
-              "item": 28,
-              "quantity": 1,
-              "ifFull": null
-            },
-            {
-              "action": "setFlag",
-              "flag": "FLAG_ITEM_ROUTE_104_POTION",
-              "value": true
+              "action": "ifFlag",
+              "flag": "route104-potion-collected",
+              "value": true,
+              "then": [
+                {
+                  "action": "say",
+                  "text": "The Potion has already been collected."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "setFlag",
+                  "flag": "route104-potion-collected-bag-full",
+                  "value": false
+                },
+                {
+                  "action": "say",
+                  "text": "You found a Potion."
+                },
+                {
+                  "action": "giveItem",
+                  "item": 28,
+                  "quantity": 1,
+                  "ifFull": [
+                    {
+                      "action": "setFlag",
+                      "flag": "route104-potion-collected-bag-full",
+                      "value": true
+                    },
+                    {
+                      "action": "say",
+                      "text": "There is no room in the Bag."
+                    }
+                  ]
+                },
+                {
+                  "action": "ifFlag",
+                  "flag": "route104-potion-collected-bag-full",
+                  "value": true,
+                  "then": [
+                    {
+                      "action": "setFlag",
+                      "flag": "route104-potion-collected-bag-full",
+                      "value": false
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "setFlag",
+                      "flag": "route104-potion-collected",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
         {
-          "id": "route104-boy-two-talk",
+          "id": "route104-chesto-berry-talk",
           "actions": [
             {
               "action": "say",
-              "text": "These TMs are useful, but they can run out."
+              "text": "Berries thrive in the soft soil along the route."
+            }
+          ]
+        },
+        {
+          "id": "route104-ivan-talk",
+          "actions": [
+            {
+              "action": "ifTrainerDefeated",
+              "trainer": "route104-ivan",
+              "then": [
+                {
+                  "action": "say",
+                  "text": "We have battled before. I will keep training."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "The water here attracts all sorts of Pokemon."
+                },
+                {
+                  "action": "trainerBattle",
+                  "trainer": "route104-ivan",
+                  "defeat": "You have won this match."
+                },
+                {
+                  "action": "say",
+                  "text": "My Magikarp need more practice."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "route104-haley-talk",
+          "actions": [
+            {
+              "action": "ifTrainerDefeated",
+              "trainer": "route104-haley",
+              "then": [
+                {
+                  "action": "say",
+                  "text": "We have battled before. I will keep training."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "My Lotad and Shroomish are ready to battle."
+                },
+                {
+                  "action": "trainerBattle",
+                  "trainer": "route104-haley",
+                  "defeat": "You have won this match."
+                },
+                {
+                  "action": "say",
+                  "text": "That was a close match. I will keep training."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "route104-winston-talk",
+          "actions": [
+            {
+              "action": "ifTrainerDefeated",
+              "trainer": "route104-winston",
+              "then": [
+                {
+                  "action": "say",
+                  "text": "We have battled before. I will keep training."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "My Pokemon are a perfect match for this road."
+                },
+                {
+                  "action": "trainerBattle",
+                  "trainer": "route104-winston",
+                  "defeat": "You have won this match."
+                },
+                {
+                  "action": "say",
+                  "text": "A fine match. I will remember this lesson."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "route104-cindy-talk",
+          "actions": [
+            {
+              "action": "ifTrainerDefeated",
+              "trainer": "route104-cindy",
+              "then": [
+                {
+                  "action": "say",
+                  "text": "We have battled before. I will keep training."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "I have a Pokemon that will surprise you."
+                },
+                {
+                  "action": "trainerBattle",
+                  "trainer": "route104-cindy",
+                  "defeat": "You have won this match."
+                },
+                {
+                  "action": "say",
+                  "text": "You certainly earned that win."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "route104-billy-talk",
+          "actions": [
+            {
+              "action": "ifTrainerDefeated",
+              "trainer": "route104-billy",
+              "then": [
+                {
+                  "action": "say",
+                  "text": "We have battled before. I will keep training."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "I have been waiting to test my team."
+                },
+                {
+                  "action": "trainerBattle",
+                  "trainer": "route104-billy",
+                  "defeat": "You have won this match."
+                },
+                {
+                  "action": "say",
+                  "text": "I will train harder for next time."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "route104-darian-talk",
+          "actions": [
+            {
+              "action": "ifTrainerDefeated",
+              "trainer": "route104-darian",
+              "then": [
+                {
+                  "action": "say",
+                  "text": "We have battled before. I will keep training."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "A good fisherman knows how to stay patient."
+                },
+                {
+                  "action": "trainerBattle",
+                  "trainer": "route104-darian",
+                  "defeat": "You have won this match."
+                },
+                {
+                  "action": "say",
+                  "text": "My Magikarp will be stronger next time."
+                }
+              ]
             }
           ]
         }
-      ]
+      ],
+        "encounters": [
+          {
+            "method": "land",
+            "rate": 20,
+            "slots": [
+              {
+                "species": 261,
+                "minLevel": 4,
+                "maxLevel": 4,
+                "weight": 20
+              },
+              {
+                "species": 265,
+                "minLevel": 4,
+                "maxLevel": 4,
+                "weight": 20
+              },
+              {
+                "species": 261,
+                "minLevel": 5,
+                "maxLevel": 5,
+                "weight": 10
+              },
+              {
+                "species": 183,
+                "minLevel": 5,
+                "maxLevel": 5,
+                "weight": 10
+              },
+              {
+                "species": 183,
+                "minLevel": 4,
+                "maxLevel": 4,
+                "weight": 10
+              },
+              {
+                "species": 261,
+                "minLevel": 5,
+                "maxLevel": 5,
+                "weight": 10
+              },
+              {
+                "species": 276,
+                "minLevel": 4,
+                "maxLevel": 4,
+                "weight": 5
+              },
+              {
+                "species": 276,
+                "minLevel": 5,
+                "maxLevel": 5,
+                "weight": 5
+              },
+              {
+                "species": 278,
+                "minLevel": 4,
+                "maxLevel": 4,
+                "weight": 4
+              },
+              {
+                "species": 278,
+                "minLevel": 4,
+                "maxLevel": 4,
+                "weight": 4
+              },
+              {
+                "species": 278,
+                "minLevel": 3,
+                "maxLevel": 3,
+                "weight": 1
+              },
+              {
+                "species": 278,
+                "minLevel": 5,
+                "maxLevel": 5,
+                "weight": 1
+              }
+            ]
+          }
+        ]
     },
     {
       "id": "MAP_PETALBURG_WOODS",
@@ -24340,7 +24869,11 @@
           "facing": "down",
           "tile": null,
           "event": "woods-great-ball-item",
-          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL",
+          "visibleWhen": {
+            "flag": "woods-great-ball-collected",
+            "value": false
+          }
         },
         {
           "id": "woods-x-attack",
@@ -24351,7 +24884,11 @@
           "facing": "down",
           "tile": null,
           "event": "woods-x-attack-item",
-          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL",
+          "visibleWhen": {
+            "flag": "woods-x-attack-collected",
+            "value": false
+          }
         },
         {
           "id": "woods-ether",
@@ -24362,7 +24899,11 @@
           "facing": "down",
           "tile": null,
           "event": "woods-ether-item",
-          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL",
+          "visibleWhen": {
+            "flag": "woods-ether-collected",
+            "value": false
+          }
         },
         {
           "id": "woods-paralyze-heal",
@@ -24373,7 +24914,11 @@
           "facing": "down",
           "tile": null,
           "event": "woods-paralyze-heal-item",
-          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL",
+          "visibleWhen": {
+            "flag": "woods-paralyze-heal-collected",
+            "value": false
+          }
         },
         {
           "id": "woods-cuttable-tree-west-one",
@@ -24396,6 +24941,58 @@
           "tile": null,
           "event": "woods-cuttable-tree-two",
           "campaignGraphics": "OBJ_EVENT_GFX_CUTTABLE_TREE"
+        },
+        {
+          "id": "woods-lyle",
+          "at": {
+            "x": 7,
+            "y": 32
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "woods-lyle-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_BUG_CATCHER"
+        },
+        {
+          "id": "woods-james",
+          "at": {
+            "x": 4,
+            "y": 14
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "woods-james-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_BUG_CATCHER"
+        },
+        {
+          "id": "woods-devon-employee",
+          "at": {
+            "x": 26,
+            "y": 20
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "woods-devon-employee-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_MAN_2",
+          "visibleWhen": {
+            "flag": "woods-aqua-scene-active",
+            "value": true
+          }
+        },
+        {
+          "id": "woods-aqua-grunt",
+          "at": {
+            "x": 26,
+            "y": 17
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "woods-aqua-grunt-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_AQUA_MEMBER_M",
+          "visibleWhen": {
+            "flag": "woods-aqua-grunt-onstage",
+            "value": true
+          }
         }
       ],
       "connections": [],
@@ -24485,87 +25082,7 @@
           "actions": [
             {
               "action": "say",
-              "text": "This Miracle Seed reward is pending native item-catalog support."
-            }
-          ]
-        },
-        {
-          "id": "woods-great-ball-item",
-          "actions": [
-            {
-              "action": "say",
-              "text": "You found a Great Ball."
-            },
-            {
-              "action": "giveItem",
-              "item": 2,
-              "quantity": 1,
-              "ifFull": null
-            },
-            {
-              "action": "setFlag",
-              "flag": "FLAG_ITEM_PETALBURG_WOODS_GREAT_BALL",
-              "value": true
-            }
-          ]
-        },
-        {
-          "id": "woods-x-attack-item",
-          "actions": [
-            {
-              "action": "say",
-              "text": "You found an X Attack."
-            },
-            {
-              "action": "giveItem",
-              "item": 121,
-              "quantity": 1,
-              "ifFull": null
-            },
-            {
-              "action": "setFlag",
-              "flag": "FLAG_ITEM_PETALBURG_WOODS_X_ATTACK",
-              "value": true
-            }
-          ]
-        },
-        {
-          "id": "woods-ether-item",
-          "actions": [
-            {
-              "action": "say",
-              "text": "You found an Ether."
-            },
-            {
-              "action": "giveItem",
-              "item": 49,
-              "quantity": 1,
-              "ifFull": null
-            },
-            {
-              "action": "setFlag",
-              "flag": "FLAG_ITEM_PETALBURG_WOODS_ETHER",
-              "value": true
-            }
-          ]
-        },
-        {
-          "id": "woods-paralyze-heal-item",
-          "actions": [
-            {
-              "action": "say",
-              "text": "You found a Paralyze Heal."
-            },
-            {
-              "action": "giveItem",
-              "item": 44,
-              "quantity": 1,
-              "ifFull": null
-            },
-            {
-              "action": "setFlag",
-              "flag": "FLAG_ITEM_PETALBURG_WOODS_PARALYZE_HEAL",
-              "value": true
+              "text": "The forest floor is rich enough to support a variety of plants."
             }
           ]
         },
@@ -24574,7 +25091,7 @@
           "actions": [
             {
               "action": "say",
-              "text": "Cut and obstacle clearing are pending."
+              "text": "A narrow tree blocks the way."
             }
           ]
         },
@@ -24583,11 +25100,879 @@
           "actions": [
             {
               "action": "say",
-              "text": "Cut and obstacle clearing are pending."
+              "text": "A narrow tree blocks the way."
+            }
+          ]
+        },
+        {
+          "id": "woods-lyle-talk",
+          "actions": [
+            {
+              "action": "ifTrainerDefeated",
+              "trainer": "woods-lyle",
+              "then": [
+                {
+                  "action": "say",
+                  "text": "We have battled before. I will keep training."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "I have been studying the bugs in this forest."
+                },
+                {
+                  "action": "trainerBattle",
+                  "trainer": "woods-lyle",
+                  "defeat": "You have won this match."
+                },
+                {
+                  "action": "say",
+                  "text": "My team needs more practice."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "woods-james-talk",
+          "actions": [
+            {
+              "action": "ifTrainerDefeated",
+              "trainer": "woods-james",
+              "then": [
+                {
+                  "action": "say",
+                  "text": "We have battled before. I will keep training."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "I have learned a lot from the Pokemon here."
+                },
+                {
+                  "action": "trainerBattle",
+                  "trainer": "woods-james",
+                  "defeat": "You have won this match."
+                },
+                {
+                  "action": "say",
+                  "text": "I will be ready for another challenge someday."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "woods-great-ball-item",
+          "actions": [
+            {
+              "action": "ifFlag",
+              "flag": "woods-great-ball-collected",
+              "value": true,
+              "then": [
+                {
+                  "action": "say",
+                  "text": "The Great Ball has already been collected."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "setFlag",
+                  "flag": "woods-great-ball-collected-bag-full",
+                  "value": false
+                },
+                {
+                  "action": "say",
+                  "text": "You found a Great Ball."
+                },
+                {
+                  "action": "giveItem",
+                  "item": 2,
+                  "quantity": 1,
+                  "ifFull": [
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-great-ball-collected-bag-full",
+                      "value": true
+                    },
+                    {
+                      "action": "say",
+                      "text": "There is no room in the Bag."
+                    }
+                  ]
+                },
+                {
+                  "action": "ifFlag",
+                  "flag": "woods-great-ball-collected-bag-full",
+                  "value": true,
+                  "then": [
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-great-ball-collected-bag-full",
+                      "value": false
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-great-ball-collected",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "woods-x-attack-item",
+          "actions": [
+            {
+              "action": "ifFlag",
+              "flag": "woods-x-attack-collected",
+              "value": true,
+              "then": [
+                {
+                  "action": "say",
+                  "text": "The X Attack has already been collected."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "setFlag",
+                  "flag": "woods-x-attack-collected-bag-full",
+                  "value": false
+                },
+                {
+                  "action": "say",
+                  "text": "You found a X Attack."
+                },
+                {
+                  "action": "giveItem",
+                  "item": 121,
+                  "quantity": 1,
+                  "ifFull": [
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-x-attack-collected-bag-full",
+                      "value": true
+                    },
+                    {
+                      "action": "say",
+                      "text": "There is no room in the Bag."
+                    }
+                  ]
+                },
+                {
+                  "action": "ifFlag",
+                  "flag": "woods-x-attack-collected-bag-full",
+                  "value": true,
+                  "then": [
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-x-attack-collected-bag-full",
+                      "value": false
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-x-attack-collected",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "woods-ether-item",
+          "actions": [
+            {
+              "action": "ifFlag",
+              "flag": "woods-ether-collected",
+              "value": true,
+              "then": [
+                {
+                  "action": "say",
+                  "text": "The Ether has already been collected."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "setFlag",
+                  "flag": "woods-ether-collected-bag-full",
+                  "value": false
+                },
+                {
+                  "action": "say",
+                  "text": "You found a Ether."
+                },
+                {
+                  "action": "giveItem",
+                  "item": 49,
+                  "quantity": 1,
+                  "ifFull": [
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-ether-collected-bag-full",
+                      "value": true
+                    },
+                    {
+                      "action": "say",
+                      "text": "There is no room in the Bag."
+                    }
+                  ]
+                },
+                {
+                  "action": "ifFlag",
+                  "flag": "woods-ether-collected-bag-full",
+                  "value": true,
+                  "then": [
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-ether-collected-bag-full",
+                      "value": false
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-ether-collected",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "woods-paralyze-heal-item",
+          "actions": [
+            {
+              "action": "ifFlag",
+              "flag": "woods-paralyze-heal-collected",
+              "value": true,
+              "then": [
+                {
+                  "action": "say",
+                  "text": "The Paralyze Heal has already been collected."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "setFlag",
+                  "flag": "woods-paralyze-heal-collected-bag-full",
+                  "value": false
+                },
+                {
+                  "action": "say",
+                  "text": "You found a Paralyze Heal."
+                },
+                {
+                  "action": "giveItem",
+                  "item": 44,
+                  "quantity": 1,
+                  "ifFull": [
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-paralyze-heal-collected-bag-full",
+                      "value": true
+                    },
+                    {
+                      "action": "say",
+                      "text": "There is no room in the Bag."
+                    }
+                  ]
+                },
+                {
+                  "action": "ifFlag",
+                  "flag": "woods-paralyze-heal-collected-bag-full",
+                  "value": true,
+                  "then": [
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-paralyze-heal-collected-bag-full",
+                      "value": false
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-paralyze-heal-collected",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "woods-aqua-left-approach",
+          "actions": [
+            {
+              "action": "setFlag",
+              "flag": "woods-aqua-scene-active",
+              "value": true
+            },
+            {
+              "action": "face",
+              "actor": "woods-devon-employee",
+              "direction": "up"
+            },
+            {
+              "action": "face",
+              "actor": "woods-devon-employee",
+              "direction": "right"
+            },
+            {
+              "action": "face",
+              "actor": "woods-devon-employee",
+              "direction": "left"
+            },
+            {
+              "action": "face",
+              "actor": "woods-devon-employee",
+              "direction": "down"
+            },
+            {
+              "action": "say",
+              "text": "The Devon employee searches the forest, worried about a missing Pokemon."
+            },
+            {
+              "action": "move",
+              "actor": "woods-devon-employee",
+              "steps": [
+                "down",
+                "down"
+              ]
+            },
+            {
+              "action": "say",
+              "text": "The employee asks if you have seen a rare forest Pokemon."
+            },
+            {
+              "action": "setActorVisible",
+              "actor": "woods-aqua-grunt",
+              "visible": true
+            },
+            {
+              "action": "move",
+              "actor": "woods-aqua-grunt",
+              "steps": [
+                "down",
+                "down"
+              ]
+            },
+            {
+              "action": "say",
+              "text": "An Aqua Grunt steps out and demands the Devon documents."
+            },
+            {
+              "action": "move",
+              "actor": "woods-aqua-grunt",
+              "steps": [
+                "down",
+                "down"
+              ]
+            },
+            {
+              "action": "face",
+              "actor": "woods-devon-employee",
+              "direction": "up"
+            },
+            {
+              "action": "say",
+              "text": "The employee calls for help as the Grunt closes in."
+            },
+            {
+              "action": "move",
+              "actor": "woods-devon-employee",
+              "steps": [
+                "right",
+                "down",
+                "down",
+                "left"
+              ]
+            },
+            {
+              "action": "face",
+              "actor": "woods-devon-employee",
+              "direction": "up"
+            },
+            {
+              "action": "say",
+              "text": "The Grunt turns toward you and challenges you to stand aside."
+            },
+            {
+              "action": "move",
+              "actor": "woods-aqua-grunt",
+              "steps": [
+                "down"
+              ]
+            },
+            {
+              "action": "trainerBattle",
+              "trainer": "woods-aqua-grunt",
+              "defeat": "The Grunt admits this was not an easy fight."
+            },
+            {
+              "action": "ifTrainerDefeated",
+              "trainer": "woods-aqua-grunt",
+              "then": [
+                {
+                  "action": "move",
+                  "actor": "woods-aqua-grunt",
+                  "steps": [
+                    "up"
+                  ]
+                },
+                {
+                  "action": "move",
+                  "actor": "woods-aqua-grunt",
+                  "steps": [
+                    "up",
+                    "up",
+                    "up",
+                    "up",
+                    "up"
+                  ]
+                },
+                {
+                  "action": "setActorVisible",
+                  "actor": "woods-aqua-grunt",
+                  "visible": false
+                },
+                {
+                  "action": "say",
+                  "text": "The defeated Grunt retreats into the trees."
+                },
+                {
+                  "action": "face",
+                  "actor": "PLAYER",
+                  "direction": "down"
+                },
+                {
+                  "action": "ifFlag",
+                  "flag": "woods-aqua-greatball-resolved",
+                  "value": false,
+                  "then": [
+                    {
+                      "action": "say",
+                      "text": "The Devon employee thanks you and offers a Great Ball."
+                    },
+                    {
+                      "action": "giveItem",
+                      "item": 2,
+                      "quantity": 1,
+                      "ifFull": [
+                        {
+                          "action": "say",
+                          "text": "Your Bag is full, so the Great Ball cannot be added."
+                        }
+                      ]
+                    },
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-aqua-greatball-resolved",
+                      "value": true
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "say",
+                      "text": "The employee thanks you again for your earlier help."
+                    }
+                  ]
+                },
+                {
+                  "action": "say",
+                  "text": "The employee says the Aqua group is pursuing another lead near Rustboro."
+                },
+                {
+                  "action": "move",
+                  "actor": "woods-devon-employee",
+                  "steps": [
+                    "right",
+                    "up",
+                    "up",
+                    "up",
+                    "up",
+                    "up",
+                    "up",
+                    "up"
+                  ]
+                },
+                {
+                  "action": "say",
+                  "text": "The employee hurries away to report the theft attempt."
+                },
+                {
+                  "action": "setFlag",
+                  "flag": "woods-aqua-scene-active",
+                  "value": false
+                },
+                {
+                  "action": "setVariable",
+                  "variable": "VAR_PETALBURG_WOODS_STATE",
+                  "value": 1
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "The employee is still waiting for help."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "woods-aqua-right-approach",
+          "actions": [
+            {
+              "action": "setFlag",
+              "flag": "woods-aqua-scene-active",
+              "value": true
+            },
+            {
+              "action": "face",
+              "actor": "woods-devon-employee",
+              "direction": "up"
+            },
+            {
+              "action": "face",
+              "actor": "woods-devon-employee",
+              "direction": "right"
+            },
+            {
+              "action": "face",
+              "actor": "woods-devon-employee",
+              "direction": "left"
+            },
+            {
+              "action": "face",
+              "actor": "woods-devon-employee",
+              "direction": "down"
+            },
+            {
+              "action": "say",
+              "text": "The Devon employee searches the forest, worried about a missing Pokemon."
+            },
+            {
+              "action": "move",
+              "actor": "woods-devon-employee",
+              "steps": [
+                "down",
+                "down",
+                "down"
+              ]
+            },
+            {
+              "action": "say",
+              "text": "The employee asks if you have seen a rare forest Pokemon."
+            },
+            {
+              "action": "setActorVisible",
+              "actor": "woods-aqua-grunt",
+              "visible": true
+            },
+            {
+              "action": "move",
+              "actor": "woods-aqua-grunt",
+              "steps": [
+                "down",
+                "down"
+              ]
+            },
+            {
+              "action": "say",
+              "text": "An Aqua Grunt steps out and demands the Devon documents."
+            },
+            {
+              "action": "move",
+              "actor": "woods-aqua-grunt",
+              "steps": [
+                "down",
+                "down",
+                "down"
+              ]
+            },
+            {
+              "action": "face",
+              "actor": "woods-devon-employee",
+              "direction": "up"
+            },
+            {
+              "action": "say",
+              "text": "The employee calls for help as the Grunt closes in."
+            },
+            {
+              "action": "move",
+              "actor": "woods-devon-employee",
+              "steps": [
+                "down",
+                "right"
+              ]
+            },
+            {
+              "action": "face",
+              "actor": "woods-devon-employee",
+              "direction": "up"
+            },
+            {
+              "action": "say",
+              "text": "The Grunt turns toward you and challenges you to stand aside."
+            },
+            {
+              "action": "move",
+              "actor": "woods-aqua-grunt",
+              "steps": [
+                "down"
+              ]
+            },
+            {
+              "action": "trainerBattle",
+              "trainer": "woods-aqua-grunt",
+              "defeat": "The Grunt admits this was not an easy fight."
+            },
+            {
+              "action": "ifTrainerDefeated",
+              "trainer": "woods-aqua-grunt",
+              "then": [
+                {
+                  "action": "move",
+                  "actor": "woods-aqua-grunt",
+                  "steps": [
+                    "up"
+                  ]
+                },
+                {
+                  "action": "move",
+                  "actor": "woods-aqua-grunt",
+                  "steps": [
+                    "up",
+                    "up",
+                    "up",
+                    "up",
+                    "up"
+                  ]
+                },
+                {
+                  "action": "setActorVisible",
+                  "actor": "woods-aqua-grunt",
+                  "visible": false
+                },
+                {
+                  "action": "say",
+                  "text": "The defeated Grunt retreats into the trees."
+                },
+                {
+                  "action": "face",
+                  "actor": "PLAYER",
+                  "direction": "down"
+                },
+                {
+                  "action": "ifFlag",
+                  "flag": "woods-aqua-greatball-resolved",
+                  "value": false,
+                  "then": [
+                    {
+                      "action": "say",
+                      "text": "The Devon employee thanks you and offers a Great Ball."
+                    },
+                    {
+                      "action": "giveItem",
+                      "item": 2,
+                      "quantity": 1,
+                      "ifFull": [
+                        {
+                          "action": "say",
+                          "text": "Your Bag is full, so the Great Ball cannot be added."
+                        }
+                      ]
+                    },
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-aqua-greatball-resolved",
+                      "value": true
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "say",
+                      "text": "The employee thanks you again for your earlier help."
+                    }
+                  ]
+                },
+                {
+                  "action": "say",
+                  "text": "The employee says the Aqua group is pursuing another lead near Rustboro."
+                },
+                {
+                  "action": "move",
+                  "actor": "woods-devon-employee",
+                  "steps": [
+                    "left",
+                    "up",
+                    "up",
+                    "up",
+                    "up",
+                    "up",
+                    "up",
+                    "up"
+                  ]
+                },
+                {
+                  "action": "say",
+                  "text": "The employee hurries away to report the theft attempt."
+                },
+                {
+                  "action": "setFlag",
+                  "flag": "woods-aqua-scene-active",
+                  "value": false
+                },
+                {
+                  "action": "setVariable",
+                  "variable": "VAR_PETALBURG_WOODS_STATE",
+                  "value": 1
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "The employee is still waiting for help."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "woods-devon-employee-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "I still need to make sure the company documents are safe."
+            }
+          ]
+        },
+        {
+          "id": "woods-aqua-grunt-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Team Aqua will remember this defeat."
             }
           ]
         }
-      ]
+      ],
+        "stepTriggers": [
+          {
+            "id": "woods-aqua-left-trigger",
+            "at": {
+              "x": 26,
+              "y": 23
+            },
+            "event": "woods-aqua-left-approach",
+            "variable": "VAR_PETALBURG_WOODS_STATE",
+            "value": 0
+          },
+          {
+            "id": "woods-aqua-right-trigger",
+            "at": {
+              "x": 27,
+              "y": 23
+            },
+            "event": "woods-aqua-right-approach",
+            "variable": "VAR_PETALBURG_WOODS_STATE",
+            "value": 0
+          }
+        ],
+        "encounters": [
+          {
+            "method": "land",
+            "rate": 20,
+            "slots": [
+              {
+                "species": 261,
+                "minLevel": 5,
+                "maxLevel": 5,
+                "weight": 20
+              },
+              {
+                "species": 265,
+                "minLevel": 5,
+                "maxLevel": 5,
+                "weight": 20
+              },
+              {
+                "species": 285,
+                "minLevel": 5,
+                "maxLevel": 5,
+                "weight": 10
+              },
+              {
+                "species": 261,
+                "minLevel": 6,
+                "maxLevel": 6,
+                "weight": 10
+              },
+              {
+                "species": 266,
+                "minLevel": 5,
+                "maxLevel": 5,
+                "weight": 10
+              },
+              {
+                "species": 268,
+                "minLevel": 5,
+                "maxLevel": 5,
+                "weight": 10
+              },
+              {
+                "species": 265,
+                "minLevel": 6,
+                "maxLevel": 6,
+                "weight": 5
+              },
+              {
+                "species": 285,
+                "minLevel": 6,
+                "maxLevel": 6,
+                "weight": 5
+              },
+              {
+                "species": 276,
+                "minLevel": 5,
+                "maxLevel": 5,
+                "weight": 4
+              },
+              {
+                "species": 287,
+                "minLevel": 5,
+                "maxLevel": 5,
+                "weight": 4
+              },
+              {
+                "species": 276,
+                "minLevel": 6,
+                "maxLevel": 6,
+                "weight": 1
+              },
+              {
+                "species": 287,
+                "minLevel": 6,
+                "maxLevel": 6,
+                "weight": 1
+              }
+            ]
+          }
+        ]
     },
     {
       "id": "MAP_ROUTE104_MR_BRINEYS_HOUSE",

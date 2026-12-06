@@ -35,6 +35,75 @@ function Invoke-Dotnet([string[]]$Arguments) {
     }
 }
 
+function ConvertTo-ComparableJson([AllowNull()][object]$Value) {
+    if ($null -eq $Value) {
+        return 'null'
+    }
+
+    if ($Value -is [System.Collections.IDictionary]) {
+        $members = @(
+            foreach ($key in ($Value.Keys | Sort-Object -CaseSensitive)) {
+                $keyJson = ConvertTo-Json -InputObject ([string]$key) -Compress
+                $valueJson = ConvertTo-ComparableJson -Value $Value[$key]
+                "${keyJson}:$valueJson"
+            }
+        )
+        return '{' + ($members -join ',') + '}'
+    }
+
+    if ($Value -is [System.Management.Automation.PSCustomObject]) {
+        $members = @(
+            foreach ($property in ($Value.PSObject.Properties | Sort-Object -Property Name -CaseSensitive)) {
+                $keyJson = ConvertTo-Json -InputObject $property.Name -Compress
+                $valueJson = ConvertTo-ComparableJson -Value $property.Value
+                "${keyJson}:$valueJson"
+            }
+        )
+        return '{' + ($members -join ',') + '}'
+    }
+
+    if ($Value -is [System.Collections.IEnumerable] -and $Value -isnot [string]) {
+        $members = @(
+            foreach ($item in $Value) {
+                ConvertTo-ComparableJson -Value $item
+            }
+        )
+        return '[' + ($members -join ',') + ']'
+    }
+
+    return ConvertTo-Json -InputObject $Value -Compress
+}
+
+function Assert-ImportedValue([string]$Description, [object]$AuthoredValue, [object]$GeneratedValue) {
+    if ((ConvertTo-ComparableJson -Value $AuthoredValue) -cne
+        (ConvertTo-ComparableJson -Value $GeneratedValue)) {
+        throw "The authored $Description differs from the regenerated source import."
+    }
+}
+
+function Assert-ImportedCells(
+    [string]$MapId,
+    [string]$Field,
+    [object[]]$AuthoredCells,
+    [object[]]$GeneratedCells,
+    [int]$Width,
+    [int]$Height
+) {
+    $expectedCount = $Width * $Height
+    if ($AuthoredCells.Count -ne $expectedCount -or $GeneratedCells.Count -ne $expectedCount) {
+        throw "The authored or regenerated $Field cell count is not $expectedCount for $MapId."
+    }
+
+    for ($index = 0; $index -lt $AuthoredCells.Count; $index++) {
+        if ((ConvertTo-ComparableJson -Value $AuthoredCells[$index]) -cne
+            (ConvertTo-ComparableJson -Value $GeneratedCells[$index])) {
+            $x = $index % $Width
+            $y = [Math]::Floor($index / $Width)
+            throw "The authored $Field differs from the regenerated source import for $MapId at cell ($x,$y)."
+        }
+    }
+}
+
 try {
     New-Item -ItemType Directory -Path $importedDirectory -Force | Out-Null
     foreach ($map in $maps) {
@@ -56,16 +125,67 @@ try {
     $authoredProject = Join-Path $PSScriptRoot 'project.json'
     $authored = Get-Content -LiteralPath $authoredProject -Raw | ConvertFrom-Json
     $generated = Get-Content -LiteralPath (Join-Path $stagedProject 'project.json') -Raw | ConvertFrom-Json
-    if ($authored.maps.Count -ne $generated.maps.Count) {
-        throw 'The authored and regenerated map counts differ.'
+    $authoredMapIds = @($authored.maps | ForEach-Object { $_.id })
+    $generatedMapIds = @($generated.maps | ForEach-Object { $_.id })
+    if ($authoredMapIds.Count -ne $generatedMapIds.Count -or
+        @($authoredMapIds | Sort-Object -CaseSensitive -Unique).Count -ne $authoredMapIds.Count -or
+        @($generatedMapIds | Sort-Object -CaseSensitive -Unique).Count -ne $generatedMapIds.Count) {
+        throw 'The authored and regenerated map identities differ.'
+    }
+
+    $authoredTilesetIds = @($authored.tilesets | ForEach-Object { $_.id })
+    $generatedTilesetIds = @($generated.tilesets | ForEach-Object { $_.id })
+    if ($authoredTilesetIds.Count -ne $generatedTilesetIds.Count -or
+        @($authoredTilesetIds | Sort-Object -CaseSensitive -Unique).Count -ne $authoredTilesetIds.Count -or
+        @($generatedTilesetIds | Sort-Object -CaseSensitive -Unique).Count -ne $generatedTilesetIds.Count) {
+        throw 'The authored and regenerated tileset resource sets differ.'
+    }
+
+    foreach ($authoredTileset in $authored.tilesets) {
+        $generatedTileset = @($generated.tilesets | Where-Object { $_.id -ceq $authoredTileset.id })
+        if ($generatedTileset.Count -ne 1) {
+            throw "The regenerated project does not contain exactly one tileset '$($authoredTileset.id)'."
+        }
+        foreach ($field in @('image', 'provenance', 'tiles')) {
+            Assert-ImportedValue "tileset '$($authoredTileset.id)' $field" `
+                $authoredTileset.$field $generatedTileset[0].$field
+        }
     }
     foreach ($authoredMap in $authored.maps) {
-        $generatedMap = $generated.maps | Where-Object { $_.id -eq $authoredMap.id } | Select-Object -First 1
-        if ($null -eq $generatedMap -or
-            $generatedMap.width -ne $authoredMap.width -or
-            $generatedMap.height -ne $authoredMap.height -or
-            $generatedMap.terrain.Count -ne $authoredMap.terrain.Count) {
-            throw "The authored geometry differs for $($authoredMap.id)."
+        $generatedMap = @($generated.maps | Where-Object { $_.id -ceq $authoredMap.id })
+        if ($generatedMap.Count -ne 1) {
+            throw "The regenerated project does not contain exactly one map '$($authoredMap.id)'."
+        }
+        $generatedMap = $generatedMap[0]
+
+        # Compare importer-owned map data only; campaign actors and events are authored separately.
+        foreach ($field in @('id', 'name', 'width', 'height', 'tileset', 'spawn', 'campaignMusic')) {
+            Assert-ImportedValue "map '$($authoredMap.id)' $field" `
+                $authoredMap.$field $generatedMap.$field
+        }
+
+        foreach ($field in @('terrain', 'elevations')) {
+            Assert-ImportedCells $authoredMap.id $field $authoredMap.$field $generatedMap.$field `
+                $authoredMap.width $authoredMap.height
+        }
+
+        if ($authoredMap.layers.Count -ne $generatedMap.layers.Count) {
+            throw "The authored graphical layer count differs for $($authoredMap.id)."
+        }
+        for ($layerIndex = 0; $layerIndex -lt $authoredMap.layers.Count; $layerIndex++) {
+            $authoredLayer = $authoredMap.layers[$layerIndex]
+            $generatedLayer = $generatedMap.layers[$layerIndex]
+            foreach ($field in @('id', 'foreground')) {
+                Assert-ImportedValue "map '$($authoredMap.id)' layer $layerIndex $field" `
+                    $authoredLayer.$field $generatedLayer.$field
+            }
+            Assert-ImportedCells $authoredMap.id "layer '$($authoredLayer.id)' tiles" `
+                $authoredLayer.tiles $generatedLayer.tiles $authoredMap.width $authoredMap.height
+        }
+
+        foreach ($field in @('connections', 'warps')) {
+            Assert-ImportedValue "map '$($authoredMap.id)' $field" `
+                $authoredMap.$field $generatedMap.$field
         }
     }
 
