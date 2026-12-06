@@ -8,7 +8,11 @@ namespace Emerald.Forge.Studio;
 
 public sealed partial class StudioMain
 {
-    private enum EventActionKind { Dialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, FaceActor, GiveItem, HealParty }
+    private enum EventActionKind
+    {
+        Dialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, FaceActor, MoveActor, SetActorVisible,
+        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty
+    }
     private enum EventBranchKind { Then, Otherwise, BagFull }
     private readonly record struct EventBranch(int Action, EventBranchKind Kind);
 
@@ -19,7 +23,7 @@ public sealed partial class StudioMain
     private VBoxContainer _eventProperties = null!;
     private Label _eventBranchLabel = null!, _eventNotice = null!;
     private Button _eventNew = null!, _eventRemove = null!, _eventBack = null!, _eventUp = null!, _eventDown = null!,
-        _eventDeleteAction = null!, _eventAddAction = null!;
+        _eventDeleteAction = null!, _eventAddAction = null!, _eventStepTriggers = null!;
     private MenuButton _eventTemplate = null!;
     private string? _eventOriginalId;
     private NativeAction[] _eventDraft = [];
@@ -65,6 +69,7 @@ public sealed partial class StudioMain
         for (int i = 0; i < templates.Length; i++) _eventTemplate.GetPopup().AddItem(Tr(templates[i]), i);
         _eventTemplate.GetPopup().IdPressed += id => LoadEventTemplate((int)id);
         branch.AddChild(_eventTemplate);
+        _eventStepTriggers = Command(branch, "Step triggers…", ShowStepTriggers, "Edit coordinate triggers that start map events.");
         editor.AddChild(branch);
 
         _eventActionList = new ItemList
@@ -101,6 +106,7 @@ public sealed partial class StudioMain
 
         _eventDialog.AddChild(columns);
         AddChild(_eventDialog);
+        BuildStepTriggerDialog();
     }
 
     private void ShowEvents() =>
@@ -231,6 +237,8 @@ public sealed partial class StudioMain
                 (IfFlagAction flag, EventBranchKind.Otherwise) => flag with { Otherwise = children },
                 (IfVariableAction variable, EventBranchKind.Then) => variable with { Then = children },
                 (IfVariableAction variable, EventBranchKind.Otherwise) => variable with { Otherwise = children },
+                (IfTrainerDefeatedAction defeated, EventBranchKind.Then) => defeated with { Then = children },
+                (IfTrainerDefeatedAction defeated, EventBranchKind.Otherwise) => defeated with { Otherwise = children },
                 (GiveItemAction item, EventBranchKind.BagFull) => item with { IfFull = children },
                 _ => throw new InvalidOperationException("Invalid event branch.")
             };
@@ -247,6 +255,8 @@ public sealed partial class StudioMain
         (IfFlagAction flag, EventBranchKind.Otherwise) => flag.Otherwise ?? [],
         (IfVariableAction variable, EventBranchKind.Then) => variable.Then,
         (IfVariableAction variable, EventBranchKind.Otherwise) => variable.Otherwise ?? [],
+        (IfTrainerDefeatedAction defeated, EventBranchKind.Then) => defeated.Then,
+        (IfTrainerDefeatedAction defeated, EventBranchKind.Otherwise) => defeated.Otherwise ?? [],
         (GiveItemAction item, EventBranchKind.BagFull) => item.IfFull ?? [],
         _ => throw new InvalidOperationException("Invalid event branch.")
     };
@@ -304,6 +314,10 @@ public sealed partial class StudioMain
             EventActionKind.SetVariable => new SetVariableAction("", 0),
             EventActionKind.CheckVariable => new IfVariableAction("", 0, []),
             EventActionKind.FaceActor => new FaceActorAction("PLAYER", NativeFacing.Down),
+            EventActionKind.MoveActor => new MoveActorAction("PLAYER", [NativeFacing.Down]),
+            EventActionKind.SetActorVisible => new SetActorVisibleAction("", true),
+            EventActionKind.TrainerBattle => new TrainerBattleAction("", ""),
+            EventActionKind.CheckTrainerDefeated => new IfTrainerDefeatedAction("", []),
             EventActionKind.GiveItem => new GiveItemAction((ushort)ItemId.Potion, 1),
             _ => new HealPartyAction()
         };
@@ -396,6 +410,39 @@ public sealed partial class StudioMain
                 EventChoice("Direction", Enum.GetValues<NativeFacing>().Select(facing => (facing, Tr(facing.ToString()))).ToArray(), face.Direction,
                     value => UpdateEventAction<FaceActorAction>(index, action => action with { Direction = value }));
                 break;
+            case MoveActorAction move:
+                EventChoice("Actor", new[] { "PLAYER" }.Concat(ActiveMap?.Actors.Select(actor => actor.Id) ?? [])
+                    .Select(id => (id, id)).ToArray(), move.Actor,
+                    value => UpdateEventAction<MoveActorAction>(index, action => action with { Actor = value }));
+                EventMoveSteps(index, move.Steps);
+                break;
+            case SetActorVisibleAction visible:
+                string[] visibleActors = ActiveMap?.Actors.Select(actor => actor.Id).ToArray() ?? [];
+                if (visibleActors.Length > 0)
+                    EventChoice("Actor", visibleActors.Select(id => (id, id)).ToArray(), visible.Actor,
+                        value => UpdateEventAction<SetActorVisibleAction>(index, action => action with { Actor = value }));
+                else
+                {
+                    EventText("Actor ID", visible.Actor,
+                        value => UpdateEventAction<SetActorVisibleAction>(index, action => action with { Actor = value }));
+                    _eventProperties.AddChild(TextLabel("Add a map actor before using this action.", 12, StudioTheme.Muted));
+                }
+                EventBoolean("Actor visible", visible.Visible,
+                    value => UpdateEventAction<SetActorVisibleAction>(index, action => action with { Visible = value }));
+                break;
+            case TrainerBattleAction battle:
+                EventTrainerChoice(battle.Trainer,
+                    value => UpdateEventAction<TrainerBattleAction>(index, action => action with { Trainer = value }));
+                EventDialogue("Intro dialogue (optional)", battle.Intro ?? "",
+                    value => UpdateEventAction<TrainerBattleAction>(index, action => action with { Intro = string.IsNullOrWhiteSpace(value) ? null : value }));
+                EventDialogue("Defeat dialogue", battle.Defeat,
+                    value => UpdateEventAction<TrainerBattleAction>(index, action => action with { Defeat = value }));
+                break;
+            case IfTrainerDefeatedAction defeated:
+                EventTrainerChoice(defeated.Trainer,
+                    value => UpdateEventAction<IfTrainerDefeatedAction>(index, action => action with { Trainer = value }));
+                AddEventBranches(index, EventBranchKind.Then, EventBranchKind.Otherwise);
+                break;
             case GiveItemAction item:
                 EventItemChoice(item.Item,
                     value => UpdateEventAction<GiveItemAction>(index, action => action with { Item = value }));
@@ -419,10 +466,95 @@ public sealed partial class StudioMain
         _eventProperties.AddChild(row);
     }
 
+    private void EventMoveSteps(int index, NativeFacing[] steps)
+    {
+        var directions = new ItemList { CustomMinimumSize = new Vector2(0, 68) };
+        foreach (NativeFacing step in steps) directions.AddItem(Tr(step.ToString()));
+        if (steps.Length > 0) directions.Select(0);
+        var picker = new OptionButton { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        foreach (NativeFacing facing in Enum.GetValues<NativeFacing>())
+            picker.AddItem(Tr(facing.ToString()), (int)facing);
+        var controls = Row(5);
+        controls.AddChild(picker);
+        Command(controls, "Add step", () =>
+        {
+            if (steps.Length >= 64) return;
+            UpdateEventAction<MoveActorAction>(index, action => action with { Steps = [.. action.Steps, (NativeFacing)picker.GetSelectedId()] });
+            ShowEventActionForm(index);
+        }, "Append one cardinal movement step.");
+        Command(controls, "Set selected", () =>
+        {
+            int[] selected = directions.GetSelectedItems();
+            if (selected.Length == 0) return;
+            UpdateEventAction<MoveActorAction>(index, action =>
+            {
+                var changed = (NativeFacing[])action.Steps.Clone();
+                changed[selected[0]] = (NativeFacing)picker.GetSelectedId();
+                return action with { Steps = changed };
+            });
+            ShowEventActionForm(index);
+        }, "Change the selected step's direction.");
+        Command(controls, "↑", () => MoveStep(-1), "Move the selected step earlier.");
+        Command(controls, "↓", () => MoveStep(1), "Move the selected step later.");
+        Command(controls, "Remove step", () =>
+        {
+            int[] selected = directions.GetSelectedItems();
+            if (selected.Length == 0) return;
+            UpdateEventAction<MoveActorAction>(index, action => action with { Steps = action.Steps.Where((_, i) => i != selected[0]).ToArray() });
+            ShowEventActionForm(index);
+        }, "Remove the selected movement step.");
+        _eventProperties.AddChild(directions);
+        _eventProperties.AddChild(controls);
+        _eventProperties.AddChild(TextLabel("Steps run in order; the actor stops if a step is blocked.", 12, StudioTheme.Muted));
+
+        void MoveStep(int offset)
+        {
+            int[] selected = directions.GetSelectedItems();
+            if (selected.Length == 0) return;
+            int destination = selected[0] + offset;
+            if (destination < 0 || destination >= steps.Length) return;
+            UpdateEventAction<MoveActorAction>(index, action =>
+            {
+                var changed = (NativeFacing[])action.Steps.Clone();
+                (changed[selected[0]], changed[destination]) = (changed[destination], changed[selected[0]]);
+                return action with { Steps = changed };
+            });
+            ShowEventActionForm(index);
+        }
+    }
+
+    private void EventTrainerChoice(string selected, Action<string> update)
+    {
+        string[] trainers = _source?.Project.Trainers?.Select(trainer => trainer.Id).Order(StringComparer.Ordinal).ToArray() ?? [];
+        if (trainers.Length == 0)
+        {
+            EventText("Trainer ID", selected, update);
+            _eventProperties.AddChild(TextLabel("Add a trainer definition to the project before building.", 12, StudioTheme.Muted));
+            return;
+        }
+        EventChoice("Trainer", trainers.Select(id => (id, id)).ToArray(), selected, update);
+    }
+
     private void EventText(string label, string value, Action<string> update)
     {
         var input = EventIdInput(value);
         input.TextChanged += value => update(value.Trim());
+        AddField(_eventProperties, label, input);
+    }
+
+    private void EventDialogue(string label, string value, Action<string> update)
+    {
+        var input = new TextEdit
+        {
+            Text = value.Replace("\f", "\n\n", StringComparison.Ordinal),
+            WrapMode = TextEdit.LineWrappingMode.Boundary,
+            CustomMinimumSize = new Vector2(0, 58)
+        };
+        input.TextChanged += () =>
+        {
+            if (input.IsInsideTree())
+                update(input.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n\n", "\f", StringComparison.Ordinal));
+        };
         AddField(_eventProperties, label, input);
     }
 
@@ -529,6 +661,10 @@ public sealed partial class StudioMain
         EventActionKind.SetVariable => Tr("Set variable"),
         EventActionKind.CheckVariable => Tr("Check variable"),
         EventActionKind.FaceActor => Tr("Face actor"),
+        EventActionKind.MoveActor => Tr("Move actor"),
+        EventActionKind.SetActorVisible => Tr("Set actor visibility"),
+        EventActionKind.TrainerBattle => Tr("Trainer battle"),
+        EventActionKind.CheckTrainerDefeated => Tr("Check trainer defeated"),
         EventActionKind.GiveItem => Tr("Give item"),
         _ => Tr("Heal party")
     };
@@ -543,6 +679,10 @@ public sealed partial class StudioMain
         SetVariableAction variable => Tr("Set variable · {0} = {1}").FormatWith(variable.Variable, variable.Value),
         IfVariableAction variable => Tr("Check variable · {0} = {1}").FormatWith(variable.Variable, variable.Value),
         FaceActorAction face => Tr("Face · {0} {1}").FormatWith(face.Actor, Tr(face.Direction.ToString())),
+        MoveActorAction move => Tr("Move · {0} ({1} steps)").FormatWith(move.Actor, move.Steps.Length),
+        SetActorVisibleAction visible => Tr("Actor visibility · {0} = {1}").FormatWith(visible.Actor, visible.Visible),
+        TrainerBattleAction battle => Tr("Trainer battle · {0}").FormatWith(battle.Trainer),
+        IfTrainerDefeatedAction defeated => Tr("Check trainer defeated · {0}").FormatWith(defeated.Trainer),
         GiveItemAction give => Tr("Give · {0} × {1}").FormatWith(ItemName(give.Item), give.Quantity),
         _ => EventActionName(EventActionKind.HealParty)
     };

@@ -69,6 +69,7 @@ public sealed partial class StudioMain : Control
     private SpinBox _createHeight = null!;
     private OptionButton _createTileset = null!;
     private Label _createError = null!;
+    private HBoxContainer _combatMapCommands = null!;
 
     private void BuildInterface()
     {
@@ -106,6 +107,7 @@ public sealed partial class StudioMain : Control
         bar.AddChild(title);
         Command(bar, "Open project…", RequestOpenProject, "Open a native Forge project (Ctrl+O)");
         Command(bar, "Open legacy…", RequestOpenLegacy, "Browse integrated maps from a game checkout in read-only mode");
+        BuildCombatContentCommands(bar, null);
         bar.AddChild(new VSeparator());
         _newMap = Command(bar, "New map…", ShowCreateMap, "Create a native map in this project (Ctrl+N)");
         _save = Command(bar, "Save", Save, "Save native project (Ctrl+S)");
@@ -142,6 +144,9 @@ public sealed partial class StudioMain : Control
         content.AddChild(commands);
         _editLinks = Command(commands, "Links…", ShowLinks, "Pair map edges or place and link two door cells.");
         _editEvents = Command(commands, "Events…", ShowEvents, "Create, edit or reorder the map's native event actions.");
+        _combatMapCommands = Row(5);
+        content.AddChild(_combatMapCommands);
+        BuildCombatContentCommands(null, _combatMapCommands);
     }
 
     private void BuildCanvas(HBoxContainer workbench)
@@ -387,6 +392,7 @@ public sealed partial class StudioMain : Control
         BuildActorDialog();
         BuildLinksDialog();
         BuildEventDialog();
+        BuildCombatContentDialogs();
     }
 
     private void AddField(VBoxContainer form, string name, Control field)
