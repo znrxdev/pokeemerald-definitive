@@ -3,14 +3,21 @@ public readonly record struct SourceObjectEvent(
     string Map, string LocalId, string GraphicsId, ushort X, ushort Y,
     Facing Facing, string MovementType, string ScriptSymbol, string MessageId,
     string SourcePath, string VisibilityFlag, byte MovementRangeX = 0, byte MovementRangeY = 0,
-    string? SourceItem = null);
+    string? SourceItem = null)
+{
+    public SourceActorVisibility? AuthoredVisibility { get; init; }
+}
 
+public sealed record SourceActorVisibility(string Flag, bool Value);
 public enum SourceObjectVisibilityKind : byte { AlwaysVisible, RequiredFlag, Unsupported }
 public readonly record struct SourceObjectVisibility(SourceObjectVisibilityKind Kind, bool IsVisible, bool IsSupported, string Reason);
 public static class SourceObjectVisibilityPolicy
 {
     public static SourceObjectVisibility EvaluateVisibility(SourceObjectEvent definition, WorldState world)
     {
+        if (definition.AuthoredVisibility is { } authored)
+            return new(SourceObjectVisibilityKind.RequiredFlag, world.HasFlag(authored.Flag) == authored.Value, true,
+                $"Authored visibility requires {authored.Flag} = {authored.Value}.");
         // Owner-approved edition choice: keep the rival's decorative ball after
         // the meeting. The native scene still owns its flags and progression;
         // the player's bedroom and collectible item balls retain their rules.
@@ -43,6 +50,7 @@ public sealed partial class NativeObjectRegistry
     private readonly Dictionary<string, string> _movementTypes = new(StringComparer.Ordinal);
     private readonly HashSet<string> _persistedRemoved = new(StringComparer.Ordinal);
     private readonly HashSet<string> _explicitlyAdded = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (string Execution, bool Visible)> _sceneVisibility = new(StringComparer.Ordinal);
     public string? CurrentMap { get; private set; }
     public IReadOnlyCollection<NativeNpcState> ActiveObjects => _active.Values;
     public IReadOnlyCollection<SourceObjectEvent> RegisteredDefinitions => _definitions.Values;
@@ -114,7 +122,9 @@ public sealed partial class NativeObjectRegistry
         var changes = new List<string>();
         foreach (var pair in _definitions.ToArray())
         {
-            var visible = _explicitlyAdded.Contains(pair.Key)
+            var visible = _sceneVisibility.TryGetValue(pair.Key, out var scene)
+                ? new SourceObjectVisibility(SourceObjectVisibilityKind.RequiredFlag, scene.Visible, true, "Authored scene visibility")
+                : _explicitlyAdded.Contains(pair.Key)
                 ? new SourceObjectVisibility(SourceObjectVisibilityKind.AlwaysVisible,true,true,"Explicit source addobject until removal or map exit")
                 : _persistedRemoved.Contains(pair.Key)
                 ? new SourceObjectVisibility(SourceObjectVisibilityKind.RequiredFlag, false, true, "persisted source object removal")
@@ -153,6 +163,7 @@ public sealed partial class NativeObjectRegistry
     {
         _retainedConnected002.Clear();
         _explicitlyAdded.Clear();
+        _sceneVisibility.Clear();
         foreach (var key in _active.Keys.ToArray()) world.RemoveDynamicObject(key);
         _active.Clear();
         _definitions.Clear();
@@ -169,6 +180,51 @@ public sealed partial class NativeObjectRegistry
 
     public NativeNpcState? Find(string localId)
         => _active.Values.FirstOrDefault(state => state.Definition.LocalId == localId);
+
+    internal void SetSceneVisibility(WorldState world, string execution, string localId, bool visible)
+    {
+        string key = $"{world.CurrentMap}:{localId}";
+        if (CurrentMap != world.CurrentMap || !_definitions.TryGetValue(key, out var actor))
+            throw new InvalidOperationException($"Unknown scene actor '{localId}'.");
+        if (visible && !_active.ContainsKey(key)) EnsureSceneSpawnFree(world, actor);
+        _sceneVisibility[key] = (execution, visible);
+        RefreshVisibility(world);
+    }
+
+    internal void ValidateAuthoredVisibilityChange(WorldState world, string flag, bool value)
+    {
+        foreach (var (key, actor) in _definitions)
+            if (actor.AuthoredVisibility is { } condition && condition.Flag == flag && condition.Value == value &&
+                !_active.ContainsKey(key))
+                EnsureSceneSpawnFree(world, actor);
+    }
+
+    private void EnsureSceneSpawnFree(WorldState world, SourceObjectEvent actor)
+    {
+        if (world.Position == new MapPosition(actor.Map, actor.X, actor.Y) ||
+            _active.Values.Any(other => other.Definition.Map == actor.Map && other.X == actor.X && other.Y == actor.Y))
+            throw new InvalidOperationException($"The spawn for scene actor '{actor.LocalId}' is occupied.");
+    }
+
+    internal bool BlocksSceneDestination(WorldState world, string mover, MapFramePoint002 at)
+    {
+        foreach (var (key, scene) in _sceneVisibility)
+        {
+            var actor = _definitions[key];
+            if (!scene.Visible && actor.LocalId != mover && actor.Map == at.Map && actor.X == at.X && actor.Y == at.Y &&
+                SourceObjectVisibilityPolicy.EvaluateVisibility(actor, world).IsVisible)
+                return true;
+        }
+        return false;
+    }
+
+    internal void ReleaseSceneVisibility(WorldState world, string execution)
+    {
+        int count = 0;
+        foreach (var key in _sceneVisibility.Where(pair => pair.Value.Execution == execution).Select(pair => pair.Key).ToArray())
+            if (_sceneVisibility.Remove(key)) count++;
+        if (count > 0) RefreshVisibility(world);
+    }
 
     public bool AddObject(WorldState world, string localId)
     {

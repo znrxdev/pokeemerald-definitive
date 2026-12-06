@@ -20,6 +20,7 @@ public sealed partial class NativeMovementScheduler
         public MapFramePoint002 From,To;
     }
     private readonly Dictionary<(string Execution,string Map,string Object),bool> _visibilityBefore=[];
+    private readonly Dictionary<(string Execution, string Object), (MapPosition At, Facing Facing)> _authoredStarts = [];
     private readonly Dictionary<string,string> _invalidated=new(StringComparer.Ordinal);
     private readonly Dictionary<string,ProgramState> _programs=new(StringComparer.Ordinal);
     private readonly Dictionary<string,TimedMovementPose> _poses=new(StringComparer.Ordinal);
@@ -42,6 +43,13 @@ public sealed partial class NativeMovementScheduler
         =>RegisterProgram(executionId,objectId,program,false);
     public NativeMovementRequest ApplyScriptedProgram(string executionId,string objectId,TimedMovementProgram program)
         =>RegisterProgram(executionId,objectId,program,true);
+    internal NativeMovementRequest ApplyAuthoredProgram(string executionId, string objectId, TimedMovementProgram program)
+    {
+        var before = (PositionFor(objectId).ToPersistentCoordinates(), FacingFor(objectId));
+        var request = ApplyProgram(executionId, objectId, program);
+        _authoredStarts.TryAdd((executionId, objectId), before);
+        return request;
+    }
     private NativeMovementRequest RegisterProgram(string executionId,string objectId,TimedMovementProgram program,bool allowScriptedOverlap)
     {
         _=TimedMovementProgramCodec.Read(System.Text.Json.JsonSerializer.Serialize(program));
@@ -127,6 +135,8 @@ public sealed partial class NativeMovementScheduler
         if(reason!=WorldMovementBlockReason.None && !connectedExit)throw new InvalidOperationException("Scripted terrain blocked: "+reason+" "+objectId+" "+from+" -> "+to);
         if(!allowScriptedOverlap&&(_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=objectId&&a.X==to.X&&a.Y==to.Y&&!(door&&(a.IsInvisible||BecomingInvisible(a.Definition.LocalId)))&&!Vacating(a.Definition.LocalId,to))==true || objectId!="PLAYER"&&_world.Position==to&&!Vacating("PLAYER",to)))
             throw new InvalidOperationException("Scripted destination occupied.");
+        if (!allowScriptedOverlap && _registry?.BlocksSceneDestination(_world, objectId, to) == true)
+            throw new InvalidOperationException("Scripted destination is reserved for a returning actor.");
     }
     private static bool WithinSourcePadding002(WorldMap map,MapFramePoint002 p)
         =>p.X>=-7 && p.Y>=-7 && p.X<map.Width+7 && p.Y<map.Height+7 &&
@@ -276,5 +286,19 @@ public sealed partial class NativeMovementScheduler
         foreach(string key in _facingLocks.Where(p=>p.Value.Execution==executionId).Select(p=>p.Key).ToArray())_facingLocks.Remove(key);
         foreach(string token in _invalidated.Keys.Where(t=>t.StartsWith(executionId+"|",StringComparison.Ordinal)).ToArray())_invalidated.Remove(token);
         _completed.RemoveWhere(t=>t.StartsWith(executionId+"|",StringComparison.Ordinal));
+        foreach (var entry in _authoredStarts.Where(pair => pair.Key.Execution == executionId).ToArray())
+        {
+            _authoredStarts.Remove(entry.Key);
+            var (at, facing) = entry.Value;
+            if (!restoreVisibility || at.Map != _world.CurrentMap) continue;
+            if (entry.Key.Object == "PLAYER")
+            {
+                _world.SetPosition(at.Map, at.X, at.Y);
+                _world.Face(facing);
+            }
+            else if (_registry?.SetObjectPosition(_world, entry.Key.Object, at.X, at.Y) == true)
+                Face(executionId, entry.Key.Object, facing);
+        }
+        _registry?.ReleaseSceneVisibility(_world, executionId);
     }
 }

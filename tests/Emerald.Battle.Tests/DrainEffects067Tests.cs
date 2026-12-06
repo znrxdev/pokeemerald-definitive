@@ -3,11 +3,12 @@ namespace Emerald.Battle.Tests;
 
 public sealed class DrainEffects067Tests
 {
-    private static PersistentPokemon Mon(SpeciesId species,byte level,byte ability=0)
+    private static PersistentPokemon Mon(SpeciesId species,byte level,ushort ability=0)
         =>new(species,level,ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate,level),NatureId.Hardy,IndividualValues.Max,new(),ability);
-    private static BattleState Duel(MoveId move,ushort playerHp,ushort opponentHp,ItemId? item=null,byte ability=0,SpeciesId opponent=SpeciesId.Zigzagoon)
+    private static BattleState Duel(MoveId move,ushort playerHp,ushort opponentHp,ItemId? item=null,
+        ushort ability=0,SpeciesId opponent=SpeciesId.Zigzagoon,SpeciesId playerSpecies=SpeciesId.Treecko,ushort playerAbility=0)
     {
-        var player=Mon(SpeciesId.Treecko,50);var enemy=Mon(opponent,2,ability);
+        var player=Mon(playerSpecies,50,playerAbility);var enemy=Mon(opponent,2,ability);
         var battle=new BattleState(player,enemy,[move],[MoveId.Growl],deferVictoryRewards:true,criticalOptions:new(FirstBattle:true));
         battle.SwitchPlayer(PartyPokemon.Create(1,player,[new MoveState((int)move,10,MoveCatalog.Get(move).Pp)],currentHp:playerHp,heldItem:item));
         battle.SwitchOpponent(PartyPokemon.Create(2,enemy,[new MoveState(45,40,40)],currentHp:opponentHp));
@@ -30,6 +31,25 @@ public sealed class DrainEffects067Tests
         var battle=Duel(MoveId.MegaDrain,10,9,ItemId.BigRoot);var rng=new Sfc32Random(67);
         var turn=battle.ResolveTurn(MoveId.MegaDrain,ref rng);
         Assert.Equal(5,turn.Player.DrainHealHp);Assert.Equal(15,turn.PlayerHp);Assert.Equal(ItemId.BigRoot,battle.PlayerHeldItem);
+    }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RunAwayDoesNotBlockDamageOrHealingFromDrain(bool userHasAbility)
+    {
+        ushort ability=BattleConfiguration067.Ability("ABILITY_RUN_AWAY");
+        var random=new Sfc32Random(67);
+        var controlRandom=new Sfc32Random(67);
+        var user=userHasAbility?SpeciesId.Poochyena:SpeciesId.Treecko;
+        var control=Duel(MoveId.MegaDrain,10,9,opponent:SpeciesId.Poochyena,playerSpecies:user);
+        var battle=Duel(MoveId.MegaDrain,10,9,ability:userHasAbility?(ushort)0:ability,
+            opponent:SpeciesId.Poochyena,playerSpecies:user,playerAbility:userHasAbility?ability:(ushort)0);
+        var expected=control.ResolveTurn(MoveId.MegaDrain,ref controlRandom);
+        var actual=battle.ResolveTurn(MoveId.MegaDrain,ref random);
+        Assert.Equal(expected.Player.Damage,actual.Player.Damage);
+        Assert.Equal(4,actual.Player.DrainHealHp);
+        Assert.Equal(expected.Status,actual.Status);
+        Assert.Equal(controlRandom.Capture(),random.Capture());
     }
     [Fact]
     public void OneHpDamageDrainsAtLeastOneAndHealingNeverExceedsMaximum()

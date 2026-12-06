@@ -54,10 +54,18 @@ public sealed partial class TrainerBattleSession
 
     private TrainerBattleSession(PartyState playerParty,string trainerSymbol,PartyState trainerParty,ITrainerActionPolicy? actionPolicy,
         IEnumerable<LevelUpMove>? playerLevelUpLearnset,string scope)
+        : this(playerParty, TrainerCatalog.Get(trainerSymbol), trainerParty, actionPolicy, playerLevelUpLearnset, scope) {}
+
+    public TrainerBattleSession(PartyState playerParty, ValidatedTrainerMetadata definition, PartyState trainerParty,
+        ITrainerActionPolicy actionPolicy)
+        : this(playerParty, definition, trainerParty, actionPolicy, null, "Authored native singles party") {}
+
+    private TrainerBattleSession(PartyState playerParty, ValidatedTrainerMetadata definition, PartyState trainerParty,
+        ITrainerActionPolicy? actionPolicy, IEnumerable<LevelUpMove>? playerLevelUpLearnset, string scope)
     {
         PlayerParty = playerParty ?? throw new ArgumentNullException(nameof(playerParty));
         if (PlayerParty.Active is null) throw new ArgumentException("A trainer battle needs an active player Pokémon.", nameof(playerParty));
-        Definition = TrainerCatalog.Get(trainerSymbol);
+        Definition = definition;
         if(ReferenceEquals(playerParty,trainerParty)||trainerParty.Active is null||trainerParty.Active.IsFainted)throw new ArgumentException("Distinct usable trainer party required.",nameof(trainerParty));
         TrainerParty = trainerParty;PartyGenerationScope=scope;
         _actionPolicy = actionPolicy ?? new SourceBackedTrainerActionPolicy();

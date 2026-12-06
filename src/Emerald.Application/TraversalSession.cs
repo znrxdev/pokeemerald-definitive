@@ -129,7 +129,7 @@ public sealed partial class TraversalSession : IEventWarpService
             o.MovementType.EndsWith("_UP",StringComparison.Ordinal)?Facing.Up:o.MovementType.EndsWith("_LEFT",StringComparison.Ordinal)?Facing.Left:o.MovementType.EndsWith("_RIGHT",StringComparison.Ordinal)?Facing.Right:Facing.Down),
         o.MovementType,ScriptFor(o),"",map.AuthoredPackageId is { } package
             ? $"forge://{package}/{map.Id}/actors/{o.LocalId}" : $"data/maps/{map.Name}/map.json",
-        o.Flag,o.MovementRangeX,o.MovementRangeY)).ToArray();
+        o.Flag,o.MovementRangeX,o.MovementRangeY) { AuthoredVisibility = o.AuthoredVisibility }).ToArray();
     private void EnterMap(bool restoreStable=false,bool preserveSourceMovement002=false)
     {
         // LoadMap/LoadMapFromCameraTransition clear savedMusic before running

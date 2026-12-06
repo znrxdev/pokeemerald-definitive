@@ -21,6 +21,11 @@ public partial class TraversalHost
         try
         {
             await WaitForge(() => _session.SaveBlockedReason is null, "settle package spawn");
+            if (mode.StartsWith("sequence-", StringComparison.Ordinal))
+            {
+                await ProveForgeNativeCampaign(mode);
+                return;
+            }
             bool gameArtwork = _session.Catalogue.Find("MAP_FORGE_CREEK") is not null;
             var garden = _session.Catalogue.Find(gameArtwork ? "MAP_FORGE_CREEK" : ForgeProofGarden)
                 ?? throw new InvalidOperationException("A Forge demonstration is required.");
@@ -199,7 +204,7 @@ public partial class TraversalHost
         await AcknowledgeForgeDialogue(text, image);
     }
 
-    private async Task AcknowledgeForgeDialogue(string text, string image)
+    private async Task AcknowledgeForgeDialogue(string text, string image, bool settle = true)
     {
         await WaitForge(() => _session.Events!.Snapshot.Dialogue?.RawText == text && _campaignOverlay?.DialogueVisible == true,
             "open authored dialogue in the campaign window");
@@ -209,11 +214,12 @@ public partial class TraversalHost
         {
             int printedPage = page;
             await WaitForge(() => _session.Events.Snapshot.Dialogue is { TextComplete: true } box && box.Page == printedPage,
-                "print authored text through campaign playback");
+                "print authored text through campaign playback", frameLimit: 600);
             if (page == 1) await CaptureForgeViewport(image);
             TrainerProofKey(Key.Z);
         }
-        await WaitForge(() => _session.SaveBlockedReason is null && !_session.Events!.RequiresNeutralInput, "finish authored dialogue");
+        if (settle)
+            await WaitForge(() => _session.SaveBlockedReason is null && !_session.Events!.RequiresNeutralInput, "finish authored dialogue");
     }
 
     private async Task ProveTrailNotice(WorldMap orchard)
@@ -332,14 +338,15 @@ public partial class TraversalHost
         source.Behavior == 0x61 ? source with { Behavior = 0 } : source,
         target.Behavior == 0x61 ? target with { Behavior = 0 } : target, direction, source.Elevation) == WorldMovementBlockReason.None;
 
-    private async Task WaitForge(Func<bool> complete, string description)
+    private async Task WaitForge(Func<bool> complete, string description, int frameLimit = 180)
     {
-        for (int frame = 0; frame < 180; frame++)
+        for (int frame = 0; frame < frameLimit; frame++)
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             if (complete()) return;
         }
-        throw new InvalidOperationException($"Forge playtest timed out while attempting to {description}. {_session.Snapshot}");
+        throw new InvalidOperationException($"Forge playtest timed out while attempting to {description}. {_session.Snapshot} " +
+            $"Event={_session.Events?.Snapshot.LastResult}, battle={RawBattle003()?.Phase}, save={_session.SaveBlockedReason}.");
     }
 
     private async Task CaptureForgeViewport(string label)

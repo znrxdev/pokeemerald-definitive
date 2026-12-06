@@ -11,6 +11,7 @@ public sealed class EventContentCatalog
     private readonly IReadOnlyDictionary<string,SourceEventEntry> _events;
     private readonly IReadOnlyDictionary<string,SourceDialogueEntry> _dialogues;
     private readonly IReadOnlyDictionary<string, UnifiedSourceProgram> _authored = new Dictionary<string, UnifiedSourceProgram>();
+    private readonly IReadOnlyDictionary<string, WorldAuthoredTrainer> _trainers = new Dictionary<string, WorldAuthoredTrainer>();
     public bool HasAuthoredPrograms => _authored.Count != 0;
     public bool MovementEnabled { get; }
     public bool TrainerBattlesEnabled { get; }
@@ -24,7 +25,7 @@ public sealed class EventContentCatalog
         _dialogues=bundle.Dialogues.ToDictionary(e=>e.Id,StringComparer.Ordinal);
     }
     internal EventContentCatalog(EventContentCatalog? campaign, IEnumerable<UnifiedSourceProgram> authored,
-        IEnumerable<SourceDialogueEntry> dialogues)
+        IEnumerable<SourceDialogueEntry> dialogues, IReadOnlyDictionary<string, WorldAuthoredTrainer> trainers)
     {
         _events = campaign?._events ?? new Dictionary<string, SourceEventEntry>();
         MovementEnabled = campaign?.MovementEnabled == true;
@@ -32,11 +33,15 @@ public sealed class EventContentCatalog
         SourceObjectsEnabled = campaign?.SourceObjectsEnabled == true;
         SceneServicesEnabled = campaign?.SceneServicesEnabled == true;
         _authored = authored.ToDictionary(program => program.Label, StringComparer.Ordinal);
+        _trainers = trainers;
         var all = new Dictionary<string, SourceDialogueEntry>(campaign?._dialogues ?? new Dictionary<string, SourceDialogueEntry>(), StringComparer.Ordinal);
         foreach (var dialogue in dialogues) all.Add(dialogue.Id, dialogue);
         _dialogues = all;
     }
     public bool IsAuthoredDialogue(string id) => HasAuthoredPrograms && id.StartsWith("forge:", StringComparison.Ordinal);
+    public bool IsAuthoredProgram(string? id) => id is not null && _authored.ContainsKey(id);
+    public bool HasAuthoredTrainers => _trainers.Count != 0;
+    public WorldAuthoredTrainer? AuthoredTrainer(string key) => _trainers.GetValueOrDefault(key);
     public static EventContentCatalog Read(string json)=>new(JsonSerializer.Deserialize<SourceEventBundle>(json,JsonOptions)??throw new InvalidDataException("Empty event bundle."));
     public SourceDialogueEntry Dialogue(string id)=>_dialogues.GetValueOrDefault(id)??throw new InvalidDataException("Missing source dialogue: "+id);
     public UnifiedSourceProgram GetExecutable(string id,WorldState? world=null)

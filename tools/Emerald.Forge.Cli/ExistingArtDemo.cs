@@ -1,4 +1,6 @@
 using Emerald.Content;
+using Emerald.Battle;
+using Emerald.Core;
 using Emerald.Forge.Core;
 
 /// <summary>Constructs a new local authoring demonstration with the game's existing terrain and actor art.</summary>
@@ -8,7 +10,7 @@ internal static class ExistingArtDemo
     private const string Orchard = "MAP_FORGE_ORCHARD";
     private const string Workshop = "MAP_FORGE_WORKSHOP";
 
-    public static ForgeProjectFile Create(string checkout, string output)
+    public static ForgeProjectFile Create(string checkout, string output, bool rangerTrial = false)
     {
         string root = Path.GetFullPath(output);
         var outdoorMap = LegacyWorkspace.Open(checkout, "MAP_PETALBURG_CITY");
@@ -88,6 +90,7 @@ internal static class ExistingArtDemo
         {
             Maps = project.Maps.Select(map => map with { CampaignMusic = map.Id == Workshop ? "MUS_OLDALE" : "MUS_ROUTE101" }).ToArray()
         };
+        if (rangerTrial) project = AddRangerTrial(project);
 
         var assets = new[] { outdoors, route, indoors }.ToDictionary(palette => palette.Tileset.Image, palette => ForgePng.Write(palette.Image));
         var diagnostics = NativeContentValidation.Validate(ForgeWorkspace.Compile(project), asset => assets[asset]);
@@ -115,6 +118,74 @@ internal static class ExistingArtDemo
                 throw;
             }
         });
+    }
+
+    private static NativeProject AddRangerTrial(NativeProject project)
+    {
+        var creek = ForgeWorkspace.Map(project, Creek);
+        var orchard = ForgeWorkspace.Map(project, Orchard);
+        var guide = creek.Events.Single(entry => entry.Id == "guide");
+        var trial = new NativeEvent("ranger-trial",
+        [
+            new MoveActorAction("trail-keeper", [NativeFacing.Right, NativeFacing.Up]),
+            new MoveActorAction("PLAYER", [NativeFacing.Up]),
+            new SayAction("Wait here by the path. Ranger Vale is coming."),
+            new SetActorVisibleAction("ranger-vale", true),
+            new MoveActorAction("ranger-vale",
+                [NativeFacing.Left, NativeFacing.Left, NativeFacing.Left, NativeFacing.Left, NativeFacing.Down]),
+            new FaceActorAction("ranger-vale", NativeFacing.Left),
+            new TrainerBattleAction("ranger-vale", "Well done, trainer.", "Let's test your team."),
+            new MoveActorAction("ranger-vale",
+                [NativeFacing.Up, NativeFacing.Right, NativeFacing.Right, NativeFacing.Right, NativeFacing.Right]),
+            new SetActorVisibleAction("ranger-vale", false),
+            new GiveItemAction((ushort)ItemId.GreatBall, 1, [new SayAction("Your Bag is full. You can still explore the orchard.")]),
+            new MoveActorAction("trail-keeper", [NativeFacing.Down, NativeFacing.Left]),
+            new SetFlagAction("creekside-trial-finished"),
+            new SetVariableAction("creekside-trial-stage", 1),
+            new SayAction("Follow the creek east to practice in the tall grass.")
+        ]);
+        var guideAfterTrial = guide with
+        {
+            Actions = [new IfTrainerDefeatedAction("ranger-vale",
+                [new SayAction("Vale recorded your win. The orchard is to the east.")], guide.Actions)]
+        };
+        creek = creek with
+        {
+            Spawn = new(8, 7),
+            Actors =
+            [
+                .. creek.Actors,
+                new("trail-keeper", new(5, 6), NativeFacing.Right, null, "guide")
+                {
+                    CampaignGraphics = "OBJ_EVENT_GFX_LASS",
+                    VisibleWhen = new("creekside-trial-finished", false)
+                },
+                new("ranger-vale", new(13, 4), NativeFacing.Left, null, "guide")
+                {
+                    CampaignGraphics = "OBJ_EVENT_GFX_MAN_2",
+                    VisibleWhen = new("ranger-on-duty")
+                }
+            ],
+            Events = [guideAfterTrial, trial],
+            StepTriggers =
+            [
+                new("ranger-west", new(7, 6), trial.Id, "creekside-trial-stage", 0),
+                new("ranger-east", new(8, 6), trial.Id, "creekside-trial-stage", 0)
+            ]
+        };
+        orchard = orchard with
+        {
+            Encounters = [new(NativeEncounterMethod.Land, 40,
+                [new((ushort)SpeciesId.Poochyena, 4, 5, 70), new((ushort)SpeciesId.Zigzagoon, 4, 5, 30)])]
+        };
+        return project with
+        {
+            Id = "forge-creekside-ranger",
+            Name = "Creekside Ranger Trial",
+            Maps = project.Maps.Select(map => map.Id == Creek ? creek : map.Id == Orchard ? orchard : map).ToArray(),
+            Trainers = [new("ranger-vale", "Vale", "Ranger",
+                [new((ushort)SpeciesId.Poochyena, 8, [(ushort)MoveId.Tackle])], RewardMoney: 120)]
+        };
     }
 
     private static NativeProject PlaceForestRow(NativeProject project, string map, string palette, int start, int end, int y)

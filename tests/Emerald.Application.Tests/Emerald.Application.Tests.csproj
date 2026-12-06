@@ -82,4 +82,8 @@
     <None Include="../../src/Emerald.Godot/WorldExtensions.json" Link="WestWorld/WorldExtensions.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Emerald.Godot/Events/project-world.json" Link="WestWorld/project-world.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="../fixtures/forge/survey-garden/native-campaign.json" Link="ForgeCampaign/native-campaign.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../fixtures/forge/survey-garden/art/garden.png" Link="ForgeCampaign/art/garden.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

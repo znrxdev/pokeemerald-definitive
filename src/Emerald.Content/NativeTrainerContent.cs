@@ -1,0 +1,8 @@
+namespace Emerald.Content;
+
+public enum NativeTrainerBattleType { Single }
+
+public sealed record NativeTrainerDefinition(string Id, string Name, string ClassName, NativeTrainerMember[] Party,
+    uint RewardMoney = 0, NativeTrainerBattleType BattleType = NativeTrainerBattleType.Single);
+
+public sealed record NativeTrainerMember(ushort Species, byte Level, ushort[]? Moves = null, ushort? HeldItem = null, ushort? Ability = null);
