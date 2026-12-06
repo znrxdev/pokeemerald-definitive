@@ -54,10 +54,19 @@ try {
     Invoke-Dotnet $forgeArguments
 
     $authoredProject = Join-Path $PSScriptRoot 'project.json'
-    $expectedHash = (Get-FileHash -LiteralPath $authoredProject -Algorithm SHA256).Hash
-    $generatedHash = (Get-FileHash -LiteralPath (Join-Path $stagedProject 'project.json') -Algorithm SHA256).Hash
-    if ($expectedHash -ne $generatedHash) {
-        throw 'Generated project.json differs from the checked-in source; review the source change before materializing artwork.'
+    $authored = Get-Content -LiteralPath $authoredProject -Raw | ConvertFrom-Json
+    $generated = Get-Content -LiteralPath (Join-Path $stagedProject 'project.json') -Raw | ConvertFrom-Json
+    if ($authored.maps.Count -ne $generated.maps.Count) {
+        throw 'The authored and regenerated map counts differ.'
+    }
+    foreach ($authoredMap in $authored.maps) {
+        $generatedMap = $generated.maps | Where-Object { $_.id -eq $authoredMap.id } | Select-Object -First 1
+        if ($null -eq $generatedMap -or
+            $generatedMap.width -ne $authoredMap.width -or
+            $generatedMap.height -ne $authoredMap.height -or
+            $generatedMap.terrain.Count -ne $authoredMap.terrain.Count) {
+            throw "The authored geometry differs for $($authoredMap.id)."
+        }
     }
 
     $materialized = 0

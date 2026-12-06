@@ -15490,7 +15490,129 @@
         0,
         0
       ],
-      "actors": [],
+      "actors": [
+        {
+          "id": "route104-briney-girl",
+          "at": {
+            "x": 25,
+            "y": 49
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "route104-briney-girl-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_GIRL_2"
+        },
+        {
+          "id": "route104-bug-catcher",
+          "at": {
+            "x": 15,
+            "y": 60
+          },
+          "facing": "left",
+          "tile": null,
+          "event": "route104-bug-catcher-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_BUG_CATCHER"
+        },
+        {
+          "id": "route104-boy-one",
+          "at": {
+            "x": 27,
+            "y": 63
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "route104-boy-one-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_BOY_1"
+        },
+        {
+          "id": "route104-woman",
+          "at": {
+            "x": 30,
+            "y": 50
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "route104-woman-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_WOMAN_2"
+        },
+        {
+          "id": "route104-girl-two",
+          "at": {
+            "x": 28,
+            "y": 74
+          },
+          "facing": "up",
+          "tile": null,
+          "event": "route104-girl-two-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_GIRL_3"
+        },
+        {
+          "id": "route104-berry-expert",
+          "at": {
+            "x": 37,
+            "y": 8
+          },
+          "facing": "left",
+          "tile": null,
+          "event": "route104-chesto-berry-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_EXPERT_F"
+        },
+        {
+          "id": "route104-pp-up",
+          "at": {
+            "x": 39,
+            "y": 15
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "route104-pp-up-item",
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+        },
+        {
+          "id": "route104-poke-ball",
+          "at": {
+            "x": 29,
+            "y": 53
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "route104-poke-ball-item",
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+        },
+        {
+          "id": "route104-x-accuracy",
+          "at": {
+            "x": 37,
+            "y": 22
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "route104-x-accuracy-item",
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+        },
+        {
+          "id": "route104-potion",
+          "at": {
+            "x": 5,
+            "y": 8
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "route104-potion-item",
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+        },
+        {
+          "id": "route104-boy-two",
+          "at": {
+            "x": 5,
+            "y": 26
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "route104-boy-two-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_BOY_2"
+        }
+      ],
       "connections": [],
       "warps": [
         {
@@ -15574,7 +15696,129 @@
           "oneWay": false
         }
       ],
-      "events": []
+      "events": [
+        {
+          "id": "route104-briney-girl-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Mr. Briney lives in the seaside cottage."
+            }
+          ]
+        },
+        {
+          "id": "route104-bug-catcher-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "The sea is beautiful, but the path beneath it is dangerous."
+            }
+          ]
+        },
+        {
+          "id": "route104-boy-one-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "If a wild Pokemon is weak, throw a Poke Ball!"
+            }
+          ]
+        },
+        {
+          "id": "route104-woman-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Only throw Poke Balls at wild Pokemon."
+            }
+          ]
+        },
+        {
+          "id": "route104-girl-two-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "I am not a trainer, but I will not stand in your way."
+            }
+          ]
+        },
+        {
+          "id": "route104-chesto-berry-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Chesto Berry reward pending native item support."
+            }
+          ]
+        },
+        {
+          "id": "route104-pp-up-item",
+          "actions": [
+            {
+              "action": "say",
+              "text": "This location contains a PP Up pickup pending native item-catalog support."
+            }
+          ]
+        },
+        {
+          "id": "route104-poke-ball-item",
+          "actions": [
+            {
+              "action": "say",
+              "text": "You found a Poke Ball."
+            },
+            {
+              "action": "giveItem",
+              "item": 1,
+              "quantity": 1,
+              "ifFull": null
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_ITEM_ROUTE_104_POKE_BALL",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "route104-x-accuracy-item",
+          "actions": [
+            {
+              "action": "say",
+              "text": "This location contains an X Accuracy pickup pending native item-catalog support."
+            }
+          ]
+        },
+        {
+          "id": "route104-potion-item",
+          "actions": [
+            {
+              "action": "say",
+              "text": "You found a Potion."
+            },
+            {
+              "action": "giveItem",
+              "item": 28,
+              "quantity": 1,
+              "ifFull": null
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_ITEM_ROUTE_104_POTION",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "route104-boy-two-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "These TMs are useful, but they can run out."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "MAP_PETALBURG_WOODS",
@@ -24053,7 +24297,107 @@
         0,
         0
       ],
-      "actors": [],
+      "actors": [
+        {
+          "id": "woods-boy-one",
+          "at": {
+            "x": 15,
+            "y": 19
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "woods-boy-one-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_BOY_2"
+        },
+        {
+          "id": "woods-boy-two",
+          "at": {
+            "x": 30,
+            "y": 34
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "woods-boy-two-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_BOY_3"
+        },
+        {
+          "id": "woods-girl",
+          "at": {
+            "x": 33,
+            "y": 5
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "woods-miracle-seed-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_GIRL_2"
+        },
+        {
+          "id": "woods-great-ball",
+          "at": {
+            "x": 45,
+            "y": 7
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "woods-great-ball-item",
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+        },
+        {
+          "id": "woods-x-attack",
+          "at": {
+            "x": 35,
+            "y": 20
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "woods-x-attack-item",
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+        },
+        {
+          "id": "woods-ether",
+          "at": {
+            "x": 4,
+            "y": 8
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "woods-ether-item",
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+        },
+        {
+          "id": "woods-paralyze-heal",
+          "at": {
+            "x": 4,
+            "y": 26
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "woods-paralyze-heal-item",
+          "campaignGraphics": "OBJ_EVENT_GFX_ITEM_BALL"
+        },
+        {
+          "id": "woods-cuttable-tree-west-one",
+          "at": {
+            "x": 19,
+            "y": 10
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "woods-cuttable-tree-one",
+          "campaignGraphics": "OBJ_EVENT_GFX_CUTTABLE_TREE"
+        },
+        {
+          "id": "woods-cuttable-tree-west-two",
+          "at": {
+            "x": 19,
+            "y": 11
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "woods-cuttable-tree-two",
+          "campaignGraphics": "OBJ_EVENT_GFX_CUTTABLE_TREE"
+        }
+      ],
       "connections": [],
       "warps": [
         {
@@ -24117,7 +24461,133 @@
           "oneWay": false
         }
       ],
-      "events": []
+      "events": [
+        {
+          "id": "woods-boy-one-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Stay out of the tall grass unless you are ready for wild Pokemon."
+            }
+          ]
+        },
+        {
+          "id": "woods-boy-two-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Look closely in the forest. Hidden items are easy to miss."
+            }
+          ]
+        },
+        {
+          "id": "woods-miracle-seed-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "This Miracle Seed reward is pending native item-catalog support."
+            }
+          ]
+        },
+        {
+          "id": "woods-great-ball-item",
+          "actions": [
+            {
+              "action": "say",
+              "text": "You found a Great Ball."
+            },
+            {
+              "action": "giveItem",
+              "item": 2,
+              "quantity": 1,
+              "ifFull": null
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_ITEM_PETALBURG_WOODS_GREAT_BALL",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "woods-x-attack-item",
+          "actions": [
+            {
+              "action": "say",
+              "text": "You found an X Attack."
+            },
+            {
+              "action": "giveItem",
+              "item": 121,
+              "quantity": 1,
+              "ifFull": null
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_ITEM_PETALBURG_WOODS_X_ATTACK",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "woods-ether-item",
+          "actions": [
+            {
+              "action": "say",
+              "text": "You found an Ether."
+            },
+            {
+              "action": "giveItem",
+              "item": 49,
+              "quantity": 1,
+              "ifFull": null
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_ITEM_PETALBURG_WOODS_ETHER",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "woods-paralyze-heal-item",
+          "actions": [
+            {
+              "action": "say",
+              "text": "You found a Paralyze Heal."
+            },
+            {
+              "action": "giveItem",
+              "item": 44,
+              "quantity": 1,
+              "ifFull": null
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_ITEM_PETALBURG_WOODS_PARALYZE_HEAL",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "woods-cuttable-tree-one",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Cut and obstacle clearing are pending."
+            }
+          ]
+        },
+        {
+          "id": "woods-cuttable-tree-two",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Cut and obstacle clearing are pending."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "MAP_ROUTE104_MR_BRINEYS_HOUSE",
@@ -24466,7 +24936,30 @@
         3,
         3
       ],
-      "actors": [],
+      "actors": [
+        {
+          "id": "briney-house-briney",
+          "at": {
+            "x": 5,
+            "y": 3
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "briney-house-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_EXPERT_M"
+        },
+        {
+          "id": "briney-house-peeko",
+          "at": {
+            "x": 6,
+            "y": 3
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "briney-house-peeko-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_WINGULL"
+        }
+      ],
       "connections": [],
       "warps": [
         {
@@ -24490,7 +24983,26 @@
           "oneWay": true
         }
       ],
-      "events": []
+      "events": [
+        {
+          "id": "briney-house-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Mr. Briney: I will take you where the sea road leads."
+            }
+          ]
+        },
+        {
+          "id": "briney-house-peeko-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Peeko looks healthy and ready to travel."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "MAP_ROUTE104_PRETTY_PETAL_FLOWER_SHOP",
@@ -25061,7 +25573,41 @@
         3,
         3
       ],
-      "actors": [],
+      "actors": [
+        {
+          "id": "flower-shop-owner",
+          "at": {
+            "x": 0,
+            "y": 3
+          },
+          "facing": "right",
+          "tile": null,
+          "event": "flower-shop-owner-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_WOMAN_2"
+        },
+        {
+          "id": "flower-shop-wailmer-girl",
+          "at": {
+            "x": 7,
+            "y": 3
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "flower-shop-wailmer-girl-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_GIRL_3"
+        },
+        {
+          "id": "flower-shop-berry-girl",
+          "at": {
+            "x": 11,
+            "y": 6
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "flower-shop-berry-girl-talk",
+          "campaignGraphics": "OBJ_EVENT_GFX_GIRL_1"
+        }
+      ],
       "connections": [],
       "warps": [
         {
@@ -25085,7 +25631,35 @@
           "oneWay": true
         }
       ],
-      "events": []
+      "events": [
+        {
+          "id": "flower-shop-owner-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Welcome to the Pretty Petal Flower Shop."
+            }
+          ]
+        },
+        {
+          "id": "flower-shop-wailmer-girl-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "I am taking care of the flowers and my Wailmer Pail."
+            }
+          ]
+        },
+        {
+          "id": "flower-shop-berry-girl-talk",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Plant berries on soft soil and tend them until they grow."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

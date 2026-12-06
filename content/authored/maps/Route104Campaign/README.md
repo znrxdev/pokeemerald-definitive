@@ -2,7 +2,11 @@
 
 This editable Emerald Forge project preserves the recovered historical layouts for Route 104, Petalburg Woods, Mr. Briney's House, and Pretty Petal Flower Shop. Route 104 remains one native 40x80 map; South and North are campaign segments, not separate map identities.
 
-The project contains the exact imported geometry, visual layers, terrain, collision, elevation, and internal warps. The two-tile doors in each interior share one exterior destination; the second interior warp is explicitly one-way to represent that source relationship. External campaign links, actors, scripts, encounters, and event triggers are not included yet. This is a geometry increment, not a complete playable campaign package.
+The project contains the exact imported geometry, visual layers, terrain, collision, elevation, and internal warps. The two-tile doors in each interior share one exterior destination; the second interior warp is explicitly one-way to represent that source relationship.
+
+It now also includes ordinary native NPC and item-pickup content for Route 104, Petalburg Woods, Mr. Briney's House, and the flower shop. These actors use campaign graphics and native dialogue/give-item actions. Unsupported historical rewards are left as explicit pending limitations rather than simulated successes.
+
+External campaign links and the full Team Aqua scene remain incomplete. The Team Aqua encounter still requires a native trainer-battle action, scripted actor movement, persistent visibility, and save-backed post-battle state. Wild encounter tables, trainer teams, and several historical item IDs are represented in the integration handoff and source inspection, but are not invented into the native schema.
 
 ## Local artwork
 
