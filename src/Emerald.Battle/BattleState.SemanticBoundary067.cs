@@ -20,10 +20,8 @@ public sealed partial class BattleState
             SourcePowerRules067.MegaLauncherApplies(move, members[actor].Pokemon.AbilityId) &&
             members.Any(member => member.Hp > 0 && member.Pokemon.AbilityId == SourceRecoilRules067.Gas))
             throw new NotSupportedException("Targeted recovery under ability suppression requires source review; no command committed.");
-        if (move == MoveId.Rollout && members[actor].Pokemon.AbilityId == 54)
+        if (move == MoveId.Rollout && members[actor].Pokemon.AbilityId == SourceTruantRules.Truant)
             throw new NotSupportedException("Rollout with Truant requires its source canceler; no command committed.");
-        if (data.RequiresRecharge && members[actor].Pokemon.AbilityId == 54)
-            throw new NotSupportedException("Recharge with Truant requires its source canceler; no command committed.");
         if (SourceMoveSupplement107.Flag(move, "danceMove")
             && members.Where((_, id) => id != actor).Any(p => p.Hp > 0 && p.Pokemon.AbilityId == 216))
             throw new NotSupportedException("Move copying by Dancer requires its source phase; no command committed.");
@@ -66,7 +64,7 @@ public sealed partial class BattleState
             if(members[id].HeldItem==ItemId.PechaBerry&&(data.Effect is PrimaryStatusCondition.Poison or PrimaryStatusCondition.ToxicPoison||data.SecondaryEffects?.Any(e=>e.Kind is SecondaryEffectKind.Poison or SecondaryEffectKind.Toxic)==true))
                 throw new NotSupportedException("Pecha status-cure timing requires its source callback; no command committed.");
             ushort ability=members[id].Pokemon.AbilityId;
-            if(SourceMoveSupplement107.Flag(move, "magicCoatAffected") &&
+            if((move == MoveId.Yawn || SourceMoveSupplement107.Flag(move, "magicCoatAffected")) &&
                 ability==SourceHazardRules067.Ability("ABILITY_MAGIC_BOUNCE"))
                 throw new NotSupportedException("Reflecting this move with Magic Bounce requires its target callback; no command committed.");
             SourceMoveSupplement107.RequireWindTarget(move,ability);

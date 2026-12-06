@@ -427,9 +427,9 @@ public sealed partial class StudioMain
 
     private void ShowMapEncounters()
     {
-        if (_source is not { } source || ActiveMap is not { } map) return;
+        if (ActiveMap is not { } map) return;
         _encounterMapId = map.Id;
-        NativeWildEncounterTable? table = map.Encounters?.FirstOrDefault();
+        NativeWildEncounterTable? table = map.Encounters?.FirstOrDefault(item => item.Method == NativeEncounterMethod.Land);
         _encounterRate.Value = table?.Rate ?? 180;
         _encounterSlotDraft = table?.Slots.ToList() ?? [];
         _encounterNotice.Text = "";
@@ -514,11 +514,20 @@ public sealed partial class StudioMain
         if (_source is not { } source || _encounterMapId is not { } mapId) return;
         NativeMap? map = source.Project.Maps.FirstOrDefault(item => item.Id == mapId);
         if (map is null) return;
-        NativeWildEncounterTable[]? tables = _encounterSlotDraft.Count == 0 ? null :
-            [new NativeWildEncounterTable(NativeEncounterMethod.Land, (int)_encounterRate.Value, _encounterSlotDraft.ToArray())];
+        var tables = map.Encounters?.ToList() ?? [];
+        int land = tables.FindIndex(table => table.Method == NativeEncounterMethod.Land);
+        if (_encounterSlotDraft.Count > 0)
+        {
+            var edited = new NativeWildEncounterTable(NativeEncounterMethod.Land, (int)_encounterRate.Value, _encounterSlotDraft.ToArray());
+            if (land >= 0) tables[land] = edited;
+            else tables.Add(edited);
+        }
+        else if (land >= 0) tables.RemoveAt(land);
         NativeProject draft = source.Project with
         {
-            Maps = source.Project.Maps.Select(item => item.Id == mapId ? item with { Encounters = tables } : item).ToArray()
+            Maps = source.Project.Maps.Select(item => item.Id == mapId
+                ? item with { Encounters = tables.Count == 0 ? null : tables.ToArray() }
+                : item).ToArray()
         };
         var validation = ForgeWorkspace.Validate(source with { Project = draft });
         var existing = ForgeWorkspace.Validate(source);

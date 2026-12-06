@@ -11,6 +11,7 @@ public static class SourceFixedStrikes067
     private static readonly Profile Data=Load();
     private static readonly IReadOnlyDictionary<MoveId,int> Counts=Data.Moves.ToDictionary(r=>(MoveId)r.Id,r=>r.Count);
     public static bool SupportsAbility(ushort ability) => ability is SourceSpeciesAbilityRules110.Moxie
+        or SourceSpeciesAbilityRules110.CompoundEyes
         || ability == SourceContactRules067.EffectSpore || Data.SupportedAbilities.Values.Contains(ability);
     private static Profile Load()
     {

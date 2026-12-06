@@ -1,0 +1,24 @@
+using Emerald.Content;
+
+internal static class NativeCampaignPlaytest
+{
+    private const string Prefix = "--native-campaign-proof=";
+
+    public static string? Read(string[] args, InstalledNativeCampaign? installation)
+    {
+        var option = args.SingleOrDefault(argument => argument.StartsWith(Prefix, StringComparison.Ordinal));
+        if (option is null) return null;
+        string phase = option[Prefix.Length..];
+        var root = new DirectoryInfo(Path.GetTempPath()).Parent;
+        string? evidence = args.SingleOrDefault(argument => argument.StartsWith("--evidence-dir=", StringComparison.Ordinal))?[15..];
+        if (phase is not ("write" or "read") || root is null || !root.Name.StartsWith("EmeraldTesting-", StringComparison.Ordinal) ||
+            args.Contains("--developer-mode", StringComparer.Ordinal) || ForgeLaunch.Requested(args) ||
+            !args.Contains("--save-dir=" + Path.Combine(root.FullName, "saves"), StringComparer.OrdinalIgnoreCase) ||
+            !args.Contains("--preferences-dir=" + Path.Combine(root.FullName, "preferences"), StringComparer.OrdinalIgnoreCase) ||
+            evidence is null || !Path.GetFullPath(evidence).StartsWith(root.FullName + Path.DirectorySeparatorChar + "run-",
+                StringComparison.OrdinalIgnoreCase) ||
+            installation?.Packages.Any(package => package.Project.Id == "forge-creekside-composition") != true)
+            throw new InvalidOperationException("Native campaign proof requires the private launcher and the Creekside deployment fixture.");
+        return phase;
+    }
+}

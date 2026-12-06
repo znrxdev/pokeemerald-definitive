@@ -32,6 +32,9 @@ public sealed partial class BattleState
     }
     private static void PreflightAccuracyContext067(IReadOnlyList<BattleParticipant067> members)
     {
+        if (members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId == SourceTruantRules.Truant) &&
+            members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId == SourceAccuracyRules067.NeutralizingGas))
+            throw new NotSupportedException("Truant under ability suppression requires the ability-change phase.");
         if (members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId == SourceShedSkinRules106.Ability) &&
             members.Any(p => p.Hp > 0 && p.Pokemon.AbilityId == SourceAccuracyRules067.NeutralizingGas))
             throw new NotSupportedException("Shed Skin under field ability suppression is outside the reviewed ordinary phase; no state committed.");

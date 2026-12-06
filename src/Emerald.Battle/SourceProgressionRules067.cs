@@ -21,7 +21,9 @@ public static class SourceProgressionRules067
         using var original=new MemoryStream();stream.CopyTo(original);
         var bytes=original.ToArray();
         var data=JsonSerializer.Deserialize<Document>(bytes)??throw new InvalidDataException("Empty source progression data.");
-        if(!data.Species.Select(row=>(SpeciesId)row.Id).Order().SequenceEqual(Enum.GetValues<SpeciesId>().Order()))
+        var historicalSpecies = data.Species.Select(row => (SpeciesId)row.Id).ToHashSet();
+        if(historicalSpecies.Count!=data.Species.Length||historicalSpecies.Any(id=>!Enum.IsDefined(id))||
+            Enum.GetValues<SpeciesId>().Any(id=>!historicalSpecies.Contains(id)&&SourceEvolutionRules105.Learnset(id) is null))
             throw new InvalidDataException("The historical progression species set changed.");
         using var waterStream=typeof(SourceProgressionRules067).Assembly.GetManifestResourceStream("Emerald.Battle.Data.water-progression-002.json")
             ??throw new InvalidDataException("Missing water progression data.");

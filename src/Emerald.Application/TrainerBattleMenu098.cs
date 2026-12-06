@@ -204,6 +204,7 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
         var turn = events.SubmitTrainerMove098(owner, move, activateForm);
         _phase = "Message";
         _message = turn is null && activateForm ? "Mega Evolution is unavailable for this turn."
+            : turn is { Player.LoafedAround: true } ? "Your Pokémon is loafing around!"
             : turn is { Player.Recharged: true } ? "Your Pokémon must recharge!" : "The turn has resolved.";
         _move = 0;
     }

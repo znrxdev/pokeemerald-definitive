@@ -7,9 +7,9 @@ public readonly record struct WorldEncounterSlot(SpeciesId Species, byte MinLeve
 
 public sealed record WorldEncounterTable(int Rate, IReadOnlyList<WorldEncounterSlot> Slots)
 {
-    internal static WorldEncounterTable? LandFor(NativeMap map) =>
-        map.Encounters?.SingleOrDefault(table => table.Method == NativeEncounterMethod.Land) is { } land
-        ? new(land.Rate, Array.AsReadOnly(land.Slots.Select(slot =>
+    internal static WorldEncounterTable? For(NativeMap map, NativeEncounterMethod method) =>
+        map.Encounters?.SingleOrDefault(table => table.Method == method) is { } encounters
+        ? new(encounters.Rate, Array.AsReadOnly(encounters.Slots.Select(slot =>
             new WorldEncounterSlot((SpeciesId)slot.Species, slot.MinLevel, slot.MaxLevel, slot.Weight)).ToArray()))
         : null;
 }

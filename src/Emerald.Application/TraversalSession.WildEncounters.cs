@@ -43,7 +43,8 @@ public sealed partial class TraversalSession
             // a fainted lead. Battle still uses the first usable participant.
             var active = Party.Active is { IsFainted: false } member ? member : Party.Slots[usable[0]]!;
             var result = _wildEncounters.Step(_world.CurrentMap, behavior, Party.Slots[0] ?? active,
-                repelSteps: _world.GetVar("VAR_REPEL_STEP_COUNT"), surfing: surfing, authoredLand: map.LandEncounters);
+                repelSteps: _world.GetVar("VAR_REPEL_STEP_COUNT"), surfing: surfing,
+                authoredLand: map.LandEncounters, authoredWater: map.WaterEncounters);
             var observation = new WildEncounterObservation001(_tick, _step, _world.CurrentMap, _world.Position.X,
                 _world.Position.Y, behavior, result);
             if (result.Opponent is not { } opponent)
@@ -53,7 +54,7 @@ public sealed partial class TraversalSession
                 return;
             }
             var terrain = surfing ? CampaignBattleTerrainRules002.ForSurfTile(behavior) : CampaignBattleTerrain002.Grass;
-            ushort? region = map.LandEncounters is not null
+            ushort? region = (surfing ? map.WaterEncounters : map.LandEncounters) is not null
                 ? CampaignSummaryMetadata005.Instance.LocationId(map) ?? ushort.MaxValue : null;
             BeginFieldEncounter(opponent, terrain, region);
             _wildObservations.Add(observation);

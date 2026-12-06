@@ -22,6 +22,7 @@ public partial class TraversalHost
             else if (_developerFieldProof == "ordinary-encounters") await VerifyOrdinaryFieldEncounters();
             else if (_developerFieldProof == "battle-lifecycle") await VerifyDeveloperBattleLifecycle();
             else if (_developerFieldProof == "fixed-damage") await VerifyDeveloperFixedDamage();
+            else if (_developerFieldProof == "slakoth") await VerifySlakothBattle();
             else if (_developerFieldProof == "rematch") await VerifyDeveloperRematch();
             else if (_developerFieldProof is "evolution-battle" or "evolution-trainer")
                 await VerifyBattleEvolution(trainer: _developerFieldProof == "evolution-trainer");

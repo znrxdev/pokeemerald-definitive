@@ -40,7 +40,7 @@ public static class MoveParityCatalog
         .OrderBy(x => x.Id)
         .Select(metadata =>
         {
-            var hasMechanic = MoveCatalog.TryGet((MoveId)metadata.Id, out _);
+            var hasMechanic = BattleState.HasPrimaryHandler((MoveId)metadata.Id);
             var classification = metadata.SupportStatus switch
             {
                 MoveSupportStatus.ParityTested when hasMechanic => MoveParityClassification.SourceParityTested,

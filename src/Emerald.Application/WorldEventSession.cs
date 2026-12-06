@@ -158,7 +158,10 @@ public sealed partial class WorldEventSession
             return Begin(npc.Definition.ScriptSymbol,npc.Definition,npc.Definition.LocalId);
         }
         var map=_world.Maps.Find(_world.CurrentMap)!;
-        if (map.AuthoredPackageId is not null) return Result(false, "NoEventInFront");
+        if (map.AuthoredPackageId is not null)
+            return _content.SceneServicesEnabled && _surfCheck002?.Invoke().Allowed == true
+                ? Begin("EventScript_UseSurf", null, "Water")
+                : Result(false, "NoEventInFront");
         using var json=JsonDocument.Parse(map.OriginalHeaderJson);
         string? rejectedBackground=null;
         foreach(var bg in json.RootElement.GetProperty("bg_events").EnumerateArray())

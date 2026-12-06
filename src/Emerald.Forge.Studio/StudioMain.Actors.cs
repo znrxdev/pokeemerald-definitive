@@ -248,6 +248,7 @@ public sealed partial class StudioMain : Control
         var actor = new NativeActor(id, new((int)_actorX.Value, (int)_actorY.Value), (NativeFacing)_actorFacing.GetSelectedId(), tile, eventId)
         {
             CampaignGraphics = sprite,
+            TrainerSight = _editedActor?.TrainerSight,
             VisibleWhen = _actorHasVisibility.ButtonPressed
                 ? new NativeActorVisibility(_actorVisibilityFlag.Text.Trim(), _actorVisibilityValue.ButtonPressed)
                 : null

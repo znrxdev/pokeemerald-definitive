@@ -9,20 +9,42 @@ public static partial class NativeContentValidation
     {
         if (map.CampaignRegion is { } region && !IsCatalogId(region, "MAPSEC_"))
             error("campaign-region-id", at, "Use a MAPSEC_ symbol for the capture location.");
+        if (map.CampaignMapType is { } mapType && !Enum.IsDefined(mapType))
+            error("campaign-map-type", at, "Choose town, city or route for outdoor field interactions.");
         if (map.Encounters is not { Length: > 0 } tables) return;
-        if (tables is not [{ Method: NativeEncounterMethod.Land } land])
+        if (tables.Length > 2)
         {
-            error("encounter-method", $"{at}/encounters", "Provide a single land table. Other encounter methods are unavailable.");
+            error("encounter-method", $"{at}/encounters", "Provide at most one land table and one water table.");
             return;
         }
 
-        const string grassMessage = "Land encounters need at least one walkable grass cell.";
-        string path = $"{at}/encounters/0";
-        if (!map.Terrain.Where((terrain, index) => terrain == NativeTerrain.Grass && map.ElevationAt(index) != 15).Any())
-            error("encounter-terrain", path, grassMessage);
-        if (land.Rate is < 1 or > 180)
-            error("encounter-rate", path, "Use a land encounter rate from 1 to 180.");
-        if (land.Slots is not { Length: >= 1 and <= 32 } slots)
+        var methods = new HashSet<NativeEncounterMethod>();
+        for (int index = 0; index < tables.Length; index++)
+        {
+            string path = $"{at}/encounters/{index}";
+            var table = tables[index];
+            if (table is null || !Enum.IsDefined(table.Method) || !methods.Add(table.Method))
+            {
+                error("encounter-method", path, "Provide at most one land table and one water table.");
+                continue;
+            }
+            bool water = table.Method == NativeEncounterMethod.Water;
+            if (water && map.CampaignMapType is null)
+                error("encounter-map-type", path, "Water encounters need an outdoor campaignMapType (town, city or route).");
+            if (!map.Terrain.Where((cell, cellIndex) => map.ElevationAt(cellIndex) != 15 &&
+                (water ? cell is NativeTerrain.Water or NativeTerrain.DeepWater or NativeTerrain.OceanWater :
+                    cell == NativeTerrain.Grass)).Any())
+                error("encounter-terrain", path, water ? "Water encounters need at least one ordinary water cell." :
+                    "Land encounters need at least one walkable grass cell.");
+            ValidateEncounterTable(table, path, error);
+        }
+    }
+
+    private static void ValidateEncounterTable(NativeWildEncounterTable table, string path, Action<string, string, string> error)
+    {
+        if (table.Rate is < 1 or > 180)
+            error("encounter-rate", path, "Use an encounter rate from 1 to 180.");
+        if (table.Slots is not { Length: >= 1 and <= 32 } slots)
         {
             error("encounter-slots", path, "Provide 1 to 32 encounter slots.");
             return;
@@ -64,7 +86,12 @@ public static partial class NativeContentValidation
                 .Where(level => level > slot.MinLevel && level <= slot.MaxLevel).Distinct();
             var seed = new Sfc32Random(1);
             foreach (byte level in changes.Prepend(slot.MinLevel))
-                _ = SourceProgressionRules067.CreateOrdinaryWild(species, level, ref seed);
+            {
+                var wild = SourceProgressionRules067.CreateOrdinaryWild(species, level, ref seed);
+                foreach (var move in wild.Moves)
+                    if (!BattleState.HasPrimaryHandler((MoveId)move.MoveId))
+                        throw new NotSupportedException($"Move {move.MoveId} has no battle handler at level {level}.");
+            }
         }
         catch (Exception ex) when (ex is KeyNotFoundException or ArgumentException or NotSupportedException)
         {

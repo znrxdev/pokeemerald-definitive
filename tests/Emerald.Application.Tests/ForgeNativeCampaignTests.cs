@@ -209,6 +209,88 @@ public sealed class ForgeNativeCampaignTests
     }
 
     [Fact]
+    public void NativeGrassSlakothCanBeCaughtAndRestoredThroughCampaignSave()
+    {
+        var project = Project();
+        var map = project.Maps[0];
+        project.Maps[0] = map with
+        {
+            CampaignRegion = "MAPSEC_PETALBURG_WOODS",
+            Encounters = [new(NativeEncounterMethod.Land, 180, [new((ushort)SpeciesId.Slakoth, 5, 6, 100)])]
+        };
+        Assert.Empty(Validate(project));
+        var (maps, events, reset, scripts, doors) = LegalNewGameTests.Content();
+        var native = NativeWorldAdapter.Adapt(project, new string('a', 64), maps.Maps, events);
+        var session = NewGameSessionFactory.Create(native.Maps, native.Events, new("HOENN", PlayerAvatar.Brendan),
+            reset, scripts, doors, _ => WarpResourceStatus.Available, new(TextSpeed.Instant), 1, new WorldClock(() => 0));
+        session.PrepareForgeCampaign(new MapPosition(map.Id, 6, 6), _ => false);
+        foreach (var item in new[] { ItemId.PokeBall, ItemId.GreatBall, ItemId.PremierBall })
+            Assert.True(session.GameState.Inventory.TryRemove(item, session.GameState.Inventory.Count(item)));
+
+        for (int attempt = 0; attempt < 24 && session.WildMenu is null; attempt++)
+        {
+            Facing direction = session.WorldSnapshot.Position.X == 6 ? Facing.Right : Facing.Left;
+            long step = session.Snapshot.StepId;
+            Wait(session, () => session.Snapshot.StepId > step, () => session.Tick(direction));
+            Wait(session, () => session.Snapshot.Phase == "Idle");
+        }
+        var battle = Assert.IsType<EncounterBattleMenu067>(session.WildMenu);
+        Assert.Equal(SpeciesId.Slakoth, battle.Snapshot.Opponent);
+        var at = session.WorldSnapshot.Position;
+        int count = session.Party.Count;
+        ushort balls = session.GameState.Inventory.Count(ItemId.MasterBall);
+
+        Press(CampaignBattleCommand.Right);
+        Press(CampaignBattleCommand.Confirm);
+        Press(CampaignBattleCommand.Right);
+        Press(CampaignBattleCommand.Confirm);
+        Press(CampaignBattleCommand.Confirm);
+        for (int i = 0; session.WildMenu is { } menu && i < 12; i++)
+            Press(menu.Phase == "CaptureNameQuestion" ? CampaignBattleCommand.Cancel : CampaignBattleCommand.Confirm);
+        Assert.Null(session.WildMenu);
+        Assert.Equal(at, session.WorldSnapshot.Position);
+        Assert.Equal(balls - 1, session.GameState.Inventory.Count(ItemId.MasterBall));
+        Assert.Equal(count + 1, session.Party.Count);
+        var caught = Assert.Single(session.Party.Slots, member => member?.Pokemon.Species == SpeciesId.Slakoth)!;
+        Assert.Equal(SourceTruantRules.Truant, caught.Pokemon.AbilityId);
+        Assert.Equal((byte)ItemId.MasterBall, caught.Origin005!.BallId);
+        Assert.Contains(caught.Moves, move => (MoveId)move.MoveId == MoveId.Yawn);
+        Wait(session, () => session.SaveBlockedReason is null);
+        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session)));
+        Assert.Equal(at, restored.WorldSnapshot.Position);
+        Assert.Contains(restored.Party.Slots, member => member?.Personality == caught.Personality);
+
+        void Press(CampaignBattleCommand command)
+        {
+            var view = session.WildMenu!.Snapshot;
+            Assert.True(session.SubmitWildCommand(view.ExecutionId, view.Revision, command), $"{view.Phase}: {command}");
+        }
+    }
+
+    [Fact]
+    public void AuthoredLedgeUsesTheOrdinaryJumpAndRejectsReverseTraversal()
+    {
+        var project = Project();
+        var map = project.Maps[0];
+        var ledge = new NativePoint(3, 4);
+        map.Terrain[map.Index(ledge)] = NativeTerrain.LedgeUp;
+        project.Maps[0] = map with { StepTriggers = null };
+        Assert.Empty(Validate(project));
+        var game = Start(project, 3);
+        game.Tick(Facing.Up);
+        Assert.Equal("LedgeJump", game.Snapshot.Phase);
+        Wait(game, () => game.Snapshot.Phase == "Idle");
+        Assert.Equal(new MapPosition(map.Id, 3, 3), game.WorldSnapshot.Position);
+        Assert.Equal(1, game.Snapshot.CompletedSteps);
+        for (int tick = 0; tick < TraversalSession.TurnTicks + 3; tick++) game.Tick(Facing.Down);
+        Assert.Equal(new MapPosition(map.Id, 3, 3), game.WorldSnapshot.Position);
+        Assert.Equal(1, game.Snapshot.CompletedSteps);
+
+        map.Terrain[map.Index(new(3, 3))] = NativeTerrain.Blocked;
+        Assert.Contains(Validate(project), issue => issue.Code == "ledge-landing");
+    }
+
+    [Fact]
     public void StudioAuthoredSceneFieldsSurviveNativeProjectRoundTrip()
     {
         var project = Project();

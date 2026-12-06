@@ -37,6 +37,34 @@
   },
   "Species": [
     {
+      "Id": 129,
+      "WeightHectograms": 100
+    },
+    {
+      "Id": 130,
+      "WeightHectograms": 2350
+    },
+    {
+      "Id": 287,
+      "WeightHectograms": 240
+    },
+    {
+      "Id": 288,
+      "WeightHectograms": 465
+    },
+    {
+      "Id": 289,
+      "WeightHectograms": 1305
+    },
+    {
+      "Id": 290,
+      "WeightHectograms": 55
+    },
+    {
+      "Id": 291,
+      "WeightHectograms": 120
+    },
+    {
       "Id": 41,
       "RawWeight": "75",
       "SourcePath": "src/data/pokemon/species_info/gen_1_families.h",
@@ -269,6 +297,10 @@
       "WeightHectograms": 150
     }
   ],
+  "SpeciesSupplementHashes": {
+    "src/data/pokemon/species_info/gen_1_families.h": "0b31e52aae0ea7622970f1607145c42a9d269d7ff35127d27f3e9b5bbd9f0417",
+    "src/data/pokemon/species_info/gen_3_families.h": "a1dab6c7469fc7913f3e94355436c7562c6a0a4677fbc7d75463c49ec53389a2"
+  },
   "SourceHashes": {
     "data/battle_scripts_1.s": "c82562428997e1d54b37254c86ec84695381a16b4c7e50a9feeaa52988daacd0",
     "include/battle.h": "b3b5ebfc50c037c4b5fab34d20cb0b6616c824efc7bbc2f319e53f6b77bdd1f9",
@@ -329,7 +361,7 @@
   },
   "SourceManifestSha256": "1e4ec5704b9642dbac1951c4e795b594c6fae31e158a62956f8f0fdbccfc5cf4",
   "SpeciesManifestSha256": "677df05fc92c6b033fe6083d46b8cdb0599291b817944f6497c5f01c70f385c0",
-  "Scope": "Four selected weight moves;29native executable speciesweights inhectograms. Targetexclusive thresholds andintegerattacker/targetratio/cap, Heavy/LightMetal andminimum1 beforeintrinsicpower thenTechnician. No FloatStone/Autotomize/forms/fields/suppression/fullconformance; shared DamageCalculator, no secondengine. Source import only, gameplay separate.",
+  "Scope": "Four selected weight moves;executable species weights in hectograms. Targetexclusive thresholds andintegerattacker/targetratio/cap, Heavy/LightMetal andminimum1 beforeintrinsicpower thenTechnician. No FloatStone/Autotomize/forms/fields/suppression/fullconformance; shared DamageCalculator, no secondengine. Source import only, gameplay separate.",
   "Generation": 9,
   "Moves": [
     {
