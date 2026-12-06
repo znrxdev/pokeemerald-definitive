@@ -1,0 +1,855 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "SourceRevision": "d1d730cc978c7bc8b537b7bb8657aeee17353b1a",
+  "LearnsetSource": "src/data/pokemon/level_up_learnsets/gen_9.h",
+  "SourceHashes": {
+    "src/data/pokemon/species_info/gen_3_families.h": "a1dab6c7469fc7913f3e94355436c7562c6a0a4677fbc7d75463c49ec53389a2",
+    "src/data/pokemon/level_up_learnsets/gen_9.h": "c589a8fbc87fe6f1dc641321d2559926f82e218666bdcb3293c1e49c040af23a",
+    "src/data/pokemon/species_info/gen_1_families.h": "0b31e52aae0ea7622970f1607145c42a9d269d7ff35127d27f3e9b5bbd9f0417"
+  },
+  "Species": [
+    {
+      "Id": 287,
+      "Identifier": "SLAKOTH",
+      "Symbol": "SPECIES_SLAKOTH",
+      "Name": "Slakoth",
+      "BaseStats": {
+        "Hp": 60,
+        "Attack": 60,
+        "Defense": 60,
+        "Speed": 30,
+        "SpecialAttack": 35,
+        "SpecialDefense": 35
+      },
+      "Types": [
+        "TYPE_NORMAL"
+      ],
+      "TypeIds": [
+        1
+      ],
+      "GrowthRate": "GROWTH_SLOW",
+      "Abilities": [
+        "ABILITY_TRUANT",
+        "ABILITY_NONE",
+        "ABILITY_NONE"
+      ],
+      "AbilityIds": [
+        54,
+        0,
+        0
+      ],
+      "CatchRate": 255,
+      "ExperienceYield": 56,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "Effort": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 18,
+      "LearnsetSymbol": "sSlakothLevelUpLearnset",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 10,
+          "Symbol": "MOVE_SCRATCH"
+        },
+        {
+          "Level": 1,
+          "Id": 281,
+          "Symbol": "MOVE_YAWN"
+        },
+        {
+          "Level": 6,
+          "Id": 227,
+          "Symbol": "MOVE_ENCORE"
+        },
+        {
+          "Level": 9,
+          "Id": 303,
+          "Symbol": "MOVE_SLACK_OFF"
+        },
+        {
+          "Level": 14,
+          "Id": 29,
+          "Symbol": "MOVE_HEADBUTT"
+        },
+        {
+          "Level": 17,
+          "Id": 133,
+          "Symbol": "MOVE_AMNESIA"
+        },
+        {
+          "Level": 22,
+          "Id": 343,
+          "Symbol": "MOVE_COVET"
+        },
+        {
+          "Level": 25,
+          "Id": 638,
+          "Symbol": "MOVE_THROAT_CHOP"
+        },
+        {
+          "Level": 30,
+          "Id": 68,
+          "Symbol": "MOVE_COUNTER"
+        },
+        {
+          "Level": 33,
+          "Id": 175,
+          "Symbol": "MOVE_FLAIL"
+        },
+        {
+          "Level": 38,
+          "Id": 583,
+          "Symbol": "MOVE_PLAY_ROUGH"
+        }
+      ],
+      "LevelEvolutions": [
+        {
+          "Level": 18,
+          "TargetId": 288,
+          "Condition": "Always"
+        }
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "a1dab6c7469fc7913f3e94355436c7562c6a0a4677fbc7d75463c49ec53389a2"
+    },
+    {
+      "Id": 288,
+      "Identifier": "VIGOROTH",
+      "Symbol": "SPECIES_VIGOROTH",
+      "Name": "Vigoroth",
+      "BaseStats": {
+        "Hp": 80,
+        "Attack": 80,
+        "Defense": 80,
+        "Speed": 90,
+        "SpecialAttack": 55,
+        "SpecialDefense": 55
+      },
+      "Types": [
+        "TYPE_NORMAL"
+      ],
+      "TypeIds": [
+        1
+      ],
+      "GrowthRate": "GROWTH_SLOW",
+      "Abilities": [
+        "ABILITY_VITAL_SPIRIT",
+        "ABILITY_NONE",
+        "ABILITY_NONE"
+      ],
+      "AbilityIds": [
+        72,
+        0,
+        0
+      ],
+      "CatchRate": 120,
+      "ExperienceYield": 154,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "Effort": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 36,
+      "LearnsetSymbol": "sVigorothLevelUpLearnset",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 10,
+          "Symbol": "MOVE_SCRATCH"
+        },
+        {
+          "Level": 1,
+          "Id": 116,
+          "Symbol": "MOVE_FOCUS_ENERGY"
+        },
+        {
+          "Level": 1,
+          "Id": 227,
+          "Symbol": "MOVE_ENCORE"
+        },
+        {
+          "Level": 1,
+          "Id": 253,
+          "Symbol": "MOVE_UPROAR"
+        },
+        {
+          "Level": 14,
+          "Id": 154,
+          "Symbol": "MOVE_FURY_SWIPES"
+        },
+        {
+          "Level": 17,
+          "Id": 203,
+          "Symbol": "MOVE_ENDURE"
+        },
+        {
+          "Level": 23,
+          "Id": 163,
+          "Symbol": "MOVE_SLASH"
+        },
+        {
+          "Level": 27,
+          "Id": 638,
+          "Symbol": "MOVE_THROAT_CHOP"
+        },
+        {
+          "Level": 33,
+          "Id": 68,
+          "Symbol": "MOVE_COUNTER"
+        },
+        {
+          "Level": 37,
+          "Id": 264,
+          "Symbol": "MOVE_FOCUS_PUNCH"
+        },
+        {
+          "Level": 43,
+          "Id": 179,
+          "Symbol": "MOVE_REVERSAL"
+        }
+      ],
+      "LevelEvolutions": [
+        {
+          "Level": 36,
+          "TargetId": 289,
+          "Condition": "Always"
+        }
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "a1dab6c7469fc7913f3e94355436c7562c6a0a4677fbc7d75463c49ec53389a2"
+    },
+    {
+      "Id": 289,
+      "Identifier": "SLAKING",
+      "Symbol": "SPECIES_SLAKING",
+      "Name": "Slaking",
+      "BaseStats": {
+        "Hp": 150,
+        "Attack": 160,
+        "Defense": 100,
+        "Speed": 100,
+        "SpecialAttack": 95,
+        "SpecialDefense": 65
+      },
+      "Types": [
+        "TYPE_NORMAL"
+      ],
+      "TypeIds": [
+        1
+      ],
+      "GrowthRate": "GROWTH_SLOW",
+      "Abilities": [
+        "ABILITY_TRUANT",
+        "ABILITY_NONE",
+        "ABILITY_NONE"
+      ],
+      "AbilityIds": [
+        54,
+        0,
+        0
+      ],
+      "CatchRate": 45,
+      "ExperienceYield": 285,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "Effort": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 0,
+      "LearnsetSymbol": "sSlakingLevelUpLearnset",
+      "Moves": [
+        {
+          "Level": 0,
+          "Id": 207,
+          "Symbol": "MOVE_SWAGGER"
+        },
+        {
+          "Level": 1,
+          "Id": 10,
+          "Symbol": "MOVE_SCRATCH"
+        },
+        {
+          "Level": 1,
+          "Id": 227,
+          "Symbol": "MOVE_ENCORE"
+        },
+        {
+          "Level": 1,
+          "Id": 281,
+          "Symbol": "MOVE_YAWN"
+        },
+        {
+          "Level": 1,
+          "Id": 303,
+          "Symbol": "MOVE_SLACK_OFF"
+        },
+        {
+          "Level": 1,
+          "Id": 389,
+          "Symbol": "MOVE_SUCKER_PUNCH"
+        },
+        {
+          "Level": 17,
+          "Id": 133,
+          "Symbol": "MOVE_AMNESIA"
+        },
+        {
+          "Level": 23,
+          "Id": 343,
+          "Symbol": "MOVE_COVET"
+        },
+        {
+          "Level": 27,
+          "Id": 638,
+          "Symbol": "MOVE_THROAT_CHOP"
+        },
+        {
+          "Level": 33,
+          "Id": 68,
+          "Symbol": "MOVE_COUNTER"
+        },
+        {
+          "Level": 39,
+          "Id": 175,
+          "Symbol": "MOVE_FLAIL"
+        },
+        {
+          "Level": 45,
+          "Id": 374,
+          "Symbol": "MOVE_FLING"
+        },
+        {
+          "Level": 52,
+          "Id": 25,
+          "Symbol": "MOVE_MEGA_KICK"
+        },
+        {
+          "Level": 63,
+          "Id": 359,
+          "Symbol": "MOVE_HAMMER_ARM"
+        }
+      ],
+      "LevelEvolutions": [],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "a1dab6c7469fc7913f3e94355436c7562c6a0a4677fbc7d75463c49ec53389a2"
+    },
+    {
+      "Id": 129,
+      "Identifier": "MAGIKARP",
+      "Symbol": "SPECIES_MAGIKARP",
+      "Name": "Magikarp",
+      "BaseStats": {
+        "Hp": 20,
+        "Attack": 10,
+        "Defense": 55,
+        "Speed": 80,
+        "SpecialAttack": 15,
+        "SpecialDefense": 20
+      },
+      "Types": [
+        "TYPE_WATER"
+      ],
+      "TypeIds": [
+        11
+      ],
+      "GrowthRate": "GROWTH_SLOW",
+      "Abilities": [
+        "ABILITY_SWIFT_SWIM",
+        "ABILITY_NONE",
+        "ABILITY_RATTLED"
+      ],
+      "AbilityIds": [
+        33,
+        0,
+        155
+      ],
+      "CatchRate": 255,
+      "ExperienceYield": 40,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "Effort": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 20,
+      "LearnsetSymbol": "sMagikarpLevelUpLearnset",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 150,
+          "Symbol": "MOVE_SPLASH"
+        },
+        {
+          "Level": 15,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 25,
+          "Id": 175,
+          "Symbol": "MOVE_FLAIL"
+        }
+      ],
+      "LevelEvolutions": [
+        {
+          "Level": 20,
+          "TargetId": 130,
+          "Condition": "Always"
+        }
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_1_families.h",
+      "SourceSha256": "0b31e52aae0ea7622970f1607145c42a9d269d7ff35127d27f3e9b5bbd9f0417"
+    },
+    {
+      "Id": 130,
+      "Identifier": "GYARADOS",
+      "Symbol": "SPECIES_GYARADOS",
+      "Name": "Gyarados",
+      "BaseStats": {
+        "Hp": 95,
+        "Attack": 125,
+        "Defense": 79,
+        "Speed": 81,
+        "SpecialAttack": 60,
+        "SpecialDefense": 100
+      },
+      "Types": [
+        "TYPE_WATER",
+        "TYPE_FLYING"
+      ],
+      "TypeIds": [
+        11,
+        3
+      ],
+      "GrowthRate": "GROWTH_SLOW",
+      "Abilities": [
+        "ABILITY_INTIMIDATE",
+        "ABILITY_NONE",
+        "ABILITY_MOXIE"
+      ],
+      "AbilityIds": [
+        22,
+        0,
+        153
+      ],
+      "CatchRate": 45,
+      "ExperienceYield": 189,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "Effort": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 0,
+      "LearnsetSymbol": "sGyaradosLevelUpLearnset",
+      "Moves": [
+        {
+          "Level": 0,
+          "Id": 44,
+          "Symbol": "MOVE_BITE"
+        },
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 1,
+          "Id": 43,
+          "Symbol": "MOVE_LEER"
+        },
+        {
+          "Level": 1,
+          "Id": 239,
+          "Symbol": "MOVE_TWISTER"
+        },
+        {
+          "Level": 1,
+          "Id": 150,
+          "Symbol": "MOVE_SPLASH"
+        },
+        {
+          "Level": 1,
+          "Id": 175,
+          "Symbol": "MOVE_FLAIL"
+        },
+        {
+          "Level": 4,
+          "Id": 250,
+          "Symbol": "MOVE_WHIRLPOOL"
+        },
+        {
+          "Level": 8,
+          "Id": 423,
+          "Symbol": "MOVE_ICE_FANG"
+        },
+        {
+          "Level": 12,
+          "Id": 362,
+          "Symbol": "MOVE_BRINE"
+        },
+        {
+          "Level": 16,
+          "Id": 184,
+          "Symbol": "MOVE_SCARY_FACE"
+        },
+        {
+          "Level": 21,
+          "Id": 127,
+          "Symbol": "MOVE_WATERFALL"
+        },
+        {
+          "Level": 24,
+          "Id": 242,
+          "Symbol": "MOVE_CRUNCH"
+        },
+        {
+          "Level": 28,
+          "Id": 240,
+          "Symbol": "MOVE_RAIN_DANCE"
+        },
+        {
+          "Level": 32,
+          "Id": 401,
+          "Symbol": "MOVE_AQUA_TAIL"
+        },
+        {
+          "Level": 36,
+          "Id": 349,
+          "Symbol": "MOVE_DRAGON_DANCE"
+        },
+        {
+          "Level": 40,
+          "Id": 56,
+          "Symbol": "MOVE_HYDRO_PUMP"
+        },
+        {
+          "Level": 44,
+          "Id": 542,
+          "Symbol": "MOVE_HURRICANE"
+        },
+        {
+          "Level": 48,
+          "Id": 37,
+          "Symbol": "MOVE_THRASH"
+        },
+        {
+          "Level": 52,
+          "Id": 63,
+          "Symbol": "MOVE_HYPER_BEAM"
+        }
+      ],
+      "LevelEvolutions": [],
+      "SourcePath": "src/data/pokemon/species_info/gen_1_families.h",
+      "SourceSha256": "0b31e52aae0ea7622970f1607145c42a9d269d7ff35127d27f3e9b5bbd9f0417"
+    },
+    {
+      "Id": 290,
+      "Identifier": "NINCADA",
+      "Symbol": "SPECIES_NINCADA",
+      "Name": "Nincada",
+      "BaseStats": {
+        "Hp": 31,
+        "Attack": 45,
+        "Defense": 90,
+        "Speed": 40,
+        "SpecialAttack": 30,
+        "SpecialDefense": 30
+      },
+      "Types": [
+        "TYPE_BUG",
+        "TYPE_GROUND"
+      ],
+      "TypeIds": [
+        7,
+        5
+      ],
+      "GrowthRate": "GROWTH_ERRATIC",
+      "Abilities": [
+        "ABILITY_COMPOUND_EYES",
+        "ABILITY_NONE",
+        "ABILITY_RUN_AWAY"
+      ],
+      "AbilityIds": [
+        14,
+        0,
+        50
+      ],
+      "CatchRate": 255,
+      "ExperienceYield": 53,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "Effort": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 20,
+      "LearnsetSymbol": "sNincadaLevelUpLearnset",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 28,
+          "Symbol": "MOVE_SAND_ATTACK"
+        },
+        {
+          "Level": 1,
+          "Id": 10,
+          "Symbol": "MOVE_SCRATCH"
+        },
+        {
+          "Level": 5,
+          "Id": 106,
+          "Symbol": "MOVE_HARDEN"
+        },
+        {
+          "Level": 10,
+          "Id": 206,
+          "Symbol": "MOVE_FALSE_SWIPE"
+        },
+        {
+          "Level": 15,
+          "Id": 189,
+          "Symbol": "MOVE_MUD_SLAP"
+        },
+        {
+          "Level": 21,
+          "Id": 71,
+          "Symbol": "MOVE_ABSORB"
+        },
+        {
+          "Level": 25,
+          "Id": 232,
+          "Symbol": "MOVE_METAL_CLAW"
+        },
+        {
+          "Level": 30,
+          "Id": 154,
+          "Symbol": "MOVE_FURY_SWIPES"
+        },
+        {
+          "Level": 35,
+          "Id": 170,
+          "Symbol": "MOVE_MIND_READER"
+        },
+        {
+          "Level": 40,
+          "Id": 91,
+          "Symbol": "MOVE_DIG"
+        }
+      ],
+      "LevelEvolutions": [
+        {
+          "Level": 20,
+          "TargetId": 291,
+          "Condition": "Always"
+        }
+      ],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "a1dab6c7469fc7913f3e94355436c7562c6a0a4677fbc7d75463c49ec53389a2"
+    },
+    {
+      "Id": 291,
+      "Identifier": "NINJASK",
+      "Symbol": "SPECIES_NINJASK",
+      "Name": "Ninjask",
+      "BaseStats": {
+        "Hp": 61,
+        "Attack": 90,
+        "Defense": 45,
+        "Speed": 160,
+        "SpecialAttack": 50,
+        "SpecialDefense": 50
+      },
+      "Types": [
+        "TYPE_BUG",
+        "TYPE_FLYING"
+      ],
+      "TypeIds": [
+        7,
+        3
+      ],
+      "GrowthRate": "GROWTH_ERRATIC",
+      "Abilities": [
+        "ABILITY_SPEED_BOOST",
+        "ABILITY_NONE",
+        "ABILITY_INFILTRATOR"
+      ],
+      "AbilityIds": [
+        3,
+        0,
+        151
+      ],
+      "CatchRate": 120,
+      "ExperienceYield": 160,
+      "GenderRatio": 127,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "Effort": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 0,
+      "LearnsetSymbol": "sNinjaskLevelUpLearnset",
+      "Moves": [
+        {
+          "Level": 0,
+          "Id": 103,
+          "Symbol": "MOVE_SCREECH"
+        },
+        {
+          "Level": 0,
+          "Id": 210,
+          "Symbol": "MOVE_FURY_CUTTER"
+        },
+        {
+          "Level": 0,
+          "Id": 104,
+          "Symbol": "MOVE_DOUBLE_TEAM"
+        },
+        {
+          "Level": 1,
+          "Id": 104,
+          "Symbol": "MOVE_DOUBLE_TEAM"
+        },
+        {
+          "Level": 1,
+          "Id": 103,
+          "Symbol": "MOVE_SCREECH"
+        },
+        {
+          "Level": 1,
+          "Id": 210,
+          "Symbol": "MOVE_FURY_CUTTER"
+        },
+        {
+          "Level": 1,
+          "Id": 226,
+          "Symbol": "MOVE_BATON_PASS"
+        },
+        {
+          "Level": 1,
+          "Id": 332,
+          "Symbol": "MOVE_AERIAL_ACE"
+        },
+        {
+          "Level": 1,
+          "Id": 189,
+          "Symbol": "MOVE_MUD_SLAP"
+        },
+        {
+          "Level": 1,
+          "Id": 232,
+          "Symbol": "MOVE_METAL_CLAW"
+        },
+        {
+          "Level": 1,
+          "Id": 91,
+          "Symbol": "MOVE_DIG"
+        },
+        {
+          "Level": 1,
+          "Id": 28,
+          "Symbol": "MOVE_SAND_ATTACK"
+        },
+        {
+          "Level": 1,
+          "Id": 10,
+          "Symbol": "MOVE_SCRATCH"
+        },
+        {
+          "Level": 1,
+          "Id": 106,
+          "Symbol": "MOVE_HARDEN"
+        },
+        {
+          "Level": 1,
+          "Id": 206,
+          "Symbol": "MOVE_FALSE_SWIPE"
+        },
+        {
+          "Level": 15,
+          "Id": 97,
+          "Symbol": "MOVE_AGILITY"
+        },
+        {
+          "Level": 23,
+          "Id": 71,
+          "Symbol": "MOVE_ABSORB"
+        },
+        {
+          "Level": 29,
+          "Id": 450,
+          "Symbol": "MOVE_BUG_BITE"
+        },
+        {
+          "Level": 36,
+          "Id": 154,
+          "Symbol": "MOVE_FURY_SWIPES"
+        },
+        {
+          "Level": 43,
+          "Id": 170,
+          "Symbol": "MOVE_MIND_READER"
+        },
+        {
+          "Level": 50,
+          "Id": 163,
+          "Symbol": "MOVE_SLASH"
+        },
+        {
+          "Level": 57,
+          "Id": 14,
+          "Symbol": "MOVE_SWORDS_DANCE"
+        },
+        {
+          "Level": 64,
+          "Id": 404,
+          "Symbol": "MOVE_X_SCISSOR"
+        }
+      ],
+      "LevelEvolutions": [],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "a1dab6c7469fc7913f3e94355436c7562c6a0a4677fbc7d75463c49ec53389a2"
+    }
+  ]
+}

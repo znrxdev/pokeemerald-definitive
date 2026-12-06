@@ -20,10 +20,15 @@ public static class SourceDrainRules067
     // EffectSpore is a defender contact reaction; it does not modify its owner's
     // outgoing HP-drain action. Keep target-side composition separately bounded.
     // Run Away changes escape, so the ordinary drain resolution is unchanged on either side.
-    internal static bool UserSupported(ushort ability)=>ability==RunAway||ability==SourceContactRules067.EffectSpore||Data.UserAbilities.Values.Contains(ability);
+    // Compound Eyes is applied by the shared accuracy roll before damage and drain.
+    internal static bool UserSupported(ushort ability)=>ability is SourceTruantRules.Truant or SourceTruantRules.VitalSpirit
+        or SourceSpeciesAbilityRules110.CompoundEyes ||
+        ability==RunAway||ability==SourceContactRules067.EffectSpore||Data.UserAbilities.Values.Contains(ability);
     // Illuminate's modern accuracy/evasion effects do not modify damage taken
     // or the drain callback. Its stat-loss protection is resolved separately.
-    internal static bool TargetSupported(ushort ability)=>ability==RunAway||ability==35||ability==SourceAttackModifiers067.ThickFat||Data.TargetAbilities.Values.Contains(ability);
+    internal static bool TargetSupported(ushort ability)=>ability is SourceTruantRules.Truant or SourceTruantRules.VitalSpirit
+        or SourceSpeciesAbilityRules110.CompoundEyes ||
+        ability==RunAway||ability==35||ability==SourceAttackModifiers067.ThickFat||Data.TargetAbilities.Values.Contains(ability);
     internal static ushort Gas=>Data.Gas;
 }
 

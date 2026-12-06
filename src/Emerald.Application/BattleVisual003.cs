@@ -808,6 +808,11 @@ public sealed partial class BattleVisualPlayback003
                         Message("StagesReset", actor, current, move == MoveId.Haze
                             ? "Stat changes were cleared across the field!"
                             : $"{Name(current, actor ^ 1)}'s stat changes were cleared!");
+                    if (action.YawnStarted is { } drowsy)
+                        Message(drowsy ? "YawnDrowsy" : "YawnFailed", actor ^ 1, current,
+                            drowsy ? Name(current, actor ^ 1) + " grew drowsy!" : "But it failed!");
+                    if (action.NoEffect)
+                        Message("NoEffect", actor, current, "But nothing happened!");
                     if(current.PlayerHp==0)Faint(0);
                     if(current.OpponentHp==0)Faint(1);
                     if (action.KnockoutBoost is { } boost)
@@ -815,6 +820,8 @@ public sealed partial class BattleVisualPlayback003
                 }
                 else if (action.Recharged)
                     Message("Recharge", actor, current, Name(current, actor) + " must recharge!");
+                else if (action.LoafedAround)
+                    Message("TruantLoafing", actor, current, Name(current, actor) + " is loafing around!");
                 else if(action.PreventedByConfusion)
                 {
                     Add(BattleVisualKind003.Status,actor,28,current,MoveId.ConfuseRay);
@@ -899,6 +906,15 @@ public sealed partial class BattleVisualPlayback003
                             : current with { OpponentHp = berry.HpAfter };
                         Add(BattleVisualKind003.Hp,effect.Actor,20,current);
                     }
+                }
+            }
+            if (resolved.YawnSleepTargets is { } sleepers)
+            {
+                foreach (int actor in sleepers)
+                {
+                    current = actor == 0 ? current with { PlayerStatus = PrimaryStatusCondition.Sleep }
+                        : current with { OpponentStatus = PrimaryStatusCondition.Sleep };
+                    Message("YawnSleep", actor, current, Name(current, actor) + " fell asleep!");
                 }
             }
             // Residual/recoil and other confirmed phases settle to the actual

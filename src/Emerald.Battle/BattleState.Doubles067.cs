@@ -188,6 +188,7 @@ public sealed partial class BattleState
             IReadOnlyList<BindingTurn067>? bindingResiduals = null;
             RainEndTurn067? rainEndTurn = null;
             IReadOnlyList<EndTurnAbility106>? endTurnAbilities106 = null;
+            IReadOnlyList<int>? yawnSleep = null;
             if(DoublesHpOutcome()==BattleStatus.AwaitingAction)
             {
                 _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
@@ -210,12 +211,13 @@ public sealed partial class BattleState
                     bindingResiduals = ApplyEndTurnBinding067(order);
                 if(DoublesHpOutcome()==BattleStatus.AwaitingAction)
                 {
+                    yawnSleep = ApplyEndTurnYawn(order, ref random);
                     foreach(var p in _participants)p.Volatile.ClearTurnEnd(p.Moves,p.Pp);
                     ClearProtectionTurn067();
                 }
             }
             Status=DoublesHpOutcome();
-            return new(results.AsReadOnly(),Status,ParticipantSnapshots(),random.Capture(),CurrentTurnTieIndex!.Value,_nextTieIndex,residuals.AsReadOnly(),switchEvents.Count>0?switchEvents.AsReadOnly():null) { AquaRingRecovery = aquaRingRecovery, BindingResiduals = bindingResiduals, RainEndTurn = rainEndTurn, EndTurnAbilities106 = endTurnAbilities106 };
+            return new(results.AsReadOnly(),Status,ParticipantSnapshots(),random.Capture(),CurrentTurnTieIndex!.Value,_nextTieIndex,residuals.AsReadOnly(),switchEvents.Count>0?switchEvents.AsReadOnly():null) { AquaRingRecovery = aquaRingRecovery, BindingResiduals = bindingResiduals, RainEndTurn = rainEndTurn, EndTurnAbilities106 = endTurnAbilities106, YawnSleepTargets = yawnSleep };
         }
         finally{_attackerIndex=0;_defenderIndex=1;}
     }

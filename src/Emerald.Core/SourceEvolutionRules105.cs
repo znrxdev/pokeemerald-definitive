@@ -6,6 +6,7 @@ namespace Emerald.Core;
 public static class SourceEvolutionRules105
 {
     private const string Resource = "Emerald.Core.Data.early-evolution-105.json";
+    private const string Route104Resource = "Emerald.Core.Data.hoenn-route104-species.json";
     private const ItemId Everstone = (ItemId)245;
     private sealed record Document(int Schema, int Generation, string LearnsetSource,
         Dictionary<string, string> SourceHashes, Row[] Species);
@@ -17,7 +18,8 @@ public static class SourceEvolutionRules105
     private sealed record Edge(byte Level, ushort TargetId, string Condition);
     private sealed record Entry(ValidatedSpeciesMetadata Metadata, EffortValues Effort, int BonusLevel, Edge[] Evolutions);
 
-    private static readonly IReadOnlyDictionary<SpeciesId, Entry> Entries = Load();
+    private static readonly IReadOnlyDictionary<SpeciesId, Entry> Entries =
+        Load(Resource).Concat(Load(Route104Resource)).ToDictionary();
 
     internal static bool TryGetMetadata(ushort species, out ValidatedSpeciesMetadata metadata)
     {
@@ -113,9 +115,9 @@ public static class SourceEvolutionRules105
     private static ushort ResolveAbility(IReadOnlyList<ushort> slots, int slot)
         => slots[slot] != 0 ? slots[slot] : slots.First(value => value != 0);
 
-    private static IReadOnlyDictionary<SpeciesId, Entry> Load()
+    private static IReadOnlyDictionary<SpeciesId, Entry> Load(string resource)
     {
-        using var stream = typeof(SourceEvolutionRules105).Assembly.GetManifestResourceStream(Resource)
+        using var stream = typeof(SourceEvolutionRules105).Assembly.GetManifestResourceStream(resource)
             ?? throw new InvalidDataException("Missing source evolution data.");
         var data = JsonSerializer.Deserialize<Document>(stream)
             ?? throw new InvalidDataException("Empty source evolution data.");

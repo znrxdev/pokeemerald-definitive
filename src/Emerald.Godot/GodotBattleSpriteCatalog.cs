@@ -7,14 +7,23 @@ internal sealed record BattleSpriteTexture(Texture2D Texture, string Resource);
 
 internal static class GodotBattleSpriteCatalog
 {
-    private const string Directory = "user://battle-sprites/";
+    private const string UserDirectory = "user://battle-sprites/";
     private sealed record Catalog(int Schema, Entry[] Sprites);
     private sealed record Entry(ushort Species, string Direction, string? Gender, bool Shiny, string Image, string Provenance);
     internal sealed record Slot(SpeciesId Species, bool Player, bool Female, bool Shiny, Texture2D Texture, string Resource);
 
     public static IReadOnlyList<Slot> Load()
     {
-        string path = Directory + "catalog.json";
+        string? executable = Path.GetDirectoryName(OS.GetExecutablePath());
+        var installed = executable is null ? []
+            : Read(Path.Combine(executable, "battle-sprites") + Path.DirectorySeparatorChar);
+        return Read(UserDirectory).Concat(installed)
+            .DistinctBy(slot => (slot.Species, slot.Player, slot.Female, slot.Shiny)).ToArray();
+    }
+
+    private static IReadOnlyList<Slot> Read(string directory)
+    {
+        string path = directory + "catalog.json";
         if (!Godot.FileAccess.FileExists(path)) return [];
         try
         {
@@ -32,7 +41,7 @@ internal static class GodotBattleSpriteCatalog
                     !Regex.IsMatch(entry.Image, @"^[A-Za-z0-9][A-Za-z0-9_-]*\.png$") ||
                     !keys.Add((entry.Species, entry.Direction, entry.Gender, entry.Shiny)))
                     throw new InvalidDataException("Invalid or duplicate local battle sprite appearance.");
-                string resource = Directory + entry.Image;
+                string resource = directory + entry.Image;
                 if (LoadFrame(resource) is not { } texture)
                     throw new InvalidDataException($"Incompatible battle sprite {entry.Image}. Expected a transparent 64 × 64 RGBA image.");
                 slots.Add(new((SpeciesId)entry.Species, entry.Direction == "back", entry.Gender == "female", entry.Shiny,

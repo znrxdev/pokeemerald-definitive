@@ -22,6 +22,7 @@
     <EmbeddedResource Include="../../data/generated/species-metadata-002a.json" LogicalName="Emerald.Core.Data.species-metadata-002a.json" />
     <EmbeddedResource Include="../../data/generated/species-facts-065.json" LogicalName="Emerald.Core.Data.species-facts-065.json" />
     <EmbeddedResource Include="../../data/generated/early-evolution-105.json" LogicalName="Emerald.Core.Data.early-evolution-105.json" />
+    <EmbeddedResource Include="../../data/generated/hoenn-route104-species.json" LogicalName="Emerald.Core.Data.hoenn-route104-species.json" />
     <EmbeddedResource Include="../../data/generated/pokerus-121.json" LogicalName="Emerald.Core.Data.pokerus-121.json" />
   </ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/generated/pokerus-exit-122.json" LogicalName="Emerald.Core.Data.pokerus-exit-122.json" /></ItemGroup>

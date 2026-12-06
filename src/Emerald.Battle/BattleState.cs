@@ -64,6 +64,12 @@ public readonly record struct ActionResult(
     public PursuitInterception? SwitchInterception { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Recharged { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LoafedAround { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? YawnStarted { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NoEffect { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<PrimaryStatusTarget067>? PrimaryStatusTargets { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -83,6 +89,8 @@ public readonly record struct TurnResult(ActionResult Player, ActionResult Oppon
     public RainEndTurn067? RainEndTurn { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<EndTurnAbility106>? EndTurnAbilities106 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<int>? YawnSleepTargets { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<bool>? PlayerActionOrder003 {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -197,7 +205,7 @@ public sealed partial class BattleState
         ValidateSelectedMove(move,true);
         var rng=random??new Sfc32Random(0);ResolveEntryEvents067(ref rng);if(Status!=BattleStatus.AwaitingAction)return new(0,100,false,1,rng.State);_actionEpoch++;Status=BattleStatus.ResolvingTurn;
         var action=Execute(move,true,ref rng,false);
-        if(Status==BattleStatus.ResolvingTurn){ApplyEndTurnResiduals(ref rng, out _, out _, out _);Status=CurrentHpOutcome();}
+        if(Status==BattleStatus.ResolvingTurn){ApplyEndTurnResiduals(ref rng, out _, out _, out _, out _);Status=CurrentHpOutcome();}
         if(Status==BattleStatus.Won&&!DeferVictoryRewards)FinalizeVictory();
         // The legacy adapter exposes total actual HP loss for a multistrike;
         // ResolveTurn retains every individual roll in FixedStrikes.Strikes.
@@ -260,7 +268,7 @@ public sealed partial class BattleState
     {
         if(!MoveCatalog.TryGet(move,out var data))return false;
         if (move == MoveId.Bide) return true;
-        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing or MoveId.RainDance or MoveId.Stockpile or MoveId.Swallow or MoveId.Soak or MoveId.HelpingHand or MoveId.Haze)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
+        if(data.Category==MoveCategory.Status&&data.Effect is null&&data.SecondaryEffects is null&&move is not(MoveId.Taunt or MoveId.Disable or MoveId.Torment or MoveId.Encore or MoveId.FocusEnergy or MoveId.AquaRing or MoveId.RainDance or MoveId.Stockpile or MoveId.Swallow or MoveId.Soak or MoveId.HelpingHand or MoveId.Haze or MoveId.Yawn or MoveId.Splash)&&!IsEntryHazardMove067(move)&&!SourceDirectMoveCatalog067.IsHpRecovery(move)&&!SourceProtectionRules067.Contains(move))return false;
         return move is not(MoveId.SelfDestruct or MoveId.Rage);
     }
     /// <summary>Resolves one legal single battle turn. Wild policy chooses its first damaging move; this is not full trainer AI.</summary>
@@ -301,14 +309,15 @@ public sealed partial class BattleState
         IReadOnlyList<BindingTurn067>? bindingResiduals = null;
         RainEndTurn067? rainEndTurn = null;
         IReadOnlyList<EndTurnAbility106>? endTurnAbilities106 = null;
+        IReadOnlyList<int>? yawnSleep = null;
         if (Status == BattleStatus.ResolvingTurn)
         {
             _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
-            aquaRingRecovery = ApplyEndTurnResiduals(ref random, out bindingResiduals, out rainEndTurn, out endTurnAbilities106);
+            aquaRingRecovery = ApplyEndTurnResiduals(ref random, out bindingResiduals, out rainEndTurn, out endTurnAbilities106, out yawnSleep);
             Status = CurrentHpOutcome();
         }
         if (Status == BattleStatus.Won && !DeferVictoryRewards) FinalizeVictory();
-        return new(playerResult, opponentResult, Status, PlayerHp, OpponentHp, random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{playerFirst,!playerFirst}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals,RainEndTurn=rainEndTurn,EndTurnAbilities106=endTurnAbilities106,PlayerFormChange=formChange};
+        return new(playerResult, opponentResult, Status, PlayerHp, OpponentHp, random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{playerFirst,!playerFirst}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals,RainEndTurn=rainEndTurn,EndTurnAbilities106=endTurnAbilities106,PlayerFormChange=formChange,YawnSleepTargets=yawnSleep};
     }
 
     /// <summary>Resolves the opponent's action after a voluntary switch. The switch itself consumes the player's action.</summary>
@@ -387,15 +396,16 @@ public sealed partial class BattleState
         IReadOnlyList<BindingTurn067>? bindingResiduals = null;
         RainEndTurn067? rainEndTurn = null;
         IReadOnlyList<EndTurnAbility106>? endTurnAbilities106 = null;
+        IReadOnlyList<int>? yawnSleep = null;
         if (Status == BattleStatus.ResolvingTurn)
         {
             _nextTieIndex=ActionOrderResolver.DrawTieIndex(ref random);
-            aquaRingRecovery = ApplyEndTurnResiduals(ref random, out bindingResiduals, out rainEndTurn, out endTurnAbilities106);
+            aquaRingRecovery = ApplyEndTurnResiduals(ref random, out bindingResiduals, out rainEndTurn, out endTurnAbilities106, out yawnSleep);
             Status = CurrentHpOutcome();
         }
         if (Status == BattleStatus.Won && !DeferVictoryRewards) FinalizeVictory();
         var skipped=new ActionResult(false,false,null,null,null);
-        return new(player?response:skipped,player?skipped:response,Status,PlayerHp,OpponentHp,random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{player}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals,RainEndTurn=rainEndTurn,EndTurnAbilities106=endTurnAbilities106};
+        return new(player?response:skipped,player?skipped:response,Status,PlayerHp,OpponentHp,random.State){PlayerActionOrder003=Array.AsReadOnly(new[]{player}),AquaRingRecovery=aquaRingRecovery,BindingResiduals=bindingResiduals,RainEndTurn=rainEndTurn,EndTurnAbilities106=endTurnAbilities106,YawnSleepTargets=yawnSleep};
     }
 
     /// <summary>Executes the ordinary wild-battle Run action. It is a battle
@@ -615,17 +625,23 @@ public sealed partial class BattleState
         if (volatileState.RechargeMove is not null)
         {
             volatileState.RechargeMove = null;
+            volatileState.LoafsOnNextMove = false;
             LastMessage = "The user must recharge";
             return new(false, false, move, null, null) { Recharged = true };
         }
         var primaryStatus=player?PlayerStatus:OpponentStatus;
-        // Source cancellation order: sleep/freeze, flinch, Disable, Taunt,
+        // Source cancellation order: sleep/freeze, Truant, flinch, Disable, Taunt,
         // then paralysis. Keep status recovery/RNG before the later cancelers.
         if((primaryStatus.Condition==PrimaryStatusCondition.Sleep||primaryStatus.Condition==PrimaryStatusCondition.Freeze&&!SourceThawRules067.ThawsUser(move))
             &&!primaryStatus.ResolveTurnStart(ref random).CanAct)
         {
             LastMessage=player?$"{Player.Species} could not move":$"{Opponent.Species} could not move";
             return new(false,false,move,null,null);
+        }
+        if (LoafsAround(player ? _attackerIndex : _defenderIndex))
+        {
+            LastMessage = $"{(player ? Player.Species : Opponent.Species)} is loafing around!";
+            return new(false, false, move, null, null) { LoafedAround = true };
         }
         if (volatileState.ConsumeFlinch())
         {
@@ -668,6 +684,11 @@ public sealed partial class BattleState
         if(IsEntryHazardMove067(move))return PlaceEntryHazard067(player?_attackerIndex:_defenderIndex,move);
         if(move==MoveId.AquaRing)return ExecuteAquaRing067(player?_attackerIndex:_defenderIndex);
         if (move == MoveId.Haze) return ExecuteHaze();
+        if (move == MoveId.Splash)
+        {
+            LastMessage = "But nothing happened!";
+            return new(true, true, move, null, null) { NoEffect = true };
+        }
         if (BattleSourceRules.Target(move) == "TARGET_ALLY" && (!IsDoubleBattle || OpponentHp == 0))
         {
             LastMessage = "But it failed!";
@@ -742,6 +763,7 @@ public sealed partial class BattleState
         if (data.Category == MoveCategory.Status)
         {
             if (move == MoveId.Soak) return ExecuteSoak067(player,accuracy);
+            if (move == MoveId.Yawn) return ExecuteYawn(targetIndex, accuracy);
             if(move==MoveId.Encore)
             {
                 var target=player?OpponentVolatile:PlayerVolatile;
@@ -968,7 +990,8 @@ public sealed partial class BattleState
 
     private IReadOnlyList<MoveRecovery067>? ApplyEndTurnResiduals(
         ref Sfc32Random random, out IReadOnlyList<BindingTurn067>? bindingResiduals,
-        out RainEndTurn067? rainEndTurn, out IReadOnlyList<EndTurnAbility106>? endTurnAbilities106)
+        out RainEndTurn067? rainEndTurn, out IReadOnlyList<EndTurnAbility106>? endTurnAbilities106,
+        out IReadOnlyList<int>? yawnSleep)
     {
         bool playerFirst=ActionOrderResolver.PlayerFirst(0,0,BattlerSpeed(0),BattlerSpeed(1),_nextTieIndex??CurrentTurnTieIndex??0);
         int[] order=playerFirst?[0,1]:[1,0];
@@ -990,6 +1013,7 @@ public sealed partial class BattleState
             if(terminal)break;
         }
         bindingResiduals = terminal ? null : ApplyEndTurnBinding067(order);
+        yawnSleep = CurrentHpOutcome() == BattleStatus.AwaitingAction ? ApplyEndTurnYawn(order, ref random) : null;
         PlayerVolatile.ClearTurnEnd(PlayerMoves,PlayerPp);
         OpponentVolatile.ClearTurnEnd(OpponentPp.Keys,OpponentPp);
         ClearProtectionTurn067();

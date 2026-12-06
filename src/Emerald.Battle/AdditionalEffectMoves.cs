@@ -33,6 +33,11 @@ internal static class AdditionalEffectMoves
         Damage(MoveId.SignalBeam, [new(SecondaryEffectKind.Confusion, 10)]),
         Damage(MoveId.RockClimb, [new(SecondaryEffectKind.Confusion, 20)], ["makesContact"]),
         Damage(MoveId.StrangeSteam, [new(SecondaryEffectKind.Confusion, 20)]),
+        Register(MoveId.Swagger, "TARGET_SELECTED", ["magicCoatAffected"],
+            [new(SecondaryEffectKind.StatStage, 0, Stat.Attack, 2), new(SecondaryEffectKind.Confusion, 0)], "EFFECT_SWAGGER"),
+        Register(MoveId.Flatter, "TARGET_SELECTED", ["magicCoatAffected"],
+            [new(SecondaryEffectKind.StatStage, 0, Stat.SpecialAttack, 1), new(SecondaryEffectKind.Confusion, 0)], "EFFECT_SWAGGER"),
+        Register(MoveId.Splash, "TARGET_USER", ["ignoresProtect", "gravityBanned"], primary: "EFFECT_SPLASH"),
 
         Damage(MoveId.Crunch, [new(SecondaryEffectKind.StatStage, 20, Stat.Defense, -1)], ["makesContact", "bitingMove"]),
         Damage(MoveId.BugBuzz, [new(SecondaryEffectKind.StatStage, 10, Stat.SpecialDefense, -1)], ["soundMove", "ignoresSubstitute"]),

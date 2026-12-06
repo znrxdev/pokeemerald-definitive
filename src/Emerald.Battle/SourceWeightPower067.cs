@@ -16,7 +16,7 @@ public static class SourceWeightPower067
     {
         using var stream=typeof(SourceWeightPower067).Assembly.GetManifestResourceStream("Emerald.Battle.Data.weight-power-067.json")!;
         var d=JsonSerializer.Deserialize<Profile>(stream)!;
-        if(d.Schema!=1||d.Generation!=9||d.Moves.Length!=4||d.Species.Length!=29||d.HeavyMetal!=134||d.LightMetal!=135||d.Species.Any(r=>r.WeightHectograms==0)
+        if(d.Schema!=1||d.Generation!=9||d.Moves.Length!=4||d.HeavyMetal!=134||d.LightMetal!=135||d.Species.Any(r=>r.WeightHectograms==0)
             ||!d.Species.Select(r=>r.Id).Order().SequenceEqual(Enum.GetValues<SpeciesId>().Select(s=>(ushort)s).Order())||d.Parameters.Thresholds.Length!=5||d.Parameters.MaximumPower!=120||!d.Parameters.RatioPowers.SequenceEqual(new ushort[]{40,40,60,80,100,120}))throw new InvalidDataException("Unreviewed weight power profile.");return d;
     }
     public static bool Contains(MoveId move)=>Data.Moves.Any(r=>r.Id==(ushort)move);
@@ -41,8 +41,10 @@ public static class SourceWeightPower067
 
 public sealed partial class BattleState
 {
-    private static readonly HashSet<ushort> WeightUserAbilities067=[0,65,66,67,89,98,101,103,134,135,203];
-    private static readonly HashSet<ushort> WeightTargetAbilities067=[0,4,5,9,19,24,28,38,46,49,64,65,66,67,75,98,103,133,134,135,160,192];
+    private static readonly HashSet<ushort> WeightUserAbilities067=[0,65,66,67,89,98,101,103,134,135,203,
+        SourceSpeciesAbilityRules110.CompoundEyes,SourceTruantRules.Truant,SourceTruantRules.VitalSpirit];
+    private static readonly HashSet<ushort> WeightTargetAbilities067=[0,4,5,9,19,24,28,38,46,49,64,65,66,67,75,98,103,133,134,135,160,192,
+        SourceSpeciesAbilityRules110.CompoundEyes,SourceTruantRules.Truant,SourceTruantRules.VitalSpirit];
     private void PreflightWeightPower067(int actor,MoveId move)
     {
         if(!SourceWeightPower067.Contains(move))return;
