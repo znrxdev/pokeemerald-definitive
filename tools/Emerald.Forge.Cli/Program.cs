@@ -22,6 +22,8 @@ internal static class ForgeCli
           map inspect MAP
           map cell MAP X Y
           map create MAP --size WIDTHxHEIGHT [--name NAME] [--tileset ID]
+          map music MAP MUS_ID|clear
+          map encounters MAP land|water TABLE.json|clear
           map apply MAP CHANGES.json [--dry-run] [--expected-hash SHA256]
           map place-prefab MAP PREFAB INSTANCE --at X,Y
           map move-prefab MAP INSTANCE --at X,Y
@@ -116,6 +118,9 @@ internal static class ForgeCli
             ["map", "inspect", var map] => new { source.Fingerprint, map = ForgeWorkspace.Map(source.Project, map) },
             ["map", "cell", var map, var x, var y] => Cell(source.Project, map, Int(x), Int(y)),
             ["map", "create", var map] => Create(fields, source, map),
+            ["map", "music", var map, var track] => Write(fields, source,
+                ForgeWorkspace.SetCampaignMusic(source.Project, map, track == "clear" ? null : track), [map]),
+            ["map", "encounters", var map, var method, var table] => SetEncounterTable(fields, source, map, method, table),
             ["map", "apply", var map, var patch] =>
                 Write(fields, source, ForgeWorkspace.Apply(source.Project, map, Read<ForgeChanges>(patch)), [map]),
             ["map", "place-prefab", var map, var prefab, var instance] => Write(fields, source,
@@ -203,6 +208,18 @@ internal static class ForgeCli
         var output = fields.Get("output");
         if (output is not null) WriteImage(output, palette.Image);
         return new { tileset = palette.Tileset, output };
+    }
+
+    private static object SetEncounterTable(Arguments fields, ForgeProjectFile source, string map, string method, string path)
+    {
+        NativeEncounterMethod encounterMethod = method switch
+        {
+            "land" => NativeEncounterMethod.Land,
+            "water" => NativeEncounterMethod.Water,
+            _ => throw new ArgumentException("Encounter method must be land or water.")
+        };
+        NativeWildEncounterTable? table = path == "clear" ? null : Read<NativeWildEncounterTable>(path);
+        return Write(fields, source, ForgeWorkspace.SetEncounterTable(source.Project, map, encounterMethod, table), [map]);
     }
 
     private static object LegacyInformation(LegacyMapFile map) =>
@@ -463,6 +480,7 @@ internal static class ForgeCli
                 ["project", "init", ..] => ["tileset", "name", "map", "size", "dry-run", "expected-hash"],
                 ["project", "from-legacy", ..] or ["project", "import-legacy", ..] or ["demo", "create" or "ranger-trial"] => ["output"],
                 ["map", "create", ..] => ["tileset", "name", "size", "dry-run", "expected-hash"],
+                ["map", "music" or "encounters", ..] => ["dry-run", "expected-hash"],
                 ["map", "apply", ..] or ["world", "apply", ..] => ["dry-run", "expected-hash"],
                 ["map", "place-prefab" or "move-prefab" or "clear-overrides", ..] => ["at", "dry-run", "expected-hash"],
                 ["map", "replace-prefab" or "remove-prefab" or "override" or "unlink-warps", ..] or ["prefab", "add", ..] => ["dry-run", "expected-hash"],

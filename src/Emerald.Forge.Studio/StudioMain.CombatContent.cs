@@ -14,7 +14,7 @@ public sealed partial class StudioMain
     private LineEdit _partyMoves = null!;
     private SpinBox _trainerReward = null!, _partyLevel = null!, _encounterRate = null!,
         _partyHeldItem = null!, _partyAbility = null!, _encounterMinLevel = null!, _encounterMaxLevel = null!, _encounterWeight = null!;
-    private OptionButton _partySpecies = null!, _encounterSpecies = null!;
+    private OptionButton _partySpecies = null!, _encounterSpecies = null!, _encounterMethod = null!;
     private Label _trainerNotice = null!, _encounterNotice = null!;
     private List<NativeTrainerDefinition> _trainerDraft = [];
     private List<NativeTrainerMember> _trainerPartyDraft = [];
@@ -30,7 +30,7 @@ public sealed partial class StudioMain
         if (toolbar is not null)
             _editTrainers = Command(toolbar, "Trainers…", ShowTrainerDefinitions, "Edit project-level trainer definitions and ordered parties.");
         if (mapCommands is not null)
-            _editEncounters = Command(mapCommands, "Encounters…", ShowMapEncounters, "Edit this map's ordered land encounter slots and weights.");
+            _editEncounters = Command(mapCommands, "Encounters…", ShowMapEncounters, "Edit this map's ordered land or water encounter slots and weights.");
     }
 
     private void BuildCombatContentDialogs()
@@ -109,9 +109,14 @@ public sealed partial class StudioMain
         };
         _encounterDialog.Confirmed += ApplyEncounterDraft;
         var form = Column(7);
+        _encounterMethod = new OptionButton();
+        _encounterMethod.AddItem("Land", (int)NativeEncounterMethod.Land);
+        _encounterMethod.AddItem("Water", (int)NativeEncounterMethod.Water);
+        _encounterMethod.ItemSelected += _ => LoadEncounterMethodDraft();
+        AddField(form, "Method", _encounterMethod);
         _encounterRate = new SpinBox { MinValue = 1, MaxValue = 180, Step = 1 };
         AddField(form, "Encounter rate", _encounterRate);
-        form.AddChild(TextLabel("Ordered land slots · weights must total 100", 13, StudioTheme.Muted));
+        form.AddChild(TextLabel("Ordered slots · weights must total 100", 13, StudioTheme.Muted));
         _encounterSlotList = new ItemList { CustomMinimumSize = new Vector2(520, 190), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _encounterSlotList.ItemSelected += SelectEncounterSlot;
         form.AddChild(_encounterSlotList);
@@ -429,7 +434,20 @@ public sealed partial class StudioMain
     {
         if (ActiveMap is not { } map) return;
         _encounterMapId = map.Id;
-        NativeWildEncounterTable? table = map.Encounters?.FirstOrDefault(item => item.Method == NativeEncounterMethod.Land);
+        _encounterMethod.Select(_encounterMethod.GetItemIndex((int)NativeEncounterMethod.Land));
+        LoadEncounterMethodDraft();
+        _encounterNotice.Text = "";
+        _encounterDialog.Title = Tr("Encounters · {0}").FormatWith(map.Name);
+        _encounterDialog.PopupCentered(new Vector2I(700, 500));
+    }
+
+    private void LoadEncounterMethodDraft()
+    {
+        if (_encounterMapId is not { } mapId || _source is not { } source) return;
+        NativeMap? map = source.Project.Maps.FirstOrDefault(item => item.Id == mapId);
+        if (map is null) return;
+        var method = (NativeEncounterMethod)_encounterMethod.GetSelectedId();
+        NativeWildEncounterTable? table = map.Encounters?.FirstOrDefault(item => item.Method == method);
         _encounterRate.Value = table?.Rate ?? 180;
         _encounterSlotDraft = table?.Slots.ToList() ?? [];
         _encounterNotice.Text = "";
@@ -441,8 +459,6 @@ public sealed partial class StudioMain
             _encounterMinLevel.Value = _encounterMaxLevel.Value = 5;
             _encounterWeight.Value = 100;
         }
-        _encounterDialog.Title = Tr("Land encounters · {0}").FormatWith(map.Name);
-        _encounterDialog.PopupCentered(new Vector2I(700, 500));
     }
 
     private void RefreshEncounterSlots()
@@ -514,21 +530,10 @@ public sealed partial class StudioMain
         if (_source is not { } source || _encounterMapId is not { } mapId) return;
         NativeMap? map = source.Project.Maps.FirstOrDefault(item => item.Id == mapId);
         if (map is null) return;
-        var tables = map.Encounters?.ToList() ?? [];
-        int land = tables.FindIndex(table => table.Method == NativeEncounterMethod.Land);
-        if (_encounterSlotDraft.Count > 0)
-        {
-            var edited = new NativeWildEncounterTable(NativeEncounterMethod.Land, (int)_encounterRate.Value, _encounterSlotDraft.ToArray());
-            if (land >= 0) tables[land] = edited;
-            else tables.Add(edited);
-        }
-        else if (land >= 0) tables.RemoveAt(land);
-        NativeProject draft = source.Project with
-        {
-            Maps = source.Project.Maps.Select(item => item.Id == mapId
-                ? item with { Encounters = tables.Count == 0 ? null : tables.ToArray() }
-                : item).ToArray()
-        };
+        NativeEncounterMethod method = (NativeEncounterMethod)_encounterMethod.GetSelectedId();
+        NativeWildEncounterTable? edited = _encounterSlotDraft.Count == 0 ? null :
+            new NativeWildEncounterTable(method, (int)_encounterRate.Value, _encounterSlotDraft.ToArray());
+        NativeProject draft = ForgeWorkspace.SetEncounterTable(source.Project, mapId, method, edited);
         var validation = ForgeWorkspace.Validate(source with { Project = draft });
         var existing = ForgeWorkspace.Validate(source);
         var introduced = validation.Where(issue => !existing.Contains(issue)).ToArray();

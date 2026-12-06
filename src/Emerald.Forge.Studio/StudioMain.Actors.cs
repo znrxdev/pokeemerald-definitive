@@ -20,6 +20,10 @@ public sealed partial class StudioMain : Control
     private SpinBox _actorY = null!;
     private CheckButton _actorHasVisibility = null!, _actorVisibilityValue = null!;
     private LineEdit _actorVisibilityFlag = null!;
+    private CheckButton _actorHasTrainerSight = null!;
+    private OptionButton _actorSightTrainer = null!;
+    private SpinBox _actorSightRange = null!;
+    private LineEdit _actorSightIntro = null!, _actorSightDefeat = null!;
     private TextEdit _actorDialogue = null!;
     private TextureRect _actorSprite = null!;
     private Label _actorError = null!;
@@ -61,6 +65,17 @@ public sealed partial class StudioMain : Control
         _actorVisibilityValue = new CheckButton { Text = Tr("Flag set"), ButtonPressed = true };
         visibility.AddChild(_actorVisibilityValue);
         form.AddChild(visibility);
+        _actorHasTrainerSight = new CheckButton { Text = Tr("Enable trainer sight") };
+        _actorHasTrainerSight.Toggled += visible => SetTrainerSightFieldsVisible(visible);
+        form.AddChild(_actorHasTrainerSight);
+        _actorSightTrainer = new OptionButton { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        AddField(form, "Trainer definition", _actorSightTrainer);
+        _actorSightRange = new SpinBox { MinValue = 1, MaxValue = 8, Step = 1 };
+        AddField(form, "Sight range", _actorSightRange);
+        _actorSightIntro = new LineEdit { MaxLength = 84, PlaceholderText = Tr("Optional battle introduction") };
+        AddField(form, "Trainer intro", _actorSightIntro);
+        _actorSightDefeat = new LineEdit { MaxLength = 84, PlaceholderText = Tr("Defeat dialogue") };
+        AddField(form, "Post-battle dialogue", _actorSightDefeat);
         _actorEvent = new OptionButton();
         _actorEvent.ItemSelected += _ => _actorDialogue.Visible = _actorEvent.Selected == 0;
         AddField(form, "Event", _actorEvent);
@@ -130,6 +145,20 @@ public sealed partial class StudioMain : Control
         _actorVisibilityValue.SetPressedNoSignal(_editedActor?.VisibleWhen?.Value ?? true);
         _actorVisibilityFlag.Visible = _actorHasVisibility.ButtonPressed;
         _actorVisibilityValue.Visible = _actorHasVisibility.ButtonPressed;
+        _actorHasTrainerSight.SetPressedNoSignal(_editedActor?.TrainerSight is not null);
+        _actorSightTrainer.Clear();
+        foreach (NativeTrainerDefinition trainer in _source?.Project.Trainers ?? [])
+        {
+            int index = _actorSightTrainer.ItemCount;
+            _actorSightTrainer.AddItem($"{trainer.ClassName} {trainer.Name} · {trainer.Id}");
+            _actorSightTrainer.SetItemMetadata(index, trainer.Id);
+            if (trainer.Id == _editedActor?.TrainerSight?.Trainer) _actorSightTrainer.Select(index);
+        }
+        if (_actorSightTrainer.Selected < 0 && _actorSightTrainer.ItemCount > 0) _actorSightTrainer.Select(0);
+        _actorSightRange.Value = _editedActor?.TrainerSight?.Range ?? 1;
+        _actorSightIntro.Text = _editedActor?.TrainerSight?.Intro ?? "";
+        _actorSightDefeat.Text = _editedActor?.TrainerSight?.Defeat ?? "";
+        SetTrainerSightFieldsVisible(_actorHasTrainerSight.ButtonPressed);
         _actorGraphics = _editedActor?.CampaignGraphics;
         _actorEventIds = map.Events.Select(entry => entry.Id).Order(StringComparer.Ordinal).ToArray();
         _actorEvent.Clear();
@@ -143,7 +172,15 @@ public sealed partial class StudioMain : Control
         EnsureArtwork();
         RefreshActorList();
         RefreshActorSprite();
-        _actorDialog.PopupCentered(new Vector2I(596, 650));
+        _actorDialog.PopupCentered(new Vector2I(620, 790));
+    }
+
+    private void SetTrainerSightFieldsVisible(bool visible)
+    {
+        _actorSightTrainer.Visible = visible;
+        _actorSightRange.Visible = visible;
+        _actorSightIntro.Visible = visible;
+        _actorSightDefeat.Visible = visible;
     }
 
     private static string NewActorId(NativeMap map)
@@ -245,10 +282,19 @@ public sealed partial class StudioMain : Control
             edit = ForgeWorkspace.PutEvent(edit, map.Id, new(eventId, [new SayAction(dialogue)]));
         }
         else eventId = _actorEventIds[_actorEvent.Selected - 1];
+        NativeTrainerSight? trainerSight = null;
+        if (_actorHasTrainerSight.ButtonPressed)
+        {
+            int selected = _actorSightTrainer.Selected;
+            if (selected < 0) throw new ArgumentException(Tr("Choose a project trainer definition."));
+            string trainerId = _actorSightTrainer.GetItemMetadata(selected).AsString();
+            trainerSight = new NativeTrainerSight(trainerId, (byte)_actorSightRange.Value,
+                _actorSightDefeat.Text.Trim(), string.IsNullOrWhiteSpace(_actorSightIntro.Text) ? null : _actorSightIntro.Text.Trim());
+        }
         var actor = new NativeActor(id, new((int)_actorX.Value, (int)_actorY.Value), (NativeFacing)_actorFacing.GetSelectedId(), tile, eventId)
         {
             CampaignGraphics = sprite,
-            TrainerSight = _editedActor?.TrainerSight,
+            TrainerSight = trainerSight,
             VisibleWhen = _actorHasVisibility.ButtonPressed
                 ? new NativeActorVisibility(_actorVisibilityFlag.Text.Trim(), _actorVisibilityValue.ButtonPressed)
                 : null

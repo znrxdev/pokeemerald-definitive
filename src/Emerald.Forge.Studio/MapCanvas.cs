@@ -21,6 +21,7 @@ internal sealed partial class MapCanvas : Control
     private NativePoint _lastPoint;
     private NativePoint? _hover;
     private NativePoint? _selection;
+    private NativeActor[] _trainerSightActors = [];
     private (NativeRegion Area, bool Fits)? _footprint;
     private readonly HashSet<NativePoint> _stroke = [];
 
@@ -100,6 +101,12 @@ internal sealed partial class MapCanvas : Control
         QueueRedraw();
     }
 
+    public void SetTrainerSightActors(NativeActor[] actors)
+    {
+        _trainerSightActors = actors;
+        QueueRedraw();
+    }
+
     public override void _Draw()
     {
         DrawRect(new Rect2(Vector2.Zero, Size), StudioTheme.Page);
@@ -113,6 +120,28 @@ internal sealed partial class MapCanvas : Control
         DrawRect(area.Grow(3), new Color("090e15"));
         DrawTextureRect(_texture, area, false);
         DrawRect(area.Grow(1), StudioTheme.Line, false, 1);
+        foreach (NativeActor actor in _trainerSightActors)
+        {
+            if (actor.TrainerSight is not { } sight) continue;
+            NativePoint direction = actor.Facing switch
+            {
+                NativeFacing.Up => new(0, -1),
+                NativeFacing.Left => new(-1, 0),
+                NativeFacing.Right => new(1, 0),
+                _ => new(0, 1)
+            };
+            NativePoint end = actor.At;
+            for (int step = 1; step <= sight.Range; step++)
+            {
+                var cell = new NativePoint(actor.At.X + direction.X * step, actor.At.Y + direction.Y * step);
+                if (cell.X < 0 || cell.Y < 0 || cell.X * NativeContentJson.CellSize >= _mapSize.X ||
+                    cell.Y * NativeContentJson.CellSize >= _mapSize.Y) break;
+                end = cell;
+                DrawOutline(RectBetween(cell, cell), new Color("ffb454"));
+            }
+            if (end != actor.At)
+                DrawLine(PointCenter(actor.At), PointCenter(end), new Color("ffb454"), Math.Max(1, Zoom));
+        }
         if (_start is { } start)
         {
             if (Tool == CanvasTool.Rectangle)
