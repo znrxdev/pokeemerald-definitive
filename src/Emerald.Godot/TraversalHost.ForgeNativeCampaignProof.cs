@@ -68,7 +68,8 @@ public partial class TraversalHost
             if (!_session.Actors.Any(actor => actor.LocalId == ranger && actor.X == (creekside ? 9 : 7) && actor.Y == (creekside ? 5 : 4)))
                 throw new InvalidOperationException("The ranger failed to appear and approach.");
             await AcknowledgeForgeDialogue("Let's test your team.", $"{label}-ranger-intro", settle: false);
-            await WinRangerTrainerBattle(events, x == west ? MoveId.MegaDrain : MoveId.QuickAttack, label);
+            await WinForgeTrainerBattle(events, x == west ? MoveId.MegaDrain : MoveId.QuickAttack,
+                "Well done, trainer.", $"{label}-ranger");
             await AcknowledgeForgeDialogue(closing, $"{label}-trial-end");
             AssertRangerTrialComplete(creekside, guide, ranger);
             if (_session.WorldSnapshot.Position != scenePosition ||
@@ -77,13 +78,7 @@ public partial class TraversalHost
                 _session.GameState.Inventory.Count(ItemId.GreatBall) != beforeBalls + 1)
                 throw new InvalidOperationException("The trial did not return to the player with its ordinary EXP and rewards.");
 
-            await ForgePauseEntry("SAVE");
-            await WaitForge(() => _sourceSave008 == SourceSavePhase.Confirm, "open the trial save prompt");
-            TrainerProofKey(Key.Z);
-            await WaitForge(() => _sourceSave008 == SourceSavePhase.Success && _sourceSounds005?.CuesBusy005 != true,
-                "save the finished trial");
-            TrainerProofKey(Key.Z);
-            await WaitForge(() => _sourceSave008 == SourceSavePhase.Closed && File.Exists(SaveFile), "settle the trial save");
+            await SaveForgeCampaignProof();
 
             await WalkToRangerTrialGrass(map, x == west, creekside);
             for (int attempt = 0; attempt < 60 && _session.WildMenu is null; attempt++)
@@ -151,7 +146,7 @@ public partial class TraversalHost
             throw new InvalidOperationException("The trial stage and actor departures were not committed.");
     }
 
-    private async Task WinRangerTrainerBattle(WorldEventSession events, MoveId move, string label)
+    private async Task WinForgeTrainerBattle(WorldEventSession events, MoveId move, string defeatText, string label)
     {
         bool playedMove = false;
         for (int frame = 0; frame < 4800; frame++)
@@ -166,14 +161,14 @@ public partial class TraversalHost
             if (events.TrainerBattles!.Phase == TrainerCampaignPhase098.DefeatText)
             {
                 if (!playedMove) throw new InvalidOperationException("The trainer resolved without a selected move.");
-                await AcknowledgeForgeDialogue("Well done, trainer.", $"{label}-ranger-victory", settle: false);
+                await AcknowledgeForgeDialogue(defeatText, $"{label}-victory", settle: false);
                 return;
             }
             if (_trainerMenu?.Snapshot is not { } battle)
                 throw new InvalidOperationException($"Trainer input was lost in {events.TrainerBattles.Phase}.");
             if (battle.Phase == "Actions")
             {
-                await CaptureForgeViewport($"{label}-ranger-battle");
+                if (!playedMove) await CaptureForgeViewport($"{label}-battle");
                 TrainerProofKey(Key.Z);
             }
             else if (battle.Phase == "Moves")

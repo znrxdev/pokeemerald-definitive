@@ -6,28 +6,29 @@ using Godot;
 public partial class TraversalHost
 {
     private ForgeLaunch? _forgeLaunch;
+    private InstalledNativeCampaign? _installedNativeCampaign;
+    private IReadOnlyList<NativePackage> _nativePackages = [];
     private Dictionary<string, IReadOnlyDictionary<string, MapPlacement>>? _forgeComponents;
     private readonly HashSet<Sprite2D> _forgeStillActors = [];
 
-    private static NativeTraversalContent MergeForgeContent(ForgeLaunch forge, WorldMapCatalogue maps, EventContentCatalog events)
+    private static Func<string, string> NativeDialogueFormatter()
     {
         var font = new SourceBitmapFont066();
-        string FormatDialogue(string text) => string.Join('\f', text.Split('\f').SelectMany(page =>
+        return text => string.Join('\f', text.Split('\f').SelectMany(page =>
             FrontendCanvas001.Wrap(page, 220, font.Measure).Chunk(2).Select(lines => string.Join('\n', lines))));
-        return NativeWorldAdapter.Adapt(forge.Package.Project, forge.Package.Fingerprint, maps.Maps, events, FormatDialogue);
     }
 
-    private void AddForgePlacements(NativeProject project, Dictionary<string, MapPlacement> positions)
+    private void AddNativePlacements(IEnumerable<IReadOnlyDictionary<string, NativePoint>> components, Dictionary<string, MapPlacement> positions)
     {
         const int cell = NativeContentJson.CellSize;
         _forgeComponents = new(StringComparer.Ordinal);
-        foreach (var component in NativeLayout.Place(project))
+        foreach (var component in components)
         {
             var group = component.ToDictionary(pair => pair.Key,
                 pair => new MapPlacement(pair.Key, pair.Value.X * cell, pair.Value.Y * cell), StringComparer.Ordinal);
             foreach (var pair in group)
             {
-                positions.Add(pair.Key, pair.Value);
+                positions[pair.Key] = pair.Value;
                 _forgeComponents.Add(pair.Key, group);
             }
         }
@@ -113,7 +114,7 @@ public partial class TraversalHost
         foreach (var symbol in project.Maps.SelectMany(map => map.Actors)
             .Select(actor => actor.CampaignGraphics).OfType<string>().Distinct(StringComparer.Ordinal))
         {
-            if (FindCampaignActor(symbol) is not { } definition || !ResourceLoader.Exists(definition.Texture))
+            if (FindCampaignActor(symbol) is not { } definition || CampaignActorTexture(definition) is null)
                 throw new InvalidDataException($"Campaign actor graphics '{symbol}' are unavailable for this Forge package.");
         }
     }

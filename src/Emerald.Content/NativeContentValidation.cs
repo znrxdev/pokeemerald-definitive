@@ -109,6 +109,7 @@ public static partial class NativeContentValidation
             usableMaps.Add(map.Id, map);
             if (map.Terrain.Any(t => !Enum.IsDefined(t)) || map.Elevations?.Any(e => e > 15) == true)
                 Error("navigation-value", at, "Terrain must be recognized and elevation must be between 0 and 15.");
+            ValidateLedges(map, at, Error);
             if (!IsWalkable(map, map.Spawn))
                 Error("unsafe-spawn", at, "Spawn must be on a walkable cell.");
             if (map.Tileset is null || !tileIds.TryGetValue(map.Tileset, out var tiles))
@@ -176,6 +177,8 @@ public static partial class NativeContentValidation
                 error("actor-graphics-id", location, "Use an actor graphics ID from the game catalog.");
             if (actor.Event is null || !events.ContainsKey(actor.Event))
                 error("unknown-event", location, $"Event '{actor.Event}' does not exist on this map.");
+            if (actor.TrainerSight is { } sight)
+                ValidateTrainerSight(sight, $"{location}/trainerSight", trainers, error);
         }
         var portalCells = new HashSet<NativePoint>();
         foreach (var warp in warps.Values)

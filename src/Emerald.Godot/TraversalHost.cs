@@ -1,5 +1,6 @@
 using Godot;
 using Emerald.Application;
+using Emerald.Content;
 using Emerald.MapImport;
 using Emerald.World;
 using System.Text.Json;
@@ -57,6 +58,7 @@ public partial class TraversalHost : Control
             var args=OS.GetCmdlineUserArgs();
             var menuOwner=GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
             _forgeLaunch = menuOwner?.Forge;
+            _installedNativeCampaign = menuOwner?.NativeCampaign;
             if (_forgeLaunch is null && ForgeLaunch.Requested(args)) throw new InvalidOperationException("Start Forge packages through BootHost.");
             _developerScenario = menuOwner?.DeveloperScenario;
             if(args.FirstOrDefault(a=>a.StartsWith("--build-world-presentation001=")) is{} worldAssets){WorldPresentationAssets001.Build(worldAssets.Split('=',2)[1]);GetTree().Quit();return;}
@@ -124,6 +126,7 @@ public partial class TraversalHost : Control
             var existingOwner=menuOwner;
             SourceEventBundle[] campaignBundles = [];
             SourceMapScriptDefinition[] campaignScripts = [];
+            IReadOnlyList<IReadOnlyDictionary<string, NativePoint>> nativePlacements = [];
             if (_normalCampaign)
             {
                 campaignBundles = ReadCampaignBundles();
@@ -133,23 +136,40 @@ public partial class TraversalHost : Control
                 campaignScripts = [..ReadCampaignScripts(), ..centers.MapScripts];
                 startup = null;
             }
-            if (_forgeLaunch is { } forge)
+            if (_normalCampaign && _forgeLaunch is { } activeForge)
             {
-                var native = MergeForgeContent(forge, catalogue, content!);
+                var package = activeForge.Package;
+                var native = NativeWorldAdapter.Adapt(package.Project, package.Fingerprint, catalogue.Maps, content, NativeDialogueFormatter());
                 catalogue = native.Maps;
                 content = native.Events;
+                _nativePackages = [package];
+                nativePlacements = NativeLayout.Place(package.Project);
+            }
+            else if (_normalCampaign && _installedNativeCampaign is { } deployment)
+            {
+                var native = NativeCampaignWorld.Mount(catalogue, content!, deployment, NativeDialogueFormatter());
+                catalogue = native.Maps;
+                content = native.Events;
+                _nativePackages = deployment.Packages;
+                nativePlacements = native.ConnectedComponents;
+            }
+            if (_nativePackages.Count != 0)
+            {
                 var legacyResources = validateWarpResources;
                 validateWarpResources = map => map.AuthoredPackageId is not null ? WarpResourceStatus.Available : legacyResources(map);
+            }
+            if (_forgeLaunch is { } forge)
+            {
                 if (File.Exists(SaveFile))
                 {
-                    _session = CreateCampaignLoadTemplate(catalogue, content, campaignScripts, validateWarpResources, existingOwner!.Options);
+                    _session = CreateCampaignLoadTemplate(catalogue, content!, campaignScripts, validateWarpResources, existingOwner!.Options);
                     _requestedLoad = _saveSlot;
                 }
                 else
                 {
                     var reset = campaignBundles.SelectMany(bundle => bundle.Events)
                         .Last(entry => entry.Id == "EventScript_ResetAllMapFlags").Program!;
-                    _session = NewGameSessionFactory.Create(catalogue, content, new("FORGE", PlayerAvatar.Brendan), reset,
+                    _session = NewGameSessionFactory.Create(catalogue, content!, new("FORGE", PlayerAvatar.Brendan), reset,
                         campaignScripts, ReadCampaignDoors(), validateWarpResources, existingOwner!.Options, 87453);
                     _session.PrepareForgeCampaign(forge.Spawn, member => FindFollowerArt(member) is not null);
                 }
@@ -198,7 +218,7 @@ public partial class TraversalHost : Control
                 if (_session.IsCampaign) _session.BindDeveloperAccess(() => owner.DeveloperAccessEnabled);
             }
             var placements=new Dictionary<string,MapPlacement>(ConnectedMapLayout.Place(catalogue,"MAP_LITTLEROOT_TOWN"));
-            if (_forgeLaunch is { } activeForge) AddForgePlacements(activeForge.Package.Project, placements);
+            if (nativePlacements.Count > 0) AddNativePlacements(nativePlacements, placements);
             foreach(var map in catalogue.Maps)placements.TryAdd(map.Id,new(map.Id,0,0));
             _placements=placements;
             BuildUi();BuildWorld();SetupTrainerPresentation();SetupGameSavePresentation();SetupCampaignPresentation();
@@ -209,6 +229,7 @@ public partial class TraversalHost : Control
             if(args.Contains("--battle-presentation-proof")){RunBattlePresentationProof001();return;}
             GD.Print($"TRAVERSAL_READY original avatar; Application→World; maps={_maps.Count}; fixed ticks=60; no Godot collision authority");
             if (_forgeLaunch?.Proof is { } forgeProof) RunForgeProof(forgeProof);
+            if (NativeCampaignPlaytest.Read(args, _installedNativeCampaign) is { } nativeProof) RunNativeCampaignProof(nativeProof);
         }
         catch(Exception ex){if(!RecoverPersonalPlayAfterScenarioFailure(ex))Fail(ex);}
     }
@@ -285,7 +306,7 @@ public partial class TraversalHost : Control
             }
         }
         BuildWorldBorders();
-        if (_forgeLaunch is { } forge) BuildForgeLayers(forge.Package);
+        foreach (var package in _nativePackages) BuildForgeLayers(package);
         AddWorldAvatar();
         _camera=new Camera2D{Enabled=true,PositionSmoothingEnabled=false};_viewport.AddChild(_camera);
     }

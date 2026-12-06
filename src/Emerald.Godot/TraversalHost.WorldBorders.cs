@@ -12,7 +12,7 @@ public partial class TraversalHost
             var map=_maps[pair.Key];
             if(!IsOutdoor(map))continue;
             if(map.Border.Length!=4)throw new InvalidDataException("Unreviewed Emerald border pattern.");
-            var connected=ConnectedMapLayout.Place(_session.Catalogue,pair.Key);
+            var connected=_forgeComponents?.GetValueOrDefault(pair.Key) ?? ConnectedMapLayout.Place(_session.Catalogue,pair.Key);
             string group=string.Join('/',connected.Keys.Order(StringComparer.Ordinal));
             var placement=_placements[pair.Key];
             var root=new Node2D{Name="OriginalMapBorder"};pair.Value.AddChild(root);
@@ -29,8 +29,8 @@ public partial class TraversalHost
                 int gx=placement.X/16+x,gy=placement.Y/16+y;
                 // Connected maps own their real cells. Border graphics never
                 // cover a neighbour, alter collision or introduce a map cell.
-                if(connected.Keys.Any(id=>gx>=_placements[id].X/16&&gx<_placements[id].X/16+_maps[id].Width
-                    &&gy>=_placements[id].Y/16&&gy<_placements[id].Y/16+_maps[id].Height))continue;
+                if(connected.Keys.Any(id=>gx>=_placements[id].X/16&&gx<_placements[id].X/16+_session.Catalogue.Find(id)!.Width
+                    &&gy>=_placements[id].Y/16&&gy<_placements[id].Y/16+_session.Catalogue.Find(id)!.Height))continue;
                 if(!used.Add((group,gx,gy)))continue;
                 // fieldmap.c GetBorderBlockAt: MAP_OFFSET7 plus1 cancels in
                 // the 2x2 parity. Signed bitwise parity handles negative cells.

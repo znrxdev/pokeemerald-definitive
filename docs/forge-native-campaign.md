@@ -80,14 +80,40 @@ Si el rival ya está vencido, `trainerBattle` avanza a la acción siguiente. Usa
 ]
 ```
 
-La declaración de un entrenador no añade detección visual automática, revanchas, retratos por clase ni dobles. Las pruebas del próximo paquete deben comprobar sus combinaciones concretas de movimientos, habilidades y objetos.
+### Encuentros por visión
 
-## Encuentros de tierra
-
-Un mapa puede declarar una tabla `encounters` con `method: "land"` y al menos una casilla transitable `grass`. `rate` usa la escala del motor de 1 a 180. Cada tabla admite hasta 32 entradas ordenadas. Los pesos enteros positivos deben sumar 100 y los rangos de nivel son inclusivos. Conserva entradas repetidas al trasladar un perfil existente. La inmunidad después de un encuentro, los modificadores de guía revisados y Repel se resuelven en el mismo servicio que usa la campaña. `campaignRegion` puede indicar un `MAPSEC_…` del catálogo para la ficha de captura.
+En `actors`, añade `trainerSight` al NPC que inicia el combate al ver al jugador. `trainer` debe identificar un entrenador individual del mismo paquete. `range` mide de 1 a 8 casillas en la dirección actual del actor. `defeat` es la frase del rival al perder. `intro` puede omitirse para entrar directamente al combate.
 
 ```json
 {
+  "id": "lookout",
+  "at": { "x": 4, "y": 2 },
+  "facing": "down",
+  "tile": null,
+  "campaignGraphics": "OBJ_EVENT_GFX_MAN_2",
+  "event": "lookout-revisit",
+  "trainerSight": {
+    "trainer": "garden-ranger",
+    "range": 3,
+    "intro": "The trail is a good place to practice.",
+    "defeat": "That was a good battle."
+  }
+}
+```
+
+Con un Pokémon activo apto para combatir, entra en una línea despejada de terreno transitable desde el entrenador. El acercamiento comprueba la elevación, la dirección y la ocupación de las casillas. El NPC emite el aviso, camina hasta quedar a una casilla y el juego toma el control durante el encuentro. También puedes hablarle de lado. Tras la victoria, vuelve a hablarle para ejecutar el evento `lookout-revisit`, que debe estar definido en el mismo mapa. La derrota guardada impide repetir el acercamiento o el pago.
+
+Los actores nativos usan la dirección declarada y el radio sigue su orientación si un evento la cambia. El contrato admite encuentros individuales. Quedan por añadir la autoría de patrones de giro ambiental, las revanchas, los retratos por clase y los combates dobles nativos. Comprueba en el juego las combinaciones de movimientos, habilidades y objetos de cada equipo.
+
+## Encuentros de tierra y agua
+
+Un mapa puede declarar una tabla `land` y una tabla `water` en `encounters`. La tabla terrestre se consulta al caminar por hierba transitable. La acuática se consulta al completar pasos de Surf sobre agua ordinaria. `rate` usa la escala del motor de 1 a 180. Cada tabla admite hasta 32 entradas ordenadas. Los pesos enteros positivos deben sumar 100 y los rangos de nivel son inclusivos. Conserva entradas repetidas al trasladar un perfil existente. La inmunidad después de un encuentro, los modificadores de guía revisados y Repel se resuelven en el mismo servicio que usa la campaña. `campaignRegion` puede indicar un `MAPSEC_…` del catálogo para la ficha de captura.
+
+Para preparar un mapa de agua, indica `campaignMapType` con `route`, `town` o `city`, y deja un acceso entre una orilla transitable a elevación 3 y una casilla de agua a una elevación compatible con Surf, como 1. `water` usa fondo de estanque en el combate. `deepWater` y `oceanWater` usan fondo de mar abierto. El jugador sigue necesitando la medalla de campo y un Pokémon que conozca Surf. El siguiente ejemplo muestra los campos de mapa para ambas tablas.
+
+```json
+{
+  "campaignMapType": "route",
   "encounters": [
     {
       "method": "land",
@@ -96,12 +122,37 @@ Un mapa puede declarar una tabla `encounters` con `method: "land"` y al menos un
         { "species": 261, "minLevel": 4, "maxLevel": 5, "weight": 70 },
         { "species": 263, "minLevel": 4, "maxLevel": 5, "weight": 30 }
       ]
+    },
+    {
+      "method": "water",
+      "rate": 10,
+      "slots": [
+        { "species": 72, "minLevel": 5, "maxLevel": 7, "weight": 100 }
+      ]
     }
   ]
 }
 ```
 
-La validación comprueba los movimientos iniciales y el perfil de EXP y EV de cada especie. Los perfiles de objetos salvajes ya revisados siguen disponibles. Los métodos nativos de agua y pesca quedan pendientes.
+La validación comprueba los movimientos iniciales y el perfil de EXP y EV de cada especie. Los perfiles de objetos salvajes ya revisados siguen disponibles. La pesca requiere integrar el uso de cañas como objetos de campo, la espera y la entrada al picar, y las tablas por tipo de caña.
+
+## Navegación por cornisas
+
+Los valores de terreno `ledgeRight`, `ledgeLeft`, `ledgeUp` y `ledgeDown` indican por dónde se puede saltar una cornisa. Desde la casilla anterior, caminar en esa dirección realiza el salto habitual de dos casillas. La validación requiere una entrada y una caída dentro del mapa sobre suelo transitable a una altura compatible. El motor comprueba la ocupación al aterrizar. El salto consume un paso de campo y usa el tránsito del seguidor.
+
+```json
+{
+  "width": 3,
+  "height": 3,
+  "terrain": [
+    "blocked", "walk", "blocked",
+    "blocked", "ledgeDown", "blocked",
+    "blocked", "walk", "blocked"
+  ]
+}
+```
+
+El contrato de terreno y sus casos de prueba están disponibles para el importador de Forge. Los puentes con tránsito por debajo, las corrientes y las barreras de Cut necesitan sus propias reglas de interacción y presentación.
 
 ## Recorrido reproducible
 

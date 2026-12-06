@@ -18,6 +18,7 @@ public partial class TraversalHost
     private SourceActorCatalog? _campaignRustboroActors005;
     private SourceActorCatalog? _campaignRivalMom008;
     private SourceActorCatalog? _campaignTruck008;
+    private GodotCampaignActorArt? _installedActorArt;
     private readonly Dictionary<Sprite2D,SourceActorDefinition> _campaignActorDefinitions=[];
     private readonly Dictionary<Sprite2D,SourceActorAnimationClock> _campaignActorClocks=[];
     private readonly DoorPresenter066 _campaignDoors=new();
@@ -74,7 +75,8 @@ public partial class TraversalHost
         _campaignRivalMom008=new(Godot.FileAccess.GetFileAsString("res://ActorsRivalMom008/catalog.json"));
         _campaignTruck008=new(Godot.FileAccess.GetFileAsString("res://ActorsTruck008/catalog.json"));
         _campaignWateringActors002=new(Godot.FileAccess.GetFileAsString("res://ActorsBerryWatering002/catalog.json"));
-        if (_forgeLaunch is { } forge) CheckForgeCampaignGraphics(forge.Package.Project);
+        if (_nativePackages.Count > 0) _installedActorArt = GodotCampaignActorArt.Open();
+        foreach (var package in _nativePackages) CheckForgeCampaignGraphics(package.Project);
         BindCampaignActor(_avatar,_campaignActors.Find(_session.PlayerGender==0?"OBJ_EVENT_GFX_BRENDAN_NORMAL":"OBJ_EVENT_GFX_MAY_NORMAL")!);
         SetupProductUi();
         _cries001=new();AddChild(_cries001);
@@ -215,7 +217,7 @@ public partial class TraversalHost
     private SourceActorDefinition? FindCampaignActor(string symbol) =>
         _campaignActors!.Find(symbol)??_campaignAdditionalActors001?.Find(symbol)??_campaignActors002?.Find(symbol)??_campaignNorman002?.Find(symbol)
         ??_campaignWaldaActors005?.Find(symbol)??_campaignRustboroActors005?.Find(symbol)
-        ??_campaignRivalMom008?.Find(symbol)??_campaignTruck008?.Find(symbol);
+        ??_campaignRivalMom008?.Find(symbol)??_campaignTruck008?.Find(symbol)??_installedActorArt?.Find(symbol);
     private bool PendingCampaignTrainerWhiteout008() =>
         _session.IsCampaign &&
         _session.Events is { IsActive:true, TrainerBattles:{ Phase:TrainerCampaignPhase098.Lost, Request:{} request } } &&
@@ -254,9 +256,13 @@ public partial class TraversalHost
     private void BindCampaignActor(Sprite2D sprite,SourceActorDefinition definition)
     {
         foreach(var marker in sprite.GetChildren())marker.QueueFree();
-        sprite.Texture=GD.Load<Texture2D>(definition.Texture)??throw new InvalidDataException("Original actor texture missing.");sprite.Scale=Vector2.One;sprite.Offset=new(0,-definition.Height/2f);sprite.RegionEnabled=true;sprite.RegionRect=new(0,0,definition.Width,definition.Height);_campaignActorDefinitions[sprite]=definition;
+        sprite.Texture=CampaignActorTexture(definition)??throw new InvalidDataException("Original actor texture missing.");sprite.Scale=Vector2.One;sprite.Offset=new(0,-definition.Height/2f);sprite.RegionEnabled=true;sprite.RegionRect=new(0,0,definition.Width,definition.Height);_campaignActorDefinitions[sprite]=definition;
         _campaignActorClocks[sprite]=new();
     }
+    private Texture2D? CampaignActorTexture(SourceActorDefinition definition) =>
+        definition.Texture.StartsWith("res://", StringComparison.Ordinal)
+            ? GD.Load<Texture2D>(definition.Texture)
+            : _installedActorArt?.Load(definition);
     private static void PoseCampaignActor(Sprite2D sprite,SourceActorDefinition definition,Facing facing,bool walk,int elapsed,bool run=false)
     {var frame=SourceActorCatalog.Pose(definition,facing,walk,elapsed,run);sprite.RegionRect=new(frame.Frame*definition.Width,0,definition.Width,definition.Height);sprite.FlipH=frame.FlipH;}
     private void UpdateTruckDoor()

@@ -25,9 +25,11 @@ public sealed class LandWildEncounter067
     // GEN_LATEST is GEN_9. sSynchronizeModes[WILDMON_ORIGIN] uses IsFalse.
     // Marill's Huge Power (37), Thick Fat (47) and Sap Sipper (157) have
     // no ordinary lead rate, slot, level, identity or held-item modifier.
-    // Drizzle, Damp and Shed Skin are confined to battle and leave the field draws unchanged.
+    // Drizzle, Damp, Shed Skin and Truant leave the field draws unchanged.
+    // Vital Spirit modifies the level roll after selection of the slot.
     private static readonly HashSet<ushort> SupportedLeadAbilities=
         [2,6,19,22,27,28,33,34,36,37,44,47,48,50,51,53,SourceShedSkinRules106.Ability,62,65,66,67,
+            SourceTruantRules.Truant, SourceTruantRules.VitalSpirit,
             SourceSpeciesAbilityRules110.CompoundEyes, SourceSpeciesAbilityRules110.Swarm, SourceSpeciesAbilityRules110.Rivalry,
             SourceSpeciesAbilityRules110.Moxie, 82,90,93,95,155,157];
     private readonly ApplicationGameState _state;
@@ -78,13 +80,12 @@ public sealed class LandWildEncounter067
         ?? throw new InvalidDataException($"Map '{map}' has no registered wild encounter region.");
 
     public WildStepResult Step(string map,int behavior,PartyPokemon lead,bool specialFieldState=false,int repelSteps=0,bool surfing=false,
-        WorldEncounterTable? authoredLand = null)
+        WorldEncounterTable? authoredLand = null, WorldEncounterTable? authoredWater = null)
     {
         var before=_random.Capture();int? tile=null,rate=null,slotRoll=null,slotIndex=null;
         WildStepResult Result(WildStepStatus status,string reason,PartyPokemon? opponent=null)=>new(status,reason,tile,rate,slotRoll,slotIndex,opponent,before,_random.Capture());
-        if (surfing) authoredLand = null;
+        var authored = surfing ? authoredWater : authoredLand;
         var profile=(surfing?Water.Maps:Data.Maps).SingleOrDefault(m=>m.Map==map);
-        var weights=authoredLand?.Slots.Select(slot => slot.Weight).ToArray() ?? (surfing?Water.SlotWeights:Data.SlotWeights);
         if(repelSteps is <0 or >=0x8000 || specialFieldState||!SupportedLeadAbilities.Contains(lead.Pokemon.AbilityId)||
             lead.HeldItem is not (null or ItemId.BigRoot or ItemId.MentalHerb or ItemId.PowerHerb
                 or ItemId.PechaBerry or ItemId.OranBerry or ItemId.BrightPowder or ItemId.Potion or ItemId.Revive or ItemId.PrettyFeather
@@ -93,9 +94,14 @@ public sealed class LandWildEncounter067
                 or ItemId.OrangeMail))
             return Result(WildStepStatus.Unsupported,"Encounter modifier requires a source-reviewed handler");
         if(_steps<Data.ImmunitySteps){_steps++;_previousBehavior=behavior;return Result(WildStepStatus.Immunity,"Source post-battle encounter immunity");}
-        bool eligible = authoredLand is not null ? behavior == 2 :
-            surfing ? SourceSurfRules002.HasWaterEncounters(behavior) : Data.LandBehaviors.Contains(behavior);
-        if(profile is null && authoredLand is null || !eligible){_previousBehavior=behavior;return Result(WildStepStatus.NoEncounter,surfing?"No source water encounter check":"No source land encounter check");}
+        bool eligible = surfing ? SourceSurfRules002.HasWaterEncounters(behavior) :
+            authored is not null ? behavior == 2 : Data.LandBehaviors.Contains(behavior);
+        if ((profile is null && authored is null) || !eligible)
+        {
+            _previousBehavior = behavior;
+            string method = surfing ? "water" : "land";
+            return Result(WildStepStatus.NoEncounter, $"No source {method} encounter check");
+        }
         // Keep the draw sequence private until the selected species can be built.
         // An unsupported slot on one map must not invalidate the other maps.
         var random=_random;
@@ -109,18 +115,29 @@ public sealed class LandWildEncounter067
             }
         }
         rate=random.Next16()%Data.RateMax;
-        if(rate>=(authoredLand?.Rate ?? profile!.EncounterRate)*Data.RateMultiplier)
+        if(rate>=(authored?.Rate ?? profile!.EncounterRate)*Data.RateMultiplier)
         {
             _random=random;_previousBehavior=behavior;
             return Result(WildStepStatus.NoEncounter,"Source encounter rate did not pass");
         }
-        slotRoll=random.Next16()%100;int sum=0;
-        for(int i=0;i<weights.Length;i++){sum+=weights[i];if(slotRoll<sum){slotIndex=i;break;}}
+        slotRoll = random.Next16() % 100;
+        var legacyWeights = surfing ? Water.SlotWeights : Data.SlotWeights;
+        int sum = 0;
+        for (int slot = 0; slot < (authored?.Slots.Count ?? legacyWeights.Length); slot++)
+        {
+            sum += authored?.Slots[slot].Weight ?? legacyWeights[slot];
+            if (slotRoll >= sum) continue;
+            slotIndex = slot;
+            break;
+        }
         int index = slotIndex!.Value;
-        var chosen = authoredLand is { } authored ? authored.Slots[index] :
-            new WorldEncounterSlot((SpeciesId)profile!.Slots[index].SpeciesId, profile.Slots[index].MinLevel, profile.Slots[index].MaxLevel, weights[index]);
+        var chosen = authored?.Slots[index] ??
+            new WorldEncounterSlot((SpeciesId)profile!.Slots[index].SpeciesId, profile.Slots[index].MinLevel, profile.Slots[index].MaxLevel, legacyWeights[index]);
         int range=chosen.MaxLevel-chosen.MinLevel+1;
-        byte level=(byte)(chosen.MinLevel+random.Next16()%range); // source consumes a draw even for a one-level range
+        int offset = random.Next16() % range; // The source consumes a draw even for a one-level range.
+        if (lead.Pokemon.AbilityId == SourceTruantRules.VitalSpirit && lead.Origin005?.IsEgg != true)
+            offset = random.Next16() % 2 == 0 ? range - 1 : Math.Max(0, offset - 1);
+        byte level = (byte)(chosen.MinLevel + offset);
         if(repelSteps>0 && level<lead.Pokemon.Level)
         {
             _random=random;_previousBehavior=behavior;
@@ -135,7 +152,7 @@ public sealed class LandWildEncounter067
         }
         PartyPokemon wild;
         try{wild=SourceProgressionRules067.CreateOrdinaryWild(chosen.Species,level,ref random);}
-        catch(Exception ex) when((surfing || authoredLand is not null) && ex is NotSupportedException or KeyNotFoundException)
+        catch(Exception ex) when((surfing || authored is not null) && ex is NotSupportedException or KeyNotFoundException)
         {
             // A projected legal species/level is not proof of executable Battle
             // support. Keep the whole attempted draw prefix uncommitted.
@@ -148,7 +165,7 @@ public sealed class LandWildEncounter067
         ushort held=items is null || itemRoll<(itemBoost?20:45)?(ushort)0:itemRoll<(itemBoost?80:95)?items.Common:items.Rare;
         wild=wild with{HeldItem=held==0?null:(ItemId)held,OriginalTrainerId=_state.PlayerIdentity?.OriginalTrainerId};
         _random=random;_previousBehavior=behavior;_steps=0;
-        return Result(WildStepStatus.Encountered,(authoredLand is null ? "Source " : "Authored ") + map +
+        return Result(WildStepStatus.Encountered,(authored is null ? "Source " : "Authored ") + map +
             (surfing ? " water encounter" : " land encounter"),wild);
     }
     internal Sfc32Random CurrentRandom=>_random;

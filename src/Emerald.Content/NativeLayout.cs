@@ -1,11 +1,16 @@
 namespace Emerald.Content;
 
+public sealed record NativeLayoutMap(string Id, int Width, int Height, IReadOnlyList<NativeConnection> Connections);
+
 /// <summary>Places connected rooms on one grid, using incoming links for geometry only.</summary>
 public static class NativeLayout
 {
-    public static IReadOnlyList<IReadOnlyDictionary<string, NativePoint>> Place(NativeProject project)
+    public static IReadOnlyList<IReadOnlyDictionary<string, NativePoint>> Place(NativeProject project) =>
+        Place(project.Maps.Select(map => new NativeLayoutMap(map.Id, map.Width, map.Height, map.Connections)));
+
+    public static IReadOnlyList<IReadOnlyDictionary<string, NativePoint>> Place(IEnumerable<NativeLayoutMap> layout)
     {
-        var maps = project.Maps.ToDictionary(map => map.Id, StringComparer.Ordinal);
+        var maps = layout.ToDictionary(map => map.Id, StringComparer.Ordinal);
         var edges = maps.Keys.ToDictionary(id => id, _ => new List<NativeConnection>(), StringComparer.Ordinal);
         foreach (var map in maps.Values)
         foreach (var link in map.Connections)

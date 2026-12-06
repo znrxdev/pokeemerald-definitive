@@ -52,7 +52,8 @@ internal sealed record ForgeLaunch(NativePackage Package, GameLaunchStorage Stor
     private static void ValidateProof(string[] arguments, string proof)
     {
         var root = new DirectoryInfo(Path.GetTempPath()).Parent;
-        if (proof is not ("write" or "read" or "edited" or "sequence-left" or "sequence-right" or "sequence-reload") || root is null ||
+        if (proof is not ("write" or "read" or "edited" or "sequence-left" or "sequence-right" or "sequence-reload" or
+                "woods-left" or "woods-right" or "woods-reload") || root is null ||
             !root.Name.StartsWith("EmeraldTesting-", StringComparison.Ordinal) ||
             ReadOption(arguments, "--save-dir") != Path.Combine(root.FullName, "saves") ||
             ReadOption(arguments, "--preferences-dir") != Path.Combine(root.FullName, "preferences") ||

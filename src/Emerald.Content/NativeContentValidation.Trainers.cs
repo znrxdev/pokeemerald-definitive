@@ -5,6 +5,17 @@ namespace Emerald.Content;
 
 public static partial class NativeContentValidation
 {
+    private static void ValidateTrainerSight(NativeTrainerSight sight, string at,
+        IReadOnlyDictionary<string, NativeTrainerDefinition> trainers, Action<string, string, string> error)
+    {
+        if (sight.Trainer is null || !trainers.ContainsKey(sight.Trainer))
+            error("unknown-trainer", $"{at}/trainer", "Choose a trainer defined in this package.");
+        if (sight.Range is < 1 or > 8)
+            error("trainer-sight-range", $"{at}/range", "Use a line-of-sight range from 1 to 8 tiles.");
+        if (!IsDialogue(sight.Defeat) || sight.Intro is { } intro && !IsDialogue(intro))
+            error("trainer-dialogue", at, "Provide a defeat message and optional introduction.");
+    }
+
     private static IReadOnlyDictionary<string, NativeTrainerDefinition> ValidateTrainers(NativeTrainerDefinition[]? trainers,
         Action<string, string, string> error)
     {
@@ -60,7 +71,8 @@ public static partial class NativeContentValidation
                 SourceProgressionRules067.InitialMoves((SpeciesId)member.Species, member.Level);
             foreach (var move in selected)
             {
-                _ = MoveCatalog.Get(move);
+                if (!BattleState.HasPrimaryHandler(move))
+                    throw new NotSupportedException($"Move {(ushort)move} has no battle handler.");
                 _ = BattleSourceRules.Priority(move);
                 _ = SourceCriticalRules.Move(move);
             }

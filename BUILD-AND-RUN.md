@@ -51,9 +51,11 @@ Usa `.artifacts/` para herramientas, logs y pruebas de componentes. Revisa el pe
 
 ### Paquete local de sprites de combate
 
-El combate muestra por separado el sprite trasero del jugador y el frontal del rival. La distribución incluye ambas vistas de Treecko, Torchic, Mudkip y Marshtomp. Grovyle, Sceptile, Combusken, Blaziken y Swampert comparten con la Pokédex un fotograma frontal identificado por su hoja de combate original. Para mostrar a Grovyle de espaldas cuando lo usa el jugador, hace falta un sprite trasero autorizado. La vista de resumen conserva su propio retrato.
+El combate muestra por separado el sprite trasero del jugador y el frontal del rival. La distribución incluye ambas vistas de Treecko, Torchic, Mudkip y Marshtomp. El motor admite un catálogo de instalación en `battle-sprites/` junto al ejecutable. La distribución local usa allí las vistas traseras normales de Grovyle, Slakoth, Vigoroth, Slaking, Magikarp, Gyarados, Nincada y Ninjask, a partir de recursos históricos del repositorio.
 
-Para incorporar una vista local, coloca un PNG de 64 × 64 píxeles con transparencia y un `catalog.json` en `user://battle-sprites/`. El siguiente ejemplo identifica la vista que falta de Grovyle. Usa `"front"` para la vista del rival, `"female"` para una variante femenina y una entrada con `"Shiny": true` para variocolor.
+Para regenerar ese catálogo local, usa `python -B tools/windows/materialize_battle_sprites.py build/windows-x64/battle-sprites` sobre una carpeta nueva o vacía. El script comprueba la procedencia y la huella de los PNG. Revisa los permisos de los recursos antes de compartir una exportación.
+
+Para personalizar una vista, coloca un PNG de 64 × 64 píxeles con transparencia y un `catalog.json` en `user://battle-sprites/`. El perfil del usuario tiene precedencia por especie y vista. El ejemplo registra una vista trasera de Grovyle. Usa `"front"` para la vista del rival, `"female"` para una variante femenina y una entrada con `"Shiny": true` para variocolor.
 
 ```json
 {

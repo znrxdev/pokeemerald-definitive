@@ -26,6 +26,11 @@ public partial class TraversalHost
                 await ProveForgeNativeCampaign(mode);
                 return;
             }
+            if (mode.StartsWith("woods-", StringComparison.Ordinal))
+            {
+                await ProvePetalburgWoods(mode);
+                return;
+            }
             bool gameArtwork = _session.Catalogue.Find("MAP_FORGE_CREEK") is not null;
             var garden = _session.Catalogue.Find(gameArtwork ? "MAP_FORGE_CREEK" : ForgeProofGarden)
                 ?? throw new InvalidOperationException("A Forge demonstration is required.");
@@ -161,11 +166,27 @@ public partial class TraversalHost
         if (_session.WorldSnapshot.Position != gardenDoor)
             throw new InvalidOperationException("The reciprocal portal did not return to the garden.");
 
+        await SaveForgeCampaignProof();
+    }
+
+    private async Task SaveForgeCampaignProof(bool overwrite = false)
+    {
         await ForgePauseEntry("SAVE");
         await WaitForge(() => _sourceSave008 == SourceSavePhase.Confirm, "open the campaign save prompt");
         TrainerProofKey(Key.Z);
-        await WaitForge(() => _sourceSave008 == SourceSavePhase.Success && _sourceSounds005?.CuesBusy005 != true,
-            "complete the campaign save");
+        if (overwrite)
+        {
+            await WaitForge(() => _sourceSave008 is SourceSavePhase.Overwrite or SourceSavePhase.Warning,
+                "review the existing campaign save");
+            if (_sourceSave008 != SourceSavePhase.Overwrite || !_sourceSaveYes008)
+                throw new InvalidOperationException("The save no longer belongs to the loaded adventure.");
+            TrainerProofKey(Key.Z);
+        }
+        await WaitForge(() => _sourceSave008 is SourceSavePhase.Success or SourceSavePhase.Error,
+            "write the campaign save");
+        if (_sourceSave008 == SourceSavePhase.Error)
+            throw new InvalidOperationException("The ordinary save menu could not write the campaign.");
+        await WaitForge(() => _sourceSounds005?.CuesBusy005 != true, "finish the campaign save sound");
         TrainerProofKey(Key.Z);
         await WaitForge(() => _sourceSave008 == SourceSavePhase.Closed && File.Exists(SaveFile), "close the campaign save");
     }
@@ -346,7 +367,8 @@ public partial class TraversalHost
             if (complete()) return;
         }
         throw new InvalidOperationException($"Forge playtest timed out while attempting to {description}. {_session.Snapshot} " +
-            $"Event={_session.Events?.Snapshot.LastResult}, battle={RawBattle003()?.Phase}, save={_session.SaveBlockedReason}.");
+            $"Event={_session.Events?.Snapshot.LastResult}, battle={RawBattle003()?.Phase}, " +
+            $"saveMenu={_sourceSave008}, pause={_productPause}, saveBlock={_session.SaveBlockedReason}.");
     }
 
     private async Task CaptureForgeViewport(string label)

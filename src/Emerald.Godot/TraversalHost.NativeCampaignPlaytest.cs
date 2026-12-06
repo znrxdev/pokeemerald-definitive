@@ -1,0 +1,57 @@
+using Emerald.World;
+using Godot;
+
+public partial class TraversalHost
+{
+    private async void RunNativeCampaignProof(string phase)
+    {
+        try
+        {
+            var labStart = new MapPosition("MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB", 6, 5);
+            var labPortal = new MapPosition(labStart.Map, 6, 6);
+            var creek = new MapPosition("MAP_FORGE_CREEK", 2, 4);
+            string flag = NativeWorldAdapter.FlagKey("forge-creekside-composition:met-guide");
+            if (!_normalCampaign || !_session.IsCampaign || _requestedLoad != "gamesave-v1.json" ||
+                _overworldOwner?.DeveloperAccessEnabled != false || _developerScenario is not null || _forgeLaunch is not null)
+                throw new InvalidOperationException("The package did not load through the locked normal Continue path.");
+
+            if (phase == "write")
+            {
+                RequirePosition(labStart);
+                await ForgeStep(Facing.Down);
+                RequirePosition(creek);
+                Inject(nameof(Facing.Up));
+                await WaitForge(() => _session.Snapshot.Facing == Facing.Up, "face the Creekside guide");
+                Inject(null);
+                await WaitForge(() => _session.SaveBlockedReason is null, "settle the turn in front of the Creekside guide");
+                await ForgeDialogue("The footpath is open.", "native-campaign-guide");
+                if (!_session.WorldSnapshot.Flags.Contains(flag))
+                    throw new InvalidOperationException("The installed event did not commit its package-scoped progress.");
+                await SaveForgeCampaignProof(overwrite: true);
+            }
+            else
+            {
+                RequirePosition(creek);
+                if (!_session.WorldSnapshot.Flags.Contains(flag))
+                    throw new InvalidOperationException("Continue omitted native progress from the normal save.");
+                await CaptureForgeViewport("native-campaign-reloaded");
+                await ForgeStep(Facing.Left);
+                await ForgeStep(Facing.Right);
+                RequirePosition(labPortal);
+                await ForgeStep(Facing.Up);
+                RequirePosition(labStart);
+                await CaptureForgeViewport("native-campaign-return");
+            }
+            GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+            _sourceSounds005?.PrepareProcessShutdown005();
+            GetTree().Quit();
+        }
+        catch (Exception error) { Fail(error); }
+
+        void RequirePosition(MapPosition expected)
+        {
+            if (_session.WorldSnapshot.Position != expected || !_nodes.TryGetValue(expected.Map, out var node) || !node.Visible)
+                throw new InvalidOperationException($"Expected the visible map and position {expected}, found {_session.WorldSnapshot.Position}.");
+        }
+    }
+}
