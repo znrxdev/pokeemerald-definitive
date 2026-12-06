@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 1,
+  "id": "forge-native-campaign-lab",
+  "name": "Garden Ranger Trial",
+  "tilesets": [
+    {
+      "id": "garden",
+      "image": "art/garden.png",
+      "provenance": "Original Survey Garden art shared with the native campaign test.",
+      "tiles": [
+        {
+          "id": "lawn",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "path",
+          "x": 32,
+          "y": 0
+        },
+        {
+          "id": "hedge",
+          "x": 64,
+          "y": 0
+        },
+        {
+          "id": "meadow",
+          "x": 112,
+          "y": 0
+        },
+        {
+          "id": "guide",
+          "x": 32,
+          "y": 16
+        },
+        {
+          "id": "keeper",
+          "x": 16,
+          "y": 32
+        },
+        {
+          "id": "bench",
+          "x": 48,
+          "y": 16
+        }
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "garden-ranger",
+      "name": "Vale",
+      "className": "Ranger",
+      "party": [
+        {
+          "species": 261,
+          "level": 3,
+          "moves": [
+            33
+          ]
+        }
+      ],
+      "rewardMoney": 120,
+      "battleType": "single"
+    }
+  ],
+  "maps": [
+    {
+      "id": "MAP_FORGE_NATIVE_SEQUENCE",
+      "name": "Garden Ranger Trial",
+      "width": 11,
+      "height": 9,
+      "tileset": "garden",
+      "spawn": {
+        "x": 4,
+        "y": 5
+      },
+      "terrain": [
+        "blocked", "blocked", "blocked", "blocked", "blocked", "blocked", "blocked", "blocked", "blocked", "blocked", "blocked",
+        "blocked", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "blocked",
+        "blocked", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "blocked",
+        "blocked", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "blocked",
+        "blocked", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "blocked",
+        "blocked", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "walk", "blocked",
+        "blocked", "walk", "walk", "walk", "walk", "walk", "walk", "grass", "grass", "grass", "blocked",
+        "blocked", "walk", "walk", "walk", "walk", "walk", "walk", "grass", "grass", "grass", "blocked",
+        "blocked", "blocked", "blocked", "blocked", "blocked", "blocked", "blocked", "blocked", "blocked", "blocked", "blocked"
+      ],
+      "layers": [
+        {
+          "id": "ground",
+          "foreground": false,
+          "tiles": [
+            "hedge", "hedge", "hedge", "hedge", "hedge", "hedge", "hedge", "hedge", "hedge", "hedge", "hedge",
+            "hedge", "lawn", "lawn", "lawn", "path", "lawn", "lawn", "lawn", "lawn", "lawn", "hedge",
+            "hedge", "lawn", "lawn", "lawn", "path", "lawn", "lawn", "lawn", "lawn", "lawn", "hedge",
+            "hedge", "lawn", "path", "path", "path", "path", "path", "path", "path", "lawn", "hedge",
+            "hedge", "lawn", "path", "path", "path", "path", "path", "path", "path", "lawn", "hedge",
+            "hedge", "lawn", "path", "path", "path", "path", "path", "lawn", "lawn", "lawn", "hedge",
+            "hedge", "lawn", "lawn", "lawn", "lawn", "lawn", "path", "meadow", "meadow", "meadow", "hedge",
+            "hedge", "lawn", "lawn", "lawn", "lawn", "lawn", "path", "meadow", "meadow", "meadow", "hedge",
+            "hedge", "hedge", "hedge", "hedge", "hedge", "hedge", "hedge", "hedge", "hedge", "hedge", "hedge"
+          ]
+        }
+      ],
+      "actors": [
+        {
+          "id": "guide",
+          "at": {
+            "x": 4,
+            "y": 1
+          },
+          "facing": "down",
+          "tile": "guide",
+          "event": "notice",
+          "visibleWhen": {
+            "flag": "trial-finished",
+            "value": false
+          }
+        },
+        {
+          "id": "ranger",
+          "at": {
+            "x": 8,
+            "y": 3
+          },
+          "facing": "left",
+          "tile": "keeper",
+          "event": "notice",
+          "visibleWhen": {
+            "flag": "ranger-on-duty",
+            "value": true
+          }
+        },
+        {
+          "id": "notice",
+          "at": {
+            "x": 4,
+            "y": 4
+          },
+          "facing": "down",
+          "tile": "bench",
+          "event": "notice"
+        }
+      ],
+      "events": [
+        {
+          "id": "trial",
+          "actions": [
+            {
+              "action": "setActorVisible",
+              "actor": "guide",
+              "visible": true
+            },
+            {
+              "action": "move",
+              "actor": "guide",
+              "steps": [
+                "down",
+                "down"
+              ]
+            },
+            {
+              "action": "move",
+              "actor": "PLAYER",
+              "steps": [
+                "up"
+              ]
+            },
+            {
+              "action": "say",
+              "text": "Stay here. The ranger is coming."
+            },
+            {
+              "action": "setActorVisible",
+              "actor": "ranger",
+              "visible": true
+            },
+            {
+              "action": "move",
+              "actor": "ranger",
+              "steps": [
+                "left",
+                "down"
+              ]
+            },
+            {
+              "action": "trainerBattle",
+              "trainer": "garden-ranger",
+              "intro": "Let's test your team.",
+              "defeat": "Well done, trainer."
+            },
+            {
+              "action": "move",
+              "actor": "ranger",
+              "steps": [
+                "right",
+                "up"
+              ]
+            },
+            {
+              "action": "setActorVisible",
+              "actor": "ranger",
+              "visible": false
+            },
+            {
+              "action": "giveItem",
+              "item": 2,
+              "quantity": 1,
+              "ifFull": [
+                {
+                  "action": "say",
+                  "text": "Your Bag is full. The trial is complete."
+                }
+              ]
+            },
+            {
+              "action": "move",
+              "actor": "guide",
+              "steps": [
+                "up",
+                "up"
+              ]
+            },
+            {
+              "action": "setActorVisible",
+              "actor": "guide",
+              "visible": false
+            },
+            {
+              "action": "setFlag",
+              "flag": "trial-finished"
+            },
+            {
+              "action": "setVariable",
+              "variable": "garden-stage",
+              "value": 1
+            },
+            {
+              "action": "say",
+              "text": "The meadow is open for field practice."
+            }
+          ]
+        },
+        {
+          "id": "notice",
+          "actions": [
+            {
+              "action": "ifTrainerDefeated",
+              "trainer": "garden-ranger",
+              "then": [
+                {
+                  "action": "say",
+                  "text": "The ranger has recorded your win."
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "Approach the garden from either side."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "stepTriggers": [
+        {
+          "id": "west",
+          "at": {
+            "x": 3,
+            "y": 4
+          },
+          "event": "trial",
+          "variable": "garden-stage",
+          "value": 0
+        },
+        {
+          "id": "east",
+          "at": {
+            "x": 5,
+            "y": 4
+          },
+          "event": "trial",
+          "variable": "garden-stage",
+          "value": 0
+        }
+      ],
+      "encounters": [
+        {
+          "method": "land",
+          "rate": 180,
+          "slots": [
+            {
+              "species": 261,
+              "minLevel": 4,
+              "maxLevel": 5,
+              "weight": 70
+            },
+            {
+              "species": 263,
+              "minLevel": 4,
+              "maxLevel": 5,
+              "weight": 30
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -70,7 +70,8 @@ internal static class GameSaveValidation
             ValidateKeys(set);
         foreach (string key in w.RewardLedger)
             if ((key.StartsWith("trainer:FLAG_NATIVE_BIT_", StringComparison.Ordinal) ||
-                 key.StartsWith("trainer:FLAG_PROJECT_TRAINER_", StringComparison.Ordinal)) &&
+                 key.StartsWith("trainer:FLAG_PROJECT_TRAINER_", StringComparison.Ordinal) ||
+                 key.StartsWith("trainer:FLAG_FORGE_TRAINER_", StringComparison.Ordinal)) &&
                 !w.Flags.Contains(key[8..], StringComparer.Ordinal))
                 throw new InvalidDataException("A trainer reward ledger entry has no confirmed defeat flag.");
         if (w.DynamicObjects is null || w.Metatiles is null || w.DynamicObjects.Select(a => a.LocalId).Distinct().Count() != w.DynamicObjects.Length
@@ -106,7 +107,9 @@ internal static class GameSaveValidation
         {
             string key = world.Map + ":" + definition.LocalId;
             bool visible = !world.RemovedObjects.Contains(key, StringComparer.Ordinal)
-                && (definition.Flag is "" or "0" || !world.Flags.Contains(definition.Flag, StringComparer.Ordinal));
+                && (definition.AuthoredVisibility is { } authored
+                    ? world.Flags.Contains(authored.Flag, StringComparer.Ordinal) == authored.Value
+                    : definition.Flag is "" or "0" || !world.Flags.Contains(definition.Flag, StringComparer.Ordinal));
             if (visible != actors.Active.Any(a => a.Key == key)) throw new InvalidDataException("Source visibility and saved actor roster disagree.");
         }
         foreach (var position in actors.Positions)

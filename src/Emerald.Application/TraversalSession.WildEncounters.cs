@@ -24,6 +24,7 @@ public sealed partial class TraversalSession
         var usable = Party.UsableSlots();
         if (usable.Count == 0) return;
         bool surfing = IsSurfing002;
+        var map = Catalogue.Find(_world.CurrentMap)!;
         int behavior = _world.EffectiveCell(_world.CurrentMap, _world.Position.X, _world.Position.Y)!.Behavior;
         if (surfing && !SourceSurfRules002.IsOrdinaryWater(behavior)) return;
 
@@ -42,7 +43,7 @@ public sealed partial class TraversalSession
             // a fainted lead. Battle still uses the first usable participant.
             var active = Party.Active is { IsFainted: false } member ? member : Party.Slots[usable[0]]!;
             var result = _wildEncounters.Step(_world.CurrentMap, behavior, Party.Slots[0] ?? active,
-                repelSteps: _world.GetVar("VAR_REPEL_STEP_COUNT"), surfing: surfing);
+                repelSteps: _world.GetVar("VAR_REPEL_STEP_COUNT"), surfing: surfing, authoredLand: map.LandEncounters);
             var observation = new WildEncounterObservation001(_tick, _step, _world.CurrentMap, _world.Position.X,
                 _world.Position.Y, behavior, result);
             if (result.Opponent is not { } opponent)
@@ -52,7 +53,9 @@ public sealed partial class TraversalSession
                 return;
             }
             var terrain = surfing ? CampaignBattleTerrainRules002.ForSurfTile(behavior) : CampaignBattleTerrain002.Grass;
-            BeginFieldEncounter(opponent, terrain);
+            ushort? region = map.LandEncounters is not null
+                ? CampaignSummaryMetadata005.Instance.LocationId(map) ?? ushort.MaxValue : null;
+            BeginFieldEncounter(opponent, terrain, region);
             _wildObservations.Add(observation);
         }
         catch(Exception ex) when(ex is NotSupportedException or InvalidOperationException or KeyNotFoundException or InvalidDataException)

@@ -8,6 +8,7 @@ public sealed record WorldObject(string LocalId, string GraphicsId, ushort X, us
 {
     public string? AuthoredScript { get; init; }
     public string? AuthoredStillTile { get; init; }
+    public SourceActorVisibility? AuthoredVisibility { get; init; }
     public byte MovementRangeX { get; init; }
     public byte MovementRangeY { get; init; }
     public byte NormalTrainerSightRange { get; init; }
@@ -25,6 +26,7 @@ public sealed record WorldMap(string Id,string Name,int Width,int Height,
 {
     public string? AuthoredPackageId { get; init; }
     public string? AuthoredMusic { get; init; }
+    public WorldEncounterTable? LandEncounters { get; init; }
     public WorldCell? Cell(int x,int y) => x >= 0 && y >= 0 && x < Width && y < Height ? Cells[y*Width+x] : null;
 }
 public interface IWorldMapData { WorldMap? Find(string id); }

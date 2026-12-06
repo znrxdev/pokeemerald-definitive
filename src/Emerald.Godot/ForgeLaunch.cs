@@ -52,13 +52,13 @@ internal sealed record ForgeLaunch(NativePackage Package, GameLaunchStorage Stor
     private static void ValidateProof(string[] arguments, string proof)
     {
         var root = new DirectoryInfo(Path.GetTempPath()).Parent;
-        if (proof is not ("write" or "read" or "edited") || root is null ||
+        if (proof is not ("write" or "read" or "edited" or "sequence-left" or "sequence-right" or "sequence-reload") || root is null ||
             !root.Name.StartsWith("EmeraldTesting-", StringComparison.Ordinal) ||
             ReadOption(arguments, "--save-dir") != Path.Combine(root.FullName, "saves") ||
             ReadOption(arguments, "--preferences-dir") != Path.Combine(root.FullName, "preferences") ||
             ReadOption(arguments, "--evidence-dir") is not { } output ||
             !Path.GetFullPath(output).StartsWith(root.FullName + Path.DirectorySeparatorChar + "run-", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("Forge proof requires the private Godot launcher and phase write, edited or read.");
+            throw new ArgumentException("Forge proof requires the private Godot launcher and a supported proof phase.");
     }
 
     private static string OptionName(string argument) => argument.Split('=', 2)[0];

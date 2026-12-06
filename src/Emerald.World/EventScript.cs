@@ -1,7 +1,7 @@
 
 namespace Emerald.World;
 
-public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry, AuthoredGiveItem, AuthoredHealParty }
+public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry, AuthoredGiveItem, AuthoredHealParty, AuthoredMove, AuthoredActorVisibility }
 public enum SourceComparisonOperator : byte { LessThan, Equal, GreaterThan, LessThanOrEqual, GreaterThanOrEqual, NotEqual }
 public readonly record struct EventOperation(EventOpCode Code, string Argument = "", int Value = 0, string Target = "PLAYER", int Value2 = 0, string Argument2 = "");
 public readonly record struct EventTrace(int Pc, EventOpCode Code, string Argument, WorldEventPhase Phase);
@@ -104,6 +104,7 @@ public sealed class EventScriptExecutor
                     var trainerProgress = trainerService.Update(new(ExecutionId, op.Argument, op.Target, op.Argument2, Context.SelectedObject)
                     {
                         NoIntroContinue131 = op.Value == TrainerBattleEntry.NoIntro,
+                        AuthoredNoIntro = op.Value == TrainerBattleEntry.AuthoredNoIntro,
                         Instruction = _pc
                     });
                     // The native normal-trainer entry locks before its defeated check;
@@ -232,16 +233,21 @@ public sealed class EventScriptExecutor
                     _pc++;
                     break;
                 case EventOpCode.SetFlag:
+                    if (world is not null && op.Argument.StartsWith("FLAG_FORGE_", StringComparison.Ordinal))
+                        services?.Objects?.ValidateAuthoredVisibilityChange(world, op.Argument, true);
                     Context.Flags.Add(op.Argument);
                     if (services?.State is { } stateForFlag) stateForFlag.SetFlag(op.Argument);
                     else world?.SetFlag(op.Argument);
-                    if(services?.Doors is not null&&world is not null)services.Objects?.RefreshVisibility(world);
+                    if (world is not null && (services?.Doors is not null || op.Argument.StartsWith("FLAG_FORGE_", StringComparison.Ordinal)))
+                        services?.Objects?.RefreshVisibility(world);
                     _pc++;
                     break;
                 case EventOpCode.SetMetatile:
                     if(world is null||!TryParseMetatile(op.Argument,out var mx,out var my,out _,out var collision))throw new InvalidDataException("Invalid source metatile operands.");
                     world.ApplySourceMetatile(mx,my,op.Value,collision);_pc++;break;
                 case EventOpCode.ClearFlag:
+                    if (world is not null && op.Argument.StartsWith("FLAG_FORGE_", StringComparison.Ordinal))
+                        services?.Objects?.ValidateAuthoredVisibilityChange(world, op.Argument, false);
                     Context.Flags.Remove(op.Argument);
                     if (services?.State is { } stateForClear) stateForClear.ClearFlag(op.Argument);
                     else world?.ClearFlag(op.Argument);
@@ -545,6 +551,16 @@ public sealed class EventScriptExecutor
                     var target=ResolveMovementTarget(op.Target, world, services.Objects);
                     var request=services.Movement.ApplyScriptedProgram(ExecutionId,target,program);
                     Context.MovementToken=request.Token;Context.LastMovementObjectId=target;Context.MovementTokens[target]=request.Token;_pc++;break;
+                case EventOpCode.AuthoredMove when services?.Movement is NativeMovementScheduler authoredScheduler:
+                    var authoredMovement = authoredScheduler.ApplyAuthoredProgram(ExecutionId, op.Target,
+                        TimedMovementProgramCodec.Read(op.Argument2));
+                    Context.MovementTokens[op.Target] = authoredMovement.Token;
+                    _pc++;
+                    break;
+                case EventOpCode.AuthoredActorVisibility when world is not null && services?.Objects is { } sceneObjects:
+                    sceneObjects.SetSceneVisibility(world, ExecutionId, op.Target, op.Value != 0);
+                    _pc++;
+                    break;
                 case EventOpCode.ApplyMovement when services?.Movement is not null:
                     var movementDirection = ParseFacing(op.Argument);
                     var scriptedTarget = ResolveObjectTarget(op.Target);

@@ -229,7 +229,8 @@ public partial class TraversalHost
             (trainerId.StartsWith("TRAINER_MAY_ROUTE_103_", StringComparison.Ordinal) ||
              trainerId.StartsWith("TRAINER_BRENDAN_ROUTE_103_", StringComparison.Ordinal));
         bool ordinaryTrainer = trainerId is not null &&
-            (Emerald.Battle.ProjectTrainerCatalog.Find(trainerId) is not null ||
+            (trainerId.StartsWith("forge:", StringComparison.Ordinal) ||
+             Emerald.Battle.ProjectTrainerCatalog.Find(trainerId) is not null ||
              Emerald.Battle.TrainerCatalog.ValidatedMetadata.TryGetValue(trainerId, out var profile) &&
              profile.ClassName is "Youngster" or "Bug Catcher" or "Lass");
         string? trainerMusic = rival ? "MUS_VS_RIVAL" : ordinaryTrainer ? "MUS_VS_TRAINER" : null;

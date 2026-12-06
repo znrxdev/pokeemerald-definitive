@@ -17,6 +17,7 @@ internal static class ForgeCli
           project from-legacy MAP --legacy CHECKOUT --output NEW_FOLDER
           project import-legacy MAP... --legacy CHECKOUT --output NEW_FOLDER
           demo create --legacy CHECKOUT --output NEW_FOLDER
+          demo ranger-trial --legacy CHECKOUT --output NEW_FOLDER
           map list
           map inspect MAP
           map cell MAP X Y
@@ -168,6 +169,7 @@ internal static class ForgeCli
         },
         ["project", "import-legacy", .. var maps] => ImportLegacyProject(fields, root, maps),
         ["demo", "create"] => new { ExistingArtDemo.Create(root, fields.Require("output")).Path },
+        ["demo", "ranger-trial"] => new { ExistingArtDemo.Create(root, fields.Require("output"), rangerTrial: true).Path },
         ["map", "list"] => LegacyWorkspace.List(root),
         ["map", "inspect", var map] => LegacyInformation(LegacyWorkspace.Open(root, map)),
         ["map", "cell", var map, var x, var y] => LegacyCell(LegacyWorkspace.Open(root, map), Int(x), Int(y)),
@@ -459,7 +461,7 @@ internal static class ForgeCli
             string[] commandOptions = Positionals switch
             {
                 ["project", "init", ..] => ["tileset", "name", "map", "size", "dry-run", "expected-hash"],
-                ["project", "from-legacy", ..] or ["project", "import-legacy", ..] or ["demo", "create"] => ["output"],
+                ["project", "from-legacy", ..] or ["project", "import-legacy", ..] or ["demo", "create" or "ranger-trial"] => ["output"],
                 ["map", "create", ..] => ["tileset", "name", "size", "dry-run", "expected-hash"],
                 ["map", "apply", ..] or ["world", "apply", ..] => ["dry-run", "expected-hash"],
                 ["map", "place-prefab" or "move-prefab" or "clear-overrides", ..] => ["at", "dry-run", "expected-hash"],

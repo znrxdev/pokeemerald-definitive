@@ -122,6 +122,8 @@ $project = '.artifacts/forge/creekside-composition/project.json'
 
 Reconstruye el paquete y reinicia el juego para ensayar una edición. `map playtest` abre el mapa seleccionado en su entrada. Al abrir un manifiesto guardado sin `--forge-spawn`, el juego retoma la posición guardada. La sesión Forge permite las herramientas de la partida activa. Los escenarios manuales se abren desde `Jugar-desarrollo.cmd`.
 
+**Creekside Ranger Trial** se abre con `Jugar-Prueba-Nativa.cmd` en la distribución local. Al aparecer junto al estanque, da un paso hacia arriba o primero a la izquierda y después hacia arriba. Confirma el diálogo y el combate. Sigue el camino hacia el este hasta la hierba de Orchard Lookout. La prueba tiene su propio guardado. Consulta los pasos de compilación del paquete y los ejemplos de autoría en el [contrato de campaña nativa](docs/forge-native-campaign.md).
+
 ### Editar y preparar paquetes
 
 Un disparador de paso puede llamar a un evento nativo al pisar una celda válida con el valor indicado de una variable. En Orchard Lookout aparece un aviso al primer paso sobre la celda `(1,5)`. Se configura con `map apply` y se localiza en **Objects** y en el inspector de Studio. El evento puede actualizar la variable para limitarse a la primera visita.

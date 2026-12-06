@@ -6,6 +6,12 @@ Parte de la versión jugable existente y verifica los cambios desde la entrada n
 
 [README](README.md) presenta el código y su estado. [Compilar y ejecutar](BUILD-AND-RUN.md) explica el entorno, las dependencias y la distribución vigente. [Hoja de ruta](ROADMAP.md) recoge los pendientes. Usa los documentos de continuidad como referencia histórica.
 
+## Motor, Forge y campaña
+
+- Codex mantiene el motor, los contratos de Emerald.Content, la integración jugable y las distribuciones en el checkout canónico y su rama de desarrollo. Copilot desarrolla el contenido de campaña y las mejoras de autoría en sus propios checkouts y ramas.
+- Trabaja con los commits publicados que identifique el handoff. Registra el estado por responsable en `status/`, las dependencias concretas en `requests/` y los contratos o entregas listos con su revisión en `results/`. Continúa el trabajo independiente mientras una dependencia esté abierta.
+- Integra por entregas comprobables desde el juego. Acuerda con el propietario cualquier cambio de las conexiones de campaña ya aceptadas y conserva el acceso, las partidas y los identificadores de las extensiones.
+
 ## Trabajo y validación
 
 - Comprueba el estado de Git antes de editar y conserva los cambios del propietario. Usa commits descriptivos por cambio coherente. Revisa el diff y ejecuta las comprobaciones pertinentes antes de publicar. Mantén las partidas, las credenciales, las rutas privadas y los artefactos regenerables fuera de Git.
@@ -17,7 +23,7 @@ Parte de la versión jugable existente y verifica los cambios desde la entrada n
 - Añade escenarios reproducibles para probar nuevas mecánicas desde Developer Mode. Genera los estados con el motor vigente y utiliza sus guardados propios. Mantén separadas la campaña personal, las partidas manuales de desarrollo y las pruebas automatizadas.
 - Developer Mode concede acceso durante el proceso de juego. Abre **DEV OPTIONS** sobre la sesión activa y conserva su estado, guardado y preferencias. El selector de escenarios requiere una acción deliberada y conserva en memoria la campaña personal que deja en pausa. El código y **Disable Developer Mode** cambian únicamente el acceso.
 - Verifica los recorridos de principio a fin. En un combate, confirma la victoria, EXP, aprendizaje y evolución cuando correspondan. Comprueba la devolución del control al mundo, un desplazamiento, una interacción y el comienzo del siguiente combate. Usa entradas normales y comprueba el propietario de entrada si una transición queda pendiente.
-- Prueba cada edición representativa de Forge entre CLI, Studio y juego. Carga los paquetes en la presentación habitual, con guardados propios. Reutiliza recursos de juego integrados para las demostraciones y usa fixtures sintéticos para pruebas acotadas. Puedes pedir a Copilot investigación independiente mediante el handoff.
+- Prueba cada edición representativa de Forge entre CLI, Studio y juego. Carga los paquetes en la presentación habitual, con guardados propios. Reutiliza recursos de juego integrados para las demostraciones y usa fixtures sintéticos para pruebas acotadas.
 - Ejecuta toda prueba gráfica automatizada en un escritorio Win32 privado e inactivo o en un entorno gráfico aislado equivalente. Usa audio Dummy, entradas dentro del motor, capturas del viewport y guardado y preferencias de prueba. Mantén el foco, el cursor, el teclado, el escritorio activo, el audio y las aplicaciones del propietario fuera de la automatización. La prueba headless cubre lógica y arranque. Si el entorno aislado no renderiza, registra qué aspecto visual queda pendiente.
 
 Usa el SDK .NET 10 estable y el runtime .NET 8 para el destino `net8.0`. El host usa Godot .NET 4.7.2. Desde la raíz puedes compilar el host y ejecutar las comprobaciones enfocadas en código.
