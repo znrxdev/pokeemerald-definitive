@@ -126,9 +126,22 @@ Reconstruye el paquete y reinicia el juego para ensayar una edición. `map playt
 
 **Creekside Ranger Trial** se abre con `Jugar-Prueba-Nativa.cmd` en la distribución local. Al aparecer junto al estanque, da un paso hacia arriba o primero a la izquierda y después hacia arriba. Confirma el diálogo y el combate. Sigue el camino hacia el este hasta la hierba de Orchard Lookout. La prueba tiene su propio guardado. Consulta los pasos de compilación del paquete y los ejemplos de autoría en el [contrato de campaña nativa](docs/forge-native-campaign.md).
 
-**Ruta 104 y Petalburg Woods** se abren con `Jugar-Ruta104.cmd` en la distribución local. El recorrido empieza en el sur de la Ruta 104, con un equipo de prueba. Sigue el sendero hacia el oeste hasta la entrada del bosque. En el bosque puedes activar las dos entradas de la escena de Aqua, combatir y guardar en la ranura de este paquete. La revisión publicada de contenido aporta los cuatro mapas y sus tablas terrestres. Las pistas de Ruta 104 y del bosque siguen pendientes de importación. Las conexiones a Petalburg y Rustboro se deciden por separado. [Paquete de contenido](https://github.com/znrxdev/pokeemerald-definitive/tree/e927b17419e3efd67a3597651722f1792914c807/content/authored/maps/Route104Campaign) · [Propuesta de conexiones](docs/route104-topology.md)
+**Ruta 104 y Petalburg Woods** se abren con `Jugar-Ruta104.cmd` en la distribución local. Empiezas en el sur de la ruta con un equipo de prueba y un guardado separado. Sigue el sendero hacia el oeste para encontrar a Cindy cerca de la entrada al bosque. Puedes combatir por ambas entradas de la escena de Aqua, recorrer los dos interiores y guardar la partida. El paquete incorpora la tabla de Surf de Ruta 104 y las pistas de la ruta y del bosque se cargan desde `campaign-music/`. La conexión con Petalburg y Rustboro queda pendiente de la aprobación de los enlaces. [Paquete de contenido](https://github.com/znrxdev/pokeemerald-definitive/tree/5957b04ab5/content/authored/maps/Route104Campaign) · [Propuesta de conexiones](docs/route104-topology.md)
 
 La distribución local recupera las hojas de campo que necesita ese paquete con `python -B -m tools.windows.materialize_route104_actors <salida>/campaign-actors`. Requiere Pillow y la revisión histórica del repositorio.
+
+#### Música local de Ruta 104
+
+`campaign-music` va junto al ejecutable del juego. Contiene los WAV de `MUS_ROUTE104` y `MUS_PETALBURG_WOODS`, un catálogo con sus bucles en muestras y la procedencia de las secuencias y los bancos de instrumentos originales. Ambos interiores usan `MUS_PETALBURG` del catálogo de campaña. Para regenerar la carpeta desde el historial local, usa Python, un directorio `ucrt64/bin` de MinGW-w64 y el código del renderizador fijado. [Revisión de gba-audio-tools](https://github.com/mudassarzahid/gba-audio-tools/tree/f58aa998d5b65bb7034333b623ce6c50bb1927da)
+
+```powershell
+$renderer = 'C:/ruta/gba-audio-tools'
+$ucrt64 = 'C:/ruta/msys64/ucrt64/bin'
+python -B tools/windows/materialize_route104_music.py build/windows-x64/campaign-music --renderer $renderer --toolchain $ucrt64
+& 'build/forge-studio/windows-x64/cli/forge.exe' music list --legacy . --game build/windows-x64/PokemonEmeraldDefinitive.exe --json
+```
+
+Usa una carpeta de salida nueva o vacía. `provenance.json` registra la revisión y las huellas de las fuentes, el renderizador y las marcas de bucle. La CLI devuelve las pistas instaladas después de verificar la huella y el formato de cada WAV. Si falta una pista del paquete, restaura la carpeta con su ID original. Revisa los permisos antes de compartir los WAV generados.
 
 ### Editar y preparar paquetes
 

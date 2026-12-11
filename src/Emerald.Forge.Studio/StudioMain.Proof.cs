@@ -17,6 +17,8 @@ public sealed partial class StudioMain : Control
             await NextFrame();
             NativeMap map = ActiveMap ?? throw new InvalidDataException("The proof project has no active map.");
             await VerifyMapCreation(map.Id);
+            if (_source?.Project.Id == "legacy-route104" && map.Id == "MAP_ROUTE104")
+                await VerifyRoute104Forms(map, Argument(args, "--game="), evidence);
             NativePoint point = ProofPoint(map, Argument(args, "--cell="));
             NativeTerrain original = map.Terrain[map.Index(point)];
             NativeTerrain painted = original == NativeTerrain.Blocked ? NativeTerrain.Walk : NativeTerrain.Blocked;
@@ -72,6 +74,50 @@ public sealed partial class StudioMain : Control
             GD.PushError($"Forge Studio proof failed: {error}");
             GetTree().Quit(1);
         }
+    }
+
+    private async Task VerifyRoute104Forms(NativeMap map, string? game, string evidence)
+    {
+        await Click(_trainerSightOverlay.GetGlobalRect().GetCenter());
+        Require(_trainerSightOverlay.ButtonPressed && map.Actors.Any(actor =>
+            actor is { Id: "route104-cindy", TrainerSight.Range: 3 }), "The original Route 104 trainer sight overlay could not open.");
+        await Capture(Path.Combine(evidence, "route104-studio-sight.png"));
+        await Click(_trainerSightOverlay.GetGlobalRect().GetCenter());
+
+        ShowMapEncounters();
+        Require(_encounterDialog.Visible && _encounterSlotDraft.Count == 12, "Route 104 land table was not listed.");
+        int water = _encounterMethod.GetItemIndex((int)NativeEncounterMethod.Water);
+        _encounterMethod.Select(water);
+        _encounterMethod.EmitSignal(OptionButton.SignalName.ItemSelected, water);
+        Require(_encounterRate.Value == 4 && _encounterSlotDraft.Count == 5, "Route 104 water table was not listed independently.");
+        await Capture(Path.Combine(evidence, "route104-studio-water.png"));
+        _encounterDialog.Hide();
+        await NextFrame();
+
+        if (game is null) ShowMusic();
+        else
+        {
+            _musicMapId = map.Id;
+            OpenMusicAssignment(map, FindMusicRoot(), game);
+            Require(_musicCatalog.Any(track => track.Id == "MUS_ROUTE104") &&
+                    _musicCatalog.Any(track => track.Id == "MUS_PETALBURG_WOODS"),
+                "The selected game did not provide both installed campaign tracks.");
+        }
+        Require(_musicDialog.Visible && _musicTracks.Selected >= 0 &&
+            _musicTracks.GetItemMetadata(_musicTracks.Selected).AsString() == "MUS_ROUTE104",
+            "The editor lost the historical Route 104 music assignment.");
+        string preview = _musicCatalog.Any(track => track.Id == "MUS_ROUTE104") ? "MUS_ROUTE104" : "MUS_PETALBURG";
+        int index = Enumerable.Range(0, _musicTracks.ItemCount)
+            .Single(i => _musicTracks.GetItemMetadata(i).AsString() == preview);
+        _musicTracks.Select(index);
+        PreviewMusic();
+        Require(_musicPreview.Playing && _musicPreview.Stream is AudioStreamWav { LoopMode: AudioStreamWav.LoopModeEnum.Forward },
+            "The shared catalog did not provide a looping WAV for preview.");
+        await Capture(Path.Combine(evidence, "route104-studio-music.png"));
+        _musicDialog.Hide();
+        await NextFrame();
+        Require(!_musicPreview.Playing && ActiveMap?.CampaignMusic == "MUS_ROUTE104",
+            "Closing preview did not restore the editor and preserve the track assignment.");
     }
 
     private async void StartLegacyProof(string checkout, string[] args)

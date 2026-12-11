@@ -52,6 +52,7 @@ internal static class ForgeCli
           terrain list
           terrain inspect BRUSH
           actors list --legacy CHECKOUT
+          music list --legacy CHECKOUT [--game FILE.exe]
           content build --output DIRECTORY
           map playtest MAP [--spawn X,Y] [--game FILE.exe] [--output DIRECTORY]
         """;
@@ -185,6 +186,7 @@ internal static class ForgeCli
         ["prefab", "list", var map] => LegacyWorkspace.Prefabs(LegacyWorkspace.Open(root, map)),
         ["terrain", "list", var map] => LegacyWorkspace.TerrainBrushes(LegacyWorkspace.Open(root, map)),
         ["actors", "list"] => GameArtwork.ListActors(root).Select(actor => new { id = actor.GraphicsId, actor.Width, actor.Height, actor.Texture }),
+        ["music", "list"] => GameMusic.ListTracks(root, fields.Get("game")),
         _ => throw new ArgumentException("This command is unavailable for a legacy checkout. Run forge --help for available commands.")
     };
 
@@ -495,6 +497,7 @@ internal static class ForgeCli
                 ["prefab", "inspect", ..] => ["output", "scale"],
                 ["tileset", "inspect", ..] or ["content", "build", ..] => ["output"],
                 ["map", "playtest", ..] => ["spawn", "game", "output"],
+                ["music", "list"] => ["game"],
                 _ => []
             };
             foreach (string option in _values.Keys)

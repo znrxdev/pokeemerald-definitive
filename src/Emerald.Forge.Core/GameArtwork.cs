@@ -53,7 +53,7 @@ public static class GameArtwork
         return image;
     }
 
-    private static string HostDirectory(string checkout)
+    internal static string HostDirectory(string checkout)
     {
         string root = Path.GetFullPath(checkout);
         return File.Exists(Path.Combine(root, "project.godot")) ? root : Path.Combine(root, "src", "Emerald.Godot");

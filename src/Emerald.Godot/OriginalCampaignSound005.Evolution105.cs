@@ -13,10 +13,8 @@ public partial class OriginalCampaignSound005
         foreach (var item in data.RootElement.GetProperty("Tracks").EnumerateArray())
         {
             var id = item.GetProperty("Id").GetString()!;
-            if (id == "MUS_EVOLUTION")
-                _tracks.Add(id, new(id, item.GetProperty("Frames").GetInt32(), 44100, true,
-                    item.GetProperty("LoopBeginFrame").GetInt32(), item.GetProperty("LoopEndFrame").GetInt32()));
-            else AddCue(id, id.StartsWith("MUS_", StringComparison.Ordinal) ? _se2 : _se1, "EvolutionOriginal105");
+            if (id != "MUS_EVOLUTION")
+                AddCue(id, id.StartsWith("MUS_", StringComparison.Ordinal) ? _se2 : _se1, "EvolutionOriginal105");
         }
     }
 

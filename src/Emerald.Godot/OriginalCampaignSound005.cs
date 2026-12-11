@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Emerald.Application;
+using Emerald.Content;
 using Emerald.World;
 using Godot;
 
@@ -8,11 +9,8 @@ public partial class OriginalCampaignSound005 : Node
     internal bool SourceCuesReady002 {get;private set;}
     private readonly Dictionary<string, (AudioStreamWav Stream, AudioStreamPlayer Player)> _cues =
         new(StringComparer.Ordinal);
-    private sealed record MusicTrack(string Id, int Frames, int SampleRate, bool Looping,
-        int LoopBeginFrame = 0, int LoopEndFrame = 0);
-    private sealed record MusicManifest(int SchemaVersion, MusicTrack[] Tracks);
-
-    private Dictionary<string, MusicTrack> _tracks = null!;
+    private Dictionary<string, CampaignMusicTrack> _tracks = null!;
+    private readonly Dictionary<string, InstalledCampaignMusic> _installedTracks = new(StringComparer.Ordinal);
     private readonly Dictionary<string,AudioStreamWav> _preparedMusic102 = new(StringComparer.Ordinal);
     private TraversalSession? _session;
     private string? _map;
@@ -49,6 +47,11 @@ public partial class OriginalCampaignSound005 : Node
     public bool CuesBusy005=>_se1.Playing||_se2.Playing||_se3Opening008.Playing||_moveCry008.Playing||_fanfare.Playing;
     internal bool CaptureMusicPlaying006 => _activeMusic == "MUS_CAUGHT" && _music.Playing && !_music.StreamPaused;
 
+    internal bool IsLoopingMusicPlaying005(string id) => _activeMusic == id && _music.Playing && !_music.StreamPaused &&
+        _tracks.TryGetValue(id, out var track) && track.Looping &&
+        _music.Stream is AudioStreamWav { LoopMode: AudioStreamWav.LoopModeEnum.Forward } wave &&
+        wave.MixRate == track.SampleRate && wave.LoopBegin == track.LoopBeginFrame && wave.LoopEnd == track.LoopEndFrame;
+
     public override void _Ready()
     {
         _se1 = AddPlayer("SourceSE1");
@@ -65,14 +68,9 @@ public partial class OriginalCampaignSound005 : Node
         _se1.Bus = _cueBus;
         _se2.Bus = _cueBus;
         _fanfare.Bus = _cueBus;
-        var manifest = JsonSerializer.Deserialize<MusicManifest>(
-            Godot.FileAccess.GetFileAsString("res://AudioMusicOriginal005/manifest.json"));
-        if (manifest?.SchemaVersion != 1) throw new InvalidDataException("Missing campaign music manifest.");
-        _tracks = manifest.Tracks.ToDictionary(track => track.Id, StringComparer.Ordinal);
-        var captureTrack = JsonSerializer.Deserialize<MusicTrack>(
-            Godot.FileAccess.GetFileAsString("res://CaptureOriginal006/music.json"))
-            ?? throw new InvalidDataException("Missing original capture music contract.");
-        _tracks.Add(captureTrack.Id, captureTrack);
+        _tracks = CampaignMusicCatalog.ReadBundled(path => Godot.FileAccess.GetFileAsString("res://" + path))
+            .ToDictionary(track => track.Id, StringComparer.Ordinal);
+        ReadInstalledMusic();
         AddCue("SE_BALL", _se1);
         AddCue("SE_BALL_BOUNCE_1", _se1);
         AddCue("SE_DOOR", _se1);
@@ -118,15 +116,32 @@ public partial class OriginalCampaignSound005 : Node
         return player;
     }
 
-    private static AudioStreamWav ReadPcm(string id, string directory)
+    private void ReadInstalledMusic()
     {
-        string resource = $"res://{directory}/{id.ToLowerInvariant()}.wav";
+        string installation = OS.HasFeature("editor") ? ProjectSettings.GlobalizePath("res://")
+            : Path.GetDirectoryName(OS.GetExecutablePath())!;
+        try
+        {
+            foreach (var asset in CampaignMusicCatalog.ReadInstalled(installation))
+                if (_tracks.TryAdd(asset.Track.Id, asset.Track)) _installedTracks.Add(asset.Track.Id, asset);
+        }
+        catch (Exception failure) when (failure is IOException or InvalidDataException or JsonException or UnauthorizedAccessException)
+        {
+            GD.PushWarning($"Installed campaign music catalog is unavailable: {failure.Message}");
+        }
+    }
+
+    private static AudioStreamWav ReadPcm(string id, string directory) =>
+        ReadPcm($"res://{directory}/{id.ToLowerInvariant()}.wav");
+
+    private static AudioStreamWav ReadPcm(string resource)
+    {
         var stream = GD.Load<AudioStreamWav>(resource)
-            ?? throw new InvalidDataException($"Original audio resource missing: {id}.");
+            ?? throw new InvalidDataException($"Original audio resource missing: {resource}.");
         if (stream.MixRate != 44100 || !stream.Stereo ||
             stream.Format != AudioStreamWav.FormatEnum.Format16Bits ||
             stream.LoopMode != AudioStreamWav.LoopModeEnum.Disabled)
-            throw new InvalidDataException($"Original audio resource import changed: {id}.");
+            throw new InvalidDataException($"Original audio resource import changed: {resource}.");
         return stream;
     }
 
@@ -310,19 +325,24 @@ public partial class OriginalCampaignSound005 : Node
         }
     }
 
-    private AudioStreamWav PrepareMusic102(string id,MusicTrack track)
+    private AudioStreamWav PrepareMusic102(string id, CampaignMusicTrack track)
     {
         if(_preparedMusic102.TryGetValue(id,out var prepared))return prepared;
-        var stream=(AudioStreamWav)ReadPcm(id,id=="MUS_EVOLUTION"?"EvolutionOriginal105":
-            id=="MUS_CAUGHT"?"CaptureOriginal006":"AudioMusicOriginal005").Duplicate();
+        var stream = _installedTracks.TryGetValue(id, out var local)
+            ? new AudioStreamWav
+            {
+                Data = local.ReadPcm().ToArray(), MixRate = track.SampleRate, Stereo = true,
+                Format = AudioStreamWav.FormatEnum.Format16Bits
+            }
+            : (AudioStreamWav)ReadPcm("res://" + CampaignMusicCatalog.BundledWave(track)).Duplicate();
         if (stream.MixRate != track.SampleRate || stream.GetLength() <= 0 ||
             Math.Abs(stream.GetLength() * stream.MixRate - track.Frames) > 0.5)
+        {
+            stream.Dispose();
             throw new InvalidDataException($"Original music sample count differs: {id}.");
+        }
         if (track.Looping)
         {
-            if (track.LoopBeginFrame <= 0 || track.LoopBeginFrame >= track.LoopEndFrame ||
-                track.LoopEndFrame != track.Frames)
-                throw new InvalidDataException($"Invalid source music loop: {id}.");
             stream.LoopBegin = track.LoopBeginFrame;
             stream.LoopEnd = track.LoopEndFrame;
             stream.LoopMode = AudioStreamWav.LoopModeEnum.Forward;

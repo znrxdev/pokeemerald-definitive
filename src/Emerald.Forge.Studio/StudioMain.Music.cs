@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Emerald.Content;
 using Emerald.Forge.Core;
 using Godot;
@@ -7,23 +6,19 @@ namespace Emerald.Forge.Studio;
 
 public sealed partial class StudioMain
 {
-    private sealed record CampaignMusicTrack(string Id);
-    private sealed record CampaignMusicManifest(CampaignMusicTrack[] Tracks);
-
     private Button _editMusic = null!;
     private ConfirmationDialog _musicDialog = null!;
     private LineEdit _musicSearch = null!;
     private OptionButton _musicTracks = null!;
     private Label _musicStatus = null!;
     private AudioStreamPlayer _musicPreview = null!;
-    private string? _musicRoot;
-    private CampaignMusicTrack[] _musicCatalog = [];
+    private IReadOnlyList<ForgeMusicOption> _musicCatalog = [];
     private string? _musicMapId;
 
     private bool MusicDialogOpen => _musicDialog?.Visible == true;
 
     private void BuildMusicCommands(Container parent) =>
-        _editMusic = Command(parent, "Music…", ShowMusic, "Select, preview, or clear this map's campaign music.");
+        _editMusic = Command(parent, "Music…", () => TryWork(ShowMusic), "Select, preview, or clear this map's campaign music.");
 
     private void BuildMusicDialog()
     {
@@ -52,21 +47,31 @@ public sealed partial class StudioMain
         _musicStatus.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         form.AddChild(_musicStatus);
         var preview = Row(6);
-        Command(preview, "Preview", PreviewMusic, "Preview the selected local campaign track.");
+        Command(preview, "Preview", () => TryWork(PreviewMusic), "Preview the selected local campaign track.");
         Command(preview, "Stop", () => _musicPreview.Stop(), "Stop the audio preview.");
         form.AddChild(preview);
         _musicDialog.AddChild(form);
         AddChild(_musicDialog);
         _musicPreview = new AudioStreamPlayer { Name = "ForgeMusicPreview", Bus = "Master" };
         AddChild(_musicPreview);
+        _musicDialog.VisibilityChanged += () =>
+        {
+            if (!_musicDialog.Visible) _musicPreview.Stop();
+        };
     }
 
     private void ShowMusic()
     {
         if (ActiveMap is not { } map || _source is null) return;
         _musicMapId = map.Id;
-        _musicRoot = FindMusicRoot();
-        _musicCatalog = ReadMusicCatalog(_musicRoot);
+        string? root = FindMusicRoot();
+        string? game = root is null ? null : Path.Combine(root, "build", "windows-x64", "PokemonEmeraldDefinitive.exe");
+        OpenMusicAssignment(map, root, game);
+    }
+
+    private void OpenMusicAssignment(NativeMap map, string? root, string? game)
+    {
+        _musicCatalog = root is null ? [] : GameMusic.ListTracks(root, File.Exists(game) ? game : null);
         _musicSearch.Clear();
         RefreshMusicTracks(map.CampaignMusic);
         _musicDialog.PopupCentered(new Vector2I(620, 340));
@@ -85,24 +90,12 @@ public sealed partial class StudioMain
         return null;
     }
 
-    private static CampaignMusicTrack[] ReadMusicCatalog(string? root)
-    {
-        if (root is null) return [];
-        string path = Path.Combine(root, "src", "Emerald.Godot", "AudioMusicOriginal005", "manifest.json");
-        CampaignMusicManifest? manifest = JsonSerializer.Deserialize<CampaignMusicManifest>(File.ReadAllText(path));
-        if (manifest is not { Tracks.Length: > 0 } ||
-            manifest.Tracks.Any(track => !track.Id.StartsWith("MUS_", StringComparison.Ordinal) ||
-                !NativeContentValidation.IsId(track.Id)))
-            throw new InvalidDataException("The local campaign music catalog is missing or invalid.");
-        return manifest.Tracks;
-    }
-
     private void RefreshMusicTracks(string? preferred = null)
     {
         string? current = preferred ?? (_musicMapId is not null ? ActiveMap?.CampaignMusic : null);
         _musicTracks.Clear();
         string filter = _musicSearch.Text.Trim();
-        foreach (CampaignMusicTrack track in _musicCatalog)
+        foreach (var track in _musicCatalog)
         {
             string name = ReadableMusicName(track.Id);
             if (!track.Id.Contains(filter, StringComparison.OrdinalIgnoreCase) &&
@@ -127,33 +120,35 @@ public sealed partial class StudioMain
     {
         string? selected = _musicTracks.Selected < 0 ? null : _musicTracks.GetItemMetadata(_musicTracks.Selected).AsString();
         string? assigned = ActiveMap?.CampaignMusic;
-        bool available = selected is not null && _musicCatalog.Any(track => track.Id == selected);
-        bool wavExists = available && _musicRoot is not null &&
-            File.Exists(Path.Combine(_musicRoot, "src", "Emerald.Godot", "AudioMusicOriginal005", selected!.ToLowerInvariant() + ".wav"));
+        bool available = _musicCatalog.Any(track => track.Id == selected);
         _musicStatus.Text = selected is null
             ? Tr("No campaign tracks are available. An existing map assignment will be preserved.")
             : selected == assigned && !available
                 ? Tr("Current assignment is unavailable in this catalog; it will be preserved unless you choose another track or clear it.")
                 : !available
                     ? Tr("This track is not in the local catalog and cannot be assigned.")
-                    : wavExists
-                        ? $"{Tr("Assigned")}: {assigned ?? Tr("none")}  ·  {Tr("Preview available")}"
-                        : $"{Tr("Assigned")}: {assigned ?? Tr("none")}  ·  {Tr("Audio preview unavailable")}";
+                    : Tr("Assigned {0} · Preview available").FormatWith(assigned ?? Tr("none"));
     }
 
     private void PreviewMusic()
     {
         _musicPreview.Stop();
-        if (_musicTracks.Selected < 0 || _musicRoot is null) return;
+        if (_musicTracks.Selected < 0) return;
         string id = _musicTracks.GetItemMetadata(_musicTracks.Selected).AsString();
-        string path = Path.Combine(_musicRoot, "src", "Emerald.Godot", "AudioMusicOriginal005", id.ToLowerInvariant() + ".wav");
-        if (!_musicCatalog.Any(track => track.Id == id) || !File.Exists(path))
+        if (_musicCatalog.FirstOrDefault(track => track.Id == id) is not { } track || !File.Exists(track.WavePath))
         {
             RefreshMusicStatus();
             return;
         }
-        _musicPreview.Stream = AudioStreamWav.LoadFromFile(path)
+        var stream = AudioStreamWav.LoadFromFile(track.WavePath)
             ?? throw new InvalidDataException($"Unable to load campaign music preview: {id}.");
+        if (track.Looping)
+        {
+            stream.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
+            stream.LoopBegin = track.LoopBeginFrame;
+            stream.LoopEnd = track.LoopEndFrame;
+        }
+        _musicPreview.Stream = stream;
         _musicPreview.Play();
     }
 
