@@ -18,7 +18,11 @@ public sealed partial class StudioMain : Control
             NativeMap map = ActiveMap ?? throw new InvalidDataException("The proof project has no active map.");
             await VerifyMapCreation(map.Id);
             if (_source?.Project.Id == "legacy-route104" && map.Id == "MAP_ROUTE104")
+            {
                 await VerifyRoute104Forms(map, Argument(args, "--game="), evidence);
+                await VerifyRoute104Movement(map, evidence);
+                await VerifyRoute104BridgeDeck(map, evidence);
+            }
             NativePoint point = ProofPoint(map, Argument(args, "--cell="));
             NativeTerrain original = map.Terrain[map.Index(point)];
             NativeTerrain painted = original == NativeTerrain.Blocked ? NativeTerrain.Walk : NativeTerrain.Blocked;
@@ -118,6 +122,65 @@ public sealed partial class StudioMain : Control
         await NextFrame();
         Require(!_musicPreview.Playing && ActiveMap?.CampaignMusic == "MUS_ROUTE104",
             "Closing preview did not restore the editor and preserve the track assignment.");
+    }
+
+    private async Task VerifyRoute104Movement(NativeMap map, string evidence)
+    {
+        NativeActor original = map.Actors.Single(actor => actor.Id == "route104-billy");
+        await Click(_inspect.GetGlobalRect().GetCenter());
+        await Click(CanvasPoint(original.At));
+        await Click(_editActor.GetGlobalRect().GetCenter());
+        Require(_actorDialog.Visible && _editedActor == original && ReadActorMovement() == original.Movement,
+            "The NPC form could not reopen the original patrol.");
+
+        var patrol = new NativeActorMovement(NativeActorMovementKind.WalkSequenceDownLeftUpRight, 2, 3);
+        int option = _actorMovement.GetItemIndex((int)patrol.Kind + 1);
+        _actorMovement.Select(option);
+        _actorMovement.EmitSignal(OptionButton.SignalName.ItemSelected, option);
+        _actorFacing.Select(_actorFacing.GetItemIndex((int)NativeFacing.Up));
+        _actorRangeX.Value = patrol.RangeX;
+        _actorRangeY.Value = 0;
+        _actorDialog.GetOkButton().EmitSignal(Button.SignalName.Pressed);
+        Require(_actorDialog.Visible && !Dirty && _actorError.Text.Contains("walking pattern", StringComparison.OrdinalIgnoreCase),
+            "The movement form did not reject an incomplete patrol.");
+
+        _actorRangeY.Value = patrol.RangeY;
+        await Capture(Path.Combine(evidence, "route104-studio-movement-form.png"));
+        _actorDialog.GetOkButton().EmitSignal(Button.SignalName.Pressed);
+        NativeActor expected = original with { Movement = patrol, Facing = NativeFacing.Up };
+        Require(!_actorDialog.Visible && Dirty && ActiveMap!.Actors.Single(actor => actor.Id == original.Id) == expected,
+            $"The movement edit changed unrelated actor properties. {_actorError.Text}");
+        await Click(_actorMovementOverlay.GetGlobalRect().GetCenter());
+        Require(_actorMovementOverlay.ButtonPressed, "The patrol overlay could not be enabled.");
+        await Capture(Path.Combine(evidence, "route104-studio-movement-overlay.png"));
+        await Click(_actorMovementOverlay.GetGlobalRect().GetCenter());
+        await Click(_undoCommand.GetGlobalRect().GetCenter());
+        Require(!Dirty && ActiveMap!.Actors.Single(actor => actor.Id == original.Id) == original,
+            "Undo did not restore the original patrol and actor.");
+    }
+
+    private async Task VerifyRoute104BridgeDeck(NativeMap map, string evidence)
+    {
+        var point = new NativePoint(24, 9);
+        await Click(_terrain.GetGlobalRect().GetCenter());
+        _terrainPicker.Select(_terrainPicker.GetItemIndex((int)NativeTerrain.BridgeDeck));
+        await Click(CanvasPoint(point));
+        Require(ReadTerrain(point) == NativeTerrain.BridgeDeck && ActiveMap!.ElevationAt(map.Index(point)) == 3 &&
+            ReferenceEquals(ActiveMap.Layers, map.Layers), "Painting a bridge deck changed its elevation or visual layers.");
+        await Click(_collision.GetGlobalRect().GetCenter());
+        await Capture(Path.Combine(evidence, "route104-studio-deck.png"));
+        await Click(_height.GetGlobalRect().GetCenter());
+        _heightPicker.Value = 2;
+        await Click(CanvasPoint(point));
+        await Click(_validate.GetGlobalRect().GetCenter());
+        Require(_diagnosticsPanel.Visible && _diagnostics.Text.Contains("bridge-deck-elevation", StringComparison.Ordinal),
+            "The editor did not diagnose the invalid bridge deck elevation.");
+        _heightPicker.Value = 3;
+        await Click(_undoCommand.GetGlobalRect().GetCenter());
+        await Click(_undoCommand.GetGlobalRect().GetCenter());
+        await Click(_collision.GetGlobalRect().GetCenter());
+        Require(!Dirty && ReadTerrain(point) == map.Terrain[map.Index(point)] && ActiveMap!.ElevationAt(map.Index(point)) == 3,
+            "Undo did not restore the original bridge deck cell.");
     }
 
     private async void StartLegacyProof(string checkout, string[] args)

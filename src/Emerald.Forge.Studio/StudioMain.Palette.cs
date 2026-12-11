@@ -190,6 +190,8 @@ public sealed partial class StudioMain : Control
         {
             PaintTarget.Tiles when hiddenLayer => Tr("Show the active layer to paint it."),
             PaintTarget.Tiles => _selectedTile ?? Tr("Erase tile"),
+            PaintTarget.Terrain when _terrainPicker.GetSelectedId() == (int)NativeTerrain.BridgeDeck =>
+                Tr("Bridge deck requires elevation 3."),
             PaintTarget.Terrain => Tr("Changes movement and collision."),
             _ => Tr("Changes elevation at the selected cells.")
         };

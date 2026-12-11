@@ -11,6 +11,8 @@ internal sealed partial class MapCanvas : Control
 {
     private static readonly float[] ZoomLevels = [0.25f, 0.5f, 1, 2, 3, 4, 6, 8, 12];
     private static readonly Color BackgroundGrid = new("263441");
+    private static readonly Color WanderBounds = new("6de0ff");
+    private static readonly Color PatrolPath = new("d5b6ff");
     private ImageTexture? _texture;
     private Vector2 _mapSize;
     private Vector2 _pan;
@@ -22,6 +24,7 @@ internal sealed partial class MapCanvas : Control
     private NativePoint? _hover;
     private NativePoint? _selection;
     private NativeActor[] _trainerSightActors = [];
+    private NativeActor[] _movingActors = [];
     private (NativeRegion Area, bool Fits)? _footprint;
     private readonly HashSet<NativePoint> _stroke = [];
 
@@ -107,6 +110,12 @@ internal sealed partial class MapCanvas : Control
         QueueRedraw();
     }
 
+    public void SetMovingActors(NativeActor[] actors)
+    {
+        _movingActors = actors;
+        QueueRedraw();
+    }
+
     public override void _Draw()
     {
         DrawRect(new Rect2(Vector2.Zero, Size), StudioTheme.Page);
@@ -120,6 +129,8 @@ internal sealed partial class MapCanvas : Control
         DrawRect(area.Grow(3), new Color("090e15"));
         DrawTextureRect(_texture, area, false);
         DrawRect(area.Grow(1), StudioTheme.Line, false, 1);
+        foreach (NativeActor actor in _movingActors)
+            DrawMovement(actor);
         foreach (NativeActor actor in _trainerSightActors)
         {
             if (actor.TrainerSight is not { } sight) continue;
@@ -162,6 +173,58 @@ internal sealed partial class MapCanvas : Control
                 preview.Fits ? StudioTheme.Accent : StudioTheme.Error);
         }
     }
+
+    private void DrawMovement(NativeActor actor)
+    {
+        if (actor.Movement is not { } movement || actor.At != ClampCell(actor.At))
+            return;
+        if (movement.Kind is NativeActorMovementKind.WalkSequenceDownRightUpLeft or NativeActorMovementKind.WalkSequenceDownLeftUpRight)
+        {
+            DrawPatrol(actor.At, movement);
+            return;
+        }
+        var range = movement.Kind switch
+        {
+            NativeActorMovementKind.WanderAround => new NativePoint(movement.RangeX, movement.RangeY),
+            NativeActorMovementKind.WanderHorizontal => new NativePoint(movement.RangeX, 0),
+            NativeActorMovementKind.WanderVertical => new NativePoint(0, movement.RangeY),
+            _ => default
+        };
+        if (range == default) return;
+        var first = ClampCell(new(actor.At.X - range.X, actor.At.Y - range.Y));
+        var last = ClampCell(new(actor.At.X + range.X, actor.At.Y + range.Y));
+        Rect2 bounds = RectBetween(first, last);
+        DrawRect(bounds, new Color(WanderBounds, .13f));
+        DrawRect(bounds, WanderBounds, false, 1.5f);
+    }
+
+    private void DrawPatrol(NativePoint start, NativeActorMovement movement)
+    {
+        int horizontal = movement.Kind == NativeActorMovementKind.WalkSequenceDownRightUpLeft ? movement.RangeX : -movement.RangeX;
+        var opposite = new NativePoint(start.X + horizontal, start.Y + movement.RangeY);
+        var inBounds = ClampCell(opposite);
+        if (opposite != inBounds)
+        {
+            DrawOutline(RectBetween(start, inBounds), StudioTheme.Error, fill: false);
+            return;
+        }
+        Vector2[] corners = [PointCenter(start), PointCenter(new(start.X, opposite.Y)), PointCenter(opposite),
+            PointCenter(new(opposite.X, start.Y)), PointCenter(start)];
+        DrawPolyline(corners, PatrolPath, 2, antialiased: true);
+        for (int i = 1; i < corners.Length; i++)
+        {
+            Vector2 step = corners[i] - corners[i - 1];
+            float size = Mathf.Min(5, step.Length() / 3);
+            Vector2 tip = corners[i - 1] + step / 2;
+            Vector2 backward = -step.Normalized() * size;
+            Vector2 side = backward.Orthogonal() * .7f;
+            DrawPolyline([tip + backward + side, tip, tip + backward - side], PatrolPath, 2, antialiased: true);
+        }
+    }
+
+    private NativePoint ClampCell(NativePoint point) => new(
+        Math.Clamp(point.X, 0, (int)_mapSize.X / NativeContentJson.CellSize - 1),
+        Math.Clamp(point.Y, 0, (int)_mapSize.Y / NativeContentJson.CellSize - 1));
 
     public override void _GuiInput(InputEvent input)
     {

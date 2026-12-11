@@ -92,6 +92,8 @@ public static partial class ForgeWorkspace
                     Fill(canvas, x, y, size, size, [227, 55, 56, 106]);
                 else Fill(canvas, x, y, size, size, [30, 104, 220, 106]);
             }
+            if (options.Collision && map.Terrain[cell] == NativeTerrain.BridgeDeck)
+                Fill(canvas, x, y, size, size, [47, 195, 153, 106]);
             if (options.Grid)
             {
                 Fill(canvas, x, y, size, 1, [17, 25, 33, 128]);

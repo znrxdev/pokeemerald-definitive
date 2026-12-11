@@ -10,6 +10,7 @@ public sealed partial class StudioMain : Control
     private Button _editActor = null!;
     private Button _editEvents = null!;
     private ConfirmationDialog _actorDialog = null!;
+    private ScrollContainer _actorScroll = null!;
     private FileDialog _artChooser = null!;
     private LineEdit _actorId = null!;
     private LineEdit _actorFilter = null!;
@@ -18,12 +19,15 @@ public sealed partial class StudioMain : Control
     private OptionButton _actorEvent = null!;
     private SpinBox _actorX = null!;
     private SpinBox _actorY = null!;
+    private OptionButton _actorMovement = null!;
+    private Control _actorMovementRanges = null!;
+    private SpinBox _actorRangeX = null!, _actorRangeY = null!;
     private CheckButton _actorHasVisibility = null!, _actorVisibilityValue = null!;
     private LineEdit _actorVisibilityFlag = null!;
     private CheckButton _actorHasTrainerSight = null!;
     private OptionButton _actorSightTrainer = null!;
     private SpinBox _actorSightRange = null!;
-    private LineEdit _actorSightIntro = null!, _actorSightDefeat = null!;
+    private TextEdit _actorSightIntro = null!, _actorSightDefeat = null!;
     private TextEdit _actorDialogue = null!;
     private TextureRect _actorSprite = null!;
     private Label _actorError = null!;
@@ -39,8 +43,17 @@ public sealed partial class StudioMain : Control
     {
         _actorDialog = new ConfirmationDialog { Title = Tr("Map NPC"), OkButtonText = Tr("Apply"), DialogHideOnOk = false };
         AddChild(_actorDialog);
+        var body = Column(6);
+        _actorDialog.AddChild(body);
+        _actorScroll = new ScrollContainer
+        {
+            FollowFocus = true, SizeFlagsVertical = SizeFlags.ExpandFill,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
+        };
+        body.AddChild(_actorScroll);
         var form = Column(6);
-        _actorDialog.AddChild(form);
+        form.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _actorScroll.AddChild(form);
         _actorId = new LineEdit();
         AddField(form, "Actor ID", _actorId);
         _actorX = Coordinate();
@@ -51,7 +64,8 @@ public sealed partial class StudioMain : Control
         AddField(form, "Position (X, Y)", position);
         _actorFacing = FacingOptions();
         _actorFacing.ItemSelected += _ => RefreshActorSprite();
-        AddField(form, "Facing", _actorFacing);
+        AddField(form, "Initial facing", _actorFacing);
+        BuildActorMovementFields(form);
         _actorHasVisibility = new CheckButton { Text = Tr("Use a flag-based visibility condition") };
         _actorHasVisibility.Toggled += visible =>
         {
@@ -72,9 +86,9 @@ public sealed partial class StudioMain : Control
         AddField(form, "Trainer definition", _actorSightTrainer);
         _actorSightRange = new SpinBox { MinValue = 1, MaxValue = 8, Step = 1 };
         AddField(form, "Sight range", _actorSightRange);
-        _actorSightIntro = new LineEdit { MaxLength = 84, PlaceholderText = Tr("Optional battle introduction") };
+        _actorSightIntro = TrainerSightDialogue("Optional battle introduction");
         AddField(form, "Trainer intro", _actorSightIntro);
-        _actorSightDefeat = new LineEdit { MaxLength = 84, PlaceholderText = Tr("Defeat dialogue") };
+        _actorSightDefeat = TrainerSightDialogue("Defeat dialogue");
         AddField(form, "Post-battle dialogue", _actorSightDefeat);
         _actorEvent = new OptionButton();
         _actorEvent.ItemSelected += _ => _actorDialogue.Visible = _actorEvent.Selected == 0;
@@ -103,7 +117,7 @@ public sealed partial class StudioMain : Control
         };
         graphics.AddChild(_actorSprite);
         form.AddChild(graphics);
-        _actorError = FormError(form);
+        _actorError = FormError(body);
         _actorDialog.GetOkButton().Pressed += () => ApplyObjectForm(_actorDialog, _actorError, SaveActor);
         _actorDialog.AddButton(Tr("Remove NPC"), true, "remove");
         _actorDialog.CustomAction += action =>
@@ -140,6 +154,11 @@ public sealed partial class StudioMain : Control
         _actorX.Value = point.X;
         _actorY.Value = point.Y;
         _actorFacing.Select(_actorFacing.GetItemIndex((int)(_editedActor?.Facing ?? NativeFacing.Down)));
+        var movement = _editedActor?.Movement;
+        _actorMovement.Select(_actorMovement.GetItemIndex(movement is null ? 0 : (int)movement.Kind + 1));
+        _actorRangeX.Value = movement?.RangeX ?? 0;
+        _actorRangeY.Value = movement?.RangeY ?? 0;
+        RefreshActorMovementFields();
         _actorHasVisibility.SetPressedNoSignal(_editedActor?.VisibleWhen is not null);
         _actorVisibilityFlag.Text = _editedActor?.VisibleWhen?.Flag ?? "";
         _actorVisibilityValue.SetPressedNoSignal(_editedActor?.VisibleWhen?.Value ?? true);
@@ -156,8 +175,8 @@ public sealed partial class StudioMain : Control
         }
         if (_actorSightTrainer.Selected < 0 && _actorSightTrainer.ItemCount > 0) _actorSightTrainer.Select(0);
         _actorSightRange.Value = _editedActor?.TrainerSight?.Range ?? 1;
-        _actorSightIntro.Text = _editedActor?.TrainerSight?.Intro ?? "";
-        _actorSightDefeat.Text = _editedActor?.TrainerSight?.Defeat ?? "";
+        _actorSightIntro.Text = DisplayTrainerSightText(_editedActor?.TrainerSight?.Intro);
+        _actorSightDefeat.Text = DisplayTrainerSightText(_editedActor?.TrainerSight?.Defeat);
         SetTrainerSightFieldsVisible(_actorHasTrainerSight.ButtonPressed);
         _actorGraphics = _editedActor?.CampaignGraphics;
         _actorEventIds = map.Events.Select(entry => entry.Id).Order(StringComparer.Ordinal).ToArray();
@@ -172,15 +191,92 @@ public sealed partial class StudioMain : Control
         EnsureArtwork();
         RefreshActorList();
         RefreshActorSprite();
-        _actorDialog.PopupCentered(new Vector2I(620, 790));
+        _actorDialog.PopupCenteredClamped(new Vector2I(620, 790));
+        _actorId.GrabFocus();
+        _actorScroll.ScrollVertical = 0;
     }
 
     private void SetTrainerSightFieldsVisible(bool visible)
     {
-        _actorSightTrainer.Visible = visible;
-        _actorSightRange.Visible = visible;
-        _actorSightIntro.Visible = visible;
-        _actorSightDefeat.Visible = visible;
+        _actorSightTrainer.GetParent<Control>().Visible = visible;
+        _actorSightRange.GetParent<Control>().Visible = visible;
+        _actorSightIntro.GetParent<Control>().Visible = visible;
+        _actorSightDefeat.GetParent<Control>().Visible = visible;
+    }
+
+    private void BuildActorMovementFields(VBoxContainer form)
+    {
+        _actorMovement = new OptionButton();
+        _actorMovement.AddItem(Tr("Default (stationary)"), 0);
+        foreach (NativeActorMovementKind kind in Enum.GetValues<NativeActorMovementKind>())
+            _actorMovement.AddItem(MovementName(kind), (int)kind + 1);
+        _actorMovement.ItemSelected += _ => RefreshActorMovementFields();
+        AddField(form, "Movement", _actorMovement);
+        var ranges = Row(8);
+        _actorRangeX = MovementRange("Horizontal range in tiles", ranges);
+        _actorRangeY = MovementRange("Vertical range in tiles", ranges);
+        AddField(form, "Range (X, Y)", ranges);
+        _actorMovementRanges = ranges.GetParent<Control>();
+    }
+
+    private SpinBox MovementRange(string tooltip, HBoxContainer row)
+    {
+        var range = new SpinBox
+        {
+            MinValue = 0, MaxValue = 15, Step = 1, TooltipText = Tr(tooltip), SizeFlagsHorizontal = SizeFlags.ExpandFill
+        };
+        row.AddChild(range);
+        return range;
+    }
+
+    private NativeActorMovementKind? ActorMovementKind => _actorMovement.GetSelectedId() is > 0 and var id
+        ? (NativeActorMovementKind)(id - 1) : null;
+
+    private void RefreshActorMovementFields() => _actorMovementRanges.Visible = ActorMovementKind is
+        NativeActorMovementKind.WanderAround or NativeActorMovementKind.WanderHorizontal or NativeActorMovementKind.WanderVertical or
+        NativeActorMovementKind.WalkSequenceDownRightUpLeft or NativeActorMovementKind.WalkSequenceDownLeftUpRight;
+
+    private NativeActorMovement? ReadActorMovement()
+    {
+        if (ActorMovementKind is not { } kind) return null;
+        return _actorMovementRanges.Visible ? new(kind, (int)_actorRangeX.Value, (int)_actorRangeY.Value) : new(kind);
+    }
+
+    private string MovementName(NativeActorMovementKind kind) => Tr(kind switch
+    {
+        NativeActorMovementKind.Stationary => "Stationary",
+        NativeActorMovementKind.LookAround => "Look around",
+        NativeActorMovementKind.FaceDownAndUp => "Face down or up",
+        NativeActorMovementKind.FaceLeftAndRight => "Face left or right",
+        NativeActorMovementKind.FaceUpAndLeft => "Face up or left",
+        NativeActorMovementKind.FaceUpAndRight => "Face up or right",
+        NativeActorMovementKind.FaceDownAndLeft => "Face down or left",
+        NativeActorMovementKind.FaceDownAndRight => "Face down or right",
+        NativeActorMovementKind.FaceDownLeftAndRight => "Face down, left or right",
+        NativeActorMovementKind.FaceDownUpAndRight => "Face down, up or right",
+        NativeActorMovementKind.RotateClockwise => "Rotate clockwise",
+        NativeActorMovementKind.RotateCounterclockwise => "Rotate counterclockwise",
+        NativeActorMovementKind.WanderAround => "Wander within bounds",
+        NativeActorMovementKind.WanderHorizontal => "Wander horizontally",
+        NativeActorMovementKind.WanderVertical => "Wander vertically",
+        NativeActorMovementKind.WalkSequenceDownRightUpLeft => "Patrol down → right → up → left",
+        NativeActorMovementKind.WalkSequenceDownLeftUpRight => "Patrol down → left → up → right",
+        _ => kind.ToString()
+    });
+
+    private TextEdit TrainerSightDialogue(string placeholder) => new()
+    {
+        PlaceholderText = Tr(placeholder), TooltipText = Tr("Use a blank line between dialogue pages."),
+        WrapMode = TextEdit.LineWrappingMode.Boundary, CustomMinimumSize = new Vector2(0, 58)
+    };
+
+    private static string DisplayTrainerSightText(string? text) => (text ?? "").Replace("\f", "\n\n", StringComparison.Ordinal);
+
+    private static string? ReadTrainerSightText(TextEdit field, string? previous)
+    {
+        if (field.Text == DisplayTrainerSightText(previous)) return previous;
+        string text = field.Text.Trim();
+        return text.Length == 0 ? null : text.Replace("\n\n", "\f", StringComparison.Ordinal);
     }
 
     private static string NewActorId(NativeMap map)
@@ -289,13 +385,17 @@ public sealed partial class StudioMain : Control
             if (selected < 0) throw new ArgumentException(Tr("Choose a project trainer definition."));
             string trainerId = _actorSightTrainer.GetItemMetadata(selected).AsString();
             trainerSight = new NativeTrainerSight(trainerId, (byte)_actorSightRange.Value,
-                _actorSightDefeat.Text.Trim(), string.IsNullOrWhiteSpace(_actorSightIntro.Text) ? null : _actorSightIntro.Text.Trim());
+                ReadTrainerSightText(_actorSightDefeat, _editedActor?.TrainerSight?.Defeat) ?? "",
+                ReadTrainerSightText(_actorSightIntro, _editedActor?.TrainerSight?.Intro));
         }
-        var actor = new NativeActor(id, new((int)_actorX.Value, (int)_actorY.Value), (NativeFacing)_actorFacing.GetSelectedId(), tile, eventId)
+        NativePoint at = new((int)_actorX.Value, (int)_actorY.Value);
+        var facing = (NativeFacing)_actorFacing.GetSelectedId();
+        var actor = (_editedActor ?? new NativeActor(id, at, facing, tile, eventId)) with
         {
+            Id = id, At = at, Facing = facing, Tile = tile, Event = eventId,
             CampaignGraphics = sprite,
             TrainerSight = trainerSight,
-            Movement = _editedActor?.Movement,
+            Movement = ReadActorMovement(),
             VisibleWhen = _actorHasVisibility.ButtonPressed
                 ? new NativeActorVisibility(_actorVisibilityFlag.Text.Trim(), _actorVisibilityValue.ButtonPressed)
                 : null

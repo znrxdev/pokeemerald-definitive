@@ -38,6 +38,7 @@ public sealed partial class StudioMain : Control
     private Button _elevations = null!;
     private Button _markers = null!;
     private Button _trainerSightOverlay = null!;
+    private Button _actorMovementOverlay = null!;
     private Button _tiles = null!;
     private Button _terrain = null!;
     private Button _height = null!;
@@ -174,7 +175,9 @@ public sealed partial class StudioMain : Control
         _fit = Command(heading, "Fit", () => _canvas.Fit(), "Fit map to canvas");
         center.AddChild(Panel(heading, StudioTheme.Panel, 12, 8));
 
-        var tools = Row(5);
+        var tools = new HFlowContainer();
+        tools.AddThemeConstantOverride("h_separation", 5);
+        tools.AddThemeConstantOverride("v_separation", 4);
         var modes = new ButtonGroup();
         _brush = Toggle(tools, "Brush", pressed: true, "Paint along a stroke", modes);
         _rectangle = Toggle(tools, "Rectangle", pressed: false, "Paint a filled rectangle", modes);
@@ -188,12 +191,14 @@ public sealed partial class StudioMain : Control
             SelectTool(CanvasTool.Inspect);
             UpdateCommands();
         };
-        tools.AddChild(Spacer());
+        tools.AddChild(new VSeparator());
         _grid = Overlay(tools, "Grid", pressed: false, "Show tile boundaries");
         _collision = Overlay(tools, "Collision", pressed: false, "Show terrain and collision overlays");
         _elevations = Overlay(tools, "Elevation", pressed: false, "Color each cell by elevation");
         _markers = Overlay(tools, "Objects", pressed: true, "Show spawn, actor and warp markers");
         _trainerSightOverlay = Overlay(tools, "Trainer sight", pressed: false, "Show each trainer's facing and sight range");
+        _actorMovementOverlay = Overlay(tools, "Movement", pressed: false,
+            "Show wandering bounds and patrol directions. Red outlines mark patrols that extend outside the map.");
         center.AddChild(Panel(tools, StudioTheme.Bar, 9, 6));
 
         var clip = new Control { ClipContents = true, SizeFlagsVertical = SizeFlags.ExpandFill };
@@ -275,7 +280,9 @@ public sealed partial class StudioMain : Control
 
         _terrainPicker = new OptionButton();
         foreach (NativeTerrain terrain in Enum.GetValues<NativeTerrain>())
-            _terrainPicker.AddItem(Tr(terrain.ToString()), (int)terrain);
+            _terrainPicker.AddItem(TerrainName(terrain), (int)terrain);
+        _terrainPicker.SetItemTooltip(_terrainPicker.GetItemIndex((int)NativeTerrain.BridgeDeck), Tr("A walkable bridge deck requires elevation 3."));
+        _terrainPicker.ItemSelected += _ => UpdatePaletteControls(ActiveMap is not null);
         paletteSection.AddChild(_terrainPicker);
         _heightPicker = new SpinBox { MinValue = 0, MaxValue = 15, Value = 3, Step = 1 };
         paletteSection.AddChild(_heightPicker);

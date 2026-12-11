@@ -277,6 +277,9 @@ public sealed partial class StudioMain : Control
             _canvas.SetTrainerSightActors(_trainerSightOverlay.ButtonPressed
                 ? ActiveMap?.Actors.Where(actor => actor.TrainerSight is not null).ToArray() ?? []
                 : []);
+            _canvas.SetMovingActors(_actorMovementOverlay.ButtonPressed
+                ? _composedMap?.Actors.Where(actor => actor.Movement is not null).ToArray() ?? []
+                : []);
         }, () => _canvas.Display(null, resetView: true));
     }
 
@@ -320,7 +323,7 @@ public sealed partial class StudioMain : Control
         if (_composedMap is { } map && map.Contains(point))
         {
             int index = map.Index(point);
-            details.Add(Tr("Cell {0}, {1}  ·  {2}").FormatWith(point.X, point.Y, Tr(map.Terrain[index].ToString())));
+            details.Add(Tr("Cell {0}, {1}  ·  {2}").FormatWith(point.X, point.Y, TerrainName(map.Terrain[index])));
             details.Add(Tr("Elevation {0}").FormatWith(map.ElevationAt(index)));
             if (point == map.Spawn)
                 details.Add(Tr("Player spawn"));
@@ -331,7 +334,8 @@ public sealed partial class StudioMain : Control
                     $"{Tr("Graphics")} {actor.CampaignGraphics ?? actor.Tile}\n{Tr("Event")} {actor.Event}" +
                     (actor.VisibleWhen is { } visibility
                         ? $"\n{Tr("Visible when")} {visibility.Flag} = {visibility.Value}"
-                        : "")));
+                        : "") + (actor.Movement is { } movement
+                        ? $"\n{Tr("Movement")} {MovementName(movement.Kind)}" : "")));
             details.AddRange(map.Warps.Where(warp => warp.At == point).Select(warp => $"{warp.Id} → {warp.Map} / {warp.Destination}"));
             details.AddRange((map.StepTriggers ?? []).Where(trigger => trigger.At == point).Select(trigger =>
                 Tr("Step trigger {0} → {1}\n{2} = {3}").FormatWith(trigger.Id, trigger.Event, trigger.Variable, trigger.Value)));
@@ -354,8 +358,10 @@ public sealed partial class StudioMain : Control
         _hovered = point;
         RefreshFootprint();
         _pointerLabel.Text = point is not { } cell ? "" : _composedMap is { } map ?
-            $"{cell.X}, {cell.Y}   ·   {Tr(map.Terrain[map.Index(cell)].ToString())}" : $"{cell.X}, {cell.Y}";
+            $"{cell.X}, {cell.Y}   ·   {TerrainName(map.Terrain[map.Index(cell)])}" : $"{cell.X}, {cell.Y}";
     }
+
+    private string TerrainName(NativeTerrain terrain) => Tr(terrain == NativeTerrain.BridgeDeck ? "Bridge deck" : terrain.ToString());
 
     private void ApplyStroke(MapStroke stroke)
     {
@@ -548,6 +554,7 @@ public sealed partial class StudioMain : Control
         _zoomIn.Disabled = _zoomOut.Disabled = _fit.Disabled = !map;
         _grid.Disabled = _collision.Disabled = _elevations.Disabled = _markers.Disabled = !map;
         _trainerSightOverlay.Disabled = !map;
+        _actorMovementOverlay.Disabled = !native;
         if (_editMusic is not null) _editMusic.Disabled = !native;
         _layerPanel.Visible = map;
         _materialPanel.Visible = map;
