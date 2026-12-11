@@ -46,6 +46,7 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 [JsonDerivedType(typeof(SetActorVisibleAction), "setActorVisible")]
 [JsonDerivedType(typeof(TrainerBattleAction), "trainerBattle")]
 [JsonDerivedType(typeof(IfTrainerDefeatedAction), "ifTrainerDefeated")]
+[JsonDerivedType(typeof(AwardBadgeAction), "awardBadge")]
 [JsonDerivedType(typeof(GiveItemAction), "giveItem")]
 [JsonDerivedType(typeof(HealPartyAction), "healParty")]
 public abstract record NativeAction;
@@ -59,6 +60,7 @@ public sealed record MoveActorAction(string Actor, NativeFacing[] Steps) : Nativ
 public sealed record SetActorVisibleAction(string Actor, bool Visible) : NativeAction;
 public sealed record TrainerBattleAction(string Trainer, string Defeat, string? Intro = null) : NativeAction;
 public sealed record IfTrainerDefeatedAction(string Trainer, NativeAction[] Then, NativeAction[]? Otherwise = null) : NativeAction;
+public sealed record AwardBadgeAction(string Trainer, int Badge) : NativeAction;
 public sealed record GiveItemAction(ushort Item, ushort Quantity, NativeAction[]? IfFull = null) : NativeAction;
 public sealed record HealPartyAction : NativeAction;
 

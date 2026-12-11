@@ -89,6 +89,12 @@ Declara `trainers` al nivel del proyecto. Cada entrenador acepta de uno a seis m
 
 `trainerBattle` suspende el evento y abre el combate individual del juego. `intro` es opcional. `defeat` es el diálogo del rival al perder. El evento continúa después de ganar, confirmar el texto y resolver EXP, aprendizaje y evolución cuando correspondan. Si el jugador pierde, la campaña usa su recuperación ordinaria y cancela las acciones pendientes. La derrota confirmada del rival queda guardada por ID de paquete y entrenador.
 
+`awardBadge` concede la medalla canónica indicada por un número del 1 al 8 si el guardado registra la victoria contra el entrenador de ese paquete. Puede ir después de `trainerBattle` o en un diálogo posterior. El evento puede usar `giveItem` y su rama de Bolsa llena para manejar la MT como recompensa separada.
+
+```json
+{ "action": "awardBadge", "trainer": "gym-leader", "badge": 1 }
+```
+
 Si el rival ya está vencido, `trainerBattle` avanza a la acción siguiente. Usa `ifTrainerDefeated` con `then` y `otherwise` para distinguir una repetición deliberada. Usa además un estado de historia en el disparador o una condición alrededor de la escena para evitar que se repita un regalo.
 
 ```json

@@ -348,6 +348,12 @@ public static partial class NativeContentValidation
                     if (battle.Otherwise is { } unbeaten)
                         ValidateActions(unbeaten, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget);
                     break;
+                case AwardBadgeAction badge:
+                    if (badge.Trainer is null || !trainers.ContainsKey(badge.Trainer))
+                        error("unknown-trainer", location, "Choose a trainer defined in this package.");
+                    if (badge.Badge is < 1 or > 8)
+                        error("badge-number", location, "Choose a badge number from 1 through 8.");
+                    break;
                 case IfFlagAction branch when IsId(branch.Flag):
                     ValidateActions(branch.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget);
                     if (branch.Otherwise is { } other)

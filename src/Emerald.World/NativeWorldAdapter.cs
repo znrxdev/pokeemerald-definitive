@@ -202,6 +202,13 @@ public static partial class NativeWorldAdapter
                     Branch(new(EventOpCode.BranchIfFlagUnset, TrainerDefeatFlag(package, trainer.Trainer)),
                         trainer.Then, trainer.Otherwise);
                     break;
+                case AwardBadgeAction badge when NativeContentValidation.IsId(badge.Trainer) && badge.Badge is >= 1 and <= 8:
+                    string badgeFlag = $"FLAG_BADGE{badge.Badge.ToString("D2", CultureInfo.InvariantCulture)}_GET";
+                    string afterAward = Address(operations.Count + 3);
+                    operations.Add(new(EventOpCode.BranchIfFlagUnset, TrainerDefeatFlag(package, badge.Trainer), Target: afterAward));
+                    operations.Add(new(EventOpCode.BranchIfFlagSet, badgeFlag, Target: afterAward));
+                    operations.Add(new(EventOpCode.SetFlag, badgeFlag));
+                    break;
                 case GiveItemAction item when item.Item != 0 && Enum.IsDefined((ItemId)item.Item) && item.Quantity != 0:
                     int give = operations.Count;
                     operations.Add(new(EventOpCode.AuthoredGiveItem, Value: item.Item, Value2: item.Quantity));
