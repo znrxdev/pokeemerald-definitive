@@ -80,6 +80,100 @@ public sealed class NativeCampaignWorldTests
         Assert.Equal(new MapPosition(LegacyMapId, 3, 2), game.WorldSnapshot.Position);
     }
 
+    [Fact]
+    public void ReplacedEdgesKeepOldSaveCoordinatesAndGateTheNorthernPortalUntilProgressPersists()
+    {
+        const string oldExitId = "MAP_OLD_EXIT";
+        const string variable = "stage";
+        using var files = new Installation();
+        var reference = files.Add("first", NativeMapId, [new SayAction("The passage is open."), new SetVariableAction(variable, 1)]);
+        var legacy = LegacyMap() with { Connections = [new(oldExitId, Facing.Right, 0)] };
+        var oldExit = LegacyMap() with { Id = oldExitId, Connections = [new(LegacyMapId, Facing.Left, 0)] };
+        var oldWorld = new WorldMapCatalogue([legacy, oldExit]);
+        var installed = files.Install(new(1, [reference])
+        {
+            ReplacedConnections = [new(LegacyMapId, oldExitId, NativeFacing.Right)],
+            Connections = [new(LegacyMapId, NativeMapId, NativeFacing.Right)],
+            Warps =
+            [
+                new(new(LegacyMapId, new(3, 4)), new(NativeMapId, new(4, 4))),
+                new NativeCampaignWarp(new(LegacyMapId, new(3, 2)), new(NativeMapId, new(4, 2)))
+                    { Condition = new("first", variable, 1) }
+            ]
+        });
+        var before = Session(new(oldWorld, Events(), []), LegacyMapId, 3, 2, Facing.Up);
+        var mount = NativeCampaignWorld.Mount(oldWorld, Events(), installed);
+        Assert.Equal(oldExitId, Assert.Single(oldWorld.Find(LegacyMapId)!.Connections).DestinationMap);
+        Assert.Empty(mount.Maps.Find(oldExitId)!.Connections);
+        Assert.Equal(new WorldConnection(NativeMapId, Facing.Right, 0), Assert.Single(mount.Maps.Find(LegacyMapId)!.Connections));
+        Assert.Equal(new WorldConnection(LegacyMapId, Facing.Left, 0), Assert.Single(mount.Maps.Find(NativeMapId)!.Connections));
+
+        var game = Session(mount, LegacyMapId, 3, 2, Facing.Up).CreateGameSaveCandidate(before.CaptureGameSave());
+        Assert.Equal(before.WorldSnapshot.Position, game.WorldSnapshot.Position);
+        Step(game, Facing.Up);
+        Step(game, Facing.Down);
+        Assert.Equal(new MapPosition(LegacyMapId, 3, 2), game.WorldSnapshot.Position);
+        Assert.DoesNotContain(game.Signals, signal => signal.Kind == "WarpPreparing");
+
+        Step(game, Facing.Down);
+        Step(game, Facing.Down);
+        Assert.Equal(new MapPosition(NativeMapId, 4, 4), game.WorldSnapshot.Position);
+        Step(game, Facing.Up);
+        Step(game, Facing.Up);
+        Assert.Equal(new MapPosition(NativeMapId, 4, 2), game.WorldSnapshot.Position);
+        Step(game, Facing.Left);
+        Step(game, Facing.Left);
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        Assert.Equal("The passage is open.", game.Events!.Snapshot.Dialogue!.RawText);
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        game.Tick(null);
+
+        Step(game, Facing.Right);
+        Step(game, Facing.Right);
+        Assert.Equal(new MapPosition(LegacyMapId, 3, 2), game.WorldSnapshot.Position);
+        var save = new GameSaveStore(Path.Combine(files.Root, "saves"));
+        Assert.True(save.Save("campaign.json", game).Success);
+        var loaded = save.Load("campaign.json", Session(mount, LegacyMapId, 3, 2, Facing.Up));
+        Assert.True(loaded.Success, loaded.Reason);
+        var restored = loaded.Candidate!;
+        Assert.Equal(1, restored.WorldSnapshot.Vars[NativeWorldAdapter.VariableKey($"first:{variable}")]);
+        Step(restored, Facing.Up);
+        Step(restored, Facing.Down);
+        Assert.Equal(new MapPosition(NativeMapId, 4, 2), restored.WorldSnapshot.Position);
+    }
+
+    [Theory]
+    [InlineData("different-offset")]
+    [InlineData("missing-reciprocal")]
+    [InlineData("replaced-twice")]
+    [InlineData("unknown-condition-package")]
+    public void RejectsMismatchedEdgeReplacementsAndUnscopedConditions(string failure)
+    {
+        const string oldExitId = "MAP_OLD_EXIT";
+        using var files = new Installation();
+        var reference = files.Add("first", NativeMapId);
+        var legacy = LegacyMap() with { Connections = [new(oldExitId, Facing.Right, 0)] };
+        var exit = LegacyMap() with
+        {
+            Id = oldExitId,
+            Connections = failure == "missing-reciprocal" ? [] : [new(LegacyMapId, Facing.Left, 0)]
+        };
+        var replacement = new NativeCampaignConnection(LegacyMapId, oldExitId, NativeFacing.Right,
+            failure == "different-offset" ? 1 : 0);
+        var manifest = new NativeCampaignManifest(1, [reference])
+        {
+            ReplacedConnections = failure == "replaced-twice" ? [replacement, replacement] : [replacement],
+            Warps = failure == "unknown-condition-package"
+                ? [new NativeCampaignWarp(new(LegacyMapId, new(3, 2)), new(NativeMapId, new(4, 2)))
+                    { Condition = new("other", "stage", 1) }]
+                : []
+        };
+        var original = new WorldMapCatalogue([legacy, exit]);
+        Assert.Throws<InvalidDataException>(() => NativeCampaignWorld.Mount(original, Events(), files.Install(manifest)));
+        Assert.Same(legacy, original.Find(legacy.Id));
+        Assert.Same(exit, original.Find(exit.Id));
+    }
+
     [Theory]
     [InlineData("package-version")]
     [InlineData("package-hash")]
@@ -182,7 +276,7 @@ public sealed class NativeCampaignWorldTests
     {
         public string Root { get; } = Directory.CreateTempSubdirectory("EmeraldNativeCampaignTest-").FullName;
 
-        public NativeCampaignPackageReference Add(string id, string map)
+        public NativeCampaignPackageReference Add(string id, string map, NativeAction[]? guideActions = null)
         {
             string source = Directory.CreateDirectory(Path.Combine(Root, "source", id)).FullName;
             File.WriteAllBytes(Path.Combine(source, "tiles.png"), ForgePng.Write(new(16, 16, new byte[16 * 16 * 4])));
@@ -193,7 +287,7 @@ public sealed class NativeCampaignWorldTests
                     [new("base", false, Enumerable.Repeat<string?>("floor", 36).ToArray())])
                 {
                     Actors = [new("guide", new(1, 2), NativeFacing.Left, "floor", "guide")],
-                    Events = [new("guide", [new SayAction("Welcome to the route."), new SetFlagAction("met-guide")])]
+                    Events = [new("guide", guideActions ?? [new SayAction("Welcome to the route."), new SetFlagAction("met-guide")])]
                 }])
             {
                 Trainers = [new("same-trainer", "Rin", "Trainer", [new(263, 5, [33])])]

@@ -27,10 +27,21 @@ public sealed record NativeCampaignWorld(WorldMapCatalogue Maps, EventContentCat
             events = content.Events;
         }
         var maps = catalogue.Maps.ToDictionary(map => map.Id, StringComparer.Ordinal);
+        foreach (var link in installation.Manifest.ReplacedConnections)
+        {
+            ValidateConnection(link);
+            var (origin, to) = Resolve(link.From, link.To, requireNative: false);
+            Facing direction = Direction(link.Direction), opposite = TerrainRules.Opposite(direction);
+            var forward = new WorldConnection(to.Id, direction, link.Offset);
+            var backward = new WorldConnection(origin.Id, opposite, -link.Offset);
+            if (!HasExactEdge(origin, forward) || !HasExactEdge(to, backward))
+                throw new InvalidDataException($"Campaign replacement from '{origin.Id}' to '{to.Id}' must match both existing edges.");
+            maps[origin.Id] = origin with { Connections = origin.Connections.Where(edge => edge != forward).ToArray() };
+            maps[to.Id] = to with { Connections = to.Connections.Where(edge => edge != backward).ToArray() };
+        }
         foreach (var link in installation.Manifest.Connections)
         {
-            if (link is null || !Enum.IsDefined(link.Direction) || link.Offset is < -NativeContentValidation.MaxMapExtent or > NativeContentValidation.MaxMapExtent)
-                throw new InvalidDataException("Invalid native campaign connection.");
+            ValidateConnection(link);
             var (origin, to) = Resolve(link.From, link.To);
             Facing direction = Direction(link.Direction), opposite = TerrainRules.Opposite(direction);
             if (origin.Connections.Any(edge => edge.Direction == direction || edge.DestinationMap == to.Id) ||
@@ -47,21 +58,40 @@ public sealed record NativeCampaignWorld(WorldMapCatalogue Maps, EventContentCat
             var (from, to) = Resolve(link.From.Map, link.To.Map);
             var entrance = PortalCell(from, link.From.At);
             var exit = PortalCell(to, link.To.At);
-            maps[from.Id] = AddPortal(from, entrance, to.Id, to.Warps.Count);
-            maps[to.Id] = AddPortal(to, exit, from.Id, from.Warps.Count);
+            WorldWarpCondition? condition = null;
+            if (link.Condition is { } requirement)
+            {
+                if (!NativeContentValidation.IsId(requirement.Variable) ||
+                    !installation.Packages.Any(package => package.Project.Id == requirement.Package))
+                    throw new InvalidDataException("A campaign warp condition must name an installed package and a valid variable.");
+                condition = new(NativeWorldAdapter.VariableKey($"{requirement.Package}:{requirement.Variable}"), requirement.Value);
+            }
+            maps[from.Id] = AddPortal(from, entrance, to.Id, to.Warps.Count, condition);
+            maps[to.Id] = AddPortal(to, exit, from.Id, from.Warps.Count, condition);
         }
         var components = NativeLayout.Place(NativeConnectedLayouts(maps));
         return new(new(maps.Values), events, components);
 
-        (WorldMap From, WorldMap To) Resolve(string source, string destination)
+        (WorldMap From, WorldMap To) Resolve(string source, string destination, bool requireNative = true)
         {
             if (source is null || destination is null || source == destination ||
-                !maps.TryGetValue(source, out var from) || !maps.TryGetValue(destination, out var to) ||
-                from.AuthoredPackageId is null && to.AuthoredPackageId is null)
-                throw new InvalidDataException($"A campaign link must join two distinct registered maps including a native map: '{source}', '{destination}'.");
+                !maps.TryGetValue(source, out var from) || !maps.TryGetValue(destination, out var to))
+                throw new InvalidDataException($"A campaign link must join two distinct registered maps: '{source}', '{destination}'.");
+            if (requireNative && from.AuthoredPackageId is null && to.AuthoredPackageId is null)
+                throw new InvalidDataException($"A new campaign link must join at least one native map: '{source}', '{destination}'.");
             return (from, to);
         }
     }
+
+    private static void ValidateConnection(NativeCampaignConnection link)
+    {
+        if (link is null || !Enum.IsDefined(link.Direction) ||
+            link.Offset is < -NativeContentValidation.MaxMapExtent or > NativeContentValidation.MaxMapExtent)
+            throw new InvalidDataException("Invalid native campaign connection.");
+    }
+
+    private static bool HasExactEdge(WorldMap map, WorldConnection edge) =>
+        map.Connections.Count(connection => connection.Direction == edge.Direction) == 1 && map.Connections.Contains(edge);
 
     // Validate only newly assembled components. Historical routes can still reference maps not installed in this build.
     private static IEnumerable<NativeLayoutMap> NativeConnectedLayouts(IReadOnlyDictionary<string, WorldMap> maps)
@@ -130,14 +160,15 @@ public sealed record NativeCampaignWorld(WorldMapCatalogue Maps, EventContentCat
         throw new InvalidDataException($"Campaign warp cell '{map.Id}' ({at.X},{at.Y}) has no usable approach.");
     }
 
-    private static WorldMap AddPortal(WorldMap map, WorldCell cell, string destination, int targetIndex)
+    private static WorldMap AddPortal(WorldMap map, WorldCell cell, string destination, int targetIndex, WorldWarpCondition? condition)
     {
         var cells = map.Cells.ToArray();
         cells[cell.Y * map.Width + cell.X] = cell with { Behavior = 0x61 };
         return map with
         {
             Cells = Array.AsReadOnly(cells),
-            Warps = [..map.Warps, new(cell.X, cell.Y, destination, targetIndex, "{}") { AuthoredElevation = cell.Elevation }]
+            Warps = [..map.Warps, new(cell.X, cell.Y, destination, targetIndex, "{}")
+                { AuthoredElevation = cell.Elevation, Condition = condition }]
         };
     }
 

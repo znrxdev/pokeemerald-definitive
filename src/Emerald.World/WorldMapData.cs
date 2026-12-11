@@ -16,9 +16,12 @@ public sealed record WorldObject(string LocalId, string GraphicsId, ushort X, us
     public string? AuthoredSightTrainer { get; init; }
     public int? BerryPlotId002 { get; init; }
 }
+public sealed record WorldWarpCondition(string Variable, int Value);
+
 public sealed record WorldWarp(int X,int Y,string DestinationMap,int DestinationWarpId,string RawJson)
 {
     public byte? AuthoredElevation { get; init; }
+    public WorldWarpCondition? Condition { get; init; }
 }
 public sealed record WorldCoordEvent(int Index,int X,int Y,int Elevation,string Variable,int Value,string Script,string RawJson);
 public sealed record WorldMetatile(int Behavior,ushort RawAttributes);

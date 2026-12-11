@@ -3,10 +3,15 @@ namespace Emerald.Content;
 public sealed record NativeCampaignPackageReference(string Id, string Manifest, string Sha256);
 public sealed record NativeCampaignConnection(string From, string To, NativeFacing Direction, int Offset = 0);
 public sealed record NativeCampaignPortal(string Map, NativePoint At);
-public sealed record NativeCampaignWarp(NativeCampaignPortal From, NativeCampaignPortal To);
+public sealed record NativeCampaignVariableCondition(string Package, string Variable, int Value);
+public sealed record NativeCampaignWarp(NativeCampaignPortal From, NativeCampaignPortal To)
+{
+    public NativeCampaignVariableCondition? Condition { get; init; }
+}
 
 public sealed record NativeCampaignManifest(int SchemaVersion, NativeCampaignPackageReference[] Packages)
 {
+    public NativeCampaignConnection[] ReplacedConnections { get; init; } = [];
     public NativeCampaignConnection[] Connections { get; init; } = [];
     public NativeCampaignWarp[] Warps { get; init; } = [];
 }
@@ -43,7 +48,7 @@ public sealed class InstalledNativeCampaign
         var manifest = NativeContentFiles.Parse<NativeCampaignManifest>(
             NativeContentFiles.Read(path, NativeContentValidation.MaxDocumentBytes));
         if (manifest.SchemaVersion != 1 || manifest.Packages is not { Length: > 0 } ||
-            manifest.Connections is null || manifest.Warps is null)
+            manifest.ReplacedConnections is null || manifest.Connections is null || manifest.Warps is null)
             throw new InvalidDataException("Expected a version 1 native campaign deployment and its package list.");
 
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

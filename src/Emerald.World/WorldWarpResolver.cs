@@ -9,10 +9,13 @@ public sealed record ResolvedWorldWarp(MapPosition Source, int SourceWarpId, str
 public sealed record WarpResolution(ResolvedWorldWarp? Warp, string Reason)
 {
     public bool Accepted => Warp is not null;
+    public bool BlockedByProgression => Reason == WorldWarpResolver.ProgressionBlockedReason;
 }
 
 public static class WorldWarpResolver
 {
+    internal const string ProgressionBlockedReason = "WarpConditionUnmet";
+
     public static WarpResolution ResolveScripted(IWorldMapData maps,MapPosition source,string destinationMap,ushort x,ushort y,
         bool allowDoorExit = true)
     {
@@ -61,6 +64,10 @@ public static class WorldWarpResolver
     }
 
     public static WarpResolution Resolve(IWorldMapData maps, MapPosition source, byte elevation, Facing entryFacing, MapPosition? dynamicWarp=null)
+        => Resolve(maps, source, elevation, entryFacing, dynamicWarp, null);
+
+    internal static WarpResolution Resolve(IWorldMapData maps, MapPosition source, byte elevation, Facing entryFacing,
+        MapPosition? dynamicWarp, Func<string, int>? readVariable)
     {
         WarpResolution Reject(string reason) => new(null, reason);
         var origin = maps.Find(source.Map);
@@ -69,6 +76,9 @@ public static class WorldWarpResolver
         if (index < 0) return Reject("SourceWarpMissingOrElevationMismatch");
         if (!IsSupported(originCell.Behavior)) return Reject("SourceWarpBehaviorUnsupported");
         var sourceWarp = origin.Warps[index];
+        if (sourceWarp.Condition is { } requirement &&
+            (readVariable is null || readVariable(requirement.Variable) != requirement.Value))
+            return Reject(ProgressionBlockedReason);
         bool dynamic=sourceWarp.DestinationMap=="MAP_DYNAMIC" && sourceWarp.DestinationWarpId==0x7F;
         if(dynamic && dynamicWarp is null)return Reject("DynamicWarpUnset");
         var destination = maps.Find(dynamic?dynamicWarp!.Value.Map:sourceWarp.DestinationMap);

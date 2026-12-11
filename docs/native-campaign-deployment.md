@@ -12,7 +12,15 @@ Los paquetes los compila `forge content build`. Coloca cada carpeta de salida, i
 { "from": "MAP_LEGACY_TEST", "to": "MAP_NATIVE_TEST", "direction": "right", "offset": 1 }
 ```
 
+`replacedConnections` identifica pares de bordes instalados que el despliegue sustituye. Cada registro usa `from`, `to`, `direction` y `offset`. Ambos extremos existentes deben coincidir con la dirección, el destino y el desplazamiento recíprocos. El motor retira el par del catálogo del despliegue antes de validar y colocar los enlaces nuevos. Los mapas y coordenadas conservan su identidad de guardado.
+
 `warps` añade un par de portales recíprocos. Cada extremo identifica un mapa y las coordenadas `at`. Se requiere suelo libre y un acceso transitable en ambos extremos. El anexo mantiene los índices de warps existentes. Los portales se someten a las mismas transiciones de entrada, guardado y devolución de control que usa el juego.
+
+Un portal puede declarar `condition` con `package`, `variable` y `value`. El motor lee la variable persistente en el espacio del paquete en ambos sentidos y vuelve a evaluarla antes de confirmar el cruce. Hasta cumplir la condición, el extremo se puede pisar y abandonar como suelo habitual, incluso al recuperar un guardado anterior situado allí.
+
+```json
+{ "package": "legacy-route104", "variable": "VAR_PETALBURG_WOODS_STATE", "value": 1 }
+```
 
 El siguiente manifiesto pertenece al recorrido privado con una compilación de Creekside Survey. Calcula de nuevo el SHA-256 si el archivo que vas a probar difiere.
 
@@ -35,7 +43,7 @@ El siguiente manifiesto pertenece al recorrido privado con una compilación de C
 }
 ```
 
-Los enlaces requieren al menos un mapa nativo y extremos registrados en el catálogo resultante. Los mapas, direcciones y casillas ocupados, las referencias antiguas que quedarían habilitadas indirectamente y las disposiciones incompatibles se rechazan. Las conexiones internas de un paquete siguen declarándose en su propio proyecto.
+Los enlaces nuevos requieren al menos un mapa nativo y extremos registrados en el catálogo resultante. Los mapas, direcciones y casillas ocupados, las referencias antiguas que quedarían habilitadas indirectamente y las disposiciones incompatibles se rechazan. Las conexiones internas de un paquete siguen declarándose en su propio proyecto.
 
 El juego mantiene los mapas y eventos en el catálogo de la partida. La campaña usa su ranura, preferencias y estado habitual de Developer Mode. Las banderas y variables de producción incluyen el ID del paquete, por lo que dos paquetes pueden definir sus propios nombres y conservarlos en el mismo guardado. Los perfiles aislados de Forge mantienen sus rutas y claves anteriores. Conserva los IDs y la ubicación de los mapas publicados y mantén instalado el paquete si algún guardado termina en él.
 

@@ -300,12 +300,14 @@ public sealed partial class WorldState
         return TerrainRules.Check(source,dest,direction,source.Elevation)==WorldMovementBlockReason.None;
     }
 
+    public WarpResolution ResolveWarp() => WorldWarpResolver.Resolve(Maps, Position, Elevation, Facing, DynamicWarp, GetVar);
+
     public bool TryCommitWarp(ResolvedWorldWarp warp, out string reason)
     {
         var resolved = warp.SpawnPolicy is "OriginalScriptCoordinates" or "OriginalScriptDoorForcedStepDown"
             ? WorldWarpResolver.ResolveScripted(Maps, Position, warp.DestinationMap, warp.WarpPosition.X,
                 warp.WarpPosition.Y, allowDoorExit: warp.SpawnPolicy == "OriginalScriptDoorForcedStepDown")
-            : WorldWarpResolver.Resolve(Maps, Position, Elevation, Facing, DynamicWarp);
+            : ResolveWarp();
         if (resolved.Warp != warp) { reason = "StaleOrInvalidWarp"; return false; }
         var target = Maps.Find(warp.DestinationMap)!;
         var arrival = warp.ArrivalPosition;

@@ -310,8 +310,9 @@ public sealed partial class TraversalSession : IEventWarpService
     private void BeginWarp()
     {
         if (_warpTicks>0 || Events?.IsActive==true) return;
+        var resolution = _world.ResolveWarp();
+        if (resolution.BlockedByProgression) return;
         ClearFollowerTrail();
-        var resolution=WorldWarpResolver.Resolve(Catalogue,_world.Position,_world.Elevation,_world.Facing,_world.DynamicWarp);
         _pendingWarp=resolution.Warp;
         _warpSequence++;
         _warpPhase="Preparing";_warpResult=resolution.Reason;_warpTicks=6;
