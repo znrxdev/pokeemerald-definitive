@@ -8,7 +8,8 @@ Parte de la versión jugable existente y verifica los cambios desde la entrada n
 
 ## Motor, Forge y campaña
 
-- Codex mantiene el motor, los contratos de Emerald.Content, la integración jugable y las distribuciones en el checkout canónico y su rama de desarrollo. Copilot desarrolla el contenido de campaña y las mejoras de autoría en sus propios checkouts y ramas.
+- Codex mantiene el motor, los contratos de Emerald.Content, la integración jugable y las distribuciones en el checkout canónico y su rama de desarrollo. Mientras Copilot esté fuera de servicio, Codex también integra el contenido y la autoría desde las entregas publicadas. Las ramas, los checkouts y las investigaciones de Copilot quedan como referencia para retomar el trabajo independiente cuando vuelva.
+- Mantén responsabilidades separadas para motor, Forge, contenido y verificación aun cuando trabajen en la misma rama. Cuando delegues, asigna archivos y contratos distintos y reúne las entregas en el checkout canónico.
 - Trabaja con los commits publicados que identifique el handoff. Registra el estado por responsable en `status/`, las dependencias concretas en `requests/` y los contratos o entregas listos con su revisión en `results/`. Continúa el trabajo independiente mientras una dependencia esté abierta.
 - Integra por entregas comprobables desde el juego. Acuerda con el propietario cualquier cambio de las conexiones de campaña ya aceptadas y conserva el acceso, las partidas y los identificadores de las extensiones.
 

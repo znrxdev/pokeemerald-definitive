@@ -51,6 +51,16 @@ public partial class TraversalHost
                 await ProveRoute104Music(mode);
                 return;
             }
+            if (mode is "route104-bridge" or "route104-bridge-reload")
+            {
+                await ProveRoute104Bridge(mode);
+                return;
+            }
+            if (mode == "route104-ambient")
+            {
+                await ProveRoute104Ambient();
+                return;
+            }
             bool gameArtwork = _session.Catalogue.Find("MAP_FORGE_CREEK") is not null;
             var garden = _session.Catalogue.Find(gameArtwork ? "MAP_FORGE_CREEK" : ForgeProofGarden)
                 ?? throw new InvalidOperationException("A Forge demonstration is required.");
