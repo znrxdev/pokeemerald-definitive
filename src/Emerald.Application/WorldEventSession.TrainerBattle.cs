@@ -18,7 +18,11 @@ public sealed partial class WorldEventSession
     }
 
     public TurnResult? SubmitTrainerMove098(string executionId, MoveId move, bool activateForm = false)
+        => SubmitTrainerMove098(executionId, move, activateForm, out _);
+
+    internal TurnResult? SubmitTrainerMove098(string executionId, MoveId move, bool activateForm, out string? rejectedReason)
     {
+        rejectedReason = null;
         if (!OwnsTrainerCommand(executionId)) return null;
         if (activateForm && !TrainerBattles!.CanChooseBattleForm) return null;
         try
@@ -26,8 +30,11 @@ public sealed partial class WorldEventSession
             var result = TrainerBattles!.SubmitMove(executionId, move, activateForm);
             RefreshTrainer098(executionId); return result;
         }
-        // Form preflight rejects an unsupported turn before modifying data or RNG.
-        catch (BattleFormTurnRejected) { return null; }
+        catch (Exception ex) when (ex is BattleMoveRejectedException or BattleFormTurnRejected)
+        {
+            rejectedReason = ex.Message;
+            return null;
+        }
         catch (Exception ex) { Recover(ex); return null; }
     }
 

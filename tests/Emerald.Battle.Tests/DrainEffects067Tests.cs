@@ -15,7 +15,7 @@ public sealed class DrainEffects067Tests
         return battle;
     }
     [Theory]
-    [InlineData(MoveId.Absorb)] [InlineData(MoveId.MegaDrain)] [InlineData(MoveId.LeechLife)]
+    [InlineData(MoveId.Absorb)] [InlineData(MoveId.MegaDrain)] [InlineData(MoveId.GigaDrain)] [InlineData(MoveId.LeechLife)]
     public void DrainingUsesActualHpLostEvenIfTargetFaints(MoveId move)
     {
         var battle=Duel(move,10,9);var rng=new Sfc32Random(67);
@@ -23,6 +23,48 @@ public sealed class DrainEffects067Tests
         Assert.Equal(BattleStatus.Won,turn.Status);Assert.True(turn.Player.Damage!.Value.Damage>9);
         Assert.Equal(4,turn.Player.DrainHealHp);Assert.Equal(0,turn.Player.DrainDamageHp);Assert.Equal(14,turn.PlayerHp);
         Assert.Equal(0,turn.OpponentHp);Assert.False(turn.Opponent.Executed);
+    }
+
+    [Theory]
+    [InlineData(MoveId.Absorb, SpeciesId.Magikarp, 33)]
+    [InlineData(MoveId.MegaDrain, SpeciesId.Magikarp, 33)]
+    [InlineData(MoveId.GigaDrain, SpeciesId.Magikarp, 155)]
+    [InlineData(MoveId.MegaDrain, SpeciesId.Lotad, 44)]
+    [InlineData(MoveId.GigaDrain, SpeciesId.Shroomish, 27)]
+    [InlineData(MoveId.Absorb, SpeciesId.Zigzagoon, 53)]
+    [InlineData(MoveId.MegaDrain, (SpeciesId)266, 61)]
+    [InlineData(MoveId.GigaDrain, SpeciesId.Taillow, 62)]
+    [InlineData(MoveId.MegaDrain, SpeciesId.Wingull, 51)]
+    public void OrdinaryHoennAbilitiesKeepGrassDrainInTheNormalTurn(
+        MoveId move, SpeciesId species, ushort ability)
+    {
+        var player = Mon(SpeciesId.Treecko, 18, 65);
+        var foe = Mon(species, 48, ability);
+        var battle = new BattleState(player, foe, [move], [MoveId.Splash],
+            deferVictoryRewards: true, criticalOptions: new(FirstBattle: true));
+        var playerMoves = new[] { new MoveState((int)move, MoveCatalog.Get(move).Pp, MoveCatalog.Get(move).Pp) };
+        ushort previousHp = (ushort)(player.CalculateStats().Hp - 15);
+        battle.SwitchPlayer(PartyPokemon.Create(1, player, playerMoves, currentHp: previousHp));
+        var control = new BattleState(player, foe with { AbilityId = 0 }, [move], [MoveId.Splash],
+            deferVictoryRewards: true, criticalOptions: new(FirstBattle: true));
+        control.SwitchPlayer(PartyPokemon.Create(1, player, playerMoves, currentHp: previousHp));
+        var rng = new Sfc32Random(9);
+        var controlRng = rng;
+        ushort before = battle.OpponentHp;
+
+        var result = battle.ResolveTurn(move, ref rng, MoveId.Splash);
+        var expected = control.ResolveTurn(move, ref controlRng, MoveId.Splash);
+
+        Assert.Equal(BattleStatus.AwaitingAction, result.Status);
+        Assert.True(result.Player.Hit);
+        Assert.True(result.Opponent.Executed);
+        int lost = before - result.OpponentHp;
+        Assert.True(lost > 0);
+        Assert.Equal(Math.Min(15, Math.Max(1, lost / 2)), result.Player.DrainHealHp);
+        Assert.Equal(previousHp + result.Player.DrainHealHp, result.PlayerHp);
+        Assert.Equal(MoveCatalog.Get(move).Pp - 1, battle.PlayerPp[move]);
+        Assert.Equal(expected.OpponentHp, result.OpponentHp);
+        Assert.Equal(controlRng.Capture(), rng.Capture());
     }
     [Fact]
     public void BigRootAppliesAfterTheHalfDamageFloor()

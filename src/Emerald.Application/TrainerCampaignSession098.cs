@@ -153,7 +153,7 @@ public sealed class TrainerCampaignSession098 : INativeTrainerBattleService098
         Require(execution, TrainerCampaignPhase098.Active);
         var rule = activateForm ? _state.AvailableBattleForm(ActiveSession!.Battle)
             ?? throw new InvalidOperationException("Mega Evolution is unavailable.") : null;
-        var result = ActiveSession!.ResolveTurn(move, ref _state.Random, rule);
+        var result = ActiveSession!.ResolveTurn(move, ref _state.Random, rule, reportRejectedAction: true);
         ActiveSession.PrepareEntryEvents109(ref _state.Random); ObserveOutcome();
         return result;
     }

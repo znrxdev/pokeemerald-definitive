@@ -282,11 +282,20 @@ public sealed partial class BattleState
     /// silently restart the battle RNG from a copied value.</summary>
     public TurnResult ResolveTurn(MoveId playerMove, ref Sfc32Random random, MoveId? selectedOpponentMove = null,
         BattleFormRule? playerForm = null)
+        => ResolveTurn(playerMove, ref random, selectedOpponentMove, playerForm, reportRejectedAction: false);
+
+    internal TurnResult ResolveTurn(MoveId playerMove, ref Sfc32Random random, MoveId? selectedOpponentMove,
+        BattleFormRule? playerForm, bool reportRejectedAction)
     {
         RequireSingles();
         if (Status != BattleStatus.AwaitingAction) throw new InvalidOperationException("Battle is not awaiting an action.");
         var opponentMove=selectedOpponentMove??DefaultOpponentMove();
-        var preparedForm = PrepareSinglesTurn(playerMove, opponentMove, playerForm);
+        PreparedBattleForm? preparedForm;
+        try { preparedForm = PrepareSinglesTurn(playerMove, opponentMove, playerForm); }
+        catch (NotSupportedException exception) when (reportRejectedAction)
+        {
+            throw new BattleMoveRejectedException(exception);
+        }
         ResolveEntryEvents067(ref random);
         if(Status!=BattleStatus.AwaitingAction)return new(new(false,false,null,null,null),new(false,false,null,null,null),Status,PlayerHp,OpponentHp,random.State);
         var formChange = preparedForm is not null ? CommitBattleForm(preparedForm) : null;
@@ -444,6 +453,7 @@ public sealed partial class BattleState
         _pendingEntries.Add(0);
         _actionEpoch++;
         PlayerHeldItem = member.HeldItem;
+        _singlesHeldItemSeen |= member.HeldItem.HasValue;
         PlayerHp = member.CurrentHp;
         PlayerPp.Clear();
         _playerMoves.Clear();
@@ -481,6 +491,7 @@ public sealed partial class BattleState
         _pendingEntries.Add(1);
         _actionEpoch++;
         OpponentHeldItem = member.HeldItem;
+        _singlesHeldItemSeen |= member.HeldItem.HasValue;
         OpponentHp = member.CurrentHp;
         OpponentPp.Clear();
         Target.Moves.Clear();

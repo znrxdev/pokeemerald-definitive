@@ -5,10 +5,15 @@ public sealed partial class TrainerBattleSession
 {
     private int? SelectTrainerSwitch002()=>_actionPolicy is SourceBackedTrainerActionPolicy source?source.SelectSingleReserveSwitch002(Battle,TrainerParty):null;
 
-    private TurnResult ResolveTrainerSwitch002(int slot,MoveId playerMove,ref Sfc32Random random)
+    private TurnResult ResolveTrainerSwitch002(int slot,MoveId playerMove,ref Sfc32Random random,bool reportRejectedAction)
     {
         Battle.ValidateVoluntarySwitch002(false);
-        var move=Battle.PreparePlayerResponse002(playerMove,TrainerParty.Slots[slot]!);
+        MoveId move;
+        try { move = Battle.PreparePlayerResponse002(playerMove, TrainerParty.Slots[slot]!); }
+        catch (NotSupportedException exception) when (reportRejectedAction)
+        {
+            throw new BattleMoveRejectedException(exception);
+        }
         int outgoing=TrainerActiveSlot;
         var pursuit = Battle.BeginPursuitSwitch(move, player: true, ref random);
         LastTrainerSwitch002 = null;

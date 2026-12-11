@@ -13,6 +13,122 @@ public sealed class ForgeNativeCampaignTests
     private static NativeProject Project() => NativeContentFiles.Parse<NativeProject>(
         File.ReadAllBytes(Path.Combine(Fixture, "native-campaign.json")));
 
+    [Fact]
+    public void TrainerDrainContinuesAfterTheFirstFaintAndAnUnsupportedMoveCanBeRetried()
+    {
+        var project = Project();
+        var ranger = Assert.Single(project.Trainers!);
+        project.Trainers![0] = ranger with
+        {
+            Party = [new(129, 5, [150], Ability: 33), new(129, 6, [150], Ability: 33), new(129, 7, [150], Ability: 33)]
+        };
+        Assert.Empty(Validate(project));
+        var game = Start(project, 3);
+        game.Party.UpdateSlot(0, member => member with
+        {
+            CurrentHp = (ushort)(member.MaxHp - 12),
+            Moves = [BattleMove(MoveId.MegaDrain), BattleMove(MoveId.MudSport)]
+        });
+        var events = game.Events!;
+        var campaign = events.TrainerBattles!;
+        Wait(game, () => events.Snapshot.Dialogue is not null, () => game.Tick(Facing.Up));
+        Confirm(game);
+        Wait(game, () => campaign.Phase == TrainerCampaignPhase098.Intro);
+        Confirm(game);
+        var menu = new TrainerBattleMenu098(events);
+        var battle = campaign.ActiveSession!.Battle;
+        uint experience = game.Party.Active!.Pokemon.Experience;
+        ushort firstOpponentHp = battle.OpponentHp;
+        ushort hp = battle.PlayerHp;
+        Press(CampaignBattleCommand.Confirm);
+        Press(CampaignBattleCommand.Confirm);
+        var turn = campaign.ActiveSession.LastResolvedTurn!.Value;
+        Assert.Equal(hp + Math.Min(12, firstOpponentHp / 2), turn.PlayerHp);
+        Assert.Equal(0, turn.OpponentHp);
+        Assert.Equal(TrainerCampaignPhase098.Active, campaign.Phase);
+        Assert.Equal(1, campaign.ActiveSession.TrainerActiveSlot);
+        Assert.Equal(MoveCatalog.Get(MoveId.MegaDrain).Pp - 1, battle.PlayerPp[MoveId.MegaDrain]);
+        Assert.True(game.Party.Active!.Pokemon.Experience > experience);
+        Assert.Equal(0u, campaign.Wallet.Money);
+
+        Press(CampaignBattleCommand.Confirm); // Return from the successful turn.
+        var before = menu.Snapshot!;
+        var random = campaign.RandomState;
+        Press(CampaignBattleCommand.Confirm);
+        Press(CampaignBattleCommand.Right);
+        Press(CampaignBattleCommand.Confirm);
+        var rejected = menu.Snapshot!;
+        Assert.Equal("Message", rejected.Phase);
+        Assert.Contains("unavailable", rejected.Message);
+        Assert.Equal(before.ExecutionId, rejected.ExecutionId);
+        Assert.Equal((before.PlayerHp, before.OpponentHp), (rejected.PlayerHp, rejected.OpponentHp));
+        Assert.Equal(random, campaign.RandomState);
+        Assert.Equal(MoveCatalog.Get(MoveId.MudSport).Pp, battle.PlayerPp[MoveId.MudSport]);
+        Assert.Equal(turn, campaign.ActiveSession.LastResolvedTurn);
+        Assert.True(events.Snapshot.InputLocked);
+        Assert.Equal(0u, campaign.Wallet.Money);
+
+        Press(CampaignBattleCommand.Confirm);
+        for (int i = 0; i < 2; i++)
+        {
+            Assert.Equal("Actions", menu.Snapshot!.Phase);
+            Press(CampaignBattleCommand.Confirm);
+            Press(CampaignBattleCommand.Confirm);
+            if (i == 0) Press(CampaignBattleCommand.Confirm);
+        }
+        Assert.Equal(TrainerCampaignPhase098.DefeatText, campaign.Phase);
+        Confirm(game);
+        Wait(game, () => events.Snapshot.Dialogue is not null);
+        Assert.Equal("The meadow is open for field practice.", events.Snapshot.Dialogue!.RawText);
+        Confirm(game);
+        Wait(game, () => game.SaveBlockedReason is null);
+        Assert.Equal(120u, campaign.Wallet.Money);
+        Assert.Equal(1, game.GameState.Inventory.Count(ItemId.GreatBall));
+        Assert.False(events.IsActive);
+        Wait(game, () => !events.RequiresNeutralInput);
+        Wait(game, () => game.WorldSnapshot.Position.Y == 4 && game.Snapshot.Phase == "Idle", () => game.Tick(Facing.Down));
+
+        void Press(CampaignBattleCommand command)
+        {
+            var view = menu.Snapshot!;
+            Assert.True(menu.Handle(view.ExecutionId, view.Revision, command));
+        }
+    }
+
+    [Fact]
+    public void WildDrainRejectionKeepsTheSameEncounterAndGigaDrainCanFinishIt()
+    {
+        var game = Start(Project(), 3);
+        game.Party.UpdateSlot(0, member => member with
+        {
+            CurrentHp = (ushort)(member.MaxHp - 12),
+            Moves = [BattleMove(MoveId.GigaDrain), BattleMove(MoveId.MudSport)]
+        });
+        var seed = new Sfc32Random(32);
+        var foe = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Magikarp, 6, ref seed);
+        var session = new EncounterBattleSession067("wild-drain", game.GameState, foe, new(0, 0));
+        var random = session.RandomState;
+        var rejected = session.Submit(new(session.Id, session.Revision, EncounterActionKind.Move, MoveId.MudSport));
+        Assert.False(rejected.Accepted);
+        Assert.Equal(EncounterOutcome.Active, rejected.Outcome);
+        Assert.False(session.RewardsPending);
+        Assert.Equal(0, session.Revision);
+        Assert.Equal(random, session.RandomState);
+        Assert.Equal(MoveCatalog.Get(MoveId.MudSport).Pp, session.Battle.PlayerPp[MoveId.MudSport]);
+
+        var accepted = session.Submit(new(session.Id, session.Revision, EncounterActionKind.Move, MoveId.GigaDrain));
+        Assert.True(accepted.Accepted);
+        Assert.Equal(EncounterOutcome.Won, accepted.Outcome);
+        Assert.True(accepted.Turn?.Player.DrainHealHp > 0);
+        Assert.NotEqual(random, session.RandomState);
+    }
+
+    private static MoveState BattleMove(MoveId move)
+    {
+        byte pp = MoveCatalog.Get(move).Pp;
+        return new((int)move, pp, pp);
+    }
+
     [Theory]
     [InlineData(3, false, false)]
     [InlineData(5, true, true)]

@@ -34,13 +34,37 @@ public static class SourceDrainRules067
 
 public sealed partial class BattleState
 {
+    private const ushort PickupAbility = 53;
+    private const ushort GluttonyAbility = 82;
+    private const ushort EarlyBirdAbility = 48;
+    private const ushort ScrappyAbility = 113;
+    private bool _singlesHeldItemSeen;
+
+    private bool SupportsDrainTarget067(int actor, MoveId move, BattleParticipant067 target)
+    {
+        ushort ability = target.Pokemon.AbilityId;
+        if (SourceDrainRules067.TargetSupported(ability)) return true;
+        if (IsDoubleBattle || move is not (MoveId.Absorb or MoveId.MegaDrain or MoveId.GigaDrain)) return false;
+        // These moves are special, non-contact Grass hits. The ordinary speed,
+        // rain, stats and residual phases still run for the defending Pokémon.
+        if (ability is 20 or 33 or 34 or 37 or 44 or 51 or 62 or 90 or 93 or 95 or 124 or 155 ||
+            ability == SourceContactRules067.EffectSpore || ability == SourceShedSkinRules106.Ability)
+            return true;
+        if (ability == PickupAbility)
+            // Pickup can recover an item consumed earlier in the battle.
+            return !_singlesHeldItemSeen && _participants.All(member => member.HeldItem is null);
+        if (ability == GluttonyAbility) return target.HeldItem is null;
+        if (ability == EarlyBirdAbility) return target.Status.Persistent.Condition != PrimaryStatusCondition.Sleep;
+        return ability == ScrappyAbility && !_participants[actor].Types.Contains(PokemonType.Ghost);
+    }
+
     private void PreflightDrain067(int actor,MoveId move)
     {
         if(!SourceDrainRules067.Contains(move))return;
         var user=_participants[actor];
         if(!SourceDrainRules067.UserSupported(user.Pokemon.AbilityId)
             ||user.HeldItem is{} item&&item is not(ItemId.BigRoot or ItemId.ProtectivePads)&&!SourcePowerRules067.IsTypePowerItem(item)
-            ||_participants.Where((p,id)=>id!=actor&&p.Hp>0).Any(p=>!SourceDrainRules067.TargetSupported(p.Pokemon.AbilityId)
+            ||_participants.Where((p,id)=>id!=actor&&p.Hp>0).Any(p=>!SupportsDrainTarget067(actor,move,p)
                 ||p.HeldItem is{} held&&held is not(ItemId.WhiteHerb or ItemId.CovertCloak or ItemId.ProtectivePads)&&!SourcePowerRules067.IsTypePowerItem(held))
             ||_participants.Any(p=>p.Hp>0&&p.Pokemon.AbilityId==SourceDrainRules067.Gas)
             ||_doublesReserves.SelectMany(side=>side).Any(p=>!p.IsFainted&&p.Pokemon.AbilityId==SourceDrainRules067.Gas))

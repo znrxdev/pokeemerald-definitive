@@ -188,8 +188,9 @@ public sealed partial class EncounterBattleSession067
                 var form = action.ActivateForm ? _state.AvailableBattleForm(Battle) : null;
                 if (action.ActivateForm && form is null) return Reject("Mega Evolution is unavailable.");
                 // Battle validates both selected moves before RNG or battle mutation.
-                try { turn=Session.ResolveTurn(action.Move,ref _random,playerForm:form); }
+                try { turn=Session.ResolveTurn(action.Move,ref _random,playerForm:form,reportRejectedAction:true); }
                 catch (BattleFormTurnRejected ex) { return Reject(ex.Message); }
+                catch (BattleMoveRejectedException ex) { return Reject(ex.Message); }
                 reason="Turn resolved";break;
             case EncounterActionKind.Switch:
                 if(action.Slot==Party.ActiveSlot||!Party.IsSelectable(action.Slot))return Reject("Illegal switch target");
