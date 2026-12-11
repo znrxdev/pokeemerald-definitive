@@ -394,6 +394,8 @@ public sealed partial class BattleState
 
     private TurnResult ExecuteSingleActionResponse002(MoveId move, bool player, ref Sfc32Random random)
     {
+        // Using an item, failing to flee or throwing a ball uses the other battler's action without an attack.
+        _participants[player ? 1 : 0].Volatile.FuryCutterHits = 0;
         Status = BattleStatus.ResolvingTurn;
         var response = Execute(move, player, ref random, targetHasActed: true);
         return FinishSingleActionResponse002(response, player, ref random);
@@ -603,6 +605,10 @@ public sealed partial class BattleState
         result=CompleteKnockoutAbility(result,acting,result.Bide?.Target ?? target,
             result.Bide?.TargetHpBefore ?? targetHpBefore);
         result=CompleteRollout067(result,acting);
+        var volatileState = _participants[acting].Volatile;
+        // SetSameMoveTurnValues resets the counter after the sixth hit in the pinned source.
+        volatileState.FuryCutterHits = result is { Move: MoveId.FuryCutter, Executed: true, Hit: true, Damage.TypeMultiplier: > 0 }
+            && volatileState.FuryCutterHits < 5 ? (byte)(volatileState.FuryCutterHits + 1) : (byte)0;
         if(!result.Executed||result.Move is not{} resolved||!SourceProtectionRules067.Contains(resolved))_participants[player?_attackerIndex:_defenderIndex].Volatile.ResetProtectionChain();
         var items=result.Executed?RestoreWhiteHerbs067(RawSpeedOrder067(),"MoveEnd"):[];
         ResolveHpItems097(Enumerable.Range(0,_participants.Length),"MoveEnd");
@@ -612,6 +618,7 @@ public sealed partial class BattleState
             if (_participants[id].Hp != 0) continue;
             _participants[id].ClearPrimaryStatusOnFaint();
             _participants[id].Volatile.RolloutHits = 0;
+            _participants[id].Volatile.FuryCutterHits = 0;
             _participants[id].Volatile.ChargedMove = null;
             _participants[id].Volatile.RechargeMove = null;
             _participants[id].Volatile.Bide = null;
@@ -814,6 +821,7 @@ public sealed partial class BattleState
         {
             MoveId.Pursuit when interceptsSwitch => (ushort)(2 * data.Power),
             MoveId.Rollout => RolloutPower067(volatileState, data.Power),
+            MoveId.FuryCutter => (ushort)Math.Min(160, data.Power << volatileState.FuryCutterHits),
             MoveId.SpitUp => (ushort)(100 * volatileState.Stockpiles),
             _ => null
         };

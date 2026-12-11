@@ -174,6 +174,7 @@ public sealed partial class BattleState
                 if(_participants[target].Hp==0&&!IsEntryHazardMove067(choice.Move)&&BattleSourceRules.Target(choice.Move)!="TARGET_ALLY")
                 {
                     // A fainted ally is not redirected to another Pokémon.
+                    _participants[choice.Actor].Volatile.FuryCutterHits = 0;
                     results.Add(new(choice.Actor,choice.Target,target,new(false,false,choice.Move,null,null),"Selected ally is no longer present"));acted.Add(choice.Actor);continue;
                 }
                 _attackerIndex=choice.Actor;_defenderIndex=target;

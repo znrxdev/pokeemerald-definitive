@@ -14,7 +14,7 @@ public enum MoveId : ushort
     MudSlap = 189, Waterfall = 127, ShadowBall = 247,
     Bind = 20, Wrap = 35, DefenseCurl = 111, MudSport = 300, RockThrow = 88, Harden = 106, RockTomb = 317, Block = 335,
     Rage = 99, Bite = 44, FocusEnergy = 116, Supersonic = 48, Astonish = 310, LeechLife = 141,
-    Rollout = 205, RainDance = 240, Stockpile = 254, SpitUp = 255, Swallow = 256, Soak = 487, Bounce = 340, SelfDestruct = 120, SonicBoom = 49,
+    Rollout = 205, FuryCutter = 210, RainDance = 240, Stockpile = 254, SpitUp = 255, Swallow = 256, Soak = 487, Bounce = 340, SelfDestruct = 120, SonicBoom = 49,
     Spark = 209, Charge = 268, ShockWave = 351, Leafage = 633, Struggle = 165, MegaDrain = 72, Taunt = 269, Disable = 50, Torment = 259, Encore = 227
 ,
     // Imported fixed direct-damage family M29; interactions remain bounded.

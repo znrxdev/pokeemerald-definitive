@@ -40,6 +40,9 @@ public static class SourcePowerRules067
 
     private static readonly HashSet<MoveId> PulseMoves = SourceDirectMoveCatalog067.Rows
         .Where(row => row.InteractionFlags.Contains("pulseMove")).Select(row => (MoveId)row.Id).ToHashSet();
+    private static readonly HashSet<MoveId> SlicingMoves = SourceDirectMoveCatalog067.Rows
+        .Where(row => row.InteractionFlags.Contains("slicingMove")).Select(row => (MoveId)row.Id).ToHashSet();
+    private const ushort Sharpness = 292;
     private static readonly HashSet<MoveId> TechnicianMoves = Data.TechnicianMoves.Select(id => (MoveId)id).Concat(SourceMoveSupplement107.Rows.Select(row => (MoveId)row.Id)).ToHashSet();
     private static readonly HashSet<MoveId> UnreviewedTechnicianMoves = Data.TechnicianBlockedMoves.Select(id => (MoveId)id).ToHashSet();
 
@@ -71,6 +74,7 @@ public static class SourcePowerRules067
         => (IsReckless(ability) && RecoilMoves.Contains(move))
             || (ability == Data.IronFist && PunchMoves.Contains(move))
             || (ability == Data.Technician && TechnicianMoves.Contains(move))
+            || (ability == Sharpness && SlicingMoves.Contains(move))
             || MegaLauncherApplies(move, ability)
             || StrongJawApplies(move, ability) || AdditionalEffectMoves.SheerForceApplies(move, ability);
 
@@ -92,7 +96,7 @@ public static class SourcePowerRules067
                 abilityModifier = move.Power <= Data.TechnicianThreshold ? Data.TechnicianModifier : Data.Scale;
             else if (ability == Data.MegaLauncher)
                 abilityModifier = Data.PulseModifier;
-            else if (StrongJawApplies(move.Id, ability))
+            else if (ability == Sharpness || StrongJawApplies(move.Id, ability))
                 abilityModifier = 6144;
             else if (AdditionalEffectMoves.SheerForceApplies(move.Id, ability))
                 abilityModifier = 5325;

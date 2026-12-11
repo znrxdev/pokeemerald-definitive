@@ -11,7 +11,12 @@ internal static class SourceMoveSupplement107
     internal static IReadOnlyList<SourceDirectMoveCatalog067.Row> Rows { get; } =
         Array.AsReadOnly(Load("direct-moves-107.json").Concat(Load("direct-moves-111.json"))
             .Concat(Load("direct-moves-pursuit.json", "EFFECT_PURSUIT", "DAMAGE_CATEGORY_PHYSICAL"))
-            .Concat(AdditionalEffectMoves.Rows).ToArray());
+            .Concat(AdditionalEffectMoves.Rows)
+            // moves_info.h from the effective GEN9 source at e3ecd96adac04644.
+            .Append(new((ushort)MoveId.FuryCutter, "MOVE_FURY_CUTTER", "Fury Cutter", 40, 95, 20,
+                "TYPE_BUG", "DAMAGE_CATEGORY_PHYSICAL", 0, "TARGET_SELECTED", 0, false,
+                ["makesContact", "slicingMove"], PrimaryEffect: "EFFECT_FURY_CUTTER"))
+            .ToArray());
     private static readonly IReadOnlyDictionary<MoveId, SourceDirectMoveCatalog067.Row> ById = Rows.ToDictionary(row => (MoveId)row.Id);
     internal static SourceDirectMoveCatalog067.Row? Find(MoveId id) => ById.GetValueOrDefault(id);
     internal static bool Flag(MoveId id, string name) => Find(id)?.InteractionFlags.Contains(name) == true;

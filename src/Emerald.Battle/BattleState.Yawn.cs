@@ -24,9 +24,7 @@ public sealed partial class BattleState
             if (member.Hp == 0 || member.Volatile.YawnTurns == 0 ||
                 --member.Volatile.YawnTurns != 0) continue;
 
-            var types = member.Types;
-            var sleep = member.Status.TryApply(PrimaryStatusCondition.Sleep, types[0], ref random,
-                types.Count > 1 ? types[1] : null, StatusImmunity067(actor, PrimaryStatusCondition.Sleep));
+            var sleep = ApplyNonvolatileStatus067(actor, actor, PrimaryStatusCondition.Sleep, ref random, "Yawn");
             if (sleep.Applied) (fellAsleep ??= []).Add(actor);
         }
         return fellAsleep?.AsReadOnly();

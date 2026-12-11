@@ -19,6 +19,8 @@ public sealed partial class BattleState
     {
         var member=_participants[recipient];var types=member.Types;
         var result=member.Status.TryApply(condition,types[0],ref random,types.Count>1?types[1]:null,StatusImmunity067(recipient,condition),SourceSecondaryRules067.BypassesPoisonType(_participants[source].Pokemon.AbilityId,condition));
+        if (result.Applied && condition is PrimaryStatusCondition.Sleep or PrimaryStatusCondition.Freeze)
+            member.Volatile.FuryCutterHits = 0;
         if(result.Applied&&source!=recipient&&SourceContactRules067.Synchronizable(condition)
             &&member.Pokemon.AbilityId==SourceContactRules067.Ability("ABILITY_SYNCHRONIZE"))
         {
