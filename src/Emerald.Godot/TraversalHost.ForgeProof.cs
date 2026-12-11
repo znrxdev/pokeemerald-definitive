@@ -154,6 +154,8 @@ public partial class TraversalHost
                 await WalkForgeRoute(garden, guide.X, guide.Y - 1);
                 await ForgeCollision("Down", "Object");
                 await ForgeDialogue("This is the Studio checkpoint.", "forge-studio-event");
+                await WalkForgeRoute(garden, guide.X, guide.Y - 1);
+                await ForgeCollision("Down", "Object");
                 await ForgeDialogue("Welcome back.", "forge-studio-event-repeat");
             }
         }
