@@ -43,7 +43,7 @@ internal sealed record ForgeLaunch(NativePackage Package, GameLaunchStorage Stor
             throw new ArgumentException("Forge spawn must be MAP_ID,x,y using non-negative tile coordinates.");
         var map = project.Maps.SingleOrDefault(map => map.Id == fields[0]);
         NativePoint point = new(x, y);
-        if (map is null || !map.Contains(point) || map.Terrain[map.Index(point)] is not (NativeTerrain.Walk or NativeTerrain.Grass) ||
+        if (map is null || !NativeContentValidation.IsWalkable(map, point) ||
             map.ElevationAt(map.Index(point)) == 15 || map.Actors.Any(actor => actor.At == point))
             throw new ArgumentException("Choose an unoccupied walkable Forge spawn outside portal cells.");
         return new(map.Id, x, y);
@@ -53,7 +53,8 @@ internal sealed record ForgeLaunch(NativePackage Package, GameLaunchStorage Stor
     {
         var root = new DirectoryInfo(Path.GetTempPath()).Parent;
         if (proof is not ("write" or "read" or "edited" or "sequence-left" or "sequence-right" or "sequence-reload" or
-                "woods-left" or "woods-right" or "woods-reload") || root is null ||
+                "woods-left" or "woods-right" or "woods-reload" or "drain-trainer" or "drain-wild" or "route104-sight" or
+                "route104-music-woods" or "route104-music-house" or "route104-music-flowers" or "route104-music-reload") || root is null ||
             !root.Name.StartsWith("EmeraldTesting-", StringComparison.Ordinal) ||
             ReadOption(arguments, "--save-dir") != Path.Combine(root.FullName, "saves") ||
             ReadOption(arguments, "--preferences-dir") != Path.Combine(root.FullName, "preferences") ||

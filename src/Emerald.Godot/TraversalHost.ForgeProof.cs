@@ -31,6 +31,26 @@ public partial class TraversalHost
                 await ProvePetalburgWoods(mode);
                 return;
             }
+            if (mode == "drain-trainer")
+            {
+                await ProveRoute104Drain();
+                return;
+            }
+            if (mode == "drain-wild")
+            {
+                await ProveWoodsWildDrain();
+                return;
+            }
+            if (mode == "route104-sight")
+            {
+                await ProveRoute104TrainerSight();
+                return;
+            }
+            if (mode.StartsWith("route104-music-", StringComparison.Ordinal))
+            {
+                await ProveRoute104Music(mode);
+                return;
+            }
             bool gameArtwork = _session.Catalogue.Find("MAP_FORGE_CREEK") is not null;
             var garden = _session.Catalogue.Find(gameArtwork ? "MAP_FORGE_CREEK" : ForgeProofGarden)
                 ?? throw new InvalidOperationException("A Forge demonstration is required.");
