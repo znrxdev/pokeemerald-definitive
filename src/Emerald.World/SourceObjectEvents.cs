@@ -5,6 +5,7 @@ public readonly record struct SourceObjectEvent(
     string SourcePath, string VisibilityFlag, byte MovementRangeX = 0, byte MovementRangeY = 0,
     string? SourceItem = null)
 {
+    public bool IsAuthored { get; init; }
     public SourceActorVisibility? AuthoredVisibility { get; init; }
 }
 
@@ -298,10 +299,7 @@ public sealed partial class NativeObjectRegistry
             state.Definition.LocalId != exceptLocalId && state.X == x && state.Y == y);
 }
 
-/// <summary>Bounded deterministic subset of the source
-/// MOVEMENT_TYPE_WANDER_AROUND behavior. The source movement table is
-/// stateful/randomized; this testable cycle preserves its range and collision
-/// contracts without claiming identical RNG timing.</summary>
+/// <summary>A map actor's logical pose and movement progress.</summary>
 public sealed partial class NativeNpcState
 {
     private static readonly Facing[] WanderCycle = [Facing.Right, Facing.Left, Facing.Down, Facing.Up];
@@ -331,7 +329,7 @@ public sealed partial class NativeNpcState
     public void SetFacing(Facing direction) => Facing = direction;
     // MovementAction_FaceOriginalDirection indexes the current movement type,
     // including setobjectmovementtype changes made by a map/event callback.
-    public Facing OriginalFacing => MovementType switch
+    public Facing OriginalFacing => Definition.IsAuthored && MovementType == Definition.MovementType ? Definition.Facing : MovementType switch
     {
         "MOVEMENT_TYPE_FACE_UP" => Facing.Up,
         "MOVEMENT_TYPE_FACE_DOWN" or "MOVEMENT_TYPE_LOOK_AROUND" or "MOVEMENT_TYPE_WANDER_AROUND" => Facing.Down,
@@ -357,7 +355,8 @@ public sealed partial class NativeNpcState
     public static bool IsSupportedMovementType(string movementType)
         => movementType is "MOVEMENT_TYPE_FACE_UP" or "MOVEMENT_TYPE_FACE_DOWN" or "MOVEMENT_TYPE_FACE_LEFT" or "MOVEMENT_TYPE_FACE_RIGHT"
             or "MOVEMENT_TYPE_WANDER_AROUND" or "MOVEMENT_TYPE_LOOK_AROUND" or "MOVEMENT_TYPE_INVISIBLE"
-            || SourceNpcFacing002.IsPair(movementType) || SourceNpcFacing002.IsWander(movementType);
+            || SourceNpcFacing002.HasFacingCallback(movementType) || SourceNpcFacing002.IsWander(movementType)
+            || SourceNpcFacing002.IsWalkSequence(movementType);
     public bool TryMove(WorldState world, Facing direction)
     {
         if (MovementLocked || world.CurrentMap != Definition.Map) return false;
@@ -369,13 +368,11 @@ public sealed partial class NativeNpcState
         world.SetDynamicObjectPosition($"{Definition.Map}:{Definition.LocalId}", Definition.Map, X, Y);
         return true;
     }
-    public bool Tick(WorldState world, MapPosition? playerFrom = null)
+    public bool Tick(WorldState world, MapPosition? playerFrom = null, ushort? ambientDirection = null)
     {
         if (MovementLocked || !SourceNpcFacing002.IsWander(MovementType) &&
-            MovementType!="MOVEMENT_TYPE_LOOK_AROUND") return false;
-        var direction = MovementType=="MOVEMENT_TYPE_WANDER_AROUND"
-            ?WanderCycle[_cycleIndex++ % WanderCycle.Length]
-            :SourceNpcFacing002.Direction(MovementType,unchecked((ushort)_cycleIndex++));
+            MovementType != "MOVEMENT_TYPE_LOOK_AROUND" && !SourceNpcFacing002.IsWalkSequence(MovementType)) return false;
+        Facing direction = AmbientDirection(ambientDirection);
         Facing = direction;
         if(MovementType=="MOVEMENT_TYPE_LOOK_AROUND")return false;
         var nx = direction == Emerald.World.Facing.Left ? X - 1 : direction == Emerald.World.Facing.Right ? X + 1 : X;
@@ -391,6 +388,37 @@ public sealed partial class NativeNpcState
             !TryMove(world,direction)) return false;
         AcceptedMoves++;
         return true;
+    }
+
+    private Facing AmbientDirection(ushort? draw)
+    {
+        if (SourceNpcFacing002.IsWalkSequence(MovementType))
+        {
+            bool rightFirst = MovementType == "MOVEMENT_TYPE_WALK_SEQUENCE_DOWN_RIGHT_UP_LEFT";
+            if (_cycleIndex == 3 && X == Definition.X && Y == Definition.Y) _cycleIndex = 0;
+            if (_cycleIndex == 0 && Y >= Definition.Y + Definition.MovementRangeY) _cycleIndex = 1;
+            int corner = Definition.X + (rightFirst ? Definition.MovementRangeX : -Definition.MovementRangeX);
+            if (_cycleIndex == 1 && X == corner) _cycleIndex = 2;
+            if (_cycleIndex == 2 && Y == Definition.Y) _cycleIndex = 3;
+            return _cycleIndex switch
+            {
+                0 => Facing.Down,
+                1 => rightFirst ? Facing.Right : Facing.Left,
+                2 => Facing.Up,
+                _ => rightFirst ? Facing.Left : Facing.Right
+            };
+        }
+        if (draw is { } randomPick)
+        {
+            // The native North/South table begins with South.
+            if (MovementType == "MOVEMENT_TYPE_WANDER_DOWN_AND_UP")
+                return (randomPick & 1) == 0 ? Facing.Down : Facing.Up;
+            return SourceNpcFacing002.Direction(MovementType, randomPick);
+        }
+        // Preserve the existing deterministic legacy wandering cadence.
+        return MovementType == "MOVEMENT_TYPE_WANDER_AROUND"
+            ? WanderCycle[_cycleIndex++ % WanderCycle.Length]
+            : SourceNpcFacing002.Direction(MovementType, unchecked((ushort)_cycleIndex++));
     }
     public MapPosition Position => new(Definition.Map, X, Y);
 }

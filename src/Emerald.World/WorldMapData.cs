@@ -7,6 +7,7 @@ public sealed record WorldConnection(string DestinationMap, Facing Direction, in
 public sealed record WorldObject(string LocalId, string GraphicsId, ushort X, ushort Y, byte Elevation, string MovementType, string Flag, string RawJson)
 {
     public string? AuthoredScript { get; init; }
+    public Facing? AuthoredFacing { get; init; }
     public string? AuthoredStillTile { get; init; }
     public SourceActorVisibility? AuthoredVisibility { get; init; }
     public byte MovementRangeX { get; init; }
@@ -44,6 +45,8 @@ public sealed class WorldMapCatalogue : IWorldMapData
 /// <summary>Walking subset from event_object_movement.c and metatile_behavior.c. Unknown modes fail closed.</summary>
 public static class TerrainRules
 {
+    public const int BridgeDeckBehavior = 0x2B; // MB_REFLECTION_UNDER_BRIDGE
+
     public static bool ElevationsMeet(byte current,byte target) => current == 0 || target is 0 or 15 || current == target;
     // OW_RUNNING_INDOORS is GEN_LATEST in the effective Expansion configuration.
     // Use the current metatile's exclusions from bike.c / metatile_behavior.c.
@@ -58,7 +61,7 @@ public static class TerrainRules
         if (target.Collision != 0) return WorldMovementBlockReason.Terrain;
         if (Blocks(source.Behavior,direction) || Blocks(target.Behavior,Opposite(direction))) return WorldMovementBlockReason.Directional;
         if (!ElevationsMeet(currentElevation,target.Elevation)) return WorldMovementBlockReason.Elevation;
-        if (!SupportedWalkBehavior(source.Behavior) || !SupportedWalkBehavior(target.Behavior)) return WorldMovementBlockReason.UnsupportedMode;
+        if (!SupportsWalking(source) || !SupportsWalking(target)) return WorldMovementBlockReason.UnsupportedMode;
         return WorldMovementBlockReason.None;
     }
     public static bool IsLedge(int behavior, Facing facing) => facing switch
@@ -73,6 +76,8 @@ public static class TerrainRules
     // Defined MB_* enum values for walking. Ledges are handled separately.
     public static bool SupportedWalkBehavior(int b) => b is 0x00 or 0x02 or 0x03 or 0x07 or 0x08 or 0x09 or 0x0A or 0x0B or 0x16 or 0x17 or 0x1D or 0x1E or 0x1F or 0x21 or 0x24 or 0x25 or 0x60 or 0x69
         || b is >= 0x30 and <= 0x37 || b is 0xC0 or 0xC1 or 0xB5 or 0xC3;
+    public static bool IsBridgeDeck(WorldCell cell) => cell is { Behavior: BridgeDeckBehavior, Collision: 0, Elevation: 3 };
+    public static bool SupportsWalking(WorldCell cell) => SupportedWalkBehavior(cell.Behavior) || IsBridgeDeck(cell);
     // B5/C3 indican suelo para decoración; no alteran la colisión ni la elevación originales.
     public static Facing Opposite(Facing d) => d switch {Facing.Up=>Facing.Down,Facing.Down=>Facing.Up,Facing.Left=>Facing.Right,_=>Facing.Left};
     private static bool Blocks(int b,Facing d) => d switch

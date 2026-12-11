@@ -2,10 +2,15 @@ namespace Emerald.Content;
 
 public static partial class NativeContentValidation
 {
-    private static void ValidateLedges(NativeMap map, string at, Action<string, string, string> error)
+    private const byte BridgeDeckElevation = 3;
+
+    private static void ValidateNavigation(NativeMap map, string at, Action<string, string, string> error)
     {
         for (int index = 0; index < map.Terrain.Length; index++)
         {
+            if (map.Terrain[index] == NativeTerrain.BridgeDeck && map.ElevationAt(index) != BridgeDeckElevation)
+                error("bridge-deck-elevation", $"{at}/terrain/{index % map.Width},{index / map.Width}",
+                    "Place a walkable bridge deck at elevation 3.");
             var (dx, dy) = map.Terrain[index] switch
             {
                 NativeTerrain.LedgeRight => (1, 0),

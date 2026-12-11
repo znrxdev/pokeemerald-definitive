@@ -188,10 +188,7 @@ public static partial class LegacyWorkspace
                 ground[index] = tile;
             }
 
-            terrain[index] = cell.Collision != 0 ? NativeTerrain.Blocked :
-                SourceSurfRules002.IsSurfable(cell.Behavior) ? NativeTerrain.Water :
-                cell.Behavior == 2 ? NativeTerrain.Grass :
-                TerrainRules.SupportedWalkBehavior(cell.Behavior) ? NativeTerrain.Walk : NativeTerrain.Blocked;
+            terrain[index] = ProjectTerrain(cell);
             elevations[index] = cell.Elevation;
         }
 
@@ -228,6 +225,13 @@ public static partial class LegacyWorkspace
             Connections = [.. connections]
         };
     }
+
+    private static NativeTerrain ProjectTerrain(WorldCell cell) =>
+        cell.Collision != 0 ? NativeTerrain.Blocked :
+        SourceSurfRules002.IsSurfable(cell.Behavior) ? NativeTerrain.Water :
+        cell.Behavior == 2 ? NativeTerrain.Grass :
+        TerrainRules.IsBridgeDeck(cell) ? NativeTerrain.BridgeDeck :
+        TerrainRules.SupportedWalkBehavior(cell.Behavior) ? NativeTerrain.Walk : NativeTerrain.Blocked;
 
     private static NativeFacing ToNativeFacing(Facing direction) => direction switch
     {

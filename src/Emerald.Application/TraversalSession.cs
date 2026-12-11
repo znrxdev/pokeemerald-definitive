@@ -125,11 +125,12 @@ public sealed partial class TraversalSession : IEventWarpService
         _checkpoints.Add(Snapshot);
     }
     private SourceObjectEvent[] ObjectDefinitions002(WorldMap map) => map.Objects.Select(o=>new SourceObjectEvent(map.Id,o.LocalId,o.GraphicsId,o.X,o.Y,
-        SourceNpcFacing002.InitialFacing(o.MovementType,
+        o.AuthoredFacing ?? SourceNpcFacing002.InitialFacing(o.MovementType,
             o.MovementType.EndsWith("_UP",StringComparison.Ordinal)?Facing.Up:o.MovementType.EndsWith("_LEFT",StringComparison.Ordinal)?Facing.Left:o.MovementType.EndsWith("_RIGHT",StringComparison.Ordinal)?Facing.Right:Facing.Down),
         o.MovementType,ScriptFor(o),"",map.AuthoredPackageId is { } package
             ? $"forge://{package}/{map.Id}/actors/{o.LocalId}" : $"data/maps/{map.Name}/map.json",
-        o.Flag,o.MovementRangeX,o.MovementRangeY) { AuthoredVisibility = o.AuthoredVisibility }).ToArray();
+        o.Flag,o.MovementRangeX,o.MovementRangeY)
+        { IsAuthored = map.AuthoredPackageId is not null, AuthoredVisibility = o.AuthoredVisibility }).ToArray();
     private void EnterMap(bool restoreStable=false,bool preserveSourceMovement002=false)
     {
         // LoadMap/LoadMapFromCameraTransition clear savedMusic before running
@@ -145,6 +146,7 @@ public sealed partial class TraversalSession : IEventWarpService
         _ambientWalks008.Clear();
         _ambientFacingInView002.Clear();
         _ambientEntry008=_tick;
+        _authoredAmbientTick=0;
         _world.ResetMapMetatiles(_world.CurrentMap);
         var map=Catalogue.Find(_world.CurrentMap)!;
         var definitions=ObjectDefinitions002(map);
@@ -210,6 +212,7 @@ public sealed partial class TraversalSession : IEventWarpService
     public TraversalSnapshot Tick(Facing? held, bool runHeld = false)
     {
         _tick++;
+        ReleaseSettledAmbientOrigins();
         if (_followerPersonality.HasValue && FollowerMember is null) SetFollower(null);
         if (EvolutionOwnsInput105) return Snapshot;
         if (Events?.TrainerBattles is { Phase: TrainerCampaignPhase098.Evolving105, Evolutions105: { } evolution })
@@ -245,8 +248,7 @@ public sealed partial class TraversalSession : IEventWarpService
         if (_warpTicks>0) { AdvanceWarp(); return Snapshot; }
         if(scriptedOwner && _remaining==0){_from=_to=_world.Position;return Snapshot;}
         if(RecoveryOwnsInput)return Snapshot;
-        if(!SurfOwnsInput002)AdvanceAmbientWalks008();
-        if(!SurfOwnsInput002)AdvanceAmbientFacing002();
+        AdvanceAmbientActors();
         if (_remaining == 0 && TryTrainerSight002()) return Snapshot;
         if (_remaining==0 && held.HasValue)TryCommand(held.Value, runHeld);
         if (_remaining>0 && --_remaining==0)
@@ -290,12 +292,12 @@ public sealed partial class TraversalSession : IEventWarpService
     private bool FieldInputBlocked() => EvolutionOwnsInput105 || SurfOwnsInput002 || RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining > 0 ||
         _warpTicks > 0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true ||
         Events?.Menus001?.IsOpen == true;
-    private bool TryTrainerSight002() => IsCampaign && !FieldInputBlocked() && Events?.TryTrainerSight002() == true;
+    private bool TryTrainerSight002() => IsCampaign && !FieldInputBlocked() && Events?.TryTrainerSight002(IsAmbientActorWalking) == true;
     public EventCommandResult Interact()
     {
         if (TryTrainerSight002()) return new(true, "TrainerSight");
         bool blocked = FieldInputBlocked();
-        var result = Events?.Interact(blocked) ?? new(false, "NarrativeDisabledRegressionProfile");
+        var result = Events?.Interact(blocked, IsAmbientActorWalking) ?? new(false, "NarrativeDisabledRegressionProfile");
         if (!blocked && (Events is null || result.Reason == "NoEventInFront") && TryReactWithFollower())
             return new(true, "FollowerReacted");
         return result;

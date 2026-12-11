@@ -6,18 +6,16 @@ public sealed partial class TraversalSession
 {
     private readonly HashSet<string> _ambientFacingInView002 = new(StringComparer.Ordinal);
 
-    private void AdvanceAmbientFacing002()
+    private void AdvanceAmbientFacing002(WorldMap map)
     {
-        if (!IsCampaign || Events is { IsActive: true } or { RequiresNeutralInput: true } ||
-            Events?.Menus001?.IsOpen == true || _lifecycle?.Snapshot.InputLocked == true || _warpNeutral)
-            return;
         // Existing World has a logical focus rather than the original pixel
         // camera's delayed tile crossing. Do not claim native global RNG timing
         // at culling boundaries. Iterate map declarations, not lexical local IDs.
-        var map = Catalogue.Find(_world.CurrentMap)!;
         foreach (var definition in map.Objects)
         {
-            if (_objects.Find(definition.LocalId) is not { } actor || !SourceNpcFacing002.IsPair(actor.MovementType))
+            if (_objects.Find(definition.LocalId) is not { IsInvisible: false } actor ||
+                !(map.AuthoredPackageId is null ? SourceNpcFacing002.IsPair(actor.MovementType) :
+                    SourceNpcFacing002.HasFacingCallback(actor.MovementType)))
                 continue;
             bool visible = SourceNpcFacing002.InView(actor.X, actor.Y, _world.Position.X, _world.Position.Y) ||
                 SourceNpcFacing002.InView(actor.Definition.X, actor.Definition.Y, _world.Position.X, _world.Position.Y);

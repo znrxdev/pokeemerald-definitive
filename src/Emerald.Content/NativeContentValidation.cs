@@ -109,7 +109,7 @@ public static partial class NativeContentValidation
             usableMaps.Add(map.Id, map);
             if (map.Terrain.Any(t => !Enum.IsDefined(t)) || map.Elevations?.Any(e => e > 15) == true)
                 Error("navigation-value", at, "Terrain must be recognized and elevation must be between 0 and 15.");
-            ValidateLedges(map, at, Error);
+            ValidateNavigation(map, at, Error);
             if (!IsWalkable(map, map.Spawn))
                 Error("unsafe-spawn", at, "Spawn must be on a walkable cell.");
             if (map.Tileset is null || !tileIds.TryGetValue(map.Tileset, out var tiles))
@@ -179,6 +179,8 @@ public static partial class NativeContentValidation
                 error("unknown-event", location, $"Event '{actor.Event}' does not exist on this map.");
             if (actor.TrainerSight is { } sight)
                 ValidateTrainerSight(sight, $"{location}/trainerSight", trainers, error);
+            if (actor.Movement is { } movement)
+                ValidateActorMovement(movement, $"{location}/movement", error);
         }
         var portalCells = new HashSet<NativePoint>();
         foreach (var warp in warps.Values)
@@ -390,9 +392,18 @@ public static partial class NativeContentValidation
         value.StartsWith(prefix, StringComparison.Ordinal) &&
         value.All(c => char.IsAsciiLetterUpper(c) || char.IsAsciiDigit(c) || c == '_');
 
-    public static bool IsWalkable(NativeMap map, NativePoint point) =>
-        map.Contains(point) && map.ElevationAt(map.Index(point)) != 15 &&
-        map.Terrain[map.Index(point)] is NativeTerrain.Walk or NativeTerrain.Grass;
+    public static bool IsWalkable(NativeMap map, NativePoint point)
+    {
+        if (!map.Contains(point)) return false;
+        int index = map.Index(point);
+        byte elevation = map.ElevationAt(index);
+        return map.Terrain[index] switch
+        {
+            NativeTerrain.Walk or NativeTerrain.Grass => elevation != 15,
+            NativeTerrain.BridgeDeck => elevation == BridgeDeckElevation,
+            _ => false
+        };
+    }
 
     private static bool IsText(string? text, int max) =>
         !string.IsNullOrWhiteSpace(text) && text.Length <= max && !text.Any(char.IsControl);

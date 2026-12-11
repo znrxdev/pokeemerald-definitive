@@ -35,7 +35,8 @@ public sealed partial class WorldState
     }
     private readonly Dictionary<string, int> _vars = new(StringComparer.Ordinal);
     private readonly HashSet<string> _flags = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, (string Map, ushort X, ushort Y)> _dynamicObjects = new(StringComparer.Ordinal);
+    private readonly record struct DynamicObjectPose(MapPosition Position, MapPosition? StepOrigin);
+    private readonly Dictionary<string, DynamicObjectPose> _dynamicObjects = new(StringComparer.Ordinal);
     private readonly HashSet<string> _hiddenDynamicObjects = new(StringComparer.Ordinal);
     // Session-scoped reward markers prevent an interrupted trainer script
     // from paying the same source reward twice in a new executor.
@@ -91,7 +92,8 @@ public sealed partial class WorldState
     public IReadOnlySet<string> Flags => _flags;
     public IReadOnlyList<DynamicObjectSnapshot> DynamicObjects => _dynamicObjects
         .OrderBy(pair => pair.Key, StringComparer.Ordinal)
-        .Select(pair => new DynamicObjectSnapshot(pair.Key, pair.Value.Map, pair.Value.X, pair.Value.Y, !_hiddenDynamicObjects.Contains(pair.Key)))
+        .Select(pair => new DynamicObjectSnapshot(pair.Key, pair.Value.Position.Map, pair.Value.Position.X,
+            pair.Value.Position.Y, !_hiddenDynamicObjects.Contains(pair.Key)))
         .ToArray();
     public IReadOnlyList<string> RemovedSourceObjects => _removedSourceObjects.OrderBy(x => x, StringComparer.Ordinal).ToArray();
     public IReadOnlyList<string> ConsumedSourceTriggers => _consumedSourceTriggers.OrderBy(x => x, StringComparer.Ordinal).ToArray();
@@ -175,8 +177,14 @@ public sealed partial class WorldState
     public void SetPlayerHidden(bool hidden) => IsPlayerHidden = hidden;
     public void SetDynamicObjectPosition(string localId, string map, ushort x, ushort y)
     {
-        _dynamicObjects[localId] = (map, x, y);
+        _dynamicObjects[localId] = new(new(map, x, y), null);
         _hiddenDynamicObjects.Remove(localId);
+    }
+
+    public void SetDynamicObjectStepOrigin(string localId, MapPosition? origin)
+    {
+        if (_dynamicObjects.TryGetValue(localId, out var pose) && pose.StepOrigin != origin)
+            _dynamicObjects[localId] = pose with { StepOrigin = origin };
     }
     public void RestoreDynamicObject(string localId, string map, ushort x, ushort y, bool visible)
     {
@@ -190,7 +198,7 @@ public sealed partial class WorldState
         if (_dynamicObjects.ContainsKey(localId)) _hiddenDynamicObjects.Add(localId);
     }
     public bool IsDynamicObjectVisible(string map, string localId)
-        => _dynamicObjects.TryGetValue(localId, out var objectState) && objectState.Map == map && !_hiddenDynamicObjects.Contains(localId);
+        => _dynamicObjects.TryGetValue(localId, out var pose) && pose.Position.Map == map && !_hiddenDynamicObjects.Contains(localId);
     public void RemoveDynamicObject(string localId)
     {
         _dynamicObjects.Remove(localId);
@@ -276,8 +284,14 @@ public sealed partial class WorldState
     { LastMovementBlockReason = reason; return WorldMovementResult.BlockedByBoundary; }
 
     internal bool IsDynamicObjectBlocked(string map, ushort x, ushort y)
-        => _dynamicObjects.Any(pair => !_hiddenDynamicObjects.Contains(pair.Key)
-            && pair.Value.Map == map && pair.Value.X == x && pair.Value.Y == y);
+    {
+        var target = new MapPosition(map, x, y);
+        return _dynamicObjects.Any(pair => (pair.Value.Position == target || pair.Value.StepOrigin == target)
+            && !_hiddenDynamicObjects.Contains(pair.Key));
+    }
+
+    public bool IsDynamicObjectStepOriginReserved(MapPosition target)
+        => _dynamicObjects.Any(pair => pair.Value.StepOrigin == target && !_hiddenDynamicObjects.Contains(pair.Key));
 
     public bool CanMoveObject(string map, int x, int y, int nx, int ny, Facing direction)
     {

@@ -61,6 +61,41 @@ public sealed class ForgeNativeTrainerSightTests
     }
 
     [Fact]
+    public void TrainerSightUsesAmbientFacingAndOnlyTheFieldResumesNearbyPatrols()
+    {
+        var project = CreateProject();
+        var map = project.Maps[0];
+        var lookout = map.Actors[0] with { Facing = NativeFacing.Right, Movement = new(NativeActorMovementKind.RotateClockwise) };
+        var patrol = new NativeActor("patrol", new(6, 4), NativeFacing.Down, "ground", "talk")
+        {
+            Movement = new(NativeActorMovementKind.WalkSequenceDownRightUpLeft, 1, 1)
+        };
+        project.Maps[0] = map with { Actors = [lookout, patrol] };
+        var session = Start(project);
+        var events = session.Events!;
+
+        Wait(session, () => session.WorldSnapshot.Position.Y == 5 && session.Snapshot.Phase == "Idle", Facing.Up);
+        Assert.Contains(session.Actors, actor => actor is { LocalId: "lookout", Facing: Facing.Right });
+        Assert.False(events.IsActive);
+        Wait(session, () => events.IsActive);
+        Assert.Contains(session.Actors, actor => actor is { LocalId: "lookout", Facing: Facing.Down });
+        Assert.Contains(events.Signals, signal => signal.Kind == "TrainerSight" && signal.Detail == "lookout:3");
+
+        ActorSnapshot Patrol() => session.Actors.Single(actor => actor.LocalId == "patrol");
+        var paused = Patrol();
+        Wait(session, () => events.TrainerBattles?.Phase == TrainerCampaignPhase098.Intro);
+        Assert.Equal(paused, Patrol());
+        FinishMessage(session);
+        for (int tick = 0; tick < 80; tick++) session.Tick(null);
+        Assert.Equal(TrainerCampaignPhase098.Active, events.TrainerBattles?.Phase);
+        Assert.Equal(paused, Patrol());
+        Win(session);
+        FinishMessage(session);
+        Wait(session, () => session.SaveBlockedReason is null);
+        Wait(session, () => Patrol() != paused);
+    }
+
+    [Fact]
     public void NativeTrainerUsesBothLevelSixNincadaAndReturnsToTheField()
     {
         var project = CreateProject();

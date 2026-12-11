@@ -142,10 +142,7 @@ public static partial class LegacyWorkspace
                 attachments.Add(new($"door-{attachments.Count + 1}", NativeAttachmentKind.Door, new(x, y), NativeFacing.Down));
                 navigation[index] = NativeTerrain.Walk;
             }
-            else navigation[index] = cell.Collision != 0 ? NativeTerrain.Blocked :
-                SourceSurfRules002.IsSurfable(cell.Behavior) ? NativeTerrain.Water :
-                cell.Behavior == 2 ? NativeTerrain.Grass :
-                TerrainRules.SupportedWalkBehavior(cell.Behavior) ? NativeTerrain.Walk : NativeTerrain.Blocked;
+            else navigation[index] = ProjectTerrain(cell);
             elevations[index] = cell.Elevation;
         }
         var layers = new List<NativeLayer> { new("ground", false, ground) };

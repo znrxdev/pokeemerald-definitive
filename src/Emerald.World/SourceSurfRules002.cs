@@ -61,8 +61,8 @@ public static class SourceSurfRules002
         var checkedSource=entering?source:source with{Behavior=0};
         var checkedTarget=water?target with{Behavior=0}:target;
         // Only entry and dismount may cross the source elevation mismatch.
-        if(entering || landing) checkedTarget=checkedTarget with{Elevation=elevation};
-        return TerrainRules.Check(checkedSource,checkedTarget,direction,elevation);
+        byte travelElevation = entering || landing ? checkedTarget.Elevation : elevation;
+        return TerrainRules.Check(checkedSource,checkedTarget,direction,travelElevation);
     }
 }
 

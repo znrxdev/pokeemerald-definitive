@@ -75,6 +75,7 @@ public static partial class NativeWorldAdapter
                 NativeTerrain.LedgeRight => (1, 0x38), NativeTerrain.LedgeLeft => (1, 0x39),
                 NativeTerrain.LedgeUp => (1, 0x3A), NativeTerrain.LedgeDown => (1, 0x3B),
                 NativeTerrain.OceanWater => (0, 0x15), NativeTerrain.DeepWater => (0, 0x12),
+                NativeTerrain.BridgeDeck => (0, TerrainRules.BridgeDeckBehavior),
                 _ => throw new InvalidDataException("Unknown Forge terrain.")
             };
             byte elevation = map.ElevationAt(index);
@@ -85,11 +86,14 @@ public static partial class NativeWorldAdapter
             new WorldConnection(connection.Map, ToFacing(connection.Direction), connection.Offset)).ToArray();
         var objects = map.Actors.Select(actor => new WorldObject(actor.Id, actor.CampaignGraphics ?? actor.Tile!,
             (ushort)actor.At.X, (ushort)actor.At.Y, map.ElevationAt(map.Index(actor.At)),
-            "MOVEMENT_TYPE_FACE_" + ToFacing(actor.Facing).ToString().ToUpperInvariant(), "0", "{}")
+            AmbientMovementType(actor), "0", "{}")
         {
+            AuthoredFacing = ToFacing(actor.Facing),
             AuthoredScript = actor.TrainerSight is null ? EventKey(map.Id, actor.Event) : TrainerSightEventKey(map.Id, actor.Id),
             AuthoredStillTile = actor.CampaignGraphics is null ? actor.Tile : null,
             AuthoredVisibility = actor.VisibleWhen is { } visibility ? new(FlagKey(progressPrefix + visibility.Flag), visibility.Value) : null,
+            MovementRangeX = checked((byte)(actor.Movement?.RangeX ?? 0)),
+            MovementRangeY = checked((byte)(actor.Movement?.RangeY ?? 0)),
             NormalTrainerSightRange = actor.TrainerSight?.Range ?? 0,
             AuthoredSightTrainer = actor.TrainerSight is { } sight ? AuthoredTrainerKey(project.Id, sight.Trainer) : null
         }).ToArray();
@@ -118,6 +122,28 @@ public static partial class NativeWorldAdapter
             WaterEncounters = WorldEncounterTable.For(map, NativeEncounterMethod.Water)
         };
     }
+
+    private static string AmbientMovementType(NativeActor actor) => actor.Movement?.Kind switch
+    {
+        null or NativeActorMovementKind.Stationary => "MOVEMENT_TYPE_FACE_" + ToFacing(actor.Facing).ToString().ToUpperInvariant(),
+        NativeActorMovementKind.LookAround => "MOVEMENT_TYPE_LOOK_AROUND",
+        NativeActorMovementKind.FaceDownAndUp => "MOVEMENT_TYPE_FACE_DOWN_AND_UP",
+        NativeActorMovementKind.FaceLeftAndRight => "MOVEMENT_TYPE_FACE_LEFT_AND_RIGHT",
+        NativeActorMovementKind.FaceUpAndLeft => "MOVEMENT_TYPE_FACE_UP_AND_LEFT",
+        NativeActorMovementKind.FaceUpAndRight => "MOVEMENT_TYPE_FACE_UP_AND_RIGHT",
+        NativeActorMovementKind.FaceDownAndLeft => "MOVEMENT_TYPE_FACE_DOWN_AND_LEFT",
+        NativeActorMovementKind.FaceDownAndRight => "MOVEMENT_TYPE_FACE_DOWN_AND_RIGHT",
+        NativeActorMovementKind.FaceDownLeftAndRight => "MOVEMENT_TYPE_FACE_DOWN_LEFT_AND_RIGHT",
+        NativeActorMovementKind.FaceDownUpAndRight => "MOVEMENT_TYPE_FACE_DOWN_UP_AND_RIGHT",
+        NativeActorMovementKind.RotateClockwise => "MOVEMENT_TYPE_ROTATE_CLOCKWISE",
+        NativeActorMovementKind.RotateCounterclockwise => "MOVEMENT_TYPE_ROTATE_COUNTERCLOCKWISE",
+        NativeActorMovementKind.WanderAround => "MOVEMENT_TYPE_WANDER_AROUND",
+        NativeActorMovementKind.WanderHorizontal => "MOVEMENT_TYPE_WANDER_LEFT_AND_RIGHT",
+        NativeActorMovementKind.WanderVertical => "MOVEMENT_TYPE_WANDER_DOWN_AND_UP",
+        NativeActorMovementKind.WalkSequenceDownRightUpLeft => "MOVEMENT_TYPE_WALK_SEQUENCE_DOWN_RIGHT_UP_LEFT",
+        NativeActorMovementKind.WalkSequenceDownLeftUpRight => "MOVEMENT_TYPE_WALK_SEQUENCE_DOWN_LEFT_UP_RIGHT",
+        _ => throw new InvalidDataException("Unknown Forge ambient movement pattern.")
+    };
 
     private static Facing ToFacing(NativeFacing facing) => facing switch
     {

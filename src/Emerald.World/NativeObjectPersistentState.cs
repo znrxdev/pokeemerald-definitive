@@ -27,7 +27,14 @@ public sealed partial class NativeObjectRegistry
         {
             if (!_definitions.TryGetValue(actor.Key, out var definition)) throw new InvalidDataException("Unknown saved source actor: " + actor.Key);
             var instance = new NativeNpcState(definition);
-            instance.RestorePersistentState(actor); _active.Add(actor.Key, instance);
+            // A published native actor can gain an ambient pattern after its pose was saved.
+            // Explicit script overrides remain authoritative.
+            var restored = definition.IsAuthored &&
+                !_movementTypes.ContainsKey(actor.Key) && actor.MovementType != definition.MovementType
+                ? actor with { MovementType = definition.MovementType, Cycle = 0 }
+                : actor;
+            instance.RestorePersistentState(restored);
+            _active.Add(actor.Key, instance);
         }
     }
 }

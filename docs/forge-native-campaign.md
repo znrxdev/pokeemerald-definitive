@@ -43,6 +43,35 @@ Los campos de este incremento son opcionales en `schemaVersion: 1`. Los proyecto
 ]
 ```
 
+## Movimiento ambiental de actores
+
+`actors[*].movement` define el comportamiento de campo del actor. Un actor sin este campo o con `stationary` mantiene su posición y parte de `facing`. Los patrones de giro mantienen la misma casilla. Los de caminata toman `at` como origen.
+
+```json
+{
+  "id": "florist",
+  "at": { "x": 8, "y": 19 },
+  "facing": "left",
+  "tile": null,
+  "campaignGraphics": "OBJ_EVENT_GFX_WOMAN_5",
+  "event": "florist-talk",
+  "movement": { "kind": "wanderHorizontal", "rangeX": 1 }
+}
+```
+
+| `kind` | Comportamiento | Rango |
+| --- | --- | --- |
+| `stationary`, `lookAround` | Permanece quieto o mira periódicamente en las cuatro direcciones | Cero en ambos ejes |
+| `faceDownAndUp`, `faceLeftAndRight`, `faceUpAndLeft`, `faceUpAndRight`, `faceDownAndLeft`, `faceDownAndRight`, `faceDownLeftAndRight`, `faceDownUpAndRight` | Elige periódicamente una de las direcciones indicadas | Cero en ambos ejes |
+| `rotateClockwise`, `rotateCounterclockwise` | Gira un cuarto de vuelta a intervalos regulares | Cero en ambos ejes |
+| `wanderAround` | Camina dentro de los límites en ambos ejes | Positivo en al menos un eje |
+| `wanderHorizontal`, `wanderVertical` | Camina en su fila o columna | Positivo en el eje que recorre |
+| `walkSequenceDownRightUpLeft`, `walkSequenceDownLeftUpRight` | Recorre un rectángulo desde el origen y vuelve a él | Positivo en ambos ejes |
+
+`rangeX` y `rangeY` aceptan de 0 a 15 casillas y comienzan en cero. Por ejemplo, `walkSequenceDownRightUpLeft` con rango `(5, 6)` recorre seis casillas hacia abajo y cinco hacia la derecha antes de volver por los otros dos lados. El motor usa sus reglas de colisión, elevación y ocupación por cada paso. Un actor que camina ocupa la casilla de salida hasta que termina su paso. Si una casilla de patrulla está bloqueada, el actor espera y reintenta. El movimiento funciona cerca de la cámara y se suspende mientras el diálogo, la escena, el combate o el cambio de mapa controlan el juego.
+
+La visión de entrenador sigue la dirección actual. La interacción y el acercamiento por visión esperan a que termine el paso si el actor está caminando. Al cargar una partida anterior se conserva la posición del actor y se aplica la configuración del paquete, salvo que un evento haya guardado un tipo de movimiento explícito.
+
 ## Entrenadores
 
 Declara `trainers` al nivel del proyecto. Cada entrenador acepta de uno a seis miembros a nivel 1–100. Los identificadores de especie, movimiento, habilidad y objeto son los números de sus catálogos. Puedes omitir `moves` para cargar el conjunto ejecutable del nivel, `ability` para usar la primera habilidad de la especie y `heldItem` para dejar el espacio libre. `battleType` admite `single`. `rewardMoney` se concede al confirmar la victoria y respeta el máximo de la cartera. El equipo del entrenador usa naturaleza neutra, IV y EV a cero y una identidad de combate fija.
@@ -103,7 +132,7 @@ En `actors`, añade `trainerSight` al NPC que inicia el combate al ver al jugado
 
 Con un Pokémon activo apto para combatir, entra en una línea despejada de terreno transitable desde el entrenador. El acercamiento comprueba la elevación, la dirección y la ocupación de las casillas. El NPC emite el aviso, camina hasta quedar a una casilla y el juego toma el control durante el encuentro. También puedes hablarle de lado. Tras la victoria, vuelve a hablarle para ejecutar el evento `lookout-revisit`, que debe estar definido en el mismo mapa. La derrota guardada impide repetir el acercamiento o el pago.
 
-Los actores nativos usan la dirección declarada y el radio sigue su orientación si un evento la cambia. El contrato admite encuentros individuales. Quedan por añadir la autoría de patrones de giro ambiental, las revanchas, los retratos por clase y los combates dobles nativos. Comprueba en el juego las combinaciones de movimientos, habilidades y objetos de cada equipo.
+El radio sigue la orientación que determinan el movimiento ambiental o el evento activo. El contrato admite encuentros individuales. Quedan por añadir las revanchas, los retratos por clase y los combates dobles nativos. Comprueba en el juego las combinaciones de movimientos, habilidades y objetos de cada equipo.
 
 ## Encuentros de tierra y agua
 
@@ -152,7 +181,9 @@ Los valores de terreno `ledgeRight`, `ledgeLeft`, `ledgeUp` y `ledgeDown` indica
 }
 ```
 
-El contrato de terreno y sus casos de prueba están disponibles para el importador de Forge. Los puentes con tránsito por debajo, las corrientes y las barreras de Cut necesitan sus propias reglas de interacción y presentación.
+## Tableros de puente
+
+Usa `bridgeDeck` en las casillas transitables del tablero y conserva su elevación `3` en `elevations`. El motor aplica la comprobación normal de altura y ocupación entre cada casilla y sus accesos. El importador convierte las casillas históricas `0x2B` con colisión `0` y elevación `3` y mantiene sus capas gráficas. Las corrientes, el tránsito bajo el puente y las barreras de Cut requieren reglas propias.
 
 ## Recorrido reproducible
 

@@ -246,7 +246,7 @@ public sealed partial class TraversalSession
 
     private bool IsDeveloperArrival(WorldMap map, ushort x, ushort y) =>
         _world.EffectiveCell(map.Id, x, y) is { Collision: 0, Elevation: < 15 } cell &&
-        TerrainRules.SupportedWalkBehavior(cell.Behavior) &&
+        TerrainRules.SupportsWalking(cell) &&
         !map.Warps.Any(warp => warp.X == x && warp.Y == y) &&
         !map.CoordEvents.Any(trigger => trigger.X == x && trigger.Y == y) &&
         !map.Objects.Any(actor => actor.X == x && actor.Y == y) &&

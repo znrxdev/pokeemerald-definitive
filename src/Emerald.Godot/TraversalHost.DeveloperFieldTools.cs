@@ -95,7 +95,7 @@ public partial class TraversalHost
         {
             var cell = _session.EffectiveCell(coordinate.X, coordinate.Y) ?? coordinate;
             if (cell.Collision != 0) image.SetPixel(cell.X, cell.Y, blocked);
-            else if (!TerrainRules.SupportedWalkBehavior(cell.Behavior)) image.SetPixel(cell.X, cell.Y, unsupported);
+            else if (!TerrainRules.SupportsWalking(cell)) image.SetPixel(cell.X, cell.Y, unsupported);
         }
         var previous = overlay.Texture;
         overlay.Texture = ImageTexture.CreateFromImage(image);

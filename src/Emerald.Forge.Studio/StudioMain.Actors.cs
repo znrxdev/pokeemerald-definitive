@@ -295,6 +295,7 @@ public sealed partial class StudioMain : Control
         {
             CampaignGraphics = sprite,
             TrainerSight = trainerSight,
+            Movement = _editedActor?.Movement,
             VisibleWhen = _actorHasVisibility.ButtonPressed
                 ? new NativeActorVisibility(_actorVisibilityFlag.Text.Trim(), _actorVisibilityValue.ButtonPressed)
                 : null

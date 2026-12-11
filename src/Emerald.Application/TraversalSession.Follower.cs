@@ -68,7 +68,7 @@ public sealed partial class TraversalSession
 
     private bool CanSeedFollowerAt(MapPosition position) =>
         _world.EffectiveCell(position.Map, position.X, position.Y) is { Collision: 0 } cell &&
-        (TerrainRules.SupportedWalkBehavior(cell.Behavior) ||
+        (TerrainRules.SupportsWalking(cell) ||
             (_warpResources is not null && WorldWarpResolver.IsSupported(cell.Behavior) &&
                 WorldWarpResolver.Find(Catalogue.Find(position.Map)!, position.X, position.Y, cell.Elevation) >= 0)) &&
         !_objects.IsOccupied(position.Map, position.X, position.Y);

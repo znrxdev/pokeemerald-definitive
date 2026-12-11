@@ -31,7 +31,7 @@ public static class WorldWarpResolver
             arrival = exit.Arrival;
             policy = "OriginalScriptDoorForcedStepDown";
         }
-        else if (cell.Collision != 0 || !(TerrainRules.SupportedWalkBehavior(cell.Behavior) || IsSupported(cell.Behavior)))
+        else if (cell.Collision != 0 || !(TerrainRules.SupportsWalking(cell) || IsSupported(cell.Behavior)))
             return new(null, "ScriptWarpArrivalTerrainBlocked");
         return new(new(source, Find(origin, source.X, source.Y, originCell.Elevation), destinationMap, -1,
             point, arrival, Facing.Down, destination.Cell(arrival.X, arrival.Y)!.Elevation, policy), "Resolved");
@@ -83,7 +83,7 @@ public static class WorldWarpResolver
         {
             var point=dynamicWarp!.Value;
             if(destination.Cell(point.X,point.Y) is not {} dynamicCell)return Reject("DynamicCoordinatesInvalid");
-            if(dynamicCell.Collision!=0 || !TerrainRules.SupportedWalkBehavior(dynamicCell.Behavior))return Reject("DynamicArrivalTerrainBlocked");
+            if(dynamicCell.Collision!=0 || !TerrainRules.SupportsWalking(dynamicCell))return Reject("DynamicArrivalTerrainBlocked");
             return new(new(source,index,destination.Id,-1,point,point,entryFacing,dynamicCell.Elevation,"OriginalSetDynamicWarpCoordinates"),"Resolved");
         }
         int id = sourceWarp.DestinationWarpId;

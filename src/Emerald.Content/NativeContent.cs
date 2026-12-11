@@ -7,7 +7,7 @@ public enum NativeTerrain
 {
     Walk, Blocked, Grass, Water, Portal,
     LedgeRight, LedgeLeft, LedgeUp, LedgeDown,
-    OceanWater, DeepWater
+    OceanWater, DeepWater, BridgeDeck
 }
 public enum NativeFacing { Down, Up, Left, Right }
 public readonly record struct NativePoint(int X, int Y);
@@ -26,6 +26,8 @@ public sealed record NativeActor(string Id, NativePoint At, NativeFacing Facing,
     public NativeActorVisibility? VisibleWhen { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeTrainerSight? TrainerSight { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeActorMovement? Movement { get; init; }
 }
 public sealed record NativeActorVisibility(string Flag, bool Value = true);
 public sealed record NativeConnection(NativeFacing Direction, string Map, int Offset = 0, bool OneWay = false);

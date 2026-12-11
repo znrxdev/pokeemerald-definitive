@@ -9,7 +9,7 @@ public sealed partial class WorldEventSession
     private readonly HashSet<string> _attemptedAuthoredSight = new(StringComparer.Ordinal);
     private string? _lastTrainerSightMap;
 
-    internal bool TryTrainerSight002()
+    internal bool TryTrainerSight002(Predicate<string>? ambientActorWalking = null)
     {
         if (IsActive || RequiresNeutralInput || TrainerBattles is null)
             return false;
@@ -29,6 +29,8 @@ public sealed partial class WorldEventSession
                 if (authored) _attemptedAuthoredSight.Remove(definition.LocalId);
                 continue;
             }
+            // The actor's logical destination is reserved before its field animation settles.
+            if (authored && ambientActorWalking?.Invoke(definition.LocalId) == true) continue;
             int distance = TrainerSightDistance002(_world, _objects, definition, actor);
             if (distance == 0)
             {
@@ -96,6 +98,7 @@ public sealed partial class WorldEventSession
             var target = world.EffectiveCell(world.CurrentMap, x, y);
             if (source is null || target is null ||
                 TerrainRules.Check(source, target, actor.Facing, definition.Elevation) != WorldMovementBlockReason.None ||
+                world.IsDynamicObjectStepOriginReserved(new(world.CurrentMap, (ushort)x, (ushort)y)) ||
                 objects.IsOccupied(world.CurrentMap, (ushort)x, (ushort)y, actor.Definition.LocalId)) return 0;
         }
         return distance;

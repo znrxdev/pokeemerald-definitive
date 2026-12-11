@@ -140,7 +140,7 @@ public sealed partial class WorldEventSession
     }
     private EventCommandResult Result(bool accepted,string reason)
     {_lastResult=reason;return new(accepted,reason);}
-    public EventCommandResult Interact(bool avatarBusy)
+    public EventCommandResult Interact(bool avatarBusy, Predicate<string>? ambientActorWalking = null)
     {
         if(IsActive)return Result(false,"EventAlreadyActive");
         if(avatarBusy)return Result(false,"AvatarBusy");
@@ -153,6 +153,8 @@ public sealed partial class WorldEventSession
         var npc=_objects.ActiveObjects.FirstOrDefault(o=>o.X==objectX&&o.Y==objectY);
         if(npc is not null)
         {
+            if (npc.Definition.IsAuthored && ambientActorWalking?.Invoke(npc.Definition.LocalId) == true)
+                return Result(false, "ObjectMoving");
             var definition=_world.Maps.Find(_world.CurrentMap)!.Objects.Single(o=>o.LocalId==npc.Definition.LocalId);
             if(!TerrainRules.ElevationsMeet(_world.Elevation,definition.Elevation))return Result(false,"ObjectElevationMismatch");
             return Begin(npc.Definition.ScriptSymbol,npc.Definition,npc.Definition.LocalId);
