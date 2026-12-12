@@ -17,6 +17,8 @@ Abre `src/Emerald.Godot/project.godot` con la edición .NET del editor y ejecuta
 
 La distribución de desarrollo se abre con `build/windows-x64/PokemonEmeraldDefinitive.exe`. Conserva juntos el ejecutable, el `.pck` y la carpeta `data_Emerald.Godot_windows_x86_64`. El inicio habitual usa las partidas de Godot en `user://saves`.
 
+Para depurar el código fuente con Visual Studio, configura el perfil con sus propios guardados y preferencias. [Perfil de Godot aislado](docs/development/README.md#depurar-desde-visual-studio)
+
 ### Pruebas gráficas automatizadas
 
 Ejecuta los recorridos gráficos mediante el lanzador privado desde la raíz. Este ejemplo prueba una partida nueva en la distribución Windows. Los argumentos después de `--` seleccionan el recorrido que ejecuta el propio juego.

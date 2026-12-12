@@ -10,6 +10,7 @@ config/toolchain.local.json
 **/.vs/
 **/*.csproj.user
 **/*.suo
+/src/Emerald.Godot/Properties/launchSettings.json
 
 # Non-selected startup import experiments remain local; never deleted.
 src/Emerald.Godot/Startup001/frame-*.png*

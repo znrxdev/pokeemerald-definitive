@@ -4,7 +4,7 @@ Emerald Engine reúne los sistemas de exploración, eventos, combate y guardado 
 
 ## Estado y punto de entrada
 
-La rama de desarrollo es [feature/campaign002-route102-petalburg-scott](https://github.com/znrxdev/pokeemerald-definitive/tree/feature/campaign002-route102-petalburg-scott). El último commit anterior a la reanudación fue [4909f259](https://github.com/znrxdev/pokeemerald-definitive/commit/4909f2599851fcdfd382c232ae1a6cc70e5e42cf). El [documento de continuidad del 28 de noviembre](docs/continuity/2026-11-28/README.md) registra la aceptación del recorrido desde la apertura hasta el encuentro con Scott en Petalburg. Registra también pruebas dirigidas de las extensiones posteriores en el Sendero del Estuario, Férrica, Survey Trail y Survey Camp. Esa parte seguía en desarrollo.
+La rama de integración activa reúne las versiones validadas del juego y de Forge. Las ramas anteriores conservan el desarrollo y las entregas de referencia. El documento de continuidad registra el recorrido aceptado hasta Scott en Petalburg y las extensiones del Sendero del Estuario, Férrica, Survey Trail y Survey Camp. [Rama main](https://github.com/znrxdev/pokeemerald-definitive/tree/main) · [Continuidad](docs/continuity/2026-11-28/README.md)
 
 La entrada normal es `src/Emerald.Godot/project.godot`, que inicia `BootHost.tscn`. Desde el frontend se puede iniciar una partida o continuar una compatible. El juego existente integra gráficos y audio, mapas, eventos, combate, Pokédex, inventario, tiendas, centros Pokémon y guardado. La distribución local se genera en `build/windows-x64/`. [Guía de compilación](BUILD-AND-RUN.md) · [Hoja de ruta](ROADMAP.md)
 
@@ -17,6 +17,8 @@ Desde el ejecutable habitual, abre **OPTION → Enter Code**, escribe `DEVMODE` 
 Las herramientas operan sobre la partida activa. **Pokémon** prepara el equipo, **Team** cura y entrena, y **Battle → Configure Opponent** prepara encuentros individuales. Pulsa **/** en las listas con buscador. **Scenarios** abre sesiones con sus propios guardados y preferencias. **Return to Personal Play** reanuda la campaña que quedó en memoria. `Jugar-desarrollo.cmd` sigue abriendo directamente el acceso a escenarios.
 
 ## Código
+
+Para recorrer el código desde Visual Studio, empieza por la [guía de desarrollo](docs/development/README.md).
 
 | Módulo | Responsabilidad |
 | --- | --- |
