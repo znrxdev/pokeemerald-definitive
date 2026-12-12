@@ -234,7 +234,7 @@ public partial class TraversalHost
             {
                 if (_followerSprite!.Visible || _session.FollowerPersonality != selected)
                     throw new InvalidOperationException("The battle did not keep the follower hidden and selected.");
-                if (LastTurn003()?.Player is { Executed: true, Move: MoveId.BodySlam }) usedMove = true;
+                if (LastResolvedBattleTurn()?.Player is { Executed: true, Move: MoveId.BodySlam }) usedMove = true;
                 if (_battleVisual003.WaitingForConfirmation) TrainerProofKey(Key.Z);
                 if (_battleVisual003.Busy) continue;
                 if (_trainerMenu?.Snapshot?.Phase == "Actions" && !captured)

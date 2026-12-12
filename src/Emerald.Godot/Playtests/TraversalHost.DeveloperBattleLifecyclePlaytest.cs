@@ -76,7 +76,7 @@ public partial class TraversalHost
         SelectDeveloperEntry(DeveloperText.StartBattle);
         SelectDeveloperEntry(TraversalSession.DeveloperOpponents[0].Name);
 
-        if (RawBattle003() is not { } started)
+        if (CurrentBattleSnapshot() is not { } started)
             throw new InvalidOperationException("Starting singles did not create a real encounter. " + _session.WildFailure);
         if (pause.IsOpen || _productPause || _developerFieldMenu?.Visible == true)
             throw new InvalidOperationException("The PAUSE or Developer Tools modal retained ownership after starting singles.");
@@ -120,7 +120,7 @@ public partial class TraversalHost
             {
                 if (_session.SaveBlockedReason is not null) continue;
                 if (!executed || !sawResult || (expectedNotice is not null && !sawNotice) ||
-                    _trainerOverlay?.Visible == true || RawBattle003() is not null)
+                    _trainerOverlay?.Visible == true || CurrentBattleSnapshot() is not null)
                     throw new InvalidOperationException($"The battle did not finish {outcome} through its visible result and return.");
                 await CaptureDeveloperViewport($"developer-battle-{label}-field");
                 GD.Print($"DEVELOPER_BATTLE_RETURNED {label} {outcome} confirmations={resultConfirmations}");
@@ -154,7 +154,7 @@ public partial class TraversalHost
                     continue;
                 }
                 TrainerProofKey(Key.Z);
-                executed = LastTurn003()?.Player is { Executed: true } action && action.Move == selectedMove;
+                executed = LastResolvedBattleTurn()?.Player is { Executed: true } action && action.Move == selectedMove;
                 if (!executed)
                     throw new InvalidOperationException("Z did not execute the selected move. " + _session.WildMenu?.Diagnostic);
             }
@@ -183,7 +183,7 @@ public partial class TraversalHost
             }
             else throw new InvalidOperationException($"Unexpected battle phase {battle.Phase}: {battle.Message}");
         }
-        throw new InvalidOperationException($"Timed out during {label}. Battle={RawBattle003()?.Phase}, " +
+        throw new InvalidOperationException($"Timed out during {label}. Battle={CurrentBattleSnapshot()?.Phase}, " +
             $"visual={_battleVisual003.Sample.Event?.Kind}, save={_session.SaveBlockedReason}, pause={_productPause}.");
     }
 

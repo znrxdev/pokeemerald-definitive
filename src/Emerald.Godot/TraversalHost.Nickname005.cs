@@ -60,9 +60,8 @@ public partial class TraversalHost
             else if(menus?.NicknameEditor005==editor)menus.SubmitSummaryNickname005(menus.Snapshot.Revision);
             else if(story is not null)_session.Events!.SubmitNickname(story.ExecutionId,editor.Result);
         }
-        _inputEvents.Add(new{tick=_session.Snapshot.Tick+1,key=command.ToString(),physical=physical.ToString(),
-            key.Unicode,key.CtrlPressed,origin="normal nickname keyboard → Application editor"});
-        if(wild is not null)PresentBattle003();
+        RecordNicknameKey(key, command, physical);
+        if(wild is not null)PresentBattle();
         else UpdateServicesOverlay001();
         return true;
     }

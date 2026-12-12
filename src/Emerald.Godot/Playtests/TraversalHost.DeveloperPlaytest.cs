@@ -44,7 +44,7 @@ public partial class TraversalHost
         TrainerProofKey(Key.Z);
         await CaptureDeveloperViewport("developer-battle-moves");
         TrainerProofKey(Key.Z);
-        if (LastTurn003()?.Player is not { Executed: true, Move: MoveId.Hypnosis })
+        if (LastResolvedBattleTurn()?.Player is not { Executed: true, Move: MoveId.Hypnosis })
             throw new InvalidOperationException("The first prepared move did not execute: " +
                 (_session.WildMenu?.Diagnostic ?? _session.WildMenu?.Snapshot.Message));
     }
@@ -61,7 +61,7 @@ public partial class TraversalHost
         var before = _session.WildMenu!.Snapshot;
         TrainerProofKey(Key.Z);
         TrainerProofKey(Key.Z);
-        if (LastTurn003() is not { Player: { Executed: true, Move: MoveId.NightShade } } turn ||
+        if (LastResolvedBattleTurn() is not { Player: { Executed: true, Move: MoveId.NightShade } } turn ||
             before.OpponentHp - turn.OpponentHp != before.PlayerLevel)
             throw new InvalidOperationException("Night Shade did not apply damage equal to Duskull's level: " + _session.WildMenu.Diagnostic);
         await WaitDeveloperFrame(() => _battleVisual003.Sample.Event is { Kind: BattleVisualKind003.Hp, Actor: 1 },

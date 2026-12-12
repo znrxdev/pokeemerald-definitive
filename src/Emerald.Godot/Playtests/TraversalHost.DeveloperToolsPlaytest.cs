@@ -80,13 +80,13 @@ public partial class TraversalHost
             TrainerProofKey(Key.Z);
             await WaitDeveloperFrame(() =>
             {
-                if (RawBattle003() is not null) return true;
+                if (CurrentBattleSnapshot() is not null) return true;
                 if (_session.Events?.CanConfirmDialogue == true) TrainerProofKey(Key.Z);
                 return false;
             }, "finish the trainer greeting");
         }
         else OpenDeveloperTool(DeveloperText.Battle, DeveloperText.StartBattle, TraversalSession.DeveloperOpponents[0].Name);
-        await WaitDeveloperFrame(() => !_battleVisual003.Busy && RawBattle003()?.Phase == "Actions", "start the Treecko battle", 1500);
+        await WaitDeveloperFrame(() => !_battleVisual003.Busy && CurrentBattleSnapshot()?.Phase == "Actions", "start the Treecko battle", 1500);
         using (var battle = _viewport.GetTexture().GetImage())
             if (LooksLikeField(battle)) throw new InvalidOperationException("This battle needs a pixel reference distinct from the field.");
         int resultFrames = 0;
@@ -144,12 +144,12 @@ public partial class TraversalHost
                         _battleVisual003.Sample.Event?.Kind == BattleVisualKind003.Return)
                         throw new InvalidOperationException("The world appeared before battle evolution.");
                 }
-                var view = RawBattle003();
+                var view = CurrentBattleSnapshot();
                 if (!_battleVisual003.Busy && view is { Phase: "Moves" } moves)
                 {
                     if (moves.Moves[moves.MoveSelection].Id != MoveId.QuickAttack) TrainerProofKey(Key.Right);
                     TrainerProofKey(Key.Z);
-                    if (LastTurn003()?.Player is not { Executed: true, Move: MoveId.QuickAttack })
+                    if (LastResolvedBattleTurn()?.Player is not { Executed: true, Move: MoveId.QuickAttack })
                         throw new InvalidOperationException("Treecko's Quick Attack did not execute: " +
                             (_session.WildMenu?.Diagnostic ?? view.Message));
                 }
@@ -193,7 +193,7 @@ public partial class TraversalHost
         if (_session.WildMenu?.Snapshot is { Phase: "Moves" } grovyleMoves &&
             grovyleMoves.Moves[grovyleMoves.MoveSelection].Id != MoveId.QuickAttack) TrainerProofKey(Key.Right);
         TrainerProofKey(Key.Z);
-        if (LastTurn003()?.Player is not { Executed: true, Move: MoveId.QuickAttack })
+        if (LastResolvedBattleTurn()?.Player is not { Executed: true, Move: MoveId.QuickAttack })
             throw new InvalidOperationException("Grovyle could not execute Quick Attack after evolution.");
         GD.Print($"BATTLE_EVOLUTION PASS {resultFrames} result frames, {evolutionFrames} evolution frames. " +
             (HasGrovyleSide(true, "battler") ? "Player back loaded." : "Player back requires local art."));

@@ -31,7 +31,7 @@ public partial class TraversalHost
             new(DeveloperText.Tile, $"{view.Map} ({view.X}, {view.Y})", null),
             new(DeveloperText.SaveStatus, _session.SaveBlockedReason ?? DeveloperText.SaveAvailable, null),
             new(DeveloperText.Runtime, DeveloperText.RuntimeStatus(Engine.GetFramesPerSecond()), null),
-            new(DeveloperText.CurrentBattle, RawBattle003()?.Phase ?? DeveloperText.None, null),
+            new(DeveloperText.CurrentBattle, CurrentBattleSnapshot()?.Phase ?? DeveloperText.None, null),
             new(DeveloperText.BattlePresentation, DeveloperPresentation(), null),
             new(DeveloperText.CurrentEvolution, _session.Evolution105?.Phase.ToString() ?? DeveloperText.None, null)
         ], ShowDeveloperSystem);
@@ -45,7 +45,7 @@ public partial class TraversalHost
         if (_fieldOptions008 is not null) return DeveloperText.OptionsOwner;
         if (_battleVisual003.Busy) return DeveloperText.BattlePresentation;
         if (_session.EvolutionOwnsInput105) return DeveloperText.CurrentEvolution;
-        if (RawBattle003() is not null) return DeveloperText.CurrentBattle;
+        if (CurrentBattleSnapshot() is not null) return DeveloperText.CurrentBattle;
         if (_productPause) return DeveloperText.PauseOwner;
         if (_session.WarpSnapshot.InputLocked || _session.Lifecycle?.InputLocked == true) return DeveloperText.LoadingOwner;
         if (_session.Events?.IsActive == true || _session.RecoveryOwnsInput) return DeveloperText.EventState;
@@ -84,7 +84,7 @@ public partial class TraversalHost
         if (!ShowFieldDeveloperOptions) { inspector.Hide(); return; }
         if ((_developerInspectorSeconds -= delta) > 0) return;
         _developerInspectorSeconds = 0.12;
-        inspector.Text = DeveloperText.LiveInspection(DeveloperInputOwner(), RawBattle003()?.Phase,
+        inspector.Text = DeveloperText.LiveInspection(DeveloperInputOwner(), CurrentBattleSnapshot()?.Phase,
             DeveloperPresentation(), _session.Evolution105?.Phase.ToString());
     }
 

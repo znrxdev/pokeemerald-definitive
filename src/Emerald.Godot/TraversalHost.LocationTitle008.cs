@@ -15,7 +15,7 @@ public partial class TraversalHost
         var state = _session.Snapshot;
         bool warping = _session.WarpSnapshot.InputLocked || state.Phase == "Transition";
         bool clear = !warping && !_productPause && _session.Events?.IsActive != true
-            && !_battleVisual003.Busy && RawBattle003() is null && _session.Truck?.Snapshot.InputLocked != true;
+            && !_battleVisual003.Busy && CurrentBattleSnapshot() is null && _session.Truck?.Snapshot.InputLocked != true;
         if (clear && state.Map != _locationTitleMap008)
         {
             _locationTitleMap008 = state.Map;

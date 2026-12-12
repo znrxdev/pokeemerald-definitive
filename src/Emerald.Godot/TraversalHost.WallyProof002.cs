@@ -173,7 +173,7 @@ public partial class TraversalHost
             SaveSha256=Convert.ToHexString(SHA256.HashData(System.IO.File.ReadAllBytes(SaveFile))),
             Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
             world.Position,world.Vars,world.Flags,PlayerResources=PlayerResourcesWally002(),Steps=_wallyProofSteps002,
-            Visual=_visualReceipts003,RecallFrames=_wallyRecallFrames002,SendOutFrames=_wallySendOutFrames002,FaintFrames=_wallyFaintFrames002,
+            Visual=_battleClipReceipts,RecallFrames=_wallyRecallFrames002,SendOutFrames=_wallySendOutFrames002,FaintFrames=_wallyFaintFrames002,
             CryEvents=_cries001?.Receipts001,CappedFps=Engine.MaxFps,Process=System.Environment.ProcessId},new JsonSerializerOptions{WriteIndented=true});
         WriteReview102();
         Capture("wally-source-final");GD.Print("WALLY002 PASS "+_route102ProofMode);FinishPokedexProcess002();

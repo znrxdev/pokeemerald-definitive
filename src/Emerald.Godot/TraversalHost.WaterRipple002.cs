@@ -14,7 +14,7 @@ public partial class TraversalHost
             var images = await CaptureRipplePlanes002();
             try
             {
-                if (RawBattle003()?.ExecutionId == owner)
+                if (CurrentBattleSnapshot()?.ExecutionId == owner)
                     _trainerOverlay!.SetRipplePlanes002(images);
             }
             finally

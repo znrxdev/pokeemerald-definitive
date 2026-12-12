@@ -144,22 +144,9 @@ public partial class TraversalHost
                 _session.Events.Clock.Cancel();
             return true;
         }
-        if (_session.Events?.StarterBattle?.Snapshot is not { } view)
-            return false;
-        CampaignBattleCommand? command = code switch
-        {
-            Key.Up or Key.W => CampaignBattleCommand.Up,
-            Key.Down or Key.S => CampaignBattleCommand.Down,
-            Key.Left or Key.A => CampaignBattleCommand.Left,
-            Key.Right or Key.D => CampaignBattleCommand.Right,
-            Key.Z or Key.Enter or Key.Space => CampaignBattleCommand.Confirm,
-            Key.X or Key.Escape => CampaignBattleCommand.Cancel,
-            _ => null
-        };
-        if (command is { } c)
-            _session.Events.SubmitStarterCommand(view.ExecutionId, view.Revision, c);
-        return true;
+        return false;
     }
+
     private void UpdateCampaignPresentation()
     {
         if (!_normalCampaign)
@@ -315,7 +302,7 @@ public partial class TraversalHost
     private string? CampaignBattleMusic005()
     {
         var presentation = _battleVisual003.Sample;
-        string? trainerId = CurrentTrainerSymbol003() ?? (presentation.Busy ? presentation.TrainerSymbol : null);
+        string? trainerId = CurrentTrainerSymbol() ?? (presentation.Busy ? presentation.TrainerSymbol : null);
         bool rival = trainerId is not null &&
             (trainerId.StartsWith("TRAINER_MAY_ROUTE_103_", StringComparison.Ordinal) ||
              trainerId.StartsWith("TRAINER_BRENDAN_ROUTE_103_", StringComparison.Ordinal));
@@ -333,7 +320,7 @@ public partial class TraversalHost
             return "MUS_DUMMY";
         if (trainerMusic is not null && trainerPhase == TrainerCampaignPhase098.DefeatText)
             return _battleVisual003.Busy ? trainerMusic : "MUS_VICTORY_TRAINER";
-        var raw = RawBattle003();
+        var raw = CurrentBattleSnapshot();
         if ((raw ?? presentation.Snapshot) is not { Player: not null, Opponent: not null } battle)
             return null;
         if (battle.Outcome == "Won" && (!presentation.Busy ||

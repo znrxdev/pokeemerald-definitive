@@ -48,7 +48,7 @@ public partial class TraversalHost
             if(_trainerOverlay?.WorldBefore003 is null)throw new InvalidOperationException("Missing field snapshot for the initial wipe.");
             state=new{Kind=transition.Kind.ToString(),sample.Tick,WorldSnapshotPresent=true};
         }
-        else if(!_battleVisual003.Busy&&RawBattle003()?.Bag005 is {} bag)
+        else if(!_battleVisual003.Busy&&CurrentBattleSnapshot()?.Bag005 is {} bag)
         {
             if(bag.Page=="BattleBagAction")label="bag-use102";
             else if(bag.Entries.Contains("CLOSE BAG"))label="bag-close102";

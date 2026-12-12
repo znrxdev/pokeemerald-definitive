@@ -38,7 +38,7 @@ public partial class TraversalHost
             await WaitDeveloperFrame(() => _battleVisual003.Sample is { Event.MessageTag008: "MegaEvolution" } sample &&
                 sample.Snapshot?.Player == rule.FormSpecies, "show transformed battler");
             await CaptureDeveloperViewport("mega-transformed");
-            if (LastTurn003()?.PlayerFormChange?.FormSpecies != rule.FormSpecies || _session.Party.Active?.Pokemon.Species != rule.BaseSpecies)
+            if (LastResolvedBattleTurn()?.PlayerFormChange?.FormSpecies != rule.FormSpecies || _session.Party.Active?.Pokemon.Species != rule.BaseSpecies)
                 throw new InvalidOperationException("The move turn did not preserve the battle-only form boundary.");
 
             await WaitDeveloperFrame(() => !_battleVisual003.Busy, "finish transformed turn", 1500);

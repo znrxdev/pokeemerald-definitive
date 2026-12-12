@@ -25,32 +25,18 @@ public partial class TraversalHost : Control
     private readonly HashSet<Key> _held = [];
     private GameKeyBindings001 _productBindings = new();
     private GameOptions? _productOptions;
-    private readonly List<TraversalSnapshot> _frames = [];
-    private readonly List<object> _inputEvents = [];
-    private readonly List<object> _visualChecks = [];
-    private readonly List<object> _renderFrames = [];
-    private string? _lastMap;
     private string? _visibleMap;
-    private MovementReplayDefinition? _movementReplay;
-    private readonly List<MovementReplayFrame> _movementFrames = [];
-    private readonly List<object> _movementVisualFrames = [];
-    private EventReplayDefinition? _interiorReplay;
-    private readonly List<object> _interiorFrames = [];
     private ColorRect _warpShade = null!;
     private static string[] RegisteredMaps() => JsonSerializer.Deserialize<string[]>(Godot.FileAccess.GetFileAsString("res://WorldMaps.json"))!;
-    private TraversalReplay? _replay;
-    private EventReplayDefinition? _eventReplay;
-    private readonly List<EventReplayFrame> _eventFrames = [];
     private PanelContainer _dialoguePanel = null!;
     private Label _dialogueSpeaker = null!, _dialogueText = null!, _dialogueHint = null!;
-    private long _shownRevision = -1;
-    private string? _shownExecution;
     private string? _evidence;
-    private string? _replayDirection;
     private bool _normalCampaign;
     private ClockOverlay066? _clockOverlay;
     private int _truckDoorState = -1;
-    private bool _finishing, _ready;
+    private bool _finishing;
+    private bool _ready;
+
     public override void _Ready()
     {
         try
@@ -145,17 +131,7 @@ public partial class TraversalHost : Control
                 oracle.Run(RegisteredMaps().Skip(3).ToArray(), args.First(a => a.StartsWith("--evidence-dir="))[15..]);
                 return;
             }
-            bool replay = args.Contains("--movement-replay") || args.Contains("--interiors-replay") || args.Contains("--traversal-replay") || args.Contains("--events-replay");
-            DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, replay);
-            _evidence = args.FirstOrDefault(a => a.StartsWith("--evidence-dir=", StringComparison.Ordinal))?[15..];
-            if (args.Contains("--traversal-replay"))
-                _replay = JsonSerializer.Deserialize<TraversalReplay>(Godot.FileAccess.GetFileAsString("res://Fixtures/traversal-replay.json"))!;
-            if (args.Contains("--events-replay"))
-                _eventReplay = JsonSerializer.Deserialize<EventReplayDefinition>(Godot.FileAccess.GetFileAsString("res://Fixtures/events-052-replay.json"))!;
-            if (args.Contains("--interiors-replay"))
-                _interiorReplay = JsonSerializer.Deserialize<EventReplayDefinition>(Godot.FileAccess.GetFileAsString("res://Fixtures/interiors-054-replay.json"))!;
-            if (args.Contains("--movement-replay"))
-                _movementReplay = JsonSerializer.Deserialize<MovementReplayDefinition>(Godot.FileAccess.GetFileAsString("res://Fixtures/movement-057-replay.json"))!;
+            ReadFieldReplayArguments(args);
             _productBindings = menuOwner?.Bindings ?? ProductControls001.Load(args);
             _productOptions = menuOwner?.Options;
             _normalCampaign = _forgeLaunch is not null || menuOwner?.NewGameProfile is not null || menuOwner?.RequestedContinue == true || menuOwner?.Session?.IsCampaign == true || _developerScenario is not null;
@@ -353,6 +329,7 @@ public partial class TraversalHost : Control
         l.AddThemeColorOverride("font_color", new Color("dcebe4"));
         return l;
     }
+
     private void BuildUi()
     {
         var bg = new ColorRect { Color = new Color("101e23"), MouseFilter = MouseFilterEnum.Ignore };
@@ -418,6 +395,7 @@ public partial class TraversalHost : Control
         root.AddChild(_inspect);
         root.AddChild(Text("Z / Enter / Espacio: interactuar o continuar · X / Escape: solicitar cancelación.\nEventos originales 052: niño y carteles. Los servicios narrativos ausentes se diagnostican al completar el paso.\nNPC sin sprite: marcador diagnóstico · Villa Raíz conserva 8 SourceGaps (magenta).", 14));
     }
+
     private void BuildWorldViewport()
     {
         _viewport = new SubViewport
@@ -433,6 +411,7 @@ public partial class TraversalHost : Control
         _viewport.AddChild(fade);
         fade.AddChild(_warpShade);
     }
+
     private void BuildWorld()
     {
         _actorLayer = new Node2D { Name = "WorldActors", ZIndex = 15, YSortEnabled = true };
@@ -453,7 +432,12 @@ public partial class TraversalHost : Control
             node.GetNodeOrNull<AmbientMapAnimation136>("AmbientAnimation136")?.SetPhysicsProcess(false);
             var gaps = new Node2D { Name = "SourceGapOverlay", ZIndex = 100, Visible = !_normalCampaign };
             node.AddChild(gaps);
-            gaps.Draw += () => { var ids = map.SourceGaps.Select(g => g.AtlasIndex).ToHashSet(); foreach (var c in map.DrawCells.Where(c => ids.Contains(c.AtlasIndex))) gaps.DrawRect(new Rect2(c.X * 8, c.Y * 8, 8, 8), new Color(1, .1f, .8f, .75f)); };
+            gaps.Draw += () =>
+            {
+                var gapIds = map.SourceGaps.Select(gap => gap.AtlasIndex).ToHashSet();
+                foreach (var cell in map.DrawCells.Where(cell => gapIds.Contains(cell.AtlasIndex)))
+                    gaps.DrawRect(new Rect2(cell.X * 8, cell.Y * 8, 8, 8), new Color(1, .1f, .8f, .75f));
+            };
             gaps.QueueRedraw();
             foreach (var obj in _session.Catalogue.Find(pair.Key)!.Objects)
             {
@@ -488,6 +472,7 @@ public partial class TraversalHost : Control
         _camera = new Camera2D { Enabled = true, PositionSmoothingEnabled = false };
         _viewport.AddChild(_camera);
     }
+
     private void AddWorldAvatar()
     {
         _avatar = new Sprite2D
@@ -500,6 +485,7 @@ public partial class TraversalHost : Control
         };
         _actorLayer.AddChild(_avatar);
     }
+
     public override void _Input(InputEvent input)
     {
         if (!_ready || _finishing || input is not InputEventKey key)
@@ -566,21 +552,8 @@ public partial class TraversalHost : Control
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (_battleVisual003.Busy)
-        {
-            _held.Clear();
-            if (key.Pressed && !key.Echo && code == Key.Z && _battleVisual003.TrySkipEntrance101())
-            {
-                GetViewport().SetInputAsHandled();
-                PresentBattle003();
-            }
-            else if (key.Pressed && !key.Echo && code is Key.Z or Key.X or Key.Escape or Key.Enter or Key.Space && _battleVisual003.ConfirmMessage())
-            {
-                _sourceSounds005?.PlayCaptureCue006("SE_SELECT");
-                PresentBattle003();
-            }
+        if (HandleBattlePlaybackInput(key, code))
             return;
-        }
         if (_session.Events?.WallyTutorial002 is { Snapshot: not null })
             return;
         if (HandleSourceSave008(code, key.Pressed))
@@ -596,27 +569,24 @@ public partial class TraversalHost : Control
             _held.Add(code);
         else
             _held.Remove(code);
-        _inputEvents.Add(new
-        {
-            tick = _session.Snapshot.Tick + 1,
-            key = code.ToString(),
-            physical = physical.ToString(),
-            pressed = key.Pressed,
-            origin = _replay is null && _eventReplay is null && _interiorReplay is null && _movementReplay is null ? "product keyboard" : "Godot Input.ParseInputEvent → _Input"
-        });
-        if (key.Pressed && HandleGameSaveKey(code))
+        RecordFieldKey(key, code, physical);
+        if (!key.Pressed)
             return;
-        if (key.Pressed && HandleTrainerKey(code))
+
+        if (HandleGameSaveKey(code))
             return;
-        if (key.Pressed && code is Key.Z or Key.Enter or Key.Space)
+        if (HandleBattleInput(code))
+            return;
+        if (code is Key.Z or Key.Enter or Key.Space)
             EventProductCommands.Activate(_session);
-        if (key.Pressed && code is Key.X or Key.Escape)
+        if (code is Key.X or Key.Escape)
             _session.Events?.CancelDialogue();
-        if (_forgeLaunch is null && key.Pressed && code == Key.F2)
+        if (_forgeLaunch is null && code == Key.F2)
             OpenDiagnostic("res://MapHost.tscn");
-        if (_forgeLaunch is null && key.Pressed && code == Key.F3)
+        if (_forgeLaunch is null && code == Key.F3)
             OpenDiagnostic("res://Main.tscn");
     }
+
     private Facing? HeldDirection()
     {
         if (_held.Contains(Key.Up) || _held.Contains(Key.W))
@@ -629,23 +599,7 @@ public partial class TraversalHost : Control
             return Facing.Right;
         return null;
     }
-    private static Key KeyFor(string d) => d switch { "Up" => Key.Up, "Down" => Key.Down, "Left" => Key.Left, _ => Key.Right };
-    private void Inject(string? d)
-    {
-        InputEventKey Create(string direction, bool pressed)
-        {
-            var code = ProductControls001.Physical(_productBindings, KeyFor(direction));
-            return new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = pressed };
-        }
-        using var released = _replayDirection is { } previous ? Create(previous, false) : null;
-        using var held = d is not null ? Create(d, true) : null;
-        if (released is not null)
-            Input.ParseInputEvent(released);
-        if (held is not null)
-            Input.ParseInputEvent(held);
-        Input.FlushBufferedEvents();
-        _replayDirection = d;
-    }
+
     public override void _PhysicsProcess(double delta)
     {
         if (!_ready || _finishing)
@@ -669,7 +623,7 @@ public partial class TraversalHost : Control
             return;
         try
         {
-            if (AdvanceBattleVisual003())
+            if (AdvanceBattlePresentation())
                 return;
             if (AdvanceEvolution105())
                 return;
@@ -684,44 +638,12 @@ public partial class TraversalHost : Control
             if (PerformanceEnabled103 && DrivePerformance103())
                 return;
             long next = _session.Snapshot.Tick + 1;
-            DriveWorldFixes001(next);
+            DriveFieldPlaytests(next);
             if (_finishing)
                 return;
-            DriveWildCampaignValidation(next);
-            DriveNewGameValidation(next);
-            if (_finishing)
-                return;
-            DriveBreakthroughProof(next);
-            DriveGameSaveReadProof(next);
-            DriveTrainerIntegrationProof(next);
-            if (_replay is not null)
-            foreach (var i in _replay.Inputs.Where(i => i.Tick == next))
-                Inject(i.Direction);
-            if (_movementReplay is not null)
-            foreach (var i in _movementReplay.Inputs.Where(i => i.Tick == next))
-            {
-                var code = Enum.Parse<Key>(i.Key);
-                Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = i.Pressed });
-                Input.FlushBufferedEvents();
-            }
-            if (_eventReplay is not null)
-            foreach (var i in _eventReplay.Inputs.Where(i => i.Tick == next))
-            {
-                var code = Enum.Parse<Key>(i.Key);
-                Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = i.Pressed });
-                Input.FlushBufferedEvents();
-            }
-            if (_interiorReplay is not null)
-            foreach (var i in _interiorReplay.Inputs.Where(i => i.Tick == next))
-            {
-                var code = Enum.Parse<Key>(i.Key);
-                Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = i.Pressed });
-                Input.FlushBufferedEvents();
-            }
+
             long logicStart103 = PerformanceEnabled103 ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
             var snapshot = _session.Tick(HeldDirection(), _normalCampaign && _held.Contains(Key.X));
-            if (_replay is not null)
-                _frames.Add(snapshot);
             if (logicStart103 != 0)
                 RecordLogic103(logicStart103);
             long atlasStart103 = PerformanceEnabled103 ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
@@ -729,64 +651,11 @@ public partial class TraversalHost : Control
                 ambient.AdvanceTick();
             if (atlasStart103 != 0)
                 RecordAtlas103(atlasStart103);
-            if (_eventReplay is not null)
-            {
-                _eventFrames.Add(new(snapshot, _session.Events!.Snapshot));
-                var dialog = _session.Events.Snapshot.Dialogue;
-                if (dialog is not null && (dialog.Revision != _shownRevision || dialog.ExecutionId != _shownExecution))
-                {
-                    CaptureEvent($"dialogue-{dialog.ExecutionId}-page-{dialog.Page}");
-                    _shownRevision = dialog.Revision;
-                    _shownExecution = dialog.ExecutionId;
-                }
-                if (snapshot.Tick == _eventReplay.TotalTicks)
-                {
-                    _finishing = true;
-                    FinishEventReplay();
-                }
-            }
-            if (_replay is not null && (snapshot.Map != _lastMap || snapshot.Tick == 4 || snapshot.Tick == 24 || snapshot.Tick == 160 || snapshot.Tick % 400 == 0 || snapshot.Tick == _replay.TotalTicks))
-                Capture("tick-" + snapshot.Tick);
-            if (_interiorReplay is not null)
-            {
-                UpdateVisual(0);
-                _interiorFrames.Add(new
-                {
-                    world = snapshot,
-                    warp = _session.WarpSnapshot,
-                    events = _session.Events!.Snapshot,
-                    actors = _session.Actors,
-                    camera = new[] { _camera.GetScreenCenterPosition().X, _camera.GetScreenCenterPosition().Y },
-                    avatar = new[] { _avatar.Position.X, _avatar.Position.Y }
-                });
-                if (snapshot.Map != _lastMap || snapshot.Tick % 200 == 0 || snapshot.Tick == _interiorReplay.TotalTicks)
-                    Capture("interior-tick-" + snapshot.Tick);
-                if (snapshot.Tick >= _interiorReplay.TotalTicks)
-                {
-                    _finishing = true;
-                    FinishInteriorReplay();
-                }
-            }
-            if (_movementReplay is not null)
-            {
-                _movementFrames.Add(new(snapshot, _session.Events!.Snapshot, _session.Actors, _session.Events.MovementPoses, _session.Events.ProgramCounter));
-                if (snapshot.Tick is 16 or 24 or 40 or 45 or 46 or 68 or 83 or 99 or 139 or 169 or 188 or 219 or 280)
-                    Capture("movement-tick-" + snapshot.Tick);
-                if (snapshot.Tick >= _movementReplay.TotalTicks)
-                {
-                    _finishing = true;
-                    FinishMovementReplay();
-                }
-            }
-            _lastMap = snapshot.Map;
-            if (_replay is not null && snapshot.Tick >= _replay.TotalTicks)
-            {
-                _finishing = true;
-                FinishReplay();
-            }
+            RecordFieldReplayTick(snapshot);
         }
         catch (Exception ex) { Fail(ex); }
     }
+
     public override void _Process(double delta)
     {
         if (!_ready)
@@ -809,30 +678,15 @@ public partial class TraversalHost : Control
             _reviewDelta102.Add(delta);
         }
 #endif
-        if (_replay is not null)
-            _renderFrames.Add(new
-            {
-                tick = _session.Snapshot.Tick,
-                map = _session.Snapshot.Map,
-                avatar = new[] { _avatar.Position.X, _avatar.Position.Y },
-                camera = new[] { _camera.GetScreenCenterPosition().X, _camera.GetScreenCenterPosition().Y },
-                frame = (int)(_avatar.RegionRect.Position.X / 16)
-            });
-        if (_movementReplay is not null)
-            _movementVisualFrames.Add(new
-            {
-                tick = _session.Snapshot.Tick,
-                fraction,
-                avatar = new[] { _avatar.Position.X, _avatar.Position.Y },
-                camera = new[] { _camera.GetScreenCenterPosition().X, _camera.GetScreenCenterPosition().Y },
-                actors = _npcs.Where(p => p.Value.Visible).Select(p => new { id = p.Key, position = new[] { p.Value.Position.X, p.Value.Position.Y }, diagnostic_marker = p.Value.Texture is null }).ToArray()
-            });
+        RecordFieldReplayFrame(fraction);
     }
+
     private Vector2 Pixel(MapFramePoint p)
     {
         var place = _placements[p.Map];
         return new(place.X + p.X * 16 + 8, place.Y + p.Y * 16 + 16);
     }
+
     private void UpdateVisual(float fraction)
     {
         var s = _session.Snapshot;
@@ -940,7 +794,7 @@ public partial class TraversalHost : Control
             _status.Text = $"{_maps[s.Map].Name}\nCelda ({s.X}, {s.Y}) · {s.Facing}\nElevación {s.Elevation} · {s.Phase}";
             _details.Text = $"Tick {s.Tick} · paso {s.StepId}\nPasos completos {s.CompletedSteps}\nTransiciones {s.Transitions}\nResultado: {s.LastOutcome}\n\nPosición: Emerald.World\nCámara: presentación\nTriggers detectados: {_session.Signals.Count(e => e.Kind == "CoordTriggerRecognized")}";
         }
-        PresentBattle003();
+        PresentBattle();
         if (_session.Events is { } events)
         {
             var e = events.Snapshot;
@@ -959,6 +813,7 @@ public partial class TraversalHost : Control
         UpdateFollowerPresentation(s, progress);
         ObserveWorldFixes001();
     }
+
     private void Inspect(InputEvent input)
     {
         if (input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } mouse)
@@ -975,80 +830,16 @@ public partial class TraversalHost : Control
             }
         }
     }
-    private async void Capture(string label)
-    {
-        if (_evidence is null)
-            return;
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        System.IO.Directory.CreateDirectory(_evidence);
-        using var view = _viewport.GetTexture().GetImage();
-        view.SavePng(System.IO.Path.Combine(_evidence, label + "-view.png"));
-        if (_trainerProofMode is not null || _gameSaveProof is not null)
-        {
-            using var window = GetViewport().GetTexture().GetImage();
-            window.SavePng(System.IO.Path.Combine(_evidence, label + "-window.png"));
-        }
-        _visualChecks.Add(new
-        {
-            tick = _session.Snapshot.Tick,
-            map = _session.Snapshot.Map,
-            avatar = new[] { _avatar.Position.X, _avatar.Position.Y },
-            camera = new[] { _camera.GetScreenCenterPosition().X, _camera.GetScreenCenterPosition().Y },
-            frame = (int)(_avatar.RegionRect.Position.X / 16),
-            visible = _avatar.Visible
-        });
-    }
-    private async void FinishReplay()
-    {
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if (_evidence is null)
-            throw new InvalidOperationException("Evidence directory required.");
-        System.IO.Directory.CreateDirectory(_evidence);
-        var options = new JsonSerializerOptions { WriteIndented = true };
-        File.WriteAllText(System.IO.Path.Combine(_evidence, "replay.json"), JsonSerializer.Serialize(new
-        {
-            method = "Godot Input.ParseInputEvent keyboard events → product _Input → Application.Tick → historical WorldState",
-            frames = _frames,
-            signals = _session.Signals,
-            checkpoints = _session.Checkpoints,
-            final = _session.Snapshot,
-            input_events = _inputEvents,
-            visual_checks = _visualChecks,
-            render_frames = _renderFrames
-        }, options));
-        GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(_evidence, "final-window.png"));
-        GD.Print($"TRAVERSAL_REPLAY_COMPLETE ticks={_frames.Count} steps={_session.Snapshot.CompletedSteps} transitions={_session.Snapshot.Transitions} input_events={_inputEvents.Count}");
-        GetTree().Quit();
-    }
+
     private Vector2 MotionPixel(TimedMovementPose motion, float fraction)
     {
         float progress = Math.Clamp((motion.ElapsedTicks + fraction) / motion.DurationTicks, 0, 1);
         return Pixel(motion.From).Lerp(Pixel(motion.To), progress).Round() + new Vector2(0, motion.OffsetY);
     }
+
     private TimedMovementPose? ActorMovementPose008(string localId) =>
         _session.Events?.MovementPoses.FirstOrDefault(p => p.ObjectId == localId) ??
         (_session.Events?.IsActive != true ? _session.AmbientActorPose008(localId) : null);
-    private async void FinishMovementReplay()
-    {
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        if (_evidence is null)
-            throw new InvalidOperationException("Evidence directory required.");
-        System.IO.Directory.CreateDirectory(_evidence);
-        File.WriteAllText(System.IO.Path.Combine(_evidence, "movement-replay.json"), JsonSerializer.Serialize(new
-        {
-            frames = _movementFrames,
-            visual_frames = _movementVisualFrames,
-            signals = _session.Events!.Signals,
-            movement_signals = _session.Events.MovementSignals,
-            input_events = _inputEvents,
-            final = _movementFrames[^1],
-            method = "Godot keyboard input → product _Input → existing Application clock → existing source executor/scheduler/World"
-        }, new JsonSerializerOptions { WriteIndented = true }));
-        GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(_evidence, "movement-final.png"));
-        GD.Print($"MOVEMENT_REPLAY_COMPLETE ticks={_movementFrames.Count} locks={_session.Events.Snapshot.LockCount} releases={_session.Events.Snapshot.ReleaseCount}");
-        GetTree().Quit();
-    }
     private static Func<WorldMap, WarpResourceStatus> CaptureWarpResourceValidator(
         IReadOnlyDictionary<string, ImportedMap> maps)
     {
@@ -1064,26 +855,7 @@ public partial class TraversalHost : Control
             return WarpResourceStatus.Available;
         };
     }
-    private async void FinishInteriorReplay()
-    {
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        if (_evidence is null)
-            throw new InvalidOperationException("Evidence directory required.");
-        System.IO.Directory.CreateDirectory(_evidence);
-        File.WriteAllText(System.IO.Path.Combine(_evidence, "interior-replay.json"), JsonSerializer.Serialize(new
-        {
-            frames = _interiorFrames,
-            signals = _session.Signals,
-            event_signals = _session.Events!.Signals,
-            input_events = _inputEvents,
-            final = _session.Snapshot,
-            warp = _session.WarpSnapshot,
-            method = "Godot Input.ParseInputEvent → product _Input → Application.Tick → World; source-authentic door/arrow rules"
-        }, new JsonSerializerOptions { WriteIndented = true }));
-        GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(_evidence, "interior-final.png"));
-        GD.Print($"INTERIOR_REPLAY_COMPLETE ticks={_interiorFrames.Count} steps={_session.Snapshot.CompletedSteps} transitions={_session.Snapshot.Transitions}");
-        GetTree().Quit();
-    }
+
     private void Fail(Exception e)
     {
         GD.PushError(e.ToString());
@@ -1094,6 +866,7 @@ public partial class TraversalHost : Control
         }
         GetTree().Quit(1);
     }
+
     private void OpenDiagnostic(string scene)
     {
         if (_normalCampaign)
@@ -1104,31 +877,5 @@ public partial class TraversalHost : Control
             return;
         }
         GetTree().ChangeSceneToFile(scene);
-    }
-    private async void CaptureEvent(string label)
-    {
-        if (_evidence is null)
-            return;
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        System.IO.Directory.CreateDirectory(_evidence);
-        GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(_evidence, label + ".png"));
-    }
-    private async void FinishEventReplay()
-    {
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        if (_evidence is null)
-            throw new InvalidOperationException("Evidence directory required.");
-        System.IO.Directory.CreateDirectory(_evidence);
-        File.WriteAllText(System.IO.Path.Combine(_evidence, "event-replay.json"), JsonSerializer.Serialize(new
-        {
-            frames = _eventFrames,
-            signals = _session.Events!.Signals,
-            input_events = _inputEvents,
-            final = _eventFrames[^1],
-            method = "Godot input events → unchanged product controls → Application → historical executor"
-        }, new JsonSerializerOptions { WriteIndented = true }));
-        GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(_evidence, "event-final.png"));
-        GD.Print($"EVENT_REPLAY_COMPLETE ticks={_eventFrames.Count} locks={_session.Events.Snapshot.LockCount} releases={_session.Events.Snapshot.ReleaseCount}");
-        GetTree().Quit();
     }
 }

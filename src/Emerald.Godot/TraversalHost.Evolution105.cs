@@ -27,7 +27,7 @@ public partial class TraversalHost
             // The evolution fade already closed the battle. A second return
             // clip here would reopen the settled battle over its continuation.
             _battleVisual003.Cancel();
-            PresentBattle003();
+            PresentBattle();
         }
         if (advanced || _evolutionOverlay105?.Visible == true)
             _evolutionOverlay105?.Present(_session.Evolution105);

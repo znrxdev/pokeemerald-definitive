@@ -22,13 +22,13 @@ public partial class TraversalHost
         AssertBattlerFrame(player: true, "slakoth-back.png");
         if (_session.WildMenu?.Phase == "Actions") TrainerProofKey(Key.Z);
         TrainerProofKey(Key.Z);
-        if (LastTurn003()?.Player.YawnStarted != true)
+        if (LastResolvedBattleTurn()?.Player.YawnStarted != true)
             throw new InvalidOperationException("Yawn did not make the opponent drowsy.");
         await ConfirmSlakothTurn("YawnDrowsy");
         TrainerProofKey(Key.Z);
         TrainerProofKey(Key.Right);
         TrainerProofKey(Key.Z);
-        if (LastTurn003() is not { Player.LoafedAround: true, YawnSleepTargets: [1] })
+        if (LastResolvedBattleTurn() is not { Player.LoafedAround: true, YawnSleepTargets: [1] })
             throw new InvalidOperationException("The next turn should show Truant and resolve Yawn.");
         await ConfirmSlakothTurn("TruantLoafing", "YawnSleep");
         await PlayDeveloperBattleToField("slakoth-evolution", "Won", MoveId.Headbutt);

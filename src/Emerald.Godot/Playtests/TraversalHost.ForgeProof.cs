@@ -399,7 +399,7 @@ public partial class TraversalHost
             if (complete()) return;
         }
         throw new InvalidOperationException($"Forge playtest timed out while attempting to {description}. {_session.Snapshot} " +
-            $"Event={_session.Events?.Snapshot.LastResult}, battle={RawBattle003()?.Phase}, " +
+            $"Event={_session.Events?.Snapshot.LastResult}, battle={CurrentBattleSnapshot()?.Phase}, " +
             $"saveMenu={_sourceSave008}, pause={_productPause}, saveBlock={_session.SaveBlockedReason}.");
     }
 
