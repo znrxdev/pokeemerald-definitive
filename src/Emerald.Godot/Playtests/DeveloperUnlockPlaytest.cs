@@ -131,19 +131,21 @@ public partial class DeveloperUnlockPlaytest : Node
         await ChooseFieldEntry(DeveloperText.DevOptions);
         await ChooseListEntry(scenario, DeveloperText.Scenario);
         await ChooseListEntry(scenario, DeveloperText.ReturnToPersonalPlay);
-        await ChooseListEntry(scenario, DeveloperText.ReturnToPersonalPlay);
-        field = await Scene<TraversalHost>(scenario);
-        Require(ReferenceEquals(SessionOwner.Session, personalSession) && SessionOwner.DeveloperScenario is null &&
-            !SessionOwner.HasParkedPersonalSession && PersistentState(personalSession) == unsaved &&
-            personalSession.EffectiveOptions008 == personalSettings.EffectiveOptions &&
-            PersonalPreferences.Load() == personalSettings, "The restored personal session or preferences differed.");
+        field = await ConfirmReturnToPersonalPlay(scenario, personalSession, unsaved);
+        Require(personalSession.EffectiveOptions008 == personalSettings.EffectiveOptions,
+            "The resumed session did not restore its runtime options.");
+        Require(PersonalPreferences.Load() == personalSettings, "The scenario changed personal preferences on disk.");
         await Capture("resumed-unsaved-play");
 
         await Press(Key.F10);
         await ChooseListEntry(field, DeveloperText.System);
-        await ChooseListEntry(field, DeveloperText.DisableDeveloperMode);
-        Require(ReferenceEquals(SessionOwner.Session, personalSession) && PersistentState(personalSession) == unsaved,
+        await HighlightListEntry(field, DeveloperText.DisableDeveloperMode);
+        string beforeDisable = PersistentState(personalSession);
+        Tap(Key.Enter);
+        Require(!SessionOwner.DeveloperAccessEnabled, "Disable Developer Mode did not revoke access.");
+        Require(ReferenceEquals(SessionOwner.Session, personalSession) && PersistentState(personalSession) == beforeDisable,
             "Disabling tools replaced or changed the active personal session.");
+        await NextFrame();
         await AssertLockedField(field);
         await Capture("disabled-pause");
         await UnlockFromField(field);
@@ -154,6 +156,37 @@ public partial class DeveloperUnlockPlaytest : Node
             "Loading a save lost temporary developer access.");
         await Press(Key.Enter);
         Require(FieldMenus().Snapshot.Entries.Contains(DeveloperText.DevOptions), "DEV OPTIONS disappeared after loading.");
+    }
+
+    private async Task<TraversalHost> ConfirmReturnToPersonalPlay(
+        TraversalHost scenario, TraversalSession personal, string unsaved)
+    {
+        var tree = GetTree();
+        string? restored = null;
+
+        // Después de _Ready y antes del siguiente paso de los NPC, incluso en un fotograma lento.
+        void CaptureRestoredField()
+        {
+            if (tree.CurrentScene is TraversalHost && ReferenceEquals(SessionOwner.Session, personal)
+                && personal.SaveBlockedReason is null)
+                restored = PersistentState(personal);
+        }
+
+        tree.SceneChanged += CaptureRestoredField;
+        try
+        {
+            await ChooseListEntry(scenario, DeveloperText.ReturnToPersonalPlay);
+            var field = await Scene<TraversalHost>(scenario);
+            Require(ReferenceEquals(SessionOwner.Session, personal) && SessionOwner.DeveloperScenario is null &&
+                !SessionOwner.HasParkedPersonalSession, "The scenario did not return ownership to personal play.");
+            Require(restored is not null, "Personal play was not ready at the scene change.");
+            Require(restored == unsaved, "Unsaved progress differed at the return to personal play.");
+            return field;
+        }
+        finally
+        {
+            tree.SceneChanged -= CaptureRestoredField;
+        }
     }
 
     private async Task VerifyPersonalPokemonEditor(TraversalHost field, TraversalSession personal)
@@ -369,10 +402,16 @@ public partial class DeveloperUnlockPlaytest : Node
 
     private async Task ChooseListEntry(Node scene, string label)
     {
-        var list = VisibleList(scene);
-        for (int step = 0; Selected(list) != label && step < list.ItemCount; step++) await Press(Key.Down);
-        Require(Selected(list) == label, "Developer menu entry missing: " + label);
+        await HighlightListEntry(scene, label);
         await Press(Key.Enter);
+    }
+
+    private async Task HighlightListEntry(Node scene, string label)
+    {
+        var list = VisibleList(scene);
+        for (int step = 0; Selected(list) != label && step < list.ItemCount; step++)
+            await Press(Key.Down);
+        Require(Selected(list) == label, "Developer menu entry missing: " + label);
     }
 
     private static string Selected(ItemList list) => list.GetItemText(list.GetSelectedItems()[0]);
@@ -403,9 +442,14 @@ public partial class DeveloperUnlockPlaytest : Node
 
     private async Task Press(Key key, uint unicode = 0)
     {
+        Tap(key, unicode);
+        await NextFrame();
+    }
+
+    private static void Tap(Key key, uint unicode = 0)
+    {
         KeyEvent(key, pressed: true, unicode);
         KeyEvent(key, pressed: false, unicode);
-        await NextFrame();
     }
 
     private static void KeyEvent(Key key, bool pressed, uint unicode = 0)
