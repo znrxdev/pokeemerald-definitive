@@ -7,8 +7,8 @@ using File = System.IO.File;
 
 public partial class TraversalHost
 {
-    /// <summary>Explicit visual fixtures using the production view. Not gameplay or a second controller.</summary>
-    private async void RunBattlePresentationProof001()
+    /// <summary>Verifica la presentación con datos fijos sin resolver turnos en la sesión activa.</summary>
+    private async void RunBattlePresentationPlaytest()
     {
         _ready = false;
         _finishing = true;
@@ -25,7 +25,12 @@ public partial class TraversalHost
             });
             string before = State();
             var moves = new[] { MoveId.QuickAttack, MoveId.ThunderPunch, MoveId.DoubleIronBash, MoveId.Absorb }
-                .Select((id, i) => { var m = MoveCatalog.Get(id); return new CampaignMoveView(id, m.Name, i == 2 ? (byte)0 : m.Pp, m.Pp) { Type = m.Type }; }).ToArray();
+                .Select((id, index) =>
+                {
+                    var move = MoveCatalog.Get(id);
+                    byte remaining = index == 2 ? (byte)0 : move.Pp;
+                    return new CampaignMoveView(id, move.Name, remaining, move.Pp) { Type = move.Type };
+                }).ToArray();
             CampaignBattleSnapshot Sample(SpeciesId player, SpeciesId opponent, ushort hp, ushort maximum, int move) => new(
                 "UI_FIXTURE_NOT_GAMEPLAY", 1, "Moves", 0, true, 0, move, "A shared view of the current battle.", player, opponent,
                 100, 84, hp, maximum, 91, 133, moves, null, _session.GameState.RandomState)
@@ -80,6 +85,7 @@ public partial class TraversalHost
                 previous = now;
             }
             var results = new List<object>();
+            var menuArt = new SourceMenuArt001();
             foreach (var (name, snapshot) in cases)
             {
                 _trainerOverlay.Present(snapshot);
@@ -87,20 +93,12 @@ public partial class TraversalHost
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                 var geometry = JsonSerializer.SerializeToElement(_trainerOverlay.Geometry);
-                var violations = geometry.EnumerateArray().Where(row => !(row.GetProperty("kind").GetString() switch
-                {
-                    "battler" => row.GetProperty("withinSafeArea").GetBoolean() && !row.GetProperty("intersectsCommands").GetBoolean() && row.GetProperty("nativeScale").GetInt32() == 1
-                        && row.GetProperty("intentionalForegroundOcclusion").GetInt32() == (row.GetProperty("player").GetBoolean() ? 2 : 0),
-                    "text" => row.GetProperty("withinScreen").GetBoolean() && row.GetProperty("measured").GetInt32() <= row.GetProperty("budget").GetInt32(),
-                    "hud" => row.GetProperty("measuredName").GetInt32() <= row.GetProperty("nameWidth").GetInt32(),
-                    "action" => row.GetProperty("withinActionWindow").GetBoolean() && row.GetProperty("index").GetInt32() is >= 0 and <= 3,
-                    "actionWindows" => BattleLayout001.Commands.Contains(JsonSerializer.Deserialize<BattleRect>(row.GetProperty("prompt"))) && BattleLayout001.Commands.Contains(JsonSerializer.Deserialize<BattleRect>(row.GetProperty("options"))) && row.GetProperty("options").GetProperty("X").GetInt32() == 120,
-                    "moveCell" => row.GetProperty("withinWindow").GetBoolean()
-                        && row.GetProperty("index").GetInt32() is >= 0 and <= 3
-                        && (!row.GetProperty("selected").GetBoolean() || row.GetProperty("occupied").GetBoolean()),
-                    "continueArrow" => row.GetProperty("sourceY").GetInt32() is >= 0 and <= 8,
-                    _ => false
-                })).ToArray();
+                var violations = geometry.EnumerateArray()
+                    .Where(row => !ValidBattleGeometry(row, menuArt))
+                    .ToArray();
+                if (snapshot == first && _trainerOverlay.MoveInfoKey013 is not null &&
+                    !geometry.EnumerateArray().Any(row => row.GetProperty("kind").GetString() == "moveInfoHint"))
+                    throw new InvalidOperationException("The move information key was not displayed.");
                 if (violations.Length > 0)
                     throw new InvalidOperationException($"Visual geometry failed: {name} {JsonSerializer.Serialize(violations)}");
                 _viewport.GetTexture().GetImage().SavePng(Path.Combine(_evidence, name + "-view.png"));
@@ -141,6 +139,53 @@ public partial class TraversalHost
             GD.Print("BATTLE_PRESENTATION001 PASS visual fixtures; no gameplay claim");
             GetTree().Quit();
         }
-        catch (Exception ex) { Fail(ex); }
+        catch (Exception ex)
+        {
+            Fail(ex);
+        }
+    }
+
+    private static bool ValidBattleGeometry(JsonElement row, SourceMenuArt001 menuArt)
+    {
+        int Number(string name) => row.GetProperty(name).GetInt32();
+        bool Flag(string name) => row.GetProperty(name).GetBoolean();
+
+        return row.GetProperty("kind").GetString() switch
+        {
+            "battler" => Flag("withinSafeArea") && !Flag("intersectsCommands") && Number("nativeScale") == 1
+                && Number("intentionalForegroundOcclusion") == (Flag("player") ? 2 : 0),
+            "text" => Flag("withinScreen") && Number("measured") <= Number("budget"),
+            "hud" => Number("measuredName") <= Number("nameWidth"),
+            "action" => Flag("withinActionWindow") && Number("index") is >= 0 and <= 3,
+            "actionWindows" => BattleLayout001.Commands.Contains(row.GetProperty("prompt").Deserialize<BattleRect>())
+                && BattleLayout001.Commands.Contains(row.GetProperty("options").Deserialize<BattleRect>())
+                && row.GetProperty("options").GetProperty("X").GetInt32() == BattleLayout001.ActionMenu.X,
+            "moveCell" => Flag("withinWindow") && Number("index") is >= 0 and <= 3
+                && (!Flag("selected") || Flag("occupied")),
+            "moveInfoHint" => MoveInfoKeyFits(row, menuArt),
+            "continueArrow" => Number("sourceY") is >= 0 and <= 8,
+            _ => false
+        };
+    }
+
+    private static bool MoveInfoKeyFits(JsonElement row, SourceMenuArt001 menuArt)
+    {
+        string? label = row.GetProperty("label").GetString();
+        string? key = row.GetProperty("key").GetString();
+        if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(key))
+            return false;
+
+        var cap = row.GetProperty("keycap");
+        var bounds = new BattleRect(cap.GetProperty("x").GetInt32(), cap.GetProperty("y").GetInt32(),
+            cap.GetProperty("width").GetInt32(), cap.GetProperty("height").GetInt32());
+
+        // Los glifos de la fuente pequeña tienen cuatro filas transparentes encima de la tinta.
+        const int blankRows = 4;
+        const int inkHeight = 7;
+        int width = menuArt.Measure(label, "small");
+        var ink = new BattleRect(row.GetProperty("keyLeft").GetInt32(),
+            row.GetProperty("keyTop").GetInt32() + blankRows, width, inkHeight);
+        return bounds == new BattleRect(6, 78, 14, 7) && bounds.Contains(ink) && width > 0
+            && label == BattleLayout001.Fit(key.ToUpperInvariant(), bounds.Width - 1, text => menuArt.Measure(text, "small"));
     }
 }

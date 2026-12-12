@@ -103,7 +103,7 @@ public partial class TraversalHost
         }
         if (args.Contains("--battle-presentation-proof"))
         {
-            RunBattlePresentationProof001();
+            RunBattlePresentationPlaytest();
             return;
         }
         GD.Print($"TRAVERSAL_READY original avatar; Application→World; maps={_maps.Count}; fixed ticks=60; no Godot collision authority");
