@@ -51,6 +51,18 @@ public partial class BootHost
         return true;
     }
 
+    private Image CaptureFrontendSurface(Control surface)
+    {
+        // La captura es física. En una ventana redimensionada, las coordenadas
+        // lógicas del Control todavía necesitan la transformación del viewport.
+        using var screen = GetViewport().GetTexture().GetImage();
+        var transform = GetViewport().GetStretchTransform() * surface.GetGlobalTransformWithCanvas();
+        var region = new Rect2I((Vector2I)transform.Origin.Round(), (Vector2I)(surface.Size * transform.Scale).Round());
+        var crop = screen.GetRegion(region);
+        crop.Resize((int)surface.Size.X, (int)surface.Size.Y, Image.Interpolation.Nearest);
+        return crop;
+    }
+
     private async void CaptureStartup(string name)
     {
         if (_evidence is null || !_startupCaptures.Add(name))
@@ -62,10 +74,7 @@ public partial class BootHost
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             Directory.CreateDirectory(_evidence);
             Control surface = _opening is { Visible: true } opening ? opening : _canvas;
-            using var screen = GetViewport().GetTexture().GetImage();
-            var region = new Rect2I((Vector2I)surface.Position, (Vector2I)(surface.Size * surface.Scale));
-            using var crop = screen.GetRegion(region);
-            crop.Resize((int)surface.Size.X, (int)surface.Size.Y, Image.Interpolation.Nearest);
+            using var crop = CaptureFrontendSurface(surface);
             var result = crop.SavePng(Path.Combine(_evidence, "startup-" + name + ".png"));
             if (result != Error.Ok)
                 throw new IOException($"Could not save startup capture {name} ({result}).");
@@ -82,14 +91,30 @@ public partial class BootHost
 
     private void DriveOpeningPlaytest(OpeningSequence opening, FrontendPhase phase)
     {
+        if (_startupValidation == "opening-film")
+        {
+            RecordOpening(opening);
+            return;
+        }
+
+        if (TestingOpening)
+        {
+            DriveOpeningCheck(opening, phase);
+            return;
+        }
         if (phase == FrontendPhase.Opening)
         {
             if (_startupValidation == "write")
             {
-                // Keep the historical evidence names. The visible opening runs
-                // on its own clock while the frontend session is paused.
+                // Conservamos los nombres de captura que leen los verificadores históricos.
                 string? capture = (opening.Scene, opening.SceneTick) switch
                 {
+                    (OpeningScene.Forest, 296) => "intro-Forest",
+                    (OpeningScene.Journey, 436) => "intro-Journey",
+                    (OpeningScene.Undertow, 104) => "intro-Reflection",
+                    (OpeningScene.Collision, 86) => "intro-Conflict",
+                    (OpeningScene.Clouds, 76) => "intro-Storm",
+                    (OpeningScene.Kyogre, 78) => "intro-Sea",
                     (OpeningScene.Ride, 250) => "intro-Riders",
                     (OpeningScene.Groudon, 90) => "intro-Legends",
                     (OpeningScene.Rayquaza, 75) => "intro-Rayquaza",
@@ -114,16 +139,10 @@ public partial class BootHost
         if (snapshot.Tick > StartupTickBudget)
             throw new InvalidOperationException($"Startup proof stalled at {snapshot.Phase} during {_startupStep}.");
 
-        if (snapshot.Phase == FrontendPhase.Opening)
+        // ProcessOpening consume Opening y Title antes de que se llegue a este método.
+        if (TestingOpening)
         {
-            if (_session.Opening.TickCount % 180 == 40)
-                CaptureStartup("intro-" + _session.Opening.Scene);
-            return;
-        }
-        if (snapshot.Phase == FrontendPhase.Title)
-        {
-            if (!CaptureBeforeInput("title") && snapshot.Tick % StartupInputInterval == 0)
-                ProofAction(GameAction001.Start);
+            CheckMenuHandoff(snapshot.Phase);
             return;
         }
 
