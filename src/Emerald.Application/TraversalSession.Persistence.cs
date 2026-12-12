@@ -8,45 +8,103 @@ public sealed partial class TraversalSession
     private EventContentCatalog? _persistentContent;
     private TrainerCampaignConfiguration098? _persistentTrainers;
 
-    public string? SaveBlockedReason => _developerLevelUp is not null ? "A level-up move decision is unsettled."
-        : EvolutionOwnsInput105 ? "An evolution is unsettled." : SurfOwnsInput002 ? "A source Surf field effect is unsettled." : Events?.Menus001?.IsOpen == true ? "A campaign menu owns the controls." : RecoveryOwnsInput ? "Original whiteout recovery is unsettled." : WildOwnsInput || _wildNeutral ? "A wild battle or its input return boundary is unsettled." : Events?.Fanfare?.Snapshot?.TaskActive == true ? "A source fanfare task is still active." : _lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true
-        ? "A campaign entry callback or truck scene is unsettled."
-        : _objects.RetainedConnectedActors002.Count != 0 ? "A connected source scene still owns actors from its original map."
-        : Events?.WallyTutorial002?.IsActive == true ? "Wally's temporary tutorial resources have not returned."
-        : _objects.ActiveObjects.Any(a => a.IsInvisible) ? "A source actor is hidden by an unfinished scene."
-        : !IsCampaign && Party.Slots.Any(p => p?.OriginalTrainerId is not null) ? "Per-mon ownership requires the explicit campaign save contract."
-        : GameState.IsPlayerIdentityInitializationPending
-        ? "Player identity initialization is incomplete; finish the new-game boundary before saving."
-        : Events?.IsActive == true || Events?.Snapshot.InputLocked == true
-        ? "An event or battle is active; finish the interaction before saving."
-        : _remaining != 0 || _warpTicks != 0 || _warpNeutral
-            ? "Movement or a map transition is not settled."
-            : Events?.TrainerBattles?.Phase is TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.Active or TrainerCampaignPhase098.DefeatText
-                ? "A trainer result is not confirmed."
-                : _world.IsPlayerHidden ? "The player is hidden by an unfinished scene." : null;
+    /// <summary>
+    /// Guardar y cargar muestran el primer bloqueo. El orden importa cuando se solapan
+    /// dos estados, por ejemplo durante la evolución al terminar un combate.
+    /// </summary>
+    public string? SaveBlockedReason
+    {
+        get
+        {
+            if (_developerLevelUp is not null)
+                return "A level-up move decision is unsettled.";
+            if (EvolutionOwnsInput105)
+                return "An evolution is unsettled.";
+            if (SurfOwnsInput002)
+                return "A source Surf field effect is unsettled.";
+            if (Events?.Menus001?.IsOpen == true)
+                return "A campaign menu owns the controls.";
+            if (RecoveryOwnsInput)
+                return "Original whiteout recovery is unsettled.";
+            if (WildOwnsInput || _wildNeutral)
+                return "A wild battle or its input return boundary is unsettled.";
+
+            if (Events?.Fanfare?.Snapshot?.TaskActive == true)
+                return "A source fanfare task is still active.";
+            if (_lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true)
+                return "A campaign entry callback or truck scene is unsettled.";
+            if (_objects.RetainedConnectedActors002.Count != 0)
+                return "A connected source scene still owns actors from its original map.";
+            if (Events?.WallyTutorial002?.IsActive == true)
+                return "Wally's temporary tutorial resources have not returned.";
+            if (_objects.ActiveObjects.Any(actor => actor.IsInvisible))
+                return "A source actor is hidden by an unfinished scene.";
+
+            if (!IsCampaign && Party.Slots.Any(member => member?.OriginalTrainerId is not null))
+                return "Per-mon ownership requires the explicit campaign save contract.";
+            if (GameState.IsPlayerIdentityInitializationPending)
+                return "Player identity initialization is incomplete; finish the new-game boundary before saving.";
+
+            if (Events?.IsActive == true || Events?.Snapshot.InputLocked == true)
+                return "An event or battle is active; finish the interaction before saving.";
+            if (_remaining != 0 || _warpTicks != 0 || _warpNeutral)
+                return "Movement or a map transition is not settled.";
+            if (Events?.TrainerBattles?.Phase is TrainerCampaignPhase098.Intro
+                or TrainerCampaignPhase098.Active or TrainerCampaignPhase098.DefeatText)
+                return "A trainer result is not confirmed.";
+            if (_world.IsPlayerHidden)
+                return "The player is hidden by an unfinished scene.";
+
+            return null;
+        }
+    }
 
     public GameSaveStateV1 CaptureGameSave()
     {
         if (SaveBlockedReason is { } reason)
             throw new InvalidOperationException(reason);
+
         var bag = GameState.Inventory.CaptureCheckpoint104();
         var rng = GameState.RandomState;
-        var state = new GameSaveStateV1(Party.Slots.Select(ToSaved).ToArray(), Party.ActiveSlot,
+        var state = new GameSaveStateV1(
+            Party.Slots.Select(ToSaved).ToArray(),
+            Party.ActiveSlot,
             new(bag.DistinctItemCapacity, bag.SourcePocketProfile133,
-                bag.Items.OrderBy(p => p.Key).Select(p => new SavedItemV1((ushort)p.Key, p.Value)).ToArray()),
-            GameState.Wallet.Money, new(rng.A, rng.B, rng.C, rng.Counter, rng.Stream),
-            _world.CapturePersistentState(), _objects.CapturePersistentState());
+                bag.Items.OrderBy(pair => pair.Key).Select(pair => new SavedItemV1((ushort)pair.Key, pair.Value)).ToArray()),
+            GameState.Wallet.Money,
+            new(rng.A, rng.B, rng.C, rng.Counter, rng.Stream),
+            _world.CapturePersistentState(),
+            _objects.CapturePersistentState());
+
         GameSaveValidation.Validate(state, Catalogue, bag.SourceStacks008);
         return state;
     }
 
     public TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state)
-        => CreateGameSaveCandidate(state, null);
+        => CreateGameSaveCandidate(state, identity: null);
 
+    // Al guardar, GameSaveStore descarta el candidato tras comprobar el archivo temporal.
+    // Al cargar, el host sustituye la sesión activa solo si se restauraron todos los datos.
     internal TraversalSession CreateGameSaveCandidate(DecodedGameSave001 saved, bool advanceBerryTime002 = true)
     {
-        var candidate = CreateGameSaveCandidate(saved.Domain, saved.PlayerIdentity, saved.Campaign, saved.Services, saved.Acquisition,
-            saved.BagStacks008, saved.CampaignBerries002, advanceBerryTime002, saved.PokedexPreferences002, saved.EasyChatProfile002, saved.WrittenMail002, saved.RegisteredKeyItem002, saved.LastBerryUpdateSeconds002, saved.Questionnaire002, saved.DailyState002, saved.Television002);
+        var candidate = CreateGameSaveCandidate(
+            state: saved.Domain,
+            identity: saved.PlayerIdentity,
+            campaign: saved.Campaign,
+            services: saved.Services,
+            acquisition: saved.Acquisition,
+            stacks008: saved.BagStacks008,
+            campaignBerries002: saved.CampaignBerries002,
+            advanceBerryTime002: advanceBerryTime002,
+            pokedexPreferences002: saved.PokedexPreferences002,
+            easyChatProfile002: saved.EasyChatProfile002,
+            writtenMail002: saved.WrittenMail002,
+            registeredKeyItem002: saved.RegisteredKeyItem002,
+            lastBerryUpdateSeconds002: saved.LastBerryUpdateSeconds002,
+            questionnaire002: saved.Questionnaire002,
+            dailyState002: saved.DailyState002,
+            television002: saved.Television002);
+
         if (saved.AbilitySlots105 is { } slots)
             CampaignEvolutionCodec105.Restore(candidate, slots);
         if (saved.AbilityKnowledge107 is { } knowledge)
@@ -56,10 +114,27 @@ public sealed partial class TraversalSession
         return candidate;
     }
 
-    internal TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state, PlayerTrainerIdentity001? identity, CampaignStateV1? campaign = null, CampaignServicesState005? services = null, CampaignAcquisitionCheckpoint006? acquisition = null, InventoryStack008[]? stacks008 = null, CampaignStateV2? campaignBerries002 = null, bool advanceBerryTime002 = true, PokedexSettings002? pokedexPreferences002 = null, EasyChatProfile002? easyChatProfile002 = null, SavedCampaignMail002? writtenMail002 = null, ItemId? registeredKeyItem002 = null, long? lastBerryUpdateSeconds002 = null, QuestionnaireAnswer002? questionnaire002 = null, CampaignDailyState002? dailyState002 = null, TelevisionState002? television002 = null)
+    internal TraversalSession CreateGameSaveCandidate(
+        GameSaveStateV1 state,
+        PlayerTrainerIdentity001? identity,
+        CampaignStateV1? campaign = null,
+        CampaignServicesState005? services = null,
+        CampaignAcquisitionCheckpoint006? acquisition = null,
+        InventoryStack008[]? stacks008 = null,
+        CampaignStateV2? campaignBerries002 = null,
+        bool advanceBerryTime002 = true,
+        PokedexSettings002? pokedexPreferences002 = null,
+        EasyChatProfile002? easyChatProfile002 = null,
+        SavedCampaignMail002? writtenMail002 = null,
+        ItemId? registeredKeyItem002 = null,
+        long? lastBerryUpdateSeconds002 = null,
+        QuestionnaireAnswer002? questionnaire002 = null,
+        CampaignDailyState002? dailyState002 = null,
+        TelevisionState002? television002 = null)
     {
         if (SaveBlockedReason is { } reason)
             throw new InvalidOperationException("Load unavailable: " + reason);
+
         GameSaveValidation.Validate(state, Catalogue, stacks008);
         bool isCampaign = campaign is not null || campaignBerries002 is not null;
         if (campaign is not null && campaignBerries002 is not null)
@@ -68,43 +143,49 @@ public sealed partial class TraversalSession
             throw new InvalidDataException("Exact berry time requires a campaign clock.");
         if (isCampaign && identity is null)
             throw new InvalidDataException("Campaign identity absent.");
+
         var party = PartyState.FromPersistentState(state.Party.Select(FromSaved).ToArray(), state.ActiveSlot);
-        var items = state.Inventory.Items.ToDictionary(i => (ItemId)i.Id, i => i.Count);
-        if (services is not null)
-        {
-            if (!isCampaign || services.BagOrder is not { } order || order.Length != items.Count ||
-                !items.Keys.Select(id => (ushort)id).ToHashSet().SetEquals(order))
-                throw new InvalidDataException("Campaign bag order must contain each saved item exactly once.");
-            items = order.ToDictionary(id => (ItemId)id, id => items[(ItemId)id]);
-        }
-        var bag = InventoryState.FromCheckpoint104(new(state.Inventory.DistinctItemCapacity, items)
-        {
-            SourcePocketProfile133 = state.Inventory.SourcePocketProfile,
-            SourceStacks008 = stacks008
-        });
-        var r = state.WorldRandom;
-        var owned = new ApplicationGameState(party, new(r.A, r.B, r.C, r.Counter, r.Stream), new(state.Money), bag);
-        owned.RestorePlayerIdentity(identity);
+        var bag = RestoreInventory(state.Inventory, stacks008, services, isCampaign);
+        var rng = state.WorldRandom;
+        var gameState = new ApplicationGameState(
+            party, new(rng.A, rng.B, rng.C, rng.Counter, rng.Stream), new(state.Money), bag);
+        gameState.RestorePlayerIdentity(identity);
+
         if (dailyState002 is not null && campaignBerries002 is null)
             throw new InvalidDataException("Daily state requires the explicit campaign clock.");
-        owned.DailyState002 = dailyState002;
-        if (television002 is not null && (dailyState002 is null || state.World.Flags.Contains("FLAG_SYS_GAME_CLEAR") ||
-            !state.World.Variables.TryGetValue(TelevisionSteps002, out int steps) || steps is < 0 or > 0xFFFFFF))
+        gameState.DailyState002 = dailyState002;
+
+        var world = state.World;
+        if (television002 is not null && (dailyState002 is null ||
+            world.Flags.Contains("FLAG_SYS_GAME_CLEAR") ||
+            !world.Variables.TryGetValue(TelevisionSteps002, out int steps) ||
+            steps is < 0 or > 0xFFFFFF))
             throw new InvalidDataException("TV records require explicit opening daily/step owners.");
-        owned.Television002 = television002;
+        gameState.Television002 = television002;
+
         if (registeredKeyItem002 is not null && campaignBerries002 is null)
             throw new InvalidDataException("Registered Key Items require the V10 campaign contract.");
-        owned.RestoreRegisteredKeyItem002(registeredKeyItem002);
+        gameState.RestoreRegisteredKeyItem002(registeredKeyItem002);
+
         if (pokedexPreferences002 is not null)
         {
             if (campaignBerries002 is null || acquisition?.Pokedex is null)
                 throw new InvalidDataException("Pokédex preferences require the explicit V7 campaign owner.");
-            owned.RememberPokedexPreferences002(pokedexPreferences002);
+            gameState.RememberPokedexPreferences002(pokedexPreferences002);
         }
-        var world = state.World;
-        var candidate = new TraversalSession(Catalogue, world.Map, world.X, world.Y, world.Facing,
-            eventContent: _persistentContent, warpResources: _warpResources, gameState: owned, trainers: isCampaign ? TrainerCampaignConfiguration098.SemanticV1() : _persistentTrainers, mapScripts: _mapScripts, doors: _doors, options: _options, deferLifecycle: true, clockState: Events?.ClockState.Fork002());
-        // Todos los pasos afectan solo al candidato; el host cambia el owner al final.
+
+        var candidate = new TraversalSession(
+            Catalogue, world.Map, world.X, world.Y, world.Facing,
+            eventContent: _persistentContent,
+            warpResources: _warpResources,
+            gameState: gameState,
+            trainers: isCampaign ? TrainerCampaignConfiguration098.SemanticV1() : _persistentTrainers,
+            mapScripts: _mapScripts,
+            doors: _doors,
+            options: _options,
+            deferLifecycle: true,
+            clockState: Events?.ClockState.Fork002());
+
         candidate._world.RestorePersistentState(world);
         if (campaign is not null)
             candidate.RestoreCampaignState(campaign, state);
@@ -112,59 +193,99 @@ public sealed partial class TraversalSession
             candidate.RestoreCampaignStateV2(campaignBerries002, state, lastBerryUpdateSeconds002);
         if (services is not null)
             candidate.RestoreCampaignServices005(services);
+
         if (questionnaire002 is not null)
         {
             questionnaire002.Validate();
-            if (campaignBerries002 is null || owned.CampaignServices005 is not { } questionnaireOwner)
+            if (campaignBerries002 is null || gameState.CampaignServices005 is not { } questionnaireOwner)
                 throw new InvalidDataException("A questionnaire requires the explicit campaign owner.");
             questionnaireOwner.Questionnaire002 = questionnaire002;
         }
+
         if (writtenMail002 is not null)
-        {
-            if (campaignBerries002 is null || owned.CampaignServices005 is not { } mailOwner ||
-                writtenMail002.Party.Length != PartyState.MaxPartySize ||
-                writtenMail002.Mailbox.Length != CampaignServicesStateOwner005.MailboxCapacity002)
-                throw new InvalidDataException("Written mail requires its V9 campaign slots.");
-            for (int slot = 0; slot < PartyState.MaxPartySize; slot++)
-                if (writtenMail002.Party[slot] is { } saved)
-                    candidate.Party.UpdateSlot(slot, member => member with { HeldMail002 = saved.ToLetter() });
-            for (int slot = 0; slot < mailOwner.Mailbox002.Length; slot++)
-                mailOwner.Mailbox002[slot] = writtenMail002.Mailbox[slot]?.ToLetter();
-        }
+            candidate.RestoreWrittenMail(writtenMail002, hasCampaignClock: campaignBerries002 is not null);
+
         if (easyChatProfile002 is not null)
         {
             easyChatProfile002.Validate();
-            if (campaignBerries002 is null || owned.CampaignServices005 is not { } profileOwner ||
+            if (campaignBerries002 is null || gameState.CampaignServices005 is not { } profileOwner ||
                 !world.Flags.Contains(CampaignEasyChatSaveCodec002.ProfileFlag, StringComparer.Ordinal))
                 throw new InvalidDataException("Easy Chat profile requires its V8 campaign owner and flag.");
             profileOwner.EasyChatProfile002 = easyChatProfile002;
         }
+
         if (acquisition is not null)
         {
-            if (owned.CampaignServices005 is not { } owner)
+            if (gameState.CampaignServices005 is not { } owner)
                 throw new InvalidDataException("Acquisition requires campaign services.");
             owner.Acquisition006 = CampaignAcquisitionState006.FromCheckpoint(acquisition,
                 world.Flags.Contains("FLAG_SYS_POKEDEX_GET"));
         }
-        candidate.EnterMap(restoreStable: true);
-        candidate._objects.RestorePersistentState(state.Actors);
-        candidate._world.RestorePersistentState(world);
-        if (campaign is not null)
-            candidate._world.RestoreSceneState(campaign.Scene);
-        if (campaignBerries002 is not null)
-        {
-            candidate._world.RestoreSceneStateV2(campaignBerries002.Scene);
-            // EnterMap restores actors and source scene metadata. Offline time
-            // runs only after that final restore, never before it can be erased.
-            if (advanceBerryTime002)
-                candidate.ProcessBerryTime002();
-        }
-        candidate._from = candidate._to = candidate._world.Position;
-        if (!isCampaign)
-            candidate._lifecycle = null;
-        else
-            candidate._lifecycle?.RestoreSettledEntry();
+
+        candidate.RestoreMapEntry(state, campaign, campaignBerries002, advanceBerryTime002);
         return candidate;
+    }
+
+    private static InventoryState RestoreInventory(
+        SavedInventoryV1 inventory, InventoryStack008[]? stacks, CampaignServicesState005? services, bool isCampaign)
+    {
+        // El archivo enumera los objetos por ID. La campaña conserva por separado su orden en la mochila.
+        var items = inventory.Items.ToDictionary(item => (ItemId)item.Id, item => item.Count);
+        if (services is not null)
+        {
+            if (!isCampaign || services.BagOrder is not { } order || order.Length != items.Count ||
+                !items.Keys.Select(id => (ushort)id).ToHashSet().SetEquals(order))
+                throw new InvalidDataException("Campaign bag order must contain each saved item exactly once.");
+            items = order.ToDictionary(id => (ItemId)id, id => items[(ItemId)id]);
+        }
+
+        return InventoryState.FromCheckpoint104(new(inventory.DistinctItemCapacity, items)
+        {
+            SourcePocketProfile133 = inventory.SourcePocketProfile,
+            SourceStacks008 = stacks
+        });
+    }
+
+    private void RestoreWrittenMail(SavedCampaignMail002 mail, bool hasCampaignClock)
+    {
+        if (!hasCampaignClock || GameState.CampaignServices005 is not { } services ||
+            mail.Party.Length != PartyState.MaxPartySize ||
+            mail.Mailbox.Length != CampaignServicesStateOwner005.MailboxCapacity002)
+            throw new InvalidDataException("Written mail requires its V9 campaign slots.");
+
+        for (int slot = 0; slot < PartyState.MaxPartySize; slot++)
+        {
+            if (mail.Party[slot] is { } saved)
+                Party.UpdateSlot(slot, member => member with { HeldMail002 = saved.ToLetter() });
+        }
+
+        for (int slot = 0; slot < services.Mailbox002.Length; slot++)
+            services.Mailbox002[slot] = mail.Mailbox[slot]?.ToLetter();
+    }
+
+    private void RestoreMapEntry(
+        GameSaveStateV1 state, CampaignStateV1? campaign, CampaignStateV2? campaignWithClock, bool advanceBerryTime)
+    {
+        // EnterMap vuelve a crear los actores y reinicia datos del mapa. Reaplicamos el estado
+        // guardado antes de calcular cuánto tiempo pasó fuera del juego.
+        EnterMap(restoreStable: true);
+        _objects.RestorePersistentState(state.Actors);
+        _world.RestorePersistentState(state.World);
+        if (campaign is not null)
+            _world.RestoreSceneState(campaign.Scene);
+        if (campaignWithClock is not null)
+        {
+            _world.RestoreSceneStateV2(campaignWithClock.Scene);
+            if (advanceBerryTime)
+                ProcessBerryTime002();
+        }
+
+        _to = _world.Position;
+        _from = _to;
+        if (campaign is null && campaignWithClock is null)
+            _lifecycle = null;
+        else
+            _lifecycle?.RestoreSettledEntry();
     }
 
     private static SavedPokemonV1? ToSaved(PartyPokemon? member)

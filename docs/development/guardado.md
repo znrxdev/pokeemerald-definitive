@@ -2,9 +2,20 @@
 
 `WorldState` conserva posición, orientación, variables y banderas del mundo. `ApplicationGameState` reúne el equipo, inventario, cartera, identidad del entrenador y datos de campaña. `TraversalSession` coordina ambos. En Godot, `OverworldSessionOwner` mantiene la sesión activa y puede aparcar la partida al entrar deliberadamente en un escenario.
 
-Al guardar, [TraversalSession.Persistence.cs](../../src/Emerald.Application/TraversalSession.Persistence.cs) comprueba `SaveBlockedReason` y `CaptureGameSave` toma el estado estable. [GameSaveStore.Save](../../src/Emerald.Application/GameSaveStore.cs) codifica y comprueba los datos antes de publicar el archivo mediante un temporal. El guardado de campaña incluye su identidad y datos de servicios en el sobre versionado. La ranura habitual se llama `gamesave-v1.json`. [Formato y validación](../../src/Emerald.Application/GameSaveV2Identity.cs) · [Reglas del guardado](../../src/Emerald.Application/GameSaveValidation.cs)
+## Investigar un bloqueo
 
-Desde **Continue**, [BootHost.StartContinue](../../src/Emerald.Godot/BootHost.cs) transfiere la solicitud al host de campo. `GameSaveStore.Load` lee el sobre, valida sus datos y pide a `CreateGameSaveCandidate` que construya una sesión compatible. Observa `GameLoadResult.Reason` en caso de rechazo y la posición del `Candidate` cuando la carga se acepta.
+Guardar y cargar consultan [TraversalSession.SaveBlockedReason](../../src/Emerald.Application/TraversalSession.Persistence.cs). Pon un punto de interrupción en el `return` del mensaje que ves. Si coinciden varias condiciones, gana la primera. Un valor `null` indica que la sesión permite intentar la operación.
+
+Puedes depurar [SaveBlockingTests](../../tests/Emerald.Application.Tests/SaveBlockingTests.cs) para seguir un ejemplo. Al vencer en un combate salvaje, la evolución puede tener el control mientras el combate aún espera el resultado. Primero verás el motivo de evolución. Cuando termine, `WildRequiresNeutralInput` seguirá bloqueando el guardado hasta que el jugador suelte los controles.
+
+## Seguir una partida desde el archivo hasta el mapa
+
+1. Al guardar, `CaptureGameSave` reúne los datos estables. [GameSaveStore.Save](../../src/Emerald.Application/GameSaveStore.cs) escribe un temporal, lo vuelve a leer y construye una sesión candidata con `advanceBerryTime002: false`. Descarta esa sesión después de verificarla. Solo entonces publica el archivo en la ranura, normalmente `gamesave-v1.json`.
+2. Al elegir **Continue**, [BootHost.StartContinue](../../src/Emerald.Godot/BootHost.cs) envía la solicitud al host de campo. `GameSaveStore.Load` decodifica el archivo y llama a la misma sobrecarga de `CreateGameSaveCandidate`. Examina `saved.SchemaVersion` para conocer la versión del formato.
+3. Dentro del candidato, `RestoreInventory` recupera el orden de la mochila. `RestoreMapEntry` entra en el mapa, repone los actores y restaura la escena. Si la campaña incluye un reloj, la carga aplica en ese momento el tiempo transcurrido para las bayas.
+4. En [TraversalHost.ApplyGameSaveStartup](../../src/Emerald.Godot/TraversalHost.GameSave.cs), inspecciona `result.Reason` si falló la carga. Si tuvo éxito, compara `result.Candidate.WorldSnapshot.Position` con la posición guardada antes de que el host asigne `_session`. Una recarga desde el campo hace el cambio en `HandleGameSaveKey` y actualiza también `OverworldSessionOwner.Session`.
+
+[Formato de la partida](../../src/Emerald.Application/GameSaveV2Identity.cs) · [Reglas de validación](../../src/Emerald.Application/GameSaveValidation.cs)
 
 ## Elegir el espacio de guardado
 
@@ -15,4 +26,4 @@ Desde **Continue**, [BootHost.StartContinue](../../src/Emerald.Godot/BootHost.cs
 | Escenarios y Forge | El modo de desarrollo usa su subdirectorio. `ResolveForge` además incluye el ID del paquete y usa `world.json`. |
 | Automatización | `tools/run_private_godot.py` asigna un directorio temporal y permite reutilizarlo para una recarga. |
 
-Pon breakpoints en [GameLaunchStorage.Resolve](../../src/Emerald.Application/GameLaunchStorage.cs), `GameSaveStore.Save` y `CreateGameSaveCandidate`. Comprueba las rutas de guardado y preferencias antes de cambiar datos. Developer Mode vive en el dueño de la sesión durante el proceso. El guardado mantiene las versiones, los IDs de mapa y las claves que necesita una sesión posterior.
+Comprueba las rutas de guardado y preferencias en [GameLaunchStorage.Resolve](../../src/Emerald.Application/GameLaunchStorage.cs) antes de cambiar datos. Desbloquear Developer Mode conserva la sesión y sus rutas. El permiso dura hasta que se desactiva o se cierra el proceso.
