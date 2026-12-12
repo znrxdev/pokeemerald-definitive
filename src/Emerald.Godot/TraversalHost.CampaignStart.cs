@@ -50,8 +50,8 @@ public partial class TraversalHost
         if (!_normalCampaign)
             return;
         foreach (var child in GetChildren())
-        if (child is Control control)
-            control.Visible = false;
+            if (child is Control control)
+                control.Visible = false;
         _picture.GetParent().RemoveChild(_picture);
         AddChild(_picture);
         _picture.Visible = true;
@@ -248,8 +248,8 @@ public partial class TraversalHost
             _drawnCampaignMetatiles.Remove(old);
         }
         foreach (var change in _session.MetatileChanges)
-        if (_drawnCampaignMetatiles.Add(change))
-            ApplySourceMetatile(change.Position.Map, change.Position.X, change.Position.Y, change.MetatileId);
+            if (_drawnCampaignMetatiles.Add(change))
+                ApplySourceMetatile(change.Position.Map, change.Position.X, change.Position.Y, change.MetatileId);
         var effects = (_session.Events?.Emotes ?? []).ToDictionary(e => $"{e.ExecutionId}:{e.ObjectId}:{e.StartTick}");
         foreach (string key in _campaignEmotes.Keys.Where(k => !effects.ContainsKey(k)).ToArray())
         {

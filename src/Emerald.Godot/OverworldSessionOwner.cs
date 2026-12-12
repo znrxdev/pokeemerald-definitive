@@ -12,10 +12,10 @@ public partial class OverworldSessionOwner : Node
 
     // El dominio puede sobrevivir a la sustitución del nodo visual mientras hay una continuación pendiente.
     public TraversalSession? Session { get; set; }
-    public PlayerProfile? NewGameProfile {get;set;}
-    public GameOptions? Options {get;set;}
-    public GameKeyBindings001? Bindings {get;set;}
-    public bool RequestedContinue {get;set;}
+    public PlayerProfile? NewGameProfile { get; set; }
+    public GameOptions? Options { get; set; }
+    public GameKeyBindings001? Bindings { get; set; }
+    public bool RequestedContinue { get; set; }
     public bool DeveloperAccessEnabled { get; private set; }
     public bool DeveloperLauncherFrontend { get; private set; }
     public bool HasParkedPersonalSession => _personal is not null;
@@ -27,7 +27,8 @@ public partial class OverworldSessionOwner : Node
 
     internal void ResolveNativeCampaign()
     {
-        if (_nativeCampaignResolved) return;
+        if (_nativeCampaignResolved)
+            return;
         string installation = OS.HasFeature("editor") ? ProjectSettings.GlobalizePath("res://")
             : Path.GetDirectoryName(OS.GetExecutablePath())!;
         NativeCampaign = InstalledNativeCampaign.OpenIfInstalled(installation);
@@ -45,7 +46,8 @@ public partial class OverworldSessionOwner : Node
 
     public void InitializeDeveloperAccess(bool commandLineOptIn)
     {
-        if (_developerAccessInitialized) return;
+        if (_developerAccessInitialized)
+            return;
         _developerAccessInitialized = true;
         DeveloperAccessEnabled = DeveloperLauncherFrontend = commandLineOptIn;
     }
