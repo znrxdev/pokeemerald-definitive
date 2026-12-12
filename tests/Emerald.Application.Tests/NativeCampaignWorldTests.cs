@@ -199,6 +199,93 @@ public sealed class NativeCampaignWorldTests
     }
 
     [Fact]
+    public void InMemoryCampaignMatchesDiskAndDoesNotReadAgainWhenMountedOrPlayed()
+    {
+        using var files = new Installation();
+        var reference = files.Add("first", NativeMapId);
+        var installed = files.Install(new(1, [reference]));
+        var disk = Assert.Single(installed.Packages);
+        byte[] image = disk.ReadAsset("tiles.png");
+        string imageName = $"assets/{NativeContentFiles.Fingerprint(image)}.png";
+        const string folder = "hoenn/first/";
+        var manifest = new NativeCampaignManifest(1, [reference with { Manifest = folder + NativeContentJson.PackageFileName }]);
+        var resources = new Dictionary<string, byte[]>
+        {
+            [InstalledNativeCampaign.ManifestName] = NativeContentFiles.Encode(manifest),
+            [manifest.Packages[0].Manifest] = files.ReadPackage(reference),
+            [folder + imageName] = image
+        };
+
+        var memory = InstalledNativeCampaign.Open((relative, limit) =>
+        {
+            Assert.Equal(relative.EndsWith(".png", StringComparison.Ordinal)
+                ? NativeContentValidation.MaxAssetBytes : NativeContentValidation.MaxDocumentBytes, limit);
+            Assert.True(resources.Remove(relative, out byte[]? bytes), $"Unexpected read of {relative}.");
+            return bytes!;
+        });
+        Assert.Empty(resources);
+        var package = Assert.Single(memory.Packages);
+        Assert.Equal(disk.Fingerprint, package.Fingerprint);
+        Assert.Equal(NativeContentFiles.Encode(disk.Project), NativeContentFiles.Encode(package.Project));
+        Assert.Equal(image, package.ReadAsset("tiles.png"));
+
+        var mount = NativeCampaignWorld.Mount(new([LegacyMap()]), Events(), memory);
+        var session = Session(mount, NativeMapId, 2, 2, Facing.Right);
+        Step(session, Facing.Right);
+        Assert.Equal(new MapPosition(NativeMapId, 3, 2), session.WorldSnapshot.Position);
+    }
+
+    [Theory]
+    [InlineData("../first/forge-package.json")]
+    [InlineData("/first/forge-package.json")]
+    [InlineData("res://campaign/forge-package.json")]
+    [InlineData("first\\forge-package.json")]
+    [InlineData("hoenn//forge-package.json")]
+    [InlineData("first/other-forge-package.json")]
+    public void InMemoryCampaignRejectsUnsafeReferencesBeforeCallingReader(string path)
+    {
+        var manifest = new NativeCampaignManifest(1, [new("first", path, new string('0', 64))]);
+        Assert.Throws<InvalidDataException>(() => InstalledNativeCampaign.Open((relative, _) =>
+        {
+            Assert.Equal(InstalledNativeCampaign.ManifestName, relative);
+            return NativeContentFiles.Encode(manifest);
+        }));
+    }
+
+    [Fact]
+    public void InMemoryCampaignRequiresOriginalImageAndManifestBytes()
+    {
+        using var files = new Installation();
+        var reference = files.Add("first", NativeMapId);
+        var manifest = new NativeCampaignManifest(1, [reference]);
+        byte[] package = files.ReadPackage(reference);
+        byte[] image = NativePackage.Open(Path.Combine(files.Root, InstalledNativeCampaign.DirectoryName,
+            reference.Manifest)).ReadAsset("tiles.png");
+        byte[] Read(string relative, int limit) => relative switch
+        {
+            InstalledNativeCampaign.ManifestName => NativeContentFiles.Encode(manifest),
+            "first/forge-package.json" => package,
+            _ => image
+        };
+
+        package = [.. package, (byte)' '];
+        Assert.Throws<InvalidDataException>(() => InstalledNativeCampaign.Open(Read));
+        package = files.ReadPackage(reference);
+        image[^1] ^= 1;
+        var corrupt = Assert.Throws<NativeContentException>(() => InstalledNativeCampaign.Open(Read));
+        Assert.Contains("integrity", corrupt.Message);
+        image = [];
+        var empty = Assert.Throws<NativeContentException>(() => InstalledNativeCampaign.Open(Read));
+        Assert.Contains("empty", empty.Message);
+    }
+
+    [Fact]
+    public void InMemoryCampaignRejectsOversizedRootBeforeParsing()
+    {
+        Assert.Throws<InvalidDataException>(() => InstalledNativeCampaign.Open((_, limit) => new byte[limit + 1]));
+    }
+
+    [Fact]
     public void InstalledContentKeepsTheCurrentCampaignSaveEnvelope()
     {
         using var files = new Installation();
@@ -295,6 +382,9 @@ public sealed class NativeCampaignWorldTests
             string path = NativePackage.Build(project, source, Path.Combine(Root, InstalledNativeCampaign.DirectoryName, id));
             return new(id, $"{id}/{NativeContentJson.PackageFileName}", NativeContentFiles.Fingerprint(File.ReadAllBytes(path)));
         }
+
+        public byte[] ReadPackage(NativeCampaignPackageReference package) =>
+            File.ReadAllBytes(Path.Combine(Root, InstalledNativeCampaign.DirectoryName, package.Manifest));
 
         public InstalledNativeCampaign Install(NativeCampaignManifest manifest)
         {

@@ -16,7 +16,7 @@ public sealed record NativeCampaignManifest(int SchemaVersion, NativeCampaignPac
     public NativeCampaignWarp[] Warps { get; init; } = [];
 }
 
-/// <summary>One deployment's explicit, versioned set of native campaign packages.</summary>
+/// <summary>Despliegue validado de una campaña, con sus paquetes en el orden declarado.</summary>
 public sealed class InstalledNativeCampaign
 {
     public const string DirectoryName = "NativeCampaign";
@@ -42,11 +42,27 @@ public sealed class InstalledNativeCampaign
             if ((File.GetAttributes(path) & FileAttributes.Directory) != 0)
                 throw new InvalidDataException("The native campaign manifest must be a regular file.");
         }
-        catch (FileNotFoundException) { return null; }
-        catch (DirectoryNotFoundException) { return null; }
+        catch (FileNotFoundException)
+        {
+            return null;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return null;
+        }
 
+        // Solo el manifiesto raíz puede ser opcional. Una dependencia ausente es un error.
+        return Open((relative, limit) => NativeContentFiles.Read(NativeContentFiles.Inside(root, relative), limit));
+    }
+
+    /// <summary>
+    /// Lee un despliegue completo en orden. El lector recibe rutas relativas a NativeCampaign
+    /// con separador '/' y el máximo de bytes que puede reservar por recurso.
+    /// </summary>
+    public static InstalledNativeCampaign Open(Func<string, int, byte[]> read)
+    {
         var manifest = NativeContentFiles.Parse<NativeCampaignManifest>(
-            NativeContentFiles.Read(path, NativeContentValidation.MaxDocumentBytes));
+            NativeContentFiles.ReadBounded(read, ManifestName, NativeContentValidation.MaxDocumentBytes));
         if (manifest.SchemaVersion != 1 || manifest.Packages is not { Length: > 0 } ||
             manifest.ReplacedConnections is null || manifest.Connections is null || manifest.Warps is null)
             throw new InvalidDataException("Expected a version 1 native campaign deployment and its package list.");
@@ -55,13 +71,23 @@ public sealed class InstalledNativeCampaign
         var packages = new List<NativePackage>();
         foreach (var reference in manifest.Packages)
         {
-            if (reference is null || !NativeContentValidation.IsId(reference.Id) || !ids.Add(reference.Id) ||
-                reference.Manifest is not { Length: > 0 and <= 240 } ||
-                !reference.Manifest.Split('/')[^1].Equals(NativeContentJson.PackageFileName, StringComparison.Ordinal) ||
-                reference.Sha256 is not { Length: 64 } || !reference.Sha256.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f'))
-                throw new InvalidDataException("Invalid or duplicate native campaign package reference.");
+            if (reference is null || !NativeContentValidation.IsId(reference.Id) || !ids.Add(reference.Id))
+                throw new InvalidDataException($"Invalid or duplicate campaign package ID '{reference?.Id}'.");
+            if (reference.Manifest is not { Length: > 0 and <= 240 } ||
+                !NativeContentFiles.IsRelativePath(reference.Manifest))
+                throw new InvalidDataException($"Invalid package path '{reference.Manifest}' for '{reference.Id}'.");
 
-            var package = NativePackage.Open(NativeContentFiles.Inside(root, reference.Manifest));
+            // El PCK usa rutas virtuales. El directorio del paquete se determina sin convertir
+            // los separadores a los del sistema de archivos local.
+            int fileStart = reference.Manifest.LastIndexOf('/') + 1;
+            if (reference.Manifest[fileStart..] != NativeContentJson.PackageFileName)
+                throw new InvalidDataException($"Expected {NativeContentJson.PackageFileName} for '{reference.Id}'.");
+            if (reference.Sha256 is not { Length: 64 } ||
+                !reference.Sha256.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f'))
+                throw new InvalidDataException($"Invalid SHA-256 for campaign package '{reference.Id}'.");
+
+            string directory = reference.Manifest[..fileStart];
+            var package = NativePackage.Open((relative, limit) => read(directory + relative, limit));
             if (!string.Equals(reference.Id, package.Project.Id, StringComparison.Ordinal) ||
                 !string.Equals(reference.Sha256, package.Fingerprint, StringComparison.Ordinal))
                 throw new InvalidDataException($"Installed package '{reference.Id}' does not match the campaign manifest.");

@@ -12,11 +12,23 @@ public static class NativeContentFiles
     {
         CheckRegularPath(path);
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        if (stream.Length is <= 0 || stream.Length > limit)
-            throw new InvalidDataException($"File is empty or exceeds the {limit / (1024 * 1024)} MiB limit.");
-        var bytes = new byte[(int)stream.Length];
+        long length = stream.Length;
+        if (length is <= 0 || length > limit)
+            throw new InvalidDataException($"File '{path}' is empty or exceeds the {limit / (1024 * 1024)} MiB limit.");
+        var bytes = new byte[(int)length];
         stream.ReadExactly(bytes);
-        if (stream.ReadByte() != -1) throw new IOException("File changed while reading.");
+        if (stream.ReadByte() != -1)
+            throw new IOException($"File '{path}' changed while reading.");
+        return bytes;
+    }
+
+    // El proveedor limita el tamaño antes de reservar. Verificamos también los bytes que entrega,
+    // para que una fuente en memoria respete el mismo contrato que un archivo de disco.
+    internal static byte[] ReadBounded(Func<string, int, byte[]> read, string path, int limit)
+    {
+        byte[] bytes = read(path, limit);
+        if (bytes is not { Length: > 0 } || bytes.Length > limit)
+            throw new InvalidDataException($"File '{path}' is empty or exceeds the {limit / (1024 * 1024)} MiB limit.");
         return bytes;
     }
 
@@ -32,7 +44,9 @@ public static class NativeContentFiles
     }
 
     public static bool IsImagePath(string? path) => path is { Length: > 4 and <= 240 } &&
-        path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) && path.Split('/').All(IsFilePart);
+        path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) && IsRelativePath(path);
+
+    internal static bool IsRelativePath(string path) => path.Split('/').All(IsFilePart);
 
     internal static string Inside(string directory, string relativePath)
     {

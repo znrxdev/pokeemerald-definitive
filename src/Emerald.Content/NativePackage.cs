@@ -27,24 +27,42 @@ public sealed class NativePackage
         manifest = Path.GetFullPath(manifest);
         string root = Path.GetDirectoryName(manifest)!;
         NativeContentFiles.CheckRegularPath(root);
-        byte[] bytes = NativeContentFiles.Read(manifest, NativeContentValidation.MaxDocumentBytes);
+        return Open((path, limit) =>
+        {
+            string file = path == NativeContentJson.PackageFileName ? manifest : NativeContentFiles.Inside(root, path);
+            return NativeContentFiles.Read(file, limit);
+        });
+    }
+
+    /// <summary>
+    /// Abre un paquete compilado desde su raíz. El lector recibe rutas relativas y un límite
+    /// en bytes que debe comprobar antes de reservar cada búfer. El paquete se queda
+    /// con los búferes de imagen devueltos para que la lectura ocurra una sola vez.
+    /// </summary>
+    public static NativePackage Open(Func<string, int, byte[]> read)
+    {
+        byte[] bytes = NativeContentFiles.ReadBounded(read, NativeContentJson.PackageFileName,
+            NativeContentValidation.MaxDocumentBytes);
         var document = ReadManifest(bytes);
         foreach (var asset in document.Assets)
         {
             if (!NativeContentFiles.IsImagePath(asset.Key) || asset.Value is not { Length: 64 } ||
                 !asset.Value.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f'))
-                throw new InvalidDataException("Invalid image path or fingerprint in the Forge manifest.");
+                throw new InvalidDataException($"Invalid image path or fingerprint for '{asset.Key}' in the Forge manifest.");
         }
 
         RequireCompiled(document.Project);
         var assets = LoadAssets(document.Project, path =>
         {
-            if (!document.Assets.TryGetValue(path, out var hash)) throw new FileNotFoundException($"Manifest does not list {path}.");
-            byte[] image = NativeContentFiles.ReadImage(root, $"assets/{hash}.png");
-            if (NativeContentFiles.Fingerprint(image) != hash) throw new InvalidDataException($"Image '{path}' failed its integrity check.");
+            if (!document.Assets.TryGetValue(path, out var hash))
+                throw new FileNotFoundException($"Manifest does not list {path}.");
+            byte[] image = NativeContentFiles.ReadBounded(read, $"assets/{hash}.png", NativeContentValidation.MaxAssetBytes);
+            if (NativeContentFiles.Fingerprint(image) != hash)
+                throw new InvalidDataException($"Image '{path}' failed its integrity check.");
             return image;
         });
-        if (assets.Count != document.Assets.Count) throw new InvalidDataException("Manifest lists images outside the project.");
+        if (assets.Count != document.Assets.Count)
+            throw new InvalidDataException("Manifest lists images outside the project.");
         return new(document.Project, NativeContentFiles.Fingerprint(bytes), assets);
     }
 

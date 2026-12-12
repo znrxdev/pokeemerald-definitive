@@ -1,6 +1,7 @@
 using Godot;
 using Emerald.Application;
 using Emerald.Content;
+using ResourceFile = Godot.FileAccess;
 
 public partial class OverworldSessionOwner : Node
 {
@@ -29,10 +30,44 @@ public partial class OverworldSessionOwner : Node
     {
         if (_nativeCampaignResolved)
             return;
-        string installation = OS.HasFeature("editor") ? ProjectSettings.GlobalizePath("res://")
-            : Path.GetDirectoryName(OS.GetExecutablePath())!;
-        NativeCampaign = InstalledNativeCampaign.OpenIfInstalled(installation);
+
+        string manifest = CampaignRoot + InstalledNativeCampaign.ManifestName;
+        if (ResourceFile.FileExists(manifest))
+            NativeCampaign = InstalledNativeCampaign.Open(ReadCampaignResource);
+        else if (OS.HasFeature("built_in_campaign"))
+            throw new FileNotFoundException($"Missing built-in campaign manifest '{manifest}'.");
+        else
+        {
+            // Los despliegues de desarrollo anteriores se leen junto al ejecutable.
+            // Si el PCK incluye campaña, nunca se mezclan sus recursos con esa carpeta.
+            string installation = OS.HasFeature("editor")
+                ? ProjectSettings.GlobalizePath("res://")
+                : Path.GetDirectoryName(OS.GetExecutablePath())!;
+            NativeCampaign = InstalledNativeCampaign.OpenIfInstalled(installation);
+        }
         _nativeCampaignResolved = true;
+    }
+
+    private const string CampaignRoot = "res://" + InstalledNativeCampaign.DirectoryName + "/";
+
+    private static byte[] ReadCampaignResource(string relative, int limit)
+    {
+        string path = CampaignRoot + relative;
+        // El sufijo .bytes conserva el PNG original para verificar su SHA-256 tras exportar.
+        if (relative.EndsWith(".png", StringComparison.Ordinal) &&
+            (!OS.HasFeature("editor") || ResourceFile.FileExists(path + ".bytes")))
+            path += ".bytes";
+
+        using var file = ResourceFile.Open(path, ResourceFile.ModeFlags.Read)
+            ?? throw new IOException($"Cannot open campaign resource '{path}': {ResourceFile.GetOpenError()}.");
+        ulong length = file.GetLength();
+        if (length == 0 || length > (ulong)limit)
+            throw new InvalidDataException($"Campaign resource '{path}' is empty or exceeds {limit} bytes.");
+
+        byte[] bytes = file.GetBuffer((long)length);
+        if ((ulong)bytes.Length != length || file.GetLength() != length)
+            throw new IOException($"Incomplete read of campaign resource '{path}'.");
+        return bytes;
     }
 
     internal static OverworldSessionOwner ForTree(SceneTree tree)
