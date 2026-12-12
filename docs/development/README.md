@@ -31,8 +31,10 @@ El perfil ejecuta Godot con `--path` hacia `src/Emerald.Godot` y pasa `--save-di
 
 ## Recorridos y comprobaciones
 
+- [Arranque, teclado y Continue](arranque.md)
 - [Movimiento del jugador y portales](movimiento.md)
 - [Actores, movimiento ambiental y visión de entrenadores](npc.md)
+- [Interacciones, diálogos y ejecución de eventos](eventos.md)
 - [Ciclo de combate](combate.md)
 - [Campaña nativa y Forge](forge.md)
 - [Guardado y restauración](guardado.md)
@@ -41,6 +43,7 @@ El perfil ejecuta Godot con `--path` hacia `src/Emerald.Godot` y pasa `--save-di
 ```powershell
 dotnet build PokemonEmeraldDefinitive.slnx -c Debug
 dotnet test tests/Emerald.Application.Tests/Emerald.Application.Tests.csproj --filter 'FullyQualifiedName~ConnectedMovementTests'
+dotnet test tests/Emerald.Application.Tests/Emerald.Application.Tests.csproj --filter 'FullyQualifiedName~SaveBlockingTests|FullyQualifiedName~BattleMenuGrid001Tests'
 dotnet test tests/Emerald.Battle.Tests/Emerald.Battle.Tests.csproj --filter 'FullyQualifiedName~HpDrain'
 ```
 

@@ -10,16 +10,18 @@ Aplica el formato a la parte que vayas a revisar. Usa commits separados para for
 dotnet format whitespace PokemonEmeraldDefinitive.slnx --include src/Emerald.Application/TraversalSession.cs
 ```
 
-## Auditoría del primer incremento
+## Qué se ha revisado
 
-La revisión inicial localizó archivos con varias instrucciones en una línea y agrupó candidatos por ensamblado. Se inspeccionaron en detalle los recorridos de movimiento, navegación, drenaje y las pruebas movidas.
+La revisión inicial localizó archivos con varias instrucciones en una línea y agrupó candidatos por ensamblado. Se inspeccionaron en detalle los recorridos de movimiento, navegación, drenaje, arranque, interacción, presentación de combate y restauración de partidas.
 
 | Clasificación | Resultado |
 | --- | --- |
 | Activo | `TraversalSession` conserva el ciclo de campo, con el paso y los portales en sus archivos por responsabilidad. |
-| Pruebas y diagnóstico | Las pruebas trasladadas conservan sus nombres de opciones y sus UID registrados. Las galerías siguen disponibles. |
-| Compatibilidad | Se conservaron los nombres de fase en snapshots, `EventOpCode.WarpToPosition`, `drain-067.json` y las referencias del manifiesto histórico de animaciones. |
+| Activo | `EventProductCommands.Activate` se usa desde el teclado del juego. Tiene un archivo propio fuera de los recorridos de prueba. `WorldEventSession` coordina el intérprete y separa las interacciones y el diálogo. |
+| Pruebas y diagnóstico | `Emerald.Application/Playtests` contiene los recorridos de historia y sus entradas. `Emerald.Godot/Playtests` recoge la verificación de controles, escenas y capturas. El registro de teclas de campo queda limitado a recorridos y ejecuciones con evidencias. |
+| Compatibilidad | Se conservaron los UID registrados, los argumentos de lanzamiento, los nombres de fase en snapshots, `EventOpCode.WarpToPosition`, `drain-067.json` y las rutas del manifiesto histórico de animaciones. Entre ellas está `TraversalHost.BattleVisual003.cs`, aunque sus métodos ya tienen nombres semánticos. |
 | Sustituido y sin llamadas | Se retiraron `WorldState.WarpTo` y `WorldState.WarpToPosition`. Solo lanzaban excepciones y las rutas actuales pasan por el resolutor y `TryCommitWarp`. |
-| Requiere otra revisión | `BootHost`, el intérprete de eventos y los coordinadores de presentación de batalla aún combinan varios recorridos. Quedan sufijos de subsistemas y diagnósticos con referencias indirectas. |
+| Sustituido | La traducción de teclas de combate se concentra en `BattleCommandFor`. Los recorridos de interiores, movimiento y eventos comparten `ReplayKeys`. |
+| Requiere otra revisión | `TraversalHost._Ready` aún combina la selección de sesión y la preparación del mapa. Quedan las fases de menús representadas por cadenas, nombres históricos como `StoryReplay066` y las herramientas de edición de Studio. |
 
 Para retirar código, comprueba referencias C#, recursos y escenas, nombres de argumentos, formatos serializados, herramientas y pruebas. Para separar una clase, busca primero un tramo con propósito y entradas claros. Mantén la posición en World, la coordinación en Application y la presentación en Godot.

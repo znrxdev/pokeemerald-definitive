@@ -27,3 +27,13 @@ Puedes depurar [SaveBlockingTests](../../tests/Emerald.Application.Tests/SaveBlo
 | Automatización | `tools/run_private_godot.py` asigna un directorio temporal y permite reutilizarlo para una recarga. |
 
 Comprueba las rutas de guardado y preferencias en [GameLaunchStorage.Resolve](../../src/Emerald.Application/GameLaunchStorage.cs) antes de cambiar datos. Desbloquear Developer Mode conserva la sesión y sus rutas. El permiso dura hasta que se desactiva o se cierra el proceso.
+
+## Distinguir una pérdida de progreso del paso del tiempo
+
+Al volver de un escenario, pon un punto de interrupción en `OverworldSessionOwner.ReturnToPersonalPlay`. Comprueba que `Session` recupera la misma instancia que quedó en pausa. El recorrido [ConfirmReturnToPersonalPlay](../../src/Emerald.Godot/Playtests/DeveloperUnlockPlaytest.cs) compara los datos de `CaptureGameSave` al recibir `SceneChanged`. En el siguiente fotograma ya puede haber cambiado la posición de un NPC.
+
+Al cerrar y volver a abrir el juego, [WorldClock.Restore002](../../src/Emerald.Application/WorldClock.cs) aplica los segundos transcurridos. En [CampaignFingerprint](../../src/Emerald.Godot/Playtests/TraversalHost.CampaignControls.cs), observa `clock.AbsoluteSeconds - clock.HostUtcSeconds`. Esa diferencia se conserva aunque cambie el minuto visible. El [verificador de recarga](../../tools/wild_route103_validation/verify_new_game.py) compara además el archivo, la identidad, el estado del juego y el RNG entre procesos. Puedes probar el cruce de medianoche sin cambiar la hora del equipo.
+
+```powershell
+python -B -m unittest discover -s tools/wild_route103_validation
+```

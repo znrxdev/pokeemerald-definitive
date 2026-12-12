@@ -2,6 +2,12 @@
 
 En hierba o en agua, `TryWildOnCompletedStep` evalúa encuentros cuando termina un paso. Si se inicia uno, [EncounterBattleSession067](../../src/Emerald.Application/EncounterBattleSession067.cs) administra las acciones y usa [PartyBattleSession](../../src/Emerald.Battle/PartyBattleSession.cs) para el equipo activo. Un evento de entrenador abre [TrainerBattleSession](../../src/Emerald.Battle/TrainerBattleSession.cs) por medio del coordinador de entrenadores. [Encuentros de campo](../../src/Emerald.Application/TraversalSession.WildEncounters.cs) · [Combates desde un evento](../../src/Emerald.Application/WorldEventSession.TrainerBattle.cs)
 
+## Seguir un turno con el depurador
+
+1. En [TraversalHost._Input](../../src/Emerald.Godot/TraversalHost.cs), comprueba `physical` y `code`. La primera variable representa la tecla física y la segunda incorpora la configuración de los controles. Mientras se muestra un mensaje, `HandleBattlePlaybackInput` atiende la confirmación.
+2. Con el menú de movimientos abierto, pon un punto de interrupción en [HandleBattleInput](../../src/Emerald.Godot/TraversalHost.BattleInput.cs). Inspecciona `before.Phase`, `before.ExecutionId` y `before.Revision`. `FindTurnSource` conserva una referencia al combate para consultar el último turno incluso si al confirmar se cierra su menú.
+3. Avanza sobre `DispatchBattleKey`. El valor `handled` indica que la pantalla se hizo cargo de la tecla. Para saber si se resolvió un turno, compara `previousTurn` y `candidate`. Para una huida, compara también `before.Outcome` y `after?.Outcome`. Una huida garantizada puede terminar sin consumir RNG.
+
 Al confirmar un movimiento, la vista entrega el comando a la sesión. Empieza en `EncounterBattleSession067.Submit` o `WorldEventSession.SubmitTrainerMove098`. La sesión deja a [BattleState.ResolveTurn](../../src/Emerald.Battle/BattleState.cs) resolver el orden, precisión, daño, efectos, reacciones y cambios de estado usando el RNG del combate. `BattleState` mantiene PS, PP y efectos temporales. La sesión sincroniza el equipo de campaña.
 
 El drenaje es un buen caso para aprender a seguir el turno. Pon un breakpoint en `ValidateHpDrainTurn` y otro en `ApplyHpDrain`. El primero comprueba la combinación de habilidad y objeto antes de modificar el turno. El segundo recibe los PS que el objetivo perdió y aplica curación, Big Root o Liquid Ooze. Un `BattleMoveRejectedException` recuperable devuelve una elección al jugador y deja activo el encuentro. [Drenaje de PS](../../src/Emerald.Battle/BattleState.HpDrain.cs)
@@ -10,6 +16,13 @@ El drenaje es un buen caso para aprender a seguir el turno. Pon un breakpoint en
 
 - En un encuentro salvaje, mira `Outcome` para distinguir victoria, derrota, huida, captura y acciones pendientes como cambiar o elegir una ubicación para la captura.
 - La victoria pasa por la EXP y las posibles decisiones de aprendizaje. Una evolución puede tomar el control al terminar la presentación del combate. `FinishWildReturn105` o el retorno del evento de entrenador cierran el ciclo de campo.
-- En Godot, `AdvanceBattleVisual003` consume la presentación y sus confirmaciones. Una animación pendiente y una acción de combate son estados distintos. Tras el resultado, prueba un paso y una interacción para comprobar quién volvió a recibir el teclado.
+- En Godot, [AdvanceBattlePresentation](../../src/Emerald.Godot/TraversalHost.BattleVisual003.cs) se ejecuta antes del reloj de campo. Mientras devuelve `true`, el mundo espera. Mira `_battleVisual003.Sample.Event?.Kind`, `WaitingForConfirmation` y `PendingCount` en [BattleVisualPlayback003](../../src/Emerald.Application/BattleVisual003.cs). El RNG debe permanecer estable durante la presentación.
+- Después de la última página, observa `_turnSummaryOwner` en `FinishBattlePlayback`. Solo el resumen del turno de esa ejecución se cierra allí. Después pueden tomar el control la evolución o el diálogo final del entrenador. Suelta las teclas, da un paso, interactúa y abre otro combate para comprobar el regreso al campo.
 
 En un combate de entrenador, observa `TrainerBattleSession.LastResolvedTurn`. En uno salvaje, sigue `TraversalSession.LastWildResults`. Compara los PS, PP y el `RandomState` de `TurnResult` con lo que esperas del movimiento. [Pruebas de drenaje](../../tests/Emerald.Battle.Tests/HpDrainEffectsTests.cs)
+
+## Repetir el recorrido
+
+Con el perfil **Godot aislado**, abre **OPTION → Enter Code**, escribe `DEVMODE` y vuelve a la pausa. En **DEV OPTIONS → Battle** puedes iniciar un combate en tu sesión de depuración. La prueba gráfica [VerifyDeveloperBattleLifecycle](../../src/Emerald.Godot/Playtests/TraversalHost.DeveloperBattleLifecyclePlaytest.cs) recorre una victoria, la interacción con un cartel, una subida de nivel con evolución y una huida.
+
+Para estudiar un combate de campaña, [Route103Replay](../../src/Emerald.Application/Playtests/Route103Replay.cs) elige acciones de entrenamiento, curación y combate. [DriveBattleMessagePlaytest](../../src/Emerald.Godot/Playtests/TraversalHost.CampaignControls.cs) envía las confirmaciones de ese recorrido mientras el reloj del campo está detenido. Verifica que cambia el identificador de la página y que se conservan el equipo y el RNG. En una partida manual, la confirmación depende del jugador.
