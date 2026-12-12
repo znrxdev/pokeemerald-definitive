@@ -30,21 +30,30 @@ public partial class TraversalHost
             throw new ArgumentException("Rollout proof requires a private trainer start, save directory and evidence.");
         if (_trainerProofMode is not null && _trainerProofMode is not ("win" or "loss" or "error"))
             throw new ArgumentException("Unknown directed trainer proof.");
-        if (path is null && _trainerProofMode is not null) path = $"res://Fixtures/canonical-trainer-{_trainerProofMode}.json";
-        if(_breakthroughProof is not null&&path is null)path="res://Fixtures/breakthrough-001.json";
+        if (path is null && _trainerProofMode is not null)
+            path = $"res://Fixtures/canonical-trainer-{_trainerProofMode}.json";
+        if (_breakthroughProof is not null && path is null)
+            path = "res://Fixtures/breakthrough-001.json";
         return path is null ? null : TrainerDevelopmentStart.Read(Godot.FileAccess.GetFileAsString(path));
     }
 
     private void SetupTrainerPresentation()
     {
-        if (_session.Events is null) return;
-        _trainerMenu = new(_session.Events,_session.GameState.PlayerIdentity,_session.PlayerName,(PlayerAvatar)_session.PlayerGender);
-        _trainerOverlay = new() { MouseFilter = MouseFilterEnum.Ignore };
+        if (_session.Events is null)
+            return;
+        _trainerMenu = new(_session.Events, _session.GameState.PlayerIdentity, _session.PlayerName, (PlayerAvatar)_session.PlayerGender);
+        _trainerOverlay = new()
+        {
+            MouseFilter = MouseFilterEnum.Ignore
+        };
         var battleLayer = new CanvasLayer { Name = "BattlePresentationLayer", Layer = 100 };
-        _viewport.AddChild(battleLayer);battleLayer.AddChild(_trainerOverlay);
+        _viewport.AddChild(battleLayer);
+        battleLayer.AddChild(_trainerOverlay);
         _trainerOverlay.Present(null);
-        var bagLayer=new CanvasLayer{Layer=101};_viewport.AddChild(bagLayer);
-        _battleBagOverlay005=new();bagLayer.AddChild(_battleBagOverlay005);
+        var bagLayer = new CanvasLayer { Layer = 101 };
+        _viewport.AddChild(bagLayer);
+        _battleBagOverlay005 = new();
+        bagLayer.AddChild(_battleBagOverlay005);
         InitializeBattleVisual003();
         _trainerProofPartyBefore = JsonSerializer.Serialize(_session.Party.Snapshot());
         _trainerProofRandomBefore = _session.GameState.RandomState;
@@ -52,39 +61,56 @@ public partial class TraversalHost
 
     private bool HandleTrainerKeyCore003(Key code)
     {
-        if(_session.WildMenu is {} wild)
+        if (_session.WildMenu is { } wild)
         {
-            var before=wild.Snapshot.Party005;
-            CampaignBattleCommand? c=code switch{Key.Up or Key.W=>CampaignBattleCommand.Up,Key.Down or Key.S=>CampaignBattleCommand.Down,Key.Left or Key.A=>CampaignBattleCommand.Left,Key.Right or Key.D=>CampaignBattleCommand.Right,Key.Z or Key.Enter or Key.Space=>CampaignBattleCommand.Confirm,Key.X or Key.Escape=>CampaignBattleCommand.Cancel,Key.Shift=>CampaignBattleCommand.ToggleMega,_=>null};
-            if(c is {} wildCommand)
+            var before = wild.Snapshot.Party005;
+            CampaignBattleCommand? c = code switch
             {
-                string owner=wild.Snapshot.ExecutionId;
-                _session.SubmitWildCommand(owner,wild.Snapshot.Revision,wildCommand);
-                PlayBattlePartyCue005(owner,before,_session.WildMenu?.Snapshot.Party005);
+                Key.Up or Key.W => CampaignBattleCommand.Up,
+                Key.Down or Key.S => CampaignBattleCommand.Down,
+                Key.Left or Key.A => CampaignBattleCommand.Left,
+                Key.Right or Key.D => CampaignBattleCommand.Right,
+                Key.Z or Key.Enter or Key.Space => CampaignBattleCommand.Confirm,
+                Key.X or Key.Escape => CampaignBattleCommand.Cancel,
+                Key.Shift => CampaignBattleCommand.ToggleMega,
+                _ => null
+            };
+            if (c is { } wildCommand)
+            {
+                string owner = wild.Snapshot.ExecutionId;
+                _session.SubmitWildCommand(owner, wild.Snapshot.Revision, wildCommand);
+                PlayBattlePartyCue005(owner, before, _session.WildMenu?.Snapshot.Party005);
             }
             return true;
         }
-        if(HandleCampaignSceneKey(code))return true;
-        if (_session.Events?.TrainerBattles?.Phase == TrainerCampaignPhase098.DefeatText) return false;
-        if (_trainerMenu?.Snapshot is not { } snapshot) return false;
+        if (HandleCampaignSceneKey(code))
+            return true;
+        if (_session.Events?.TrainerBattles?.Phase == TrainerCampaignPhase098.DefeatText)
+            return false;
+        if (_trainerMenu?.Snapshot is not { } snapshot)
+            return false;
         CampaignBattleCommand? command = code switch
         {
-            Key.Up or Key.W => CampaignBattleCommand.Up, Key.Down or Key.S => CampaignBattleCommand.Down,
-            Key.Left or Key.A => CampaignBattleCommand.Left, Key.Right or Key.D => CampaignBattleCommand.Right,
+            Key.Up or Key.W => CampaignBattleCommand.Up,
+            Key.Down or Key.S => CampaignBattleCommand.Down,
+            Key.Left or Key.A => CampaignBattleCommand.Left,
+            Key.Right or Key.D => CampaignBattleCommand.Right,
             Key.Z or Key.Enter or Key.Space => CampaignBattleCommand.Confirm,
-            Key.X or Key.Escape => CampaignBattleCommand.Cancel, Key.Shift => CampaignBattleCommand.ToggleMega, _ => null
+            Key.X or Key.Escape => CampaignBattleCommand.Cancel,
+            Key.Shift => CampaignBattleCommand.ToggleMega,
+            _ => null
         };
         if (command.HasValue)
         {
             _trainerMenu.Handle(snapshot.ExecutionId, snapshot.Revision, command.Value);
-            PlayBattlePartyCue005(snapshot.ExecutionId,snapshot.Party005,_trainerMenu.Snapshot?.Party005);
+            PlayBattlePartyCue005(snapshot.ExecutionId, snapshot.Party005, _trainerMenu.Snapshot?.Party005);
         }
         return true; // Battle owns keyboard focus, including diagnostic scene shortcuts.
     }
 
     private void TrainerProofKey(Key code)
     {
-        code=ProductControls001.Physical(_productBindings,code);
+        code = ProductControls001.Physical(_productBindings, code);
         // Godot's RefCounted input wrappers must outlive the flush, then release
         // deterministically; leaving the final key pair to GC can leak on quit.
         using var down = new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = true };
@@ -96,54 +122,104 @@ public partial class TraversalHost
 
     private void DriveTrainerIntegrationProof(long tick)
     {
-        if (_trainerProofMode is null || _trainerProofBusy || tick % 10 != 0) return;
-        if (tick > 1800) throw new InvalidOperationException("Directed canonical trainer proof timed out.");
+        if (_trainerProofMode is null || _trainerProofBusy || tick % 10 != 0)
+            return;
+        if (tick > 1800)
+            throw new InvalidOperationException("Directed canonical trainer proof timed out.");
         var events = _session.Events!;
         if (!_trainerProofStarted)
         {
-            _trainerProofStarted = true; TrainerProofKey(Key.Z);
+            _trainerProofStarted = true;
+            TrainerProofKey(Key.Z);
             _trainerProofExecution = events.Snapshot.ExecutionId;
-            _trainerProofSignals.Add(new { tick, kind = "OriginalNpcInteraction", events.Snapshot });
-            if (_trainerProofMode == "error") { FinishTrainerIntegrationProof(); return; }
-            Capture("trainer-intro"); return;
+            _trainerProofSignals.Add(new
+            {
+                tick,
+                kind = "OriginalNpcInteraction",
+                events.Snapshot
+            });
+            if (_trainerProofMode == "error")
+            {
+                FinishTrainerIntegrationProof();
+                return;
+            }
+            Capture("trainer-intro");
+            return;
         }
         if (_trainerMenu?.Snapshot is { } battle)
         {
             if (!_trainerProofExperienceCaptured && battle.PlayerExperience is { } experience && experience.Total > experience.LevelStart)
             {
                 _trainerProofExperienceCaptured = true;
-                _trainerProofSignals.Add(new { tick, kind = "RealExperienceProgress", experience, battle.PlayerLevel,
-                    pixels = BattleLayout001.ExperienceFill(experience, BattleLayout001.ExperienceInnerWidth) });
+                _trainerProofSignals.Add(new
+                {
+                    tick,
+                    kind = "RealExperienceProgress",
+                    experience,
+                    battle.PlayerLevel,
+                    pixels = BattleLayout001.ExperienceFill(experience, BattleLayout001.ExperienceInnerWidth)
+                });
                 Capture("trainer-exp-progress");
             }
             if (!_trainerProofBattleSeen)
             {
                 _trainerProofBattleSeen = true;
-                _trainerProofSignals.Add(new { tick, kind = "BattleVisible", battle });
+                _trainerProofSignals.Add(new
+                {
+                    tick,
+                    kind = "BattleVisible",
+                    battle
+                });
             }
             if (!_trainerProofCaptured)
             {
-                _trainerProofSignals.Add(new { tick, kind = "BattlePresentationGeometry", geometry = JsonSerializer.SerializeToElement(_trainerOverlay!.Geometry) });
-                Capture("trainer-battle"); _trainerProofCaptured = true;
+                _trainerProofSignals.Add(new
+                {
+                    tick,
+                    kind = "BattlePresentationGeometry",
+                    geometry = JsonSerializer.SerializeToElement(_trainerOverlay!.Geometry)
+                });
+                Capture("trainer-battle");
+                _trainerProofCaptured = true;
             }
-            TrainerProofKey(Key.Z); return; // Actual menu/input path, no injected result.
+            TrainerProofKey(Key.Z);
+            return; // Actual menu/input path, no injected result.
         }
-        if (events.Snapshot.Dialogue is not null) { TrainerProofKey(Key.Z); return; }
+        if (events.Snapshot.Dialogue is not null)
+        {
+            TrainerProofKey(Key.Z);
+            return;
+        }
         if (!events.IsActive)
         {
             _trainerProofReturns++;
-            _trainerProofSignals.Add(new { tick, kind = "WorldReturned", events.Snapshot, party = _session.Party.Snapshot(),
-                random = _session.GameState.RandomState, money = _session.GameState.Wallet.Money });
+            _trainerProofSignals.Add(new
+            {
+                tick,
+                kind = "WorldReturned",
+                events.Snapshot,
+                party = _session.Party.Snapshot(),
+                random = _session.GameState.RandomState,
+                money = _session.GameState.Wallet.Money
+            });
             if (_trainerProofMode == "win" && _trainerProofReturns == 1)
-            { TrainerProofKey(Key.Z); return; } // Same authentic defeated NPC; no second reward.
+            {
+                TrainerProofKey(Key.Z);
+                return;
+            } // Same authentic defeated NPC; no second reward.
             FinishTrainerIntegrationProof();
         }
     }
 
     private async void FinishTrainerIntegrationProof()
     {
-        if(_gameSaveProof == "write"){FinishGameSaveWriteProof();return;}
-        _trainerProofBusy = true; _finishing = true;
+        if (_gameSaveProof == "write")
+        {
+            FinishGameSaveWriteProof();
+            return;
+        }
+        _trainerProofBusy = true;
+        _finishing = true;
         try
         {
             var events = _session.Events!;
@@ -165,17 +241,28 @@ public partial class TraversalHost
                         .SequenceEqual(Enumerable.Range(2, _automaticRolloutAttempts.Count));
             }
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            if (_evidence is null) throw new InvalidOperationException("A directed proof requires a fresh evidence directory.");
+            if (_evidence is null)
+                throw new InvalidOperationException("A directed proof requires a fresh evidence directory.");
             Directory.CreateDirectory(_evidence);
             _viewport.GetTexture().GetImage().SavePng(Path.Combine(_evidence, "world-return-view.png"));
             File.WriteAllText(Path.Combine(_evidence, "trainer-integration-result.json"), JsonSerializer.Serialize(new
             {
-                maxFps = Engine.MaxFps, observedFps = Engine.GetFramesPerSecond(), physicsTicksPerSecond = Engine.PhysicsTicksPerSecond,
-                status = expected ? "PASS" : "FAIL", kind = "DIRECTED_RUNTIME_NOT_AUTONOMOUS_GAMEPLAY", mode = _trainerProofMode,
-                host = "Canonical TraversalHost + OverworldSessionOwner", execution = _trainerProofExecution,
-                world = _session.Snapshot, events = events.Snapshot, party = _session.Party.Snapshot(),
-                random = _session.GameState.RandomState, money = _session.GameState.Wallet.Money,
-                battleSeen = _trainerProofBattleSeen, returns = _trainerProofReturns, observations = _trainerProofSignals,
+                maxFps = Engine.MaxFps,
+                observedFps = Engine.GetFramesPerSecond(),
+                physicsTicksPerSecond = Engine.PhysicsTicksPerSecond,
+                status = expected ? "PASS" : "FAIL",
+                kind = "DIRECTED_RUNTIME_NOT_AUTONOMOUS_GAMEPLAY",
+                mode = _trainerProofMode,
+                host = "Canonical TraversalHost + OverworldSessionOwner",
+                execution = _trainerProofExecution,
+                world = _session.Snapshot,
+                events = events.Snapshot,
+                party = _session.Party.Snapshot(),
+                random = _session.GameState.RandomState,
+                money = _session.GameState.Wallet.Money,
+                battleSeen = _trainerProofBattleSeen,
+                returns = _trainerProofReturns,
+                observations = _trainerProofSignals,
                 automaticRolloutAttempts = _trainerRolloutProof ? _automaticRolloutAttempts.Select(attempt => (int)attempt).ToArray() : null,
                 lossPolicy = "Confirmed defeat keeps fainted party; canonical full whiteout/recovery remains PARTIAL."
             }, new JsonSerializerOptions { WriteIndented = true }));
