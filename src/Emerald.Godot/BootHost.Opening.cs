@@ -6,12 +6,17 @@ public partial class BootHost
     private OpeningSequence? _opening;
     private bool _openingSkipped;
 
-    private void InitializeOpening()
+    private void InitializeOpening(string[] args)
     {
-        _opening = new();
+        _opening = new()
+        {
+            Classic = args.Contains("--opening=classic", StringComparer.Ordinal)
+        };
         _canvas.UseNativeFrontend = true;
         AddChild(_opening);
-        _opening.Resize(Size);
+        // Maximizar puede cambiar la escala física sin modificar el área lógica.
+        GetViewport().SizeChanged += _opening.FitWindow;
+        _opening.FitWindow();
     }
 
     private bool HandleOpeningInput(GameAction001? action)
@@ -34,6 +39,8 @@ public partial class BootHost
                     opening.SkipTitleReveal();
                 else if (opening.TitleReady && action is GameAction001.A or GameAction001.Start)
                     opening.LeaveTitle();
+                else if (opening.TitleReady && action == GameAction001.B && !opening.Classic)
+                    opening.LeaveTitle(replay: true);
                 return true;
             default:
                 return _canvas.BirchInputLocked012;

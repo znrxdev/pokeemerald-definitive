@@ -153,7 +153,7 @@ public partial class OpeningSequence
 
     private void SpinningBall(int tick)
     {
-        Fade(Colors.White, 1); // Affine BG transparent index and out-of-bounds reveal palette entry zero.
+        Fade(Colors.White, 1); // El índice transparente y el exterior del fondo afín muestran el color cero.
         int age = Math.Min(tick, 43);
         int divisor = age * (age - 1);
         if (divisor > 0)
@@ -322,7 +322,7 @@ public partial class OpeningSequence
         if (ready)
         {
             Layer("title-rayquaza");
-            Tile("title-clouds", 0, Math.Max(0, _clock - TitleLogoDuration - TitleBannerDuration) / 4, opacity: .55f);
+            Tile("title-clouds", 0, Math.Max(0, _clock - ReadyTick) / 4, opacity: .55f);
         }
         else
             DrawRect(new(Vector2.Zero, Screen), Colors.White);

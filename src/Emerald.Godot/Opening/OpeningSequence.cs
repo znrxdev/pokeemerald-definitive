@@ -3,7 +3,7 @@ using Godot;
 
 public enum OpeningScene
 {
-    Copyright, Expansion, Forest, Ride, Ball, Groudon, Kyogre, Clouds, Lightning, Rayquaza,
+    Copyright, Expansion, Forest, Ride, Journey, Undertow, Ball, Groudon, Kyogre, Collision, Clouds, Lightning, Rayquaza,
     TitleLogo, TitleBanner, TitleReady, TitleExit
 }
 
@@ -14,9 +14,9 @@ public partial class OpeningSequence : Control
     private const string Art = "res://OpeningOriginal012/";
     private const int CopyrightEnd = 157;
     private const int CreditsDuration = 242;
-    private const int TitleLogoDuration = 290;
-    private const int TitleBannerDuration = 144;
-    private const int ReadyTick = TitleLogoDuration + TitleBannerDuration;
+    private const int ClassicLogoDuration = 290;
+    private const int TitleLogoDuration = 130;
+    private const int ReadyTick = 434;
     private static readonly Vector2 Screen = new(240, 160);
     private readonly Dictionary<string, Texture2D> _textures = [];
     private Dictionary<int, string> _legendPalette = null!;
@@ -26,6 +26,10 @@ public partial class OpeningSequence : Control
     private int _exit;
     private sealed record LegendProjection(Dictionary<int, string> Palette);
 
+    public bool Classic
+    {
+        get; init;
+    }
     public OpeningScene Scene { get; private set; } = OpeningScene.Copyright;
     public int SceneTick
     {
@@ -45,20 +49,36 @@ public partial class OpeningSequence : Control
         MouseFilter = MouseFilterEnum.Ignore;
         TextureFilter = TextureFilterEnum.Nearest;
         LoadAudio();
+        if (!Classic)
+            PrepareDefinitiveArt();
         _legendPalette = JsonSerializer.Deserialize<LegendProjection>(
             Godot.FileAccess.GetFileAsString(Art + "legend-projection-r14.json"))!.Palette;
         // Elección visual aislada del generador y la identidad de la partida.
         _riderMay = (Time.GetTicksUsec() & 1) != 0;
     }
 
-    public void Resize(Vector2 area) => Scale = area / Screen;
+    public void FitWindow()
+    {
+        // canvas_items ya aplica una escala. La compensamos para que cada píxel ocupe
+        // un cuadrado entero en la pantalla física, también en ventanas panorámicas.
+        Vector2 pixels = GetWindow().Size;
+        if (pixels.X <= 0 || pixels.Y <= 0)
+            return;
+        Vector2 stretch = GetViewport().GetStretchTransform().Scale;
+        float fit = Math.Min(pixels.X / Screen.X, pixels.Y / Screen.Y);
+        float zoom = fit >= 1 ? Mathf.Floor(fit) : fit;
+        Scale = Vector2.One * zoom / stretch;
+        Position = ((pixels - Screen * zoom) / 2).Floor() / stretch;
+    }
 
     public void EnterTitle(bool revealSkipped)
     {
+        ReleaseJourney();
         _title = true;
         TitleRepeating = false;
         _exit = 0;
         _clock = revealSkipped ? ReadyTick + 16 : 0;
+        // Al saltar se corta también el grito activo antes de la primera nota del título.
         StopEffects();
         PlayMusic("mus_title");
         Show();
@@ -86,7 +106,11 @@ public partial class OpeningSequence : Control
         }
     }
 
-    public void LeaveTitle() => _exit = 1;
+    public void LeaveTitle(bool replay = false)
+    {
+        TitleRepeating = replay;
+        _exit = 1;
+    }
 
     /// <returns>Indica a BootHost que puede cambiar de fase sin avanzar la sesión dos veces.</returns>
     public bool Step()
@@ -104,15 +128,19 @@ public partial class OpeningSequence : Control
         int creditTick = _clock - CopyrightEnd;
         if (creditTick < CreditsDuration)
         {
+            // Leer las capas aquí evita bloquear el viaje una vez arrancada la música.
+            if (!Classic && creditTick == 0)
+                PrepareJourney();
             if (creditTick is 48 or 64 or 80 or 96 or 112)
-                PlayEffect("se_bike_hop");
+                PlayEffect("se_bike_hop", Classic ? 1 : .52f);
             if (creditTick == 128)
-                PlayEffect("se_m_double_slap");
+                PlayEffect("se_m_double_slap", Classic ? 1 : .58f);
             Publish(OpeningScene.Expansion, creditTick);
             return false;
         }
 
-        return StepClassic(creditTick - CreditsDuration);
+        int musicTick = creditTick - CreditsDuration;
+        return Classic ? StepClassic(musicTick) : StepDefinitive(musicTick);
     }
 
     private bool StepTitle()
@@ -125,24 +153,22 @@ public partial class OpeningSequence : Control
             return _exit > 16;
         }
 
-        if (_clock < TitleLogoDuration)
+        int bannerTick = Classic ? ClassicLogoDuration : TitleLogoDuration;
+        if (_clock < bannerTick)
             Publish(OpeningScene.TitleLogo, _clock);
         else if (_clock < ReadyTick)
-            Publish(OpeningScene.TitleBanner, _clock - TitleLogoDuration);
+            Publish(OpeningScene.TitleBanner, _clock - bannerTick);
         else
         {
             Publish(OpeningScene.TitleReady, _clock - ReadyTick);
             // La pista del título tiene un final escrito. Al terminar, vuelve la película entera.
             if (!MusicPlaying)
-            {
-                TitleRepeating = true;
-                LeaveTitle();
-            }
+                LeaveTitle(replay: true);
         }
         return false;
     }
 
-    public bool CanSkipOpening => Scene switch
+    public bool CanSkipOpening => !Classic || Scene switch
     {
         OpeningScene.Copyright => false,
         OpeningScene.Expansion => SceneTick is >= 17 and < 225,
@@ -155,7 +181,7 @@ public partial class OpeningSequence : Control
     {
         if (!CanSkipOpening)
             return false;
-        if (Scene != OpeningScene.Expansion)
+        if (!Classic || Scene != OpeningScene.Expansion)
             return true;
         StopEffects();
         _clock = CopyrightEnd + CreditsDuration - 1;
@@ -164,6 +190,10 @@ public partial class OpeningSequence : Control
 
     private void Publish(OpeningScene scene, int tick)
     {
+        if (Scene == OpeningScene.Journey && scene != Scene)
+            ReleaseJourney();
+        if (scene == OpeningScene.Journey && scene != Scene)
+            StartJourney();
         Scene = scene;
         SceneTick = tick;
         QueueRedraw();
@@ -213,13 +243,17 @@ public partial class OpeningSequence : Control
         if (Scene == OpeningScene.Copyright)
         {
             Layer("copyright");
-            Fade(Colors.White, 1 - SceneTick / 16f);
+            if (!Classic)
+                DrawFanCredit(122);
+            Fade(Classic ? Colors.White : Colors.Black, 1 - SceneTick / 16f);
             Fade(Colors.Black, (SceneTick - 140) / 16f);
         }
         else if (Scene == OpeningScene.Expansion)
             Expansion(SceneTick);
-        else
+        else if (Classic)
             DrawClassic(SceneTick);
+        else
+            DrawDefinitive(SceneTick);
     }
 
     private static readonly int[] EggWalk = [2, 1, 0, 1, 2, 3, 4, 3];

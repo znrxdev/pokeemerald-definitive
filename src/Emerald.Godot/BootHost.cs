@@ -77,7 +77,7 @@ public partial class BootHost : Control
         Layout();
 
         InitializeStartupValidation(args);
-        InitializeOpening();
+        InitializeOpening(args);
         InitializeDeveloperFrontend(args);
         DeveloperUnlockPlaytest.Attach(GetTree(), args);
         DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, IsFrontendReplay);
@@ -187,7 +187,6 @@ public partial class BootHost : Control
 
     private void Layout()
     {
-        _opening?.Resize(Size);
         if (_canvas is null)
             return;
 

@@ -11,8 +11,8 @@ public partial class OpeningSequence
         .Select(angle => (int)(256 * Math.Sin(angle * Math.PI / 128))).ToArray();
     private static readonly RideFrame[] RideFrames = BuildRideFrames();
 
-    // Scene 2 in intro.c and intro_credits_graphics.c. Coordinates are OAM centers.
-    // All motion advances on the opening clock, independent of how often Godot draws.
+    // Segundo plano de intro.c e intro_credits_graphics.c. Se conservan los centros OAM
+    // y los tiempos de la referencia aunque Godot dibuje a otra frecuencia.
     private static RideFrame[] BuildRideFrames()
     {
         var frames = new RideFrame[RideDuration];
@@ -44,7 +44,7 @@ public partial class OpeningSequence
             };
             if ((tick & 7) == 0)
             {
-                // Presentation-local reproduction of the wobble, isolated from campaign RNG.
+                // El balanceo no comparte el generador aleatorio de la partida.
                 if (riderY != 0)
                     riderY = 0;
                 else

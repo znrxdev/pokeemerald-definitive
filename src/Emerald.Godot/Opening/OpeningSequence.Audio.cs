@@ -13,17 +13,17 @@ public partial class OpeningSequence
 
     public string? CurrentMusic => _currentMusic;
     public bool MusicPlaying => _music.Playing;
+    internal bool EffectPlaying => _effect.Playing;
 
     private void LoadAudio()
     {
         _music = new()
         {
-            Name = "OriginalOpeningMusic"
+            Name = "OpeningMusic"
         };
         _effect = new()
         {
-            Name = "OriginalOpeningEffects",
-            MaxPolyphony = 3
+            Name = "OpeningCue"
         };
         AddChild(_music);
         AddChild(_effect);
@@ -45,6 +45,8 @@ public partial class OpeningSequence
             _tracks.Add(track.Id, stream);
         }
         _tracks.Add("se_ball_open", GD.Load<AudioStreamWav>("res://CaptureOriginal006/se_ball_open.wav"));
+        if (!Classic)
+            _tracks.Add("cry_rayquaza", GD.Load<AudioStreamWav>("res://PokedexOriginal002/cries/384.wav"));
     }
 
     public void PlayMusic(string? id)
@@ -60,8 +62,11 @@ public partial class OpeningSequence
         _music.Play();
     }
 
-    public void PlayEffect(string id)
+    public void PlayEffect(string id, float gain = 1)
     {
+        // Un único canal. La partitura deja terminar cada grito antes del siguiente ataque.
+        _effect.Stop();
+        _effect.VolumeLinear = gain;
         _effect.Stream = _tracks[id];
         _effect.Play();
     }
