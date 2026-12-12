@@ -2,18 +2,18 @@ namespace Emerald.World;
 
 /// <summary>A temporary coordinate frame, including the off-map start of a
 /// connected step. Source actor identity is independent of this projection.</summary>
-public readonly record struct MapFramePoint002(string Map, int X, int Y)
+public readonly record struct MapFramePoint(string Map, int X, int Y)
 {
-    public static implicit operator MapFramePoint002(MapPosition value) => new(value.Map, value.X, value.Y);
+    public static implicit operator MapFramePoint(MapPosition value) => new(value.Map, value.X, value.Y);
     [System.Text.Json.Serialization.JsonIgnore]
     public bool FitsPersistentCoordinates => X is >= 0 and <= ushort.MaxValue && Y is >= 0 and <= ushort.MaxValue;
     public MapPosition ToPersistentCoordinates() => FitsPersistentCoordinates ? new(Map, checked((ushort)X), checked((ushort)Y))
         : throw new NotSupportedException("A signed source movement frame cannot be persisted as a map position.");
 }
 
-public static class WorldConnectionCoordinates002
+public static class WorldConnectionCoordinates
 {
-    public static MapFramePoint002? Resolve(IWorldMapData maps, string frame, int x, int y)
+    public static MapFramePoint? Resolve(IWorldMapData maps, string frame, int x, int y)
     {
         var source = maps.Find(frame);
         if (source is null)
@@ -33,7 +33,7 @@ public static class WorldConnectionCoordinates002
         return nx >= 0 && ny >= 0 && nx < target.Width && ny < target.Height ? new(target.Id, nx, ny) : null;
     }
 
-    public static MapFramePoint002 InFrame(IWorldMapData maps, MapPosition position, string frame)
+    public static MapFramePoint InFrame(IWorldMapData maps, MapPosition position, string frame)
     {
         if (position.Map == frame)
             return new(frame, position.X, position.Y);
@@ -56,12 +56,12 @@ public sealed partial class WorldState
 {
     /// <summary>Commits one validated held action without ordinary encounter
     /// stepping. Application preflights resources and retains the source actors.</summary>
-    public void CommitConnectedSourceStep002(MapPosition destinationInSourceFrame)
+    public void CommitConnectedScriptStep(MapPosition destinationInSourceFrame)
     {
-        var from = WorldConnectionCoordinates002.InFrame(Maps, Position, destinationInSourceFrame.Map);
+        var from = WorldConnectionCoordinates.InFrame(Maps, Position, destinationInSourceFrame.Map);
         if (Math.Abs(from.X - destinationInSourceFrame.X) + Math.Abs(from.Y - destinationInSourceFrame.Y) != 1)
             throw new InvalidOperationException("Connected held action must commit exactly one adjacent cell.");
-        var destination = WorldConnectionCoordinates002.Resolve(Maps, destinationInSourceFrame.Map,
+        var destination = WorldConnectionCoordinates.Resolve(Maps, destinationInSourceFrame.Map,
             destinationInSourceFrame.X, destinationInSourceFrame.Y)
             ?? throw new NotSupportedException("Connected held destination unavailable.");
         var previous = Position;

@@ -5,11 +5,11 @@ public sealed partial class NativeMovementScheduler
     public SourceDoorService? Doors {get;set;}
     public IEventWarpService? ConnectedMapOwner002 {get;set;}
     public Func<bool>? SourceExitInputLocked002 {get;set;}
-    private bool AtOpenDoor(MapFramePoint002 p)=>p.FitsPersistentCoordinates&&Doors?.AllowsPassage(p.ToPersistentCoordinates())==true;
-    private bool HeldWarpCell(MapFramePoint002 p)=>Doors is not null&&_world.EffectiveCell(p.Map,p.X,p.Y) is{Collision:0,Behavior:>=0x60 and <=0x65} c&&WorldWarpResolver.Find(_world.Maps.Find(p.Map)!,p.X,p.Y,c.Elevation)>=0;
-    private bool Vacating(string objectId,MapFramePoint002 position)
+    private bool AtOpenDoor(MapFramePoint p)=>p.FitsPersistentCoordinates&&Doors?.AllowsPassage(p.ToPersistentCoordinates())==true;
+    private bool HeldWarpCell(MapFramePoint p)=>Doors is not null&&_world.EffectiveCell(p.Map,p.X,p.Y) is{Collision:0,Behavior:>=0x60 and <=0x65} c&&WorldWarpResolver.Find(_world.Maps.Find(p.Map)!,p.X,p.Y,c.Elevation)>=0;
+    private bool Vacating(string objectId,MapFramePoint position)
         =>Doors is not null&&_active.Values.Any(r=>r.ObjectId==objectId&&_programs.TryGetValue(r.Token,out var s)&&s.Map==position.Map&&s.Program.Instructions[s.Index].Kind==SourceMovementKind.Directional);
-    private bool DestinationVacating(MapFramePoint002 position,string except)
+    private bool DestinationVacating(MapFramePoint position,string except)
         =>_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=except&&a.X==position.X&&a.Y==position.Y&&Vacating(a.Definition.LocalId,position))==true||except!="PLAYER"&&_world.Position==position&&Vacating("PLAYER",position);
     private bool BecomingInvisible(string objectId)=>_active.Values.Any(r=>r.ObjectId==objectId&&_programs.TryGetValue(r.Token,out var s)&&s.Program.Instructions[s.Index].Command=="set_invisible");
     private sealed class ProgramState(TimedMovementProgram program,string map)
@@ -17,7 +17,7 @@ public sealed partial class NativeMovementScheduler
         public TimedMovementProgram Program { get; }=program;
         public string Map { get; }=map;
         public int Index,Elapsed;
-        public MapFramePoint002 From,To;
+        public MapFramePoint From,To;
     }
     private readonly Dictionary<(string Execution,string Map,string Object),bool> _visibilityBefore=[];
     private readonly Dictionary<(string Execution, string Object), (MapPosition At, Facing Facing)> _authoredStarts = [];
@@ -28,7 +28,7 @@ public sealed partial class NativeMovementScheduler
     // Only a locked source-held NPC may use signed map-padding coordinates.
     // Its persistent registry cell remains at its last representable location;
     // the scene owns the sole current movement frame until removeobject/reentry.
-    private readonly Dictionary<string,(string Execution,MapFramePoint002 Point)> _signedNpcFrames002=new(StringComparer.Ordinal);
+    private readonly Dictionary<string,(string Execution,MapFramePoint Point)> _signedNpcFrames002=new(StringComparer.Ordinal);
     private readonly List<ScheduledMovementSignal> _signals=[];
     private long _clockTick,_lastAdvanceTick=-1;
     public IReadOnlyList<TimedMovementPose> Poses=>_poses.Values.OrderBy(p=>p.ObjectId,StringComparer.Ordinal).ToArray();
@@ -69,19 +69,19 @@ public sealed partial class NativeMovementScheduler
         AddSignal(request,"ProgramRegistered",program.Label,PositionFor(objectId));
         return request;
     }
-    private MapFramePoint002 PositionFor(string objectId,string? frame=null)
+    private MapFramePoint PositionFor(string objectId,string? frame=null)
     {
         if(objectId=="PLAYER")
         {
             if(frame is null||frame==_world.CurrentMap)return _world.Position;
-            var point=WorldConnectionCoordinates002.InFrame(_world.Maps,_world.Position,frame);
+            var point=WorldConnectionCoordinates.InFrame(_world.Maps,_world.Position,frame);
             return point;
         }
         if(_registry?.CurrentMap!=_world.CurrentMap || _registry.Find(objectId) is not {} actor)throw new InvalidOperationException("Movement actor missing: "+objectId);
         return _signedNpcFrames002.TryGetValue(objectId,out var source)?source.Point:actor.Position;
     }
     private Facing FacingFor(string objectId)=>objectId=="PLAYER"?_world.Facing:_registry!.Find(objectId)!.Facing;
-    private void AddSignal(NativeMovementRequest request,string kind,string command,MapFramePoint002 position)
+    private void AddSignal(NativeMovementRequest request,string kind,string command,MapFramePoint position)
         =>_signals.Add(new(_clockTick,request.ExecutionId,request.Token,request.ObjectId,kind,command,position));
     public void AdvanceClock(string executionId,long tick)
     {
@@ -101,7 +101,7 @@ public sealed partial class NativeMovementScheduler
             else Tick(executionId,token);
         }
     }
-    private void ValidateStep(string objectId,MapFramePoint002 from,MapFramePoint002 to,Facing direction,bool allowScriptedOverlap)
+    private void ValidateStep(string objectId,MapFramePoint from,MapFramePoint to,Facing direction,bool allowScriptedOverlap)
     {
         var map=_world.Maps.Find(from.Map)!;
         bool representedExit=ScriptCell006(from,allowScriptedOverlap) is not null && ScriptCell006(to,allowScriptedOverlap) is not null;
@@ -138,10 +138,10 @@ public sealed partial class NativeMovementScheduler
         if (!allowScriptedOverlap && _registry?.BlocksSceneDestination(_world, objectId, to) == true)
             throw new InvalidOperationException("Scripted destination is reserved for a returning actor.");
     }
-    private static bool WithinSourcePadding002(WorldMap map,MapFramePoint002 p)
+    private static bool WithinSourcePadding002(WorldMap map,MapFramePoint p)
         =>p.X>=-7 && p.Y>=-7 && p.X<map.Width+7 && p.Y<map.Height+7 &&
             !((p.X<0||p.X>=map.Width)&&(p.Y<0||p.Y>=map.Height));
-    private WorldCell? ScriptCell006(MapFramePoint002 position, bool allowConnectedNpc)
+    private WorldCell? ScriptCell006(MapFramePoint position, bool allowConnectedNpc)
     {
         if (_world.EffectiveCell(position.Map, position.X, position.Y) is { } local) return local;
         if (!allowConnectedNpc) return null;
@@ -193,7 +193,7 @@ public sealed partial class NativeMovementScheduler
             if(instruction.Kind==SourceMovementKind.FacePlayer)
             {
                 if(request.ObjectId=="PLAYER")throw new NotSupportedException("Player cannot face itself.");
-                var player=WorldConnectionCoordinates002.InFrame(_world.Maps,_world.Position,current.Map);
+                var player=WorldConnectionCoordinates.InFrame(_world.Maps,_world.Position,current.Map);
                 int dx=player.X-current.X,dy=player.Y-current.Y;
                 Face(request.ExecutionId,request.ObjectId,Math.Abs(dx)>=Math.Abs(dy)?dx<0?Facing.Left:Facing.Right:dy<0?Facing.Up:Facing.Down);
             }
@@ -240,7 +240,7 @@ public sealed partial class NativeMovementScheduler
         else if(_registry?.Find(objectId) is {} actor)actor.SetInvisible(invisible);
         else throw new InvalidOperationException("Visibility actor missing: "+objectId);
     }
-    private WorldMovementResult CommitDoorStep(string objectId,MapFramePoint002 to)
+    private WorldMovementResult CommitDoorStep(string objectId,MapFramePoint to)
     {
         // Terrain and bounds were checked twice; only explicit source-held actions allow actor overlap.
         // Never auto-warp a held source action: Application owns the transition.
@@ -248,7 +248,7 @@ public sealed partial class NativeMovementScheduler
         {
             if(to.Map!=_world.CurrentMap || _world.Maps.Find(to.Map)!.Cell(to.X,to.Y) is null)
                 (ConnectedMapOwner002??throw new NotSupportedException("Connected source map owner unavailable."))
-                    .CommitConnectedSourceStep002(_active.Values.Single(r=>r.ObjectId=="PLAYER").ExecutionId,to.ToPersistentCoordinates());
+                    .CommitConnectedScriptStep(_active.Values.Single(r=>r.ObjectId=="PLAYER").ExecutionId,to.ToPersistentCoordinates());
             else _world.SetPosition(to.Map,checked((ushort)to.X),checked((ushort)to.Y));
         }
         else

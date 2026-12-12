@@ -4,11 +4,11 @@ namespace Emerald.Application;
 
 public sealed partial class TraversalSession
 {
-    void IEventWarpService.CommitConnectedSourceStep002(string execution, MapPosition destinationInSourceFrame)
+    void IEventWarpService.CommitConnectedScriptStep(string execution, MapPosition destinationInSourceFrame)
     {
         if (Events is not { IsActive: true } events || events.Snapshot.ExecutionId != execution || _warpTicks != 0)
             throw new InvalidOperationException("A live source event must own a connected held step.");
-        var destination = WorldConnectionCoordinates002.Resolve(Catalogue, destinationInSourceFrame.Map,
+        var destination = WorldConnectionCoordinates.Resolve(Catalogue, destinationInSourceFrame.Map,
             destinationInSourceFrame.X, destinationInSourceFrame.Y)
             ?? throw new NotSupportedException("Source step has no imported connected destination.");
         var target = Catalogue.Find(destination.Map)!;
@@ -21,7 +21,7 @@ public sealed partial class TraversalSession
             _lifecycle?.ValidateEntry(target.Id);
             _objects.ValidateConnectedEntry002(target.Id, ObjectDefinitions002(target), events.ReferencedMovementActors002);
         }
-        _world.CommitConnectedSourceStep002(destinationInSourceFrame);
+        _world.CommitConnectedScriptStep(destinationInSourceFrame);
         if (!entering)
             return;
         EnterMap(preserveSourceMovement002: true);

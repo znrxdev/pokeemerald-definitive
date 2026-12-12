@@ -112,7 +112,7 @@ public sealed partial class TraversalSession
         var facing = _world.Facing;
         int x = position.X + (facing == Facing.Right ? 1 : facing == Facing.Left ? -1 : 0);
         int y = position.Y + (facing == Facing.Down ? 1 : facing == Facing.Up ? -1 : 0);
-        if (WorldConnectionCoordinates002.Resolve(Catalogue, position.Map, x, y) != (MapFramePoint002)follower.Pose.To)
+        if (WorldConnectionCoordinates.Resolve(Catalogue, position.Map, x, y) != (MapFramePoint)follower.Pose.To)
             return false;
 
         _followerPose = follower.Pose with { Facing = TerrainRules.Opposite(facing) };

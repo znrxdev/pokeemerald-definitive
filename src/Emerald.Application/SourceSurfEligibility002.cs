@@ -32,7 +32,7 @@ internal static class SourceSurfEligibility002
         if(slot==PartyState.MaxPartySize) return Reject("NoPartyMemberKnowsSurf");
         int x=world.Position.X+(world.Facing==Facing.Left?-1:world.Facing==Facing.Right?1:0);
         int y=world.Position.Y+(world.Facing==Facing.Up?-1:world.Facing==Facing.Down?1:0);
-        var target=WorldConnectionCoordinates002.Resolve(world.Maps,world.CurrentMap,x,y);
+        var target=WorldConnectionCoordinates.Resolve(world.Maps,world.CurrentMap,x,y);
         if(target is null || world.EffectiveCell(world.CurrentMap,world.Position.X,world.Position.Y) is not {} source ||
             world.EffectiveCell(target.Value.Map,target.Value.X,target.Value.Y) is not {} destination)
             return Reject("NoSurfableDestination");

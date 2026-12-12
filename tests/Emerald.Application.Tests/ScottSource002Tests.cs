@@ -46,7 +46,7 @@ public sealed class ScottSource002Tests
         Assert.True(signedPose);
         var registered=session.Events.MovementSignals.Single(s=>s.ObjectId==Scott&&s.Kind=="ProgramRegistered"&&s.Command=="PetalburgCity_Movement_ScottExit"+(row-10));
         var completed=session.Events.MovementSignals.Single(s=>s.Token==registered.Token&&s.Kind=="ProgramCompleted");
-        Assert.Equal(new MapFramePoint002(City,-6,endY),completed.Position);
+        Assert.Equal(new MapFramePoint(City,-6,endY),completed.Position);
         Assert.Equal(exitTicks,completed.Tick-registered.Tick);
         Assert.Equal((City,4,row),(session.Snapshot.Map,session.Snapshot.X,session.Snapshot.Y));
         Assert.Equal(1,session.WorldSnapshot.Vars["VAR_SCOTT_STATE"]);
@@ -60,10 +60,10 @@ public sealed class ScottSource002Tests
     public void OrdinaryFramesKeepTheirJsonShapeAndSignedFramesNeverBecomeUnsignedPositions()
     {
         var original=new MapPosition(City,5,10);
-        MapFramePoint002 frame=original;
+        MapFramePoint frame=original;
         Assert.Equal(JsonSerializer.Serialize(original),JsonSerializer.Serialize(frame));
         Assert.Equal(original,frame.ToPersistentCoordinates());
-        Assert.Throws<NotSupportedException>(()=>new MapFramePoint002(City,-1,10).ToPersistentCoordinates());
+        Assert.Throws<NotSupportedException>(()=>new MapFramePoint(City,-1,10).ToPersistentCoordinates());
     }
     [Theory][InlineData(false,false,1,"cross-map")][InlineData(true,false,8,"padding")][InlineData(true,true,1,"player/map boundary")]
     public void SignedPaddingNeverPermitsUnlockedNpcsUnboundedExitsOrPlayerUnderflow(bool locked,bool player,int steps,string reason)

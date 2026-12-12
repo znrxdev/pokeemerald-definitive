@@ -351,7 +351,7 @@ public sealed partial class WorldState
             target = Maps.Find(connection.DestinationMap);
             if (target is null)
                 return Block(WorldMovementBlockReason.UnsupportedDestination);
-            if (WorldConnectionCoordinates002.Resolve(Maps, source.Id, x, y) is not { } projected)
+            if (WorldConnectionCoordinates.Resolve(Maps, source.Id, x, y) is not { } projected)
                 return Block(WorldMovementBlockReason.Boundary);
             x = projected.X;
             y = projected.Y;

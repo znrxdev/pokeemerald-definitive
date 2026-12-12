@@ -207,7 +207,7 @@ public sealed partial class NativeObjectRegistry
             throw new InvalidOperationException($"The spawn for scene actor '{actor.LocalId}' is occupied.");
     }
 
-    internal bool BlocksSceneDestination(WorldState world, string mover, MapFramePoint002 at)
+    internal bool BlocksSceneDestination(WorldState world, string mover, MapFramePoint at)
     {
         foreach (var (key, scene) in _sceneVisibility)
         {

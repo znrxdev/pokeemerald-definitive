@@ -7,7 +7,7 @@ using MapPosition=Emerald.World.MapPosition;
 
 namespace Emerald.Application.Tests;
 
-public sealed class ConnectedSourceMovement002Tests
+public sealed class ConnectedMovementTests
 {
     private const string City="MAP_PETALBURG_CITY",Route="MAP_ROUTE102",Wally="LOCALID_PETALBURG_WALLY";
     private const string SourceHash="4CD8F6263FB17D7577A8B56FE9ABAB7EB615002534C33A047C73BB140F75902F";
@@ -114,9 +114,9 @@ public sealed class ConnectedSourceMovement002Tests
     public void SignedBoundaryCoordinatesRoundTripWithoutUnsignedWrap(string frame,int x,int y,string target,int tx,int ty)
     {
         var maps=new WorldMapCatalogue(LegalNewGameTests.Content().Maps.Maps.Append(Map("City")));
-        var destination=WorldConnectionCoordinates002.Resolve(maps,frame,x,y);
-        Assert.Equal(new MapFramePoint002(target,tx,ty),destination);
-        Assert.Equal(new MapFramePoint002(frame,x,y),WorldConnectionCoordinates002.InFrame(maps,new(target,(ushort)tx,(ushort)ty),frame));
-        Assert.Null(WorldConnectionCoordinates002.Resolve(maps,frame,-1,-1));
+        var destination=WorldConnectionCoordinates.Resolve(maps,frame,x,y);
+        Assert.Equal(new MapFramePoint(target,tx,ty),destination);
+        Assert.Equal(new MapFramePoint(frame,x,y),WorldConnectionCoordinates.InFrame(maps,new(target,(ushort)tx,(ushort)ty),frame));
+        Assert.Null(WorldConnectionCoordinates.Resolve(maps,frame,-1,-1));
     }
 }

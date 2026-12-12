@@ -24,7 +24,7 @@ public partial class TraversalHost
         foreach (var actor in _session.Actors.Where(a => a.Map == world.Map))
         {
             var pose = _session.Events?.MovementPoses.FirstOrDefault(p => p.ObjectId == actor.LocalId);
-            MapFramePoint002 position=pose?.To ?? new(actor.Map, actor.X, actor.Y);
+            MapFramePoint position=pose?.To ?? new(actor.Map, actor.X, actor.Y);
             // A held exit has a real signed render pose, but does not invent
             // terrain/grass in an unimported neighboring map or padding cell.
             if(!position.FitsPersistentCoordinates || _session.Catalogue.Find(position.Map)?.Cell(position.X,position.Y) is null)continue;

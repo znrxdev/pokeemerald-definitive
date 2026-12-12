@@ -114,7 +114,7 @@ public sealed class SourceSoundService
 
 public interface IEventWarpService
 {
-    void CommitConnectedSourceStep002(string execution,MapPosition destinationInSourceFrame)
+    void CommitConnectedScriptStep(string execution,MapPosition destinationInSourceFrame)
         =>throw new NotSupportedException("Connected source movement requires Application map ownership.");
     void Request(string execution,string destination,ushort x,ushort y,bool silent);
     bool Complete(string execution);
