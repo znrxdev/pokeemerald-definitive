@@ -2,6 +2,8 @@
 
 Abre la solución con el perfil **Godot aislado** y coloca un punto de interrupción en `BootHost._Ready`. Godot carga [BootHost.tscn](../../src/Emerald.Godot/BootHost.tscn) y ejecuta ese método al entrar en la escena. El arranque habitual continúa en `StartFrontend`. [BootHost.cs](../../src/Emerald.Godot/BootHost.cs)
 
+Para seguir la película, el salto y la entrega del control al menú, consulta [Introducción y título](intro.md).
+
 ## Cómo aparece Continue
 
 1. `OverworldSessionOwner.ForTree` recupera el dueño de la sesión. `InitializeDeveloperAccess` lee la opción de lanzamiento una sola vez por proceso. El código introducido desde **OPTION** modifica el acceso que la sesión consulta en memoria.

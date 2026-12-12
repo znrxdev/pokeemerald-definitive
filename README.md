@@ -10,6 +10,10 @@ La entrada normal es `src/Emerald.Godot/project.godot`, que inicia `BootHost.tsc
 
 Para llevar un acompañante, abre el menú del equipo, elige un Pokémon con gráficos de campo compatibles y selecciona **FOLLOW**. La distribución incluye los de Zigzagoon normal. Aparece tras el siguiente paso seguro. Gira hacia el acompañante y pulsa el botón de acción para que se vuelva hacia ti y dé un salto corto. **STOP FOLLOW** desactiva el seguimiento. El guardado recuerda la elección por identidad y las partidas anteriores se cargan con el seguimiento desactivado. [Catálogo de seguidores e importación local](tools/followers/README.md)
 
+## Introducción y título
+
+En el arranque normal, pulsa **Intro** o **Z** para saltar la película. En **PRESS START**, confirma para abrir el menú o pulsa **X** para volver a verla. Se respetan las teclas configuradas. La opción de lanzamiento `-- --opening=classic` permite comparar la apertura anterior. [Guía del montaje y la música](docs/development/intro.md)
+
 ## Modo de desarrollo
 
 Desde el ejecutable habitual, abre **OPTION → Enter Code**, escribe `DEVMODE` y confirma con Intro. **DEV OPTIONS** aparece debajo de **OPTION** y se abre sobre la partida activa. El acceso dura hasta cerrar el juego o elegir **System → Disable Developer Mode**. **F10** abre el mismo menú mientras el acceso siga habilitado.

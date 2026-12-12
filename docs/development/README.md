@@ -31,6 +31,7 @@ El perfil ejecuta Godot con `--path` hacia `src/Emerald.Godot` y pasa `--save-di
 
 ## Recorridos y comprobaciones
 
+- [Introducción, música, título y montaje clásico](intro.md)
 - [Arranque, teclado, elección de sesión y carga de mapas](arranque.md)
 - [Movimiento del jugador y portales](movimiento.md)
 - [Actores, movimiento ambiental y visión de entrenadores](npc.md)

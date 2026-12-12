@@ -30,8 +30,9 @@ Parte de la versión jugable existente y verifica los cambios desde la entrada n
 
 ## Código y documentación
 
-- Aplica [.editorconfig](.editorconfig) al C# que edites. Separa los commits de formato. Escribe una instrucción por línea cuando se ejecutan varias y usa nombres que describan la responsabilidad del código. Reserva los números para versiones, IDs y demás datos con significado propio.
-- Organiza archivos por responsabilidad y conserva el dueño de cada estado. Prefiere métodos claros y tipos explícitos. Extrae componentes cuando posean una responsabilidad propia.
+- En cada funcionalidad o corrección, revisa la legibilidad del código afectado y déjalo más fácil de entender. Limita la limpieza al trabajo en curso para mantener el ritmo de desarrollo. Dedica commits independientes al formato y, cuando sea práctico, a los cambios mecánicos de mayor alcance.
+- Aplica [.editorconfig](.editorconfig) al C# que edites. Escribe una instrucción por línea, simplifica expresiones difíciles y usa nombres descriptivos. Retira los sufijos numéricos históricos prescindibles y conserva las versiones, los ID y otros valores con significado propio. Comenta en español el motivo de las decisiones difíciles de deducir.
+- Organiza archivos por responsabilidad y conserva el dueño de cada estado. Prefiere métodos claros y tipos explícitos para estados y contratos. Extrae componentes cuando posean una responsabilidad propia.
 - Verifica los consumidores directos e indirectos antes de retirar código. Conserva las pruebas útiles y los UID de Godot registrados al mover scripts. Mantén los [recorridos de desarrollo](docs/development/README.md) al día con los cambios de arquitectura y depuración.
 
 Usa el SDK .NET 10 estable y el runtime .NET 8 para el destino `net8.0`. El host usa Godot .NET 4.7.2. Desde la raíz puedes compilar el host y ejecutar las comprobaciones enfocadas en código.
