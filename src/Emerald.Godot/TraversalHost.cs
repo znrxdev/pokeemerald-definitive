@@ -275,10 +275,7 @@ public partial class TraversalHost : Control
                 owner.InitializeDeveloperAccess(args.Contains("--developer-mode", StringComparer.Ordinal));
                 if (owner.Session is not null && !_normalCampaign && _requestedLoad is null && development is null && _movementReplay is null && _interiorReplay is null && _eventReplay is null)
                     _session = owner.Session;
-                else
-                    owner.Session = _session;
-                if (_session.IsCampaign)
-                    _session.BindDeveloperAccess(() => owner.DeveloperAccessEnabled);
+                BindActiveSession(owner);
             }
             var placements = new Dictionary<string, MapPlacement>(ConnectedMapLayout.Place(catalogue, "MAP_LITTLEROOT_TOWN"));
             if (nativePlacements.Count > 0)
@@ -314,6 +311,14 @@ public partial class TraversalHost : Control
         }
         catch (Exception ex) { if (!RecoverPersonalPlayAfterScenarioFailure(ex)) Fail(ex); }
     }
+
+    private void BindActiveSession(OverworldSessionOwner owner)
+    {
+        owner.Session = _session;
+        if (_session.IsCampaign)
+            _session.BindDeveloperAccess(() => owner.DeveloperAccessEnabled);
+    }
+
     // The load boundary requires a settled template. It never publishes a starting party or trainer ID.
     private static TraversalSession CreateCampaignLoadTemplate(WorldMapCatalogue catalogue, EventContentCatalog content,
         SourceMapScriptDefinition[] scripts, Func<WorldMap, WarpResourceStatus> resources, GameOptions? options,
