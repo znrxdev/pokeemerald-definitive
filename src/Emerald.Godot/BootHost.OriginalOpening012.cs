@@ -54,16 +54,8 @@ public partial class BootHost
                 else _session.Confirm();
                 Render();
             }
-            else if (_replay || _startupValidation is not null)
-            {
-                if (phase == FrontendPhase.Opening && opening.CanSkipOpening)
-                    Send(Enum.Parse<Key>(_bindings.Start));
-                if (phase == FrontendPhase.Title && opening.TitleReady)
-                {
-                    if (_startupValidation is not null && CaptureBeforeInput("title")) return true;
-                    Send(Enum.Parse<Key>(_bindings.Start));
-                }
-            }
+            else if (IsFrontendReplay)
+                DriveOpeningPlaytest(opening, phase);
             return true;
         }
 

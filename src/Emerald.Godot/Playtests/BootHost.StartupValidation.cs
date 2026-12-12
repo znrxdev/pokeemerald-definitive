@@ -80,6 +80,34 @@ public partial class BootHost
         }
     }
 
+    private void DriveOpeningPlaytest(OriginalOpening012 opening, FrontendPhase phase)
+    {
+        if (phase == FrontendPhase.Opening)
+        {
+            if (_startupValidation == "write")
+            {
+                // Keep the historical evidence names. The visible opening runs
+                // on its own clock while the frontend session is paused.
+                string? capture = (opening.Scene, opening.SceneTick) switch
+                {
+                    ("ride", 250) => "intro-Riders",
+                    ("groudon", 90) => "intro-Legends",
+                    ("rayquaza", 75) => "intro-Rayquaza",
+                    _ => null
+                };
+                if (capture is not null)
+                    CaptureStartup(capture);
+            }
+            else if (opening.CanSkipOpening)
+                ProofAction(GameAction001.Start);
+            return;
+        }
+
+        if (!opening.TitleReady || (_startupValidation is not null && CaptureBeforeInput("title")))
+            return;
+        ProofAction(GameAction001.Start);
+    }
+
     private void DriveStartupValidation()
     {
         var snapshot = _session.Snapshot;
