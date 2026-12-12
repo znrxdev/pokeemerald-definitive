@@ -240,7 +240,7 @@ public sealed partial class BattleState
         PreflightNonlethal067(player?0:1,move);
         PreflightRecoil067(player?0:1,move);
         if (move != MoveId.Bide) PreflightPower067(player?0:1,move);
-        PreflightDrain067(player?0:1,move);
+        ValidateHpDrainTurn(player?0:1,move);
         PreflightConditionalPower067(player?0:1,move);
         PreflightWeightPower067(player?0:1,move);
         var semanticParticipants=(BattleParticipant067[])_participants.Clone();
@@ -852,7 +852,7 @@ public sealed partial class BattleState
             ResetStatStages(_participants[contactTarget]);
             resetTargets = [contactTarget];
         }
-        var (drainHeal,drainDamage)=ApplyDrain067(data,player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex,targetHpBefore-targetHp);
+        var (drainHeal,drainDamage)=ApplyHpDrain(data,player?_attackerIndex:_defenderIndex,player?_defenderIndex:_attackerIndex,targetHpBefore-targetHp);
         var hitStats=ApplyHitStatReaction067(contactActor,contactTarget,data,targetHpBefore,targetHp,damageHit:true);
         var contact=ApplyContactReaction067(contactActor,contactTarget,move,targetHpBefore,targetHp,ref random,damageHit:true);
         var hitItems=hitStats is null?null:RestoreWhiteHerbs067([contactTarget],"AfterHit");

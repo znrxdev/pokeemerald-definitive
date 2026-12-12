@@ -1,6 +1,6 @@
 using Emerald.Core;
 namespace Emerald.Battle.Tests;
-public sealed class SourceDrain067Tests
+public sealed class HpDrainCatalogTests
 {
     private static PersistentPokemon Mon(SpeciesId species,ushort ability=0)=>new(species,30,ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate,30),NatureId.Hardy,IndividualValues.Max,new(),ability);
     private static BattleState Duel(ushort ability,ItemId? item,ushort foeAbility=0,MoveId move=MoveId.MegaDrain)
@@ -9,7 +9,7 @@ public sealed class SourceDrain067Tests
     }
     [Theory][InlineData(MoveId.Absorb,50)][InlineData(MoveId.MegaDrain,50)][InlineData(MoveId.LeechLife,50)][InlineData(MoveId.GigaDrain,50)][InlineData(MoveId.DrainPunch,50)][InlineData(MoveId.HornLeech,50)][InlineData(MoveId.DrainingKiss,75)][InlineData(MoveId.OblivionWing,75)][InlineData(MoveId.BouncyBubble,100)][InlineData(MoveId.BitterBlade,50)]
     public void SourceFamilyRetainsItsPrimaryDrainPercentage(MoveId move,byte percentage)
-    {Assert.True(SourceDrainRules067.Contains(move));Assert.Equal(percentage,MoveCatalog.Get(move).DrainPercent);Assert.True(BattleState.HasPrimaryHandler(move));}
+    {Assert.True(HpDrainRules.Contains(move));Assert.Equal(percentage,MoveCatalog.Get(move).DrainPercent);Assert.True(BattleState.HasPrimaryHandler(move));}
     [Theory][InlineData(0,5)][InlineData(103,4)]
     public void KlutzDisablesBigRootAfterActualHpFloor(ushort ability,ushort restored)
     {var battle=Duel(ability,ItemId.BigRoot);var rng=new Sfc32Random(1);var result=battle.ResolveTurn(MoveId.MegaDrain,ref rng,MoveId.Withdraw);Assert.Equal(restored,result.Player.DrainHealHp);Assert.Equal(10+restored,battle.PlayerHp);Assert.Equal(ItemId.BigRoot,battle.PlayerHeldItem);}

@@ -104,7 +104,7 @@ public sealed partial class BattleState
             PreflightNonlethal067(choice.Actor,choice.Move);
             PreflightRecoil067(choice.Actor,choice.Move);
             if (choice.Move != MoveId.Bide) PreflightPower067(choice.Actor,choice.Move);
-            PreflightDrain067(choice.Actor,choice.Move);
+            ValidateHpDrainTurn(choice.Actor,choice.Move);
             PreflightConditionalPower067(choice.Actor,choice.Move);
             PreflightWeightPower067(choice.Actor,choice.Move);
             PreflightProtection067(choice.Move);

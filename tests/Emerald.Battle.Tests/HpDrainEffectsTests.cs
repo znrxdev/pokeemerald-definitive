@@ -1,7 +1,7 @@
 using Emerald.Core;
 namespace Emerald.Battle.Tests;
 
-public sealed class DrainEffects067Tests
+public sealed class HpDrainEffectsTests
 {
     private static PersistentPokemon Mon(SpeciesId species,byte level,ushort ability=0)
         =>new(species,level,ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate,level),NatureId.Hardy,IndividualValues.Max,new(),ability);
