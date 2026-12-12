@@ -27,7 +27,12 @@ public partial class OpeningSequence
             int tick = ForestDuration + age;
             riderState = tick switch
             {
-                1109 => 1, 1214 => 0, 1398 => 2, 1576 => 3, 1727 => 4, _ => riderState
+                1109 => 1,
+                1214 => 0,
+                1398 => 2,
+                1576 => 3,
+                1727 => 4,
+                _ => riderState
             };
             riderX += riderState switch
             {
@@ -40,39 +45,52 @@ public partial class OpeningSequence
             if ((tick & 7) == 0)
             {
                 // Presentation-local reproduction of the wobble, isolated from campaign RNG.
-                if (riderY != 0) riderY = 0;
+                if (riderY != 0)
+                    riderY = 0;
                 else
                 {
                     presentationRandom = unchecked(presentationRandom * 1103515245 + 24691);
-                    riderY = (presentationRandom >> 16 & 3) switch { 0 => -1, 1 => 1, _ => 0 };
+                    riderY = (presentationRandom >> 16 & 3) switch
+                    {
+                        0 => -1,
+                        1 => 1,
+                        _ => 0
+                    };
                 }
             }
 
-            if (tick is > 1088 and <= 1168) manectricX -= 2;
-            if (tick == 1168) manectricY -= 12;
+            if (tick is > 1088 and <= 1168)
+                manectricX -= 2;
+            if (tick == 1168)
+                manectricY -= 12;
             if (tick >= 1168 && manectricX + manectricDx > -32)
             {
                 int angle = (128 + manectricAngle) & 255;
-                if (angle == 64) manectricX -= 48;
+                if (angle == 64)
+                    manectricX -= 48;
                 manectricDx = Sin(angle, angle < 64 ? 16 : 64);
                 manectricDy = Sin(manectricAngle++ + 64, 12);
             }
 
             int torchicFrame;
-            if (tick < 1224) torchicFrame = TorchicStride[age / 5 % 4];
+            if (tick < 1224)
+                torchicFrame = TorchicStride[age / 5 % 4];
             else if (tick < 1576)
             {
-                if (tick > 1224) torchicX -= CarryStep(ref torchicCarry, 64);
+                if (tick > 1224)
+                    torchicX -= CarryStep(ref torchicCarry, 64);
                 torchicFrame = TorchicStride[(tick - 1224) / 3 % 4];
             }
             else if (tick < 1735)
             {
-                if (tick > 1576) torchicX += CarryStep(ref torchicCarry, 32);
+                if (tick > 1576)
+                    torchicX += CarryStep(ref torchicCarry, 32);
                 torchicFrame = TorchicStride[(tick - 1576) / 5 % 4];
             }
             else if (tick < 1815)
             {
-                if (tick > 1735) torchicX -= CarryStep(ref torchicCarry, 64);
+                if (tick > 1735)
+                    torchicX -= CarryStep(ref torchicCarry, 64);
                 torchicFrame = TorchicStride[(tick - 1735) / 3 % 4];
             }
             else if (tick < 1856)
@@ -80,7 +98,8 @@ public partial class OpeningSequence
                 if (tick >= 1826 && torchicX <= 336)
                 {
                     torchicX += 4;
-                    if (torchicX > 336) torchicReturn = tick;
+                    if (torchicX > 336)
+                        torchicReturn = tick;
                 }
                 torchicFrame = tick < 1819 ? 3 : tick < 1825 ? 4 : tick < torchicReturn ? 5
                     : TorchicStride[(tick - torchicReturn) / 3 % 4];
@@ -91,14 +110,25 @@ public partial class OpeningSequence
                 torchicFrame = TorchicStride[(tick - torchicReturn) / 3 % 4];
             }
 
-            if (tick == 1394) flygonState = 1;
+            if (tick == 1394)
+                flygonState = 1;
             switch (flygonState)
             {
-                case 1 when flygonX < 304: flygonX += 8; break;
-                case 1: flygonState = 2; break;
-                case 2 when flygonX > 120: flygonX--; break;
-                case 2: flygonState = 3; break;
-                case 3 when flygonX > -96: flygonX -= 2; break;
+                case 1 when flygonX < 304:
+                    flygonX += 8;
+                    break;
+                case 1:
+                    flygonState = 2;
+                    break;
+                case 2 when flygonX > 120:
+                    flygonX--;
+                    break;
+                case 2:
+                    flygonState = 3;
+                    break;
+                case 3 when flygonX > -96:
+                    flygonX -= 2;
+                    break;
             }
             int flygonY = 60 + Sin(age * 4, 8) - Sin(Math.Min(Math.Max(age - 1, 0), 512) >> 2 & 127, 48);
             frames[age] = new(new(riderX, 100 + riderY, age / 4 % 4), new(riderX, 108 + riderY, age / 8 % 4),
@@ -119,7 +149,10 @@ public partial class OpeningSequence
 
     private sealed class VolbeatMotion
     {
-        private enum Motion { Hidden, Enter, Back, Down, Forward, StartFigureEight, FigureEight, Exit, Wait }
+        private enum Motion
+        {
+            Hidden, Enter, Back, Down, Forward, StartFigureEight, FigureEight, Exit, Wait
+        }
 
         private Motion _motion, _next;
         private int _x = 272, _y = 80, _dx, _dy, _wait, _xAngle, _yAngle, _loops;
@@ -133,21 +166,25 @@ public partial class OpeningSequence
                     goto case Motion.Enter;
                 case Motion.Enter:
                     _x -= 4;
-                    if (_x == 60) Wait(20, Motion.Back);
+                    if (_x == 60)
+                        Wait(20, Motion.Back);
                     break;
                 case Motion.Back:
                     _x += 8;
                     _y -= 2;
-                    if (_x == 124) Wait(20, Motion.Down);
+                    if (_x == 124)
+                        Wait(20, Motion.Down);
                     break;
                 case Motion.Down:
                     _y += 4;
-                    if (_y == 80) Wait(10, Motion.Forward);
+                    if (_y == 80)
+                        Wait(10, Motion.Forward);
                     break;
                 case Motion.Forward:
                     _x -= 8;
                     _y -= 2;
-                    if (_x == 60) Wait(10, Motion.StartFigureEight);
+                    if (_x == 60)
+                        Wait(10, Motion.StartFigureEight);
                     break;
                 case Motion.StartFigureEight:
                     _x += 60;
@@ -175,7 +212,8 @@ public partial class OpeningSequence
                     break;
                 case Motion.Wait:
                     _dy = Sin((age + 1) * 4 + 64, 2);
-                    if (--_wait == 0) _motion = _next;
+                    if (--_wait == 0)
+                        _motion = _next;
                     break;
             }
             return new(_x + _dx, _y + _dy, age / 2 % 2);
@@ -212,7 +250,12 @@ public partial class OpeningSequence
         {
             int width = group == 0 ? 32 : 16;
             int speed = 8 << group;
-            int start = group switch { 0 => 16, 1 => 40, _ => 56 };
+            int start = group switch
+            {
+                0 => 16,
+                1 => 40,
+                _ => 56
+            };
             for (int tree = 0; tree < 4; tree++)
             {
                 int x = (start + tree * 64 + tick / speed + 32) % 288 - 32;

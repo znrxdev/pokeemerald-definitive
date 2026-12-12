@@ -90,9 +90,9 @@ public partial class BootHost
                 // on its own clock while the frontend session is paused.
                 string? capture = (opening.Scene, opening.SceneTick) switch
                 {
-                    ("ride", 250) => "intro-Riders",
-                    ("groudon", 90) => "intro-Legends",
-                    ("rayquaza", 75) => "intro-Rayquaza",
+                    (OpeningScene.Ride, 250) => "intro-Riders",
+                    (OpeningScene.Groudon, 90) => "intro-Legends",
+                    (OpeningScene.Rayquaza, 75) => "intro-Rayquaza",
                     _ => null
                 };
                 if (capture is not null)

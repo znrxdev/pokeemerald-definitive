@@ -16,7 +16,8 @@ public partial class BootHost
 
     private bool HandleOpeningInput(GameAction001? action)
     {
-        if (_opening is not {} opening) return false;
+        if (_opening is not { } opening)
+            return false;
         switch (_session.Snapshot.Phase)
         {
             case FrontendPhase.Opening:
@@ -27,7 +28,8 @@ public partial class BootHost
                 }
                 return true;
             case FrontendPhase.Title:
-                if (opening.TitleLeaving) return true;
+                if (opening.TitleLeaving)
+                    return true;
                 if (!opening.TitleReady && action is GameAction001.A or GameAction001.B or GameAction001.Start or GameAction001.Select)
                     opening.SkipTitleReveal();
                 else if (opening.TitleReady && action is GameAction001.A or GameAction001.Start)
@@ -40,7 +42,8 @@ public partial class BootHost
 
     private bool ProcessOpening()
     {
-        if (_opening is not {} opening) return false;
+        if (_opening is not { } opening)
+            return false;
         var phase = _session.Snapshot.Phase;
         if (phase is FrontendPhase.Opening or FrontendPhase.Title)
         {
@@ -51,7 +54,8 @@ public partial class BootHost
                     _session.ReplayOpeningFromTitle();
                     opening.Restart();
                 }
-                else _session.Confirm();
+                else
+                    _session.Confirm();
                 Render();
             }
             else if (IsFrontendReplay)
@@ -62,8 +66,10 @@ public partial class BootHost
         if (phase is FrontendPhase.Dialogue or FrontendPhase.Gender or FrontendPhase.NameEntry
             or FrontendPhase.NameConfirmation or FrontendPhase.ReadyForTruck)
         {
-            if (_canvas.BirchCue012 is {} cue) opening.PlayEffect(cue);
-            if (_canvas.IsBirchShrink012) opening.FadeMusic(1-_canvas.BirchTick012/48f);
+            if (_canvas.BirchCue012 is { } cue)
+                opening.PlayEffect(cue);
+            if (_canvas.IsBirchShrink012)
+                opening.FadeMusic(1 - _canvas.BirchTick012 / 48f);
             if (_canvas.BirchInputLocked012)
             {
                 _canvas.TickBirch012();
@@ -77,18 +83,19 @@ public partial class BootHost
 
     private void RenderOpening(FrontendSnapshot snapshot, bool phaseChanged)
     {
-        if (_opening is not {} opening) return;
+        if (_opening is not { } opening)
+            return;
         opening.Visible = snapshot.Phase is FrontendPhase.Opening or FrontendPhase.Title;
         if (phaseChanged)
         {
-            if (snapshot.Phase==FrontendPhase.Title)
+            if (snapshot.Phase == FrontendPhase.Title)
             {
                 opening.EnterTitle(_openingSkipped);
                 _openingSkipped = false;
             }
             else if (snapshot.Phase is FrontendPhase.MainMenu or FrontendPhase.ContinueRequested)
                 opening.PlayMusic(null);
-            else if (snapshot.Phase==FrontendPhase.Dialogue)
+            else if (snapshot.Phase == FrontendPhase.Dialogue)
                 opening.PlayMusic("mus_route122");
         }
         _canvas.ObserveBirch012(snapshot);
