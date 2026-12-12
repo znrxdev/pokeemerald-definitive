@@ -5,7 +5,7 @@ namespace Emerald.Application;
 public sealed partial class TraversalSession
 {
     private sealed record AmbientWalk(MapPosition From, MapPosition To, long Started, long? NextStep);
-    private readonly Dictionary<string,AmbientWalk> _ambientWalks008 = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, AmbientWalk> _ambientWalks008 = new(StringComparer.Ordinal);
     private long _ambientEntry008;
     private long _authoredAmbientTick;
 
@@ -14,9 +14,10 @@ public sealed partial class TraversalSession
         if (!IsAmbientActorWalking(localId) || _objects.Find(localId) is not { } actor)
             return null;
         var walk = _ambientWalks008[localId];
-        if (actor.Position != walk.To) return null;
-        return new("ambient",localId,localId,walk.From,walk.To,actor.Facing,"walk_ambient",
-            checked((int)(_tick-walk.Started)),WalkTicks,0);
+        if (actor.Position != walk.To)
+            return null;
+        return new("ambient", localId, localId, walk.From, walk.To, actor.Facing, "walk_ambient",
+            checked((int)(_tick - walk.Started)), WalkTicks, 0);
     }
 
     private bool IsAmbientActorWalking(string localId) =>
@@ -32,14 +33,15 @@ public sealed partial class TraversalSession
     private void AdvanceAmbientActors()
     {
         if (!IsCampaign || SurfOwnsInput002 ||
-            Events is { IsActive:true } or { RequiresNeutralInput:true } ||
-            Events?.Menus001?.IsOpen==true ||
-            _lifecycle?.Snapshot.InputLocked==true || _warpNeutral)
+            Events is { IsActive: true } or { RequiresNeutralInput: true } ||
+            Events?.Menus001?.IsOpen == true ||
+            _lifecycle?.Snapshot.InputLocked == true || _warpNeutral)
             return;
 
         var map = Catalogue.Find(_world.CurrentMap)!;
         bool authored = map.AuthoredPackageId is not null;
-        if (authored && _remaining > 0 && _from.Map != map.Id) return;
+        if (authored && _remaining > 0 && _from.Map != map.Id)
+            return;
         AdvanceAmbientWalks008(authored);
         AdvanceAmbientFacing002(map);
     }
@@ -49,17 +51,19 @@ public sealed partial class TraversalSession
         // Legacy actors retain their established cadence. Authored wanderers use the
         // source direction table and medium pauses on the campaign random stream.
         long now = authored ? ++_authoredAmbientTick : _tick;
-        int index=0;
+        int index = 0;
         foreach (var actor in _objects.ActiveObjects)
         {
             bool sequence = authored && SourceNpcFacing002.IsWalkSequence(actor.MovementType);
             bool legacyLookAround = !authored && actor.MovementType == "MOVEMENT_TYPE_LOOK_AROUND";
             if (actor.IsInvisible || actor.MovementLocked || actor.Definition.Map != _world.CurrentMap ||
-                (!SourceNpcFacing002.IsWander(actor.MovementType) && !sequence && !legacyLookAround)) continue;
-            if(!SourceNpcFacing002.InView(actor.X,actor.Y,_world.Position.X,_world.Position.Y)&&
-                !SourceNpcFacing002.InView(actor.Definition.X,actor.Definition.Y,_world.Position.X,_world.Position.Y))continue;
+                (!SourceNpcFacing002.IsWander(actor.MovementType) && !sequence && !legacyLookAround))
+                continue;
+            if (!SourceNpcFacing002.InView(actor.X, actor.Y, _world.Position.X, _world.Position.Y) &&
+                !SourceNpcFacing002.InView(actor.Definition.X, actor.Definition.Y, _world.Position.X, _world.Position.Y))
+                continue;
             string id = actor.Definition.LocalId;
-            int offset=index++*16;
+            int offset = index++ * 16;
             var from = actor.Position;
             _ambientWalks008.TryGetValue(id, out var prior);
             bool drawsDirection = authored && !sequence;
@@ -70,10 +74,12 @@ public sealed partial class TraversalSession
                 continue;
             }
             long next = prior?.NextStep ?? (sequence ? now : _ambientEntry008 + 64 + offset);
-            if (now < next) continue;
+            if (now < next)
+                continue;
             ushort? direction = drawsDirection ? GameState.Random.Next16() : null;
             bool moved = actor.Tick(_world, _remaining > 0 ? _from : null, direction);
-            if (authored && moved) _world.SetDynamicObjectStepOrigin($"{from.Map}:{id}", from);
+            if (authored && moved)
+                _world.SetDynamicObjectStepOrigin($"{from.Map}:{id}", from);
             long? nextStep;
             if (sequence)
                 nextStep = now + WalkTicks + 1;

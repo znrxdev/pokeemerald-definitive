@@ -21,7 +21,8 @@ public sealed partial class TraversalSession
                 SourceNpcFacing002.InView(actor.Definition.X, actor.Definition.Y, _world.Position.X, _world.Position.Y);
             if (!visible)
             {
-                if (_ambientFacingInView002.Remove(definition.LocalId)) actor.ResetFacingForRespawn002();
+                if (_ambientFacingInView002.Remove(definition.LocalId))
+                    actor.ResetFacingForRespawn002();
                 continue;
             }
             _ambientFacingInView002.Add(definition.LocalId);

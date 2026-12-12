@@ -16,21 +16,25 @@ public static class WorldWarpResolver
 {
     internal const string ProgressionBlockedReason = "WarpConditionUnmet";
 
-    public static WarpResolution ResolveScripted(IWorldMapData maps,MapPosition source,string destinationMap,ushort x,ushort y,
+    public static WarpResolution ResolveScripted(IWorldMapData maps, MapPosition source, string destinationMap, ushort x, ushort y,
         bool allowDoorExit = true)
     {
         var origin = maps.Find(source.Map);
-        if (origin?.Cell(source.X, source.Y) is not { } originCell) return new(null,"ScriptWarpSourceInvalid");
-        var destination=maps.Find(destinationMap);
-        if(destination?.Cell(x,y) is not {} cell)return new(null,"ScriptWarpDestinationInvalid");
-        if(!LayoutMatches(destination))return new(null,"DestinationLayoutMismatch");
-        var point=new MapPosition(destinationMap,x,y);
+        if (origin?.Cell(source.X, source.Y) is not { } originCell)
+            return new(null, "ScriptWarpSourceInvalid");
+        var destination = maps.Find(destinationMap);
+        if (destination?.Cell(x, y) is not { } cell)
+            return new(null, "ScriptWarpDestinationInvalid");
+        if (!LayoutMatches(destination))
+            return new(null, "DestinationLayoutMismatch");
+        var point = new MapPosition(destinationMap, x, y);
         var arrival = point;
         string policy = "OriginalScriptCoordinates";
         if (allowDoorExit && cell.Behavior is 0x60 or 0x69)
         {
             var exit = DoorExit(destination, cell);
-            if (exit.Error is { } error) return new(null, error);
+            if (exit.Error is { } error)
+                return new(null, error);
             arrival = exit.Arrival;
             policy = "OriginalScriptDoorForcedStepDown";
         }
@@ -42,7 +46,11 @@ public static class WorldWarpResolver
     public static bool IsSupported(int behavior) => behavior is >= 0x60 and <= 0x65 or 0x69;
     public static Facing? ArrowDirection(int behavior) => behavior switch
     {
-        0x62 => Facing.Right, 0x63 => Facing.Left, 0x64 => Facing.Up, 0x65 => Facing.Down, _ => null
+        0x62 => Facing.Right,
+        0x63 => Facing.Left,
+        0x64 => Facing.Up,
+        0x65 => Facing.Down,
+        _ => null
     };
 
     public static int Find(WorldMap map, int x, int y, byte elevation)
@@ -50,20 +58,23 @@ public static class WorldWarpResolver
         for (int i = 0; i < map.Warps.Count; i++)
         {
             var warp = map.Warps[i];
-            if (warp.X != x || warp.Y != y) continue;
+            if (warp.X != x || warp.Y != y)
+                continue;
             if (warp.AuthoredElevation is { } authored)
             {
-                if (authored is 0 or 15 || authored == elevation) return i;
+                if (authored is 0 or 15 || authored == elevation)
+                    return i;
                 continue;
             }
             using var json = JsonDocument.Parse(warp.RawJson);
             int sourceElevation = json.RootElement.GetProperty("elevation").GetInt32();
-            if (sourceElevation == 0 || sourceElevation == elevation) return i;
+            if (sourceElevation == 0 || sourceElevation == elevation)
+                return i;
         }
         return -1;
     }
 
-    public static WarpResolution Resolve(IWorldMapData maps, MapPosition source, byte elevation, Facing entryFacing, MapPosition? dynamicWarp=null)
+    public static WarpResolution Resolve(IWorldMapData maps, MapPosition source, byte elevation, Facing entryFacing, MapPosition? dynamicWarp = null)
         => Resolve(maps, source, elevation, entryFacing, dynamicWarp, null);
 
     internal static WarpResolution Resolve(IWorldMapData maps, MapPosition source, byte elevation, Facing entryFacing,
@@ -71,39 +82,53 @@ public static class WorldWarpResolver
     {
         WarpResolution Reject(string reason) => new(null, reason);
         var origin = maps.Find(source.Map);
-        if (origin?.Cell(source.X, source.Y) is not {} originCell) return Reject("SourceMapOrCellMissing");
+        if (origin?.Cell(source.X, source.Y) is not { } originCell)
+            return Reject("SourceMapOrCellMissing");
         int index = Find(origin, source.X, source.Y, elevation);
-        if (index < 0) return Reject("SourceWarpMissingOrElevationMismatch");
-        if (!IsSupported(originCell.Behavior)) return Reject("SourceWarpBehaviorUnsupported");
+        if (index < 0)
+            return Reject("SourceWarpMissingOrElevationMismatch");
+        if (!IsSupported(originCell.Behavior))
+            return Reject("SourceWarpBehaviorUnsupported");
         var sourceWarp = origin.Warps[index];
         if (sourceWarp.Condition is { } requirement &&
             (readVariable is null || readVariable(requirement.Variable) != requirement.Value))
             return Reject(ProgressionBlockedReason);
-        bool dynamic=sourceWarp.DestinationMap=="MAP_DYNAMIC" && sourceWarp.DestinationWarpId==0x7F;
-        if(dynamic && dynamicWarp is null)return Reject("DynamicWarpUnset");
-        var destination = maps.Find(dynamic?dynamicWarp!.Value.Map:sourceWarp.DestinationMap);
-        if (destination is null) return Reject("DestinationMapMissing:" + sourceWarp.DestinationMap);
+        bool dynamic = sourceWarp.DestinationMap == "MAP_DYNAMIC" && sourceWarp.DestinationWarpId == 0x7F;
+        if (dynamic && dynamicWarp is null)
+            return Reject("DynamicWarpUnset");
+        var destination = maps.Find(dynamic ? dynamicWarp!.Value.Map : sourceWarp.DestinationMap);
+        if (destination is null)
+            return Reject("DestinationMapMissing:" + sourceWarp.DestinationMap);
         try
         {
-            if (!LayoutMatches(destination)) return Reject("DestinationLayoutMismatch");
+            if (!LayoutMatches(destination))
+                return Reject("DestinationLayoutMismatch");
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
-        { return Reject("DestinationLayoutMissing"); }
-        if(dynamic)
         {
-            var point=dynamicWarp!.Value;
-            if(destination.Cell(point.X,point.Y) is not {} dynamicCell)return Reject("DynamicCoordinatesInvalid");
-            if(dynamicCell.Collision!=0 || !TerrainRules.SupportsWalking(dynamicCell))return Reject("DynamicArrivalTerrainBlocked");
-            return new(new(source,index,destination.Id,-1,point,point,entryFacing,dynamicCell.Elevation,"OriginalSetDynamicWarpCoordinates"),"Resolved");
+            return Reject("DestinationLayoutMissing");
+        }
+        if (dynamic)
+        {
+            var point = dynamicWarp!.Value;
+            if (destination.Cell(point.X, point.Y) is not { } dynamicCell)
+                return Reject("DynamicCoordinatesInvalid");
+            if (dynamicCell.Collision != 0 || !TerrainRules.SupportsWalking(dynamicCell))
+                return Reject("DynamicArrivalTerrainBlocked");
+            return new(new(source, index, destination.Id, -1, point, point, entryFacing, dynamicCell.Elevation, "OriginalSetDynamicWarpCoordinates"), "Resolved");
         }
         int id = sourceWarp.DestinationWarpId;
-        if (id < 0 || id >= destination.Warps.Count) return Reject("DestinationWarpIdInvalid");
+        if (id < 0 || id >= destination.Warps.Count)
+            return Reject("DestinationWarpIdInvalid");
         var target = destination.Warps[id];
-        if (destination.Cell(target.X, target.Y) is not {} cell) return Reject("DestinationCoordinatesInvalid");
-        if (!IsSupported(cell.Behavior)) return Reject("DestinationWarpBehaviorUnsupported");
-        if (cell.Collision != 0 && cell.Behavior != 0x69) return Reject("DestinationCollision");
+        if (destination.Cell(target.X, target.Y) is not { } cell)
+            return Reject("DestinationCoordinatesInvalid");
+        if (!IsSupported(cell.Behavior))
+            return Reject("DestinationWarpBehaviorUnsupported");
+        if (cell.Collision != 0 && cell.Behavior != 0x69)
+            return Reject("DestinationCollision");
         var warpPosition = new MapPosition(destination.Id, checked((ushort)target.X), checked((ushort)target.Y));
-        Facing facing = ArrowDirection(cell.Behavior) is {} arrow ? TerrainRules.Opposite(arrow)
+        Facing facing = ArrowDirection(cell.Behavior) is { } arrow ? TerrainRules.Opposite(arrow)
             : cell.Behavior == 0x61 ? entryFacing : Facing.Down;
         var arrival = warpPosition;
         string policy = destination.AuthoredPackageId is null ? "OriginalWarpCell" : "AuthoredPortal";
@@ -111,7 +136,8 @@ public static class WorldWarpResolver
         if (cell.Behavior is 0x60 or 0x69)
         {
             var exit = DoorExit(destination, cell);
-            if (exit.Error is { } error) return Reject(error);
+            if (exit.Error is { } error)
+                return Reject(error);
             arrival = exit.Arrival;
             policy = "OriginalDoorForcedStepDown";
         }
@@ -121,7 +147,8 @@ public static class WorldWarpResolver
 
     private static bool LayoutMatches(WorldMap destination)
     {
-        if (destination.AuthoredPackageId is not null) return destination.Cells.Count == destination.Width * destination.Height;
+        if (destination.AuthoredPackageId is not null)
+            return destination.Cells.Count == destination.Width * destination.Height;
         using var layout = JsonDocument.Parse(destination.OriginalLayoutJson);
         using var header = JsonDocument.Parse(destination.OriginalHeaderJson);
         return layout.RootElement.GetProperty("id").GetString() == header.RootElement.GetProperty("layout").GetString()
@@ -131,9 +158,11 @@ public static class WorldWarpResolver
 
     private static (MapPosition Arrival, string? Error) DoorExit(WorldMap destination, WorldCell door)
     {
-        if (destination.Cell(door.X, door.Y + 1) is not { } exit) return (default, "DoorExitCoordinatesInvalid");
+        if (destination.Cell(door.X, door.Y + 1) is not { } exit)
+            return (default, "DoorExitCoordinatesInvalid");
         var check = TerrainRules.Check(door, exit, Facing.Down, door.Elevation);
-        if (check != WorldMovementBlockReason.None) return (default, "DoorExitBlocked:" + check);
+        if (check != WorldMovementBlockReason.None)
+            return (default, "DoorExitBlocked:" + check);
         return (new(destination.Id, checked((ushort)exit.X), checked((ushort)exit.Y)), null);
     }
 }

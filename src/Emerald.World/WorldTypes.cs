@@ -1,6 +1,9 @@
 namespace Emerald.World;
 
-public enum Facing : byte { Down, Up, Left, Right }
+public enum Facing : byte
+{
+    Down, Up, Left, Right
+}
 public readonly record struct MapPosition(string Map, ushort X, ushort Y);
 public readonly record struct WarpTransition(
     string SourceMap, ushort SourceX, ushort SourceY,
@@ -14,10 +17,19 @@ public readonly record struct WorldStateSnapshot(
 public readonly record struct DynamicObjectSnapshot(string LocalId, string Map, ushort X, ushort Y, bool Visible);
 public readonly record struct MetatileOverrideSnapshot(ushort X, ushort Y, string Name, bool Collision);
 
-public enum WorldMovementResult : byte { Moved, Warped, BlockedByBoundary, JumpedLedge }
-public enum WorldMovementBlockReason : byte { None, Boundary, Object, Terrain, Elevation, Directional, UnsupportedMetadata, UnsupportedMode, UnsupportedDestination, StoryGate, InvalidCommand }
+public enum WorldMovementResult : byte
+{
+    Moved, Warped, BlockedByBoundary, JumpedLedge
+}
+public enum WorldMovementBlockReason : byte
+{
+    None, Boundary, Object, Terrain, Elevation, Directional, UnsupportedMetadata, UnsupportedMode, UnsupportedDestination, StoryGate, InvalidCommand
+}
 
-public enum SourceCollisionKind : byte { Walkable, Blocked, OutsideMap }
+public enum SourceCollisionKind : byte
+{
+    Walkable, Blocked, OutsideMap
+}
 
 /// <summary>Source-derived collision facts for one logical world tile. The
 /// metatile and packed attribute values are retained for diagnostics so a
@@ -33,4 +45,7 @@ public readonly record struct SourceConnection(
     string SourceMap, string DestinationMap, Facing Direction, short Offset);
 
 
-public interface IObjectMovementInvalidation { void InvalidateObject(string objectId); }
+public interface IObjectMovementInvalidation
+{
+    void InvalidateObject(string objectId);
+}
