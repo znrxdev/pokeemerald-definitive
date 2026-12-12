@@ -1,0 +1,402 @@
+{
+  "schemaVersion": 1,
+  "bundles": [
+    {
+      "file": "source-events.json",
+      "sha256": "7ed3d1d9d94c947900dce3c2e144ff114548a7c6818a648bd201412ff5478740"
+    },
+    {
+      "file": "interior-events-054.json",
+      "sha256": "b368f1704b5ad4d00c0a842f60a40ca7d9bf443fb9b585dbcdd2131f7faa036c"
+    },
+    {
+      "file": "movement-events-057.json",
+      "sha256": "2a9bd72f4cee449e4e8702f9e227ec8d04358caf87f7090ebd44274bec0f8aef",
+      "replacesEvents": {
+        "OldaleTown_EventScript_BlockedPath": "source-events.json"
+      },
+      "replacesDialogues": {
+        "OldaleTown_Text_WaitDontComeInHere": "source-events.json"
+      }
+    },
+    {
+      "file": "new-game-events-065.json",
+      "sha256": "841ae5a4e58084e613511b181c908b54999614fd604f039e961ccd53bb5b52a3"
+    },
+    {
+      "file": "town-transition-events-065.json",
+      "sha256": "3c3eedcd27409d030720c3405568d8a7dfb2868ceee8c1a47548a573ade73dfc"
+    },
+    {
+      "file": "mother-events-066.json",
+      "sha256": "74edc2b8b4345a5e35a57c1b29581127301e8184ac170bdb6a36b9663985cf04"
+    },
+    {
+      "file": "clock-events-066.json",
+      "sha256": "ab78f8b623a9986e2f11d4224a4c150e95fb119768ec4d3229c56f52b3c3f8d8",
+      "replacesEvents": {
+        "LittlerootTown_BrendansHouse_2F_EventScript_WallClock": "interior-events-054.json",
+        "LittlerootTown_MaysHouse_2F_EventScript_WallClock": "interior-events-054.json"
+      }
+    },
+    {
+      "file": "story-events-066.json",
+      "sha256": "1207cb9c8c978abb2a2c914fb6a44b90af8c823a778a236b9a2069cc5760138d",
+      "replacesEvents": {
+        "LittlerootTown_BrendansHouse_2F_EventScript_RivalsPokeBall": "interior-events-054.json",
+        "LittlerootTown_MaysHouse_2F_EventScript_RivalsPokeBall": "interior-events-054.json"
+      }
+    },
+    {
+      "file": "rescue-events-066.json",
+      "sha256": "dad058aede398cbac17a15ba7c162bd13a303af2ebd94e2db85c9d7a95af6f85",
+      "replacesEvents": {
+        "LittlerootTown_EventScript_GoSaveBirchTrigger": "source-events.json",
+        "Route101_EventScript_BirchsBag": "source-events.json",
+        "Route101_EventScript_PreventExitNorth": "source-events.json",
+        "Route101_EventScript_PreventExitSouth": "source-events.json",
+        "Route101_EventScript_PreventExitWest": "source-events.json",
+        "Route101_EventScript_StartBirchRescue": "source-events.json"
+      },
+      "replacesDialogues": {
+        "Route101_Text_DontLeaveMe": "source-events.json"
+      }
+    },
+    {
+      "file": "lab-start-events-001.json",
+      "sha256": "24afc05e3828fddb2cacf9393f6e5fde7d01c7e3b94c732cbde25d043612cbd0"
+    },
+    {
+      "file": "post-rival-lab-006-r2.json",
+      "sha256": "b1a90ccc15190aee768c8ec75ba85f87ad9f33f15bd180833bcca6fb62104639"
+    },
+    {
+      "file": "whiteout-events-067.json",
+      "sha256": "5676d9b4c62480133c1f3aa2d36ca3e1828cc76435b3a9c44b0cad1463a25297"
+    },
+    {
+      "file": "route103-events-001.json",
+      "sha256": "33749c6ed568c44499102973ca62cbe21cd7777f99102179055a26e57e70692b",
+      "replacesEvents": {
+        "OldaleTown_EventScript_Rival": "source-events.json",
+        "OldaleTown_EventScript_RivalTrigger1": "source-events.json",
+        "OldaleTown_EventScript_RivalTrigger2": "source-events.json",
+        "OldaleTown_EventScript_RivalTrigger3": "source-events.json"
+      }
+    },
+    {
+      "file": "mom-heal-001.json",
+      "sha256": "a98011421984689b185041840d483d14dd89bdd7de514b63942772dc413ab1b6",
+      "replacesEvents": {
+        "PlayersHouse_1F_EventScript_Mom": "interior-events-054.json"
+      }
+    },
+    {
+      "file": "campaign-services-001.json",
+      "sha256": "513d64bf761c893f8798cdc7a36c8e0e9401f701eb89b854c887421e1a537925",
+      "replacesEvents": {
+        "LittlerootTown_BrendansHouse_2F_EventScript_PC": "interior-events-054.json",
+        "LittlerootTown_MaysHouse_2F_EventScript_PC": "interior-events-054.json",
+        "OldaleTown_EventScript_BlockedPath": "movement-events-057.json",
+        "OldaleTown_EventScript_FootprintsMan": "source-events.json",
+        "OldaleTown_Mart_EventScript_Boy": "interior-events-054.json",
+        "OldaleTown_Mart_EventScript_Clerk": "interior-events-054.json",
+        "OldaleTown_Mart_EventScript_Woman": "interior-events-054.json",
+        "OldaleTown_PokemonCenter_1F_EventScript_Boy": "interior-events-054.json",
+        "OldaleTown_PokemonCenter_1F_EventScript_Gentleman": "interior-events-054.json",
+        "OldaleTown_PokemonCenter_1F_EventScript_Girl": "interior-events-054.json",
+        "PlayersHouse_2F_EventScript_GameCube": "interior-events-054.json",
+        "PlayersHouse_2F_EventScript_Notebook": "interior-events-054.json"
+      },
+      "replacesDialogues": {
+        "OldaleTown_Text_WaitDontComeInHere": "movement-events-057.json",
+        "OldaleTown_Mart_Text_RestoreHPWithPotion": "interior-events-054.json",
+        "OldaleTown_Mart_Text_PokeBallsAreSoldOut": "interior-events-054.json",
+        "OldaleTown_Mart_Text_ImGoingToBuyPokeBalls": "interior-events-054.json",
+        "OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat": "interior-events-054.json",
+        "OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC": "interior-events-054.json",
+        "OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable": "interior-events-054.json",
+        "OldaleTown_PokemonCenter_1F_Text_TradedInWirelessClub": "interior-events-054.json",
+        "PlayersHouse_2F_Text_ItsAGameCube": "interior-events-054.json",
+        "PlayersHouse_2F_Text_Notebook": "interior-events-054.json"
+      }
+    },
+    {
+      "file": "oldale-healing-005.json",
+      "sha256": "d11317ed7a6bf38a684254a3d635b2054824efd8b8d4d87be1ce86e0c3c745bc",
+      "replacesEvents": {
+        "EventScript_AfterWhiteOutHeal": "whiteout-events-067.json",
+        "OldaleTown_PokemonCenter_1F_EventScript_Nurse": "interior-events-054.json"
+      }
+    },
+    {
+      "file": "pc-opening-005-r3.json",
+      "sha256": "5f3b9cb81df39f32c971769d83e4c63cfda468a738b3ba843589219b50787d24"
+    },
+    {
+      "file": "opening-accessible008.json",
+      "sha256": "5cf0262d0c74d02afc4431b7ab13576fde18a7d38f7df04cab74beeaeb95e97a"
+    },
+    {
+      "file": "oldale-employee008.json",
+      "sha256": "ff480e9cfc6a37ee72c7fb2d138a13dc015e7603c1cf072b900e3479d9f88855",
+      "replacesEvents": {
+        "OldaleTown_EventScript_MartEmployee": "source-events.json"
+      },
+      "replacesDialogues": {
+        "OldaleTown_Text_IWorkAtPokemonMart": "source-events.json",
+        "OldaleTown_Text_PotionExplanation": "source-events.json",
+        "gText_PutItemInPocket": "post-rival-lab-006-r2.json"
+      }
+    },
+    {
+      "file": "opening-source-npcs008.json",
+      "sha256": "01c69efaa9077f2ae396ad4c2a7b8774f9ef2ba130e9380cbf30dab2a245ef71",
+      "replacesEvents": {
+        "Common_EventScript_ShowPokemartSign": "source-events.json",
+        "Common_EventScript_ShowPokemonCenterSign": "source-events.json",
+        "LittlerootTown_EventScript_Twin": "source-events.json"
+      },
+      "replacesDialogues": {
+        "LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut": "source-events.json",
+        "LittlerootTown_Text_CanYouGoSeeWhatsHappening": "rescue-events-066.json"
+      }
+    },
+    {
+      "file": "opening-boundaries008.json",
+      "sha256": "8afa9465bcbc44e9f202d10cb3bdee162e21d87e3ffa240b71211a558b74a3d0",
+      "replacesEvents": {
+        "LittlerootTown_EventScript_NeedPokemonTriggerLeft": "source-events.json",
+        "LittlerootTown_EventScript_NeedPokemonTriggerRight": "source-events.json"
+      },
+      "replacesDialogues": {
+        "LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut": "opening-source-npcs008.json",
+        "LittlerootTown_Text_DangerousIfYouDontHavePokemon": "source-events.json"
+      }
+    },
+    {
+      "file": "opening-furniture008.json",
+      "sha256": "e3e6056914f875825998476240a93d1bf1546f8905b047ca59c4d2bcd56f0640"
+    },
+    {
+      "file": "opening-region-map008.json",
+      "sha256": "8100b85357476f1dbe1254bfd3e0d2c823a4bf62bf651544322a2478a755e52c"
+    },
+    {
+      "file": "walda-events-005.json",
+      "sha256": "38cc37bab6487e9748bf61d721945d19b8bf0985914ad280ed8801b4521b298d"
+    },
+    {
+      "file": "rustboro-center-pc-events-005.json",
+      "sha256": "96de7654e711db2ddc66e7e3ec216c7b7c8a5a4a68c58d6dd208efa7fc9ec942"
+    },
+    {
+      "file": "opening-vigoroth008.json",
+      "sha256": "afb964d5072cefa246fb2ca8b19c5fdce4bb21c72cdd0417557808ba333d31b3",
+      "replacesEvents": {
+        "PlayersHouse_1F_EventScript_Vigoroth1": "interior-events-054.json",
+        "PlayersHouse_1F_EventScript_Vigoroth2": "interior-events-054.json"
+      }
+    },
+    {
+      "file": "running-shoes-002.json",
+      "sha256": "702191dd7a58df58c74d70da00db742ef4c0cc08523a0b164bbdc4b738124845",
+      "replacesEvents": {
+        "LittlerootTown_EventScript_GiveRunningShoesTrigger0": "source-events.json",
+        "LittlerootTown_EventScript_GiveRunningShoesTrigger1": "source-events.json",
+        "LittlerootTown_EventScript_GiveRunningShoesTrigger2": "source-events.json",
+        "LittlerootTown_EventScript_GiveRunningShoesTrigger3": "source-events.json",
+        "LittlerootTown_EventScript_GiveRunningShoesTrigger4": "source-events.json",
+        "LittlerootTown_EventScript_GiveRunningShoesTrigger5": "source-events.json",
+        "LittlerootTown_EventScript_Mom": "source-events.json"
+      }
+    },
+    {
+      "file": "route102-trainers-002.json",
+      "sha256": "7a6c6f87e83bb2714720b20e65abc88c6cbf536f7f9772aaa2665551e6cdbf78",
+      "replacesEvents": {
+        "Route102_EventScript_Allen": "source-events.json",
+        "Route102_EventScript_Rick": "source-events.json",
+        "Route102_EventScript_Tiana": "source-events.json"
+      },
+      "replacesDialogues": {
+        "Route102_Text_AllenPostBattle": "source-events.json",
+        "Route102_Text_AllenIntro": "source-events.json",
+        "Route102_Text_AllenDefeated": "source-events.json",
+        "Route102_Text_RickPostBattle": "source-events.json",
+        "Route102_Text_RickIntro": "source-events.json",
+        "Route102_Text_RickDefeated": "source-events.json",
+        "Route102_Text_TianaPostBattle": "source-events.json",
+        "Route102_Text_TianaIntro": "source-events.json",
+        "Route102_Text_TianaDefeated": "source-events.json"
+      }
+    },
+    {
+      "file": "petalburg-center-002.json",
+      "sha256": "3be540ab782c79a1db9dc519c296d2768e0d1f4faf83672a8dfa6f981a34c9c3",
+      "replacesDialogues": {
+        "gText_WouldYouLikeToRestYourPkmn": "oldale-healing-005.json",
+        "gText_WelcomeCutShort": "oldale-healing-005.json",
+        "gText_NoticesGoldCard": "oldale-healing-005.json",
+        "gText_WeHopeToSeeYouAgain2": "oldale-healing-005.json",
+        "gText_WeHopeToSeeYouAgain": "oldale-healing-005.json",
+        "gText_YouWantTheUsual": "oldale-healing-005.json",
+        "gText_IllTakeYourPkmn": "oldale-healing-005.json",
+        "gText_IllTakeYourPkmn2": "oldale-healing-005.json",
+        "gText_PokerusExplanation": "oldale-healing-005.json",
+        "gText_RestoredPkmnToFullHealth": "oldale-healing-005.json",
+        "CableClub_Text_PlayerIsWaiting": "oldale-healing-005.json",
+        "gText_ThankYouForWaiting": "oldale-healing-005.json"
+      }
+    },
+    {
+      "file": "petalburg-mart-002.json",
+      "sha256": "c9303905eb6737d0da7eaf299c518092991c62475a17640b62f5d69028b44cc6",
+      "replacesDialogues": {
+        "gText_HowMayIServeYou": "campaign-services-001.json",
+        "gText_PleaseComeAgain": "campaign-services-001.json"
+      }
+    },
+    {
+      "file": "repel-events-002.json",
+      "sha256": "acc553db345e20f8e0a9dc6781de6f9eba791582a175468c5dfac0ab50d44b94"
+    },
+    {
+      "file": "center-resume-002.json",
+      "sha256": "9caffb748a756978aaf333ed08c52af2670b7a6da0077a002461426a3c38f910"
+    },
+    {
+      "file": "petalburg-world-002.json",
+      "sha256": "24a85590330e9cb81555fac2348944cebf85532cafe8cdb4ef174ad4ad5bde22",
+      "replacesDialogues": {
+        "gText_PokemartSign": "opening-source-npcs008.json",
+        "gText_PokemonCenterSign": "opening-source-npcs008.json"
+      }
+    },
+    {
+      "file": "norman-early-002.json",
+      "sha256": "40dbf9817169844de8856cf4d47acaf8be8403d7690f1fc46cff01ef4ab903ff"
+    },
+    {
+      "file": "petalburg-gym-entry-002.json",
+      "sha256": "07b69e25737a9037579d511b318cebfb8dd5a91fcfd6cbcf1c76090541992bfa"
+    },
+    {
+      "file": "wally-tutorial-002.json",
+      "sha256": "074ad4d5a5bd3328cd9961bf3082a880cafa30999ddf996820c16cae36a653af"
+    },
+    {
+      "file": "berry-tree-002.json",
+      "sha256": "520e7185e0b99d4a0e8c28b3a8ca9e032be554a757a837c6eaea105d0affa963"
+    },
+    {
+      "file": "wally-house-002.json",
+      "sha256": "24fb319014edbf937a51b57b3674f07501d78e670f6e2b053bf49a9ebb89c348"
+    },
+    {
+      "file": "surf-002.json",
+      "sha256": "7e2f03cf394102b6252e31f937ab46f3d0be5a5ce22d3113ea7dca1b60ae245e"
+    },
+    {
+      "file": "petalburg-profile-002.json",
+      "sha256": "9f1a73cc3ce7386c521821d25180019f76cea9482b6f2dfb8a410853b8f262b2"
+    },
+    {
+      "file": "route102-accessible-002.json",
+      "sha256": "ab00ca79bfd8192c745f08b5ec7b2a6288556e3b7a921c133fe7662b109a2034"
+    },
+    {
+      "file": "item-balls-002.json",
+      "sha256": "8022611a72cb51a47cffdf48eee5b20946c25ed35e0dc91ab8407388588ff13e",
+      "replacesEvents": {
+        "Common_EventScript_FindItem": "petalburg-world-002.json"
+      },
+      "replacesDialogues": {
+        "gText_PutItemInPocket": "oldale-employee008.json",
+        "gText_ObtainedTheItem": "oldale-employee008.json",
+        "gText_TooBadBagIsFull": "oldale-employee008.json"
+      }
+    },
+    {
+      "file": "petalburg-gym-early-002.json",
+      "sha256": "9c479ef682f7c414a89b942bf995e966b352898a21ae4f5e52598c28d6f34375"
+    },
+    {
+      "file": "key-item-field-003.json",
+      "sha256": "bd635bdc4b48363a14f60ea6bfeb5faab01ecf27223c906c2470103337e3c7f2",
+      "replacesDialogues": {
+        "BerryTree_Text_WateredTheBerry": "berry-tree-002.json",
+        "BerryTree_Text_PlantIsDelighted": "berry-tree-002.json"
+      }
+    },
+    {
+      "file": "petalburg-furniture-002.json",
+      "sha256": "95d825e18d4c158b1511f5eb63b8ddbb67d7b6c179bd0e595e9b91434997f8b5"
+    },
+    {
+      "file": "petalburg-tv-002.json",
+      "sha256": "acec8c31515e59ece55e50ed5e53b30f0d510db4d43102421e4dc36432ee46c7"
+    },
+    {
+      "file": "questionnaire-002.json",
+      "sha256": "f72496d05980484fc330394725a3ed768ba53fa03f429ea479d9878cdc968197"
+    },
+    {
+      "file": "project-world.json",
+      "sha256": "9a6285714055443d9cdd07b365050b29adbce1f88b81abce65591cc62133658d"
+    }
+  ],
+  "scripts": [
+    {
+      "file": "lifecycle-066.json",
+      "sha256": "c0661a6b980ff9069aaf9f155673947169fe3e8db197ce94336ca7cbddd163ec",
+      "pendingConditions": [
+        "LittlerootTown_EventScript_BeginDexUpgradeScene",
+        "LittlerootTown_EventScript_SetRivalBirchPosForDexUpgrade",
+        "PlayersHouse_1F_EventScript_GetSSTicketAndSeeLatiTV"
+      ]
+    },
+    {
+      "file": "lab-lifecycle-001.json",
+      "sha256": "c2357787b5854b4e38842ed2af4d88c42b60ef1623aa840f04289d92e59b52d7",
+      "pendingConditions": [
+        "LittlerootTown_ProfessorBirchsLab_EventScript_AddRivalObject",
+        "LittlerootTown_ProfessorBirchsLab_EventScript_ChooseJohtoStarter",
+        "LittlerootTown_ProfessorBirchsLab_EventScript_SetObjectPosForDexUpgrade",
+        "LittlerootTown_ProfessorBirchsLab_EventScript_SetObjectPosForJohtoStarters",
+        "LittlerootTown_ProfessorBirchsLab_EventScript_UpgradeToNationalDex"
+      ]
+    },
+    {
+      "file": "route103-lifecycle-001.json",
+      "sha256": "f79b9744f13167f93cf0eab51d56e0a6706db0fd974e1cb09eed9880789b94d4"
+    },
+    {
+      "file": "oldale-center-lifecycle-005.json",
+      "sha256": "c5d92d4e8bdb512766279139b5dcea67b4d6848fea36484ca15fe5e6d7e3300d"
+    },
+    {
+      "file": "petalburg-center-lifecycle-002.json",
+      "sha256": "1c98694a5d83dedf89f338f0357b7536a25ffd64a4ddb24ac6dde235aeda8ded"
+    },
+    {
+      "file": "petalburg-lifecycle-002.json",
+      "sha256": "c09b0cafb22d709cae1d386647f2ca48e668527f305ecf047604ad70082e3e47",
+      "pendingConditions": [
+        "PetalburgCity_EventScript_WalkToWallyHouse"
+      ]
+    },
+    {
+      "file": "petalburg-gym-lifecycle-002.json",
+      "sha256": "a6304e5c3ad33e8ad29734eb6c77c9a0fd0b29b0500c7499f2f5f5fb5339879e"
+    },
+    {
+      "file": "wally-house-lifecycle-002.json",
+      "sha256": "719dad209d5995ca0f2f938458d7b2fe6bd95f480ac51c5ccaadd5f2e532921c"
+    }
+  ],
+  "centerBindings": {
+    "file": "center-bindings.json",
+    "sha256": "83bc0d33956dbab8550148becfa5c5d746293e7739af286a6533d3757af6f73e"
+  }
+}

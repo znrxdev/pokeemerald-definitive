@@ -54,11 +54,11 @@ public partial class TraversalHost
 
     private CampaignResources LoadCampaignResources(WorldMapCatalogue maps)
     {
-        var bundles = CampaignEventFiles.Select(ReadEventBundle).ToArray();
-        var centers = ProjectPokemonCenters.Bind(maps,
-            Godot.FileAccess.GetFileAsString("res://Events/center-bindings.json"), bundles);
-        var events = MergeCampaignEvents([.. bundles, centers.Bundle, PokemonCenterMaintenance001.Content()]);
-        SourceMapScriptDefinition[] scripts = [.. ReadCampaignScripts(), .. centers.MapScripts];
+        var history = HistoricalCampaign.Load(ReadEventResource);
+        var bundles = history.Bundles;
+        var centers = ProjectPokemonCenters.Bind(maps, history.CenterBindings, bundles);
+        var events = history.CreateCatalog(centers.Bundle, PokemonCenterMaintenance001.Content());
+        SourceMapScriptDefinition[] scripts = [.. history.Scripts, .. centers.MapScripts];
 
         IReadOnlyList<IReadOnlyDictionary<string, NativePoint>> nativePlacements = [];
         if (_forgeLaunch is { } forge)
@@ -115,105 +115,13 @@ public partial class TraversalHost
         };
     }
 
-    private static SourceEventBundle ReadEventBundle(string file)
-    {
-        string json = Godot.FileAccess.GetFileAsString("res://Events/" + file);
-        var bundle = JsonSerializer.Deserialize<SourceEventBundle>(json, EventContentCatalog.JsonOptions)
-            ?? throw new InvalidDataException($"Empty event bundle: {file}");
-        if (bundle.SchemaVersion != 1 || bundle.MacroSourceSha256 is not { Length: 64 })
-            throw new InvalidDataException($"Invalid event bundle provenance: {file}");
-        return bundle;
-    }
+    private static byte[] ReadEventResource(string file) =>
+        Godot.FileAccess.GetFileAsBytes("res://Events/" + file);
 
-    private static EventContentCatalog MergeCampaignEvents(IReadOnlyList<SourceEventBundle> bundles)
-    {
-        // En campaña el último archivo que declara un ID aporta su versión definitiva.
-        var events = bundles.SelectMany(bundle => bundle.Events)
-            .GroupBy(entry => entry.Id).Select(group => group.Last()).ToArray();
-        var dialogues = bundles.SelectMany(bundle => bundle.Dialogues)
-            .GroupBy(dialogue => dialogue.Id).Select(group => group.Last()).ToArray();
-        var merged = new SourceEventBundle(1, events, dialogues, bundles[0].MacroSourceSha256);
-        return new EventContentCatalog(merged, movementEnabled: true, trainerBattlesEnabled: true,
-            sourceObjectsEnabled: true, sceneServicesEnabled: true);
-    }
-
-    private static IEnumerable<SourceMapScriptDefinition> ReadCampaignScripts()
-    {
-        foreach (string file in MapScriptFiles)
-        {
-            string json = Godot.FileAccess.GetFileAsString("res://Events/" + file);
-            var scripts = JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(json)
-                ?? throw new InvalidDataException($"Missing map scripts: {file}");
-            foreach (var script in scripts)
-                yield return script;
-        }
-    }
+    private static SourceEventBundle ReadEventBundle(string file) =>
+        HistoricalCampaign.ReadBundle(ReadEventResource(file), file);
 
     private static SourceDoorCatalog ReadCampaignDoors() =>
         JsonSerializer.Deserialize<SourceDoorCatalog>(Godot.FileAccess.GetFileAsString("res://Doors066/door-assets.json"))
         ?? throw new InvalidDataException("Missing campaign door assets.");
-
-    private static readonly string[] CampaignEventFiles =
-    [
-        "source-events.json",
-        "interior-events-054.json",
-        "movement-events-057.json",
-        "new-game-events-065.json",
-        "town-transition-events-065.json",
-        "mother-events-066.json",
-        "clock-events-066.json",
-        "story-events-066.json",
-        "rescue-events-066.json",
-        "lab-start-events-001.json",
-        "post-rival-lab-006-r2.json",
-        "whiteout-events-067.json",
-        "route103-events-001.json",
-        "mom-heal-001.json",
-        "campaign-services-001.json",
-        "oldale-healing-005.json",
-        "pc-opening-005-r3.json",
-        "opening-accessible008.json",
-        "oldale-employee008.json",
-        "opening-source-npcs008.json",
-        "opening-boundaries008.json",
-        "opening-furniture008.json",
-        "opening-region-map008.json",
-        "walda-events-005.json",
-        "rustboro-center-pc-events-005.json",
-        "opening-vigoroth008.json",
-        "running-shoes-002.json",
-        "route102-trainers-002.json",
-        "petalburg-center-002.json",
-        "petalburg-mart-002.json",
-        "repel-events-002.json",
-        "center-resume-002.json",
-        "petalburg-world-002.json",
-        "norman-early-002.json",
-        "petalburg-gym-entry-002.json",
-        "wally-tutorial-002.json",
-        "berry-tree-002.json",
-        "wally-house-002.json",
-        "surf-002.json",
-        "petalburg-profile-002.json",
-        "route102-accessible-002.json",
-        "item-balls-002.json",
-        "petalburg-gym-early-002.json",
-        "key-item-field-003.json",
-        "petalburg-furniture-002.json",
-        "petalburg-tv-002.json",
-        "questionnaire-002.json",
-        "project-world.json"
-    ];
-
-    private static readonly string[] MapScriptFiles =
-    [
-        "lifecycle-066.json",
-        "lab-lifecycle-001.json",
-        "route103-lifecycle-001.json",
-        "oldale-center-lifecycle-005.json",
-        "petalburg-center-lifecycle-002.json",
-        "petalburg-lifecycle-002.json",
-        "petalburg-gym-lifecycle-002.json",
-        "wally-house-lifecycle-002.json"
-    ];
 }

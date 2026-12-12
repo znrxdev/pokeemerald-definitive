@@ -140,6 +140,26 @@ public static class SourceDialogueImporter
         return value.Replace("\\\"", "\"").Replace("\\\\", "\\");
     }
 
+    internal static SourceDialogueEntry WithText(SourceDialogueEntry entry, string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            throw new InvalidDataException($"Empty dialogue '{entry.Id}'.");
+
+        // El editor puede entregar saltos reales o los escapes del texto de origen.
+        string raw = text.Replace("\r\n", "\n").Replace("\n", @"\n").Replace("\f", @"\p").Replace("\u001B", @"\l");
+        if (raw == entry.RawText)
+            return entry;
+
+        var controls = new List<string>();
+        CollectControls(raw, controls);
+        return entry with
+        {
+            RawText = raw,
+            DisplayText = ToDisplayText(raw),
+            Controls = controls.Distinct().ToArray()
+        };
+    }
+
     private static void CollectControls(string text, List<string> controls)
     {
         for (var i = 0; i + 1 < text.Length; i++)
