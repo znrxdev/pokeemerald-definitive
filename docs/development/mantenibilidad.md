@@ -22,6 +22,7 @@ La revisión inicial localizó archivos con varias instrucciones en una línea y
 | Compatibilidad | Se conservaron los UID registrados, los argumentos de lanzamiento, los nombres de fase en snapshots, `EventOpCode.WarpToPosition`, `drain-067.json` y las rutas del manifiesto histórico de animaciones. Entre ellas está `TraversalHost.BattleVisual003.cs`, aunque sus métodos ya tienen nombres semánticos. |
 | Sustituido y sin llamadas | Se retiraron `WorldState.WarpTo` y `WorldState.WarpToPosition`. Solo lanzaban excepciones y las rutas actuales pasan por el resolutor y `TryCommitWarp`. |
 | Sustituido | La traducción de teclas de combate se concentra en `BattleCommandFor`. Los recorridos de interiores, movimiento y eventos comparten `ReplayKeys`. |
-| Requiere otra revisión | `TraversalHost._Ready` aún combina la selección de sesión y la preparación del mapa. Quedan las fases de menús representadas por cadenas, nombres históricos como `StoryReplay066` y las herramientas de edición de Studio. |
+| Sustituido | [El arranque del campo](arranque.md) distingue qué sesión abrir, qué mapas y eventos cargar y cómo presentarlos. El host adapta cada mapa una sola vez. Los recorridos independientes preparan sus propios eventos. |
+| Requiere otra revisión | Quedan las fases de menús representadas por cadenas, nombres históricos como `StoryReplay066` y las herramientas de edición de Studio. |
 
 Para retirar código, comprueba referencias C#, recursos y escenas, nombres de argumentos, formatos serializados, herramientas y pruebas. Para separar una clase, busca primero un tramo con propósito y entradas claros. Mantén la posición en World, la coordinación en Application y la presentación en Godot.
