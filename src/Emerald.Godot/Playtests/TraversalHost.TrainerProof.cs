@@ -19,6 +19,26 @@ public partial class TraversalHost
     private string? _trainerProofPartyBefore;
     private Emerald.Core.Sfc32State _trainerProofRandomBefore;
 
+    private TrainerDevelopmentStart? ReadTrainerDevelopmentStart(string[] args)
+    {
+        ReadBreakthroughArguments(args);
+        _trainerProofMode = _gameSaveProof == "write"
+            ? "win"
+            : ToolArgument(args, "--trainer-integration-proof=");
+        string? path = ToolArgument(args, "--trainer-start=");
+        _trainerRolloutProof = args.Contains("--trainer-rollout-proof");
+        if (_trainerRolloutProof && (_trainerProofMode != "win" || path is null
+            || !args.Any(a => a.StartsWith("--save-dir=")) || !args.Any(a => a.StartsWith("--evidence-dir="))))
+            throw new ArgumentException("Rollout proof requires a private trainer start, save directory and evidence.");
+        if (_trainerProofMode is not null && _trainerProofMode is not ("win" or "loss" or "error"))
+            throw new ArgumentException("Unknown directed trainer proof.");
+        if (path is null && _trainerProofMode is not null)
+            path = $"res://Fixtures/canonical-trainer-{_trainerProofMode}.json";
+        if (_breakthroughProof is not null && path is null)
+            path = "res://Fixtures/breakthrough-001.json";
+        return path is null ? null : TrainerDevelopmentStart.Read(Godot.FileAccess.GetFileAsString(path));
+    }
+
     private void CaptureTrainerBaseline()
     {
         if (_trainerProofMode is null)

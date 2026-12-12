@@ -50,89 +50,15 @@ public partial class TraversalHost : Control
             if (_forgeLaunch is null && ForgeLaunch.Requested(args))
                 throw new InvalidOperationException("Start Forge packages through BootHost.");
             _developerScenario = menuOwner?.DeveloperScenario;
-            if (args.FirstOrDefault(a => a.StartsWith("--build-world-presentation001=")) is { } worldAssets)
-            {
-                WorldPresentationAssets001.Build(worldAssets.Split('=', 2)[1]);
-                GetTree().Quit();
+            if (TryRunAssetTool(args))
                 return;
-            }
-            if (args.FirstOrDefault(a => a.StartsWith("--build-battle-visual-assets003=")) is { } visualAssets)
-            {
-                BattleVisualAssets003.Build(visualAssets.Split('=', 2)[1]);
-                GetTree().Quit();
-                return;
-            }
-            if (args.Contains("--startup-art-proof"))
-            {
-                var gallery = new HeroArtGallery001();
-                AddChild(gallery);
-                gallery.Run(args.First(a => a.StartsWith("--evidence-dir="))[15..]);
-                return;
-            }
-            if (args.FirstOrDefault(a => a.StartsWith("--build-original-heroes004=")) is { } originalHeroes)
-            {
-                StartupAssets001.Build(originalHeroes.Split('=', 2)[1], originalHeroesOnly: true);
-                GetTree().Quit();
-                return;
-            }
-            if (args.FirstOrDefault(a => a.StartsWith("--build-startup-assets=")) is { } startupAssets)
-            {
-                StartupAssets001.Build(startupAssets.Split('=', 2)[1]);
-                GetTree().Quit();
-                return;
-            }
-            if (args.Contains("--build-battle-cards001"))
-            {
-                BattleArtAssets001.BuildOriginalCards(args.FirstOrDefault(a => a.StartsWith("--card-output="))?[14..]);
-                GetTree().Quit();
-                return;
-            }
-            if (args.Contains("--build-battle-art001"))
-            {
-                BattleArtAssets001.Build(args.First(a => a.StartsWith("--art-source="))[13..]);
-                GetTree().Quit();
-                return;
-            }
+
             ReadGameSaveArguments(args, menuOwner is null ? null : _developerScenario is not null);
             ReadCampaignPlaytestArguments(args);
             var development = ReadTrainerDevelopmentStart(args);
-            if (args.Contains("--map-replay"))
-            {
-                GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://MapHost.tscn");
+            if (TryRunMapTool(args))
                 return;
-            }
-            if (args.Contains("--poc-replay"))
-            {
-                GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://Main.tscn");
-                return;
-            }
-            if (args.FirstOrDefault(a => a.StartsWith("--build-map=", StringComparison.Ordinal)) is { } mapBuild)
-            {
-                MapResourceBuilder.Build(mapBuild.Split('=', 2)[1]);
-                GetTree().Quit();
-                return;
-            }
-            if (args.Contains("--build-map-resources"))
-            {
-                foreach (var name in new[] { "LittlerootTown", "Route101", "OldaleTown" })
-                    MapResourceBuilder.Build(name);
-                GetTree().Quit();
-                return;
-            }
-            if (args.Contains("--build-interior-resources"))
-            {
-                foreach (var name in RegisteredMaps().Skip(3))
-                    MapResourceBuilder.Build(name);
-                GetTree().Quit();
-                return;
-            }
-            if (args.Contains("--interior-visuals"))
-            {
-                var oracle = new InteriorVisualCapture();
-                AddChild(oracle);
-                oracle.Run(RegisteredMaps().Skip(3).ToArray(), args.First(a => a.StartsWith("--evidence-dir="))[15..]);
-                return;
-            }
+
             ReadFieldReplayArguments(args);
             _productBindings = menuOwner?.Bindings ?? ProductControls001.Load(args);
             _productOptions = menuOwner?.Options;
@@ -141,7 +67,7 @@ public partial class TraversalHost : Control
                 ? ProjectWorldExtensions.Read(Godot.FileAccess.GetFileAsString("res://WorldExtensions.json"))
                 : null;
             var mapNames = _replay is not null || _eventReplay is not null
-                ? new[] { "LittlerootTown", "Route101", "OldaleTown" }
+                ? OutdoorReplayMaps
                 : RegisteredMaps().Concat(extensions?.Maps.Select(map => map.Name) ?? []);
             foreach (string name in mapNames)
             {
@@ -295,21 +221,7 @@ public partial class TraversalHost : Control
             _ready = true;
             UpdateVisual(0);
             ShowScenarioRecoveryNotice();
-            if (args.Contains("--world-fixes-validation=depth"))
-            {
-                RunActorDepthProof001();
-                return;
-            }
-            if (args.Contains("--battle-presentation-proof"))
-            {
-                RunBattlePresentationProof001();
-                return;
-            }
-            GD.Print($"TRAVERSAL_READY original avatar; Application→World; maps={_maps.Count}; fixed ticks=60; no Godot collision authority");
-            if (_forgeLaunch?.Proof is { } forgeProof)
-                RunForgeProof(forgeProof);
-            if (NativeCampaignPlaytest.Read(args, _installedNativeCampaign) is { } nativeProof)
-                RunNativeCampaignProof(nativeProof);
+            RunFieldStartupChecks(args);
         }
         catch (Exception ex) { if (!RecoverPersonalPlayAfterScenarioFailure(ex)) Fail(ex); }
     }
