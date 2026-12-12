@@ -470,12 +470,6 @@ public sealed partial class WorldState
         return true;
     }
 
-    public void WarpTo(string destinationMap, int destinationWarpId, WarpTransition? source = null)
-        => throw new NotSupportedException("049 recognizes warps but does not execute interior lifecycle.");
-
-    public void WarpToPosition(string destinationMap, ushort x, ushort y)
-        => throw new NotSupportedException("Use imported edge connections; arbitrary map warps are disabled in traversal.");
-
     public WorldStateSnapshot Snapshot() => new(CurrentMap, Position, Facing,
         new Dictionary<string, int>(_vars, StringComparer.Ordinal),
         new HashSet<string>(_flags, StringComparer.Ordinal), LastWarp, _warpCount);
