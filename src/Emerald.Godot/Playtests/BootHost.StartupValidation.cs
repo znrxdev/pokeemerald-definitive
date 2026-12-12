@@ -61,7 +61,7 @@ public partial class BootHost
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             Directory.CreateDirectory(_evidence);
-            Control surface = _originalOpening012 is { Visible: true } opening ? opening : _canvas;
+            Control surface = _opening is { Visible: true } opening ? opening : _canvas;
             using var screen = GetViewport().GetTexture().GetImage();
             var region = new Rect2I((Vector2I)surface.Position, (Vector2I)(surface.Size * surface.Scale));
             using var crop = screen.GetRegion(region);
@@ -80,7 +80,7 @@ public partial class BootHost
         }
     }
 
-    private void DriveOpeningPlaytest(OriginalOpening012 opening, FrontendPhase phase)
+    private void DriveOpeningPlaytest(OpeningSequence opening, FrontendPhase phase)
     {
         if (phase == FrontendPhase.Opening)
         {

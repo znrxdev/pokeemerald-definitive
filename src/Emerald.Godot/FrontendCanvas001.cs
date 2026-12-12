@@ -40,9 +40,9 @@ public partial class FrontendCanvas001 : Control
             return;
         }
         if(Controls){ControlsMenu();return;}
-        if(s.Phase==FrontendPhase.MainMenu){if(OriginalOpening012)NativeMainMenu012();else MainMenu();return;}
+        if(s.Phase==FrontendPhase.MainMenu){if(UseNativeFrontend)NativeMainMenu012();else MainMenu();return;}
         if(s.Phase==FrontendPhase.Options){Options();return;}
-        if(OriginalOpening012){DrawBirch012(s);return;}
+        if(UseNativeFrontend){DrawBirch012(s);return;}
         string hero=s.Avatar==PlayerAvatar.May?"may":"brendan";
         DrawTextureRect(Texture("res://Frontend003/lab-background.png"),new(0,0,320,200),false);
         DrawRect(new(0,0,320,148),new Color(.98f,.97f,.91f,.07f));

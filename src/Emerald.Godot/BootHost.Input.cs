@@ -48,7 +48,7 @@ public partial class BootHost
                     GetViewport().SetInputAsHandled();
                     return;
                 }
-                if (!HandleOriginalOpeningInput012(action))
+                if (!HandleOpeningInput(action))
                     HandleMenuAction(action, snapshot.Phase);
             }
 

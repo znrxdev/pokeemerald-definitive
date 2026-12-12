@@ -77,7 +77,7 @@ public partial class BootHost : Control
         Layout();
 
         InitializeStartupValidation(args);
-        InitializeOriginalOpening012();
+        InitializeOpening();
         InitializeDeveloperFrontend(args);
         DeveloperUnlockPlaytest.Attach(GetTree(), args);
         DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, IsFrontendReplay);
@@ -129,7 +129,7 @@ public partial class BootHost : Control
 
         try
         {
-            if (ProcessOriginalOpening012())
+            if (ProcessOpening())
                 return;
 
             DriveFrontendPlaytests();
@@ -187,7 +187,7 @@ public partial class BootHost : Control
 
     private void Layout()
     {
-        _originalOpening012?.Resize(Size);
+        _opening?.Resize(Size);
         if (_canvas is null)
             return;
 
@@ -218,7 +218,7 @@ public partial class BootHost : Control
         _canvas.Notice = _notice;
         _canvas.QueueRedraw();
         _canvas.Visible = snapshot.Phase is not (FrontendPhase.Opening or FrontendPhase.Title);
-        RenderOriginalOpening012(snapshot, phaseChanged);
+        RenderOpening(snapshot, phaseChanged);
         if (phaseChanged && snapshot.Phase == FrontendPhase.DeveloperScenarios)
             ShowDeveloperScenarios();
     }

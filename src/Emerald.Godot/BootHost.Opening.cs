@@ -3,20 +3,20 @@ using Godot;
 
 public partial class BootHost
 {
-    private OriginalOpening012? _originalOpening012;
+    private OpeningSequence? _opening;
     private bool _openingSkipped;
 
-    private void InitializeOriginalOpening012()
+    private void InitializeOpening()
     {
-        _originalOpening012 = new();
-        _canvas.OriginalOpening012 = true;
-        AddChild(_originalOpening012);
-        _originalOpening012.Resize(Size);
+        _opening = new();
+        _canvas.UseNativeFrontend = true;
+        AddChild(_opening);
+        _opening.Resize(Size);
     }
 
-    private bool HandleOriginalOpeningInput012(GameAction001? action)
+    private bool HandleOpeningInput(GameAction001? action)
     {
-        if (_originalOpening012 is not {} opening) return false;
+        if (_opening is not {} opening) return false;
         switch (_session.Snapshot.Phase)
         {
             case FrontendPhase.Opening:
@@ -38,9 +38,9 @@ public partial class BootHost
         }
     }
 
-    private bool ProcessOriginalOpening012()
+    private bool ProcessOpening()
     {
-        if (_originalOpening012 is not {} opening) return false;
+        if (_opening is not {} opening) return false;
         var phase = _session.Snapshot.Phase;
         if (phase is FrontendPhase.Opening or FrontendPhase.Title)
         {
@@ -75,9 +75,9 @@ public partial class BootHost
         return false;
     }
 
-    private void RenderOriginalOpening012(FrontendSnapshot snapshot, bool phaseChanged)
+    private void RenderOpening(FrontendSnapshot snapshot, bool phaseChanged)
     {
-        if (_originalOpening012 is not {} opening) return;
+        if (_opening is not {} opening) return;
         opening.Visible = snapshot.Phase is FrontendPhase.Opening or FrontendPhase.Title;
         if (phaseChanged)
         {

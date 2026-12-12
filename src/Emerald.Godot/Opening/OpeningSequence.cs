@@ -2,7 +2,7 @@ using System.Text.Json;
 using Godot;
 
 /// <summary>Native indexed artwork driven by the existing 60 Hz frontend clock.</summary>
-public partial class OriginalOpening012 : Control
+public partial class OpeningSequence : Control
 {
     private const string Art = "res://OpeningOriginal012/";
     private const string Audio = "res://OpeningAudio012/";

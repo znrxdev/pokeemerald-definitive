@@ -12,8 +12,8 @@ public partial class FrontendCanvas001
     private const int LotadReleaseTick = 32;
     private readonly Dictionary<PlayerAvatar, Texture2D> _whitePortraits = [];
 
-    public bool OriginalOpening012 { get; set; }
-    public bool BirchInputLocked012 => OriginalOpening012 && _birchAge < BirchDuration();
+    public bool UseNativeFrontend { get; set; }
+    public bool BirchInputLocked012 => UseNativeFrontend && _birchAge < BirchDuration();
     public string BirchScene012 => BirchInputLocked012 ? _birchTransition.ToString()
         : IsBirchShrink012 ? "ReadyForTruck" : _lastBirch?.MessageId ?? _lastBirch?.Phase.ToString() ?? "";
     public int BirchTick012 => _birchAge;
@@ -27,7 +27,7 @@ public partial class FrontendCanvas001
 
     public void ObserveBirch012(FrontendSnapshot next)
     {
-        if (!OriginalOpening012) return;
+        if (!UseNativeFrontend) return;
         if (next.Phase is FrontendPhase.Opening or FrontendPhase.Title or FrontendPhase.MainMenu or FrontendPhase.Options
             or FrontendPhase.ContinueRequested)
         {

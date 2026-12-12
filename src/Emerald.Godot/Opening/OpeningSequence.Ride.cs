@@ -1,6 +1,6 @@
 using Godot;
 
-public partial class OriginalOpening012
+public partial class OpeningSequence
 {
     private readonly record struct RidePose(int X, int Y, int Frame);
     private readonly record struct RideFrame(RidePose Rider, RidePose Bike, RidePose Manectric,
