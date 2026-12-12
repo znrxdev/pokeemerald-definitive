@@ -66,6 +66,7 @@ public partial class TraversalHost
     private Label CreateDeveloperDiagnosticLabel(bool bottom)
     {
         var label = Text("", 16);
+        label.AutowrapMode = TextServer.AutowrapMode.Off;
         label.Hide();
         label.MouseFilter = MouseFilterEnum.Ignore;
         label.AddThemeColorOverride("font_shadow_color", new(0, 0, 0, 1));
@@ -90,9 +91,14 @@ public partial class TraversalHost
 
     private bool RecoverPersonalPlayAfterScenarioFailure(Exception error)
     {
-        if (_developerScenario is null || _overworldOwner is not { HasParkedPersonalSession: true } owner) return false;
+        if (_developerScenario is null || _overworldOwner is not { HasParkedPersonalSession: true } owner)
+            return false;
+
         GD.PushWarning(DeveloperText.ScenarioOpenFailed + " " + error.Message);
-        if (!owner.ReturnToPersonalPlay()) return false;
+        if (!owner.ReturnToPersonalPlay())
+            return false;
+
+        _ready = false;
         owner.ScenarioOpenFailed = true;
         ChangeDeveloperHost("res://TraversalHost.tscn");
         return true;

@@ -24,7 +24,7 @@ public partial class DeveloperUnlockPlaytest : Node
         var personal = GameLaunchStorage.Resolve(user, args, enterDeveloperMode: false);
         var root = new DirectoryInfo(Path.GetTempPath()).Parent;
         string? evidence = args.FirstOrDefault(a => a.StartsWith("--evidence-dir=", StringComparison.Ordinal))?[15..];
-        if (mode is not ("write" or "read" or "cli") || (mode == "cli") != args.Contains("--developer-mode", StringComparer.Ordinal) ||
+        if (mode is not ("write" or "read" or "cli" or "recovery") || (mode == "cli") != args.Contains("--developer-mode", StringComparer.Ordinal) ||
             personal.SaveSlot != "gamesave-v1.json" || root is null ||
             !root.Name.StartsWith("EmeraldTesting-", StringComparison.Ordinal) ||
             !string.Equals(personal.SaveDirectory, Path.Combine(root.FullName, "saves"), StringComparison.OrdinalIgnoreCase) ||
@@ -99,6 +99,15 @@ public partial class DeveloperUnlockPlaytest : Node
         var personalSettings = PersonalPreferences.Load();
         await UnlockFromField(field);
         await Press(Key.X);
+        if (_mode == "recovery")
+        {
+            await VerifyUnreadableScenario(personalSession);
+            Require(PersonalPreferences.Load() == personalSettings, "Recovery changed personal preferences.");
+            Require(personalSession.EffectiveOptions008 == personalSettings.EffectiveOptions,
+                "Recovery did not restore the personal runtime options.");
+            return;
+        }
+
         string normalState = PersistentState(personalSession);
         await Press(Key.Enter);
         await ChooseFieldEntry(DeveloperText.DevOptions);
@@ -131,7 +140,7 @@ public partial class DeveloperUnlockPlaytest : Node
         await ChooseFieldEntry(DeveloperText.DevOptions);
         await ChooseListEntry(scenario, DeveloperText.Scenario);
         await ChooseListEntry(scenario, DeveloperText.ReturnToPersonalPlay);
-        field = await ConfirmReturnToPersonalPlay(scenario, personalSession, unsaved);
+        field = await ConfirmReturnToPersonalPlay(scenario, DeveloperText.ReturnToPersonalPlay, personalSession, unsaved);
         Require(personalSession.EffectiveOptions008 == personalSettings.EffectiveOptions,
             "The resumed session did not restore its runtime options.");
         Require(PersonalPreferences.Load() == personalSettings, "The scenario changed personal preferences on disk.");
@@ -158,30 +167,68 @@ public partial class DeveloperUnlockPlaytest : Node
         Require(FieldMenus().Snapshot.Entries.Contains(DeveloperText.DevOptions), "DEV OPTIONS disappeared after loading.");
     }
 
+    // Reutiliza el escenario privado creado por la fase write. El selector debe poder leer
+    // su resumen antes de simular un error de apertura sin tocar el contenido del archivo.
+    private async Task VerifyUnreadableScenario(TraversalSession personal)
+    {
+        var scenario = DeveloperScenario.All[0];
+        string path = Path.Combine(_developer.SaveDirectory, scenario.SaveSlot);
+        Require(File.Exists(path), "Run the write phase in this private test session first.");
+        byte[] before = File.ReadAllBytes(path);
+
+        await MoveOneTile(personal);
+        await OpenScenarioSelection();
+        var selector = await Scene<BootHost>();
+        Require(SessionOwner.HasParkedPersonalSession, "The personal session was not parked.");
+        string unsaved = PersistentState(personal);
+        await ChooseListEntry(selector, scenario.Name);
+        TraversalHost resumed;
+        using (File.Open(path, FileMode.Open, System.IO.FileAccess.Read, FileShare.None))
+        {
+            resumed = await ConfirmReturnToPersonalPlay(selector, DeveloperText.ContinueScenario, personal, unsaved);
+        }
+
+        Require(before.SequenceEqual(File.ReadAllBytes(path)), "Recovery changed the scenario save.");
+        Require(SessionOwner.DeveloperAccessEnabled, "Recovery revoked developer access.");
+        Require(Find<Label>(resumed).Any(label => label.IsVisibleInTree() && label.Text == DeveloperText.ScenarioOpenFailed),
+            "Personal play resumed without a visible recovery notice.");
+        await Capture("scenario-load-recovery");
+        await MoveOneTile(personal);
+        await Press(Key.F10);
+        Require(VisibleList(resumed).ItemCount > 0, "Developer tools did not reopen after recovery.");
+    }
+
     private async Task<TraversalHost> ConfirmReturnToPersonalPlay(
-        TraversalHost scenario, TraversalSession personal, string unsaved)
+        Node menu, string action, TraversalSession personal, string unsaved)
     {
         var tree = GetTree();
         string? restored = null;
+        TraversalHost? resumed = null;
 
         // Después de _Ready y antes del siguiente paso de los NPC, incluso en un fotograma lento.
         void CaptureRestoredField()
         {
-            if (tree.CurrentScene is TraversalHost && ReferenceEquals(SessionOwner.Session, personal)
-                && personal.SaveBlockedReason is null)
+            // El primer cambio de escena puede corresponder al escenario que falló.
+            if (tree.CurrentScene is TraversalHost field && !SessionOwner.ScenarioOpenFailed
+                && ReferenceEquals(SessionOwner.Session, personal) && personal.SaveBlockedReason is null)
+            {
                 restored = PersistentState(personal);
+                resumed = field;
+            }
         }
 
         tree.SceneChanged += CaptureRestoredField;
         try
         {
-            await ChooseListEntry(scenario, DeveloperText.ReturnToPersonalPlay);
-            var field = await Scene<TraversalHost>(scenario);
+            await ChooseListEntry(menu, action);
+            for (int frame = 0; frame < 360 && resumed is null; frame++)
+                await NextFrame();
             Require(ReferenceEquals(SessionOwner.Session, personal) && SessionOwner.DeveloperScenario is null &&
                 !SessionOwner.HasParkedPersonalSession, "The scenario did not return ownership to personal play.");
-            Require(restored is not null, "Personal play was not ready at the scene change.");
+            if (resumed is null)
+                throw new InvalidOperationException("Personal play was not ready at the scene change.");
             Require(restored == unsaved, "Unsaved progress differed at the return to personal play.");
-            return field;
+            return resumed;
         }
         finally
         {

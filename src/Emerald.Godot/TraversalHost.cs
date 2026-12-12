@@ -43,6 +43,8 @@ public partial class TraversalHost : Control
         {
             var args = OS.GetCmdlineUserArgs();
             var menuOwner = GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
+            // Conservar el propietario permite recuperar la partida incluso si falla la carga del escenario.
+            _overworldOwner = menuOwner;
             _forgeLaunch = menuOwner?.Forge;
             _installedNativeCampaign = menuOwner?.NativeCampaign;
             if (_forgeLaunch is null && ForgeLaunch.Requested(args))
