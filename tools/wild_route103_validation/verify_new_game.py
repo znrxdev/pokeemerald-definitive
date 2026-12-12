@@ -15,6 +15,76 @@ def seeded(seed):
 
 def unpack(d):return tuple(d[k] for k in ("A","B","C","Counter","Stream"))
 
+def check_daily_initialization(state, opening):
+    """Replay the five Dewford trends, lottery and daily seed after the trainer ID."""
+    daily = opening.get("daily")
+    if daily is None:
+        return state  # Older receipts predate the daily segment.
+
+    def draw16():
+        nonlocal state
+        value, state = step(state)
+        return value >> 16
+
+    rows = []
+    for _ in range(5):
+        first = (10 << 9) | (draw16() % 69)
+        group, count = (12, 45) if draw16() & 1 else (13, 54)
+        second = (group << 9) | (draw16() % count)
+        gaining = bool(draw16() & 1)
+        ceiling = draw16() % 98
+        if ceiling > 50:
+            ceiling = draw16() % 98
+            if ceiling > 80:
+                ceiling = draw16() % 98
+        rows.append(dict(
+            Trendiness=30 + draw16() % (ceiling + 1),
+            Maximum=30 + ceiling,
+            Gaining=gaining,
+            RandomValue=draw16(),
+            FirstWord=first,
+            SecondWord=second,
+        ))
+
+    # The compare order matters. A tied pair consumes another random draw.
+    for left in range(len(rows)):
+        for right in range(left + 1, len(rows)):
+            a = rows[left]["Trendiness"], rows[left]["Maximum"]
+            b = rows[right]["Trendiness"], rows[right]["Maximum"]
+            if a < b or (a == b and draw16() & 1):
+                rows[left], rows[right] = rows[right], rows[left]
+
+    lottery, state = step(state)
+    seed, state = step(state)
+    variables = opening["state"]["World"]["Variables"]
+    assert lottery == (variables["VAR_POKELOT_RND2"] << 16) | variables["VAR_POKELOT_RND1"]
+    assert daily["DailySeed"] == seed and daily["WeatherCycle"] == 0
+    assert daily["Trends"] == rows
+    return state
+
+
+def check_restored_campaign(saved, loaded):
+    """The same save keeps the UTC offset, even when Continue crosses midnight."""
+    assert saved["process"] != loaded["process"]
+    for field in ("identity", "state", "rng", "saveSha256", "fingerprint"):
+        assert saved[field] == loaded[field], field
+    assert loaded["loadedFingerprint"] == saved["fingerprint"]
+    if "clock" not in saved and "clock" not in loaded:
+        assert saved["campaign"] == loaded["campaign"]
+        return
+
+    def stable_values(receipt):
+        campaign = receipt["campaign"].copy()
+        display = campaign.pop("Clock")
+        precise = receipt["clock"]
+        seconds = precise["AbsoluteSeconds"]
+        assert display["Configured"] == precise["Configured"]
+        assert display["MinutesOfDay"] == (seconds // 60) % 1440
+        return campaign, precise["Configured"], seconds - precise["HostUtcSeconds"]
+
+    assert stable_values(saved) == stable_values(loaded)
+
+
 def check(opening_path,story_path,loaded_path,output,source_root):
     opening=json.loads(Path(opening_path).read_text());story=json.loads(Path(story_path).read_text());loaded=json.loads(Path(loaded_path).read_text())
     assert {opening['process'],story['process'],loaded['process']}.__len__()==3
@@ -22,10 +92,11 @@ def check(opening_path,story_path,loaded_path,output,source_root):
         assert d['status']=='PASS' and d['kind']=='NORMAL_UI_PROGRAMMED_INPUTS_NOT_AUTONOMOUS_GAMEPLAY'
         assert d['identity']==opening['identity']
         assert d['campaign']['RngContract']=='edition-new-game-stream1-v1'
-        receipt=json.loads(Path(str(Path(d['save']).parents[2])).joinpath('context.json').read_text()) if False else None
     first=opening['observations'][0];trace=first['trace'];s=seeded(trace['EntropySeed']);a,s=step(s);b,s=step(s)
     assert ((b>>16)<<16)|(a>>16)==trace['OriginalTrainerId']==opening['identity']['OriginalTrainerId']
-    assert s==unpack(trace['AfterIdentity'])==unpack(opening['rng'])
+    assert s == unpack(trace['AfterIdentity'])
+    s = check_daily_initialization(s, opening)
+    assert s == unpack(opening['rng'])
     start=opening['state'];world=start['World'];assert world['Map']=='MAP_INSIDE_OF_TRUCK' and (world['X'],world['Y'])==(2,2) and world['Facing']==0
     assert start['Party']==[None]*6 and start['ActiveSlot']==-1 and start['Money']==3000 and start['Inventory']['Items']==[]
     assert opening['campaign']['PcItems']==[{'Id':28,'Count':1}]
@@ -60,8 +131,7 @@ def check(opening_path,story_path,loaded_path,output,source_root):
         for _ in range(count):_,s=step(s)
         assert s==unpack(t['After'])
     assert s==unpack(story['rng'])==unpack(loaded['rng'])
-    assert story['state']==loaded['state'] and story['campaign']==loaded['campaign']
-    assert story['saveSha256']==loaded['saveSha256'] and story['fingerprint']==loaded['fingerprint']==loaded['loadedFingerprint']
+    check_restored_campaign(story, loaded)
     assert loaded['origin']==4 and any(o['kind']=='F9ReloadStable' for o in loaded['observations'])
     next_value,_=step(s)
     result=dict(Status='PASS',Scope='Normal UI directed source opening; not autonomous gameplay/native complete init',Processes=[opening['process'],story['process'],loaded['process']],SourceResetFlags=159,InitialBerryTrees=80,Identity=opening['identity']['OriginalTrainerId'],InitialPartyEmpty=True,StarterSpecies=mon['Species'],StarterPid=pid,OriginalTrainerIdPersisted=True,SourceLabConversationCompleted=True,Turns=len(turns),Outcome=turns[-1]['Outcome'],SaveSha256=story['saveSha256'],NextRandom=next_value,NoNativeFullInitializationRngClaim=True,AutonomousGameplay='NOT_TESTED')

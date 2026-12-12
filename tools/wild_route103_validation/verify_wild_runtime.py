@@ -1,6 +1,6 @@
 from pathlib import Path
 import json,argparse,base64,hashlib
-from verify_new_game import step,seeded,unpack
+from verify_new_game import check_restored_campaign,step,seeded,unpack
 
 def verify(result,source,output,loaded=None,route103=False):
  d=json.loads(Path(result).read_text());sroot=Path(source);tables=json.loads((sroot/'src/data/wild_encounters.json').read_text())['wild_encounter_groups'][0]['encounters'];maps={r['map']:r['land_mons'] for r in tables if 'land_mons' in r};ids={'SPECIES_POOCHYENA':261,'SPECIES_ZIGZAGOON':263,'SPECIES_WURMPLE':265,'SPECIES_WINGULL':278};held={261:(0,0),263:(28,33),265:(516,459),278:(156,0)};abilities={261:(50,95),263:(53,82),265:(19,0),278:(51,93)};weights=[20,20,10,10,10,10,5,5,4,4,1,1];seen=set();monchecks=[]
@@ -40,9 +40,9 @@ def verify(result,source,output,loaded=None,route103=False):
  assert d['state']['Party'][0]['Experience']>149
  load_report=None
  if loaded:
-  other=json.loads(Path(loaded).read_text());assert d['process']!=other['process']
-  for k in ['identity','state','campaign','rng','fingerprint','saveSha256']:assert d[k]==other[k],k
-  assert other['loadedFingerprint']==d['fingerprint'];load_report=dict(Process=other['process'],Status='PASS')
+  other=json.loads(Path(loaded).read_text())
+  check_restored_campaign(d, other)
+  load_report=dict(Process=other['process'],Status='PASS')
  report=dict(Status='PASS',Scope='Source table and independent SFC encounter/helditem prefix; normal UI directed sequence, not native full RNG parity or autonomy',Process=d['process'],Encounters=monchecks,OneAttemptPerLogicalStep=True,MoneyNoTrainerRewards=not route103,Trainer=trainer_report,Returns=returns,SaveSha256=d['saveSha256'],Loaded=load_report,AutonomousGameplay='NOT_TESTED')
  with Path(output).open('x',encoding='utf-8')as f:json.dump(report,f,indent=2)
  print(json.dumps(report,indent=2))

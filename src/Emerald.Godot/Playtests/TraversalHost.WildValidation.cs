@@ -206,11 +206,11 @@ public partial class TraversalHost
         Inject(null);
         try
         {
-            string? loadedFingerprint = _wildProbe == "loaded" ? LegalFingerprint(_session) : null;
+            string? loadedFingerprint = _wildProbe == "loaded" ? CampaignFingerprint(_session) : null;
             if (loadedFingerprint is not null)
             {
                 ReloadPlaytestSave();
-                if (LegalFingerprint(_session) != loadedFingerprint)
+                if (CampaignFingerprint(_session) != loadedFingerprint)
                     throw new InvalidOperationException("F9 changed the state restored by Continue.");
             }
             else
@@ -219,7 +219,7 @@ public partial class TraversalHost
                 var saved = _saveStore.Load(_saveSlot, _session);
                 if (!saved.Success || saved.Candidate is not { } candidate)
                     throw new InvalidOperationException(saved.Reason);
-                if (LegalFingerprint(candidate) != LegalFingerprint(_session))
+                if (CampaignFingerprint(candidate) != CampaignFingerprint(_session))
                     throw new InvalidOperationException("The saved campaign does not match the completed playtest.");
                 if (_wildProbe == "route103" && (!_rivalCaptured || !_routePlan!.Complete(candidate)))
                     throw new InvalidOperationException("The rival victory did not persist.");
@@ -229,6 +229,7 @@ public partial class TraversalHost
             Directory.CreateDirectory(_evidence!);
             using (var image = _viewport.GetTexture().GetImage())
                 image.SavePng(Path.Combine(_evidence!, "wild-final.png"));
+            var (campaign, clock) = CapturePlaytestCampaign(_session);
             File.WriteAllText(Path.Combine(_evidence!, "wild-result.json"), JsonSerializer.Serialize(new
             {
                 status = "PASS",
@@ -238,10 +239,11 @@ public partial class TraversalHost
                 maxFps = Engine.MaxFps,
                 identity = _session.GameState.PlayerIdentity,
                 state = _session.CaptureGameSave(),
-                campaign = _session.CaptureCampaignState(),
+                campaign,
+                clock,
                 rng = _session.GameState.RandomState,
                 loadedFingerprint,
-                fingerprint = LegalFingerprint(_session),
+                fingerprint = CampaignFingerprint(_session),
                 save = SaveFile,
                 saveSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))),
                 encounters = _session.WildObservations,

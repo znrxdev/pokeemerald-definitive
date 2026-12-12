@@ -15,21 +15,6 @@ public partial class TraversalHost
     private string? _newGameInitialLoadedFingerprint;
     private uint? _newGamePid;
     private bool _typedStarterNickname;
-    private static string LegalFingerprint(TraversalSession session)
-    {
-        var save = session.CaptureGameSave();
-        var payload = new
-        {
-            save.World,
-            save.Party,
-            save.Inventory,
-            save.Money,
-            save.WorldRandom,
-            identity = session.GameState.PlayerIdentity,
-            campaign = session.CaptureCampaignState()
-        };
-        return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload)));
-    }
 
     private void DriveNewGameValidation(long tick)
     {
@@ -61,7 +46,7 @@ public partial class TraversalHost
             {
                 if (_session.GameState.IdentityOrigin != PlayerIdentityOrigin001.RestoredV2 || !_session.IsCampaign)
                     throw new InvalidOperationException("Continue did not load a campaign V2.");
-                _newGameInitialLoadedFingerprint = LegalFingerprint(_session);
+                _newGameInitialLoadedFingerprint = CampaignFingerprint(_session);
             }
             _newGamePath = new((PlayerAvatar)_session.PlayerGender, rescue: true, battle: true, starter: OS.GetCmdlineUserArgs().Contains("--new-game-treecko") ? 0 : 2, nickname: OS.GetCmdlineUserArgs().Contains("--new-game-nickname"));
         }
@@ -86,12 +71,12 @@ public partial class TraversalHost
             {
                 _newGameSaved = true;
                 ReloadPlaytestSave();
-                if (LegalFingerprint(_session) != _newGameInitialLoadedFingerprint)
+                if (CampaignFingerprint(_session) != _newGameInitialLoadedFingerprint)
                     throw new InvalidOperationException("F9 changed the loaded state.");
                 _newGameObservations.Add(new
                 {
                     kind = "F9ReloadStable",
-                    fingerprint = LegalFingerprint(_session)
+                    fingerprint = CampaignFingerprint(_session)
                 });
             }
             Capture("new-game-loaded-starter");
@@ -188,6 +173,7 @@ public partial class TraversalHost
             Directory.CreateDirectory(_evidence!);
             using (var image = _viewport.GetTexture().GetImage())
                 image.SavePng(Path.Combine(_evidence!, "new-game-final.png"));
+            var (campaign, clock) = CapturePlaytestCampaign(_session);
             File.WriteAllText(Path.Combine(_evidence!, "new-game-result.json"), JsonSerializer.Serialize(new
             {
                 status = "PASS",
@@ -198,13 +184,14 @@ public partial class TraversalHost
                 identity = _session.GameState.PlayerIdentity,
                 origin = _session.GameState.IdentityOrigin,
                 state = _session.CaptureGameSave(),
-                campaign = _session.CaptureCampaignState(),
+                campaign,
+                clock,
                 rng = _session.GameState.RandomState,
                 daily = _session.GameState.DailyState002,
                 partyOwners = _session.Party.Slots.Select(p => p?.OriginalTrainerId),
                 television = _session.GameState.Television002,
                 loadedFingerprint = _newGameInitialLoadedFingerprint,
-                fingerprint = LegalFingerprint(_session),
+                fingerprint = CampaignFingerprint(_session),
                 save = SaveFile,
                 saveSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))),
                 turns = _session.Events?.StarterBattle?.Turns,

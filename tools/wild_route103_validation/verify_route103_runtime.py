@@ -14,7 +14,9 @@ def trainer(d,source):
  original=(source/'src/data/trainers.h').read_text();start=original.index('['+name+']');block=original[start:original.index('\n    },',start)]
  assert '.partySize = 1' in block and 'TRAINER_PARTY_IVS(0, 0, 0, 0, 0, 0)' in block and '.nature = NATURE_HARDY' in block
  species_name=re.search(r'\.species = (SPECIES_\w+)',block)[1];level=int(re.search(r'\.lvl = (\d+)',block)[1]);assert level==5
- facts={'SPECIES_TREECKO':(252,19,[1,43,633]),'SPECIES_TORCHIC':(255,19,[10,45,52]),'SPECIES_MUDKIP':(258,20,[33,45,55])}
+ # The rival keeps its semantic identity and uses the Emerald level-five
+ # learnsets (gen_3.h). The first elemental moves come after this battle.
+ facts={'SPECIES_TREECKO':(252,19,[1,43]),'SPECIES_TORCHIC':(255,19,[10,45]),'SPECIES_MUDKIP':(258,20,[33,45])}
  species,hp,moves=facts[species_name]
  # Numeric symbols are checked against the external frozen source, not the candidate.
  opponents=(source/'include/constants/opponents.h').read_text();trainerid=int(re.search(r'^#define\s+'+name+r'\s+(\d+)',opponents,re.M)[1])

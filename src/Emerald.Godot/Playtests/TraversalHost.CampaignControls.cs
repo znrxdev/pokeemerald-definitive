@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 using Emerald.Application;
 using Godot;
@@ -70,6 +71,46 @@ public partial class TraversalHost
             _ => throw new ArgumentOutOfRangeException(nameof(command))
         };
         TrainerProofKey(key);
+    }
+
+    // Clock time advances between processes. Its offset from UTC must stay
+    // identical across Continue and F9, even at a minute or day boundary.
+    private static string CampaignFingerprint(TraversalSession session)
+    {
+        var save = session.CaptureGameSave();
+        var (campaign, clock) = CapturePlaytestCampaign(session);
+        var payload = new
+        {
+            save.World,
+            save.Party,
+            save.Inventory,
+            save.Money,
+            save.WorldRandom,
+            identity = session.GameState.PlayerIdentity,
+            campaign.RngContract,
+            campaign.Scene,
+            campaign.PcItems,
+            campaign.PartyOriginalTrainerIds,
+            clock.Configured,
+            clockOffsetSeconds = clock.AbsoluteSeconds - clock.HostUtcSeconds
+        };
+        return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload)));
+    }
+
+    private static (CampaignStateV1 Campaign, CampaignClockStateV2 Clock) CapturePlaytestCampaign(
+        TraversalSession session)
+    {
+        var clock = session.Events?.ClockState ?? throw new InvalidOperationException("Missing campaign clock.");
+        // Both the legacy minute and the precise timestamp must describe the same instant.
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            var sample = clock.Capture002();
+            var campaign = session.CaptureCampaignState()
+                ?? throw new InvalidOperationException("Expected a campaign save.");
+            if (sample.HostUtcSeconds == clock.Capture002().HostUtcSeconds)
+                return (campaign, sample);
+        }
+        throw new InvalidOperationException("Could not sample the campaign clock within a single second.");
     }
 
     private void ReloadPlaytestSave()
