@@ -94,7 +94,7 @@ public sealed class CampaignAcquisition006Tests
     public void OriginalLabWalkAfterAnActuallyWonRivalGivesFiveBallsOnceAndPersists(PlayerAvatar avatar,int starter)
     {
         var s = LegalNewGameTests.New(avatar);
-        var route = new CampaignRoute103Replay001(avatar,starter);
+        var route = new Route103Replay(avatar,starter);
         var trainer = new TrainerBattleMenu098(s.Events!);
         Drive(s, () => route.Complete(s), () => route.Decide(s, trainer.Snapshot), trainer, 160000);
         var dex = s.GameState.CampaignServices005!.Acquisition006!.Pokedex!;

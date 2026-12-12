@@ -1,6 +1,6 @@
 # Del botón de acción al final de una escena
 
-Para seguir una conversación en Visual Studio, coloca un punto de interrupción en `EventProductCommands.Activate` y pulsa la tecla de confirmar frente a un personaje. Si hay texto en pantalla, el comando confirma la revisión visible del diálogo. Si el campo está libre, llama a `TraversalSession.Interact`. [Entrada de Godot](../../src/Emerald.Godot/TraversalHost.cs) · [Comando de acción](../../src/Emerald.Application/EventReplay.cs)
+Para seguir una conversación en Visual Studio, coloca un punto de interrupción en `EventProductCommands.Activate` y pulsa la tecla de confirmar frente a un personaje. Si hay texto en pantalla, el comando confirma la revisión visible del diálogo. Si el campo está libre, llama a `TraversalSession.Interact`. [Entrada de Godot](../../src/Emerald.Godot/TraversalHost.cs) · [Comando de acción](../../src/Emerald.Application/EventProductCommands.cs)
 
 ## Qué evento se ejecuta
 

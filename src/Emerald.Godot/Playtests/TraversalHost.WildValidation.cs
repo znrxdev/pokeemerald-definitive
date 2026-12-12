@@ -13,7 +13,7 @@ public partial class TraversalHost
     private bool _wildRight, _wildFinishing, _wildSeen, _wildCaptured;
     private readonly List<object> _wildProof = [];
     private bool _wildProbeInitialized;
-    private CampaignRoute103Replay001? _routePlan;
+    private Route103Replay? _routePlan;
     private bool _rivalCaptured;
 
     private void DriveWildCampaignValidation(long tick)
@@ -88,7 +88,7 @@ public partial class TraversalHost
             }
             if (tick % 6 != 0)
                 return;
-            var command = CampaignRoute103Replay001.ControlWild(view, run);
+            var command = Route103Replay.ControlWild(view, run);
             _wildProof.Add(new
             {
                 kind = "WildInput",
