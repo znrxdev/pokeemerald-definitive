@@ -15,31 +15,24 @@ public partial class TraversalHost
     private string? _newGameInitialLoadedFingerprint;
     private uint? _newGamePid;
     private bool _typedStarterNickname;
-    private static string LegalFingerprint(TraversalSession s) => Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { s.CaptureGameSave().World, s.CaptureGameSave().Party, s.CaptureGameSave().Inventory, s.CaptureGameSave().Money, s.CaptureGameSave().WorldRandom, identity = s.GameState.PlayerIdentity, campaign = s.CaptureCampaignState() })));
-    private void DriveNewGamePresentationValidation()
+    private static string LegalFingerprint(TraversalSession session)
     {
-        // World time deliberately stops during battle presentation. The normal
-        // input driver below cannot acknowledge those pages from a World tick.
-        if (_newGameProbe != "story" || _newGameEnding || !_battleVisual003.WaitingForConfirmation)
-            return;
-        var before = _session.GameState.RandomState;
-        string party = JsonSerializer.Serialize(_session.Party.Snapshot());
-        var clip = _battleVisual003.Sample.Event;
-        TrainerProofKey(Key.Z);
-        if (before != _session.GameState.RandomState || party != JsonSerializer.Serialize(_session.Party.Snapshot()))
-            throw new InvalidOperationException("A presentation acknowledgement mutated party or RNG.");
-        _newGameObservations.Add(new
+        var save = session.CaptureGameSave();
+        var payload = new
         {
-            kind = "VisualAcknowledgement",
-            clip?.Id,
-            clip?.Kind,
-            random = before,
-            worldTick = _session.Snapshot.Tick
-        });
+            save.World,
+            save.Party,
+            save.Inventory,
+            save.Money,
+            save.WorldRandom,
+            identity = session.GameState.PlayerIdentity,
+            campaign = session.CaptureCampaignState()
+        };
+        return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload)));
     }
+
     private void DriveNewGameValidation(long tick)
     {
-        _newGameProbe ??= OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--new-game-validation="))?.Split('=', 2)[1];
         if (_newGameProbe is null || _newGameEnding)
             return;
         if (!_normalCampaign || _evidence is null || !OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--save-dir=")))
@@ -92,7 +85,7 @@ public partial class TraversalHost
             if (!_newGameSaved)
             {
                 _newGameSaved = true;
-                TrainerProofKey(Key.F9);
+                ReloadPlaytestSave();
                 if (LegalFingerprint(_session) != _newGameInitialLoadedFingerprint)
                     throw new InvalidOperationException("F9 changed the loaded state.");
                 _newGameObservations.Add(new
@@ -155,15 +148,7 @@ public partial class TraversalHost
                     view,
                     command
                 });
-                TrainerProofKey(command switch
-                {
-                    CampaignBattleCommand.Up => Key.Up,
-                    CampaignBattleCommand.Down => Key.Down,
-                    CampaignBattleCommand.Left => Key.Left,
-                    CampaignBattleCommand.Right => Key.Right,
-                    CampaignBattleCommand.Cancel => Key.X,
-                    _ => Key.Z
-                });
+                PressBattleCommand(command);
                 if (_session.Party.Active is { } member && _newGamePid is null)
                 {
                     _newGamePid = member.Personality;

@@ -128,23 +128,40 @@ public sealed class CampaignRoute103Replay001(PlayerAvatar avatar, int starter =
         }
         throw new NotSupportedException("Unexpected recovery map " + p.Map);
     }
-    private static CampaignBattleCommand ControlWild(CampaignBattleSnapshot v, bool flee)
+    public static CampaignBattleCommand ControlWild(CampaignBattleSnapshot view, bool flee)
     {
-        if (v.Phase == "Actions" && flee && v.ActionSelection != 3)
-            return v.ActionSelection < 2 ? CampaignBattleCommand.Down : CampaignBattleCommand.Right;
-        if (v.Phase == "Learn" && v.ChoiceSelection != 1)
-            return CampaignBattleCommand.Right;
-        return Fight(v);
+        if (view.Phase == "Actions" && flee)
+            return BattleMenuGrid001.Toward(view.ActionSelection, 3);
+        return Fight(view);
     }
-    private static CampaignBattleCommand Fight(CampaignBattleSnapshot v)
+
+    private static CampaignBattleCommand Fight(CampaignBattleSnapshot view)
     {
-        if (v.Phase == "Moves")
+        if (view.Phase == "Moves")
         {
-            var desired = v.Moves.Select((m, i) => (m, i)).Where(x => x.m.Pp > 0 && MoveCatalog.Get(x.m.Id).Category != MoveCategory.Status).OrderByDescending(x => MoveCatalog.Get(x.m.Id).Power * (x.m.Id is MoveId.WaterGun or MoveId.Ember or MoveId.Leafage ? 1.5 : 1) * (v.Opponent is { } opponent ? TypeEffectiveness.Multiplier(MoveCatalog.Get(x.m.Id).Type, SpeciesCatalog.Get(opponent).Types) : 1)).FirstOrDefault();
-            if (v.MoveSelection != desired.i)
-                return CampaignBattleCommand.Down;
+            int bestSlot = 0;
+            double bestScore = -1;
+            for (int slot = 0; slot < view.Moves.Count; slot++)
+            {
+                var move = view.Moves[slot];
+                var data = MoveCatalog.Get(move.Id);
+                if (move.Pp == 0 || data.Category == MoveCategory.Status)
+                    continue;
+
+                double score = data.Power;
+                if (move.Id is MoveId.WaterGun or MoveId.Ember or MoveId.Leafage)
+                    score *= 1.5;
+                if (view.Opponent is { } opponent)
+                    score *= TypeEffectiveness.Multiplier(data.Type, SpeciesCatalog.Get(opponent).Types);
+                if (score > bestScore)
+                {
+                    bestSlot = slot;
+                    bestScore = score;
+                }
+            }
+            return BattleMenuGrid001.Toward(view.MoveSelection, bestSlot);
         }
-        if (v.Phase == "Learn" && v.ChoiceSelection != 1)
+        if (view.Phase == "Learn" && view.ChoiceSelection != 1)
             return CampaignBattleCommand.Right;
         return CampaignBattleCommand.Confirm;
     }

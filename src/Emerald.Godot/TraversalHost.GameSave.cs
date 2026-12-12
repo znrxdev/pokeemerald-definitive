@@ -144,13 +144,10 @@ public partial class TraversalHost
     private async void FinishGameSaveReadProof()
     {
         _saveProofFinishing = true;
-        _finishing = true;
         try
         {
-            var beforeReload = _session;
-            TrainerProofKey(Key.F9);
-            if (ReferenceEquals(beforeReload, _session) || !ReferenceEquals(_session, GetTree().Root.GetNode<OverworldSessionOwner>("OverworldSessionOwner").Session))
-                throw new InvalidOperationException("F9 did not commit a consistent candidate to the existing owner.");
+            ReloadPlaytestSave();
+            _finishing = true;
             var state = _session.CaptureGameSave();
             bool valid = PersistentFingerprint(_session) == _loadedStableState && state.Money == 64
                 && state.World.Map == "MAP_ROUTE102" && state.World.X == 25 && state.World.Y == 16

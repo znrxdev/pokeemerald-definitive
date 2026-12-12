@@ -8,6 +8,32 @@ namespace Emerald.Application.Tests;
 public sealed class BattleMenuGrid001Tests
 {
     [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void DirectedControlsReachEachOccupiedCellWithoutHittingAnEmptySlot(int count)
+    {
+        for (int start = 0; start < count; start++)
+        {
+            for (int target = 0; target < count; target++)
+            {
+                int selected = start;
+                for (int step = 0; step < 2 && selected != target; step++)
+                {
+                    var command = BattleMenuGrid001.Toward(selected, target);
+                    int next = BattleMenuGrid001.Navigate(selected, count, command);
+                    Assert.NotEqual(selected, next);
+                    selected = next;
+                }
+
+                Assert.Equal(target, selected);
+                Assert.Equal(CampaignBattleCommand.Confirm, BattleMenuGrid001.Toward(selected, target));
+            }
+        }
+    }
+
+    [Theory]
     [InlineData(1, new[]{0,0,0,0})]
     [InlineData(2, new[]{0,1,0,0,0,1,1,1})]
     [InlineData(3, new[]{0,1,0,2,0,1,1,1,2,2,0,2})]

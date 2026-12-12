@@ -5,15 +5,19 @@ using Emerald.World;
 using System.Text.Json;
 using System.Security.Cryptography;
 using File = System.IO.File;
+
 public partial class TraversalHost
 {
-    private string? _wildProbe; private StoryReplay066? _wildOpening; private bool _wildRight, _wildFinishing, _wildSeen, _wildCaptured;
+    private string? _wildProbe;
+    private StoryReplay066? _wildOpening;
+    private bool _wildRight, _wildFinishing, _wildSeen, _wildCaptured;
     private readonly List<object> _wildProof = [];
     private bool _wildProbeInitialized;
-    private CampaignRoute103Replay001? _routePlan; private bool _rivalCaptured;
+    private CampaignRoute103Replay001? _routePlan;
+    private bool _rivalCaptured;
+
     private void DriveWildCampaignValidation(long tick)
     {
-        _wildProbe ??= OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--wild-campaign-validation="))?.Split('=', 2)[1];
         if (_wildProbe is null || _wildFinishing)
             return;
         if (!_normalCampaign || _evidence is null)
@@ -61,14 +65,8 @@ public partial class TraversalHost
                     TrainerProofKey(c.Yes == answer ? Key.Z : Key.Down);
                 else if (d.CancelNickname)
                     TrainerProofKey(Key.Escape);
-                else if (d.BattleCommand is { } b)
-                    TrainerProofKey(b switch
-                    {
-                        CampaignBattleCommand.Down => Key.Down,
-                        CampaignBattleCommand.Right => Key.Right,
-                        CampaignBattleCommand.Left => Key.Left,
-                        _ => Key.Z
-                    });
+                else if (d.BattleCommand is { } command)
+                    PressBattleCommand(command);
                 else if (d.Confirm || d.Interact)
                     TrainerProofKey(Key.Z);
             }
@@ -90,11 +88,7 @@ public partial class TraversalHost
             }
             if (tick % 6 != 0)
                 return;
-            var command = CampaignBattleCommand.Confirm;
-            if (view.Phase == "Actions" && run && view.ActionSelection != 3)
-                command = view.ActionSelection < 2 ? CampaignBattleCommand.Down : CampaignBattleCommand.Right;
-            if (view.Phase == "Moves" && view.MoveSelection != 2)
-                command = CampaignBattleCommand.Down;
+            var command = CampaignRoute103Replay001.ControlWild(view, run);
             _wildProof.Add(new
             {
                 kind = "WildInput",
@@ -103,12 +97,7 @@ public partial class TraversalHost
                 command,
                 before = _session.GameState.RandomState
             });
-            TrainerProofKey(command switch
-            {
-                CampaignBattleCommand.Down => Key.Down,
-                CampaignBattleCommand.Right => Key.Right,
-                _ => Key.Z
-            });
+            PressBattleCommand(command);
             return;
         }
         if (_wildSeen && _session.Signals.Count(s => s.Kind == "WildBattleReturned") >= 2 && _session.SaveBlockedReason is null)
@@ -144,6 +133,7 @@ public partial class TraversalHost
         }
         Inject(direction?.ToString());
     }
+
     private void DriveRoute103Controls(long tick)
     {
         _routePlan ??= new((PlayerAvatar)_session.PlayerGender);
@@ -204,36 +194,41 @@ public partial class TraversalHost
                 command,
                 before = _session.GameState.RandomState
             });
-            TrainerProofKey(command switch
-            {
-                CampaignBattleCommand.Up => Key.Up,
-                CampaignBattleCommand.Down => Key.Down,
-                CampaignBattleCommand.Left => Key.Left,
-                CampaignBattleCommand.Right => Key.Right,
-                CampaignBattleCommand.Cancel => Key.Escape,
-                _ => Key.Z
-            });
+            PressBattleCommand(command);
         }
         else if (d.Confirm || d.Interact)
             TrainerProofKey(Key.Z);
     }
+
     private async void FinishWildValidation()
     {
         _wildFinishing = true;
-        _finishing = true;
         Inject(null);
         try
         {
             string? loadedFingerprint = _wildProbe == "loaded" ? LegalFingerprint(_session) : null;
-            if (_wildProbe != "loaded")
-                TrainerProofKey(Key.F5);
+            if (loadedFingerprint is not null)
+            {
+                ReloadPlaytestSave();
+                if (LegalFingerprint(_session) != loadedFingerprint)
+                    throw new InvalidOperationException("F9 changed the state restored by Continue.");
+            }
             else
-                TrainerProofKey(Key.F9);
-            if (!File.Exists(SaveFile))
-                throw new InvalidOperationException("Private save missing.");
+            {
+                TrainerProofKey(Key.F5);
+                var saved = _saveStore.Load(_saveSlot, _session);
+                if (!saved.Success || saved.Candidate is not { } candidate)
+                    throw new InvalidOperationException(saved.Reason);
+                if (LegalFingerprint(candidate) != LegalFingerprint(_session))
+                    throw new InvalidOperationException("The saved campaign does not match the completed playtest.");
+                if (_wildProbe == "route103" && (!_rivalCaptured || !_routePlan!.Complete(candidate)))
+                    throw new InvalidOperationException("The rival victory did not persist.");
+            }
+            _finishing = true;
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             Directory.CreateDirectory(_evidence!);
-            _viewport.GetTexture().GetImage().SavePng(Path.Combine(_evidence!, "wild-final.png"));
+            using (var image = _viewport.GetTexture().GetImage())
+                image.SavePng(Path.Combine(_evidence!, "wild-final.png"));
             File.WriteAllText(Path.Combine(_evidence!, "wild-result.json"), JsonSerializer.Serialize(new
             {
                 status = "PASS",

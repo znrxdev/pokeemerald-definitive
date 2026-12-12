@@ -154,8 +154,7 @@ public partial class TraversalHost
         _sourceSounds005?.ObserveExperience008(sample);
         if (_battleVisual003.WaitingForConfirmation)
         {
-            if (_trainerRolloutProof)
-                TrainerProofKey(Key.Z);
+            DriveBattleMessagePlaytest();
             return true;
         }
         if (_evidence is not null && sample.Event is { } clip && _visualObservedId003 != clip.Id)

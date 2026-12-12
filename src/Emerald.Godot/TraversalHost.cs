@@ -69,6 +69,7 @@ public partial class TraversalHost : Control
             if(args.Contains("--build-battle-cards001")){BattleArtAssets001.BuildOriginalCards(args.FirstOrDefault(a=>a.StartsWith("--card-output="))?[14..]);GetTree().Quit();return;}
             if(args.Contains("--build-battle-art001")){BattleArtAssets001.Build(args.First(a=>a.StartsWith("--art-source="))[13..]);GetTree().Quit();return;}
             ReadGameSaveArguments(args, menuOwner is null ? null : _developerScenario is not null);
+            ReadCampaignPlaytestArguments(args);
             var development=ReadTrainerDevelopmentStart(args);
             if(args.Contains("--map-replay")){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://MapHost.tscn");return;}
             if(args.Contains("--poc-replay")){GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile,"res://Main.tscn");return;}
@@ -416,7 +417,6 @@ public partial class TraversalHost : Control
         if(_finishing)return;
         try
         {
-            DriveNewGamePresentationValidation();
             if(AdvanceBattleVisual003())return;
             if(AdvanceEvolution105())return;
             if (_productPause)
@@ -433,6 +433,7 @@ public partial class TraversalHost : Control
             if(_finishing)return;
             DriveWildCampaignValidation(next);
             DriveNewGameValidation(next);
+            if (_finishing) return;
             DriveBreakthroughProof(next);
             DriveGameSaveReadProof(next);
             DriveTrainerIntegrationProof(next);

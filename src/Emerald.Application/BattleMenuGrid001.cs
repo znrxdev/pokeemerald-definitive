@@ -25,6 +25,10 @@ public static class BattleMenuGrid001
     {
         if (selected is < 0 or > 3 || desired is < 0 or > 3)
             throw new ArgumentOutOfRangeException(nameof(desired));
+        // In a three-move list, the lower right cell is empty. Go via the
+        // upper left cell when moving diagonally from slot 2 to slot 1.
+        if (selected == 2 && desired == 1)
+            return CampaignBattleCommand.Up;
         if ((selected & 1) != (desired & 1))
             return (desired & 1) == 0 ? CampaignBattleCommand.Left : CampaignBattleCommand.Right;
         if ((selected & 2) != (desired & 2))
