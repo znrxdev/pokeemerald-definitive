@@ -49,7 +49,8 @@ public partial class OverworldSessionOwner : Node
         if (_developerAccessInitialized)
             return;
         _developerAccessInitialized = true;
-        DeveloperAccessEnabled = DeveloperLauncherFrontend = commandLineOptIn;
+        DeveloperAccessEnabled = commandLineOptIn;
+        DeveloperLauncherFrontend = commandLineOptIn;
     }
 
     public void EnableDeveloperAccess() => DeveloperAccessEnabled = true;

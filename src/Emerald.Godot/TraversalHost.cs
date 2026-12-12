@@ -1,13 +1,12 @@
 using Godot;
 using Emerald.Application;
-using Emerald.Content;
 using Emerald.MapImport;
 using Emerald.World;
-using System.Text.Json;
 using File = System.IO.File;
 
 public partial class TraversalHost : Control
 {
+    private OverworldSessionOwner? _overworldOwner;
     private TraversalSession _session = null!;
     private IReadOnlyDictionary<string, MapPlacement> _placements = null!;
     private SubViewport _viewport = null!;
@@ -27,7 +26,6 @@ public partial class TraversalHost : Control
     private GameOptions? _productOptions;
     private string? _visibleMap;
     private ColorRect _warpShade = null!;
-    private static string[] RegisteredMaps() => JsonSerializer.Deserialize<string[]>(Godot.FileAccess.GetFileAsString("res://WorldMaps.json"))!;
     private PanelContainer _dialoguePanel = null!;
     private Label _dialogueSpeaker = null!, _dialogueText = null!, _dialogueHint = null!;
     private string? _evidence;
@@ -41,205 +39,61 @@ public partial class TraversalHost : Control
     {
         try
         {
-            var args = OS.GetCmdlineUserArgs();
-            var menuOwner = GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner");
-            // Conservar el propietario permite recuperar la partida incluso si falla la carga del escenario.
-            _overworldOwner = menuOwner;
-            _forgeLaunch = menuOwner?.Forge;
-            _installedNativeCampaign = menuOwner?.NativeCampaign;
-            if (_forgeLaunch is null && ForgeLaunch.Requested(args))
-                throw new InvalidOperationException("Start Forge packages through BootHost.");
-            _developerScenario = menuOwner?.DeveloperScenario;
+            string[] args = OS.GetCmdlineUserArgs();
+            ReadSessionOwner(args);
             if (TryRunAssetTool(args))
                 return;
 
-            ReadGameSaveArguments(args, menuOwner is null ? null : _developerScenario is not null);
+            // La prueba de guardado elige el entrenador antes de cargar el mapa.
+            ReadGameSaveArguments(args);
             ReadCampaignPlaytestArguments(args);
-            var development = ReadTrainerDevelopmentStart(args);
+            var trainerStart = ReadTrainerDevelopmentStart(args);
             if (TryRunMapTool(args))
                 return;
 
             ReadFieldReplayArguments(args);
-            _productBindings = menuOwner?.Bindings ?? ProductControls001.Load(args);
-            _productOptions = menuOwner?.Options;
-            _normalCampaign = _forgeLaunch is not null || menuOwner?.NewGameProfile is not null || menuOwner?.RequestedContinue == true || menuOwner?.Session?.IsCampaign == true || _developerScenario is not null;
-            var extensions = _normalCampaign
-                ? ProjectWorldExtensions.Read(Godot.FileAccess.GetFileAsString("res://WorldExtensions.json"))
-                : null;
-            var mapNames = _replay is not null || _eventReplay is not null
-                ? OutdoorReplayMaps
-                : RegisteredMaps().Concat(extensions?.Maps.Select(map => map.Name) ?? []);
-            foreach (string name in mapNames)
-            {
-                try
-                {
-                    var map = MapResourceBuilder.Read(name);
-                    _ = ImportedWorldAdapter.Adapt(map);
-                    _maps.Add(map.Header.GetProperty("id").GetString()!, map);
-                }
-                catch (Exception ex) when (name != "LittlerootTown" && _replay is null && _eventReplay is null)
-                {
-                    GD.Print($"REGISTERED_MAP_UNAVAILABLE {name}: {ex.Message}");
-                }
-            }
-            var maps = _maps.Values.Select(ImportedWorldAdapter.Adapt)
-                .Select(map => _normalCampaign ? PokemonCenterMaintenance001.Apply(map) : map);
-            var catalogue = extensions?.Apply(maps) ?? new WorldMapCatalogue(maps);
-            var validateWarpResources = CaptureWarpResourceValidator(_maps);
-            var content = _replay is null ? EventContentCatalog.Read(Godot.FileAccess.GetFileAsString("res://Events/source-events.json")) : null;
-            InteriorStartupState? startup = null;
-            if (_replay is null && _eventReplay is null)
-            {
-                var original = JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/source-events.json"), EventContentCatalog.JsonOptions)!;
-                var interiors = JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/interior-events-054.json"), EventContentCatalog.JsonOptions)!;
-                content = new EventContentCatalog(new(1, original.Events.Concat(interiors.Events).ToArray(), original.Dialogues.Concat(interiors.Dialogues).DistinctBy(d => d.Id).ToArray(), original.MacroSourceSha256));
-                startup = JsonSerializer.Deserialize<InteriorStartupState>(Godot.FileAccess.GetFileAsString("res://InteriorVisibility.json"))!;
-            }
-            if (_replay is null && _eventReplay is null && _interiorReplay is null)
-            {
-                var original = JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/source-events.json"), EventContentCatalog.JsonOptions)!;
-                var interiors = JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/interior-events-054.json"), EventContentCatalog.JsonOptions)!;
-                var movements = JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/movement-events-057.json"), EventContentCatalog.JsonOptions)!;
-                var replacement = movements.Events.Select(e => e.Id).ToHashSet();
-                content = new(new(1, original.Events.Concat(interiors.Events).Where(e => !replacement.Contains(e.Id)).Concat(movements.Events).ToArray(),
-                    original.Dialogues.Concat(interiors.Dialogues).Concat(movements.Dialogues).DistinctBy(d => d.Id).ToArray(), original.MacroSourceSha256), movementEnabled: true, trainerBattlesEnabled: true);
-            }
-            var start = _movementReplay?.Start;
-            var existingOwner = menuOwner;
-            SourceEventBundle[] campaignBundles = [];
-            SourceMapScriptDefinition[] campaignScripts = [];
-            IReadOnlyList<IReadOnlyDictionary<string, NativePoint>> nativePlacements = [];
+            _productBindings = _overworldOwner?.Bindings ?? ProductControls001.Load(args);
+            _productOptions = _overworldOwner?.Options;
+
+            var entry = SelectFieldEntry();
+            _normalCampaign = entry != FieldEntry.Standalone;
+            var maps = LoadFieldMaps();
             if (_normalCampaign)
             {
-                campaignBundles = ReadCampaignBundles();
-                var centers = ProjectPokemonCenters.Bind(catalogue,
-                    Godot.FileAccess.GetFileAsString("res://Events/center-bindings.json"), campaignBundles);
-                content = ReadCampaignContent([.. campaignBundles, centers.Bundle, PokemonCenterMaintenance001.Content()]);
-                campaignScripts = [.. ReadCampaignScripts(), .. centers.MapScripts];
-                startup = null;
-            }
-            if (_normalCampaign && _forgeLaunch is { } activeForge)
-            {
-                var package = activeForge.Package;
-                var native = NativeWorldAdapter.Adapt(package.Project, package.Fingerprint, catalogue.Maps, content, NativeDialogueFormatter());
-                catalogue = native.Maps;
-                content = native.Events;
-                _nativePackages = [package];
-                nativePlacements = NativeLayout.Place(package.Project);
-            }
-            else if (_normalCampaign && _installedNativeCampaign is { } deployment)
-            {
-                var native = NativeCampaignWorld.Mount(catalogue, content!, deployment, NativeDialogueFormatter());
-                catalogue = native.Maps;
-                content = native.Events;
-                _nativePackages = deployment.Packages;
-                nativePlacements = native.ConnectedComponents;
-            }
-            if (_nativePackages.Count != 0)
-            {
-                var legacyResources = validateWarpResources;
-                validateWarpResources = map => map.AuthoredPackageId is not null ? WarpResourceStatus.Available : legacyResources(map);
-            }
-            if (_forgeLaunch is { } forge)
-            {
-                if (File.Exists(SaveFile))
-                {
-                    _session = CreateCampaignLoadTemplate(catalogue, content!, campaignScripts, validateWarpResources, existingOwner!.Options);
-                    _requestedLoad = _saveSlot;
-                }
-                else
-                {
-                    var reset = campaignBundles.SelectMany(bundle => bundle.Events)
-                        .Last(entry => entry.Id == "EventScript_ResetAllMapFlags").Program!;
-                    _session = NewGameSessionFactory.Create(catalogue, content!, new("FORGE", PlayerAvatar.Brendan), reset,
-                        campaignScripts, ReadCampaignDoors(), validateWarpResources, existingOwner!.Options, 87453);
-                    _session.PrepareForgeCampaign(forge.Spawn, member => FindFollowerArt(member) is not null);
-                }
-            }
-            else if (_developerScenario is { } scenario && (existingOwner!.RestoreDeveloperScenario || !File.Exists(SaveFile)))
-            {
-                var reset = campaignBundles.SelectMany(bundle => bundle.Events)
-                    .Last(entry => entry.Id == "EventScript_ResetAllMapFlags").Program!;
-                var prepared = NewGameSessionFactory.Create(catalogue, content!, new("PRUEBA", PlayerAvatar.Brendan), reset,
-                    campaignScripts, ReadCampaignDoors(), validateWarpResources, existingOwner.Options, 87453);
-                PublishDeveloperStart(prepared, scenario, existingOwner.RestoreDeveloperScenario);
-                existingOwner.RestoreDeveloperScenario = false;
-            }
-            else if (_normalCampaign && existingOwner?.NewGameProfile is { } profile)
-            {
-                var reset = campaignBundles.SelectMany(bundle => bundle.Events)
-                    .Last(entry => entry.Id == "EventScript_ResetAllMapFlags").Program!;
-                _session = NewGameSessionFactory.Create(catalogue, content!, profile, reset, campaignScripts, ReadCampaignDoors(), validateWarpResources, existingOwner.Options);
-                existingOwner.NewGameProfile = null;
-            }
-            else if (_normalCampaign)
-            {
-#if DEBUG
-                var clock = CreateBerryProofClock002(args);
-#else
-                WorldClock? clock = null;
-#endif
-                _session = existingOwner?.Session ??
-                    CreateCampaignLoadTemplate(catalogue, content!, campaignScripts, validateWarpResources, existingOwner?.Options, clock);
-                if (existingOwner?.RequestedContinue == true)
-                {
-                    _requestedLoad = _saveSlot;
-                    existingOwner.RequestedContinue = false;
-                }
-                if (_developerScenario is not null)
-                    _requestedLoad = _saveSlot;
+                var campaign = LoadCampaignResources(maps);
+                StartCampaignSession(entry, campaign, args);
+                PlaceFieldMaps(campaign.Maps, campaign.NativePlacements);
             }
             else
-                _session = new(catalogue, start?.Map ?? development?.Map ?? "MAP_LITTLEROOT_TOWN", start?.X ?? development?.X ?? 10, start?.Y ?? development?.Y ?? 10, start?.Facing ?? development?.Facing ?? Facing.Down, eventContent: content,
-                    warpResources: _replay is null && _eventReplay is null ? validateWarpResources : null, startup: startup,
-                    gameState: PrepareBreakthroughIdentity(existingOwner?.Session?.GameState ?? development?.CreateState(), args), trainers: BreakthroughTrainerConfiguration(args, development));
-            ApplyGameSaveStartup();
-            if (_forgeLaunch is { OverrideSpawn: true } explicitForge && _requestedLoad is not null)
-                _session.ApplyForgeSpawn(explicitForge.Spawn);
-            if (_replay is null)
             {
-                var owner = menuOwner ?? OverworldSessionOwner.ForTree(GetTree());
-                _overworldOwner = owner;
-                owner.InitializeDeveloperAccess(args.Contains("--developer-mode", StringComparer.Ordinal));
-                if (owner.Session is not null && !_normalCampaign && _requestedLoad is null && development is null && _movementReplay is null && _interiorReplay is null && _eventReplay is null)
-                    _session = owner.Session;
-                BindActiveSession(owner);
+                StartStandaloneSession(maps, trainerStart, args);
+                PlaceFieldMaps(maps, []);
             }
-            var placements = new Dictionary<string, MapPlacement>(ConnectedMapLayout.Place(catalogue, "MAP_LITTLEROOT_TOWN"));
-            if (nativePlacements.Count > 0)
-                AddNativePlacements(nativePlacements, placements);
-            foreach (var map in catalogue.Maps)
-                placements.TryAdd(map.Id, new(map.Id, 0, 0));
-            _placements = placements;
-            BuildUi();
-            BuildWorld();
-            SetupTrainerPresentation();
-            SetupGameSavePresentation();
-            SetupCampaignPresentation();
-            if (_normalCampaign)
-                SetupDeveloperField(args);
-            _ready = true;
-            UpdateVisual(0);
-            ShowScenarioRecoveryNotice();
+
+            StartFieldPresentation(args);
             RunFieldStartupChecks(args);
         }
-        catch (Exception ex) { if (!RecoverPersonalPlayAfterScenarioFailure(ex)) Fail(ex); }
+        catch (Exception error)
+        {
+            if (!RecoverPersonalPlayAfterScenarioFailure(error))
+                Fail(error);
+        }
     }
 
-    private void BindActiveSession(OverworldSessionOwner owner)
+    private void StartFieldPresentation(string[] args)
     {
-        owner.Session = _session;
-        if (_session.IsCampaign)
-            _session.BindDeveloperAccess(() => owner.DeveloperAccessEnabled);
-    }
+        BuildUi();
+        BuildWorld();
+        SetupTrainerPresentation();
+        SetupGameSavePresentation();
+        SetupCampaignPresentation();
+        if (_normalCampaign)
+            SetupDeveloperField(args);
 
-    // The load boundary requires a settled template. It never publishes a starting party or trainer ID.
-    private static TraversalSession CreateCampaignLoadTemplate(WorldMapCatalogue catalogue, EventContentCatalog content,
-        SourceMapScriptDefinition[] scripts, Func<WorldMap, WarpResourceStatus> resources, GameOptions? options,
-        WorldClock? clock = null) =>
-        new(catalogue, "MAP_INSIDE_OF_TRUCK", 2, 2, eventContent: content, warpResources: resources,
-            gameState: ApplicationGameState.Empty(0), mapScripts: scripts, doors: ReadCampaignDoors(), options: options,
-            deferLifecycle: true, clockState: clock);
+        _ready = true;
+        UpdateVisual(0);
+        ShowScenarioRecoveryNotice();
+    }
 
     private static Label Text(string text, int size = 16)
     {
@@ -759,21 +613,6 @@ public partial class TraversalHost : Control
     private TimedMovementPose? ActorMovementPose008(string localId) =>
         _session.Events?.MovementPoses.FirstOrDefault(p => p.ObjectId == localId) ??
         (_session.Events?.IsActive != true ? _session.AmbientActorPose008(localId) : null);
-    private static Func<WorldMap, WarpResourceStatus> CaptureWarpResourceValidator(
-        IReadOnlyDictionary<string, ImportedMap> maps)
-    {
-        var paths = maps.ToDictionary(entry => entry.Key, entry =>
-            (Scene: $"res://Imported/{entry.Value.Name}/{entry.Value.Name}.tscn",
-             Atlas: MapResourceBuilder.AtlasTexturePath(entry.Value)));
-        return map =>
-        {
-            if (!paths.TryGetValue(map.Id, out var resource))
-                return new(false, "PresentationMapMissing");
-            if (!ResourceLoader.Exists(resource.Scene) || !ResourceLoader.Exists(resource.Atlas))
-                return new(false, "PresentationResourceMissing");
-            return WarpResourceStatus.Available;
-        };
-    }
 
     private void Fail(Exception e)
     {

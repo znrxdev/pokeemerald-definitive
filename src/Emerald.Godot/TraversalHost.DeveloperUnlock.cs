@@ -3,8 +3,6 @@ using Godot;
 
 public partial class TraversalHost
 {
-    private GameLaunchStorage _launchStorage = null!;
-    private OverworldSessionOwner? _overworldOwner;
     private DeveloperCodeDialog? _fieldCodeDialog;
     private bool ShowFieldDeveloperOptions => _overworldOwner?.DeveloperAccessEnabled == true;
 

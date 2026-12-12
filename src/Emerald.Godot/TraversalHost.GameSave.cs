@@ -3,6 +3,7 @@ using Godot;
 
 public partial class TraversalHost
 {
+    private GameLaunchStorage _launchStorage = null!;
     private GameSaveStore _saveStore = null!;
     private string _saveDirectory = "";
     private string _saveSlot = "gamesave-v1.json";
@@ -14,9 +15,17 @@ public partial class TraversalHost
     // La versión del archivo la determina el códec al guardar.
     private string GameSaveVersionLabel => _session.GameState.PlayerIdentity is null ? "V1" : "V2";
 
-    private void ReadGameSaveArguments(string[] args, bool? developerProfile)
+    private void ReadGameSaveArguments(string[] args)
     {
         ReadGameSavePlaytestArguments(args);
+        // Las entradas directas siguen los argumentos. Desde el menú solo un escenario
+        // cambia de carpeta, aunque el usuario haya desbloqueado las herramientas.
+        bool? developerProfile = _overworldOwner switch
+        {
+            null => null,
+            { DeveloperScenario: not null } => true,
+            _ => false
+        };
         _launchStorage = _forgeLaunch?.Storage ?? GameLaunchStorage.Resolve(
             ProjectSettings.GlobalizePath("user://"), args, enterDeveloperMode: developerProfile);
 

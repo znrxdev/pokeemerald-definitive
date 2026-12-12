@@ -2,7 +2,6 @@ using Godot;
 using Emerald.Application;
 using Emerald.World;
 using Emerald.MapImport;
-using System.Text.Json;
 
 public partial class TraversalHost
 {
@@ -24,27 +23,7 @@ public partial class TraversalHost
     private readonly DoorPresenter066 _campaignDoors = new();
     private readonly Dictionary<string, Sprite2D> _campaignEmotes = [];
     private readonly HashSet<SourceMetatileChange> _drawnCampaignMetatiles = [];
-    private static readonly string[] CampaignBundles = ["source-events.json","interior-events-054.json","movement-events-057.json",
-        "new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json","post-rival-lab-006-r2.json","whiteout-events-067.json","route103-events-001.json","mom-heal-001.json","campaign-services-001.json","oldale-healing-005.json","pc-opening-005-r3.json","opening-accessible008.json","oldale-employee008.json","opening-source-npcs008.json","opening-boundaries008.json","opening-furniture008.json","opening-region-map008.json",
-        "walda-events-005.json","rustboro-center-pc-events-005.json","opening-vigoroth008.json","running-shoes-002.json","route102-trainers-002.json","petalburg-center-002.json","petalburg-mart-002.json","repel-events-002.json","center-resume-002.json","petalburg-world-002.json",
-        "norman-early-002.json","petalburg-gym-entry-002.json","wally-tutorial-002.json","berry-tree-002.json","wally-house-002.json","surf-002.json","petalburg-profile-002.json","route102-accessible-002.json","item-balls-002.json","petalburg-gym-early-002.json"];
-    private static SourceEventBundle[] ReadCampaignBundles() => CampaignBundles.Append("key-item-field-003.json")
-        .Append("petalburg-furniture-002.json").Append("petalburg-tv-002.json").Append("questionnaire-002.json")
-        .Append("project-world.json")
-        .Select(f => JsonSerializer.Deserialize<SourceEventBundle>(Godot.FileAccess.GetFileAsString("res://Events/" + f), EventContentCatalog.JsonOptions)!).ToArray();
-    private static EventContentCatalog ReadCampaignContent(IReadOnlyList<SourceEventBundle> bundles)
-    {
-        return new(new(1, bundles.SelectMany(b => b.Events).GroupBy(e => e.Id).Select(g => g.Last()).ToArray(),
-            bundles.SelectMany(b => b.Dialogues).GroupBy(d => d.Id).Select(g => g.Last()).ToArray(), bundles[0].MacroSourceSha256),
-            movementEnabled: true, trainerBattlesEnabled: true, sourceObjectsEnabled: true, sceneServicesEnabled: true);
-    }
-    private static SourceMapScriptDefinition[] ReadCampaignScripts() => new[]
-    {
-        "lifecycle-066.json", "lab-lifecycle-001.json", "route103-lifecycle-001.json",
-        "oldale-center-lifecycle-005.json", "petalburg-center-lifecycle-002.json", "petalburg-lifecycle-002.json", "petalburg-gym-lifecycle-002.json", "wally-house-lifecycle-002.json"
-    }.SelectMany(file => JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(
-        Godot.FileAccess.GetFileAsString("res://Events/" + file))!).ToArray();
-    private static SourceDoorCatalog ReadCampaignDoors() => JsonSerializer.Deserialize<SourceDoorCatalog>(Godot.FileAccess.GetFileAsString("res://Doors066/door-assets.json"))!;
+
     private void SetupCampaignPresentation()
     {
         if (!_normalCampaign)
