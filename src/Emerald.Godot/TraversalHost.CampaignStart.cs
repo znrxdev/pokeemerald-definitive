@@ -123,11 +123,11 @@ public partial class TraversalHost
         bool playerWalking=moving?.Command.StartsWith("walk",StringComparison.Ordinal)==true||world.Phase is "Walking" or "Transition";
         var playerFacing=moving?.Facing??world.Facing;
         bool continuingStep=moving is null&&world.Phase=="Idle"&&HeldDirection()==playerFacing&&
-            world.CompletedSteps>0&&world.DurationTicks is TraversalSession.WalkTicks or TraversalSession.RunTicks002&&
+            world.CompletedSteps>0&&world.DurationTicks is TraversalSession.WalkTicks or TraversalSession.RunTicks&&
             world.LastOutcome is "Moved" or "Warped"&&_session.SaveBlockedReason is null&&
             _session.Events is not { RequiresNeutralInput:true };
-        bool running=moving is null&&(_session.IsRunningStep002||
-            continuingStep&&world.DurationTicks==TraversalSession.RunTicks002);
+        bool running=moving is null&&(_session.IsRunningStep||
+            continuingStep&&world.DurationTicks==TraversalSession.RunTicks);
         if(!PresentSurf002(world,playerFacing,playerWalking))
         {
             BindWateringAvatar002();

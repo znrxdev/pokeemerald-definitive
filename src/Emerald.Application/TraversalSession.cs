@@ -13,26 +13,15 @@ public sealed record TraversalReplay(int TotalTicks, ReplayInput[] Inputs, strin
 /// <summary>Fixed 60 Hz application coordinator. WorldState alone commits cells; presentation consumes immutable values.</summary>
 public sealed partial class TraversalSession : IEventWarpService
 {
-    private readonly Func<WorldMap, WarpResourceStatus>? _warpResources;
-    private string _warpPhase = "Idle", _warpResult = "Ready";
-    private int _warpTicks;
-    private long _warpSequence;
-    private bool _warpNeutral;
-    private ResolvedWorldWarp? _pendingWarp;
-    private MapPosition _warpRollback;
-    private string? _warpDoorOwner;
-    public WarpTransitionSnapshot WarpSnapshot => new(_warpPhase, _warpTicks > 0, _warpNeutral, _warpSequence, _warpResult, _pendingWarp);
-    public const int WalkTicks = 16, TurnTicks = 4, LedgeJumpTicks = 32, RunTicks002 = 8;
     private readonly WorldState _world;
     private readonly NativeObjectRegistry _objects = new();
-    private int _remaining, _duration, _completed;
-    private long _tick, _step;
-    private string _phase = "Idle", _outcome = "Ready";
-    private MapPosition _from, _to, _fromBeforeStep;
+    private long _tick;
+
     private readonly List<TraversalSignal> _signals = [];
     private readonly List<TraversalSnapshot> _checkpoints = [];
-    public TraversalSnapshot Snapshot => new(_tick, _world.CurrentMap, _world.Position.X, _world.Position.Y, _world.Facing, _world.Elevation, _phase, _remaining, _step, _completed, _world.WarpCount, _outcome, _from, _to, _duration);
-    public bool IsRunningStep002 => !IsSurfing002 && _duration == RunTicks002 && _phase is "Walking" or "Transition";
+    public TraversalSnapshot Snapshot => new(_tick, _world.CurrentMap, _world.Position.X, _world.Position.Y,
+        _world.Facing, _world.Elevation, _movementPhase.ToString(), _remaining, _step, _completed,
+        _world.WarpCount, _outcome, _from, _to, _duration);
     public IReadOnlyList<TraversalSignal> Signals => _signals.AsReadOnly();
     public IReadOnlyList<TraversalSnapshot> Checkpoints => _checkpoints.AsReadOnly();
     public IReadOnlyList<DynamicObjectSnapshot> Occupants => _world.DynamicObjects;
@@ -92,7 +81,6 @@ public sealed partial class TraversalSession : IEventWarpService
         get; private set;
     }
     private readonly IReadOnlyList<SourceMapScriptDefinition>? _mapScripts;
-    private readonly SourceDoorCatalog? _doors;
     private GameOptions? _options;
     public GameOptions EffectiveOptions008 => _options ?? new();
     public void ApplyFieldOptions008(GameOptions options)
@@ -104,7 +92,6 @@ public sealed partial class TraversalSession : IEventWarpService
         _options = options;
     }
     private MapLifecycleSession? _lifecycle;
-    private string? _scriptWarpOwner, _scriptWarpCompleted, _scriptWarpFailure;
     public IReadOnlyList<ActorSnapshot> Actors => Array.AsReadOnly(_objects.ActiveObjects.Select(o => new ActorSnapshot(o.Definition.Map, o.Definition.LocalId, o.X, o.Y, o.Facing, o.IsInvisible)).ToArray());
     public TraversalSession(WorldMapCatalogue catalogue, string map = "MAP_LITTLEROOT_TOWN", ushort x = 10, ushort y = 10, Facing facing = Facing.Down, IReadOnlyDictionary<string, int>? diagnosticVariables = null, EventContentCatalog? eventContent = null, Func<WorldMap, WarpResourceStatus>? warpResources = null, InteriorStartupState? startup = null, ApplicationGameState? gameState = null, TrainerCampaignConfiguration098? trainers = null, NewGameInitialization? newGame = null, IReadOnlyList<SourceMapScriptDefinition>? mapScripts = null, SourceDoorCatalog? doors = null, GameOptions? options = null, bool deferLifecycle = false, WorldClock? clockState = null)
     {
@@ -212,74 +199,7 @@ public sealed partial class TraversalSession : IEventWarpService
             ProcessBerryTime002();
         _lifecycle?.EnterMap();
     }
-    public bool TryCommand(Facing direction, bool runHeld = false)
-    {
-        if (FieldInputBlocked() || !Enum.IsDefined(direction) || Events is { IsActive: true } or { RequiresNeutralInput: true })
-            return false;
-        _from = _world.Position;
-        _to = _from;
-        _fromBeforeStep = _from;
-        if (direction != _world.Facing)
-        {
-            _world.Face(direction);
-            _phase = "Turning";
-            _remaining = _duration = TurnTicks;
-            _outcome = "TurnOnly";
-            _signals.Add(new(_tick, _step, "Turn", _world.CurrentMap, _world.Position.X, _world.Position.Y, direction.ToString()));
-            return true;
-        }
-        if (_warpResources is not null && WorldWarpResolver.ArrowDirection(Catalogue.Find(_world.CurrentMap)!.Cell(_world.Position.X, _world.Position.Y)!.Behavior) == direction)
-        {
-            if (HasCoordinateCandidate())
-            {
-                WarpSignal("WarpBlockedByCoordinateEvent", "Source step script has priority");
-                return false;
-            }
-            _warpRollback = _world.Position;
-            BeginWarp();
-            return true;
-        }
-        bool surfing = IsSurfing002;
-        bool running = !surfing && runHeld && _world.HasFlag("FLAG_SYS_B_DASH") &&
-            _world.EffectiveCell(_world.CurrentMap, _from.X, _from.Y) is { } current &&
-            TerrainRules.AllowsRunning002(current.Behavior, _world.Elevation);
-        var result = _world.Move(direction, surfing ? WorldTravelMode002.Surfing : WorldTravelMode002.Walking);
-        _outcome = result == WorldMovementResult.BlockedByBoundary ? _world.LastMovementBlockReason.ToString() : result.ToString();
-        if (result == WorldMovementResult.BlockedByBoundary)
-        {
-            _phase = "Blocked";
-            _remaining = _duration = TurnTicks;
-            _signals.Add(new(_tick, _step, "Blocked", _world.CurrentMap, _world.Position.X, _world.Position.Y, _outcome));
-            int nx = _world.Position.X + (direction == Facing.Left ? -1 : direction == Facing.Right ? 1 : 0), ny = _world.Position.Y + (direction == Facing.Up ? -1 : direction == Facing.Down ? 1 : 0);
-            foreach (var warp in Catalogue.Find(_world.CurrentMap)!.Warps.Where(w => w.X == nx && w.Y == ny))
-                _signals.Add(new(_tick, _step, "WarpRecognized", _world.CurrentMap, nx, ny, $"{warp.DestinationMap}:{warp.DestinationWarpId}; interior lifecycle NOT_RUN"));
-            return true;
-        }
-        _to = _world.Position;
-        _step++;
-        _phase = result switch
-        {
-            WorldMovementResult.Warped => "Transition",
-            WorldMovementResult.JumpedLedge => "LedgeJump",
-            _ => "Walking"
-        };
-        if (surfing && !IsSurfing002)
-        {
-            _phase = "SurfDismount";
-            _world.SaveMusic("MUS_DUMMY");
-            Events?.Sounds?.Music("surf-dismount-" + _step, _world.DefaultMusic, "BGM_FADE_TO_DEFAULT");
-        }
-        _remaining = _duration = _phase == "SurfDismount" ? SourceSurfRules002.JumpTicks :
-            result == WorldMovementResult.JumpedLedge ? LedgeJumpTicks : surfing ? SourceSurfRules002.StepTicks : running ? RunTicks002 : WalkTicks;
-        if (_followerPersonality.HasValue)
-            StartFollowerStep();
-        if (result == WorldMovementResult.JumpedLedge)
-            Events?.Sounds?.Play("ledge-" + _step, "SE_LEDGE");
-        _signals.Add(new(_tick, _step, "StepStarted", _to.Map, _to.X, _to.Y, _outcome));
-        if (result == WorldMovementResult.Warped)
-            EnterMap();
-        return true;
-    }
+
     public TraversalSnapshot Tick(Facing? held, bool runHeld = false)
     {
         _tick++;
@@ -353,53 +273,10 @@ public sealed partial class TraversalSession : IEventWarpService
         if (_remaining == 0 && held.HasValue)
             TryCommand(held.Value, runHeld);
         if (_remaining > 0 && --_remaining == 0)
-        {
-            if (_phase is "Walking" or "Transition" or "LedgeJump" or "SurfMount" or "SurfDismount")
-            {
-                _completed++;
-                if (_followerPersonality.HasValue)
-                    FinishFollowerStep();
-                RecordTelevisionStep002();
-                _signals.Add(new(_tick, _step, "PositionEntered", _to.Map, _to.X, _to.Y, "Completed logical step"));
-                if (_phase == "Transition")
-                    _signals.Add(new(_tick, _step, "MapTransitioned", _to.Map, _to.X, _to.Y, "Imported edge connection; once per completed step"));
-                foreach (var e in Catalogue.Find(_to.Map)!.CoordEvents.Where(e => e.X == _to.X && e.Y == _to.Y && (e.Elevation == 0 || e.Elevation == _world.Elevation) && _world.GetVar(e.Variable) == e.Value))
-                    _signals.Add(new(_tick, _step, "CoordTriggerRecognized", _to.Map, _to.X, _to.Y, $"{e.Index}:{e.Script}; {e.Variable}={e.Value}; executor NOT_RUN"));
-            }
-            bool entered = _phase is "Walking" or "Transition" or "LedgeJump" or "SurfMount" or "SurfDismount";
-            bool surfTransfer = _phase is "SurfMount" or "SurfDismount";
-            if (_phase == "SurfMount")
-            {
-                _signals.Add(new(_tick, _step, "SurfFieldEffectCompleted", _world.CurrentMap, _world.Position.X, _world.Position.Y, _surfAction002!.Owner));
-                _surfAction002 = null;
-            }
-            _phase = "Idle";
-            _from = _to = _world.Position;
-            _checkpoints.Add(Snapshot);
-            if (entered)
-            {
-                if (TryTrainerSight002())
-                    return Snapshot;
-                Events?.PositionEntered(_step);
-                // La fuente prueba primero el evento por coordenadas; un candidato bloqueado no permite saltarlo con un warp.
-                bool coordinateCandidate = Catalogue.Find(_world.CurrentMap)!.CoordEvents.Any(e => e.X == _world.Position.X && e.Y == _world.Position.Y
-                    && (e.Elevation == 0 || e.Elevation == _world.Elevation) && _world.GetVar(e.Variable) == e.Value);
-                var cell = Catalogue.Find(_world.CurrentMap)!.Cell(_world.Position.X, _world.Position.Y)!;
-                if (_warpResources is not null && !coordinateCandidate && cell.Behavior is 0x60 or 0x61 or 0x69
-                    && WorldWarpResolver.Find(Catalogue.Find(_world.CurrentMap)!, _world.Position.X, _world.Position.Y, _world.Elevation) >= 0)
-                {
-                    _warpRollback = _fromBeforeStep;
-                    BeginWarp();
-                }
-                if (AdvanceRepelOnCompletedStep002(coordinateCandidate))
-                    return Snapshot;
-                // Surf uses held field-effect movement for its shore jumps.
-                if (!surfTransfer)
-                    TryWildOnCompletedStep(coordinateCandidate);
-            }
-        }
+            FinishMovementPhase();
         return Snapshot;
     }
+
     private bool FieldInputBlocked() => EvolutionOwnsInput105 || SurfOwnsInput002 || RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining > 0 ||
         _warpTicks > 0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true ||
         Events?.Menus001?.IsOpen == true;
@@ -416,191 +293,7 @@ public sealed partial class TraversalSession : IEventWarpService
     }
     public EventCommandResult UseRegisteredKeyItem002() => TryTrainerSight002() ? new(true, "TrainerSight")
         : Events?.UseRegisteredKeyItem002(FieldInputBlocked()) ?? new(false, "NarrativeDisabledRegressionProfile");
-    private bool HasCoordinateCandidate() => Catalogue.Find(_world.CurrentMap)!.CoordEvents.Any(e => e.X == _world.Position.X && e.Y == _world.Position.Y
-        && (e.Elevation == 0 || e.Elevation == _world.Elevation) && _world.GetVar(e.Variable) == e.Value);
-    private void WarpSignal(string kind, string detail) => _signals.Add(new(_tick, _step, kind, _world.CurrentMap, _world.Position.X, _world.Position.Y, detail));
-    private void BeginWarp()
-    {
-        if (_warpTicks > 0 || Events?.IsActive == true)
-            return;
-        var resolution = _world.ResolveWarp();
-        if (resolution.BlockedByProgression)
-            return;
-        ClearFollowerTrail();
-        _pendingWarp = resolution.Warp;
-        _warpSequence++;
-        _warpPhase = "Preparing";
-        _warpResult = resolution.Reason;
-        _warpTicks = 6;
-        if (resolution.Accepted && AnimatedWarpDoor102(_world.Position) is { } definition)
-        {
-            _warpDoorOwner = "warp-door-" + _warpSequence;
-            Events!.Doors!.Start(_warpDoorOwner, _world.Position.X, _world.Position.Y, true);
-            Events.Sounds?.Play(_warpDoorOwner, definition.Sound);
-            _warpPhase = "OpeningDoor";
-            _warpTicks = 20;
-            WarpSignal("DoorOpening", _warpDoorOwner);
-        }
-        else if (resolution.Accepted)
-            Events?.Sounds?.Play("warp-" + _warpSequence, "SE_EXIT");
-        WarpSignal("WarpPreparing", resolution.Reason);
-    }
-    private bool CanAnimateWarpDoor(MapPosition p)
-        => AnimatedWarpDoor102(p) is not null;
-    private SourceDoorDefinition? AnimatedWarpDoor102(MapPosition p)
-    {
-        var map = Catalogue.Find(p.Map);
-        var cell = map?.Cell(p.X, p.Y);
-        return Events?.Doors is not null && _doors is not null && cell?.Behavior == 0x69
-            ? _doors.Definitions.SingleOrDefault(d => d.MetatileId == cell.MetatileId && map!.OriginalLayoutJson.Contains(d.Tileset, StringComparison.Ordinal))
-            : null;
-    }
-    private void AdvanceWarp()
-    {
-        if (_warpPhase is "OpeningDoor" or "ClosingDoor")
-        {
-            Events!.Doors!.AdvanceClock(_warpDoorOwner!, _tick);
-            if (--_warpTicks > 0)
-                return;
-            if (_warpPhase == "OpeningDoor")
-            {
-                _warpPhase = "Preparing";
-                _warpTicks = 6;
-                return;
-            }
-        }
-        else
-            if (--_warpTicks > 0)
-                return;
-        if (_warpPhase == "Preparing")
-        {
-            string reason = _warpResult;
-            bool ready = false;
-            try
-            {
-                if (_pendingWarp is { } warp)
-                {
-                    _lifecycle?.ValidateEntry(warp.DestinationMap);
-                    var resources = _warpResources!(Catalogue.Find(warp.DestinationMap)!);
-                    if (resources.Ready)
-                    {
-                        var target = Catalogue.Find(warp.DestinationMap)!;
-                        NativeObjectRegistry.ValidateDefinitions(target.Objects.Select(o => new SourceObjectEvent(target.Id, o.LocalId, o.GraphicsId, o.X, o.Y, Facing.Down, o.MovementType, ScriptFor(o), "", "", o.Flag)));
-                    }
-                    reason = resources.Reason;
-                    ready = resources.Ready && _world.TryCommitWarp(warp, out reason);
-                }
-            }
-            catch (Exception ex) { reason = "ResourceLoadFailed:" + ex.GetType().Name + ":" + ex.Message; }
-            if (ready)
-            {
-                if (_warpDoorOwner is { } oldDoor)
-                {
-                    Events?.Doors?.ClearExecution(oldDoor);
-                    _warpDoorOwner = null;
-                }
-                _world.SetPlayerHidden(false);
-                EnterMap();
-                _from = _to = _world.Position;
-                _warpResult = "Committed";
-                _warpPhase = "Revealing";
-                WarpSignal("WarpCommitted", System.Text.Json.JsonSerializer.Serialize(_pendingWarp));
-                if ((_scriptWarpOwner is null || _pendingWarp!.SpawnPolicy == "OriginalScriptDoorForcedStepDown") && CanAnimateWarpDoor(_pendingWarp!.WarpPosition))
-                {
-                    var door = _pendingWarp.WarpPosition;
-                    _warpDoorOwner = "warp-door-" + _warpSequence;
-                    Events!.Doors!.Start(_warpDoorOwner, door.X, door.Y, false);
-                    _warpPhase = "RevealingDoor";
-                }
-            }
-            else
-            {
-                _world.SetPosition(_warpRollback.Map, _warpRollback.X, _warpRollback.Y);
-                _from = _to = _world.Position;
-                _warpResult = reason;
-                _warpPhase = "Recovering";
-                WarpSignal("WarpRejected", reason);
-            }
-            _warpTicks = 6;
-        }
-        else
-        {
-            if (_warpPhase == "RevealingDoor")
-            {
-                _warpPhase = "ClosingDoor";
-                _warpTicks = 20;
-                WarpSignal("DoorClosing", _warpDoorOwner!);
-                return;
-            }
-            if (_warpDoorOwner is { } doorOwner)
-            {
-                Events?.Doors?.ClearExecution(doorOwner);
-                _warpDoorOwner = null;
-            }
-            // La entrada retenida no puede producir otra transición ni consumir el paso dos veces.
-            _warpPhase = "Idle";
-            _warpNeutral = true;
-            _phase = "Idle";
-            if (_scriptWarpOwner is { } owner)
-            {
-                if (_warpResult == "Committed")
-                    _scriptWarpCompleted = owner;
-                else
-                    _scriptWarpFailure = _warpResult;
-                _scriptWarpOwner = null;
-            }
-            WarpSignal("WarpControlReleased", _warpResult);
-            _checkpoints.Add(Snapshot);
-        }
-    }
-    public void Request(string execution, string destination, ushort x, ushort y, bool silent)
-    {
-        if (_warpTicks > 0 || _scriptWarpOwner is not null || _scriptWarpCompleted is not null || _scriptWarpFailure is not null)
-            throw new InvalidOperationException("Warp request already owned.");
-        if (Events?.Snapshot.ExecutionId != execution || !Events.IsActive || Events.MovementPoses.Any(p => p.ElapsedTicks < p.DurationTicks))
-            throw new InvalidOperationException("Stale or moving event warp owner.");
-        var resolution = WorldWarpResolver.ResolveScripted(Catalogue, _world.Position, destination, x, y, allowDoorExit: !silent);
-        if (!resolution.Accepted)
-            throw new InvalidOperationException(resolution.Reason);
-        ClearFollowerTrail();
-        _scriptWarpOwner = execution;
-        _pendingWarp = resolution.Warp;
-        _warpRollback = _world.Position;
-        _warpSequence++;
-        _warpPhase = "Preparing";
-        _warpResult = resolution.Reason;
-        _warpTicks = 6;
-        WarpSignal("ScriptWarpRequested", $"{execution}; silent={silent}; {destination}({x},{y})");
-    }
-    public bool Complete(string execution)
-    {
-        if (_scriptWarpFailure is { } failure)
-        {
-            _scriptWarpFailure = null;
-            throw new InvalidOperationException("Script warp rejected: " + failure);
-        }
-        if (_scriptWarpCompleted == execution)
-        {
-            _scriptWarpCompleted = null;
-            return true;
-        }
-        if (_scriptWarpOwner == execution)
-            return false;
-        throw new InvalidOperationException("No matching warp continuation.");
-    }
-    public void Cancel(string execution)
-    {
-        if (_scriptWarpOwner == execution)
-        {
-            _scriptWarpOwner = null;
-            _warpTicks = 0;
-            _pendingWarp = null;
-            _warpPhase = "Idle";
-        }
-        if (_scriptWarpCompleted == execution)
-            _scriptWarpCompleted = null;
-        _scriptWarpFailure = null;
-    }
+
     internal static string ScriptFor(WorldObject source)
     {
         if (source.AuthoredScript is { } authored)

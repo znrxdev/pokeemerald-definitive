@@ -68,7 +68,9 @@ public sealed partial class TraversalSession
         _world.SaveMusic("MUS_DUMMY");
         WildBattle=null;WildMenu=null;_wildEncounters?.ResetOnEntry();
         _pendingWarp=resolution.Warp;_warpRollback=_world.Position;_warpSequence++;
-        _warpPhase="Preparing";_warpResult="Resolved";_warpTicks=6;
+        _warpPhase = WarpPhase.Preparing;
+        _warpResult = "Resolved";
+        _warpTicks = WarpTransitionTicks;
         Whiteout=Whiteout with{Phase="Warping"};WarpSignal("WhiteoutPrepared",$"{owner}; money={penalty}; {destination.Id}");
         return true;
     }

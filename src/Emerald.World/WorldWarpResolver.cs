@@ -14,6 +14,9 @@ public sealed record WarpResolution(ResolvedWorldWarp? Warp, string Reason)
 
 public static class WorldWarpResolver
 {
+    public const int AnimatedDoorBehavior = 0x69;
+    private const int DoorBehavior = 0x60;
+    private const int PortalBehavior = 0x61;
     internal const string ProgressionBlockedReason = "WarpConditionUnmet";
 
     public static WarpResolution ResolveScripted(IWorldMapData maps, MapPosition source, string destinationMap, ushort x, ushort y,
@@ -30,7 +33,7 @@ public static class WorldWarpResolver
         var point = new MapPosition(destinationMap, x, y);
         var arrival = point;
         string policy = "OriginalScriptCoordinates";
-        if (allowDoorExit && cell.Behavior is 0x60 or 0x69)
+        if (allowDoorExit && cell.Behavior is DoorBehavior or AnimatedDoorBehavior)
         {
             var exit = DoorExit(destination, cell);
             if (exit.Error is { } error)
@@ -43,7 +46,8 @@ public static class WorldWarpResolver
         return new(new(source, Find(origin, source.X, source.Y, originCell.Elevation), destinationMap, -1,
             point, arrival, Facing.Down, destination.Cell(arrival.X, arrival.Y)!.Elevation, policy), "Resolved");
     }
-    public static bool IsSupported(int behavior) => behavior is >= 0x60 and <= 0x65 or 0x69;
+    public static bool IsSupported(int behavior) => behavior is >= DoorBehavior and <= 0x65 or AnimatedDoorBehavior;
+    public static bool ActivatesOnEntry(int behavior) => behavior is DoorBehavior or PortalBehavior or AnimatedDoorBehavior;
     public static Facing? ArrowDirection(int behavior) => behavior switch
     {
         0x62 => Facing.Right,
@@ -125,15 +129,15 @@ public static class WorldWarpResolver
             return Reject("DestinationCoordinatesInvalid");
         if (!IsSupported(cell.Behavior))
             return Reject("DestinationWarpBehaviorUnsupported");
-        if (cell.Collision != 0 && cell.Behavior != 0x69)
+        if (cell.Collision != 0 && cell.Behavior != AnimatedDoorBehavior)
             return Reject("DestinationCollision");
         var warpPosition = new MapPosition(destination.Id, checked((ushort)target.X), checked((ushort)target.Y));
         Facing facing = ArrowDirection(cell.Behavior) is { } arrow ? TerrainRules.Opposite(arrow)
-            : cell.Behavior == 0x61 ? entryFacing : Facing.Down;
+            : cell.Behavior == PortalBehavior ? entryFacing : Facing.Down;
         var arrival = warpPosition;
         string policy = destination.AuthoredPackageId is null ? "OriginalWarpCell" : "AuthoredPortal";
         // Las puertas originales fuerzan un paso de salida; las flechas y escaleras conservan la celda del warp.
-        if (cell.Behavior is 0x60 or 0x69)
+        if (cell.Behavior is DoorBehavior or AnimatedDoorBehavior)
         {
             var exit = DoorExit(destination, cell);
             if (exit.Error is { } error)

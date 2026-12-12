@@ -225,7 +225,7 @@ public sealed class SurfField002Tests
         Assert.Equal((22, 8), (session.Snapshot.X, session.Snapshot.Y));
         Assert.True(session.TryCommand(Facing.Right, runHeld: true));
         Assert.Equal(8, session.Snapshot.RemainingTicks);
-        Assert.False(session.IsRunningStep002);
+        Assert.False(session.IsRunningStep);
     }
 
     [Theory]

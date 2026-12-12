@@ -1,9 +1,12 @@
+using System.Diagnostics;
+
 namespace Emerald.World;
 
 public enum Facing : byte
 {
     Down, Up, Left, Right
 }
+[DebuggerDisplay("{Map,nq} ({X}, {Y})")]
 public readonly record struct MapPosition(string Map, ushort X, ushort Y);
 public readonly record struct WarpTransition(
     string SourceMap, ushort SourceX, ushort SourceY,

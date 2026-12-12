@@ -1,0 +1,194 @@
+using Emerald.World;
+using MapPosition = Emerald.World.MapPosition;
+
+namespace Emerald.Application;
+
+public sealed partial class TraversalSession
+{
+    private enum MovementPhase
+    {
+        Idle,
+        Turning,
+        Walking,
+        Blocked,
+        Transition,
+        LedgeJump,
+        SurfMount,
+        SurfDismount
+    }
+
+    public const int WalkTicks = 16;
+    public const int TurnTicks = 4;
+    public const int LedgeJumpTicks = 32;
+    public const int RunTicks = 8;
+
+    private const string RunningShoesFlag = "FLAG_SYS_B_DASH";
+    private MovementPhase _movementPhase;
+    private string _outcome = "Ready";
+    private int _remaining, _duration, _completed;
+    private long _step;
+    private MapPosition _from, _to, _fromBeforeStep;
+
+    public bool IsRunningStep => !IsSurfing002 && _duration == RunTicks &&
+        _movementPhase is MovementPhase.Walking or MovementPhase.Transition;
+
+    /// <summary>Accepts a field direction. A turn or a blocked step still consumes its field animation.</summary>
+    public bool TryCommand(Facing direction, bool runHeld = false)
+    {
+        if (FieldInputBlocked() || !Enum.IsDefined(direction) || Events is { IsActive: true } or { RequiresNeutralInput: true })
+            return false;
+
+        var position = _world.Position;
+        _from = position;
+        _to = position;
+        _fromBeforeStep = position;
+        if (direction != _world.Facing)
+        {
+            _world.Face(direction);
+            _movementPhase = MovementPhase.Turning;
+            _duration = TurnTicks;
+            _remaining = _duration;
+            _outcome = "TurnOnly";
+            _signals.Add(new(_tick, _step, "Turn", position.Map, position.X, position.Y, direction.ToString()));
+            return true;
+        }
+
+        var map = Catalogue.Find(position.Map)!;
+        if (_warpResources is not null && WorldWarpResolver.ArrowDirection(map.Cell(position.X, position.Y)!.Behavior) == direction)
+        {
+            if (HasCoordinateCandidate())
+            {
+                WarpSignal("WarpBlockedByCoordinateEvent", "Source step script has priority");
+                return false;
+            }
+            _warpRollback = position;
+            BeginWarp();
+            return true;
+        }
+
+        bool surfing = IsSurfing002;
+        bool running = !surfing && runHeld && _world.HasFlag(RunningShoesFlag) &&
+            _world.EffectiveCell(position.Map, position.X, position.Y) is { } current &&
+            TerrainRules.AllowsRunning002(current.Behavior, _world.Elevation);
+        var mode = surfing ? WorldTravelMode002.Surfing : WorldTravelMode002.Walking;
+        var result = _world.Move(direction, mode);
+        if (result == WorldMovementResult.BlockedByBoundary)
+        {
+            _outcome = _world.LastMovementBlockReason.ToString();
+            _movementPhase = MovementPhase.Blocked;
+            _duration = TurnTicks;
+            _remaining = _duration;
+            _signals.Add(new(_tick, _step, "Blocked", position.Map, position.X, position.Y, _outcome));
+
+            var (dx, dy) = direction switch
+            {
+                Facing.Left => (-1, 0),
+                Facing.Right => (1, 0),
+                Facing.Up => (0, -1),
+                _ => (0, 1)
+            };
+            int x = position.X + dx;
+            int y = position.Y + dy;
+            foreach (var warp in map.Warps.Where(warp => warp.X == x && warp.Y == y))
+                _signals.Add(new(_tick, _step, "WarpRecognized", position.Map, x, y,
+                    $"{warp.DestinationMap}:{warp.DestinationWarpId}; interior lifecycle NOT_RUN"));
+            return true;
+        }
+
+        _outcome = result.ToString();
+        _to = _world.Position;
+        _step++;
+        _movementPhase = result switch
+        {
+            WorldMovementResult.Warped => MovementPhase.Transition,
+            WorldMovementResult.JumpedLedge => MovementPhase.LedgeJump,
+            _ => MovementPhase.Walking
+        };
+        if (surfing && !IsSurfing002)
+        {
+            _movementPhase = MovementPhase.SurfDismount;
+            _world.SaveMusic("MUS_DUMMY");
+            Events?.Sounds?.Music("surf-dismount-" + _step, _world.DefaultMusic, "BGM_FADE_TO_DEFAULT");
+        }
+        _duration = _movementPhase switch
+        {
+            MovementPhase.SurfDismount => SourceSurfRules002.JumpTicks,
+            MovementPhase.LedgeJump => LedgeJumpTicks,
+            _ when surfing => SourceSurfRules002.StepTicks,
+            _ when running => RunTicks,
+            _ => WalkTicks
+        };
+        _remaining = _duration;
+
+        if (_followerPersonality.HasValue)
+            StartFollowerStep();
+        if (result == WorldMovementResult.JumpedLedge)
+            Events?.Sounds?.Play("ledge-" + _step, "SE_LEDGE");
+        _signals.Add(new(_tick, _step, "StepStarted", _to.Map, _to.X, _to.Y, _outcome));
+        if (result == WorldMovementResult.Warped)
+            EnterMap();
+        return true;
+    }
+
+    private void FinishMovementPhase()
+    {
+        bool enteredCell = _movementPhase is MovementPhase.Walking or MovementPhase.Transition or
+            MovementPhase.LedgeJump or MovementPhase.SurfMount or MovementPhase.SurfDismount;
+        bool surfTransfer = _movementPhase is MovementPhase.SurfMount or MovementPhase.SurfDismount;
+        if (enteredCell)
+        {
+            _completed++;
+            if (_followerPersonality.HasValue)
+                FinishFollowerStep();
+            RecordTelevisionStep002();
+            _signals.Add(new(_tick, _step, "PositionEntered", _to.Map, _to.X, _to.Y, "Completed logical step"));
+            if (_movementPhase == MovementPhase.Transition)
+                _signals.Add(new(_tick, _step, "MapTransitioned", _to.Map, _to.X, _to.Y,
+                    "Imported edge connection; once per completed step"));
+
+            foreach (var trigger in Catalogue.Find(_to.Map)!.CoordEvents)
+                if (MatchesCoordinateTrigger(trigger, _to))
+                    _signals.Add(new(_tick, _step, "CoordTriggerRecognized", _to.Map, _to.X, _to.Y,
+                        $"{trigger.Index}:{trigger.Script}; {trigger.Variable}={trigger.Value}; executor NOT_RUN"));
+        }
+        if (_movementPhase == MovementPhase.SurfMount)
+        {
+            _signals.Add(new(_tick, _step, "SurfFieldEffectCompleted", _world.CurrentMap,
+                _world.Position.X, _world.Position.Y, _surfAction002!.Owner));
+            _surfAction002 = null;
+        }
+
+        _movementPhase = MovementPhase.Idle;
+        _from = _world.Position;
+        _to = _from;
+        _checkpoints.Add(Snapshot);
+        if (!enteredCell || TryTrainerSight002())
+            return;
+
+        // Coordinate events have priority over an automatic warp on the same tile.
+        Events?.PositionEntered(_step);
+        bool coordinateCandidate = HasCoordinateCandidate();
+        var position = _world.Position;
+        var map = Catalogue.Find(position.Map)!;
+        if (_warpResources is not null && !coordinateCandidate &&
+            WorldWarpResolver.ActivatesOnEntry(map.Cell(position.X, position.Y)!.Behavior) &&
+            WorldWarpResolver.Find(map, position.X, position.Y, _world.Elevation) >= 0)
+        {
+            _warpRollback = _fromBeforeStep;
+            BeginWarp();
+        }
+        if (AdvanceRepelOnCompletedStep002(coordinateCandidate))
+            return;
+
+        if (!surfTransfer)
+            TryWildOnCompletedStep(coordinateCandidate);
+    }
+
+    private bool HasCoordinateCandidate() =>
+        Catalogue.Find(_world.CurrentMap)!.CoordEvents.Any(trigger => MatchesCoordinateTrigger(trigger, _world.Position));
+
+    private bool MatchesCoordinateTrigger(WorldCoordEvent trigger, MapPosition position) =>
+        trigger.X == position.X && trigger.Y == position.Y &&
+        (trigger.Elevation == 0 || trigger.Elevation == _world.Elevation) &&
+        _world.GetVar(trigger.Variable) == trigger.Value;
+}

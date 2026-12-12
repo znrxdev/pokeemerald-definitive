@@ -378,7 +378,7 @@ public partial class TraversalHost
                     {
                         Inject(null);
                         released = true;
-                        int duration = durationOverride ?? (running ? TraversalSession.RunTicks002 : TraversalSession.WalkTicks);
+                        int duration = durationOverride ?? (running ? TraversalSession.RunTicks : TraversalSession.WalkTicks);
                         if (world.DurationTicks != duration)
                             throw new InvalidOperationException($"Expected a {duration}-tick follower step.");
                     }

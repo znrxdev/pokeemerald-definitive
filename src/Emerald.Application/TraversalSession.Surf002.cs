@@ -94,8 +94,12 @@ public sealed partial class TraversalSession
                     _world.LastMovementBlockReason.ToString()));
                 return true;
             }
-            _to=_world.Position;_step++;_phase="SurfMount";
-            _outcome=result.ToString();_remaining=_duration=SourceSurfRules002.JumpTicks;
+            _to = _world.Position;
+            _step++;
+            _movementPhase = MovementPhase.SurfMount;
+            _outcome = result.ToString();
+            _duration = SourceSurfRules002.JumpTicks;
+            _remaining = _duration;
             _signals.Add(new(_tick,_step,"StepStarted",_to.Map,_to.X,_to.Y,"SurfMount"));
             if(result==WorldMovementResult.Warped)EnterMap();
         }

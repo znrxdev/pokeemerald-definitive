@@ -26,7 +26,7 @@ public sealed partial class TraversalSession
                 continue;
             }
             _ambientFacingInView002.Add(definition.LocalId);
-            if (actor.TickFacing002(ref GameState.Random, _world.Position, IsRunningStep002, definition.NormalTrainerSightRange))
+            if (actor.TickFacing002(ref GameState.Random, _world.Position, IsRunningStep, definition.NormalTrainerSightRange))
                 _signals.Add(new(_tick, _step, "AmbientFacingChanged", map.Id, actor.X, actor.Y,
                     $"{definition.LocalId}:{actor.Facing}:{actor.MovementType}"));
         }

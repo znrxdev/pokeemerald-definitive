@@ -98,10 +98,11 @@ public sealed partial class TraversalSession
         _followerPose = new(_from, _from, _followerPose?.Facing ?? _world.Facing);
         _followerLeader = _to;
         _lastPlayerStepFacing = _world.Facing;
-        _lastPlayerStepWasJump = _phase == "LedgeJump";
+        _lastPlayerStepWasJump = _movementPhase == MovementPhase.LedgeJump;
     }
 
-    private bool IsFollowerFootStep() => _phase is "Walking" or "Transition" or "LedgeJump";
+    private bool IsFollowerFootStep() => _movementPhase is
+        MovementPhase.Walking or MovementPhase.Transition or MovementPhase.LedgeJump;
 
     private bool TryReactWithFollower()
     {

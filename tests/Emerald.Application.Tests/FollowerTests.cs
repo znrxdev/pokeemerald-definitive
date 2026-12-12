@@ -66,10 +66,10 @@ public sealed class FollowerTests
         Walk(session, Facing.Right);
         Assert.Equal(new MapPosition("West", 1, 1), session.Follower!.Value.Pose.To);
         session.Tick(Facing.Right, runHeld: true);
-        Assert.Equal(TraversalSession.RunTicks002, session.Snapshot.DurationTicks);
+        Assert.Equal(TraversalSession.RunTicks, session.Snapshot.DurationTicks);
         Assert.Equal(new FollowerPose(new("West", 1, 1), new("West", 2, 1), Facing.Right),
             session.Follower!.Value.Pose);
-        for (int i = 1; i < TraversalSession.RunTicks002; i++) session.Tick(null);
+        for (int i = 1; i < TraversalSession.RunTicks; i++) session.Tick(null);
 
         Walk(session, Facing.Right);
         Assert.Equal(new MapPosition("East", 0, 1), session.WorldSnapshot.Position);
@@ -247,7 +247,7 @@ public sealed class FollowerTests
             Assert.Equal(stationary, session.Follower!.Value.Pose);
             step = session.Tick(direction, running);
         }
-        int duration = durationOverride ?? (running ? TraversalSession.RunTicks002 : TraversalSession.WalkTicks);
+        int duration = durationOverride ?? (running ? TraversalSession.RunTicks : TraversalSession.WalkTicks);
         Assert.Equal(before.StepId + 1, step.StepId);
         Assert.Equal(duration, step.DurationTicks);
         enteredMap?.Invoke();

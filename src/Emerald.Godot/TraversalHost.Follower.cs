@@ -55,7 +55,7 @@ public partial class TraversalHost
         _followerSprite.Position = feet.Round();
         var frame = art.Pose(pose.Facing, moving && !pose.Jumping,
             (int)(progress * TraversalSession.WalkTicks) + (world.CompletedSteps % 2) * TraversalSession.WalkTicks,
-            moving && !pose.Jumping && _session.IsRunningStep002);
+            moving && !pose.Jumping && _session.IsRunningStep);
         var actor = art.Actor;
         _followerSprite.RegionRect = new(frame.Frame * actor.Width, 0, actor.Width, actor.Height);
         _followerSprite.FlipH = frame.FlipH;

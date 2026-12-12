@@ -104,7 +104,7 @@ public partial class TraversalHost
                 Input.FlushBufferedEvents();
                 var steps = _session.Checkpoints.Where(step => step.StepId > _runningLastStep002 &&
                     step.LastOutcome == "Moved").ToArray();
-                if (steps.Length != 2 || steps.Any(step => step.DurationTicks != TraversalSession.RunTicks002) ||
+                if (steps.Length != 2 || steps.Any(step => step.DurationTicks != TraversalSession.RunTicks) ||
                     _session.SaveBlockedReason is not null || _runningBeforeOwned002 != Owned())
                     throw new InvalidOperationException("Ordinary B-held running did not commit two original eight-tick steps.");
                 TrainerProofKey(Key.F5);
@@ -131,7 +131,7 @@ public partial class TraversalHost
             _session.GameState.PlayerIdentity, _session.GameState.RandomState, Messages = _runningMessages002,
             ReturnMessages = _runningReturnMessages002.Order().ToArray(),
             Steps = _session.Checkpoints.Where(step => step.StepId > _runningLastStep002 &&
-                step.DurationTicks == TraversalSession.RunTicks002).TakeLast(2).ToArray(),
+                step.DurationTicks == TraversalSession.RunTicks).TakeLast(2).ToArray(),
             Event = _session.Events?.Snapshot.EventId, CappedFps = Engine.MaxFps
         }, new JsonSerializerOptions { WriteIndented = true });
         GD.Print("RUNNING002 PASS " + stage);
