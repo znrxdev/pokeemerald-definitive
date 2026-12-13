@@ -1,0 +1,2126 @@
+{
+  "schemaVersion": 1,
+  "id": "campaign-petalburgcitymart",
+  "name": "PetalburgCity_Mart \u00B7 Campaign",
+  "tilesets": [
+    {
+      "id": "legacy-building-pokemoncenter-3b14d4f7569a",
+      "image": "legacy-building-pokemoncenter-3b14d4f7569a.png",
+      "provenance": "MAP_PETALBURG_CITY_POKEMON_CENTER_1F \u00B7 Imported/PetalburgCity_PokemonCenter_1F/atlas.png \u00B7 SHA-256 a87c29358a55b746e33e9e022c21d911e23861398e0cf4b22df0c33d6db32b5f. Local development copy. See game asset provenance.",
+      "tiles": [
+        {
+          "id": "metatile-0004",
+          "x": 0,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0005",
+          "x": 16,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0514",
+          "x": 32,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0515",
+          "x": 48,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0516",
+          "x": 64,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0517",
+          "x": 80,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0518",
+          "x": 96,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0519",
+          "x": 112,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0519-base",
+          "x": 128,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0519-front",
+          "x": 144,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0520",
+          "x": 160,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0521",
+          "x": 176,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0523",
+          "x": 192,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0524",
+          "x": 208,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0524-base",
+          "x": 224,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0524-front",
+          "x": 240,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0525",
+          "x": 0,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0526",
+          "x": 16,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0527",
+          "x": 32,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0528",
+          "x": 48,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0529",
+          "x": 64,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0533",
+          "x": 80,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0534",
+          "x": 96,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0535",
+          "x": 112,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0536",
+          "x": 128,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0537",
+          "x": 144,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0541",
+          "x": 160,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0542",
+          "x": 176,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0543",
+          "x": 192,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0544",
+          "x": 208,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0545",
+          "x": 224,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0546",
+          "x": 240,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0547",
+          "x": 0,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0548",
+          "x": 16,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0549",
+          "x": 32,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0550",
+          "x": 48,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0551",
+          "x": 64,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0552",
+          "x": 80,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0552-base",
+          "x": 96,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0552-front",
+          "x": 112,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0554",
+          "x": 128,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0555",
+          "x": 144,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0560",
+          "x": 160,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0561",
+          "x": 176,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0562",
+          "x": 192,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0563",
+          "x": 208,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0564",
+          "x": 224,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0567",
+          "x": 240,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0567-base",
+          "x": 0,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0567-front",
+          "x": 16,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0568",
+          "x": 32,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0569",
+          "x": 48,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0570",
+          "x": 64,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0571",
+          "x": 80,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0572",
+          "x": 96,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0573",
+          "x": 112,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0574",
+          "x": 128,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0576",
+          "x": 144,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0577",
+          "x": 160,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0578",
+          "x": 176,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0579",
+          "x": 192,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0581",
+          "x": 208,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0582",
+          "x": 224,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0584",
+          "x": 240,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0585",
+          "x": 0,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0586",
+          "x": 16,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0587",
+          "x": 32,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0592",
+          "x": 48,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0593",
+          "x": 64,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0594",
+          "x": 80,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0595",
+          "x": 96,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0600",
+          "x": 112,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0601",
+          "x": 128,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0603",
+          "x": 144,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0608",
+          "x": 160,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0617",
+          "x": 176,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0618",
+          "x": 192,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0620",
+          "x": 208,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0621",
+          "x": 224,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0622",
+          "x": 240,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0623",
+          "x": 0,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0625",
+          "x": 16,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0626",
+          "x": 32,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0633",
+          "x": 48,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0634",
+          "x": 64,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0640",
+          "x": 80,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0640-base",
+          "x": 96,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0640-front",
+          "x": 112,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0641",
+          "x": 128,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0641-base",
+          "x": 144,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0641-front",
+          "x": 160,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0648",
+          "x": 176,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0649",
+          "x": 192,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0656",
+          "x": 208,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0657",
+          "x": 224,
+          "y": 80,
+          "animation": null
+        }
+      ]
+    },
+    {
+      "id": "legacy-building-shop-e5f76febdf31",
+      "image": "legacy-building-shop-e5f76febdf31.png",
+      "provenance": "MAP_PETALBURG_CITY_MART \u00B7 Imported/PetalburgCity_Mart/atlas.png \u00B7 SHA-256 8034b2a4cdca2c58d24077701e21d07d700b140a8bb16769f2b1be6fc6f71ec2. Local development copy. See game asset provenance.",
+      "tiles": [
+        {
+          "id": "metatile-0513",
+          "x": 0,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0514",
+          "x": 16,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0516",
+          "x": 32,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0518",
+          "x": 48,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0520",
+          "x": 64,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0522",
+          "x": 80,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0523",
+          "x": 96,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0527",
+          "x": 112,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0528",
+          "x": 128,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0528-base",
+          "x": 144,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0528-front",
+          "x": 160,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0530",
+          "x": 176,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0531",
+          "x": 192,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0532",
+          "x": 208,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0532-base",
+          "x": 224,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0532-front",
+          "x": 240,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0533",
+          "x": 0,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0533-base",
+          "x": 16,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0533-front",
+          "x": 32,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0534",
+          "x": 48,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0535",
+          "x": 64,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0536",
+          "x": 80,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0539",
+          "x": 96,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0540",
+          "x": 112,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0540-base",
+          "x": 128,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0540-front",
+          "x": 144,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0541",
+          "x": 160,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0544",
+          "x": 176,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0545",
+          "x": 192,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0546",
+          "x": 208,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0547",
+          "x": 224,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0547-base",
+          "x": 240,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0547-front",
+          "x": 0,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0548",
+          "x": 16,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0548-base",
+          "x": 32,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0548-front",
+          "x": 48,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0549",
+          "x": 64,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0549-base",
+          "x": 80,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0549-front",
+          "x": 96,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0552",
+          "x": 112,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0553",
+          "x": 128,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0554",
+          "x": 144,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0555",
+          "x": 160,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0556",
+          "x": 176,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0557",
+          "x": 192,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0560",
+          "x": 208,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0561",
+          "x": 224,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0562",
+          "x": 240,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0563",
+          "x": 0,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0564",
+          "x": 16,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0569",
+          "x": 32,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0569-base",
+          "x": 48,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0569-front",
+          "x": 64,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0570",
+          "x": 80,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0571",
+          "x": 96,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0572",
+          "x": 112,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0577",
+          "x": 128,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0578",
+          "x": 144,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0580",
+          "x": 160,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0792",
+          "x": 176,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0792-base",
+          "x": 192,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0792-front",
+          "x": 208,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0800",
+          "x": 224,
+          "y": 48,
+          "animation": null
+        }
+      ]
+    }
+  ],
+  "maps": [
+    {
+      "id": "MAP_PETALBURG_CITY_MART",
+      "name": "PetalburgCity_Mart",
+      "width": 11,
+      "height": 8,
+      "tileset": "legacy-building-shop-e5f76febdf31",
+      "spawn": {
+        "x": 5,
+        "y": 4
+      },
+      "terrain": [
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk"
+      ],
+      "layers": [
+        {
+          "id": "ground",
+          "foreground": false,
+          "tiles": [
+            "metatile-0528-base",
+            "metatile-0546",
+            "metatile-0530",
+            "metatile-0531",
+            "metatile-0531",
+            "metatile-0531",
+            "metatile-0547-base",
+            "metatile-0548-base",
+            "metatile-0547-base",
+            "metatile-0548-base",
+            "metatile-0533-base",
+            "metatile-0536",
+            "metatile-0580",
+            "metatile-0554",
+            "metatile-0539",
+            "metatile-0539",
+            "metatile-0539",
+            "metatile-0552",
+            "metatile-0553",
+            "metatile-0552",
+            "metatile-0553",
+            "metatile-0541",
+            "metatile-0544",
+            "metatile-0520",
+            "metatile-0562",
+            "metatile-0523",
+            "metatile-0520",
+            "metatile-0520",
+            "metatile-0560",
+            "metatile-0561",
+            "metatile-0545",
+            "metatile-0561",
+            "metatile-0549-base",
+            "metatile-0792-base",
+            "metatile-0569-base",
+            "metatile-0570",
+            "metatile-0518",
+            "metatile-0513",
+            "metatile-0513",
+            "metatile-0513",
+            "metatile-0513",
+            "metatile-0513",
+            "metatile-0513",
+            "metatile-0557",
+            "metatile-0800",
+            "metatile-0577",
+            "metatile-0578",
+            "metatile-0518",
+            "metatile-0513",
+            "metatile-0513",
+            "metatile-0555",
+            "metatile-0556",
+            "metatile-0516",
+            "metatile-0513",
+            "metatile-0555",
+            "metatile-0522",
+            "metatile-0520",
+            "metatile-0520",
+            "metatile-0514",
+            "metatile-0513",
+            "metatile-0513",
+            "metatile-0563",
+            "metatile-0564",
+            "metatile-0518",
+            "metatile-0513",
+            "metatile-0563",
+            "metatile-0522",
+            "metatile-0513",
+            "metatile-0513",
+            "metatile-0513",
+            "metatile-0513",
+            "metatile-0513",
+            "metatile-0571",
+            "metatile-0572",
+            "metatile-0518",
+            "metatile-0513",
+            "metatile-0571",
+            "metatile-0532-base",
+            "metatile-0513",
+            "metatile-0513",
+            "metatile-0534",
+            "metatile-0535",
+            "metatile-0513",
+            "metatile-0527",
+            "metatile-0520",
+            "metatile-0514",
+            "metatile-0513",
+            "metatile-0540-base"
+          ]
+        },
+        {
+          "id": "canopy",
+          "foreground": true,
+          "tiles": [
+            "metatile-0528-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0547-front",
+            "metatile-0548-front",
+            "metatile-0547-front",
+            "metatile-0548-front",
+            "metatile-0533-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0549-front",
+            "metatile-0792-front",
+            "metatile-0569-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0532-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0540-front"
+          ]
+        }
+      ],
+      "campaignMusic": "MUS_POKE_MART",
+      "shop": {
+        "stock": [
+          {
+            "items": [
+              "ITEM_POKE_BALL",
+              "ITEM_GREAT_BALL",
+              "ITEM_POTION",
+              "ITEM_SUPER_POTION",
+              "ITEM_ANTIDOTE",
+              "ITEM_PARALYZE_HEAL",
+              "ITEM_AWAKENING",
+              "ITEM_ESCAPE_ROPE",
+              "ITEM_REPEL",
+              "ITEM_X_SPEED",
+              "ITEM_X_ATTACK",
+              "ITEM_X_DEFENSE",
+              "ITEM_ORANGE_MAIL"
+            ],
+            "requiredFlag": "FLAG_PETALBURG_MART_EXPANDED_ITEMS"
+          },
+          {
+            "items": [
+              "ITEM_POKE_BALL",
+              "ITEM_POTION",
+              "ITEM_ANTIDOTE",
+              "ITEM_PARALYZE_HEAL",
+              "ITEM_AWAKENING",
+              "ITEM_ESCAPE_ROPE",
+              "ITEM_REPEL",
+              "ITEM_X_SPEED",
+              "ITEM_X_ATTACK",
+              "ITEM_X_DEFENSE",
+              "ITEM_ORANGE_MAIL"
+            ],
+            "requiredFlag": null
+          }
+        ]
+      },
+      "campaignBase": "PetalburgCity_Mart",
+      "elevations": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        3,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "actors": [
+        {
+          "id": "LOCALID_PETALBURG_MART_CLERK",
+          "at": {
+            "x": 1,
+            "y": 3
+          },
+          "facing": "right",
+          "tile": null,
+          "event": "PetalburgCity_Mart_EventScript_Clerk",
+          "campaignGraphics": "OBJ_EVENT_GFX_MART_EMPLOYEE"
+        },
+        {
+          "id": "LOCALID_2",
+          "at": {
+            "x": 9,
+            "y": 4
+          },
+          "facing": "right",
+          "tile": null,
+          "event": "PetalburgCity_Mart_EventScript_Man",
+          "campaignGraphics": "OBJ_EVENT_GFX_MAN_1"
+        },
+        {
+          "id": "LOCALID_3",
+          "at": {
+            "x": 6,
+            "y": 3
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "PetalburgCity_Mart_EventScript_Boy",
+          "campaignGraphics": "OBJ_EVENT_GFX_BOY_1"
+        },
+        {
+          "id": "LOCALID_4",
+          "at": {
+            "x": 5,
+            "y": 5
+          },
+          "facing": "right",
+          "tile": null,
+          "event": "PetalburgCity_Mart_EventScript_Woman",
+          "campaignGraphics": "OBJ_EVENT_GFX_WOMAN_2"
+        }
+      ],
+      "connections": [],
+      "warps": [],
+      "events": [
+        {
+          "id": "PetalburgCity_Mart_EventScript_Clerk",
+          "actions": [],
+          "campaignScript": "PetalburgCity_Mart_EventScript_Clerk"
+        },
+        {
+          "id": "PetalburgCity_Mart_EventScript_Man",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Do you have any ANTIDOTES with\\nyou?\\pIf you walk around with a poisoned\\nPOK\u00E9MON, it will lose HP until it faints.\\lTake some ANTIDOTES with you."
+            }
+          ],
+          "campaignScript": "PetalburgCity_Mart_EventScript_Man",
+          "campaignDialogue": "PetalburgCity_Mart_Text_TakeSomeAntidotesWithYou"
+        },
+        {
+          "id": "PetalburgCity_Mart_EventScript_Boy",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Do you use REPEL?\\nIt keeps POK\u00E9MON away, so it\u0027s\\luseful when you\u0027re in a hurry."
+            }
+          ],
+          "campaignScript": "PetalburgCity_Mart_EventScript_Boy",
+          "campaignDialogue": "PetalburgCity_Mart_Text_RepelIsUseful"
+        },
+        {
+          "id": "PetalburgCity_Mart_EventScript_Woman",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Even if a POK\u00E9MON is weak now,\\nit will grow stronger.\\pThe most important thing is love!\\nLove for your POK\u00E9MON!"
+            }
+          ],
+          "campaignScript": "PetalburgCity_Mart_EventScript_Woman",
+          "campaignDialogue": "PetalburgCity_Mart_Text_WeakWillGrowStronger"
+        }
+      ]
+    },
+    {
+      "id": "MAP_PETALBURG_CITY_POKEMON_CENTER_1F",
+      "name": "PetalburgCity_PokemonCenter_1F",
+      "width": 14,
+      "height": 9,
+      "tileset": "legacy-building-pokemoncenter-3b14d4f7569a",
+      "spawn": {
+        "x": 7,
+        "y": 4
+      },
+      "terrain": [
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "blocked",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked"
+      ],
+      "layers": [
+        {
+          "id": "ground",
+          "foreground": false,
+          "tiles": [
+            "metatile-0520",
+            "metatile-0521",
+            "metatile-0617",
+            "metatile-0618",
+            "metatile-0523",
+            "metatile-0523",
+            "metatile-0523",
+            "metatile-0586",
+            "metatile-0587",
+            "metatile-0523",
+            "metatile-0524-base",
+            "metatile-0525",
+            "metatile-0526",
+            "metatile-0527",
+            "metatile-0528",
+            "metatile-0529",
+            "metatile-0625",
+            "metatile-0626",
+            "metatile-0584",
+            "metatile-0546",
+            "metatile-0547",
+            "metatile-0594",
+            "metatile-0595",
+            "metatile-0585",
+            "metatile-0004",
+            "metatile-0533",
+            "metatile-0534",
+            "metatile-0535",
+            "metatile-0536",
+            "metatile-0537",
+            "metatile-0633",
+            "metatile-0634",
+            "metatile-0592",
+            "metatile-0554",
+            "metatile-0555",
+            "metatile-0519-base",
+            "metatile-0603",
+            "metatile-0593",
+            "metatile-0548",
+            "metatile-0541",
+            "metatile-0542",
+            "metatile-0543",
+            "metatile-0544",
+            "metatile-0550",
+            "metatile-0564",
+            "metatile-0514",
+            "metatile-0600",
+            "metatile-0545",
+            "metatile-0545",
+            "metatile-0517",
+            "metatile-0545",
+            "metatile-0601",
+            "metatile-0572",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0551",
+            "metatile-0544",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0608",
+            "metatile-0620",
+            "metatile-0621",
+            "metatile-0622",
+            "metatile-0623",
+            "metatile-0518",
+            "metatile-0549",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0551",
+            "metatile-0640-base",
+            "metatile-0641-base",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0560",
+            "metatile-0561",
+            "metatile-0562",
+            "metatile-0563",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0551",
+            "metatile-0648",
+            "metatile-0649",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0568",
+            "metatile-0569",
+            "metatile-0570",
+            "metatile-0571",
+            "metatile-0514",
+            "metatile-0564",
+            "metatile-0573",
+            "metatile-0574",
+            "metatile-0551",
+            "metatile-0656",
+            "metatile-0657",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0576",
+            "metatile-0577",
+            "metatile-0578",
+            "metatile-0579",
+            "metatile-0514",
+            "metatile-0550",
+            "metatile-0581",
+            "metatile-0582",
+            "metatile-0551",
+            "metatile-0552-base",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0515",
+            "metatile-0516",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0550",
+            "metatile-0564",
+            "metatile-0567-base"
+          ]
+        },
+        {
+          "id": "canopy",
+          "foreground": true,
+          "tiles": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0524-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0519-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0640-front",
+            "metatile-0641-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0552-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0567-front"
+          ]
+        }
+      ],
+      "campaignMusic": "MUS_POKE_CENTER",
+      "campaignBase": "PetalburgCity_PokemonCenter_1F",
+      "elevations": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "actors": [
+        {
+          "id": "LOCALID_PETALBURG_NURSE",
+          "at": {
+            "x": 7,
+            "y": 2
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "PetalburgCity_PokemonCenter_1F_EventScript_Nurse",
+          "campaignGraphics": "OBJ_EVENT_GFX_NURSE"
+        },
+        {
+          "id": "LOCALID_2",
+          "at": {
+            "x": 11,
+            "y": 2
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "ProfileMan_EventScript_Man",
+          "campaignGraphics": "OBJ_EVENT_GFX_MAN_4"
+        },
+        {
+          "id": "LOCALID_3",
+          "at": {
+            "x": 2,
+            "y": 3
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "PetalburgCity_PokemonCenter_1F_EventScript_FatMan",
+          "campaignGraphics": "OBJ_EVENT_GFX_FAT_MAN"
+        },
+        {
+          "id": "LOCALID_4",
+          "at": {
+            "x": 9,
+            "y": 6
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "PetalburgCity_PokemonCenter_1F_EventScript_Youngster",
+          "campaignGraphics": "OBJ_EVENT_GFX_YOUNGSTER",
+          "movement": {
+            "kind": "wanderAround",
+            "rangeX": 1,
+            "rangeY": 1
+          }
+        },
+        {
+          "id": "LOCALID_5",
+          "at": {
+            "x": 5,
+            "y": 4
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "PetalburgCity_PokemonCenter_1F_EventScript_Woman",
+          "campaignGraphics": "OBJ_EVENT_GFX_WOMAN_5",
+          "movement": {
+            "kind": "lookAround",
+            "rangeX": 0,
+            "rangeY": 0
+          }
+        }
+      ],
+      "connections": [],
+      "warps": [],
+      "events": [
+        {
+          "id": "PetalburgCity_PokemonCenter_1F_EventScript_Nurse",
+          "actions": [],
+          "campaignScript": "PetalburgCity_PokemonCenter_1F_EventScript_Nurse",
+          "pokemonCenter": {
+            "prompt": "Hello, and welcome to\\nthe POK\u00E9MON CENTER.\\pWe restore your tired POK\u00E9MON\\nto full health.\\pWould you like to rest your POK\u00E9MON?"
+          }
+        },
+        {
+          "id": "ProfileMan_EventScript_Man",
+          "actions": [],
+          "campaignScript": "ProfileMan_EventScript_Man"
+        },
+        {
+          "id": "PetalburgCity_PokemonCenter_1F_EventScript_FatMan",
+          "actions": [
+            {
+              "action": "say",
+              "text": "That PC-based POK\u00E9MON Storage\\nSystem\u2026\\pWhoever made it must be some kind\\nof a scientific wizard!"
+            }
+          ],
+          "campaignScript": "PetalburgCity_PokemonCenter_1F_EventScript_FatMan",
+          "campaignDialogue": "PetalburgCity_PokemonCenter_1F_Text_PCStorageSystem"
+        },
+        {
+          "id": "PetalburgCity_PokemonCenter_1F_EventScript_Youngster",
+          "actions": [
+            {
+              "action": "say",
+              "text": "When my POK\u00E9MON ate an\\nORAN BERRY, it regained HP!"
+            }
+          ],
+          "campaignScript": "PetalburgCity_PokemonCenter_1F_EventScript_Youngster",
+          "campaignDialogue": "PetalburgCity_PokemonCenter_1F_Text_OranBerryRegainedHP"
+        },
+        {
+          "id": "PetalburgCity_PokemonCenter_1F_EventScript_Woman",
+          "actions": [],
+          "campaignScript": "PetalburgCity_PokemonCenter_1F_EventScript_Woman"
+        }
+      ]
+    }
+  ]
+}

@@ -5267,6 +5267,29 @@
         }
       ],
       "campaignMusic": "MUS_POKE_MART",
+      "shop": {
+        "stock": [
+          {
+            "items": [
+              "ITEM_POKE_BALL",
+              "ITEM_POTION",
+              "ITEM_ANTIDOTE",
+              "ITEM_PARALYZE_HEAL",
+              "ITEM_AWAKENING"
+            ],
+            "requiredFlag": "FLAG_ADVENTURE_STARTED"
+          },
+          {
+            "items": [
+              "ITEM_POTION",
+              "ITEM_ANTIDOTE",
+              "ITEM_PARALYZE_HEAL",
+              "ITEM_AWAKENING"
+            ],
+            "requiredFlag": null
+          }
+        ]
+      },
       "campaignBase": "OldaleTown_Mart",
       "elevations": [
         0,
@@ -5430,7 +5453,12 @@
         {
           "id": "OldaleTown_Mart_EventScript_Woman",
           "actions": [],
-          "campaignScript": "OldaleTown_Mart_EventScript_Woman"
+          "campaignScript": "OldaleTown_Mart_EventScript_Woman",
+          "conditionalDialogue": {
+            "flag": "FLAG_ADVENTURE_STARTED",
+            "before": "The clerk says they\u0027re all sold out.\\nI can\u0027t buy any POK\u00E9 BALLS.",
+            "after": "I\u0027m going to buy a bunch of POK\u00E9 BALLS\\nand catch a bunch of POK\u00E9MON!"
+          }
         },
         {
           "id": "OldaleTown_Mart_EventScript_Boy",
@@ -6052,7 +6080,10 @@
         {
           "id": "OldaleTown_PokemonCenter_1F_EventScript_Nurse",
           "actions": [],
-          "campaignScript": "OldaleTown_PokemonCenter_1F_EventScript_Nurse"
+          "campaignScript": "OldaleTown_PokemonCenter_1F_EventScript_Nurse",
+          "pokemonCenter": {
+            "prompt": "Hello, and welcome to\\nthe POK\u00E9MON CENTER.\\pWe restore your tired POK\u00E9MON\\nto full health.\\pWould you like to rest your POK\u00E9MON?"
+          }
         },
         {
           "id": "OldaleTown_PokemonCenter_1F_EventScript_Gentleman",
@@ -6079,7 +6110,12 @@
         {
           "id": "OldaleTown_PokemonCenter_1F_EventScript_Girl",
           "actions": [],
-          "campaignScript": "OldaleTown_PokemonCenter_1F_EventScript_Girl"
+          "campaignScript": "OldaleTown_PokemonCenter_1F_EventScript_Girl",
+          "conditionalDialogue": {
+            "flag": "FLAG_SYS_POKEDEX_GET",
+            "before": "The POK\u00E9MON WIRELESS CLUB on\\nthe second floor was built recently.\\pBut they say they\u0027re still making\\nadjustments.",
+            "after": "The POK\u00E9MON WIRELESS CLUB on\\nthe second floor was built recently.\\pI traded POK\u00E9MON right away."
+          }
         }
       ]
     }

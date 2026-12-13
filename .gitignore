@@ -3,6 +3,7 @@
 /build/
 /src/Emerald.Godot/NativeCampaign/
 /content/authored/maps/OldaleCampaign/*.png
+/content/authored/maps/PetalburgServices/*.png
 **/bin/
 **/obj/
 **/.godot/

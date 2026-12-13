@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "projects": [
-    "maps/OldaleCampaign/project.json"
+    "maps/OldaleCampaign/project.json",
+    "maps/PetalburgServices/project.json"
   ]
 }
