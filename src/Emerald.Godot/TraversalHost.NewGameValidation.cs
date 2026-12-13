@@ -199,6 +199,7 @@ public partial class TraversalHost
                 inputEvents = _inputEvents
             }, new JsonSerializerOptions { WriteIndented = true }));
             WriteWorldFixes001();
+            _contentReview?.Report();
             _sourceSounds005?.PrepareProcessShutdown005();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             GD.Print("LEGAL_NEW_GAME001 PASS " + _newGameProbe);

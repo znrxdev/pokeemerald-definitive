@@ -1,0 +1,43 @@
+{
+  "id": "ranger-trial",
+  "actions": [
+    { "action": "move", "actor": "trail-keeper", "steps": ["right", "up"] },
+    { "action": "move", "actor": "PLAYER", "steps": ["up"] },
+    { "action": "say", "text": "Wait here by the path. Ranger Vale is coming." },
+    { "action": "setActorVisible", "actor": "ranger-vale", "visible": true },
+    { "action": "move", "actor": "ranger-vale", "steps": ["left", "left", "left", "left", "down"] },
+    { "action": "face", "actor": "ranger-vale", "direction": "left" },
+    { "action": "trainerBattle", "trainer": "ranger-vale", "intro": "Let's test your team.", "defeat": "Well done, trainer." },
+    {
+      "action": "ifTrainerDefeated",
+      "trainer": "ranger-vale",
+      "then": [
+        { "action": "healParty" },
+        { "action": "setFlag", "flag": "creekside-first-aid", "value": true },
+        {
+          "action": "ifFlag",
+          "flag": "creekside-field-kit",
+          "value": false,
+          "then": [
+            { "action": "setFlag", "flag": "creekside-field-kit", "value": true },
+            {
+              "action": "giveItem",
+              "item": 2,
+              "quantity": 1,
+              "ifFull": [
+                { "action": "setFlag", "flag": "creekside-field-kit", "value": false },
+                { "action": "say", "text": "Your team is rested. Your Bag is too full for a GREAT BALL." }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "action": "move", "actor": "ranger-vale", "steps": ["up", "right", "right", "right", "right"] },
+    { "action": "setActorVisible", "actor": "ranger-vale", "visible": false },
+    { "action": "move", "actor": "trail-keeper", "steps": ["down", "left"] },
+    { "action": "setFlag", "flag": "creekside-trial-finished", "value": true },
+    { "action": "setVariable", "variable": "creekside-trial-stage", "value": 1 },
+    { "action": "say", "text": "Follow the creek east to practice in the tall grass." }
+  ]
+}

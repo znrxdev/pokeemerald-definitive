@@ -21,6 +21,11 @@ public partial class TraversalHost
         try
         {
             await WaitForge(() => _session.SaveBlockedReason is null, "settle package spawn");
+            if (mode.StartsWith("oldale-", StringComparison.Ordinal))
+            {
+                await ProveOldale(mode);
+                return;
+            }
             if (mode.StartsWith("sequence-", StringComparison.Ordinal))
             {
                 await ProveForgeNativeCampaign(mode);

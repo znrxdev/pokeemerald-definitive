@@ -19,6 +19,8 @@ public partial class TraversalHost
         string guide = creekside ? "trail-keeper" : "guide";
         string ranger = creekside ? "ranger-vale" : "ranger";
         string opening = creekside ? "Wait here by the path. Ranger Vale is coming." : "Stay here. The ranger is coming.";
+        if (mode == "sequence-edited")
+            opening = "By the creek, wait here for Ranger Vale.";
         string closing = creekside ? "Follow the creek east to practice in the tall grass." : "The meadow is open for field practice.";
         ushort west = creekside ? (ushort)7 : (ushort)3;
         ushort east = creekside ? (ushort)8 : (ushort)5;

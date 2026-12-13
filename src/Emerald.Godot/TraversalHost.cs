@@ -57,10 +57,12 @@ public partial class TraversalHost : Control
 
             var entry = SelectFieldEntry();
             _normalCampaign = entry != FieldEntry.Standalone;
+            BeginContentReview(args);
             var maps = LoadFieldMaps();
             if (_normalCampaign)
             {
                 var campaign = LoadCampaignResources(maps);
+                _contentReview?.Loaded();
                 StartCampaignSession(entry, campaign, args);
                 PlaceFieldMaps(campaign.Maps, campaign.NativePlacements);
             }
@@ -71,6 +73,7 @@ public partial class TraversalHost : Control
             }
 
             StartFieldPresentation(args);
+            _contentReview?.Ready(_session.Snapshot.Map);
             RunFieldStartupChecks(args);
         }
         catch (Exception error)
@@ -416,7 +419,9 @@ public partial class TraversalHost : Control
                 return;
 
             long logicStart103 = PerformanceEnabled103 ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+            _contentReview?.BeforeStep();
             var snapshot = _session.Tick(HeldDirection(), _normalCampaign && _held.Contains(Key.X));
+            _contentReview?.AfterStep(snapshot.Map);
             if (logicStart103 != 0)
                 RecordLogic103(logicStart103);
             long atlasStart103 = PerformanceEnabled103 ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
