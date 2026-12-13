@@ -1,6 +1,10 @@
 # Carga de paquetes en la campaña
 
-El ejecutable normal lee `NativeCampaign/campaign-packages.json` junto a la distribución. Al abrir el proyecto con el editor de Godot, la ruta es `src/Emerald.Godot/NativeCampaign/campaign-packages.json`. La ausencia del archivo inicia la campaña integrada habitual. Un manifiesto instalado debe validar todos sus paquetes antes de iniciar o continuar una partida.
+La exportación de Windows carga `res://NativeCampaign/campaign-packages.json` desde el PCK. El preset declara `built_in_campaign` y el arranque informa de un error si falta el manifiesto. La [guía de autoría y compilación](development/data-driven.md) explica cómo generarlo en `src/Emerald.Godot/NativeCampaign` a partir de `content/authored/hoenn.json`. Cada entrada identifica su paquete y declara en `adaptMaps` qué mapas ya registrados puede adaptar sin cambiar sus IDs.
+
+Las pruebas externas de Studio se abren explícitamente con `--forge-package` y su propio guardado. El montaje normal da prioridad a la campaña del PCK. Una carpeta junto al ejecutable solo se consulta en versiones de desarrollo sin manifiesto integrado ni marca `built_in_campaign`. En ese caso se conserva el arranque histórico si tampoco hay una carpeta instalada.
+
+## Despliegue de desarrollo por carpeta
 
 Los paquetes los compila `forge content build`. Coloca cada carpeta de salida, incluida su carpeta `assets`, bajo `NativeCampaign`. Usa únicamente archivos locales cuya procedencia esté revisada. El manifiesto identifica los paquetes esperados por ID y por SHA-256 del `forge-package.json`. El juego valida la versión del despliegue y las versiones, rutas e integridad de los paquetes y sus imágenes.
 
@@ -49,7 +53,7 @@ El juego mantiene los mapas y eventos en el catálogo de la partida. La campaña
 
 ## Verificación privada
 
-El manifiesto anterior se usa en una copia de prueba de la distribución. Crea la partida de prueba con una copia base del juego sin ese manifiesto. Usa la misma sesión temporal en las ejecuciones siguientes.
+El ejemplo de enlaces anterior requiere una exportación de desarrollo sin la marca `built_in_campaign` y sin campaña en el PCK. Usa una copia con el manifiesto externo y otra sin él para crear la partida de prueba. Conserva la misma sesión temporal en las ejecuciones siguientes. Para la distribución actual, sigue el [recorrido de Oldale](development/data-driven.md#verificar-la-exportación).
 
 ```powershell
 python -B tools/run_private_godot.py --executable $baseGame -- --new-game-validation=opening --player-identity-seed=1

@@ -35,7 +35,11 @@ La salida indica el directorio temporal con logs y capturas internas. Los guarda
 
 Para preparar la distribución local, instala para el editor las plantillas de Godot .NET 4.7.2 y usa el preset `Windows x64` desde un checkout completo. El editor debe haber importado los recursos del proyecto.
 
+Prepara la [campaña de Hoenn](docs/development/data-driven.md) antes de importar y exportar. El primer comando regenera los atlas locales que falten, valida las referencias históricas y deja la campaña compilada en `src/Emerald.Godot/NativeCampaign`. Repite ese paso después de modificar el contenido que vas a distribuir. Si falla, la salida válida anterior sigue en su sitio.
+
 ```powershell
+dotnet run --project tools/Emerald.Forge.Cli -- campaign build --project content/authored/hoenn.json --legacy . --output src/Emerald.Godot/NativeCampaign
+if ($LASTEXITCODE) { throw 'Revisa los diagnósticos de Forge antes de exportar.' }
 & $env:EMERALD_GODOT_EXE --headless --editor --import --path src/Emerald.Godot
 $buildDirectory = Join-Path (Get-Location).Path 'build/windows-x64'
 New-Item -ItemType Directory -Force -Path $buildDirectory | Out-Null

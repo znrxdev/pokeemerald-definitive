@@ -37,6 +37,7 @@ El perfil ejecuta Godot con `--path` hacia `src/Emerald.Godot` y pasa `--save-di
 - [Actores, movimiento ambiental y visión de entrenadores](npc.md)
 - [Interacciones, diálogos y ejecución de eventos](eventos.md)
 - [Ciclo de combate](combate.md)
+- [Editar Oldale, depurar un evento y exportar la campaña en el PCK](data-driven.md)
 - [Campaña nativa y Forge](forge.md)
 - [Guardado y restauración](guardado.md)
 - [Convenciones y deuda técnica](mantenibilidad.md)

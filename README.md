@@ -39,6 +39,8 @@ Para recorrer el código desde Visual Studio, empieza por la [guía de desarroll
 
 Abre `build/forge-studio/windows-x64/EmeraldForgeStudio.exe`. **Open legacy…** abre el catálogo integrado para inspeccionar sus capas, entidades, colisiones y elevaciones. **New project using this tileset…** prepara una paleta para pintar con esos mismos recursos en un proyecto local. Studio y la CLI editan, validan y construyen el mismo formato.
 
+Para editar una conversación de la campaña, sigue la [guía de Oldale y Creekside](docs/development/data-driven.md). **Open project…** abre el proyecto editable de Oldale con dos casas, la tienda y la planta baja del Centro Pokémon. **Build & Play** permite probar los cambios en el juego con un guardado del proyecto. La exportación de Windows incorpora la revisión compilada de la campaña en el PCK.
+
 `build/windows-x64/Jugar-Forge.cmd` abre **Creekside Survey**, un proyecto de mapas nuevos con arte integrado de Petalburg, Ruta 102 y un interior de Oldale. Se juega con la presentación normal de la campaña y tiene guardados propios. [Comandos y recorrido de prueba](BUILD-AND-RUN.md#emerald-forge-studio-y-cli)
 
 ## Contenido y continuidad
