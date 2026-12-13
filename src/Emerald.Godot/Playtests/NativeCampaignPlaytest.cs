@@ -11,7 +11,7 @@ internal static class NativeCampaignPlaytest
         string phase = option[Prefix.Length..];
         var root = new DirectoryInfo(Path.GetTempPath()).Parent;
         string? evidence = args.SingleOrDefault(argument => argument.StartsWith("--evidence-dir=", StringComparison.Ordinal))?[15..];
-        bool oldale = phase is "oldale-visit" or "oldale-reload";
+        bool oldale = phase is "oldale-visit" or "oldale-reload" or "oldale-services" or "oldale-services-reload";
         string required = oldale ? "campaign-oldaletown" : "forge-creekside-composition";
         if (!oldale && phase is not ("write" or "read") || root is null || !root.Name.StartsWith("EmeraldTesting-", StringComparison.Ordinal) ||
             args.Contains("--developer-mode", StringComparer.Ordinal) || ForgeLaunch.Requested(args) ||

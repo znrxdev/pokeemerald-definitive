@@ -74,6 +74,8 @@ public partial class TraversalHost : Control
 
             StartFieldPresentation(args);
             _contentReview?.Ready(_session.Snapshot.Map);
+            if (_contentReview is not null && args.Contains("--content-memory"))
+                GD.Print($"FIELD_MEMORY retained={GC.GetTotalMemory(true)}");
             RunFieldStartupChecks(args);
         }
         catch (Exception error)

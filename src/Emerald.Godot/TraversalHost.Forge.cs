@@ -41,6 +41,8 @@ public partial class TraversalHost
             .ToDictionary(map => map.Id, ChangedCampaignArt, StringComparer.Ordinal);
         var visibleMaps = package.Project.Maps.Where(map =>
             !changes.TryGetValue(map.Id, out var edited) || edited.Count > 0).ToArray();
+        if (_contentReview is not null)
+            GD.Print($"FIELD_ART package={package.Project.Id} extraLayers={visibleMaps.Length}");
         if (visibleMaps.Length == 0)
             return;
         var used = visibleMaps.Select(map => map.Tileset).ToHashSet(StringComparer.Ordinal);

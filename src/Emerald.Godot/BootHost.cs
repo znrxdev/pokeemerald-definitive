@@ -45,7 +45,16 @@ public partial class BootHost : Control
         ConfigureFrontendReplay(args);
         _overworldOwner = OverworldSessionOwner.ForTree(GetTree());
         _overworldOwner.InitializeDeveloperAccess(args.Contains("--developer-mode", StringComparer.Ordinal));
+        // Medición separada del recorrido cronometrado. La recolección altera los tiempos de arranque.
+        bool profile = args.Contains("--content-memory") && args.Any(arg => arg.StartsWith("--evidence-dir=", StringComparison.Ordinal));
+        long retained = profile ? GC.GetTotalMemory(true) : 0;
+        long allocated = profile ? GC.GetTotalAllocatedBytes(true) : 0;
         _overworldOwner.ResolveNativeCampaign();
+        if (profile)
+        {
+            long opened = GC.GetTotalAllocatedBytes(true) - allocated;
+            GD.Print($"PACKAGE_MEMORY allocated={opened} retained={GC.GetTotalMemory(true) - retained}");
+        }
         string? nativeProof = NativeCampaignPlaytest.Read(args, _overworldOwner.NativeCampaign);
         _replay |= nativeProof is not null;
 
