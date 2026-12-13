@@ -88,7 +88,7 @@ public sealed partial class StudioMain : Control
     }
 
     private bool AuthoringDialogOpen() => _prefabFile.Visible || ActorDialogOpen || LinksDialogOpen || EventDialogOpen ||
-        CombatContentDialogOpen || MusicDialogOpen;
+        CombatContentDialogOpen || MusicDialogOpen || _servicesDialog?.Visible == true;
 
     private void RefreshComposedMap() => _composedMap = ActiveMap is { } map ? ForgeWorkspace.MaterializeMap(_source!.Project, map.Id) : null;
 

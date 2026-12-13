@@ -24,6 +24,7 @@ internal static class ForgeCli
           map cell MAP X Y
           map create MAP --size WIDTHxHEIGHT [--name NAME] [--tileset ID]
           map music MAP MUS_ID|clear
+          map shop MAP [SHOP.json]
           map encounters MAP land|water TABLE.json|clear
           map apply MAP CHANGES.json [--dry-run] [--expected-hash SHA256]
           map place-prefab MAP PREFAB INSTANCE --at X,Y
@@ -127,6 +128,10 @@ internal static class ForgeCli
             ["map", "inspect", var map] => new { source.Fingerprint, map = ForgeWorkspace.Map(source.Project, map) },
             ["map", "cell", var map, var x, var y] => Cell(source.Project, map, Int(x), Int(y)),
             ["map", "create", var map] => Create(fields, source, map),
+            ["map", "shop", var map] => ForgeWorkspace.Map(source.Project, map).Shop
+                ?? throw new ArgumentException($"maps/{map}/shop: no native shop configured."),
+            ["map", "shop", var map, var file] => Write(fields, source,
+                ForgeWorkspace.SetShop(source.Project, map, Read<NativeShop>(file)), [map]),
             ["map", "music", var map, var track] => Write(fields, source,
                 ForgeWorkspace.SetCampaignMusic(source.Project, map, track == "clear" ? null : track), [map]),
             ["map", "encounters", var map, var method, var table] => SetEncounterTable(fields, source, map, method, table),
@@ -478,7 +483,7 @@ internal static class ForgeCli
                 ["project", "from-legacy" or "import-legacy" or "adapt-campaign", ..] or
                     ["campaign", "build"] or ["demo", "create" or "ranger-trial"] => ["output"],
                 ["map", "create", ..] => ["tileset", "name", "size", "dry-run", "expected-hash"],
-                ["map", "music" or "encounters", ..] => ["dry-run", "expected-hash"],
+                ["map", "music" or "encounters" or "shop", ..] => ["dry-run", "expected-hash"],
                 ["map", "apply", ..] or ["world", "apply", ..] => ["dry-run", "expected-hash"],
                 ["map", "place-prefab" or "move-prefab" or "clear-overrides", ..] => ["at", "dry-run", "expected-hash"],
                 ["map", "replace-prefab" or "remove-prefab" or "override" or "unlink-warps", ..] or ["prefab", "add", ..] => ["dry-run", "expected-hash"],

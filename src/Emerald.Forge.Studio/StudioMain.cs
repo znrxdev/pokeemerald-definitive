@@ -44,7 +44,9 @@ public sealed partial class StudioMain : Control
 
         string[] args = OS.GetCmdlineUserArgs();
         string? proof = Argument(args, "--forge-studio-proof=");
-        if (Argument(args, "--forge-studio-dialogue-proof=") is { } dialogueProof)
+        if (Argument(args, "--forge-studio-services-proof=") is { } servicesProof)
+            Callable.From(() => StartServicesProof(servicesProof, args)).CallDeferred();
+        else if (Argument(args, "--forge-studio-dialogue-proof=") is { } dialogueProof)
             Callable.From(() => StartDialogueProof(dialogueProof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-authoring-proof=") is { } authoringProof)
             Callable.From(() => StartAuthoringProof(authoringProof, args)).CallDeferred();
@@ -601,6 +603,9 @@ public sealed partial class StudioMain : Control
         _trainerSightOverlay.Disabled = !map;
         _actorMovementOverlay.Disabled = !native;
         if (_editMusic is not null) _editMusic.Disabled = !native;
+        if (_servicesButton is not null)
+            _servicesButton.Visible = native && ActiveMap is { } area &&
+                (area.Shop is not null || area.Events.Any(entry => entry.PokemonCenter is not null || entry.ConditionalDialogue is not null));
         _layerPanel.Visible = map;
         _materialPanel.Visible = map;
         _welcome.Visible = !map;

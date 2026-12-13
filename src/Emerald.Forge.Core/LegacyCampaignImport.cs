@@ -6,7 +6,8 @@ using Emerald.World;
 namespace Emerald.Forge.Core;
 
 public sealed record CampaignConversion(string Project, int Actors, int EditableDialogues,
-    string[] LinkedScenes, int RetainedTriggers, int RetainedSigns, int ExternalWarps, int ExternalConnections);
+    string[] LinkedScenes, int RetainedTriggers, int RetainedSigns, int ExternalWarps, int ExternalConnections,
+    string[] Shops, string[] Centers, string[] ConditionalDialogues);
 
 public static partial class LegacyWorkspace
 {
@@ -58,9 +59,13 @@ public static partial class LegacyWorkspace
         var events = maps.SelectMany(map => map.Events).ToArray();
         return new(imported.Project.Path, maps.Sum(map => map.Actors.Length),
             events.Count(entry => entry.CampaignDialogue is not null),
-            events.Where(entry => entry.CampaignDialogue is null).Select(entry => entry.CampaignScript!).ToArray(),
+            events.Where(entry => entry.CampaignDialogue is null && entry.PokemonCenter is null &&
+                entry.ConditionalDialogue is null).Select(entry => entry.CampaignScript!).ToArray(),
             imported.Maps.Sum(map => map.OmittedCoordinateEvents), imported.Maps.Sum(map => map.OmittedBackgroundEvents),
-            imported.Maps.Sum(map => map.OmittedWarps), imported.Maps.Sum(map => map.OmittedConnections));
+            imported.Maps.Sum(map => map.OmittedWarps), imported.Maps.Sum(map => map.OmittedConnections),
+            maps.Where(map => map.Shop is not null).Select(map => map.Id).ToArray(),
+            events.Where(entry => entry.PokemonCenter is not null).Select(entry => entry.Id).ToArray(),
+            events.Where(entry => entry.ConditionalDialogue is not null).Select(entry => entry.Id).ToArray());
     }
 
     private static NativeMap LinkActors(LegacyMapFile source, NativeMap map, EventContentCatalog campaign)
@@ -76,7 +81,15 @@ public static partial class LegacyWorkspace
                 var program = campaign.PrepareScript(script);
                 string? dialogue = NativeWorldAdapter.SingleConversation(program);
                 NativeAction[] actions = dialogue is null ? [] : [new SayAction(campaign.Dialogue(dialogue).RawText)];
-                events.TryAdd(script, new(script, actions) { CampaignScript = script, CampaignDialogue = dialogue });
+                bool nurse = actor.GraphicsId == "OBJ_EVENT_GFX_NURSE" &&
+                    NativeWorldAdapter.IsStandardNurse(program, actor.LocalId) &&
+                    program.Operations.Skip(1).SequenceEqual(campaign.PrepareScript(NativeWorldAdapter.NurseTemplate).Operations.Skip(1));
+                events.TryAdd(script, new(script, actions)
+                {
+                    CampaignScript = script, CampaignDialogue = dialogue,
+                    PokemonCenter = nurse ? new(campaign.Dialogue(NativeWorldAdapter.NursePrompt).RawText) : null,
+                    ConditionalDialogue = NativeWorldAdapter.ConditionalConversation(program, campaign)
+                });
                 actors.Add(ConvertActor(actor, script));
             }
             catch (Exception error) when (error is NotSupportedException or InvalidDataException)
@@ -84,7 +97,11 @@ public static partial class LegacyWorkspace
                 throw new InvalidDataException($"{map.Id}/actors/{actor.LocalId}/events/{script}: {error.Message}", error);
             }
         }
-        return map with { CampaignBase = source.Name, Actors = actors.ToArray(), Events = events.Values.ToArray() };
+        return map with
+        {
+            CampaignBase = source.Name, Actors = actors.ToArray(), Events = events.Values.ToArray(),
+            Shop = NativeShop.FromCampaign(map.Id)
+        };
     }
 
     private static NativeActor ConvertActor(WorldObject actor, string script)
@@ -106,6 +123,7 @@ public static partial class LegacyWorkspace
         {
             CampaignGraphics = actor.GraphicsId,
             Movement = kind == NativeActorMovementKind.Stationary ? null :
+                kind == NativeActorMovementKind.LookAround ? new(kind, 0, 0) :
                 new(kind, actor.MovementRangeX, actor.MovementRangeY)
         };
     }

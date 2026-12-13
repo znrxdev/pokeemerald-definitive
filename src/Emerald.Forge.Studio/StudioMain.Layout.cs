@@ -153,6 +153,7 @@ public sealed partial class StudioMain : Control
         content.AddChild(_combatMapCommands);
         BuildCombatContentCommands(null, _combatMapCommands);
         BuildMusicCommands(_combatMapCommands);
+        _servicesButton = Command(content, "Map services…", ShowServices, "Edit the shop inventory or the nurse's question.");
     }
 
     private void BuildCanvas(HBoxContainer workbench)

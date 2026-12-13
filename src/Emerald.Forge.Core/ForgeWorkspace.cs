@@ -77,6 +77,16 @@ public static partial class ForgeWorkspace
     public static NativeProject Paint(NativeProject project, string mapId, ForgePaint edit) =>
         ReplaceMap(project, PaintMap(project, Map(project, mapId), edit));
 
+    public static NativeProject SetShop(NativeProject project, string mapId, NativeShop shop)
+    {
+        var map = Map(project, mapId);
+        if (map.CampaignBase is null || NativeShop.FromCampaign(mapId) is null)
+            throw new ArgumentException($"maps/{mapId}/shop: select a registered campaign shop.");
+        if (shop.Validate(mapId) is { } error)
+            throw new ArgumentException($"maps/{mapId}/shop/stock: {error}");
+        return ReplaceMap(project, map with { Shop = shop });
+    }
+
     public static NativeProject SetCampaignMusic(NativeProject project, string mapId, string? campaignMusic)
     {
         if (campaignMusic is not null &&
