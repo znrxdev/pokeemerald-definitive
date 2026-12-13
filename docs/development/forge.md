@@ -6,6 +6,33 @@ Un `NativeProject` agrupa mapas y recursos. Cada mapa define identidad, tamaño,
 
 El host abre paquetes con `ForgeLaunch` para pruebas aisladas. Para paquetes instalados en campaña, `NativeCampaignWorld.Mount` valida las identidades y los enlaces. `NativeWorldAdapter.Adapt` convierte mapas y eventos en los objetos que ya usan las sesiones. En campaña, las variables y banderas propias del paquete reciben un prefijo estable. [Carga en campaña](../native-campaign-deployment.md)
 
+## Probar una reacción en Creekside
+
+Abre **Creekside-Reacciones** y elige **Events → Edit events… → ranger-trial**. Selecciona **Actor expression**. Cambia el actor entre `trail-keeper` y `PLAYER`, ajusta **Wait for completion** y reordena la acción. Guarda con **Apply event → Save**. Reabre, valida y usa **Build & Play**. En una partida nueva, desde (8,7) da un paso hacia arriba. Para comprobar una partida guardada, omite cualquier posición forzada de inicio.
+
+Esta escena corta se puede usar en una copia del evento. En el ejemplo instalado, el encuentro con Vale continúa después de la última frase.
+
+```json
+{
+  "id": "ranger-trial",
+  "actions": [
+    {"action":"facePlayer","actor":"trail-keeper"},
+    {"action":"emote","actor":"trail-keeper","expression":"exclamation","waitForCompletion":true},
+    {"action":"say","text":"Stay close!"},
+    {"action":"closeDialogue"},
+    {"action":"parallelMovement","movements":[
+      {"actor":"trail-keeper","path":[{"direction":"right","tiles":1},{"direction":"up","tiles":1}]},
+      {"actor":"PLAYER","startDelayTicks":4,"path":[{"direction":"up","tiles":1}]}
+    ]},
+    {"action":"wait","ticks":12},
+    {"action":"emote","actor":"PLAYER","expression":"exclamation"},
+    {"action":"say","text":"We made it!"}
+  ]
+}
+```
+
+En **Oldale-Rival**, selecciona el evento del rival y la ruta de salida. **Connected map** permite elegir un vecino registrado. Para conexiones externas del mapa adaptado escribe `MAP_ROUTE101`. La vista previa local no certifica las casillas del mapa vecino. Compruébalas en el juego. Para girar sin caminar, establece la orientación final, limpia la conexión y elimina el último segmento. El disparador automático requiere el estado de campaña posterior al encuentro de Ruta 103. Abrir el proyecto no modifica ese progreso.
+
 ## Elegir la tarea
 
 **Maps** reúne terreno, conexiones y música. **Actors** permite localizar y editar personajes. **Events** muestra guiones y disparadores. **Battles** agrupa entrenadores y encuentros. **Services** aparece en mapas con servicios o escenas vinculadas. Los espacios comparten el documento y su historial. Guarda, valida y construye desde la barra superior.

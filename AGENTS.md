@@ -8,7 +8,7 @@ Parte de la versión jugable existente y verifica los cambios desde la entrada n
 
 ## Motor, Forge y campaña
 
-- Para escenas DDG, usa el reloj de simulación y las acciones de grupo. Comprueba los accesos posibles, un bloqueo a mitad de camino, la devolución del control y la recarga con el premio ya recibido. Mantén visibles en Forge solo los controles de la acción elegida. Al sustituir un programa, prueba el arranque sin abrir su recurso histórico y conserva el respaldo si lo necesitan proyectos anteriores.
+- Para escenas DDG usa el reloj de campo, también para expresiones y grupos. Comprueba los accesos, un bloqueo a mitad de camino, el cruce de borde, la devolución del control y la recarga con el premio recibido sin forzar la posición inicial. Mantén visibles en Forge solo los controles de la acción elegida. Al sustituir un programa, prueba el arranque sin abrir su recurso histórico y conserva el respaldo si lo necesitan proyectos anteriores.
 
 - Aplica la divulgación progresiva en Studio. Mantén visibles las acciones de proyecto y muestra herramientas según la tarea, el mapa y la selección. Conserva el documento, el historial y la posición del lienzo al cambiar de espacio. Comprueba la edición hasta el juego.
 - En DDG, expresa el contenido ordinario con los contratos disponibles. Distingue las acciones nativas de las escenas que aún enlazan programas históricos. Retira un programa solo tras comprobar sus consumidores y la carga de partidas anteriores.

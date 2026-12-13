@@ -23,7 +23,7 @@ $p = '.artifacts/oldale-copy/project.json'
 & $forge map playtest MAP_OLDALE_TOWN --project $p --game $game --spawn 14,11
 ```
 
-[LegacyWorkspace.AdaptCampaign](../../src/Emerald.Forge.Core/LegacyCampaignImport.cs) convierte el pueblo, dos casas, la tienda y el Centro. De los 14 actores, siete usan conversación sencilla, dos tienen respuestas condicionales vinculadas, dos ofrecen servicios, dos usan secuencias nativas y el rival conserva su programa enlazado. [Las pruebas de equivalencia](../../tests/Emerald.Application.Tests/OldaleCampaignTests.cs) contrastan casillas, actores, música, puertas y conexiones.
+[LegacyWorkspace.AdaptCampaign](../../src/Emerald.Forge.Core/LegacyCampaignImport.cs) convierte el pueblo, dos casas, la tienda y el Centro. De los 14 actores, siete usan conversación sencilla, dos tienen respuestas condicionales vinculadas, dos ofrecen servicios, tres usan secuencias nativas, incluido el rival. [Las pruebas de equivalencia](../../tests/Emerald.Application.Tests/OldaleCampaignTests.cs) contrastan casillas, actores, música, puertas y conexiones.
 
 ### Movimientos y escenas de Oldale
 
@@ -57,15 +57,24 @@ La simulación avanza a 60 Hz. Un grupo registra de dos a ocho participantes dis
 
 El planificador permite entrar en una casilla si su ocupante la habrá dejado a tiempo. Rechaza destinos simultáneos iguales, intercambios directos y obstáculos intermedios. Al fallar se cancelan las solicitudes y termina la ejecución antes de las recompensas posteriores. Los efectos anteriores independientes no se deshacen automáticamente. Para depurar revisa `LastActionSource`, `ProgramCounter`, `Context.Phase` y `NativeMovementScheduler.PrepareDepartures`. El diagnóstico identifica evento, rama, participante, segmento y paso.
 
-En [Oldale](../../content/authored/maps/OldaleCampaign/project.json) **Events** ofrece las acciones del empleado y el investigador. `story.flags` enumera las referencias a la campaña. Las demás banderas siguen en el espacio del paquete. `$playerFacing` lee la orientación inicial. Los tres accesos del empleado usan caminos distintos. Si el jugador mira hacia abajo espera 64 pulsos para dejar paso al guía.
+En [Oldale](../../content/authored/maps/OldaleCampaign/project.json) **Events** ofrece las acciones del empleado, el investigador y el rival. `story.flags` enumera las referencias a la campaña. Las demás banderas siguen en el espacio del paquete. `$playerFacing` lee la orientación inicial. Los tres accesos del empleado usan caminos distintos. Si el jugador mira hacia abajo espera 64 pulsos para dejar paso al guía.
 
 La marca temporal se activa después de caminar. La entrega usa `giveItem` con `receipt` y el registro existente `story:oldale-potion`. Si la mochila está llena, se muestra el aviso y se ejecuta `ifFull` sin registrar el regalo. Con espacio, se esperan la fanfarria y los mensajes normales. La bandera permanente se activa tras la explicación. El investigador consulta `FLAG_ADVENTURE_STARTED` y recupera su orientación original antes de la aventura.
 
 ### Dependencias de campaña
 
 - Con la historia nativa instalada, `HistoricalCampaign.Load` omite `oldale-employee008.json`. La secuencia ya no pasa por `BindScene` ni por la rama del empleado de `AddSourceGift008`. Los proyectos antiguos, el importador y las pruebas de compatibilidad aún necesitan el recurso. El investigador tampoco copia las operaciones de `BindConversation`. Su lote compartido conserva otros consumidores.
-- La entrada de Oldale sigue usando `OldaleTown_OnTransition` para colocar actores. Forge respeta las condiciones de entrada al iniciar un mapa adaptado y conserva una carga estable al recuperar la partida. El rival usa `route103-events-001.json` para su aproximación, retirada fuera del mapa y progreso. Los tres disparadores evalúan `VAR_OLDALE_RIVAL_STATE == 1` al completar el paso y dejan el valor 2 después de la salida. La salida requiere la franja vecina de Ruta 101. **Services** permite editar sus textos y consultar su caminata.
-- [Rutas 101 y 103](../../content/authored/maps/NorthRoutes/project.json) conservan nueve disparadores y dos señales. Hay tres conversaciones editables, dos eventos vinculados y 21 actores heredados. El importador identifica cada uno con ID, script y motivo. Algunos carecen de guion ejecutable. El montaje exige conservar sus referencias y orden. El mapa histórico sigue aportando comportamientos de casilla, conexiones, índices de portal, señales, encuentros, posiciones dinámicas y eventos de entrada.
+- El rival usa las acciones de `OldaleTown_EventScript_Rival` y sus tres variantes `RivalTrigger1` a `RivalTrigger3`. Cada `story.step` comprueba casilla, guion y condición contra el disparador integrado. Al pisar (8,19), (9,19) o (10,19) con `VAR_OLDALE_RIVAL_STATE` en 1, se ejecuta el programa nativo correspondiente. La geometría sigue decidiendo cuándo se dispara. `story.variables` conserva los identificadores de guardado. `$playerGender` consulta el protagonista mediante `CheckPlayerGender`. La retirada acaba con la variable en 2 y `FLAG_HIDE_OLDALE_TOWN_RIVAL`.
+- La retirada sustituye `BindScene` y los cuatro programas anteriores del rival de Oldale. El giro del jugador comienza tras 12 pulsos. El rival camina seis casillas reales hacia Ruta 101. Una vez fuera de cámara se oculta y espera 96 pulsos, la duración del segundo tramo histórico. Su séptimo paso atravesaría una casilla bloqueada. La espera conserva el tiempo sin ignorar la colisión.
+- [Rutas 101 y 103](../../content/authored/maps/NorthRoutes/project.json) conservan nueve disparadores, dos señales y 21 actores heredados. Tres conversaciones usan ahora `facePlayer`, `say` y `closeDialogue` con sus IDs originales. La mochila y el encuentro con el rival de Ruta 103 siguen enlazados. Varios actores carecen de guion ejecutable.
+- `NativeMap.OnTransition` establece gráficos según el protagonista en Oldale y Ruta 103. En Oldale también registra la visita, coloca al investigador y al empleado según las banderas y actualiza el estado del pueblo. Para editarlo usa `onTransition` en el JSON. [CompileEntry](../../src/Emerald.World/NativeWorldAdapter.Entry.cs) genera operaciones con el nombre de callback existente. El guardado estable recupera posiciones sin volver a ejecutar la entrada.
+- `HistoricalCampaign.Load` valida los lotes compartidos y excluye del catálogo combinado los programas sustituidos. `route103-events-001.json` todavía aporta el encuentro y la carga de Ruta 103. Se conservan sus textos, el importador y el respaldo para paquetes antiguos. `MapLifecycleSession` sigue utilizando las tablas históricas de callbacks. Las celdas, conexiones, puertas, señales y encuentros originales siguen siendo necesarios.
+
+### Expresiones y cruces
+
+`EmoteAction` admite `exclamation`, la expresión identificada en los guiones integrados. Dura 60 pulsos. [SourceFieldEffectSession](../../src/Emerald.Application/SourceFieldEffectSession.cs) comparte reloj y reglas con la detección de entrenadores. Con `waitForCompletion` activado por defecto, el ejecutor consulta `IsActive`. Al desactivarlo continúa inmediatamente y la expresión puede terminar tras el evento. Repetirla sobre el mismo actor reinicia el icono. La cancelación, el cambio de mapa y la desaparición del actor retiran el efecto. No se guarda. Para diagnosticar un icono ausente, revisa `Show`, `Tick` y `TraversalHost.PresentEmotes`.
+
+En un movimiento de NPC, `connectedMap` autoriza una conexión concreta. [ValidateConnectedStep](../../src/Emerald.World/NativeMovementScheduler.Connected.cs) proyecta la casilla al mapa vecino y comprueba terreno, elevación, ocupación y puertas. El actor conserva su registro de origen. Puede volver caminando durante el evento o salir de cámara y ocultarse con `setActorVisible`. Una bandera de campaña decide su ausencia posterior. No se crea un actor independiente al otro lado. El jugador continúa bajo control del evento en el mapa inicial. Para un giro sincronizado sin avanzar usa `path: []` con `finishFacing` y, opcionalmente, `startDelayTicks`.
 
 [RustboroServices](../../content/authored/maps/RustboroServices/project.json) convierte `RustboroSupplyCoop` y `RustboroCity_PokemonCenter_1F`. La tienda conserva `MAP_RUSTBORO_CITY_MART`. El Centro requiere el enlace de enfermera y reaparición de `ProjectPokemonCenters` con el exterior. Los programas de venta y curación siguen compartidos.
 
@@ -225,3 +234,18 @@ Con `--content-review` y evidencias privadas se midió el mismo recorrido en God
 | Asignación media por paso en el hilo de simulación | 2.697 B | 2.627 B |
 
 Son dos pasadas locales con distinta carga de máquina y cachés. La memoria residente subió unos 16 MiB. Estos tiempos sirven para detectar regresiones grandes. La medida de campo empieza después de abrir el paquete y el paso de simulación excluye el dibujo y las entradas de prueba. [Instrumentación](../../src/Emerald.Godot/Playtests/TraversalHost.ContentReview.cs) · [Más operaciones de Forge](forge.md)
+
+
+### Medición de las escenas y entradas nativas
+
+Se alternaron tres pares de arranques Release con la misma partida temporal del laboratorio, audio Dummy y `--content-review`. Las medianas comparan con la distribución de orquestación anterior.
+
+| Medida | Anterior | Con expresiones y conexiones |
+| --- | ---: | ---: |
+| Montaje de contenido | 904,6 ms | 888,8 ms |
+| Preparación del campo | 2.901,9 ms | 2.664,3 ms |
+| Arranque | 4.662 ms | 4.545 ms |
+| Memoria residente | 744,69 MiB | 697,96 MiB |
+| Heap administrado | 46,15 MiB | 59,54 MiB |
+
+Los intervalos de memoria residente se solapan (704–748 y 697–745 MiB). La variación dentro de una misma versión supera los 24 MiB observados antes. En una pareja aparte con `--content-memory`, la memoria administrada retenida en campo pasó de 44.013.144 a 44.289.440 bytes. El montaje de paquetes pasó de 2.012.040 a 2.194.648 bytes retenidos. El PCK creció 14.032 bytes. Estas medidas no permiten atribuir la variación residente a texturas, al motor gráfico ni al recolector. No se concluye una mejora general.

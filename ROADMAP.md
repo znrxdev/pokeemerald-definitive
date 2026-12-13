@@ -4,8 +4,8 @@ La recuperación usa como base la versión existente de Pokémon Esmeralda Edici
 
 ## Pendientes del proyecto
 
-- **Campaña editable.** [Oldale y rutas vecinas](docs/development/data-driven.md) ya permiten editar la escolta y las respuestas del investigador. Para migrar el rival falta expresar su salida por el borde, el giro simultáneo del jugador y sus tres disparadores. Conserva las posiciones de entrada y resuelve los guiones pendientes de las rutas 101 y 103 antes de retirar actores heredados.
-- **Recorridos.** Studio edita grupos con ritmo, demora y orientación final. Quedan simular la posición dinámica inicial, dibujar sobre el mapa y comprobar variantes de salida por un mapa vecino. Mantén las comprobaciones de colisión y la recuperación del control.
+- **Campaña editable.** La entrada de Oldale y Ruta 103, la salida del rival y tres conversaciones de las rutas usan datos nativos. Quedan el encuentro de Ruta 103, la mochila de Ruta 101, actores heredados y servicios vinculados. Mantén las conexiones aceptadas y las tablas de entrada hasta verificar sus sustitutos.
+- **Recorridos.** Añade en Studio la inspección de las condiciones de entrada y las posiciones dinámicas. Valida la vista previa del terreno vecino y estudia entradas desde otro mapa cuando lo requiera una escena concreta.
 
 - **Mantenibilidad.** El arranque del campo separa la elección de sesión, la carga de mapas y la presentación. Queda revisar las fases de menús, empezando por las transiciones entre la pausa y sus submenús, y organizar las herramientas de edición de Studio. [Guía](docs/development/README.md) · [Deuda técnica](docs/development/mantenibilidad.md)
 - **Autoría con Forge.** Studio y CLI comparten proyectos, prefabs, pinceles y enlaces. Studio edita escenas, visión de entrenadores, movimiento ambiental y encuentros de tierra o Surf. La superposición de movimiento muestra rangos y recorridos. La herramienta de terreno admite el tablero elevado y comprueba su altura. Quedan la vista animada y más transiciones verificadas. [Flujo de Forge](BUILD-AND-RUN.md#emerald-forge-studio-y-cli)

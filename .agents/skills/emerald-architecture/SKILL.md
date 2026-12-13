@@ -5,6 +5,7 @@ description: Diseña o refactoriza contratos C# entre dominio, sesiones y Godot.
 
 # Arquitectura y persistencia
 
+- Para una entrada nativa, compara el callback original con CompileEntry en ambos protagonistas. Comprueba por separado restauración estable, orden de eventos y conservación de las variables de campaña.
 - Distingue el evento nativo que conserva un ID de campaña de un guion enlazado. Comprueba que el montaje de la campaña pueda omitir los respaldos declarados en `fallbackForStory`. Durante una entrega, verifica la capacidad de la mochila, el recibo, las confirmaciones y la bandera final por separado.
 
 - En cada cambio DDG aplica la regla del buen explorador (Boy Scout Rule) al código que toques. Aclara nombres, límites y control de flujo sin cambiar identificadores persistentes. Al migrar un servicio, comprueba una partida anterior, el rechazo o fallo y la recuperación del control junto con el recorrido exitoso.
