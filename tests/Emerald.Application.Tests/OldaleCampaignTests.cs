@@ -89,6 +89,7 @@ public sealed class OldaleCampaignTests
 
     [Theory]
     [InlineData("OldaleTown_Mart_EventScript_Woman", "FLAG_ADVENTURE_STARTED")]
+    [InlineData("OldaleTown_EventScript_FootprintsMan", "FLAG_ADVENTURE_STARTED")]
     [InlineData("OldaleTown_PokemonCenter_1F_EventScript_Girl", "FLAG_SYS_POKEDEX_GET")]
     public void ConditionalRepliesReadTheExistingStoryFlagAndReturnControl(string script, string flag)
     {

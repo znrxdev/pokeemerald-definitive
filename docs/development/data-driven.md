@@ -7,7 +7,7 @@ En este proyecto, **desarrollar mediante datos** significa elegir en JSON qué s
 Usa la raíz del checkout que contiene [el proyecto de Oldale](../../content/authored/maps/OldaleCampaign/project.json). En una copia nueva, prepara los atlas con el primer comando de [exportación local](../../BUILD-AND-RUN.md#exportación-local). Las imágenes se reconstruyen a partir de los recursos del proyecto y quedan fuera de Git.
 
 1. En Studio usa **Open project…** y selecciona `content/authored/maps/OldaleCampaign/project.json`. Elige `MAP_OLDALE_TOWN`.
-2. Con **Inspect**, selecciona la chica en `(16, 11)`. En **NPC at selected cell…** cambia el diálogo a `I saved my progress here in OLDALE TOWN.` y pulsa **Apply**.
+2. Abre **Actors**, selecciona la chica en `(16, 11)`, abre el editor del NPC y cambia el diálogo a `I saved my progress here in OLDALE TOWN.`. Pulsa **Apply**.
 3. Pulsa **Save** y **Validate**. Usa **Build & Play** para probarlo en el ejecutable actual. Si Studio solicita la ubicación del juego, elige `PokemonEmeraldDefinitive.exe`. Para conservar el paquete por separado usa **Build package…**.
 4. Habla con la chica desde `(15, 11)` mirando a la derecha. Entra en la tienda, habla con el vendedor, guarda y vuelve a cargar. El guardado de Forge está separado de la campaña personal. El ejecutable normal conserva el texto de su última exportación.
 
@@ -23,11 +23,27 @@ $p = '.artifacts/oldale-copy/project.json'
 & $forge map playtest MAP_OLDALE_TOWN --project $p --game $game --spawn 14,11
 ```
 
-[LegacyWorkspace.AdaptCampaign](../../src/Emerald.Forge.Core/LegacyCampaignImport.cs) convierte en lote el pueblo, dos casas, la tienda y la planta baja del Centro Pokémon. `campaignBase` identifica el original. De los 14 actores, siete tienen conversación sencilla, dos responden según el progreso, una enfermera usa el servicio compartido y un vendedor abre la tienda con inventario de Forge. El empleado que entrega la poción, el investigador de huellas y el rival mantienen sus escenas históricas. [Las pruebas de equivalencia](../../tests/Emerald.Application.Tests/OldaleCampaignTests.cs) contrastan casillas, actores, música, puertas y conexiones.
+[LegacyWorkspace.AdaptCampaign](../../src/Emerald.Forge.Core/LegacyCampaignImport.cs) convierte el pueblo, dos casas, la tienda y el Centro. De los 14 actores, siete usan conversación sencilla, tres responden según el progreso, dos ofrecen servicios y dos enlazan escenas. [Las pruebas de equivalencia](../../tests/Emerald.Application.Tests/OldaleCampaignTests.cs) contrastan casillas, actores, música, puertas y conexiones.
+
+### Movimientos y escenas de Oldale
+
+En [Creekside](../../content/authored/events/creekside-first-aid.json) Vale se desplaza cuatro casillas a la izquierda y una hacia abajo.
+
+```json
+{"action":"move","actor":"ranger-vale","path":[{"direction":"left","tiles":4},{"direction":"down","tiles":1}]}
+```
+
+Cada tramo usa una dirección cardinal absoluta y una distancia entera positiva. El límite de la acción es 64 casillas en total. Girar para caminar no consume una casilla. El último paso determina la orientación. Para girar en el sitio usa la acción de orientación. El lector admite también `steps` con una dirección por paso. Mezclar los dos formatos es un error. Ambos pasan por el mismo programador temporal, que comprueba los obstáculos al avanzar. Consulta [la edición por segmentos](forge.md#elegir-la-tarea).
+
+En **Services → Map services…** el investigador de huellas conserva su giro y responde según `FLAG_ADVENTURE_STARTED`. El empleado y el rival permiten modificar textos y consultar caminatas. Conserva las variables de texto. En JSON, `scene.walks` admite variantes de igual longitud para respetar las esperas. El motor comprueba colisiones en las variantes. Solo la coreografía original conserva los cruces especiales.
+
+[BindScene](../../src/Emerald.World/NativeWorldAdapter.Scenes.cs) todavía necesita los programas históricos para elegir la aproximación del empleado, entregar una sola poción, gestionar la mochila llena, iniciar la visita del rival y retirarlo. La salida del rival necesita la franja vecina de Ruta 101. Mantén los lotes de eventos, los disparadores de coordenadas y las bases de mapas. Un paquete aislado del pueblo no cubre por sí solo ese recorrido.
+
+[RustboroServices](../../content/authored/maps/RustboroServices/project.json) convierte `RustboroSupplyCoop` y `RustboroCity_PokemonCenter_1F`. La tienda conserva `MAP_RUSTBORO_CITY_MART`. El Centro requiere el enlace de enfermera y reaparición de `ProjectPokemonCenters` con el exterior. Los programas de venta y curación siguen compartidos.
 
 ## Servicios y progreso en Studio
 
-Selecciona `OldaleTown_Mart` o `OldaleTown_PokemonCenter_1F` y abre **Map services…** debajo de **Music…**. Usa **Apply → Save → Validate** después de editar. En un proyecto anterior a los servicios, prueba primero una copia recién convertida. El editor respeta los proyectos antiguos que todavía usan los guiones originales.
+Selecciona la tienda o el Centro y abre **Services → Map services…**. Usa **Apply → Save → Validate** después de editar. En un proyecto anterior a los servicios, prueba primero una copia recién convertida.
 
 **Shop.** Selecciona **Default inventory** o `FLAG_ADVENTURE_STARTED`. Añade `ITEM_REPEL` con **Add item** a ambas listas, una por vez. Las líneas se pueden borrar o reordenar. Con **Build & Play** habla con el vendedor y revisa **Buy**. La tienda de Oldale vende Potion, Antidote, Paralyze Heal y Awakening. Tras iniciar la aventura añade Poké Ball. [NativeShop](../../src/Emerald.Content/NativeShop.cs) comprueba los artículos, el orden de las condiciones y la fila final sin condición. [WorldMap.StockForStage](../../src/Emerald.World/WorldMapData.cs) devuelve los identificadores resueltos al montar el mapa. En [SourceSceneSpecials](../../src/Emerald.Application/SourceSceneSpecials.cs) inspecciona `stage` y `stock`. El vendedor conserva su saludo y el programa que elige la fase. El menú habitual resuelve precios, cantidades, compra y venta.
 
@@ -112,6 +128,24 @@ Para comprobar el paquete, copia el EXE, el PCK y `data_Emerald.Godot_windows_x8
 | `--native-campaign-proof=oldale-reload` | Recarga, salida al pueblo y nueva conversación |
 
 En la prueba privada de Studio, `--forge-studio-dialogue-proof` con `--game` pulsa **Build & Play** y deja `playtest-arguments.json` en las evidencias. El lanzador privado recibe esos argumentos para ejecutar el juego con su propio escritorio, audio Dummy y guardado temporal. De esta forma se prueba el paquete y el punto de aparición que eligió Studio.
+
+### Recorridos, escenas y Rustboro en Release
+
+Cuatro pares de arranques alternados en Windows con la misma partida de laboratorio, un proceso nuevo por intento y sin vaciar cachés. Son medianas de la distribución anterior y la de recorridos. Los relojes de contenido y campo parten del mismo instante.
+
+| Medida | Anterior | Con recorridos |
+|---|---:|---:|
+| Contenido cargado | 2.158 ms | 1.846 ms |
+| Campo listo | 6.436 ms | 6.359 ms |
+| Inicio hasta el laboratorio | 9.119 ms | 9.059 ms |
+| Memoria residente | 694,49 MiB | 700,24 MiB |
+| Memoria administrada | 57,74 MiB | 57,94 MiB |
+
+Los tiempos totales se solapan ampliamente (8,17–10,69 s y 7,70–10,98 s). La diferencia de medianas no demuestra una mejora. En otra apertura con recolección forzada quedaron 41,56 MiB administrados. La campaña preparada ocupa 289.518 bytes y el PCK creció 61.424 bytes.
+
+Para separar costes se midieron los tres paquetes en disco con el código Release, los mapas ya cargados y siete repeticiones después de calentar. Medianas de apertura y verificación 17,73 ms, preparación del catálogo histórico y Centros 41,94 ms, montaje 2,93 ms y conversación completa con escolta desde el sur 3,69 ms. La última cifra mide lógica con confirmaciones de prueba. Excluye presentación y espera humana. Estos tiempos de proceso caliente no se suman al arranque de Godot.
+
+En una pasada de historia de 4.092 pasos, la simulación registró 0,115 ms y 2.690 bytes por paso frente a 0,062 ms y 2.691 bytes en la pasada anterior. La mediana de 11 cambios de mapa pasó de 0,734 a 1,203 ms. Las pasadas de historia no se alternaron y hubo trabajo concurrente. Conviene repetirlas con carga estable antes de atribuir el aumento al contenido. Las asignaciones por paso se mantuvieron estables.
 
 ### Servicios de Oldale y Petalburg en Release
 

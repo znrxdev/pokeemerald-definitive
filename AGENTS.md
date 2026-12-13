@@ -8,6 +8,9 @@ Parte de la versión jugable existente y verifica los cambios desde la entrada n
 
 ## Motor, Forge y campaña
 
+- Aplica la divulgación progresiva en Studio. Mantén visibles las acciones de proyecto y muestra herramientas según la tarea, el mapa y la selección. Conserva el documento, el historial y la posición del lienzo al cambiar de espacio. Comprueba la edición hasta el juego.
+- En DDG, expresa el contenido ordinario con los contratos disponibles. Distingue las acciones nativas de las escenas que aún enlazan programas históricos. Retira un programa solo tras comprobar sus consumidores y la carga de partidas anteriores.
+
 - Sigue la [arquitectura DDG](docs/development/data-driven.md). El motor implementa capacidades reutilizables y Forge convierte, edita, valida y compila las definiciones de campaña. Antes de añadir C# específico de una escena, comprueba si puede componerse con los servicios existentes. Conserva el ID de progreso de cada interacción migrada y documenta las dependencias históricas activas.
 
 - `main` es la rama de integración. Mantén cada entrega validada al día en esa rama. Usa ramas de alcance corto cuando faciliten el trabajo independiente. Conserva el historial y los checkouts del propietario.

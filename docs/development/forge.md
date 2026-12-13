@@ -6,6 +6,12 @@ Un `NativeProject` agrupa mapas y recursos. Cada mapa define identidad, tamaño,
 
 El host abre paquetes con `ForgeLaunch` para pruebas aisladas. Para paquetes instalados en campaña, `NativeCampaignWorld.Mount` valida las identidades y los enlaces. `NativeWorldAdapter.Adapt` convierte mapas y eventos en los objetos que ya usan las sesiones. En campaña, las variables y banderas propias del paquete reciben un prefijo estable. [Carga en campaña](../native-campaign-deployment.md)
 
+## Elegir la tarea
+
+**Maps** reúne terreno, conexiones y música. **Actors** permite localizar y editar personajes. **Events** muestra guiones y disparadores. **Battles** agrupa entrenadores y encuentros. **Services** aparece en mapas con servicios o escenas vinculadas. Los espacios comparten el documento y su historial. Guarda, valida y construye desde la barra superior.
+
+En Creekside abre **Events**, elige el evento `ranger-trial` y selecciona el movimiento de `ranger-vale`. Cambia dirección y distancia, añade o quita tramos y usa las flechas para reordenarlos. El amarillo indica el tramo seleccionado y el rojo señala posibles obstáculos. La vista estima la salida desde la posición inicial y los movimientos previos de la rama. No calcula desvíos ni permite dibujar con el ratón. Aplica los cambios y prueba **Build & Play** para comprobar actores móviles y colisiones reales.
+
 ## Cambiar un diálogo y jugarlo
 
 En **Open project…**, abre el `project.json` editable. Con **Inspect**, selecciona una casilla ocupada y abre **NPC at selected cell…**. Si ese NPC tiene un diálogo sencillo y exclusivo, modifica su texto ahí mismo. Para un evento compartido o con varias acciones, abre **Events…**, selecciona la acción **Dialogue** y pulsa **Apply event** después de editarla. Un renglón vacío separa páginas. En textos enlazados con la campaña, conserva `\l` donde quieras desplazar una línea. Los programas de campaña con servicios propios se identifican como enlaces de solo lectura.

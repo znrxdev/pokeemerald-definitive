@@ -5,6 +5,8 @@ description: Trabaja en la importación y validación de mapas, atlas, eventos y
 
 # Contenido
 
+- En DDG, compón la escena con los contratos existentes antes de ampliar el motor. En movimientos nuevos usa `path` con dirección y distancia. Conserva el lector de `steps`, los identificadores y la procedencia de errores. Prueba los mapas vecinos y las condiciones de entrada, regreso y reaparición con los enlaces reales de campaña.
+
 - Revisa `WorldMaps.json` y `WorldExtensions.json` para distinguir el catálogo de mapas integrados y las extensiones. [content/authored](../../../content/authored) conserva las fuentes editables de estas últimas. Para pruebas locales, usa los archivos existentes del proyecto según sus condiciones de uso. Conserva la procedencia de los recursos, usa importación local cuando corresponda y comprueba aparte su redistribución antes de publicar. Mantén las salidas generadas separadas de sus fuentes y genera en `.artifacts/` mientras validas un lote.
 - Crea contenido nuevo en el [modelo nativo](../../../src/Emerald.Content), con capas visuales independientes del terreno, colisión y altura. Usa operaciones declarativas que correspondan a servicios del motor. Para ampliar el vocabulario, verifica qué acción y resultado del motor necesita el jugador y añade una capacidad reutilizable.
 - Usa [Forge](../emerald-forge/SKILL.md) para editar y probar mapas nativos. Para extender revisiones históricas, consulta `ImportedWorldAdapter`, `MapResourceBuilder` y los [importadores opcionales](../../../BUILD-AND-RUN.md#mapas-de-proyecto-con-forge). Usa entradas sintéticas para aislar formatos y comprueba las conexiones reales cuando cambie la navegación.
