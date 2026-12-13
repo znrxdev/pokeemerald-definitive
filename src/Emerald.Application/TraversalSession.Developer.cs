@@ -276,6 +276,16 @@ public sealed partial class TraversalSession
         if (!runMapEntry) _lifecycle?.RestoreSettledEntry();
     }
 
+    // Escenario temporal para comprobar el encuentro sin alterar la partida que lo origina.
+    public void PrepareOldaleRivalVisit(ushort x)
+    {
+        RequireDeveloperField();
+        if (x is < 8 or > 10) throw new ArgumentOutOfRangeException(nameof(x));
+        _world.ClearFlag("FLAG_HIDE_OLDALE_TOWN_RIVAL");
+        _world.SetVar("VAR_OLDALE_RIVAL_STATE", 1);
+        RelocateDeveloperPlayer(new("MAP_OLDALE_TOWN", x, 18), Facing.Down, runMapEntry: true);
+    }
+
     private void RequireDeveloperField()
     {
         if (_developerAccess?.Invoke() != true || SaveBlockedReason is not null)

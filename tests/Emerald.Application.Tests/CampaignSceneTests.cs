@@ -32,11 +32,14 @@ public sealed class CampaignSceneTests
         var maps = LegalNewGameTests.Content().Maps.Maps.Select(map => PokemonCenterMaintenance001.Apply(map));
         var stories = workspace.Project.Maps.SelectMany(map => map.Events).Where(entry => entry.Story is not null)
             .Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
+        stories.Add("OldaleTown_OnTransition");
         var active = HistoricalCampaign.Load(file =>
         {
             Assert.NotEqual("oldale-employee008.json", file);
             return File.ReadAllBytes(Path.Combine(Root, "src", "Emerald.Godot", "Events", file));
         }, stories);
+        Assert.DoesNotContain(active.Merged.Events, entry => stories.Contains(entry.Id));
+        Assert.Contains(active.Merged.Events, entry => entry.Id == "Route103_EventScript_Rival");
         return NativeWorldAdapter.Adapt(workspace.Project, workspace.Fingerprint, maps,
             active.CreateCatalog(PokemonCenterMaintenance001.Content()), scopeProgressToPackage: true);
     }
@@ -129,6 +132,9 @@ public sealed class CampaignSceneTests
 
     [Theory]
     [InlineData(8, PlayerAvatar.Brendan)]
+    [InlineData(8, PlayerAvatar.May)]
+    [InlineData(9, PlayerAvatar.Brendan)]
+    [InlineData(10, PlayerAvatar.May)]
     [InlineData(9, PlayerAvatar.May)]
     [InlineData(10, PlayerAvatar.Brendan)]
     public void RivalMeetsPlayerOnTheFirstEligibleStepOnly(ushort x, PlayerAvatar avatar)
@@ -138,6 +144,7 @@ public sealed class CampaignSceneTests
         for (int tick = 0; tick < 30 && !events.IsActive; tick++) session.Tick(Facing.Down);
         Assert.True(events.IsActive, session.Snapshot.ToString());
         Assert.Equal($"OldaleTown_EventScript_RivalTrigger{x - 7}", events.Snapshot.EventId);
+        Assert.StartsWith("forge://", TownContent.Events.PrepareScript(events.Snapshot.EventId!).SourcePath);
         string message = avatar == PlayerAvatar.May ? "BrendanLetsGoBack" : "MayLetsGoBack";
         Assert.Equal(new[] { "OldaleTown_Text_" + message }, FinishScene(session));
         Assert.Equal(2, session.WorldSnapshot.Vars["VAR_OLDALE_RIVAL_STATE"]);
@@ -153,7 +160,7 @@ public sealed class CampaignSceneTests
     [InlineData(PlayerAvatar.May, "OldaleTown_Text_BrendanLetsGoBack")]
     public void RivalWalksOutAndReleasesTheScene(PlayerAvatar avatar, string message)
     {
-        Assert.EndsWith("/scene", TownContent.Events.PrepareScript("OldaleTown_EventScript_Rival").SourcePath);
+        Assert.EndsWith("/OldaleTown_EventScript_Rival", TownContent.Events.PrepareScript("OldaleTown_EventScript_Rival").SourcePath);
         var session = Session(11, 18, Facing.Down, rivalVisit: avatar);
         Assert.Equal(new[] { message }, Talk(session));
         Assert.Equal(2, session.WorldSnapshot.Vars["VAR_OLDALE_RIVAL_STATE"]);

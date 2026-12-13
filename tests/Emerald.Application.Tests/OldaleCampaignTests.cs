@@ -35,6 +35,75 @@ public sealed class OldaleCampaignTests
     private static NativeTraversalContent Adapt(NativeProject project) =>
         NativeWorldAdapter.Adapt(project, new string('0', 64), Sources, Events, scopeProgressToPackage: true);
 
+    private static TraversalSession EnterTown(NativeTraversalContent content, PlayerAvatar avatar, string[] flags)
+    {
+        var scripts = LegalNewGameTests.Content().Scripts.Where(s => s.Map == Town).ToArray();
+        var game = new TraversalSession(content.Maps, Town, 13, 15, Facing.Up,
+            startup: new((int)avatar, flags, "Oldale", []), eventContent: content.Events,
+            gameState: ApplicationGameState.Empty(1), mapScripts: scripts);
+        for (int tick = 0; tick < 12; tick++) game.Tick(null);
+        Assert.Equal("Ready", game.Lifecycle?.Phase);
+        Assert.Equal("OldaleTown_OnTransition", game.Lifecycle?.Callback);
+        return game;
+    }
+
+    [Theory]
+    [InlineData(PlayerAvatar.Brendan, false, false)]
+    [InlineData(PlayerAvatar.May, false, true)]
+    [InlineData(PlayerAvatar.Brendan, true, false)]
+    [InlineData(PlayerAvatar.May, true, true)]
+    public void EntryPreservesOriginalActorTemplatesGraphicsAndStory(PlayerAvatar avatar, bool adventure, bool gifted)
+    {
+        var flags = new List<string>();
+        if (adventure) flags.Add("FLAG_ADVENTURE_STARTED");
+        if (gifted) flags.Add("FLAG_RECEIVED_POTION_OLDALE");
+        var adapted = Adapt(Project);
+        Assert.EndsWith("/onTransition", adapted.Events.PrepareScript("OldaleTown_OnTransition").SourcePath);
+        var original = EnterTown(new(adapted.Maps, Events), avatar, flags.ToArray());
+        var active = EnterTown(adapted, avatar, flags.ToArray());
+        Assert.Equal(original.Actors.ToArray(), active.Actors.ToArray());
+        Assert.Equal(original.SourceGraphics, active.SourceGraphics);
+        Assert.Equal(original.WorldSnapshot.Flags, active.WorldSnapshot.Flags);
+        Assert.Equal(original.WorldSnapshot.Vars, active.WorldSnapshot.Vars);
+        Assert.Contains("FLAG_VISITED_OLDALE_TOWN", active.WorldSnapshot.Flags);
+        Assert.Equal(adventure ? 1 : 0, active.WorldSnapshot.Vars.GetValueOrDefault("VAR_OLDALE_TOWN_STATE"));
+    }
+
+    [Fact]
+    public void RestoringAnOlderSaveDoesNotRunEditedEntry()
+    {
+        var active = Adapt(Project);
+        var before = EnterTown(new(active.Maps, Events), PlayerAvatar.Brendan, []);
+        var saved = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(before));
+        var map = Project.Maps.Single(m => m.Id == Town);
+        const string marker = "FLAG_TEST_MAP_REENTERED";
+        var revised = map with { OnTransition = map.OnTransition! with { VisitedFlag = marker } };
+        var edited = Adapt(Project with { Maps = Project.Maps.Select(m => m.Id == Town ? revised : m).ToArray() });
+        var game = EnterTown(edited, PlayerAvatar.Brendan, []);
+        Assert.Contains(marker, game.WorldSnapshot.Flags);
+        var restored = game.CreateGameSaveCandidate(saved, advanceBerryTime002: false);
+        for (int tick = 0; tick < 30; tick++) restored.Tick(null);
+        Assert.DoesNotContain(marker, restored.WorldSnapshot.Flags);
+        Assert.Contains("FLAG_VISITED_OLDALE_TOWN", restored.WorldSnapshot.Flags);
+        // El guardado ordena los actores por ID. Comparamos identidad y pose, no el orden de enumeración.
+        Assert.Equal(before.Actors.OrderBy(a => a.LocalId), restored.Actors.OrderBy(a => a.LocalId));
+    }
+
+    [Fact]
+    public void InvalidEntryActorFailsBeforeActivation()
+    {
+        var map = Project.Maps.Single(m => m.Id == Town);
+        var entry = map.OnTransition!;
+        var invalid = map with { OnTransition = entry with
+        {
+            Placements = [entry.Placements[0] with { Actor = "unknown" }]
+        }};
+        var project = Project with { Maps = Project.Maps.Select(m => m.Id == Town ? invalid : m).ToArray() };
+        Assert.Contains(NativeContentValidation.Validate(project, path =>
+            NativeContentFiles.ReadImage(Path.GetDirectoryName(Editable)!, path)), issue => issue.Code == "map-entry");
+        Assert.Contains("onTransition", Assert.Throws<InvalidDataException>(() => Adapt(project)).Message);
+    }
+
     [Fact]
     public void TownAndInteriorsPreservePublishedNavigationActorsAndScriptBindings()
     {
@@ -152,6 +221,15 @@ public sealed class OldaleCampaignTests
         NativeTraversalContent Mount(NativeProject project) =>
             NativeWorldAdapter.Adapt(project, routes.Fingerprint, maps, Events, scopeProgressToPackage: true);
         var mounted = Mount(routes.Project);
+        Assert.EndsWith("/onTransition", mounted.Events.PrepareScript("Route103_OnTransition").SourcePath);
+        foreach (var script in new[] { "Route101_EventScript_Youngster", "Route101_EventScript_Boy", "Route103_EventScript_Boy" })
+        {
+            var native = mounted.Events.PrepareScript(script);
+            var source = Events.PrepareScript(script);
+            Assert.StartsWith("forge://", native.SourcePath);
+            Assert.Equal(source.Operations.Select(op => (op.Code, op.Argument)),
+                native.Operations.Select(op => (op.Code, op.Argument)));
+        }
         foreach (var source in maps)
         {
             var area = ForgeWorkspace.Map(routes.Project, source.Id);

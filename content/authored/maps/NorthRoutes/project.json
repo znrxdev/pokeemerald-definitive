@@ -2731,12 +2731,21 @@
           "id": "Route101_EventScript_Youngster",
           "actions": [
             {
+              "action": "facePlayer",
+              "actor": "LOCALID_1"
+            },
+            {
               "action": "say",
-              "text": "If POK\u00E9MON get tired, take them to\\na POK\u00E9MON CENTER.\\pThere\u0027s a POK\u00E9MON CENTER in OLDALE\\nTOWN right close by."
+              "text": "If POK\u00e9MON get tired, take them to\\na POK\u00e9MON CENTER.\\pThere\u0027s a POK\u00e9MON CENTER in OLDALE\\nTOWN right close by.",
+              "textId": "Route101_Text_TakeTiredPokemonToPokeCenter"
+            },
+            {
+              "action": "closeDialogue"
             }
           ],
-          "campaignScript": "Route101_EventScript_Youngster",
-          "campaignDialogue": "Route101_Text_TakeTiredPokemonToPokeCenter"
+          "story": {
+            "flags": []
+          }
         },
         {
           "id": "Route101_EventScript_BirchsBag",
@@ -2760,12 +2769,21 @@
           "id": "Route101_EventScript_Boy",
           "actions": [
             {
+              "action": "facePlayer",
+              "actor": "LOCALID_6"
+            },
+            {
               "action": "say",
-              "text": "Wild POK\u00E9MON will jump out at you in\\ntall grass.\\pIf you want to catch POK\u00E9MON, you have\\nto go into the tall grass and search."
+              "text": "Wild POK\u00e9MON will jump out at you in\\ntall grass.\\pIf you want to catch POK\u00e9MON, you have\\nto go into the tall grass and search.",
+              "textId": "Route101_Text_WildPokemonInTallGrass"
+            },
+            {
+              "action": "closeDialogue"
             }
           ],
-          "campaignScript": "Route101_EventScript_Boy",
-          "campaignDialogue": "Route101_Text_WildPokemonInTallGrass"
+          "story": {
+            "flags": []
+          }
         }
       ]
     },
@@ -8077,6 +8095,21 @@
       ],
       "campaignMusic": "MUS_ROUTE101",
       "campaignBase": "Route103",
+      "onTransition": {
+        "placements": [],
+        "variables": [],
+        "avatarGraphics": {
+          "actor": "LOCALID_ROUTE103_RIVAL",
+          "forBrendan": {
+            "id": 105,
+            "symbol": "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL"
+          },
+          "forMay": {
+            "id": 100,
+            "symbol": "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL"
+          }
+        }
+      },
       "inheritedActors": [
         {
           "id": "LOCALID_1",
@@ -10012,12 +10045,21 @@
           "id": "Route103_EventScript_Boy",
           "actions": [
             {
+              "action": "facePlayer",
+              "actor": "LOCALID_10"
+            },
+            {
               "action": "say",
-              "text": "My POK\u00E9MON is staggeringly tired\u2026\\nI should have brought a POTION\u2026"
+              "text": "My POK\u00e9MON is staggeringly tired\u2026\\nI should have brought a POTION\u2026",
+              "textId": "Route103_Text_ShouldHaveBroughtPotion"
+            },
+            {
+              "action": "closeDialogue"
             }
           ],
-          "campaignScript": "Route103_EventScript_Boy",
-          "campaignDialogue": "Route103_Text_ShouldHaveBroughtPotion"
+          "story": {
+            "flags": []
+          }
         }
       ]
     }

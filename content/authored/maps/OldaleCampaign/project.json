@@ -3557,6 +3557,35 @@
       ],
       "campaignMusic": "MUS_OLDALE",
       "campaignBase": "OldaleTown",
+      "onTransition": {
+        "visitedFlag": "FLAG_VISITED_OLDALE_TOWN",
+        "placements": [
+          {
+            "actor": "LOCALID_FOOTPRINTS_MAN",
+            "at": { "x": 1, "y": 11 },
+            "facing": "left",
+            "untilFlag": "FLAG_ADVENTURE_STARTED"
+          },
+          {
+            "actor": "LOCALID_OLDALE_MART_EMPLOYEE",
+            "at": { "x": 13, "y": 14 },
+            "facing": "down",
+            "untilFlag": "FLAG_RECEIVED_POTION_OLDALE"
+          }
+        ],
+        "variables": [
+          {
+            "variable": "VAR_OLDALE_TOWN_STATE",
+            "value": 1,
+            "whenFlag": "FLAG_ADVENTURE_STARTED"
+          }
+        ],
+        "avatarGraphics": {
+          "actor": "LOCALID_OLDALE_RIVAL",
+          "forBrendan": { "id": 105, "symbol": "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL" },
+          "forMay": { "id": 100, "symbol": "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL" }
+        }
+      },
       "elevations": [
         0,
         0,
@@ -4306,20 +4335,391 @@
         },
         {
           "id": "OldaleTown_EventScript_Rival",
-          "actions": [],
-          "campaignScript": "OldaleTown_EventScript_Rival",
-          "scene": {
-            "lines": {
-              "OldaleTown_Text_MayLetsGoBack": "MAY: {PLAYER}{KUN}!\\nOver here!\\lLet\u0027s hurry home!",
-              "OldaleTown_Text_BrendanLetsGoBack": "BRENDAN: I\u0027m heading back to my dad\u0027s\\nLAB now.\\l{PLAYER}, you should hustle back, too."
+          "actions": [
+            {
+              "action": "facePlayer",
+              "actor": "LOCALID_OLDALE_RIVAL"
             },
-            "walks": {
-              "OldaleTown_Movement_RivalExit": [
+            {
+              "action": "ifVariable",
+              "variable": "$playerGender",
+              "value": 0,
+              "then": [
                 {
-                  "direction": "down",
-                  "tiles": 6
+                  "action": "say",
+                  "text": "MAY: {PLAYER}{KUN}!\\nOver here!\\lLet\u0027s hurry home!",
+                  "textId": "OldaleTown_Text_MayLetsGoBack"
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "BRENDAN: I\u0027m heading back to my dad\u0027s\\nLAB now.\\l{PLAYER}, you should hustle back, too.",
+                  "textId": "OldaleTown_Text_BrendanLetsGoBack"
                 }
               ]
+            },
+            {
+              "action": "closeDialogue"
+            },
+            {
+              "action": "ifVariable",
+              "variable": "$playerFacing",
+              "value": 1,
+              "then": [
+                {
+                  "action": "move",
+                  "actor": "LOCALID_OLDALE_RIVAL",
+                  "path": [
+                    {
+                      "direction": "down",
+                      "tiles": 6
+                    }
+                  ],
+                  "connectedMap": "MAP_ROUTE101"
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "parallelMovement",
+                  "movements": [
+                    {
+                      "actor": "LOCALID_OLDALE_RIVAL",
+                      "path": [
+                        {
+                          "direction": "down",
+                          "tiles": 6
+                        }
+                      ],
+                      "connectedMap": "MAP_ROUTE101"
+                    },
+                    {
+                      "actor": "PLAYER",
+                      "path": [],
+                      "startDelayTicks": 12,
+                      "finishFacing": "down"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "action": "setActorVisible",
+              "actor": "LOCALID_OLDALE_RIVAL",
+              "visible": false
+            },
+            {
+              "action": "wait",
+              "ticks": 96
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_OLDALE_RIVAL_STATE",
+              "value": 2
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_HIDE_OLDALE_TOWN_RIVAL"
+            }
+          ],
+          "story": {
+            "flags": [
+              "FLAG_HIDE_OLDALE_TOWN_RIVAL"
+            ],
+            "variables": [
+              "VAR_OLDALE_RIVAL_STATE"
+            ]
+          }
+        },
+        {
+          "id": "OldaleTown_EventScript_RivalTrigger1",
+          "actions": [
+            {
+              "action": "move",
+              "actor": "LOCALID_OLDALE_RIVAL",
+              "path": [
+                {
+                  "direction": "left",
+                  "tiles": 2
+                }
+              ]
+            },
+            {
+              "action": "move",
+              "actor": "PLAYER",
+              "path": [],
+              "startDelayTicks": 0,
+              "finishFacing": "right"
+            },
+            {
+              "action": "ifVariable",
+              "variable": "$playerGender",
+              "value": 0,
+              "then": [
+                {
+                  "action": "say",
+                  "text": "MAY: {PLAYER}{KUN}!\\nOver here!\\lLet\u0027s hurry home!",
+                  "textId": "OldaleTown_Text_MayLetsGoBack"
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "BRENDAN: I\u0027m heading back to my dad\u0027s\\nLAB now.\\l{PLAYER}, you should hustle back, too.",
+                  "textId": "OldaleTown_Text_BrendanLetsGoBack"
+                }
+              ]
+            },
+            {
+              "action": "closeDialogue"
+            },
+            {
+              "action": "parallelMovement",
+              "movements": [
+                {
+                  "actor": "LOCALID_OLDALE_RIVAL",
+                  "path": [
+                    {
+                      "direction": "down",
+                      "tiles": 6
+                    }
+                  ],
+                  "connectedMap": "MAP_ROUTE101"
+                },
+                {
+                  "actor": "PLAYER",
+                  "path": [],
+                  "startDelayTicks": 12,
+                  "finishFacing": "down"
+                }
+              ]
+            },
+            {
+              "action": "setActorVisible",
+              "actor": "LOCALID_OLDALE_RIVAL",
+              "visible": false
+            },
+            {
+              "action": "wait",
+              "ticks": 96
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_OLDALE_RIVAL_STATE",
+              "value": 2
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_HIDE_OLDALE_TOWN_RIVAL"
+            }
+          ],
+          "story": {
+            "flags": [
+              "FLAG_HIDE_OLDALE_TOWN_RIVAL"
+            ],
+            "variables": [
+              "VAR_OLDALE_RIVAL_STATE"
+            ],
+            "step": {
+              "at": {
+                "x": 8,
+                "y": 19
+              },
+              "variable": "VAR_OLDALE_RIVAL_STATE",
+              "value": 1
+            }
+          }
+        },
+        {
+          "id": "OldaleTown_EventScript_RivalTrigger2",
+          "actions": [
+            {
+              "action": "move",
+              "actor": "LOCALID_OLDALE_RIVAL",
+              "path": [
+                {
+                  "direction": "left",
+                  "tiles": 1
+                }
+              ]
+            },
+            {
+              "action": "move",
+              "actor": "PLAYER",
+              "path": [],
+              "startDelayTicks": 0,
+              "finishFacing": "right"
+            },
+            {
+              "action": "ifVariable",
+              "variable": "$playerGender",
+              "value": 0,
+              "then": [
+                {
+                  "action": "say",
+                  "text": "MAY: {PLAYER}{KUN}!\\nOver here!\\lLet\u0027s hurry home!",
+                  "textId": "OldaleTown_Text_MayLetsGoBack"
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "BRENDAN: I\u0027m heading back to my dad\u0027s\\nLAB now.\\l{PLAYER}, you should hustle back, too.",
+                  "textId": "OldaleTown_Text_BrendanLetsGoBack"
+                }
+              ]
+            },
+            {
+              "action": "closeDialogue"
+            },
+            {
+              "action": "parallelMovement",
+              "movements": [
+                {
+                  "actor": "LOCALID_OLDALE_RIVAL",
+                  "path": [
+                    {
+                      "direction": "down",
+                      "tiles": 6
+                    }
+                  ],
+                  "connectedMap": "MAP_ROUTE101"
+                },
+                {
+                  "actor": "PLAYER",
+                  "path": [],
+                  "startDelayTicks": 12,
+                  "finishFacing": "down"
+                }
+              ]
+            },
+            {
+              "action": "setActorVisible",
+              "actor": "LOCALID_OLDALE_RIVAL",
+              "visible": false
+            },
+            {
+              "action": "wait",
+              "ticks": 96
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_OLDALE_RIVAL_STATE",
+              "value": 2
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_HIDE_OLDALE_TOWN_RIVAL"
+            }
+          ],
+          "story": {
+            "flags": [
+              "FLAG_HIDE_OLDALE_TOWN_RIVAL"
+            ],
+            "variables": [
+              "VAR_OLDALE_RIVAL_STATE"
+            ],
+            "step": {
+              "at": {
+                "x": 9,
+                "y": 19
+              },
+              "variable": "VAR_OLDALE_RIVAL_STATE",
+              "value": 1
+            }
+          }
+        },
+        {
+          "id": "OldaleTown_EventScript_RivalTrigger3",
+          "actions": [
+            {
+              "action": "face",
+              "actor": "LOCALID_OLDALE_RIVAL",
+              "direction": "left"
+            },
+            {
+              "action": "move",
+              "actor": "PLAYER",
+              "path": [],
+              "startDelayTicks": 0,
+              "finishFacing": "right"
+            },
+            {
+              "action": "ifVariable",
+              "variable": "$playerGender",
+              "value": 0,
+              "then": [
+                {
+                  "action": "say",
+                  "text": "MAY: {PLAYER}{KUN}!\\nOver here!\\lLet\u0027s hurry home!",
+                  "textId": "OldaleTown_Text_MayLetsGoBack"
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "BRENDAN: I\u0027m heading back to my dad\u0027s\\nLAB now.\\l{PLAYER}, you should hustle back, too.",
+                  "textId": "OldaleTown_Text_BrendanLetsGoBack"
+                }
+              ]
+            },
+            {
+              "action": "closeDialogue"
+            },
+            {
+              "action": "parallelMovement",
+              "movements": [
+                {
+                  "actor": "LOCALID_OLDALE_RIVAL",
+                  "path": [
+                    {
+                      "direction": "down",
+                      "tiles": 6
+                    }
+                  ],
+                  "connectedMap": "MAP_ROUTE101"
+                },
+                {
+                  "actor": "PLAYER",
+                  "path": [],
+                  "startDelayTicks": 12,
+                  "finishFacing": "down"
+                }
+              ]
+            },
+            {
+              "action": "setActorVisible",
+              "actor": "LOCALID_OLDALE_RIVAL",
+              "visible": false
+            },
+            {
+              "action": "wait",
+              "ticks": 96
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_OLDALE_RIVAL_STATE",
+              "value": 2
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_HIDE_OLDALE_TOWN_RIVAL"
+            }
+          ],
+          "story": {
+            "flags": [
+              "FLAG_HIDE_OLDALE_TOWN_RIVAL"
+            ],
+            "variables": [
+              "VAR_OLDALE_RIVAL_STATE"
+            ],
+            "step": {
+              "at": {
+                "x": 10,
+                "y": 19
+              },
+              "variable": "VAR_OLDALE_RIVAL_STATE",
+              "value": 1
             }
           }
         }

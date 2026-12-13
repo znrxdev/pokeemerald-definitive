@@ -15,6 +15,37 @@ public partial class TraversalHost
             _session.Catalogue.Maps.Count(map => map.AdaptedByPackage == town.AdaptedByPackage) != 5)
             throw new InvalidOperationException("Expected the complete Oldale campaign package.");
 
+        if (mode == "oldale-rival")
+        {
+            await WaitForge(() => _session.SaveBlockedReason is null, "restore the starter save");
+            _overworldOwner!.EnableDeveloperAccess();
+            try { _session.PrepareOldaleRivalVisit(8); }
+            finally { _overworldOwner.DisableDeveloperAccess(); }
+            var events = _session.Events!;
+            await WaitForge(() => _session.SaveBlockedReason is null, "settle the Oldale visit");
+            Inject(nameof(Facing.Down));
+            await WaitForge(() => events.IsActive, "step onto the first rival trigger");
+            Inject(null);
+            await WaitForge(() => events.Snapshot.Dialogue is not null, "see the rival approach");
+            await AcknowledgeForgeDialogue(events.Snapshot.Dialogue!.RawText, "rival-greeting", settle: false);
+            await WaitForge(() => events.MovementPoses.Any(pose =>
+                pose.ObjectId == "LOCALID_OLDALE_RIVAL" && pose.To.Y == 22), "cross the Route 101 connection");
+            await CaptureForgeViewport("rival-departure");
+            await WaitForge(() => !events.IsActive && _session.SaveBlockedReason is null &&
+                !events.RequiresNeutralInput, "release the rival scene", 600);
+            if (_session.WorldSnapshot.Vars.GetValueOrDefault("VAR_OLDALE_RIVAL_STATE") != 2 ||
+                !_session.WorldSnapshot.Flags.Contains("FLAG_HIDE_OLDALE_TOWN_RIVAL") ||
+                _session.Actors.Any(actor => actor.LocalId == "LOCALID_OLDALE_RIVAL"))
+                throw new InvalidOperationException("Rival departure did not commit.");
+            await ForgeStep(Facing.Right);
+            if (events.IsActive) throw new InvalidOperationException("The next trigger repeated the scene.");
+            await CaptureForgeViewport("rival-return");
+            GD.Print("OLDALE_PASS oldale-rival");
+            _sourceSounds005?.PrepareProcessShutdown005();
+            GetTree().Quit();
+            return;
+        }
+
         if (mode is "oldale-tour" or "oldale-tour-reload")
         {
             await ProveMartTour(mode == "oldale-tour-reload");

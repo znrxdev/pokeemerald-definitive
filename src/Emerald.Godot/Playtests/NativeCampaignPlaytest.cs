@@ -11,7 +11,7 @@ internal static class NativeCampaignPlaytest
         string phase = option[Prefix.Length..];
         var root = new DirectoryInfo(Path.GetTempPath()).Parent;
         string? evidence = args.SingleOrDefault(argument => argument.StartsWith("--evidence-dir=", StringComparison.Ordinal))?[15..];
-        bool oldale = phase is "oldale-visit" or "oldale-reload" or "oldale-services" or "oldale-services-reload"
+        bool oldale = phase is "oldale-rival" or "oldale-visit" or "oldale-reload" or "oldale-services" or "oldale-services-reload"
             or "oldale-tour" or "oldale-tour-reload";
         bool rustboro = phase is "rustboro-services" or "rustboro-services-reload";
         string required = rustboro ? "campaign-rustborosupplycoop" : oldale ? "campaign-oldaletown" : "forge-creekside-composition";
