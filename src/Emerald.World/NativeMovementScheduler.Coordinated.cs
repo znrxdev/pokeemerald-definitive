@@ -2,7 +2,7 @@ namespace Emerald.World;
 
 public sealed partial class NativeMovementScheduler
 {
-    private readonly record struct Departure(MapFramePoint From, MapFramePoint To, int TicksLeft);
+    private readonly record struct Departure(MapFramePoint From, MapFramePoint To, int TicksLeft, bool KeepsHomeTile);
     private readonly Dictionary<string, Departure> _departures = new(StringComparer.Ordinal);
 
     private static MapFramePoint Destination(MapFramePoint from, Facing direction, int distance) =>
@@ -38,7 +38,12 @@ public sealed partial class NativeMovementScheduler
                     from == other.To && remaining > other.TicksLeft)
                     throw WalkFailure(request, state, $"Conflicting arrival time with {actor}.");
             }
-            _departures.Add(request.ObjectId, new(from, to, remaining));
+            // Al cruzar el borde solo se mueve la pose. La casilla que mantiene
+            // el registro del NPC no puede recibir a otro participante del grupo.
+            bool keepsHomeTile = state.Program.ConnectedMap is not null &&
+                _world.Maps.Find(from.Map) is { } home && home.Cell(from.X, from.Y) is not null &&
+                home.Cell(to.X, to.Y) is null;
+            _departures.Add(request.ObjectId, new(from, to, remaining, keepsHomeTile));
         }
     }
 }

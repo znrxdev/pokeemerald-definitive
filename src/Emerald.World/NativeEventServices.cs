@@ -81,6 +81,12 @@ public sealed class NoopEventHostService : IEventHostService
     public void ReleaseAll() { }
 }
 
+public interface IEventEmotes
+{
+    void Show(string executionId, string actor, string expression);
+    bool IsActive(string executionId, string actor);
+}
+
 public interface IAuthoredPartyEvents
 {
     bool TryGiveItem(ushort item, ushort quantity, string? receipt = null);
@@ -100,6 +106,7 @@ public sealed class NativeEventServices
     public IEventWarpService? Warps {get;}
     public ISourceSpecialService? Specials {get;}
     public SourceFanfareService067? Fanfare {get;}
+    public IEventEmotes? Emotes { get; init; }
     public IAuthoredPartyEvents? Authored { get; init; }
     public EventContentCatalog? Content { get; init; }
 

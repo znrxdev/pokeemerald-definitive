@@ -1,11 +1,11 @@
 
 namespace Emerald.World;
 
-public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry, AuthoredGiveItem, AuthoredHealParty, AuthoredMove, AuthoredActorVisibility }
+public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry, AuthoredGiveItem, AuthoredHealParty, AuthoredMove, AuthoredActorVisibility, Emote }
 public enum SourceComparisonOperator : byte { LessThan, Equal, GreaterThan, LessThanOrEqual, GreaterThanOrEqual, NotEqual }
 public readonly record struct EventOperation(EventOpCode Code, string Argument = "", int Value = 0, string Target = "PLAYER", int Value2 = 0, string Argument2 = "");
 public readonly record struct EventTrace(int Pc, EventOpCode Code, string Argument, WorldEventPhase Phase);
-public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled, SuspendedForDoor, SuspendedForWarp, SuspendedForSpecial, SuspendedForText, SuspendedForSound }
+public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled, SuspendedForDoor, SuspendedForWarp, SuspendedForSpecial, SuspendedForText, SuspendedForSound, SuspendedForEmote }
 
 public sealed class EventContext
 {
@@ -51,6 +51,7 @@ public sealed class EventScriptExecutor
     private readonly IReadOnlyList<EventOperation> _operations;
     private int _pc;
     private int? _soundWaitPc;
+    private string? _waitingEmote;
     public EventContext Context { get; } = new();
     public string ExecutionId { get; }
     private readonly bool _externalMovementClock;
@@ -80,6 +81,12 @@ public sealed class EventScriptExecutor
             if (_pc >= _operations.Count || !RetainsAcknowledgedMessage(_operations[_pc]))
                 services.Dialogue.Close();
             Context.Phase = WorldEventPhase.Running;
+        }
+        if (_waitingEmote is { } actor)
+        {
+            if (services?.Emotes is null) throw new InvalidOperationException("Emote service unavailable.");
+            if (services.Emotes.IsActive(ExecutionId, actor)) return;
+            _waitingEmote = null;
         }
         if (Context.Phase == WorldEventPhase.SuspendedForDelay && Context.DelayRemaining > 0)
         {
@@ -610,6 +617,15 @@ public sealed class EventScriptExecutor
                     services.Movement.Face(ExecutionId, faceTarget, faceDirection);
                     _pc++;
                     break;
+                case EventOpCode.Emote:
+                    if (services?.Emotes is null) throw new InvalidOperationException("Emote service unavailable.");
+                    string targetActor = ResolveObjectTarget(op.Target);
+                    services.Emotes.Show(ExecutionId, targetActor, op.Argument);
+                    _pc++;
+                    if (op.Value == 0) break;
+                    _waitingEmote = targetActor;
+                    Context.Phase = WorldEventPhase.SuspendedForEmote;
+                    return;
                 case EventOpCode.FacePlayer:
                     if (world is null || services?.Movement is null || services.Objects is null)
                         throw new InvalidOperationException("FacePlayer requires world, movement and object services.");

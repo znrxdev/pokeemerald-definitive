@@ -26,7 +26,7 @@ public sealed partial class WorldEventSession
     private readonly NativeEventServices _services;
     private readonly NativeMovementScheduler _movement;
     private readonly SourceSceneSpecials? _specials;
-    private readonly SourceFieldEffectSession _effects = new();
+    private readonly SourceFieldEffectSession _effects;
     private readonly List<EventLifecycleSignal> _signals = [];
 
     private EventScriptExecutor? _executor;
@@ -63,7 +63,7 @@ public sealed partial class WorldEventSession
     public CampaignMenuSession001? Menus001 => _specials?.Menus001;
     public WallyTutorialSession002? WallyTutorial002 => _specials?.WallyTutorial002;
     public bool BerryWateringActive002 => _specials?.BerryWateringActive002 == true;
-    public IReadOnlyList<SourceEmotePose> Emotes => _effects.Poses.ToArray();
+    public IReadOnlyList<SourceEmotePose> Emotes => _effects.Poses;
     public float SceneDarkness => _specials?.Darkness ?? 0;
     internal void HoldWhiteoutBlack() => _specials!.HoldWhiteoutBlack();
     public FieldRegionMapSnapshot008? FieldRegionMap008 => _specials?.RegionMap008?.Snapshot;
@@ -82,6 +82,7 @@ public sealed partial class WorldEventSession
         options ??= new();
         _world = world;
         _objects = objects;
+        _effects = new(world, objects);
         _content = content;
         _dialogue = new(content, world, options);
         _movement = new(world, objects);
@@ -108,6 +109,7 @@ public sealed partial class WorldEventSession
             TrainerBattles, Doors, Sounds, warps, _specials, Fanfare)
         {
             Content = content,
+            Emotes = _effects,
             Authored = content.HasAuthoredPrograms ? new AuthoredPartyEvents(state ??
                 throw new InvalidOperationException("Authored events require an Application state owner."), world) : null
         };
@@ -163,7 +165,7 @@ public sealed partial class WorldEventSession
             return;
         }
 
-        _effects.Tick(tick, _world.CurrentMap, _objects, _movement.Signals);
+        _effects.Tick(tick, _movement.Signals);
         if (Menus001 is { EventOwned: true } eventMenu)
             eventMenu.TickSourceUi005();
         if (!IsActive)
@@ -183,7 +185,7 @@ public sealed partial class WorldEventSession
         {
             _movement.AdvanceClock(executor.ExecutionId, tick);
             // Movement can emit emotes in this tick after the first pass over effects.
-            _effects.Tick(tick, _world.CurrentMap, _objects, _movement.Signals);
+            _effects.Tick(tick, _movement.Signals);
             if (Doors?.OwnedBy102(executor.ExecutionId) == true)
                 Doors.AdvanceClock(executor.ExecutionId, tick);
 
@@ -206,6 +208,7 @@ public sealed partial class WorldEventSession
         WorldEventPhase.SuspendedForSpecial or
         WorldEventPhase.SuspendedForFanfare or
         WorldEventPhase.SuspendedForText or
+        WorldEventPhase.SuspendedForEmote or
         WorldEventPhase.SuspendedForSound;
 
     public void TickFieldMenuFrame005()

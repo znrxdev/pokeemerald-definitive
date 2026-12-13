@@ -393,9 +393,7 @@ public sealed partial class WorldState
         // Warps are discovered but unsupported destinations must never teleport or mutate narrative state.
         if (!supportedWarp && target.Warps.Any(w => w.X == x && w.Y == y))
             return Block(WorldMovementBlockReason.UnsupportedDestination);
-        if (IsDynamicObjectBlocked(target.Id, (ushort)x, (ushort)y) || ((_sourceObjectsActive || target.Id != CurrentMap) && target.Objects.Any(o =>
-                o.X == x && o.Y == y && IsSourceObjectVisible(target.Id, o.LocalId) &&
-                (o.Flag == "0" || !HasFlag(o.Flag)) && TerrainRules.ElevationsMeet(Elevation, o.Elevation))))
+        if (IsWalkOccupied(target, x, y, Elevation))
             return Block(WorldMovementBlockReason.Object);
         var previous = Position;
         CurrentMap = target.Id;
@@ -416,6 +414,15 @@ public sealed partial class WorldState
         LastMovementBlockReason = reason;
         return WorldMovementResult.BlockedByBoundary;
     }
+
+    internal bool IsWalkOccupied(WorldMap target, int x, int y, byte elevation) =>
+        IsDynamicObjectBlocked(target.Id, (ushort)x, (ushort)y) ||
+        ((_sourceObjectsActive || target.Id != CurrentMap) && target.Objects.Any(o =>
+            o.X == x && o.Y == y && IsSourceObjectVisible(target.Id, o.LocalId) &&
+            (o.AuthoredVisibility is { } condition
+                ? HasFlag(condition.Flag) == condition.Value
+                : o.Flag == "0" || !HasFlag(o.Flag)) &&
+            TerrainRules.ElevationsMeet(elevation, o.Elevation)));
 
     internal bool IsDynamicObjectBlocked(string map, ushort x, ushort y)
     {

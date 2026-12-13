@@ -265,7 +265,7 @@ public sealed class EventContentCatalog
 
     public static bool SupportedOperation(EventOpCode code) => code is
         EventOpCode.LockAll or EventOpCode.ReleaseAll or EventOpCode.Message or EventOpCode.CloseMessage or
-        EventOpCode.Face or EventOpCode.FacePlayer or EventOpCode.SetVar or EventOpCode.CopyVar or EventOpCode.AddVar or
+        EventOpCode.Emote or EventOpCode.Face or EventOpCode.FacePlayer or EventOpCode.SetVar or EventOpCode.CopyVar or EventOpCode.AddVar or
         EventOpCode.SubVar or EventOpCode.SetFlag or EventOpCode.ClearFlag or EventOpCode.BranchIf or EventOpCode.BranchIfNot or
         EventOpCode.BranchIfFlagSet or EventOpCode.BranchIfFlagUnset or EventOpCode.Compare or EventOpCode.BranchIfComparison or
         EventOpCode.Call or EventOpCode.CallIfComparison or EventOpCode.CallIfFlagSet or EventOpCode.CallIfFlagUnset or

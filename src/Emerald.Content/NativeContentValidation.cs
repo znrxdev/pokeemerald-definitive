@@ -168,6 +168,8 @@ public static partial class NativeContentValidation
             return;
         }
         var actors = Index(map.Actors, x => x.Id, $"{at}/actors", error);
+        if (map.OnTransition is not null && EntryError(map) is { } issue)
+            error("map-entry", $"{at}/onTransition", issue);
         if (map.InheritedActors is { } retained)
         {
             string path = at + "/inheritedActors";
@@ -294,9 +296,11 @@ public static partial class NativeContentValidation
                 continue;
             }
             if (entry.Story is { } story && (map.CampaignBase is null ||
-                !actors.Values.Any(actor => actor.Event == entry.Id) ||
+                (story.Step is null && !actors.Values.Any(actor => actor.Event == entry.Id)) ||
+                (story.Step is { } step && (!map.Contains(step.At) || story.Variables?.Contains(step.Variable) != true)) ||
+                story.Variables?.Any(id => !IsCatalogId(id ?? "", "VAR_")) == true ||
                 story.Flags is null || story.Flags.Any(flag => !IsCatalogId(flag ?? "", "FLAG_"))))
-                error("story", $"{at}/events/{entry.Id}", "Use an original campaign actor and valid campaign flag IDs.");
+                error("story", $"{at}/events/{entry.Id}", "Bind a campaign actor or step with valid campaign flag and variable IDs.");
             int budget = 128;
             ValidateActions(entry.Actions, $"{at}/events/{entry.Id}", actors, trainers, error, 1, ref budget, entry.Story is not null);
         }
@@ -431,6 +435,12 @@ public static partial class NativeContentValidation
             string location = $"{at}/{index}";
             switch (actions[index])
             {
+                case EmoteAction emote:
+                    if (emote.Actor != "PLAYER" && (emote.Actor is null || !actors.ContainsKey(emote.Actor)))
+                        error("emote-actor", location + "/actor", $"Unknown expression target '{emote.Actor}'. Choose PLAYER or an actor on this map.");
+                    if (emote.Expression != EmoteExpression.Exclamation)
+                        error("emote-expression", location + "/expression", "Only the exclamation expression is supported.");
+                    break;
                 case FacePlayerAction face when face.Actor is not null && actors.ContainsKey(face.Actor):
                 case RestoreFacingAction restore when restore.Actor is not null && actors.ContainsKey(restore.Actor):
                 case EndEventAction:
@@ -493,6 +503,7 @@ public static partial class NativeContentValidation
                         ValidateActions(other, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget, story);
                     break;
                 case IfVariableAction branch when IsId(branch.Variable) ||
+                    branch is { Variable: "$playerGender", Value: <= 1 } ||
                     branch is { Variable: "$playerFacing", Value: >= 1 and <= 4 }:
                     ValidateActions(branch.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget, story);
                     if (branch.Otherwise is { } fallback)

@@ -126,6 +126,38 @@ public partial class TraversalHost
         return false;
     }
 
+    private void PresentEmotes(string map)
+    {
+        var poses = _session.Events?.Emotes ?? [];
+        if (poses.Count == 0 && _campaignEmotes.Count == 0) return;
+        var effects = poses.ToDictionary(e => $"{e.ExecutionId}:{e.ObjectId}:{e.StartTick}");
+        foreach (string key in _campaignEmotes.Keys.Where(k => !effects.ContainsKey(k)).ToArray())
+        {
+            _campaignEmotes[key].QueueFree();
+            _campaignEmotes.Remove(key);
+        }
+        foreach (var pair in effects)
+        {
+            if (!_campaignEmotes.TryGetValue(pair.Key, out var icon))
+            {
+                icon = new()
+                {
+                    Texture = GD.Load<Texture2D>("res://Effects066/exclamation.png"),
+                    ZIndex = 40,
+                    TextureFilter = TextureFilterEnum.Nearest
+                };
+                _viewport.AddChild(icon);
+                _campaignEmotes[pair.Key] = icon;
+            }
+            var effect = pair.Value;
+            var actor = effect.ObjectId == "PLAYER" ? _avatar : _npcs.GetValueOrDefault(effect.Map + ":" + effect.ObjectId);
+            icon.Visible = actor is { Visible: true } && effect.Map == map;
+            if (!icon.Visible || actor is null) continue;
+            int height = _campaignActorDefinitions.TryGetValue(actor, out var d) ? d.Height : 32;
+            icon.Position = (actor.Position + new Vector2(0, -height / 2f - 16 + effect.OffsetY)).Round();
+        }
+    }
+
     private void UpdateCampaignPresentation()
     {
         if (!_normalCampaign)
@@ -229,30 +261,7 @@ public partial class TraversalHost
         foreach (var change in _session.MetatileChanges)
             if (_drawnCampaignMetatiles.Add(change))
                 ApplySourceMetatile(change.Position.Map, change.Position.X, change.Position.Y, change.MetatileId);
-        var effects = (_session.Events?.Emotes ?? []).ToDictionary(e => $"{e.ExecutionId}:{e.ObjectId}:{e.StartTick}");
-        foreach (string key in _campaignEmotes.Keys.Where(k => !effects.ContainsKey(k)).ToArray())
-        {
-            _campaignEmotes[key].QueueFree();
-            _campaignEmotes.Remove(key);
-        }
-        foreach (var pair in effects)
-        {
-            if (!_campaignEmotes.TryGetValue(pair.Key, out var icon))
-            {
-                icon = new()
-                {
-                    Texture = GD.Load<Texture2D>("res://Effects066/exclamation.png"),
-                    ZIndex = 40,
-                    TextureFilter = TextureFilterEnum.Nearest
-                };
-                _viewport.AddChild(icon);
-                _campaignEmotes[pair.Key] = icon;
-            }
-            var effect = pair.Value;
-            var actor = effect.ObjectId == "PLAYER" ? _avatar : _npcs[effect.Map + ":" + effect.ObjectId];
-            int height = _campaignActorDefinitions.TryGetValue(actor, out var d) ? d.Height : 32;
-            icon.Position = actor.Position + new Vector2(0, -height / 2f - 16 + effect.OffsetY);
-        }
+        PresentEmotes(world.Map);
         var healing = _session.Events?.PokemonCenterHeal005;
         if (_centerHeal005 is not null)
         {

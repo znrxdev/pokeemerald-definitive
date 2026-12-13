@@ -6,6 +6,9 @@ namespace Emerald.World;
 
 public sealed record TimedMovementProgram(string Label, string SourcePath, string SourceSha256, SourceMovementInstruction[] Instructions)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ConnectedMap { get; init; }
+
     // Solo para diagnósticos. El reloj y las colisiones operan sobre las instrucciones individuales.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int[]? SegmentLengths { get; init; }

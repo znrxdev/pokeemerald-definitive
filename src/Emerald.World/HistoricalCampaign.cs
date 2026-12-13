@@ -95,6 +95,11 @@ public sealed class HistoricalCampaign
             scripts.AddRange(entries);
         }
 
+        // Los lotes compartidos aún aportan textos y otros guiones. Validamos la procedencia
+        // completa antes de excluir los programas que sustituye el paquete instalado.
+        if (nativeStories is { Count: > 0 })
+            merged = merged with { Events = merged.Events.Where(item => !nativeStories.Contains(item.Id)).ToArray() };
+
         string centers = Encoding.UTF8.GetString(ReadResource(manifest.CenterBindings));
         return new(bundles.ToArray(), merged, scripts.ToArray(), centers);
 

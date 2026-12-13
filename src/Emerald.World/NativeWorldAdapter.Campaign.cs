@@ -103,6 +103,12 @@ public static partial class NativeWorldAdapter
             }
         }
 
+        // Sustituir el programa conserva el disparador y su orden en la geometría original.
+        foreach (var entry in map.Events)
+            if (entry.Story?.Step is { } step && !source.CoordEvents.Any(trigger =>
+                trigger.Script == entry.Id && trigger.X == step.At.X && trigger.Y == step.At.Y &&
+                trigger.Variable == step.Variable && trigger.Value == step.Value))
+                throw new InvalidDataException($"{location}/events/{entry.Id}: campaign step or condition does not match.");
         var objects = AdaptCampaignActors(source, map, authored, bindings, location);
         foreach (var trigger in authored.CoordEvents)
         {

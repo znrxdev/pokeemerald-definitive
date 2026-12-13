@@ -61,6 +61,7 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "action")]
 [JsonDerivedType(typeof(SayAction), "say")]
+[JsonDerivedType(typeof(EmoteAction), "emote")]
 [JsonDerivedType(typeof(FacePlayerAction), "facePlayer")]
 [JsonDerivedType(typeof(RestoreFacingAction), "restoreFacing")]
 [JsonDerivedType(typeof(CloseDialogueAction), "closeDialogue")]
@@ -81,7 +82,18 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 [JsonDerivedType(typeof(GiveItemAction), "giveItem")]
 [JsonDerivedType(typeof(HealPartyAction), "healParty")]
 public abstract record NativeAction;
-public sealed record StoryBindings(string[] Flags);
+public sealed record StoryStep(NativePoint At, string Variable, ushort Value);
+public sealed record StoryBindings(string[] Flags)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string[]? Variables { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public StoryStep? Step { get; init; }
+}
+public enum EmoteExpression { Exclamation }
+public sealed record EmoteAction(string Actor, EmoteExpression Expression = EmoteExpression.Exclamation,
+    bool WaitForCompletion = true) : NativeAction;
 public sealed record FacePlayerAction(string Actor) : NativeAction;
 public sealed record RestoreFacingAction(string Actor) : NativeAction;
 public sealed record CloseDialogueAction : NativeAction;
@@ -131,6 +143,9 @@ public sealed record MoveActorAction : NativeAction
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeFacing? FinishFacing { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ConnectedMap { get; init; }
+
     [JsonIgnore]
     public int TicksPerTile => Speed switch { NativeWalkSpeed.Fast => 8, NativeWalkSpeed.Slow => 31, _ => 16 };
 
@@ -175,6 +190,8 @@ public sealed record MoveActorAction : NativeAction
 
     public string? ValidatePath()
     {
+        if (ConnectedMap is not null && (Actor == "PLAYER" || string.IsNullOrWhiteSpace(ConnectedMap)))
+            return "Choose an NPC and a neighboring map for a connected walk.";
         if (!Enum.IsDefined(Speed) || FinishFacing is { } facing && !Enum.IsDefined(facing))
             return "Choose a supported speed and final facing.";
         if (StartDelayTicks is < 0 or > WaitAction.MaxTicks)
@@ -184,6 +201,8 @@ public sealed record MoveActorAction : NativeAction
         if (Steps is not null)
             return Steps.Length is >= 1 and <= MaxSteps && Steps.All(Enum.IsDefined)
                 ? null : $"Provide 1 to {MaxSteps} cardinal steps.";
+        if (Path is { Length: 0 } && FinishFacing is not null && ConnectedMap is null)
+            return null;
         if (Path is not { Length: >= 1 and <= MaxSteps })
             return $"Provide 1 to {MaxSteps} movement segments.";
 
@@ -219,6 +238,8 @@ public sealed record NativeMap(string Id, string Name, int Width, int Height, st
     public NativeShop? Shop { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? CampaignBase { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeMapEntry? OnTransition { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public InheritedCampaignActor[]? InheritedActors { get; init; }
     [JsonConverter(typeof(ElevationArrayConverter))]

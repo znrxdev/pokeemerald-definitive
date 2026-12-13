@@ -59,6 +59,9 @@ public partial class TraversalHost
         var stories = packages.SelectMany(package => package.Project.Maps)
             .SelectMany(map => map.Events).Where(entry => entry.Story is not null)
             .Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var map in packages.SelectMany(package => package.Project.Maps))
+            if (map.OnTransition is not null)
+                stories.Add(map.CampaignBase + "_OnTransition");
         var history = HistoricalCampaign.Load(ReadEventResource, stories);
         var bundles = history.Bundles;
         var centers = ProjectPokemonCenters.Bind(maps, history.CenterBindings, bundles);

@@ -30,6 +30,8 @@ public static partial class NativeWorldAdapter
                 var source = integrated.GetValueOrDefault(map.Id);
                 integrated[map.Id] = AdaptCampaignMap(source, map, authored,
                     campaign, revisions, maps);
+                if (map.OnTransition is { } entryRules)
+                    programs.Add(CompileEntry(map, entryRules, project.Id, packageFingerprint));
                 foreach (var center in map.Events.Where(entry => entry.PokemonCenter is not null))
                     BindPokemonCenter(source!, map, center, campaign!, programs, dialogues, project.Id, packageFingerprint);
                 foreach (var conversation in map.Events.Where(entry => entry.ConditionalDialogue is not null))
@@ -189,6 +191,7 @@ public static partial class NativeWorldAdapter
         string progressPrefix, List<string?> sources, bool trainerSight = false,
         StoryBindings? story = null, Dictionary<string, string>? revisions = null)
     {
+        string Variable(string id) => story?.Variables?.Contains(id) == true ? id : VariableKey(progressPrefix + id);
         string Flag(string id) => story?.Flags.Contains(id) == true ? id : FlagKey(progressPrefix + id);
         string origin = location;
         for (int index = 0; index < actions.Length; index++)
@@ -197,6 +200,10 @@ public static partial class NativeWorldAdapter
             origin = trainerSight ? $"{location}/trainerSight" : $"{location}/{Address(index)}";
             switch (actions[index])
             {
+                case EmoteAction { Expression: EmoteExpression.Exclamation } emote:
+                    operations.Add(new(EventOpCode.Emote, Argument: "exclamation", Target: emote.Actor,
+                        Value: emote.WaitForCompletion ? 1 : 0));
+                    break;
                 case RestoreFacingAction restore:
                     operations.Add(new(EventOpCode.Face, "ORIGINAL", Target: restore.Actor));
                     break;
@@ -230,14 +237,21 @@ public static partial class NativeWorldAdapter
                     operations.Add(new(setFlag.Value ? EventOpCode.SetFlag : EventOpCode.ClearFlag, Flag(setFlag.Flag)));
                     break;
                 case SetVariableAction setVariable:
-                    operations.Add(new(EventOpCode.SetVar, VariableKey(progressPrefix + setVariable.Variable), setVariable.Value));
+                    operations.Add(new(EventOpCode.SetVar, Variable(setVariable.Variable), setVariable.Value));
                     break;
                 case IfFlagAction flag:
                     Branch(new(flag.Value ? EventOpCode.BranchIfFlagUnset : EventOpCode.BranchIfFlagSet, Flag(flag.Flag)),
                         flag.Then, flag.Otherwise);
                     break;
                 case IfVariableAction variable:
-                    string variableId = variable.Variable == "$playerFacing" ? "VAR_FACING" : VariableKey(progressPrefix + variable.Variable);
+                    if (variable.Variable == "$playerGender")
+                        operations.Add(new(EventOpCode.Special, "CheckPlayerGender"));
+                    string variableId = variable.Variable switch
+                    {
+                        "$playerFacing" => "VAR_FACING",
+                        "$playerGender" => "VAR_RESULT",
+                        _ => Variable(variable.Variable)
+                    };
                     Branch(new(EventOpCode.BranchIfNot, variableId, variable.Value), variable.Then, variable.Otherwise);
                     break;
                 case FaceActorAction face when face.Actor == "PLAYER" || map.Actors.Any(actor => actor.Id == face.Actor):
@@ -364,6 +378,7 @@ public static partial class NativeWorldAdapter
                 $"walk_in_place_faster_{ToFacing(facing).ToString().ToLowerInvariant()}"));
         return new TimedMovementProgram(label, origin, fingerprint, instructions.ToArray())
         {
+            ConnectedMap = move.ConnectedMap,
             InitialDelayCommands = prefix,
             SegmentLengths = move.Path?.Select(segment => segment.Tiles).ToArray()
         };
