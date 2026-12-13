@@ -109,7 +109,7 @@ public sealed partial class WorldEventSession
         {
             Content = content,
             Authored = content.HasAuthoredPrograms ? new AuthoredPartyEvents(state ??
-                throw new InvalidOperationException("Authored events require an Application state owner.")) : null
+                throw new InvalidOperationException("Authored events require an Application state owner."), world) : null
         };
         BindKeyItemUse002(state);
     }

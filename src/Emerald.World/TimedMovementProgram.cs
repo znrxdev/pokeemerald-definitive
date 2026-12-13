@@ -10,8 +10,14 @@ public sealed record TimedMovementProgram(string Label, string SourcePath, strin
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int[]? SegmentLengths { get; init; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int InitialDelayCommands { get; init; }
+
     internal string StepLocation(int index)
     {
+        if (index < InitialDelayCommands) return "startDelayTicks";
+        if (Instructions[index].Kind == SourceMovementKind.InPlace) return "finishFacing";
+        index -= InitialDelayCommands;
         if (SegmentLengths is null)
             return $"steps/{index}";
         int offset = index;
@@ -83,9 +89,13 @@ public static class TimedMovementProgramCodec
             program.Instructions is not { Length: >= 1 and <= 1024 })
             throw new InvalidDataException("Invalid movement provenance or size.");
 
+        if (program.InitialDelayCommands < 0 || program.InitialDelayCommands >= program.Instructions.Length ||
+            program.Instructions.Take(program.InitialDelayCommands).Any(step => step.Kind != SourceMovementKind.Delay))
+            throw new InvalidDataException("Invalid movement delay.");
         if (program.SegmentLengths is { } lengths &&
             (lengths.Length > program.Instructions.Length || lengths.Any(count => count <= 0) ||
-            lengths.Sum(count => (long)count) != program.Instructions.Length))
+            lengths.Sum(count => (long)count) + program.InitialDelayCommands +
+                (program.Instructions[^1].Kind == SourceMovementKind.InPlace ? 1 : 0) != program.Instructions.Length))
             throw new InvalidDataException("Movement segments do not match the prepared walk.");
 
         foreach (var instruction in program.Instructions)

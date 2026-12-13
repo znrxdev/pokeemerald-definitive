@@ -3,6 +3,7 @@
   "projects": [
     "maps/OldaleCampaign/project.json",
     "maps/PetalburgServices/project.json",
-    "maps/RustboroServices/project.json"
+    "maps/RustboroServices/project.json",
+    "maps/NorthRoutes/project.json"
   ]
 }

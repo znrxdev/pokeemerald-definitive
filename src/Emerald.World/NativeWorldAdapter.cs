@@ -38,25 +38,26 @@ public static partial class NativeWorldAdapter
                     BindScene(map, entry, campaign!, programs, revisions, project.Id, packageFingerprint);
             }
         }
-        if (revisions.Count > 0)
-            campaign = campaign!.WithDialogueText(revisions);
         var catalogue = new WorldMapCatalogue(integrated.Values);
         foreach (var map in project.Maps)
         {
             foreach (var entry in map.Events.Where(entry => entry.CampaignScript is null))
-                AddProgram(map, EventKey(map.Id, entry.Id), entry.Id, entry.Actions);
+                AddProgram(map, entry.Story is null ? EventKey(map.Id, entry.Id) : entry.Id,
+                    entry.Id, entry.Actions, story: entry.Story);
             foreach (var actor in map.Actors.Where(actor => actor.TrainerSight is not null))
             {
                 var revisit = map.Events.Single(entry => entry.Id == actor.Event);
                 AddProgram(map, TrainerSightEventKey(map.Id, actor.Id), $"actors/{actor.Id}", revisit.Actions, actor);
             }
         }
+        if (revisions.Count > 0)
+            campaign = campaign!.WithDialogueText(revisions, packageFingerprint);
         var trainers = (project.Trainers ?? []).ToDictionary(
             definition => AuthoredTrainerKey(project.Id, definition.Id),
             definition => new WorldAuthoredTrainer(definition, TrainerDefeatFlag(project.Id, definition.Id)), StringComparer.Ordinal);
         return new(catalogue, new(campaign, programs, dialogues, trainers));
 
-        void AddProgram(NativeMap map, string key, string path, NativeAction[] actions, NativeActor? trainer = null)
+        void AddProgram(NativeMap map, string key, string path, NativeAction[] actions, NativeActor? trainer = null, StoryBindings? story = null)
         {
             string location = $"forge://{project.Id}/{map.Id}/{path}";
             var operations = new List<EventOperation> { new(EventOpCode.LockAll) };
@@ -74,7 +75,7 @@ public static partial class NativeWorldAdapter
                 operations.Add(new(EventOpCode.End));
                 operations[defeated] = operations[defeated] with { Target = Address(operations.Count) };
             }
-            Lower(actions, operations, dialogues, project.Id, key, interaction, packageFingerprint, map, formatDialogue, progressPrefix, sources);
+            Lower(actions, operations, dialogues, project.Id, key, interaction, packageFingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions);
             operations.Add(new(EventOpCode.ReleaseAll));
             operations.Add(new(EventOpCode.End));
             if (operations.Count >= 4096) throw new InvalidDataException($"Authored event {key} exceeds the execution budget.");
@@ -185,8 +186,10 @@ public static partial class NativeWorldAdapter
 
     private static void Lower(NativeAction[] actions, List<EventOperation> operations, List<SourceDialogueEntry> dialogues,
         string package, string eventKey, string location, string fingerprint, NativeMap map, Func<string, string>? formatDialogue,
-        string progressPrefix, List<string?> sources, bool trainerSight = false)
+        string progressPrefix, List<string?> sources, bool trainerSight = false,
+        StoryBindings? story = null, Dictionary<string, string>? revisions = null)
     {
+        string Flag(string id) => story?.Flags.Contains(id) == true ? id : FlagKey(progressPrefix + id);
         string origin = location;
         for (int index = 0; index < actions.Length; index++)
         {
@@ -194,28 +197,62 @@ public static partial class NativeWorldAdapter
             origin = trainerSight ? $"{location}/trainerSight" : $"{location}/{Address(index)}";
             switch (actions[index])
             {
+                case RestoreFacingAction restore:
+                    operations.Add(new(EventOpCode.Face, "ORIGINAL", Target: restore.Actor));
+                    break;
+                case FacePlayerAction facePlayer:
+                    operations.Add(new(EventOpCode.FacePlayer, Target: facePlayer.Actor));
+                    break;
+                case EndEventAction:
+                    operations.Add(new(EventOpCode.ReleaseAll));
+                    operations.Add(new(EventOpCode.End));
+                    break;
+                case CloseDialogueAction:
+                    operations.Add(new(EventOpCode.CloseMessage));
+                    break;
+                case SceneMusicAction music:
+                    operations.Add(music.Track is null ? new(EventOpCode.FadeDefaultBgm) : new(EventOpCode.PlayBgm, music.Track));
+                    break;
+                case SayAction { TextId: { } id } line when story is not null:
+                    if (!id.StartsWith(map.CampaignBase + "_Text_", StringComparison.Ordinal))
+                        throw new InvalidDataException($"{origin}: invalid campaign text ID {id}.");
+                    if (!revisions!.TryAdd(id, line.Text) && revisions[id] != line.Text)
+                    {
+                        id = $"{id}:{Address(operations.Count)}";
+                        revisions.Add(id, line.Text);
+                    }
+                    operations.Add(new(EventOpCode.Message, id));
+                    break;
                 case SayAction say:
                     operations.Add(new(EventOpCode.Message, AddDialogue(say.Text, "text")));
                     break;
                 case SetFlagAction setFlag:
-                    operations.Add(new(setFlag.Value ? EventOpCode.SetFlag : EventOpCode.ClearFlag, FlagKey(progressPrefix + setFlag.Flag)));
+                    operations.Add(new(setFlag.Value ? EventOpCode.SetFlag : EventOpCode.ClearFlag, Flag(setFlag.Flag)));
                     break;
                 case SetVariableAction setVariable:
                     operations.Add(new(EventOpCode.SetVar, VariableKey(progressPrefix + setVariable.Variable), setVariable.Value));
                     break;
                 case IfFlagAction flag:
-                    Branch(new(flag.Value ? EventOpCode.BranchIfFlagUnset : EventOpCode.BranchIfFlagSet, FlagKey(progressPrefix + flag.Flag)),
+                    Branch(new(flag.Value ? EventOpCode.BranchIfFlagUnset : EventOpCode.BranchIfFlagSet, Flag(flag.Flag)),
                         flag.Then, flag.Otherwise);
                     break;
                 case IfVariableAction variable:
-                    Branch(new(EventOpCode.BranchIfNot, VariableKey(progressPrefix + variable.Variable), variable.Value), variable.Then, variable.Otherwise);
+                    string variableId = variable.Variable == "$playerFacing" ? "VAR_FACING" : VariableKey(progressPrefix + variable.Variable);
+                    Branch(new(EventOpCode.BranchIfNot, variableId, variable.Value), variable.Then, variable.Otherwise);
                     break;
                 case FaceActorAction face when face.Actor == "PLAYER" || map.Actors.Any(actor => actor.Id == face.Actor):
                     operations.Add(new(EventOpCode.Face, ToFacing(face.Direction).ToString(), Target: face.Actor));
                     break;
+                case WaitAction { Ticks: >= 1 and <= WaitAction.MaxTicks } wait:
+                    operations.Add(new(EventOpCode.Delay, Value: wait.Ticks));
+                    break;
+                case ParallelMovementAction { Movements.Length: >= 2 and <= ParallelMovementAction.MaxActors } group:
+                    for (int i = 0; i < group.Movements.Length; i++)
+                        StartWalk(group.Movements[i], $"{origin}/movements/{i}");
+                    operations.Add(new(EventOpCode.WaitMovementAll));
+                    break;
                 case MoveActorAction move:
-                    var movement = CompileWalk(move, $"{eventKey}:move:{Address(operations.Count)}", origin, fingerprint);
-                    operations.Add(new(EventOpCode.AuthoredMove, Target: move.Actor, Argument2: JsonSerializer.Serialize(movement)));
+                    StartWalk(move, origin);
                     operations.Add(new(EventOpCode.WaitMovementAll));
                     break;
                 case SetActorVisibleAction show:
@@ -240,11 +277,22 @@ public static partial class NativeWorldAdapter
                     break;
                 case GiveItemAction item when item.Item != 0 && Enum.IsDefined((ItemId)item.Item) && item.Quantity != 0:
                     int give = operations.Count;
-                    operations.Add(new(EventOpCode.AuthoredGiveItem, Value: item.Item, Value2: item.Quantity));
+                    operations.Add(new(EventOpCode.AuthoredGiveItem, item.Receipt is null ? "" : "story:" + item.Receipt,
+                        Value: item.Item, Value2: item.Quantity));
+                    if (item.Receipt is not null)
+                    {
+                        operations.Add(new(EventOpCode.PlayFanfare, "MUS_OBTAIN_ITEM"));
+                        operations.Add(new(EventOpCode.Message, "gText_ObtainedTheItem", 1));
+                        operations.Add(new(EventOpCode.Delay, Value: 10));
+                        operations.Add(new(EventOpCode.WaitFanfare));
+                        operations.Add(new(EventOpCode.Message, "gText_PutItemInPocket"));
+                    }
                     int skipFull = operations.Count;
                     operations.Add(new(EventOpCode.Jump));
                     operations[give] = operations[give] with { Target = Address(operations.Count) };
-                    Lower(item.IfFull ?? [], operations, dialogues, package, eventKey, origin + "/ifFull", fingerprint, map, formatDialogue, progressPrefix, sources);
+                    if (item.Receipt is not null)
+                        operations.Add(new(EventOpCode.Message, "gText_TooBadBagIsFull"));
+                    Lower(item.IfFull ?? [], operations, dialogues, package, eventKey, origin + "/ifFull", fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions);
                     operations[skipFull] = new(EventOpCode.Jump, Address(operations.Count));
                     break;
                 case HealPartyAction:
@@ -261,15 +309,21 @@ public static partial class NativeWorldAdapter
                 sources[pc] ??= origin;
         }
 
+        void StartWalk(MoveActorAction move, string at)
+        {
+            var movement = CompileWalk(move, $"{eventKey}:move:{Address(operations.Count)}", at, fingerprint);
+            operations.Add(new(EventOpCode.AuthoredMove, Target: move.Actor, Argument2: JsonSerializer.Serialize(movement)));
+        }
+
         void Branch(EventOperation whenFalse, NativeAction[] then, NativeAction[]? otherwise)
         {
             int branch = operations.Count;
             operations.Add(whenFalse);
-            Lower(then, operations, dialogues, package, eventKey, origin + "/then", fingerprint, map, formatDialogue, progressPrefix, sources);
+            Lower(then, operations, dialogues, package, eventKey, origin + "/then", fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions);
             int done = operations.Count;
             operations.Add(new(EventOpCode.Jump));
             operations[branch] = whenFalse with { Target = Address(operations.Count) };
-            Lower(otherwise ?? [], operations, dialogues, package, eventKey, origin + "/otherwise", fingerprint, map, formatDialogue, progressPrefix, sources);
+            Lower(otherwise ?? [], operations, dialogues, package, eventKey, origin + "/otherwise", fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions);
             operations[done] = new(EventOpCode.Jump, Address(operations.Count));
         }
 
@@ -286,17 +340,31 @@ public static partial class NativeWorldAdapter
         if (move.ValidatePath() is { } error)
             throw new InvalidDataException($"{origin}: {error}");
         var segments = move.Segments;
-        var instructions = new SourceMovementInstruction[segments.Sum(segment => segment.Tiles)];
-        int start = 0;
+        // Los comandos del reloj existente solo representan esperas de 1, 2, 4, 8 o 16 ticks.
+        var instructions = new List<SourceMovementInstruction>(segments.Sum(segment => segment.Tiles));
+        int delay = move.StartDelayTicks;
+        for (int ticks = 16; ticks > 0; ticks /= 2)
+            while (delay >= ticks)
+            {
+                instructions.Add(NativeSourceMovementCompiler.DecodeTimed($"delay_{ticks}"));
+                delay -= ticks;
+            }
+        int prefix = instructions.Count;
+        string speed = move.Speed switch { NativeWalkSpeed.Fast => "fast_", NativeWalkSpeed.Slow => "slow_", _ => "" };
         foreach (var segment in segments)
         {
             // Un walk cambia la mirada y desplaza una casilla. El giro manual del jugador es independiente.
-            string command = $"walk_{ToFacing(segment.Direction).ToString().ToLowerInvariant()}";
-            Array.Fill(instructions, NativeSourceMovementCompiler.DecodeTimed(command), start, segment.Tiles);
-            start += segment.Tiles;
+            string command = $"walk_{speed}{ToFacing(segment.Direction).ToString().ToLowerInvariant()}";
+            var step = NativeSourceMovementCompiler.DecodeTimed(command);
+            for (int i = 0; i < segment.Tiles; i++)
+                instructions.Add(step);
         }
-        return new TimedMovementProgram(label, origin, fingerprint, instructions)
+        if (move.FinishFacing is { } facing)
+            instructions.Add(NativeSourceMovementCompiler.DecodeTimed(
+                $"walk_in_place_faster_{ToFacing(facing).ToString().ToLowerInvariant()}"));
+        return new TimedMovementProgram(label, origin, fingerprint, instructions.ToArray())
         {
+            InitialDelayCommands = prefix,
             SegmentLengths = move.Path?.Select(segment => segment.Tiles).ToArray()
         };
     }

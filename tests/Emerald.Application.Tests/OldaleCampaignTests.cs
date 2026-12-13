@@ -67,7 +67,13 @@ public sealed class OldaleCampaignTests
                 Assert.Equal(script, actor.AuthoredScript);
                 Assert.Equal(SourceNpcFacing002.InitialFacing(original.MovementType), actor.AuthoredFacing);
                 Assert.Equal(original, actor with { AuthoredFacing = null, AuthoredScript = null });
-                Assert.Equal(Events.PrepareScript(script).Operations, adapted.Events.PrepareScript(script).Operations);
+                var active = adapted.Events.PrepareScript(script);
+                if (Project.Maps.Single(area => area.Id == map.Id).Events.Any(e => e.Id == script && e.Story is not null))
+                {
+                    Assert.Contains(active.Operations, op => op.Code is EventOpCode.WaitMovementAll or EventOpCode.Face);
+                    Assert.DoesNotContain(active.Operations, op => op.Argument == "AddSourceGift008");
+                }
+                else Assert.Equal(Events.PrepareScript(script).Operations, active.Operations);
             }
         }
         var center = adapted.Maps.Find(Town + "_POKEMON_CENTER_1F")!;
@@ -99,12 +105,14 @@ public sealed class OldaleCampaignTests
         var original = Events.PrepareScript(script);
         var branch = Assert.IsType<NativeConditionalDialogue>(NativeWorldAdapter.ConditionalConversation(original, Events));
         Assert.Equal(flag, branch.Flag);
-        var edited = ForgeWorkspace.PutEvent(Project, map.Id, entry with
+        var edited = entry.Story is null ? ForgeWorkspace.PutEvent(Project, map.Id, entry with
         {
             ConditionalDialogue = branch with { Before = "Before.", After = "After." }
-        });
+        }) : ForgeWorkspace.SetDialogue(ForgeWorkspace.SetDialogue(Project, map.Id, script,
+            "1/otherwise/0", "Before."), map.Id, script, "1/then/0", "After.");
         var adapted = Adapt(edited);
-        Assert.Equal(original.Operations, adapted.Events.PrepareScript(script).Operations);
+        if (entry.Story is null)
+            Assert.Equal(original.Operations, adapted.Events.PrepareScript(script).Operations);
         var world = new WorldState(map.Id, (ushort)actor.At.X, (ushort)(actor.At.Y + 1), Facing.Up, adapted.Maps);
         var objects = new NativeObjectRegistry();
         var npc = adapted.Maps.Find(map.Id)!.Objects.Single(obj => obj.LocalId == actor.Id);
@@ -122,7 +130,9 @@ public sealed class OldaleCampaignTests
             var result = events.Interact(avatarBusy: false);
             Assert.True(result.Accepted, result.Reason);
             Assert.Equal(expected, events.Snapshot.Dialogue?.Text);
-            Assert.EndsWith("/conditionalDialogue/" + branchName, events.LastActionSource);
+            string path = entry.Story is null ? "/conditionalDialogue/" + branchName :
+                branchName == "before" ? "/1/otherwise/0" : "/1/then/0";
+            Assert.EndsWith(path, events.LastActionSource);
             for (int frame = 0; frame < 120 && events.IsActive; frame++)
             {
                 events.Tick(++tick, null);
@@ -131,6 +141,31 @@ public sealed class OldaleCampaignTests
             }
             Assert.False(events.Snapshot.InputLocked);
             Assert.Equal("EventCompleted", events.Snapshot.LastResult);
+        }
+    }
+
+    [Fact]
+    public void AdjacentRoutesKeepRegisteredActorsTriggersAndLinks()
+    {
+        var routes = ForgeWorkspace.Open(Path.Combine(Root, "content", "authored", "maps", "NorthRoutes", "project.json"));
+        var maps = routes.Project.Maps.Select(area => LegacyWorkspace.Open(Root, area.CampaignBase!).World).ToArray();
+        NativeTraversalContent Mount(NativeProject project) =>
+            NativeWorldAdapter.Adapt(project, routes.Fingerprint, maps, Events, scopeProgressToPackage: true);
+        var mounted = Mount(routes.Project);
+        foreach (var source in maps)
+        {
+            var area = ForgeWorkspace.Map(routes.Project, source.Id);
+            var map = mounted.Maps.Find(source.Id)!;
+            Assert.Equal(source.Connections.ToArray(), map.Connections.ToArray());
+            Assert.Equal(source.Warps.ToArray(), map.Warps.ToArray());
+            Assert.Equal(source.CoordEvents.ToArray(), map.CoordEvents.ToArray());
+            Assert.Equal(source.Objects.Select(actor => actor.LocalId), map.Objects.Select(actor => actor.LocalId));
+            var inherited = area.InheritedActors!;
+            foreach (var actor in inherited)
+                Assert.Equal(source.Objects.Single(o => o.LocalId == actor.Id), map.Objects.Single(o => o.LocalId == actor.Id));
+            var forged = area with { InheritedActors = [inherited[0] with { Script = "wrong" }, .. inherited.Skip(1)] };
+            var changed = routes.Project with { Maps = routes.Project.Maps.Select(m => m == area ? forged : m).ToArray() };
+            Assert.Throws<InvalidDataException>(() => Mount(changed));
         }
     }
 

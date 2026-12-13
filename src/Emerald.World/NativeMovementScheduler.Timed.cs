@@ -7,8 +7,15 @@ public sealed partial class NativeMovementScheduler
     public Func<bool>? SourceExitInputLocked002 {get;set;}
     private bool AtOpenDoor(MapFramePoint p)=>p.FitsPersistentCoordinates&&Doors?.AllowsPassage(p.ToPersistentCoordinates())==true;
     private bool HeldWarpCell(MapFramePoint p)=>Doors is not null&&_world.EffectiveCell(p.Map,p.X,p.Y) is{Collision:0,Behavior:>=0x60 and <=0x65} c&&WorldWarpResolver.Find(_world.Maps.Find(p.Map)!,p.X,p.Y,c.Elevation)>=0;
-    private bool Vacating(string objectId,MapFramePoint position)
-        =>Doors is not null&&_active.Values.Any(r=>r.ObjectId==objectId&&_programs.TryGetValue(r.Token,out var s)&&s.Map==position.Map&&s.Program.Instructions[s.Index].Kind==SourceMovementKind.Directional);
+    private bool Vacating(string objectId, MapFramePoint position)
+    {
+        if (_departures.TryGetValue(objectId, out var leaving))
+            return leaving.From == position;
+        return Doors is not null && _active.Values.Any(r => r.ObjectId == objectId &&
+            !_authoredStarts.ContainsKey((r.ExecutionId, objectId)) &&
+            _programs.TryGetValue(r.Token, out var s) && s.Map == position.Map &&
+            s.Program.Instructions[s.Index].Kind == SourceMovementKind.Directional);
+    }
     private bool DestinationVacating(MapFramePoint position,string except)
         =>_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=except&&a.X==position.X&&a.Y==position.Y&&Vacating(a.Definition.LocalId,position))==true||except!="PLAYER"&&_world.Position==position&&Vacating("PLAYER",position);
     private bool BecomingInvisible(string objectId)=>_active.Values.Any(r=>r.ObjectId==objectId&&_programs.TryGetValue(r.Token,out var s)&&s.Program.Instructions[s.Index].Command=="set_invisible");
@@ -93,6 +100,7 @@ public sealed partial class NativeMovementScheduler
         // Ni una segunda espera ni otro render pueden avanzar de nuevo este tick.
         if(tick==_lastAdvanceTick)return;
         _lastAdvanceTick=tick;_poses.Clear();
+        PrepareDepartures(executionId);
         foreach(var pair in _signedNpcFrames002.Where(p=>p.Value.Execution==executionId && _registry?.Find(p.Key) is not null))
             _poses[pair.Key]=new(executionId,"signed-source-hold",pair.Key,pair.Value.Point,pair.Value.Point,FacingFor(pair.Key),"delay_1",1,1);
         foreach(string token in _active.Values.Where(r=>r.ExecutionId==executionId).Select(r=>r.Token).ToArray())
@@ -110,8 +118,7 @@ public sealed partial class NativeMovementScheduler
             catch (Exception error) when (error is InvalidOperationException or NotSupportedException &&
                 state.Program.SourcePath.StartsWith("forge://", StringComparison.Ordinal))
             {
-                string location = state.Program.StepLocation(state.Index);
-                throw new InvalidOperationException($"{location}: {error.Message}", error);
+                throw WalkFailure(request, state, error.Message, error);
             }
         }
     }
@@ -189,7 +196,7 @@ public sealed partial class NativeMovementScheduler
             {
                 var direction=instruction.Direction!.Value;
                 int distance=instruction.Kind==SourceMovementKind.JumpFar?2:1;
-                int x=current.X+(direction==Facing.Left?-distance:direction==Facing.Right?distance:0),y=current.Y+(direction==Facing.Up?-distance:direction==Facing.Down?distance:0);
+                var (_, x, y) = Destination(current, direction, distance);
                 if((request.ObjectId=="PLAYER"&&(x<0||y<0))||x>ushort.MaxValue||y>ushort.MaxValue)
                     throw new InvalidOperationException("Scripted player/map boundary.");
                 state.To=new(current.Map,x,y);ValidateStep(request.ObjectId,current,state.To,direction,request.AllowScriptedOverlap);
@@ -283,6 +290,7 @@ public sealed partial class NativeMovementScheduler
     public void FinishExecution(string executionId)=>EndExecution(executionId,false);
     private void EndExecution(string executionId,bool restoreVisibility)
     {
+        _departures.Clear();
         if(!restoreVisibility && _signedNpcFrames002.Any(p=>p.Value.Execution==executionId&&_registry?.Find(p.Key) is not null))
             throw new NotSupportedException("A source actor outside the map must be removed or returned before the scene settles.");
         foreach(string id in _signedNpcFrames002.Where(p=>p.Value.Execution==executionId).Select(p=>p.Key).ToArray())_signedNpcFrames002.Remove(id);

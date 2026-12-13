@@ -33,7 +33,7 @@ public sealed partial class TraversalSession
     });
 
     public void PrepareDeveloperScenario(DeveloperScenario scenario, Func<PartyPokemon, bool> hasFollowerArt,
-        (BattleFormRule Rule, bool Shiny)? mega = null)
+        (BattleFormRule Rule, bool Shiny)? mega = null, bool runMapEntry = false)
     {
         if (Truck is null || !IsCampaign || Party.Count != 0 || GameState.CampaignServices005 is not { } services)
             throw new InvalidOperationException("A developer scenario requires a fresh campaign factory session.");
@@ -71,7 +71,7 @@ public sealed partial class TraversalSession
         Events!.ClockState.Configure(12, 0);
         services.Acquisition006!.ReceiveSourcePokedex();
         Truck = null;
-        RelocateDeveloperPlayer(scenario.Spawn, scenario.Facing);
+        RelocateDeveloperPlayer(scenario.Spawn, scenario.Facing, runMapEntry);
         RestockDeveloperSupplies();
 
         if (scenario.Id == DeveloperScenarioId.Followers)
@@ -262,7 +262,7 @@ public sealed partial class TraversalSession
         return null;
     }
 
-    private void RelocateDeveloperPlayer(MapPosition destination, Facing facing)
+    private void RelocateDeveloperPlayer(MapPosition destination, Facing facing, bool runMapEntry = false)
     {
         if (Catalogue.Find(destination.Map) is not { } map || !IsDeveloperArrival(map, destination.X, destination.Y))
             throw new InvalidOperationException(DeveloperText.InvalidArrival);
@@ -272,8 +272,8 @@ public sealed partial class TraversalSession
         _world.Face(facing);
         _world.SetPlayerHidden(false);
         _from = _to = _fromBeforeStep = _world.Position;
-        EnterMap(restoreStable: true);
-        _lifecycle?.RestoreSettledEntry();
+        EnterMap(restoreStable: !runMapEntry);
+        if (!runMapEntry) _lifecycle?.RestoreSettledEntry();
     }
 
     private void RequireDeveloperField()

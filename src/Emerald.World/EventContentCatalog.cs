@@ -95,12 +95,15 @@ public sealed class EventContentCatalog
         _dialogues.GetValueOrDefault(id) ?? throw new InvalidDataException("Missing source dialogue: " + id);
 
     /// <summary>Aplica una revisión por ID sin mutar el catálogo del que partió la edición.</summary>
-    public EventContentCatalog WithDialogueText(IReadOnlyDictionary<string, string> replacements)
+    public EventContentCatalog WithDialogueText(IReadOnlyDictionary<string, string> replacements,
+        string? packageFingerprint = null)
     {
         Dictionary<string, SourceDialogueEntry>? revised = null;
         foreach (var (id, text) in replacements)
         {
-            var original = Dialogue(id);
+            var original = _dialogues.TryGetValue(id, out var known) ? known :
+                packageFingerprint is null ? Dialogue(id) :
+                new SourceDialogueEntry(1, id, $"forge://dialogues/{id}", 0, packageFingerprint, "", "", []);
             var updated = SourceDialogueImporter.WithText(original, text);
             if (ReferenceEquals(original, updated))
                 continue;

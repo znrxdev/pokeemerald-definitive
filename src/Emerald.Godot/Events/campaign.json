@@ -139,6 +139,7 @@
     },
     {
       "file": "oldale-employee008.json",
+      "fallbackForStory": "OldaleTown_EventScript_MartEmployee",
       "sha256": "ff480e9cfc6a37ee72c7fb2d138a13dc015e7603c1cf072b900e3479d9f88855",
       "replacesEvents": {
         "OldaleTown_EventScript_MartEmployee": "source-events.json"

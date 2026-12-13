@@ -11,7 +11,9 @@ public sealed partial class TraversalSession
         if (!IsForgeMap(Catalogue.Find(spawn.Map)))
             throw new ArgumentException("Start the Forge playtest on a map from its package.", nameof(spawn));
         var scenario = DeveloperScenario.All.Single(entry => entry.Id == DeveloperScenarioId.General);
-        PrepareDeveloperScenario(scenario with { Spawn = spawn, Facing = Facing.Down }, hasFollowerArt);
+        // Una prueba nueva de un mapa adaptado necesita los actores de entrada de la campaña.
+        PrepareDeveloperScenario(scenario with { Spawn = spawn, Facing = Facing.Down }, hasFollowerArt,
+            runMapEntry: Catalogue.Find(spawn.Map)?.AdaptedByPackage is not null);
         var follower = Party.Slots.OfType<PartyPokemon>().FirstOrDefault(member => hasFollowerArt(member));
         if (follower is not null) SetFollower(follower.Personality);
     }
@@ -22,7 +24,8 @@ public sealed partial class TraversalSession
         var map = Catalogue.Find(spawn.Map);
         if (!IsCampaign || !IsForgeMap(map) || SaveBlockedReason is not null)
             throw new InvalidOperationException("Forge spawn requires a settled campaign test session and an authored map.");
-        RelocateDeveloperPlayer(spawn, Facing.Down);
+        RelocateDeveloperPlayer(spawn, Facing.Down,
+            runMapEntry: map?.AdaptedByPackage is not null && _world.CurrentMap != spawn.Map);
     }
 
     private static bool IsForgeMap(WorldMap? map) =>

@@ -7,7 +7,7 @@ namespace Emerald.Forge.Core;
 
 public sealed record CampaignConversion(string Project, int Actors, int EditableDialogues,
     string[] LinkedScenes, int RetainedTriggers, int RetainedSigns, int ExternalWarps, int ExternalConnections,
-    string[] Shops, string[] Centers, string[] ConditionalDialogues);
+    string[] Shops, string[] Centers, string[] ConditionalDialogues, string[] InheritedActors);
 
 public static partial class LegacyWorkspace
 {
@@ -65,13 +65,16 @@ public static partial class LegacyWorkspace
             imported.Maps.Sum(map => map.OmittedWarps), imported.Maps.Sum(map => map.OmittedConnections),
             maps.Where(map => map.Shop is not null).Select(map => map.Id).ToArray(),
             events.Where(entry => entry.PokemonCenter is not null).Select(entry => entry.Id).ToArray(),
-            events.Where(entry => entry.ConditionalDialogue is not null).Select(entry => entry.Id).ToArray());
+            events.Where(entry => entry.ConditionalDialogue is not null).Select(entry => entry.Id).ToArray(),
+            maps.SelectMany(map => (map.InheritedActors ?? []).Select(actor =>
+                $"{map.Id}/{actor.Id}/{actor.Script}: {actor.Reason}")).ToArray());
     }
 
     private static NativeMap LinkActors(LegacyMapFile source, NativeMap map, EventContentCatalog campaign, string centers)
     {
         var events = new Dictionary<string, NativeEvent>(StringComparer.Ordinal);
         var actors = new List<NativeActor>();
+        var inherited = new List<InheritedCampaignActor>();
         foreach (var actor in source.World.Objects)
         {
             using var raw = JsonDocument.Parse(actor.RawJson);
@@ -88,7 +91,26 @@ public static partial class LegacyWorkspace
                     actors.Add(ConvertActor(actor, script));
                     continue;
                 }
-                var program = campaign.PrepareScript(script);
+                // Mantener el objeto completo conserva las referencias de escena, la visión y los cultivos.
+                // El informe distingue los guiones ausentes de los actores sin interacción.
+                if (script == "0x0")
+                {
+                    inherited.Add(new(actor.LocalId, script, "Scene actor without an interaction script."));
+                    continue;
+                }
+                UnifiedSourceProgram program;
+                try { program = campaign.PrepareScript(script); }
+                catch (NotSupportedException error)
+                {
+                    inherited.Add(new(actor.LocalId, script, "Unavailable event: " + error.Message));
+                    continue;
+                }
+                if (actor.BerryPlotId002 is not null || actor.NormalTrainerSightRange > 0 ||
+                    actor.GraphicsId is "OBJ_EVENT_GFX_ITEM_BALL" or "OBJ_EVENT_GFX_CUTTABLE_TREE")
+                {
+                    inherited.Add(new(actor.LocalId, script, "Campaign-managed field or trainer interaction."));
+                    continue;
+                }
                 string? dialogue = NativeWorldAdapter.SingleConversation(program);
                 NativeAction[] actions = dialogue is null ? [] : [new SayAction(campaign.Dialogue(dialogue).RawText)];
                 bool nurse = actor.GraphicsId == "OBJ_EVENT_GFX_NURSE" &&
@@ -111,14 +133,13 @@ public static partial class LegacyWorkspace
         return map with
         {
             CampaignBase = source.Name, Actors = actors.ToArray(), Events = events.Values.ToArray(),
+            InheritedActors = inherited.Count == 0 ? null : inherited.ToArray(),
             Shop = NativeShop.FromCampaign(map.Id)
         };
     }
 
     private static NativeActor ConvertActor(WorldObject actor, string script)
     {
-        if (actor.BerryPlotId002 is not null || actor.NormalTrainerSightRange > 0)
-            throw new NotSupportedException("Convert trainer sight or berry plot identity before migrating this actor.");
         var kind = actor.MovementType switch
         {
             "MOVEMENT_TYPE_FACE_DOWN" or "MOVEMENT_TYPE_FACE_UP" or

@@ -16,6 +16,7 @@ public sealed class HistoricalCampaign
     {
         public Dictionary<string, string> ReplacesEvents { get; init; } = [];
         public Dictionary<string, string> ReplacesDialogues { get; init; } = [];
+        public string? FallbackForStory { get; init; }
     }
 
     private sealed record Lifecycle(string File, string Sha256) : Resource(File, Sha256)
@@ -46,7 +47,7 @@ public sealed class HistoricalCampaign
     }
 
     /// <summary>El lector recibe solo nombres locales dentro de Events, tanto en disco como en el PCK.</summary>
-    public static HistoricalCampaign Load(Func<string, byte[]> read)
+    public static HistoricalCampaign Load(Func<string, byte[]> read, IReadOnlySet<string>? nativeStories = null)
     {
         var manifest = Parse<Manifest>(ReadFile(read, ManifestName), ManifestName, ManifestOptions);
         if (manifest is not { SchemaVersion: 1, Bundles.Length: > 0, Scripts: not null, CenterBindings: not null })
@@ -56,8 +57,26 @@ public sealed class HistoricalCampaign
         var bundles = new List<SourceEventBundle>();
         var events = new Definitions<SourceEventEntry>("event", entry => entry.Id);
         var dialogues = new Definitions<SourceDialogueEntry>("dialogue", entry => entry.Id);
+        var skipped = new Dictionary<string, Bundle>(StringComparer.Ordinal);
         foreach (var reference in manifest.Bundles)
         {
+            // Las herramientas y los proyectos antiguos siguen leyendo el adaptador de respaldo.
+            // Cuando el paquete aporta la escena, ni siquiera se abre su programa histórico.
+            if (reference.FallbackForStory is { } label && nativeStories?.Contains(label) == true)
+            {
+                if (reference.ReplacesEvents.Count != 1 || !reference.ReplacesEvents.ContainsKey(label))
+                    throw new InvalidDataException($"Invalid story fallback: {reference.File}.");
+                skipped.Add(reference.File, reference);
+                continue;
+            }
+            foreach (var (id, owner) in reference.ReplacesDialogues.ToArray())
+            {
+                if (!skipped.TryGetValue(owner, out var fallback)) continue;
+                if (fallback.ReplacesDialogues.TryGetValue(id, out var previous))
+                    reference.ReplacesDialogues[id] = previous;
+                else
+                    reference.ReplacesDialogues.Remove(id);
+            }
             var bytes = ReadResource(reference);
             var bundle = ReadBundle(bytes, reference.File);
             events.Add(reference.File, bundle.Events, reference.ReplacesEvents);

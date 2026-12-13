@@ -29,11 +29,15 @@ public sealed record NativeActor(string Id, NativePoint At, NativeFacing Facing,
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeActorMovement? Movement { get; init; }
 }
+// Un actor heredado sigue perteneciendo al mapa de campaña. Se verifica su guion al montar.
+public sealed record InheritedCampaignActor(string Id, string Script, string Reason);
 public sealed record NativeActorVisibility(string Flag, bool Value = true);
 public sealed record NativeConnection(NativeFacing Direction, string Map, int Offset = 0, bool OneWay = false);
 public sealed record NativeWarp(string Id, NativePoint At, string Map, string Destination, bool OneWay = false);
 public sealed record NativeEvent(string Id, NativeAction[] Actions)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public StoryBindings? Story { get; init; }
     // Una escena que ya tiene servicios de campaña conserva su programa y su contador.
     // Una conversación simple puede sustituir solo el texto, manteniendo su ID.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -57,12 +61,19 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "action")]
 [JsonDerivedType(typeof(SayAction), "say")]
+[JsonDerivedType(typeof(FacePlayerAction), "facePlayer")]
+[JsonDerivedType(typeof(RestoreFacingAction), "restoreFacing")]
+[JsonDerivedType(typeof(CloseDialogueAction), "closeDialogue")]
+[JsonDerivedType(typeof(SceneMusicAction), "sceneMusic")]
+[JsonDerivedType(typeof(EndEventAction), "end")]
 [JsonDerivedType(typeof(SetFlagAction), "setFlag")]
 [JsonDerivedType(typeof(SetVariableAction), "setVariable")]
 [JsonDerivedType(typeof(IfFlagAction), "ifFlag")]
 [JsonDerivedType(typeof(IfVariableAction), "ifVariable")]
 [JsonDerivedType(typeof(FaceActorAction), "face")]
 [JsonDerivedType(typeof(MoveActorAction), "move")]
+[JsonDerivedType(typeof(ParallelMovementAction), "parallelMovement")]
+[JsonDerivedType(typeof(WaitAction), "wait")]
 [JsonDerivedType(typeof(SetActorVisibleAction), "setActorVisible")]
 [JsonDerivedType(typeof(TrainerBattleAction), "trainerBattle")]
 [JsonDerivedType(typeof(IfTrainerDefeatedAction), "ifTrainerDefeated")]
@@ -70,12 +81,31 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 [JsonDerivedType(typeof(GiveItemAction), "giveItem")]
 [JsonDerivedType(typeof(HealPartyAction), "healParty")]
 public abstract record NativeAction;
-public sealed record SayAction(string Text) : NativeAction;
+public sealed record StoryBindings(string[] Flags);
+public sealed record FacePlayerAction(string Actor) : NativeAction;
+public sealed record RestoreFacingAction(string Actor) : NativeAction;
+public sealed record CloseDialogueAction : NativeAction;
+public sealed record SceneMusicAction(string? Track = null) : NativeAction;
+public sealed record EndEventAction : NativeAction;
+public sealed record SayAction(string Text) : NativeAction
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? TextId { get; init; }
+}
 public sealed record SetFlagAction(string Flag, bool Value = true) : NativeAction;
 public sealed record SetVariableAction(string Variable, ushort Value) : NativeAction;
 public sealed record IfFlagAction(string Flag, bool Value, NativeAction[] Then, NativeAction[]? Otherwise = null) : NativeAction;
 public sealed record IfVariableAction(string Variable, ushort Value, NativeAction[] Then, NativeAction[]? Otherwise = null) : NativeAction;
 public sealed record FaceActorAction(string Actor, NativeFacing Direction) : NativeAction;
+public sealed record WaitAction([property: JsonRequired] int Ticks) : NativeAction
+{
+    public const int MaxTicks = 3600;
+}
+public sealed record ParallelMovementAction([property: JsonRequired] MoveActorAction[] Movements) : NativeAction
+{
+    public const int MaxActors = 8;
+}
+public enum NativeWalkSpeed { Normal, Fast, Slow }
 public sealed record MovementSegment(
     [property: JsonRequired] NativeFacing Direction,
     [property: JsonRequired] int Tiles);
@@ -91,6 +121,22 @@ public sealed record MoveActorAction : NativeAction
     public MoveActorAction(string Actor, NativeFacing[] Steps) : this(Actor) => this.Steps = Steps;
     public static MoveActorAction FromPath(string actor, MovementSegment[] path) => new(actor) { Path = path };
     public string Actor { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public NativeWalkSpeed Speed { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int StartDelayTicks { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeFacing? FinishFacing { get; init; }
+
+    [JsonIgnore]
+    public int TicksPerTile => Speed switch { NativeWalkSpeed.Fast => 8, NativeWalkSpeed.Slow => 31, _ => 16 };
+
+    [JsonIgnore]
+    public int DurationTicks => StartDelayTicks + Segments.Sum(segment => segment.Tiles) * TicksPerTile +
+        (FinishFacing is null ? 0 : 4);
 
     // Conserva el formato de los documentos anteriores al editar otras acciones.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -129,6 +175,10 @@ public sealed record MoveActorAction : NativeAction
 
     public string? ValidatePath()
     {
+        if (!Enum.IsDefined(Speed) || FinishFacing is { } facing && !Enum.IsDefined(facing))
+            return "Choose a supported speed and final facing.";
+        if (StartDelayTicks is < 0 or > WaitAction.MaxTicks)
+            return $"Use an initial delay from 0 to {WaitAction.MaxTicks} ticks.";
         if ((Steps is null) == (Path is null))
             return "Use exactly one of path or steps.";
         if (Steps is not null)
@@ -154,7 +204,11 @@ public sealed record SetActorVisibleAction(string Actor, bool Visible) : NativeA
 public sealed record TrainerBattleAction(string Trainer, string Defeat, string? Intro = null) : NativeAction;
 public sealed record IfTrainerDefeatedAction(string Trainer, NativeAction[] Then, NativeAction[]? Otherwise = null) : NativeAction;
 public sealed record AwardBadgeAction(string Trainer, int Badge) : NativeAction;
-public sealed record GiveItemAction(ushort Item, ushort Quantity, NativeAction[]? IfFull = null) : NativeAction;
+public sealed record GiveItemAction(ushort Item, ushort Quantity, NativeAction[]? IfFull = null) : NativeAction
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Receipt { get; init; }
+}
 public sealed record HealPartyAction : NativeAction;
 
 public sealed record NativeMap(string Id, string Name, int Width, int Height, string Tileset, NativePoint Spawn,
@@ -165,6 +219,8 @@ public sealed record NativeMap(string Id, string Name, int Width, int Height, st
     public NativeShop? Shop { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? CampaignBase { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public InheritedCampaignActor[]? InheritedActors { get; init; }
     [JsonConverter(typeof(ElevationArrayConverter))]
     public byte[]? Elevations { get; init; }
     public NativeActor[] Actors { get; init; } = [];

@@ -4062,78 +4062,246 @@
         },
         {
           "id": "OldaleTown_EventScript_MartEmployee",
-          "actions": [],
-          "campaignScript": "OldaleTown_EventScript_MartEmployee",
-          "scene": {
-            "lines": {
-              "OldaleTown_Text_IWorkAtPokemonMart": "Hi!\\nI work at a POK\u00E9MON MART.\\pCan I get you to come with me?",
-              "OldaleTown_Text_PotionExplanation": "A POTION can be used anytime, so it\u0027s\\neven more useful than a POK\u00E9MON CENTER\\lin certain situations.",
-              "OldaleTown_Text_ThisIsAPokemonMart": "This is a POK\u00E9MON MART.\\nJust look for our blue roof.\\pWe sell a variety of goods including\\nPOK\u00E9 BALLS for catching POK\u00E9MON.\\pHere, I\u0027d like you to have this as\\na promotional item."
+          "actions": [
+            {
+              "action": "facePlayer",
+              "actor": "LOCALID_OLDALE_MART_EMPLOYEE"
             },
-            "walks": {
-              "OldaleTown_Movement_EmployeeSouth": [
+            {
+              "action": "ifFlag",
+              "flag": "FLAG_RECEIVED_POTION_OLDALE",
+              "value": true,
+              "then": [
                 {
-                  "direction": "left",
-                  "tiles": 1
+                  "action": "say",
+                  "textId": "OldaleTown_Text_PotionExplanation",
+                  "text": "A POTION can be used anytime, so it's\\neven more useful than a POK\u00e9MON CENTER\\lin certain situations."
                 },
                 {
-                  "direction": "up",
-                  "tiles": 2
-                },
-                {
-                  "direction": "right",
-                  "tiles": 1
-                },
-                {
-                  "direction": "up",
-                  "tiles": 5
-                }
-              ],
-              "OldaleTown_Movement_PlayerSouth": [
-                {
-                  "direction": "up",
-                  "tiles": 5
-                }
-              ],
-              "OldaleTown_Movement_EmployeeNorth": [
-                {
-                  "direction": "up",
-                  "tiles": 7
-                }
-              ],
-              "OldaleTown_Movement_PlayerNorth": [
-                {
-                  "direction": "up",
-                  "tiles": 7
-                }
-              ],
-              "OldaleTown_Movement_PlayerEast": [
-                {
-                  "direction": "right",
-                  "tiles": 1
-                },
-                {
-                  "direction": "up",
-                  "tiles": 6
-                }
-              ],
-              "OldaleTown_Movement_EmployeeEast": [
-                {
-                  "direction": "up",
-                  "tiles": 7
+                  "action": "end"
                 }
               ]
+            },
+            {
+              "action": "ifFlag",
+              "flag": "FLAG_TEMP_1",
+              "value": true,
+              "then": [
+                {
+                  "action": "say",
+                  "textId": "OldaleTown_Text_PotionExplanation",
+                  "text": "A POTION can be used anytime, so it's\\neven more useful than a POK\u00e9MON CENTER\\lin certain situations."
+                },
+                {
+                  "action": "end"
+                }
+              ]
+            },
+            {
+              "action": "sceneMusic",
+              "track": "MUS_FOLLOW_ME"
+            },
+            {
+              "action": "say",
+              "textId": "OldaleTown_Text_IWorkAtPokemonMart",
+              "text": "Hi!\\nI work at a POK\u00e9MON MART.\\pCan I get you to come with me?"
+            },
+            {
+              "action": "closeDialogue"
+            },
+            {
+              "action": "ifVariable",
+              "variable": "$playerFacing",
+              "value": 1,
+              "then": [
+                {
+                  "action": "parallelMovement",
+                  "movements": [
+                    {
+                      "actor": "LOCALID_OLDALE_MART_EMPLOYEE",
+                      "path": [
+                        {
+                          "direction": "left",
+                          "tiles": 1
+                        },
+                        {
+                          "direction": "up",
+                          "tiles": 2
+                        },
+                        {
+                          "direction": "right",
+                          "tiles": 1
+                        },
+                        {
+                          "direction": "up",
+                          "tiles": 5
+                        }
+                      ],
+                      "finishFacing": "down"
+                    },
+                    {
+                      "actor": "PLAYER",
+                      "path": [
+                        {
+                          "direction": "up",
+                          "tiles": 5
+                        }
+                      ],
+                      "startDelayTicks": 64
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "action": "ifVariable",
+              "variable": "$playerFacing",
+              "value": 2,
+              "then": [
+                {
+                  "action": "parallelMovement",
+                  "movements": [
+                    {
+                      "actor": "LOCALID_OLDALE_MART_EMPLOYEE",
+                      "path": [
+                        {
+                          "direction": "up",
+                          "tiles": 7
+                        }
+                      ],
+                      "finishFacing": "down"
+                    },
+                    {
+                      "actor": "PLAYER",
+                      "path": [
+                        {
+                          "direction": "up",
+                          "tiles": 7
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "action": "ifVariable",
+              "variable": "$playerFacing",
+              "value": 4,
+              "then": [
+                {
+                  "action": "parallelMovement",
+                  "movements": [
+                    {
+                      "actor": "LOCALID_OLDALE_MART_EMPLOYEE",
+                      "path": [
+                        {
+                          "direction": "up",
+                          "tiles": 7
+                        }
+                      ],
+                      "finishFacing": "down"
+                    },
+                    {
+                      "actor": "PLAYER",
+                      "path": [
+                        {
+                          "direction": "right",
+                          "tiles": 1
+                        },
+                        {
+                          "direction": "up",
+                          "tiles": 6
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_TEMP_1",
+              "value": true
+            },
+            {
+              "action": "say",
+              "textId": "OldaleTown_Text_ThisIsAPokemonMart",
+              "text": "This is a POK\u00e9MON MART.\\nJust look for our blue roof.\\pWe sell a variety of goods including\\nPOK\u00e9 BALLS for catching POK\u00e9MON.\\pHere, I'd like you to have this as\\na promotional item."
+            },
+            {
+              "action": "giveItem",
+              "item": 28,
+              "quantity": 1,
+              "receipt": "oldale-potion",
+              "ifFull": [
+                {
+                  "action": "sceneMusic"
+                },
+                {
+                  "action": "end"
+                }
+              ]
+            },
+            {
+              "action": "say",
+              "textId": "OldaleTown_Text_PotionExplanation",
+              "text": "A POTION can be used anytime, so it's\\neven more useful than a POK\u00e9MON CENTER\\lin certain situations."
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_RECEIVED_POTION_OLDALE",
+              "value": true
+            },
+            {
+              "action": "sceneMusic"
             }
+          ],
+          "story": {
+            "flags": [
+              "FLAG_RECEIVED_POTION_OLDALE",
+              "FLAG_TEMP_1"
+            ]
           }
         },
         {
           "id": "OldaleTown_EventScript_FootprintsMan",
-          "actions": [],
-          "campaignScript": "OldaleTown_EventScript_FootprintsMan",
-          "conditionalDialogue": {
-            "flag": "FLAG_ADVENTURE_STARTED",
-            "before": "I just discovered the footprints of\\na rare POK\u00E9MON!\\pWait until I finish sketching\\nthem, okay?",
-            "after": "I finished sketching the footprints of\\na rare POK\u00E9MON.\\pBut it turns out they were only my\\nown footprints\u2026"
+          "actions": [
+            {
+              "action": "facePlayer",
+              "actor": "LOCALID_FOOTPRINTS_MAN"
+            },
+            {
+              "action": "ifFlag",
+              "flag": "FLAG_ADVENTURE_STARTED",
+              "value": true,
+              "then": [
+                {
+                  "action": "say",
+                  "textId": "OldaleTown_Text_FinishedSketchingFootprints",
+                  "text": "I finished sketching the footprints of\\na rare POK\u00e9MON.\\pBut it turns out they were only my\\nown footprints\u2026"
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "textId": "OldaleTown_Text_DiscoveredFootprints",
+                  "text": "I just discovered the footprints of\\na rare POK\u00e9MON!\\pWait until I finish sketching\\nthem, okay?"
+                },
+                {
+                  "action": "closeDialogue"
+                },
+                {
+                  "action": "restoreFacing",
+                  "actor": "LOCALID_FOOTPRINTS_MAN"
+                }
+              ]
+            }
+          ],
+          "story": {
+            "flags": [
+              "FLAG_ADVENTURE_STARTED"
+            ]
           }
         },
         {

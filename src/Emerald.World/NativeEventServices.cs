@@ -83,7 +83,7 @@ public sealed class NoopEventHostService : IEventHostService
 
 public interface IAuthoredPartyEvents
 {
-    bool TryGiveItem(ushort item, ushort quantity);
+    bool TryGiveItem(ushort item, ushort quantity, string? receipt = null);
     void HealParty();
 }
 

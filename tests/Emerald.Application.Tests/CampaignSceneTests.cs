@@ -28,9 +28,17 @@ public sealed class CampaignSceneTests
     private static NativeTraversalContent Adapt()
     {
         var workspace = ForgeWorkspace.Open(Path.Combine(Root, "content", "authored", "maps", "OldaleCampaign", "project.json"));
-        // The final steps of the rival's departure use the adjoining Route 101 strip.
+        // El rival termina su recorrido sobre la franja vecina de Ruta 101.
         var maps = LegalNewGameTests.Content().Maps.Maps.Select(map => PokemonCenterMaintenance001.Apply(map));
-        return NativeWorldAdapter.Adapt(workspace.Project, workspace.Fingerprint, maps, Events, scopeProgressToPackage: true);
+        var stories = workspace.Project.Maps.SelectMany(map => map.Events).Where(entry => entry.Story is not null)
+            .Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
+        var active = HistoricalCampaign.Load(file =>
+        {
+            Assert.NotEqual("oldale-employee008.json", file);
+            return File.ReadAllBytes(Path.Combine(Root, "src", "Emerald.Godot", "Events", file));
+        }, stories);
+        return NativeWorldAdapter.Adapt(workspace.Project, workspace.Fingerprint, maps,
+            active.CreateCatalog(PokemonCenterMaintenance001.Content()), scopeProgressToPackage: true);
     }
 
     private static TraversalSession Session(ushort x, ushort y, Facing facing, bool full = false,
@@ -49,9 +57,14 @@ public sealed class CampaignSceneTests
 
     private static string[] Talk(TraversalSession session)
     {
-        var messages = new List<string>();
         var start = EventProductCommands.Activate(session);
         Assert.True(start.Accepted, start.ToString());
+        return FinishScene(session);
+    }
+
+    private static string[] FinishScene(TraversalSession session)
+    {
+        var messages = new List<string>();
         var events = session.Events!;
         for (int tick = 0; tick < 3000 && events.IsActive; tick++)
         {
@@ -72,7 +85,7 @@ public sealed class CampaignSceneTests
     [InlineData(12, 14, Facing.Right)]
     public void EmployeeGuidesFromEachApproachAndAwardsExactlyOnePotion(ushort x, ushort y, Facing facing)
     {
-        Assert.EndsWith("/scene", TownContent.Events.PrepareScript("OldaleTown_EventScript_MartEmployee").SourcePath);
+        Assert.EndsWith("/OldaleTown_EventScript_MartEmployee", TownContent.Events.PrepareScript("OldaleTown_EventScript_MartEmployee").SourcePath);
         var session = Session(x, y, facing);
         var random = session.GameState.RandomState;
         Assert.Equal(new[] { "OldaleTown_Text_IWorkAtPokemonMart", "OldaleTown_Text_ThisIsAPokemonMart",
@@ -112,6 +125,27 @@ public sealed class CampaignSceneTests
         Assert.Equal(1, restored.GameState.Inventory.Count(ItemId.Potion));
         Assert.Contains(Gift, restored.WorldSnapshot.Flags);
         Assert.Equal("story:oldale-potion", Assert.Single(restored.CaptureGameSave().World.ItemLedger));
+    }
+
+    [Theory]
+    [InlineData(8, PlayerAvatar.Brendan)]
+    [InlineData(9, PlayerAvatar.May)]
+    [InlineData(10, PlayerAvatar.Brendan)]
+    public void RivalMeetsPlayerOnTheFirstEligibleStepOnly(ushort x, PlayerAvatar avatar)
+    {
+        var session = Session(x, 18, Facing.Down, rivalVisit: avatar);
+        var events = session.Events!;
+        for (int tick = 0; tick < 30 && !events.IsActive; tick++) session.Tick(Facing.Down);
+        Assert.True(events.IsActive, session.Snapshot.ToString());
+        Assert.Equal($"OldaleTown_EventScript_RivalTrigger{x - 7}", events.Snapshot.EventId);
+        string message = avatar == PlayerAvatar.May ? "BrendanLetsGoBack" : "MayLetsGoBack";
+        Assert.Equal(new[] { "OldaleTown_Text_" + message }, FinishScene(session));
+        Assert.Equal(2, session.WorldSnapshot.Vars["VAR_OLDALE_RIVAL_STATE"]);
+        Assert.Contains("FLAG_HIDE_OLDALE_TOWN_RIVAL", session.WorldSnapshot.Flags);
+        Assert.DoesNotContain(session.Actors, actor => actor.LocalId == "LOCALID_OLDALE_RIVAL");
+        for (int tick = 0; tick < 60; tick++) session.Tick(null);
+        Assert.False(events.IsActive);
+        Assert.Null(session.SaveBlockedReason);
     }
 
     [Theory]

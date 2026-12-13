@@ -677,7 +677,8 @@ public sealed class EventScriptExecutor
                     break;
                 case EventOpCode.AuthoredGiveItem:
                     if (services?.Authored is not { } inventory) throw new NotSupportedException("Authored party service unavailable.");
-                    if (inventory.TryGiveItem(checked((ushort)op.Value), checked((ushort)op.Value2))) _pc++;
+                    if (inventory.TryGiveItem(checked((ushort)op.Value), checked((ushort)op.Value2),
+                        string.IsNullOrEmpty(op.Argument) ? null : op.Argument)) _pc++;
                     else if (int.TryParse(op.Target, out var full) && full >= 0 && full < _operations.Count) _pc = full;
                     else throw new InvalidDataException("Invalid authored item-full continuation.");
                     break;

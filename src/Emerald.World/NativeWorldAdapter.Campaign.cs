@@ -150,6 +150,15 @@ public static partial class NativeWorldAdapter
         Dictionary<string, NativeEvent> bindings, string location)
     {
         var originals = source.Objects.ToDictionary(actor => actor.LocalId, StringComparer.Ordinal);
+        var inherited = (map.InheritedActors ?? []).ToDictionary(actor => actor.Id, StringComparer.Ordinal);
+        foreach (var actor in inherited.Values)
+        {
+            if (!originals.TryGetValue(actor.Id, out var original) || actor.Id.StartsWith("EDITION_", StringComparison.Ordinal))
+                throw new InvalidDataException($"{location}/inheritedActors/{actor.Id}: expected a registered campaign actor.");
+            using var sourceJson = JsonDocument.Parse(original.RawJson);
+            if (sourceJson.RootElement.GetProperty("script").GetString() != actor.Script)
+                throw new InvalidDataException($"{location}/inheritedActors/{actor.Id}: script does not match the original actor.");
+        }
         var revised = new Dictionary<string, WorldObject>(StringComparer.Ordinal);
         for (int index = 0; index < map.Actors.Length; index++)
         {
@@ -174,6 +183,8 @@ public static partial class NativeWorldAdapter
                 original.GraphicsId != actor.CampaignGraphics)
                 throw new InvalidDataException($"{location}/actors/{actor.Id}: unknown dynamic sprite binding.");
             var script = json.RootElement.GetProperty("script").GetString();
+            if (entry.Story is not null && script != entry.Id)
+                throw new InvalidDataException($"{location}/actors/{actor.Id}: preserve the campaign event ID.");
             if (entry.CampaignScript is not null && entry.CampaignScript != script)
                 throw new InvalidDataException($"{location}/actors/{actor.Id}: script '{entry.CampaignScript}' does not belong to this actor.");
 
@@ -192,7 +203,7 @@ public static partial class NativeWorldAdapter
                 Flag = original.Flag,
                 Elevation = original.X == definition.X && original.Y == definition.Y ? original.Elevation : definition.Elevation,
                 RawJson = original.RawJson,
-                AuthoredScript = entry.CampaignScript ?? definition.AuthoredScript,
+                AuthoredScript = entry.Story is not null ? entry.Id : entry.CampaignScript ?? definition.AuthoredScript,
                 MovementType = keepOrder ? original.MovementType : definition.MovementType,
                 MovementRangeX = stationary ? original.MovementRangeX : definition.MovementRangeX,
                 MovementRangeY = stationary ? original.MovementRangeY : definition.MovementRangeY
@@ -206,10 +217,10 @@ public static partial class NativeWorldAdapter
         {
             if (revised.Remove(original.LocalId, out var actor))
                 result.Add(actor);
-            else if (original.LocalId.StartsWith("EDITION_", StringComparison.Ordinal))
+            else if (inherited.ContainsKey(original.LocalId) || original.LocalId.StartsWith("EDITION_", StringComparison.Ordinal))
             {
                 if (map.Actors.Any(item => item.At == new NativePoint(original.X, original.Y)))
-                    throw new InvalidDataException($"{location}/actors: occupied by service '{original.LocalId}'.");
+                    throw new InvalidDataException($"{location}/actors: occupied by retained actor '{original.LocalId}'.");
                 result.Add(original);
             }
             else

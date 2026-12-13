@@ -54,7 +54,12 @@ public partial class TraversalHost
 
     private CampaignResources LoadCampaignResources(WorldMapCatalogue maps)
     {
-        var history = HistoricalCampaign.Load(ReadEventResource);
+        IEnumerable<NativePackage> packages = _forgeLaunch is { } run ? [run.Package] :
+            _installedNativeCampaign?.Packages ?? [];
+        var stories = packages.SelectMany(package => package.Project.Maps)
+            .SelectMany(map => map.Events).Where(entry => entry.Story is not null)
+            .Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
+        var history = HistoricalCampaign.Load(ReadEventResource, stories);
         var bundles = history.Bundles;
         var centers = ProjectPokemonCenters.Bind(maps, history.CenterBindings, bundles);
         var events = history.CreateCatalog(centers.Bundle, PokemonCenterMaintenance001.Content());

@@ -168,6 +168,15 @@ public static partial class NativeContentValidation
             return;
         }
         var actors = Index(map.Actors, x => x.Id, $"{at}/actors", error);
+        if (map.InheritedActors is { } retained)
+        {
+            string path = at + "/inheritedActors";
+            if (map.CampaignBase is null || retained.Length > 64 - actors.Count)
+                error("inherited-actors", path, "Only registered campaign maps can retain actors, up to 64 actors in total.");
+            foreach (var actor in Index(retained, x => x.Id, path, error).Values)
+                if (actors.ContainsKey(actor.Id) || actor.Script != "0x0" && !IsId(actor.Script) || !IsText(actor.Reason, 180))
+                    error("inherited-actor", path + "/" + actor.Id, "Keep a distinct original actor, its script and the reason for retaining it.");
+        }
         var events = Index(map.Events, x => x.Id, $"{at}/events", error);
         var warps = Index(map.Warps, x => x.Id, $"{at}/warps", error);
         var occupied = new HashSet<NativePoint> { map.Spawn };
@@ -215,6 +224,9 @@ public static partial class NativeContentValidation
         }
         foreach (var entry in events.Values)
         {
+            if (entry.Story is not null && (entry.CampaignScript is not null || entry.CampaignDialogue is not null ||
+                entry.Scene is not null || entry.ConditionalDialogue is not null || entry.PokemonCenter is not null))
+                error("story-owner", $"{at}/events/{entry.Id}", "Choose either native story actions or a linked program.");
             if (entry.Scene is { } scene)
             {
                 string location = $"{at}/events/{entry.Id}/scene";
@@ -281,8 +293,12 @@ public static partial class NativeContentValidation
                     error("campaign-dialogue", location, "Use one say action with its original dialogue ID and escaped line breaks.");
                 continue;
             }
+            if (entry.Story is { } story && (map.CampaignBase is null ||
+                !actors.Values.Any(actor => actor.Event == entry.Id) ||
+                story.Flags is null || story.Flags.Any(flag => !IsCatalogId(flag ?? "", "FLAG_"))))
+                error("story", $"{at}/events/{entry.Id}", "Use an original campaign actor and valid campaign flag IDs.");
             int budget = 128;
-            ValidateActions(entry.Actions, $"{at}/events/{entry.Id}", actors, trainers, error, 1, ref budget);
+            ValidateActions(entry.Actions, $"{at}/events/{entry.Id}", actors, trainers, error, 1, ref budget, entry.Story is not null);
         }
     }
 
@@ -389,8 +405,16 @@ public static partial class NativeContentValidation
 
     private static void ValidateActions(NativeAction[]? actions, string at, Dictionary<string, NativeActor> actors,
         IReadOnlyDictionary<string, NativeTrainerDefinition> trainers,
-        Action<string, string, string> error, int depth, ref int budget)
+        Action<string, string, string> error, int depth, ref int budget, bool story)
     {
+        void CheckWalk(MoveActorAction? move, string location)
+        {
+            if (move?.Actor is null || move.Actor != "PLAYER" && !actors.ContainsKey(move.Actor))
+                error("movement-actor", location, "Choose PLAYER or an actor on this map.");
+            if (move?.ValidatePath() is { } issue)
+                error("movement-path", location, issue);
+        }
+
         if (actions is null || actions.Length > budget || depth > 8)
         {
             error("event-budget", at, "Provide an action list with at most 128 total actions and 8 levels of branching.");
@@ -407,7 +431,13 @@ public static partial class NativeContentValidation
             string location = $"{at}/{index}";
             switch (actions[index])
             {
-                case SayAction { Text: var text } when IsDialogue(text):
+                case FacePlayerAction face when face.Actor is not null && actors.ContainsKey(face.Actor):
+                case RestoreFacingAction restore when restore.Actor is not null && actors.ContainsKey(restore.Actor):
+                case EndEventAction:
+                case CloseDialogueAction:
+                case SceneMusicAction music when music.Track is null || IsCatalogId(music.Track, "MUS_"):
+                case SayAction { TextId: null, Text: var text } when IsDialogue(text):
+                case SayAction say when story && IsId(say.TextId) && IsText(say.Text, 512):
                 case SetFlagAction { Flag: var flag } when IsId(flag):
                 case SetVariableAction { Variable: var variable } when IsId(variable):
                 case FaceActorAction { Actor: var actor, Direction: var direction }
@@ -415,11 +445,28 @@ public static partial class NativeContentValidation
                 case SetActorVisibleAction { Actor: var visible } when visible is not null && actors.ContainsKey(visible):
                 case HealPartyAction:
                     break;
+                case WaitAction wait:
+                    if (wait.Ticks is < 1 or > WaitAction.MaxTicks)
+                        error("wait-duration", location, $"Wait from 1 to {WaitAction.MaxTicks} ticks.");
+                    break;
+                case ParallelMovementAction group:
+                    if (group.Movements is not { Length: >= 2 and <= ParallelMovementAction.MaxActors })
+                    {
+                        error("movement-group", location, $"Choose 2 to {ParallelMovementAction.MaxActors} actors.");
+                        break;
+                    }
+                    var participants = new HashSet<string>(StringComparer.Ordinal);
+                    for (int i = 0; i < group.Movements.Length; i++)
+                    {
+                        string participant = $"{location}/movements/{i}";
+                        var walk = group.Movements[i];
+                        CheckWalk(walk, participant);
+                        if (walk?.Actor is { } id && !participants.Add(id))
+                            error("movement-duplicate", participant, $"Actor '{id}' already has a walk in this group.");
+                    }
+                    break;
                 case MoveActorAction move:
-                    if (move.Actor is null || move.Actor != "PLAYER" && !actors.ContainsKey(move.Actor))
-                        error("movement-actor", location, "Choose PLAYER or an actor on this map.");
-                    if (move.ValidatePath() is { } issue)
-                        error("movement-path", location, issue);
+                    CheckWalk(move, location);
                     break;
                 case TrainerBattleAction battle:
                     if (battle.Trainer is null || !trainers.ContainsKey(battle.Trainer))
@@ -430,9 +477,9 @@ public static partial class NativeContentValidation
                 case IfTrainerDefeatedAction battle:
                     if (battle.Trainer is null || !trainers.ContainsKey(battle.Trainer))
                         error("unknown-trainer", location, "Choose a trainer defined in this package.");
-                    ValidateActions(battle.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget);
+                    ValidateActions(battle.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget, story);
                     if (battle.Otherwise is { } unbeaten)
-                        ValidateActions(unbeaten, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget);
+                        ValidateActions(unbeaten, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget, story);
                     break;
                 case AwardBadgeAction badge:
                     if (badge.Trainer is null || !trainers.ContainsKey(badge.Trainer))
@@ -441,18 +488,21 @@ public static partial class NativeContentValidation
                         error("badge-number", location, "Choose a badge number from 1 through 8.");
                     break;
                 case IfFlagAction branch when IsId(branch.Flag):
-                    ValidateActions(branch.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget);
+                    ValidateActions(branch.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget, story);
                     if (branch.Otherwise is { } other)
-                        ValidateActions(other, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget);
+                        ValidateActions(other, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget, story);
                     break;
-                case IfVariableAction branch when IsId(branch.Variable):
-                    ValidateActions(branch.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget);
+                case IfVariableAction branch when IsId(branch.Variable) ||
+                    branch is { Variable: "$playerFacing", Value: >= 1 and <= 4 }:
+                    ValidateActions(branch.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget, story);
                     if (branch.Otherwise is { } fallback)
-                        ValidateActions(fallback, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget);
+                        ValidateActions(fallback, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget, story);
                     break;
                 case GiveItemAction gift when gift.Item != 0 && gift.Quantity > 0 && Enum.IsDefined((ItemId)gift.Item):
+                    if (gift.Receipt is not null && (!story || !IsId(gift.Receipt) || gift.Quantity != 1))
+                        error("receipt", location, "Use one campaign gift and a stable receipt ID.");
                     if (gift.IfFull is { } full)
-                        ValidateActions(full, $"{location}/ifFull", actors, trainers, error, depth + 1, ref budget);
+                        ValidateActions(full, $"{location}/ifFull", actors, trainers, error, depth + 1, ref budget, story);
                     break;
                 default:
                     error("invalid-action", location, "Check the event text, actor, variable, flag or runtime item ID and quantity. Limit dialogue pages to 84 characters.");

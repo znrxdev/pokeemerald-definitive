@@ -27,10 +27,10 @@ public static partial class ForgeWorkspace
                 throw InvalidPath();
             if (part == parts.Length - 1)
             {
-                if (actions[index] is not SayAction)
+                if (actions[index] is not SayAction say)
                     throw InvalidPath();
 
-                var edited = ReplaceDialogue(actions, index, text, entry.CampaignDialogue);
+                var edited = ReplaceDialogue(actions, index, text, entry.CampaignDialogue ?? say.TextId);
                 return PutEvent(project, mapId, entry with
                 {
                     Actions = ReplaceEventActions(entry.Actions, branches, edited)
