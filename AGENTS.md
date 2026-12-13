@@ -8,6 +8,8 @@ Parte de la versión jugable existente y verifica los cambios desde la entrada n
 
 ## Motor, Forge y campaña
 
+- Sigue la [arquitectura DDG](docs/development/data-driven.md). El motor implementa capacidades reutilizables y Forge convierte, edita, valida y compila las definiciones de campaña. Antes de añadir C# específico de una escena, comprueba si puede componerse con los servicios existentes. Conserva el ID de progreso de cada interacción migrada y documenta las dependencias históricas activas.
+
 - `main` es la rama de integración. Mantén cada entrega validada al día en esa rama. Usa ramas de alcance corto cuando faciliten el trabajo independiente. Conserva el historial y los checkouts del propietario.
 - Mientras Copilot esté fuera de servicio, Codex también integra el contenido y la autoría desde las entregas publicadas. Conserva sus ramas y su investigación para retomar el trabajo independiente cuando vuelva.
 - Mantén responsabilidades separadas para motor, Forge, contenido y verificación aun cuando trabajen en la misma rama. Cuando delegues, asigna archivos y contratos distintos y reúne las entregas en el checkout canónico.

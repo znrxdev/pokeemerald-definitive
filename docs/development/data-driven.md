@@ -23,7 +23,37 @@ $p = '.artifacts/oldale-copy/project.json'
 & $forge map playtest MAP_OLDALE_TOWN --project $p --game $game --spawn 14,11
 ```
 
-[LegacyWorkspace.AdaptCampaign](../../src/Emerald.Forge.Core/LegacyCampaignImport.cs) convierte en lote el pueblo, dos casas, la tienda y la planta baja del Centro Pokémon. `campaignBase` identifica el original. De los 14 actores se pueden editar directamente siete conversaciones simples. Otros siete programas, entre ellos los del rival, el vendedor y la enfermera, permanecen enlazados y son de solo lectura en Studio. Los disparadores de historia, los carteles, las conexiones exteriores y la restricción de la planta superior siguen en el mapa registrado. [Las pruebas de equivalencia](../../tests/Emerald.Application.Tests/OldaleCampaignTests.cs) contrastan casillas, actores, música, puertas y conexiones.
+[LegacyWorkspace.AdaptCampaign](../../src/Emerald.Forge.Core/LegacyCampaignImport.cs) convierte en lote el pueblo, dos casas, la tienda y la planta baja del Centro Pokémon. `campaignBase` identifica el original. De los 14 actores, siete tienen conversación sencilla, dos responden según el progreso, una enfermera usa el servicio compartido y un vendedor abre la tienda con inventario de Forge. El empleado que entrega la poción, el investigador de huellas y el rival mantienen sus escenas históricas. [Las pruebas de equivalencia](../../tests/Emerald.Application.Tests/OldaleCampaignTests.cs) contrastan casillas, actores, música, puertas y conexiones.
+
+## Servicios y progreso en Studio
+
+Selecciona `OldaleTown_Mart` o `OldaleTown_PokemonCenter_1F` y abre **Map services…** debajo de **Music…**. Usa **Apply → Save → Validate** después de editar. En un proyecto anterior a los servicios, prueba primero una copia recién convertida. El editor respeta los proyectos antiguos que todavía usan los guiones originales.
+
+**Shop.** Selecciona **Default inventory** o `FLAG_ADVENTURE_STARTED`. Añade `ITEM_REPEL` con **Add item** a ambas listas, una por vez. Las líneas se pueden borrar o reordenar. Con **Build & Play** habla con el vendedor y revisa **Buy**. La tienda de Oldale vende Potion, Antidote, Paralyze Heal y Awakening. Tras iniciar la aventura añade Poké Ball. [NativeShop](../../src/Emerald.Content/NativeShop.cs) comprueba los artículos, el orden de las condiciones y la fila final sin condición. [WorldMap.StockForStage](../../src/Emerald.World/WorldMapData.cs) devuelve los identificadores resueltos al montar el mapa. En [SourceSceneSpecials](../../src/Emerald.Application/SourceSceneSpecials.cs) inspecciona `stage` y `stock`. El vendedor conserva su saludo y el programa que elige la fase. El menú habitual resuelve precios, cantidades, compra y venta.
+
+La CLI permite revisar y sustituir las listas completas en la copia del primer ejemplo. Guarda el JSON en UTF-8 y edita solo `items`. Retira `--dry-run` para aplicar el cambio.
+
+```powershell
+$p = '.artifacts/oldale-copy/project.json'
+& $forge map shop MAP_OLDALE_TOWN_MART --project $p
+& $forge map shop MAP_OLDALE_TOWN_MART .artifacts/stock.json --project $p --dry-run
+```
+
+**Nurse.** Edita el saludo y la pregunta en `pokemonCenter.prompt`. Conserva `\n` y `\p` para líneas y páginas. [BindPokemonCenter](../../src/Emerald.World/NativeWorldAdapter.Campaign.cs) vincula la enfermera original con la secuencia de Petalburg. Si cambias su texto, crea una clave de diálogo local. Sigue la elección y la espera de `StartPokemonCenterHeal`. Al rechazar se conserva el equipo. Al aceptar se recuperan HP, PP y estado con la animación y la música del Centro. `healParty` mantiene la curación directa para otros eventos. El punto de reaparición sigue bajo las reglas de campaña.
+
+**Story 1.** Edita **Before** y **After**. La clienta de la tienda consulta `FLAG_ADVENTURE_STARTED` y la chica del Centro consulta `FLAG_SYS_POKEDEX_GET`. [BindConversation](../../src/Emerald.World/NativeWorldAdapter.Conversations.cs) conserva las claves de los mensajes y la condición de la partida. Pon un punto de interrupción en el salto `BranchIfFlagSet`. `LastActionSource` permite distinguir `/before` y `/after`. El conversor solo reconoce la forma revisada de dos respuestas sin efectos adicionales.
+
+## Convertir otro grupo
+
+El [proyecto de servicios de Petalburg](../../content/authored/maps/PetalburgServices/project.json) reutiliza ambos servicios. Puedes reproducirlo en una carpeta nueva.
+
+```powershell
+& $forge project adapt-campaign PetalburgCity_Mart PetalburgCity_PokemonCenter_1F --legacy . --output .artifacts/petalburg-copy
+```
+
+Revisa `shops`, `centers`, `conditionalDialogues` y `linkedScenes` antes de integrar. La última lista incluye al vendedor porque su programa abre el menú. Las conexiones y portales externos conservan los índices históricos. Los mapas base, carteles, disparadores, entradas, gráficos dinámicos y acceso a la planta superior dependen aún del mundo registrado. La plantilla de enfermería y los programas condicionales siguen en el catálogo para conservar secuencias, referencias y compatibilidad. Consulta el [inventario histórico](historical-content.md).
+
+Para repetir la prueba privada desde la partida del laboratorio usa `--native-campaign-proof=oldale-services` y en el mismo ID temporal `--native-campaign-proof=oldale-services-reload`. La prueba lesiona al inicial solo en esa sesión y verifica las dos respuestas, la compra de dos pociones, la venta de una y el saldo tras recargar. La prueba `--forge-studio-services-proof=<ruta absoluta a project.json>` crea una copia, añade Repel y deja `shop-package/forge-package.json` para `--developer-mode --forge-package=<manifiesto absoluto> --forge-proof=oldale-shop`.
 
 ## Un evento completo en Creekside
 
@@ -83,7 +113,24 @@ Para comprobar el paquete, copia el EXE, el PCK y `data_Emerald.Godot_windows_x8
 
 En la prueba privada de Studio, `--forge-studio-dialogue-proof` con `--game` pulsa **Build & Play** y deja `playtest-arguments.json` en las evidencias. El lanzador privado recibe esos argumentos para ejecutar el juego con su propio escritorio, audio Dummy y guardado temporal. De esta forma se prueba el paquete y el punto de aparición que eligió Studio.
 
-### Medición de referencia
+### Servicios de Oldale y Petalburg en Release
+
+Se comparó la exportación anterior de Oldale (`d357fdfcc`) con la de los dos grupos (`40bbc95f9`). Ambas abrieron el mismo guardado temporal con `--new-game-validation=loaded-starter --content-review`. Se hicieron ocho aperturas por versión, las cuatro últimas alternadas. Se inició un proceso nuevo cada vez sin vaciar la caché del sistema.
+
+| Mediana al continuar | Oldale anterior | Con servicios y Petalburg |
+| --- | ---: | ---: |
+| Carga del campo | 1.184 ms | 1.669 ms |
+| Proceso hasta el laboratorio | 6.539 ms | 7.290 ms |
+| Memoria residente | 692,86 MiB | 693,25 MiB |
+| Memoria administrada antes de forzar ninguna recolección | 57,65 MiB | 57,92 MiB |
+
+La mediana del arranque subió 751 ms. Las dos series cambiaron de ritmo durante la prueba. En las primeras cuatro aperturas la carga del campo rondó 0,9 s en ambas versiones. En las cuatro alternadas pasó a 1,41–2,24 s y 2,14–2,71 s, respectivamente. La demora del segundo grupo merece repetirse con carga de máquina estable. `CONTENT_LOAD` incluye el montaje y excluye la lectura inicial del PCK. Una pasada de historia por versión registró 2.691 bytes por paso en ambas y medianas de 0,823 y 0,734 ms en los 11 cambios de mapa.
+
+En tres procesos separados con `--content-memory` añadido, [BootHost](../../src/Emerald.Godot/BootHost.cs) midió el cambio de memoria administrada al abrir la campaña entre dos recolecciones. La apertura asignó unos 3,46 MiB y retuvo 1,40 MiB, incluidas las cachés inicializadas en ese intervalo. El campo retuvo unos 41,45 MiB en total tras recoger temporales. Esta prueba altera los tiempos y queda fuera de la tabla.
+
+El paquete integrado suma 228.552 bytes antes de empaquetarlo, incluidos 29.593 bytes de imágenes. El PCK creció 62.700 bytes. [BuildForgeLayers](../../src/Emerald.Godot/TraversalHost.Forge.cs) registró cero mapas con capas gráficas adicionales en ambos paquetes. El juego conserva las definiciones y los PNG verificados para poder reconstruir el mundo. [AdaptCampaignMap](../../src/Emerald.World/NativeWorldAdapter.Campaign.cs) reutiliza las casillas originales y solo las copia cuando hay cambios de navegación. La medición de Release no reproduce por sí sola la diferencia de memoria observada en Debug y no permite atribuirla a una única causa.
+
+### Referencia anterior en Debug
 
 Con `--content-review` y evidencias privadas se midió el mismo recorrido en Godot .NET 4.7.2, compilación Debug, antes y después de integrar el paquete.
 

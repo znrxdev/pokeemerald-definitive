@@ -5,6 +5,8 @@ description: Crea, edita e inspecciona mapas, atlas y eventos nativos con Emeral
 
 # Emerald Forge
 
+- Para convertir servicios con DDG, revisa el informe de `project adapt-campaign` y las dependencias conservadas. Comprueba la edición de **Map services…** en una copia, la reconstrucción con `campaign build --legacy .` y el resultado en una exportación independiente. Conserva los proyectos que el propietario haya editado en la distribución.
+
 - Usa los contratos de `Emerald.Content` y las operaciones de `Emerald.Forge.Core` desde ambas herramientas. Conserva IDs y procedencia de atlas. Genera Creekside Survey con `demo create --legacy` para probar arte integrado y servicios de campaña. Reserva el [fixture Survey Garden](../../../tests/fixtures/forge/survey-garden/project.json) para pruebas de contrato.
 - Inspecciona mapas existentes con `--legacy` o **Open legacy…**. Lee geometría, terreno, entidades y atlas efectivos. Transfiere la paleta a un proyecto independiente mediante `project from-legacy` o **New project using this tileset…**. Usa referencias `campaignGraphics` y `campaignMusic` para acceder a la presentación común del juego.
 - Mantén prefabs, pinceles y correcciones manuales editables en el proyecto. Compila la composición a mapas nativos habituales al crear el paquete. Verifica familias de transiciones con los datos de origen y rechaza una forma sin pieza válida. Al extraer, conserva las capas y la navegación y representa una puerta como anclaje local.

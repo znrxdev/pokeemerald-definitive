@@ -5,6 +5,8 @@ description: Diseña o refactoriza contratos C# entre dominio, sesiones y Godot.
 
 # Arquitectura y persistencia
 
+- En cada cambio DDG aplica la regla del buen explorador (Boy Scout Rule) al código que toques. Aclara nombres, límites y control de flujo sin cambiar identificadores persistentes. Al migrar un servicio, comprueba una partida anterior, el rechazo o fallo y la recuperación del control junto con el recorrido exitoso.
+
 - Ubica la regla en [Core](../../../src/Emerald.Core), [Battle](../../../src/Emerald.Battle) o [World](../../../src/Emerald.World). [Application](../../../src/Emerald.Application) coordina sesiones y flujo. [Godot](../../../src/Emerald.Godot) recibe entradas, representa el estado y adapta las dependencias del host. Mantén la dirección de dependencias al refactorizar.
 - Pon el esquema de autoría y el contrato de paquete en [Emerald.Content](../../../src/Emerald.Content). [Forge.Core](../../../src/Emerald.Forge.Core) implementa las operaciones que comparten CLI y Studio. Game y World dependen del contrato de contenido y funcionan de forma independiente del editor. Proyecta las operaciones de evento nativas sobre el intérprete y los servicios existentes.
 - Publica las extensiones de contrato con ejemplos, validación y semántica de guardado. En una escena nativa, conserva el dueño del evento mientras el movimiento, el combate o la evolución se ejecutan. Prueba victoria y cancelación antes de entregar el control a campo. Consulta el [contrato de campaña nativa](../../../docs/forge-native-campaign.md).
