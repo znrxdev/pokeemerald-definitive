@@ -547,13 +547,17 @@ public sealed class EventScriptExecutor
                     _pc++;
                     break;
                 case EventOpCode.ApplyMovement when services?.Movement is not null && !string.IsNullOrEmpty(op.Argument2):
-                    var program=TimedMovementProgramCodec.Read(op.Argument2);
-                    var target=ResolveMovementTarget(op.Target, world, services.Objects);
-                    var request=services.Movement.ApplyScriptedProgram(ExecutionId,target,program);
-                    Context.MovementToken=request.Token;Context.LastMovementObjectId=target;Context.MovementTokens[target]=request.Token;_pc++;break;
+                    var program = services.MovementProgram(op.Argument2);
+                    var target = ResolveMovementTarget(op.Target, world, services.Objects);
+                    var request = services.Movement.ApplyScriptedProgram(ExecutionId, target, program);
+                    Context.MovementToken = request.Token;
+                    Context.LastMovementObjectId = target;
+                    Context.MovementTokens[target] = request.Token;
+                    _pc++;
+                    break;
                 case EventOpCode.AuthoredMove when services?.Movement is NativeMovementScheduler authoredScheduler:
                     var authoredMovement = authoredScheduler.ApplyAuthoredProgram(ExecutionId, op.Target,
-                        TimedMovementProgramCodec.Read(op.Argument2));
+                        services.MovementProgram(op.Argument2));
                     Context.MovementTokens[op.Target] = authoredMovement.Token;
                     _pc++;
                     break;

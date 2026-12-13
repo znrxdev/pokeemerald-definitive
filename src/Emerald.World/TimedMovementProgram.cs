@@ -51,12 +51,24 @@ public static class TimedMovementProgramCodec
     }
     public static TimedMovementProgram Read(string json)
     {
-        var program=JsonSerializer.Deserialize<TimedMovementProgram>(json)??throw new InvalidDataException("Empty movement program.");
-        if(string.IsNullOrWhiteSpace(program.Label)||string.IsNullOrWhiteSpace(program.SourcePath)||!Regex.IsMatch(program.SourceSha256,"^[A-Fa-f0-9]{64}$")
-            ||program.Instructions.Length is <1 or >1024)throw new InvalidDataException("Invalid movement provenance or size.");
-        foreach(var instruction in program.Instructions)
-            if(!instruction.Supported||NativeSourceMovementCompiler.DecodeTimed(instruction.Command)!=instruction)
-                throw new NotSupportedException("Unverified movement instruction: "+instruction.Command);
+        var program = JsonSerializer.Deserialize<TimedMovementProgram>(json)
+            ?? throw new InvalidDataException("Empty movement program.");
+        Validate(program);
         return program;
+    }
+
+    internal static void Validate(TimedMovementProgram program)
+    {
+        if (string.IsNullOrWhiteSpace(program.Label) || string.IsNullOrWhiteSpace(program.SourcePath) ||
+            program.SourceSha256 is not { Length: 64 } || !program.SourceSha256.All(char.IsAsciiHexDigit) ||
+            program.Instructions is not { Length: >= 1 and <= 1024 })
+            throw new InvalidDataException("Invalid movement provenance or size.");
+
+        foreach (var instruction in program.Instructions)
+        {
+            if (!instruction.Supported || string.IsNullOrEmpty(instruction.Command) ||
+                NativeSourceMovementCompiler.DecodeTimed(instruction.Command) != instruction)
+                throw new NotSupportedException("Unverified movement instruction: " + instruction.Command);
+        }
     }
 }

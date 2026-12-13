@@ -104,6 +104,7 @@ public sealed partial class WorldEventSession
         _services = new(_dialogue, _host, _movement, new SourceWorldStateService(world), objects,
             TrainerBattles, Doors, Sounds, warps, _specials, Fanfare)
         {
+            Content = content,
             Authored = content.HasAuthoredPrograms ? new AuthoredPartyEvents(state ??
                 throw new InvalidOperationException("Authored events require an Application state owner.")) : null
         };

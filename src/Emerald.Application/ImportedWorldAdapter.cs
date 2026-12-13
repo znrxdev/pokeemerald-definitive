@@ -12,11 +12,19 @@ public static class ImportedWorldAdapter
         if (map.ContractVersion != 1 || map.Width <= 0 || map.Height <= 0 || map.Cells.Length != map.Width*map.Height)
             throw new InvalidDataException("Incompatible imported map geometry/schema.");
         var cells = new WorldCell[map.Cells.Length];
+        // Una sola búsqueda por casilla en lugar de recorrer la paleta completa en cada una.
+        var metatiles = new Dictionary<int, WorldMetatile>();
+        foreach (var source in map.Metatiles)
+        {
+            if (!metatiles.TryAdd(source.Id, new WorldMetatile(source.Behavior, source.RawAttributes)))
+                throw new InvalidDataException($"Duplicate metatile {source.Id} in '{map.Name}'.");
+        }
         foreach (var c in map.Cells)
         {
             if (c.X < 0 || c.Y < 0 || c.X >= map.Width || c.Y >= map.Height || cells[c.Y*map.Width+c.X] is not null)
                 throw new InvalidDataException("Invalid/duplicate map coordinate.");
-            var m = map.Metatiles.SingleOrDefault(m => m.Id == c.MetatileId) ?? throw new InvalidDataException("Unknown metatile; no walkable fallback.");
+            if (!metatiles.TryGetValue(c.MetatileId, out var m))
+                throw new InvalidDataException($"Unknown metatile {c.MetatileId} in '{map.Name}' at ({c.X},{c.Y}).");
             if (c.MetatileId != (c.Raw & 1023) || c.Collision != ((c.Raw>>10)&3) || c.Elevation != (c.Raw>>12) || m.Behavior != (m.RawAttributes&255))
                 throw new InvalidDataException("Packed geometry/attribute mismatch.");
             cells[c.Y*map.Width+c.X] = new(c.X,c.Y,c.Raw,c.MetatileId,(byte)c.Collision,(byte)c.Elevation,m.Behavior,m.RawAttributes);
@@ -41,7 +49,7 @@ public static class ImportedWorldAdapter
         var warps = Items(header,"warp_events").Select(w=>new WorldWarp(Int(w,"x"),Int(w,"y"),Str(w,"dest_map"),WarpId(w),w.GetRawText())).ToArray();
         var coords = Items(header,"coord_events").Select((e,i)=>new WorldCoordEvent(i,Int(e,"x"),Int(e,"y"),Int(e,"elevation"),Str(e,"var"),Int(e,"var_value"),Str(e,"script"),e.GetRawText())).ToArray();
         return new(id,map.Name,map.Width,map.Height,Array.AsReadOnly(cells),Array.AsReadOnly(connections),Array.AsReadOnly(objects),Array.AsReadOnly(warps),Array.AsReadOnly(coords),
-            header.GetRawText(),map.Layout.GetRawText(),JsonSerializer.Serialize(map.Sources),map.Metatiles.ToDictionary(m=>m.Id,m=>new WorldMetatile(m.Behavior,m.RawAttributes)));
+            header.GetRawText(), map.Layout.GetRawText(), JsonSerializer.Serialize(map.Sources), metatiles);
     }
     private static IEnumerable<JsonElement> Items(JsonElement root,string key) => root.TryGetProperty(key,out var e) && e.ValueKind==JsonValueKind.Array ? e.EnumerateArray() : [];
     private static string Str(JsonElement e,string key) => e.GetProperty(key).GetString() ?? throw new InvalidDataException(key);

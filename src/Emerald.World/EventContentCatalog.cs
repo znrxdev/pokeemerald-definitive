@@ -23,6 +23,7 @@ public sealed class EventContentCatalog
     private readonly IReadOnlyDictionary<string, UnifiedSourceProgram> _authored = new Dictionary<string, UnifiedSourceProgram>();
     private readonly IReadOnlyDictionary<string, WorldAuthoredTrainer> _trainers = new Dictionary<string, WorldAuthoredTrainer>();
     private readonly ConcurrentDictionary<string, UnifiedSourceProgram> _prepared = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, TimedMovementProgram> _movements = new(StringComparer.Ordinal);
 
     public bool HasAuthoredPrograms => _authored.Count != 0;
     public bool HasAuthoredTrainers => _trainers.Count != 0;
@@ -142,6 +143,10 @@ public sealed class EventContentCatalog
         return program;
     }
 
+    // El recorrido describe pasos. Los tokens, el paso actual y el reloj pertenecen al planificador.
+    internal TimedMovementProgram Movement(string encoded) =>
+        _movements.GetOrAdd(encoded, static text => TimedMovementProgramCodec.Read(text));
+
     private void ValidateOperation(UnifiedSourceProgram program, EventOperation op)
     {
         if (SourceObjectsEnabled && op.Code == EventOpCode.SetObjectHidden)
@@ -166,7 +171,7 @@ public sealed class EventContentCatalog
             case EventOpCode.ApplyMovement:
                 if (string.IsNullOrEmpty(op.Argument2))
                     throw new NotSupportedException("Legacy movement requires timed source compilation.");
-                _ = TimedMovementProgramCodec.Read(op.Argument2);
+                _ = Movement(op.Argument2);
                 break;
             case EventOpCode.StartTrainerBattle:
                 if (op.Value != TrainerBattleEntry.NoIntro)

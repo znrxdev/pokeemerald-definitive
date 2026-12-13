@@ -52,7 +52,8 @@ public sealed partial class NativeMovementScheduler
     }
     private NativeMovementRequest RegisterProgram(string executionId,string objectId,TimedMovementProgram program,bool allowScriptedOverlap)
     {
-        _=TimedMovementProgramCodec.Read(System.Text.Json.JsonSerializer.Serialize(program));
+        // También acepta programas construidos en C#. Validarlos no requiere una vuelta por JSON.
+        TimedMovementProgramCodec.Validate(program);
         if(_signedNpcFrames002.TryGetValue(objectId,out var signed)&&signed.Execution!=executionId)
             throw new InvalidOperationException("Another source scene owns the signed actor frame.");
         if(allowScriptedOverlap && _active.Values.FirstOrDefault(r=>r.ObjectId==objectId) is {Token:not null} existing)
