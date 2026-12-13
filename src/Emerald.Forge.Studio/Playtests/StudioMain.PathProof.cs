@@ -23,8 +23,8 @@ public sealed partial class StudioMain
             await Click(EventItem(_eventActionList, 4));
             await NextFrame();
             var inputs = EventProofControls<OptionButton>();
-            var tiles = EventProofControls<SpinBox>().Single();
-            Require(inputs.Length == 2 && inputs[0].Text == "ranger-vale" && tiles.Value == 4, "Expected Vale's four-tile approach.");
+            var tiles = EventProofControls<SpinBox>().Single(input => input.Name == "RouteTiles");
+            Require(inputs.Length == 4 && inputs[0].Text == "ranger-vale" && tiles.Value == 4, "Expected Vale's four-tile approach.");
             var direction = inputs[1];
             tiles.Value = 3;
             Require(CurrentMove().Segments[0].Tiles == 3, "Distance edit was ignored.");
@@ -46,6 +46,9 @@ public sealed partial class StudioMain
             list.EmitSignal(ItemList.SignalName.ItemSelected, 0);
             await NextFrame();
             await Capture(Path.Combine(evidence, "path-editor.png"));
+            bool coordinated = args.Contains("--coordinate-paths");
+            if (coordinated)
+                await VerifyGroupAuthoring(evidence);
             await Click((Vector2)_eventDialog.Position + _eventDialog.GetOkButton().GetGlobalRect().GetCenter());
             Require(Dirty && !EventDialogOpen, $"Could not apply the route. {_eventNotice.Text}");
             await Click(_save.GetGlobalRect().GetCenter());
@@ -71,6 +74,11 @@ public sealed partial class StudioMain
             Require(trial.Actions[4] is MoveActorAction { Steps: null, Actor: "ranger-vale",
                 Path: [{ Direction: NativeFacing.Left, Tiles: 4 }, { Direction: NativeFacing.Down, Tiles: 1 }] },
                 "The package did not preserve the edited route.");
+            if (coordinated)
+                Require(trial.Actions is [ParallelMovementAction { Movements: [
+                    { Actor: "trail-keeper", Segments: [{ Direction: NativeFacing.Right, Tiles: 1 }, { Direction: NativeFacing.Up, Tiles: 1 }] },
+                    { Actor: "PLAYER", StartDelayTicks: 4, Segments: [{ Direction: NativeFacing.Up, Tiles: 1 }] }
+                ] }, WaitAction { Ticks: 12 }, SayAction, ..], "The edited group or wait did not survive packaging.");
             GD.Print("STUDIO_PATH PASS");
             GetTree().Quit();
 
@@ -94,5 +102,56 @@ public sealed partial class StudioMain
             GD.PushError(error.ToString());
             GetTree().Quit(1);
         }
+    }
+
+    private async Task VerifyGroupAuthoring(string evidence)
+    {
+        void SelectAction(int index)
+        {
+            _eventActionList.Select(index);
+            _eventActionList.EmitSignal(ItemList.SignalName.ItemSelected, index);
+        }
+
+        async Task Press(string caption)
+        {
+            var button = EventProofControls<Button>().Single(item => item.Text == Tr(caption));
+            await Click((Vector2)_eventDialog.Position + button.GetGlobalRect().GetCenter());
+            await NextFrame();
+        }
+
+        SelectAction(0);
+        await NextFrame();
+        await Press("Group next move");
+        Require(CurrentEventActions()[0] is ParallelMovementAction { Movements.Length: 2 }, "The first walks were not grouped.");
+        await Press("Add actor");
+        Require(CurrentEventActions()[0] is ParallelMovementAction { Movements.Length: 3 }, "No new actor.");
+        await Press("Remove actor");
+        var picker = EventProofControls<OptionButton>().Single(input => input.Name == "Participants");
+        picker.Select(1);
+        picker.EmitSignal(OptionButton.SignalName.ItemSelected, 1);
+        await NextFrame();
+        var actor = EventProofControls<OptionButton>().Single(input => input.Name == "RouteActor");
+        Require(actor.Text == "PLAYER" && actor.IsItemDisabled(Enumerable.Range(0, actor.ItemCount)
+            .Single(i => actor.GetItemText(i) == "trail-keeper")), "A participant could be selected twice.");
+        var delay = EventProofControls<SpinBox>().Single(input => input.Name == "RouteDelay");
+        delay.Value = 4;
+        var tiles = EventProofControls<SpinBox>().Single(input => input.Name == "RouteTiles");
+        tiles.Value = 2;
+        Require(CurrentEventActions()[0] is ParallelMovementAction { Movements: [_, { Segments: [{ Tiles: 2 }] }] },
+            "Could not edit a participant's path.");
+        tiles.Value = 1;
+        SelectAction(0);
+        await NextFrame();
+        await Capture(Path.Combine(evidence, "coordinated-paths.png"));
+
+        _eventActionType.Select(_eventActionType.GetItemIndex((int)EventActionKind.Wait));
+        _eventAddAction.EmitSignal(Button.SignalName.Pressed);
+        EventProofControls<SpinBox>().Single().Value = 12;
+        int last = CurrentEventActions().Length - 1;
+        for (int index = last; index > 1; index--)
+            _eventUp.EmitSignal(Button.SignalName.Pressed);
+        Require(CurrentEventActions()[1] is WaitAction { Ticks: 12 }, "Could not reorder the delay.");
+        await NextFrame();
+        await Capture(Path.Combine(evidence, "wait-editor.png"));
     }
 }

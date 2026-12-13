@@ -77,6 +77,44 @@ public sealed partial class StudioMain
         _musicDialog.PopupCentered(new Vector2I(620, 340));
     }
 
+    private void EventMusic(int index, string? current)
+    {
+        var trackId = EventIdInput(current ?? "");
+        trackId.PlaceholderText = Tr("Restore map music");
+        trackId.TextChanged += text =>
+        {
+            string id = text.Trim();
+            UpdateEventAction<SceneMusicAction>(index, action => action with { Track = id.Length == 0 ? null : id });
+        };
+        AddField(_eventProperties, "Track ID", trackId);
+        var browse = new MenuButton { Text = Tr("Browse campaign tracks…") };
+        _eventProperties.AddChild(browse);
+        var popup = browse.GetPopup();
+        popup.AboutToPopup += () =>
+        {
+            if (popup.ItemCount > 0) return;
+            popup.AddItem(Tr("Restore map music"), 0);
+            TryWork(() =>
+            {
+                if (_musicCatalog.Count == 0 && FindMusicRoot() is { } root)
+                    _musicCatalog = GameMusic.ListTracks(root, File.Exists(_playtestGame) ? _playtestGame : null);
+                if (_musicCatalog.Count == 0)
+                    popup.AddSeparator(Tr("No local tracks available"));
+                foreach (var track in _musicCatalog)
+                {
+                    popup.AddItem($"{ReadableMusicName(track.Id)} · {track.Id}");
+                    popup.SetItemMetadata(popup.ItemCount - 1, track.Id);
+                }
+            });
+        };
+        popup.IndexPressed += selected =>
+        {
+            trackId.Text = selected == 0 ? "" : popup.GetItemMetadata((int)selected).AsString();
+            trackId.EmitSignal(LineEdit.SignalName.TextChanged, trackId.Text);
+        };
+        _eventProperties.AddChild(TextLabel("Leave the track ID blank to restore map music.", 13, StudioTheme.Muted));
+    }
+
     private string? FindMusicRoot()
     {
         string?[] starts = [_legacyRoot, _source is { } source ? Path.GetDirectoryName(source.Path) : null,

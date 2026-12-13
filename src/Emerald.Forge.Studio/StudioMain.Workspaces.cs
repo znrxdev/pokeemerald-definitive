@@ -164,6 +164,8 @@ public sealed partial class StudioMain
                     break;
                 }
                 lines.Add(entry.Id);
+                if (entry.Story is { } story)
+                    lines.AddRange(story.Flags.Select(flag => Tr("Story flag · {0}").FormatWith(flag)));
                 foreach (var trigger in (map.StepTriggers ?? []).Where(item => item.Event == entry.Id))
                     lines.Add($"({trigger.At.X}, {trigger.At.Y}) · {trigger.Variable} = {trigger.Value}");
                 if (entry.PokemonCenter is not null || entry.ConditionalDialogue is not null || entry.Scene is not null)

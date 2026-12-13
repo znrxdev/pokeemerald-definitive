@@ -252,7 +252,7 @@ public sealed partial class StudioMain : Control
         _eventActionType.Select((int)EventActionKind.MoveActor);
         _eventAddAction.EmitSignal(Button.SignalName.Pressed);
         var choices = EventProofControls<OptionButton>();
-        Require(choices.Length == 2 && EventProofControls<ItemList>().Single().ItemCount == 1,
+        Require(choices.Length == 4 && EventProofControls<ItemList>().Single().ItemCount == 1,
             "The movement action did not expose its actor and ordered segments.");
         choices[1].Select((int)NativeFacing.Right);
         choices[1].EmitSignal(OptionButton.SignalName.ItemSelected, (int)NativeFacing.Right);

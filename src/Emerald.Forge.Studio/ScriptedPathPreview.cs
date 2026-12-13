@@ -10,16 +10,30 @@ internal sealed class ScriptedPathPreview
     private Vector2 _start;
     public string? Warning { get; private set; }
 
-    public void Project(NativeMap map, string actor, IEnumerable<MovementSegment> path, IEnumerable<NativeAction> previous)
+    public static NativePoint Start(NativeMap map, string actor, IEnumerable<NativeAction> previous)
+    {
+        var origin = map.Actors.FirstOrDefault(npc => npc.Id == actor)?.At ?? map.Spawn;
+        var start = new Vector2(origin.X, origin.Y);
+        foreach (var step in previous)
+        {
+            var action = step switch
+            {
+                MoveActorAction move when move.Actor == actor => move,
+                ParallelMovementAction group => group.Movements.FirstOrDefault(move => move.Actor == actor),
+                _ => null
+            };
+            if (action is null) continue;
+            foreach (var segment in action.Segments)
+                start += Delta(segment.Direction) * segment.Tiles;
+        }
+        return new NativePoint((int)start.X, (int)start.Y);
+    }
+
+    public void Project(NativeMap map, NativePoint origin, IEnumerable<MovementSegment> path)
     {
         _points.Clear();
-        var origin = map.Actors.FirstOrDefault(npc => npc.Id == actor)?.At ?? map.Spawn;
-        Warning = actor == "PLAYER" ? "Estimate from spawn. The player's actual starting tile depends on the trigger." : null;
+        Warning = null;
         _start = new Vector2(origin.X + 0.5f, origin.Y + 0.5f);
-        foreach (var action in previous.OfType<MoveActorAction>().Where(action => action.Actor == actor))
-            foreach (var segment in action.Segments)
-                _start += Delta(segment.Direction) * segment.Tiles;
-
         Vector2 cursor = _start;
         int part = 0;
         foreach (var segment in path)

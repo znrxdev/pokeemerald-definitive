@@ -16,8 +16,9 @@ public sealed partial class StudioMain
 
     private enum EventActionKind
     {
-        Dialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, FaceActor, MoveActor, SetActorVisible,
-        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty
+        Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
+        FaceActor, FacePlayer, RestoreFacing, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
+        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent
     }
 
     private ConfirmationDialog _eventDialog = null!;
@@ -304,6 +305,7 @@ public sealed partial class StudioMain
         {
             selected = Math.Clamp(selected, 0, actions.Length - 1);
             _eventActionList.Select(selected);
+            _eventActionList.EnsureCurrentIsVisible();
             ShowEventActionForm(selected);
         }
     }
@@ -317,15 +319,29 @@ public sealed partial class StudioMain
     private void AddEventAction()
     {
         NativeAction[] actions = CurrentEventActions();
-        NativeAction action = (EventActionKind)_eventActionType.GetSelectedId() switch
+        var kind = (EventActionKind)_eventActionType.GetSelectedId();
+        if (kind is EventActionKind.ParallelMovement or EventActionKind.FacePlayer or EventActionKind.RestoreFacing && ActiveMap!.Actors.Length == 0)
+        {
+            EventError(Tr("Add a map actor before using this action."));
+            return;
+        }
+        NativeAction action = kind switch
         {
             EventActionKind.Dialogue => new SayAction(""),
+            EventActionKind.CloseDialogue => new CloseDialogueAction(),
+            EventActionKind.SceneMusic => new SceneMusicAction(),
+            EventActionKind.EndEvent => new EndEventAction(),
             EventActionKind.SetFlag => new SetFlagAction(""),
             EventActionKind.CheckFlag => new IfFlagAction("", true, []),
             EventActionKind.SetVariable => new SetVariableAction("", 0),
             EventActionKind.CheckVariable => new IfVariableAction("", 0, []),
+            EventActionKind.CheckFacing => new IfVariableAction("$playerFacing", 1, []),
             EventActionKind.FaceActor => new FaceActorAction("PLAYER", NativeFacing.Down),
-            EventActionKind.MoveActor => MoveActorAction.FromPath("PLAYER", [new(NativeFacing.Down, 1)]),
+            EventActionKind.FacePlayer => new FacePlayerAction(ActiveMap!.Actors[0].Id),
+            EventActionKind.RestoreFacing => new RestoreFacingAction(ActiveMap!.Actors[0].Id),
+            EventActionKind.MoveActor => NewWalk("PLAYER"),
+            EventActionKind.ParallelMovement => new ParallelMovementAction([NewWalk(ActiveMap!.Actors[0].Id), NewWalk("PLAYER")]),
+            EventActionKind.Wait => new WaitAction(SimulationHz / 2),
             EventActionKind.SetActorVisible => new SetActorVisibleAction("", true),
             EventActionKind.TrainerBattle => new TrainerBattleAction("", ""),
             EventActionKind.CheckTrainerDefeated => new IfTrainerDefeatedAction("", []),
@@ -364,12 +380,16 @@ public sealed partial class StudioMain
         _eventActionList.SetItemText(index, EventActionSummary(actions[index]));
     }
 
-    private void ShowEventActionForm(int index)
+    private void ShowEventActionForm(int index, int participant = 0)
     {
         ReplaceChildren(_eventProperties);
         var actions = CurrentEventActions();
-        bool editingPath = index >= 0 && index < actions.Length && actions[index] is MoveActorAction;
-        _eventPropertiesScroll.CustomMinimumSize = new Vector2(0, editingPath ? 250 : 158);
+        _eventPropertiesScroll.CustomMinimumSize = new Vector2(0, actions.ElementAtOrDefault(index) switch
+        {
+            ParallelMovementAction => 294,
+            MoveActorAction => 252,
+            _ => 158
+        });
         _eventPropertiesScroll.ScrollVertical = 0;
         _eventUp.Disabled = index <= 0;
         _eventDown.Disabled = index < 0 || index + 1 >= actions.Length;
@@ -386,7 +406,7 @@ public sealed partial class StudioMain
         switch (actions[index])
         {
             case SayAction say:
-                string? linkedDialogue = _eventOriginal?.CampaignDialogue;
+                string? linkedDialogue = _eventOriginal?.CampaignDialogue ?? say.TextId;
                 var dialogue = new TextEdit
                 {
                     Text = EditableDialogue(say.Text, linkedDialogue),
@@ -407,6 +427,15 @@ public sealed partial class StudioMain
                     : Tr(@"Linked text · {0}. Blank lines start pages. Keep \l to scroll.").FormatWith(linkedDialogue);
                 _eventProperties.AddChild(TextLabel(help, 12, StudioTheme.Muted));
                 break;
+            case CloseDialogueAction:
+                _eventProperties.AddChild(TextLabel("Close the current text window before the next action.", 13, StudioTheme.Muted));
+                break;
+            case EndEventAction:
+                _eventProperties.AddChild(TextLabel("Finish the entire event here, even inside a branch.", 13, StudioTheme.Muted));
+                break;
+            case SceneMusicAction music:
+                EventMusic(index, music.Track);
+                break;
             case SetFlagAction flag:
                 EventText("Flag ID", flag.Flag, value => UpdateEventAction<SetFlagAction>(index, action => action with { Flag = value }));
                 EventBoolean("Flag set", flag.Value, value => UpdateEventAction<SetFlagAction>(index, action => action with { Value = value }));
@@ -420,6 +449,11 @@ public sealed partial class StudioMain
                 EventText("Variable ID", variable.Variable, value => UpdateEventAction<SetVariableAction>(index, action => action with { Variable = value }));
                 EventNumber("Value", variable.Value, 0, value => UpdateEventAction<SetVariableAction>(index, action => action with { Value = value }));
                 break;
+            case IfVariableAction { Variable: "$playerFacing" } facing:
+                EventChoice("Player faces", FacingChoices(), facing.Value,
+                    value => UpdateEventAction<IfVariableAction>(index, action => action with { Value = value }));
+                AddEventBranches(index, EventBranchKind.Then, EventBranchKind.Otherwise);
+                break;
             case IfVariableAction check:
                 EventText("Variable ID", check.Variable, value => UpdateEventAction<IfVariableAction>(index, action => action with { Variable = value }));
                 EventNumber("Equals", check.Value, 0, value => UpdateEventAction<IfVariableAction>(index, action => action with { Value = value }));
@@ -432,8 +466,22 @@ public sealed partial class StudioMain
                 EventChoice("Direction", Enum.GetValues<NativeFacing>().Select(facing => (facing, Tr(facing.ToString()))).ToArray(), face.Direction,
                     value => UpdateEventAction<FaceActorAction>(index, action => action with { Direction = value }));
                 break;
+            case FacePlayerAction turn:
+                EventChoice("Actor", ActiveMap!.Actors.Select(npc => (npc.Id, npc.Id)).ToArray(), turn.Actor,
+                    value => UpdateEventAction<FacePlayerAction>(index, action => action with { Actor = value }));
+                break;
+            case RestoreFacingAction turn:
+                EventChoice("Actor", ActiveMap!.Actors.Select(npc => (npc.Id, npc.Id)).ToArray(), turn.Actor,
+                    value => UpdateEventAction<RestoreFacingAction>(index, action => action with { Actor = value }));
+                break;
             case MoveActorAction move:
-                BuildPathEditor(index, move);
+                BuildPathEditor(index, move, changed => UpdateEventAction<MoveActorAction>(index, _ => changed));
+                break;
+            case ParallelMovementAction group:
+                BuildGroupEditor(index, group, participant);
+                break;
+            case WaitAction wait:
+                BuildWaitEditor(index, wait);
                 break;
             case SetActorVisibleAction visible:
                 string[] visibleActors = ActiveMap?.Actors.Select(actor => actor.Id).ToArray() ?? [];
@@ -464,9 +512,13 @@ public sealed partial class StudioMain
                 break;
             case GiveItemAction item:
                 EventItemChoice(item.Item,
-                    value => UpdateEventAction<GiveItemAction>(index, action => action with { Item = value }));
-                EventNumber("Quantity", item.Quantity, 1, value => UpdateEventAction<GiveItemAction>(index, action => action with { Quantity = value }));
+                    value => UpdateEventAction<GiveItemAction>(index, action => action with { Item = value }),
+                    storyGift: item.Receipt is not null);
+                if (item.Receipt is null)
+                    EventNumber("Quantity", item.Quantity, 1, value => UpdateEventAction<GiveItemAction>(index, action => action with { Quantity = value }));
                 AddEventBranches(index, EventBranchKind.BagFull);
+                if (item.Receipt is { } receipt)
+                    _eventProperties.AddChild(TextLabel(Tr("One item · Campaign receipt · {0}").FormatWith(receipt), 12, StudioTheme.Muted));
                 break;
             case HealPartyAction:
                 _eventProperties.AddChild(TextLabel("Restore the party using the campaign healing service.", 13, StudioTheme.Muted));
@@ -549,11 +601,22 @@ public sealed partial class StudioMain
         AddField(_eventProperties, label, picker);
     }
 
-    private void EventItemChoice(ushort selected, Action<ushort> update)
+    private static bool HasGiftPresentation(ItemId item)
+    {
+        try
+        {
+            return Emerald.Application.CampaignItemServices001.Describe(item).Pocket is
+                "POCKET_ITEMS" or "POCKET_POKE_BALLS" or "POCKET_BERRIES";
+        }
+        catch (KeyNotFoundException) { return false; }
+    }
+
+    private void EventItemChoice(ushort selected, Action<ushort> update, bool storyGift)
     {
         var search = new LineEdit { PlaceholderText = Tr("Filter by item name or ID"), ClearButtonEnabled = true };
         var picker = new OptionButton { FitToLongestItem = false };
         var items = Enum.GetValues<ItemId>().Distinct().Where(item => item != 0)
+            .Where(item => !storyGift || HasGiftPresentation(item))
             .Select(item => (Id: (ushort)item, Name: ItemName((ushort)item), Identifier: item.ToString()))
             .OrderBy(item => item.Name, StringComparer.Ordinal).ToArray();
 
@@ -619,15 +682,26 @@ public sealed partial class StudioMain
         _ => Tr("Bag full")
     };
 
+    private (ushort Value, string Name)[] FacingChoices() =>
+        [(1, Tr("Down")), (2, Tr("Up")), (3, Tr("Left")), (4, Tr("Right"))];
+
     private string EventActionName(EventActionKind kind) => kind switch
     {
         EventActionKind.Dialogue => Tr("Show dialogue"),
+        EventActionKind.CloseDialogue => Tr("Close dialogue"),
+        EventActionKind.SceneMusic => Tr("Scene music"),
+        EventActionKind.EndEvent => Tr("End event"),
         EventActionKind.SetFlag => Tr("Set flag"),
         EventActionKind.CheckFlag => Tr("Check flag"),
         EventActionKind.SetVariable => Tr("Set variable"),
         EventActionKind.CheckVariable => Tr("Check variable"),
+        EventActionKind.CheckFacing => Tr("Check player facing"),
         EventActionKind.FaceActor => Tr("Face actor"),
+        EventActionKind.FacePlayer => Tr("Turn toward player"),
+        EventActionKind.RestoreFacing => Tr("Restore original facing"),
         EventActionKind.MoveActor => Tr("Move actor"),
+        EventActionKind.ParallelMovement => Tr("Coordinated movement"),
+        EventActionKind.Wait => Tr("Wait"),
         EventActionKind.SetActorVisible => Tr("Set actor visibility"),
         EventActionKind.TrainerBattle => Tr("Trainer battle"),
         EventActionKind.CheckTrainerDefeated => Tr("Check trainer defeated"),
@@ -639,13 +713,23 @@ public sealed partial class StudioMain
 
     private string EventActionSummary(NativeAction action) => action switch
     {
-        SayAction say => Tr("Dialogue · {0}").FormatWith(say.Text.Split('\n', '\f')[0]),
+        SayAction say => Tr("Dialogue · {0}").FormatWith(EditableDialogue(say.Text, say.TextId).Split('\n')[0]),
+        CloseDialogueAction => EventActionName(EventActionKind.CloseDialogue),
+        EndEventAction => EventActionName(EventActionKind.EndEvent),
+        SceneMusicAction music => music.Track is null ? Tr("Restore map music") : Tr("Scene music · {0}").FormatWith(music.Track),
         SetFlagAction flag => Tr("Set flag · {0} = {1}").FormatWith(flag.Flag, flag.Value),
         IfFlagAction flag => Tr("Check flag · {0} = {1}").FormatWith(flag.Flag, flag.Value),
         SetVariableAction variable => Tr("Set variable · {0} = {1}").FormatWith(variable.Variable, variable.Value),
+        IfVariableAction { Variable: "$playerFacing", Value: >= 1 and <= 4 } facing =>
+            Tr("Player faces · {0}").FormatWith(FacingChoices()[facing.Value - 1].Name),
         IfVariableAction variable => Tr("Check variable · {0} = {1}").FormatWith(variable.Variable, variable.Value),
+        FacePlayerAction turn => Tr("Turn toward player · {0}").FormatWith(turn.Actor),
+        RestoreFacingAction turn => Tr("Restore original facing · {0}").FormatWith(turn.Actor),
         FaceActorAction face => Tr("Face · {0} {1}").FormatWith(face.Actor, Tr(face.Direction.ToString())),
         MoveActorAction move => Tr("Move · {0} ({1})").FormatWith(move.Actor, WalkDistance(move)),
+        ParallelMovementAction group => Tr("Coordinated movement · {0} actors · wait for all · {1}")
+            .FormatWith(group.Movements.Length, TickDuration(group.Movements.Max(move => move.DurationTicks))),
+        WaitAction wait => Tr("Wait · {0}").FormatWith(TickDuration(wait.Ticks)),
         SetActorVisibleAction visible => Tr("Actor visibility · {0} = {1}").FormatWith(visible.Actor, visible.Visible),
         TrainerBattleAction battle => Tr("Trainer battle · {0}").FormatWith(battle.Trainer),
         IfTrainerDefeatedAction defeated => Tr("Check trainer defeated · {0}").FormatWith(defeated.Trainer),

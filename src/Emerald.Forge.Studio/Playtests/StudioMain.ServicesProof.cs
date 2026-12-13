@@ -46,10 +46,25 @@ public sealed partial class StudioMain
             await NextFrame();
             await Capture(Path.Combine(evidence, "oldale-scenes.png"));
             _servicesDialog!.Hide();
+            if (args.Contains("--edit-escort"))
+                await EditEscortProof(evidence);
             var saved = ForgeWorkspace.Open(copy);
             Require(ForgeWorkspace.Map(saved.Project, mart).Shop!.Stock.All(tier => tier.Items[^1] == "ITEM_REPEL"),
                 "An inventory was lost on reload.");
             ForgeWorkspace.Build(saved, Path.Combine(evidence, "shop-package"));
+            if (args.Contains("--edit-escort"))
+            {
+                var package = NativePackage.Open(Path.Combine(evidence, "shop-package", NativeContentJson.PackageFileName));
+                var employee = ForgeWorkspace.Map(package.Project, "MAP_OLDALE_TOWN").Events.Single(entry => entry.Id == EscortScript);
+                Require(employee.Story is not null && employee.Actions.OfType<SayAction>().Any(line =>
+                    line.TextId == GreetingId && line.Text.StartsWith(@"Welcome!\n", StringComparison.Ordinal)),
+                    "The package lost the edited campaign text or its stable ID.");
+                Require(employee.Actions.OfType<IfVariableAction>().Single(check => check.Variable == "$playerFacing" && check.Value == 2)
+                    .Then.OfType<ParallelMovementAction>().Single().Movements is
+                    [{ StartDelayTicks: 8, FinishFacing: NativeFacing.Down }, { Actor: "PLAYER", StartDelayTicks: 8 }],
+                    "The package lost movement timing or orientation.");
+                GD.Print("STUDIO_ESCORT PASS");
+            }
             GD.Print("STUDIO_SERVICES PASS");
             GetTree().Quit();
         }
@@ -58,5 +73,54 @@ public sealed partial class StudioMain
             GD.PushError(error.ToString());
             GetTree().Quit(1);
         }
+    }
+
+    private const string EscortScript = "OldaleTown_EventScript_MartEmployee";
+    private const string GreetingId = "OldaleTown_Text_IWorkAtPokemonMart";
+
+    private async Task EditEscortProof(string evidence)
+    {
+        await NextFrame();
+        await SelectWorkspaceProof(Workspace.Events);
+        ShowEvent(EscortScript);
+        await NextFrame();
+        Require(_eventOriginal?.Story is not null && !_eventAddAction.Disabled, "The escort is not editable.");
+
+        void SelectAction(int index)
+        {
+            Require(index >= 0, "Missing escort action.");
+            _eventActionList.Select(index);
+            _eventActionList.EnsureCurrentIsVisible();
+            _eventActionList.EmitSignal(ItemList.SignalName.ItemSelected, index);
+        }
+        SelectAction(Array.FindIndex(CurrentEventActions(), action => action is SayAction { TextId: GreetingId }));
+        var greeting = EventProofControls<TextEdit>().Single();
+        greeting.Text = "Welcome!\nI work at a POKéMON MART.\n\nCan I get you to come with me?";
+        greeting.EmitSignal(TextEdit.SignalName.TextChanged);
+        await NextFrame();
+        await Capture(Path.Combine(evidence, "escort-greeting.png"));
+
+        SelectAction(Array.FindIndex(CurrentEventActions(), action => action is IfVariableAction { Variable: "$playerFacing", Value: 2 }));
+        await NextFrame();
+        Require(EventProofControls<OptionButton>().Single().Text == Tr("Up"), "Wrong facing condition.");
+        _eventProperties.GetChildren().OfType<HBoxContainer>().Last().GetChild<Button>(0).EmitSignal(Button.SignalName.Pressed);
+        await NextFrame();
+        SelectAction(Array.FindIndex(CurrentEventActions(), action => action is ParallelMovementAction));
+        void EditDelay() => EventProofControls<SpinBox>().Single(input => input.Name == "RouteDelay").Value = 8;
+        EditDelay();
+        EventProofControls<SpinBox>().Single(input => input.Name == "PreviewY").Value = 14;
+        await NextFrame();
+        await Capture(Path.Combine(evidence, "escort-group.png"));
+        var picker = EventProofControls<OptionButton>().Single(input => input.Name == "Participants");
+        picker.Select(1);
+        picker.EmitSignal(OptionButton.SignalName.ItemSelected, 1);
+        EditDelay();
+        _eventBack.EmitSignal(Button.SignalName.Pressed);
+        await NextFrame();
+        _eventDialog.GetOkButton().EmitSignal(Button.SignalName.Pressed);
+        Require(Dirty && !EventDialogOpen, $"Could not apply the escort. {_eventNotice.Text}");
+        await NextFrame();
+        await Click(_save.GetGlobalRect().GetCenter());
+        Require(!Dirty, "Could not save the escort.");
     }
 }
