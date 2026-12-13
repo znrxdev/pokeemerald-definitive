@@ -23,7 +23,7 @@ $p = '.artifacts/oldale-copy/project.json'
 & $forge map playtest MAP_OLDALE_TOWN --project $p --game $game --spawn 14,11
 ```
 
-[LegacyWorkspace.AdaptCampaign](../../src/Emerald.Forge.Core/LegacyCampaignImport.cs) convierte el pueblo, dos casas, la tienda y el Centro. De los 14 actores, siete usan conversación sencilla, tres responden según el progreso, dos ofrecen servicios y dos enlazan escenas. [Las pruebas de equivalencia](../../tests/Emerald.Application.Tests/OldaleCampaignTests.cs) contrastan casillas, actores, música, puertas y conexiones.
+[LegacyWorkspace.AdaptCampaign](../../src/Emerald.Forge.Core/LegacyCampaignImport.cs) convierte el pueblo, dos casas, la tienda y el Centro. De los 14 actores, siete usan conversación sencilla, dos tienen respuestas condicionales vinculadas, dos ofrecen servicios, dos usan secuencias nativas y el rival conserva su programa enlazado. [Las pruebas de equivalencia](../../tests/Emerald.Application.Tests/OldaleCampaignTests.cs) contrastan casillas, actores, música, puertas y conexiones.
 
 ### Movimientos y escenas de Oldale
 
@@ -35,9 +35,37 @@ En [Creekside](../../content/authored/events/creekside-first-aid.json) Vale se d
 
 Cada tramo usa una dirección cardinal absoluta y una distancia entera positiva. El límite de la acción es 64 casillas en total. Girar para caminar no consume una casilla. El último paso determina la orientación. Para girar en el sitio usa la acción de orientación. El lector admite también `steps` con una dirección por paso. Mezclar los dos formatos es un error. Ambos pasan por el mismo programador temporal, que comprueba los obstáculos al avanzar. Consulta [la edición por segmentos](forge.md#elegir-la-tarea).
 
-En **Services → Map services…** el investigador de huellas conserva su giro y responde según `FLAG_ADVENTURE_STARTED`. El empleado y el rival permiten modificar textos y consultar caminatas. Conserva las variables de texto. En JSON, `scene.walks` admite variantes de igual longitud para respetar las esperas. El motor comprueba colisiones en las variantes. Solo la coreografía original conserva los cruces especiales.
+### Coordinación y progreso
 
-[BindScene](../../src/Emerald.World/NativeWorldAdapter.Scenes.cs) todavía necesita los programas históricos para elegir la aproximación del empleado, entregar una sola poción, gestionar la mochila llena, iniciar la visita del rival y retirarlo. La salida del rival necesita la franja vecina de Ruta 101. Mantén los lotes de eventos, los disparadores de coordenadas y las bases de mapas. Un paquete aislado del pueblo no cubre por sí solo ese recorrido.
+En Creekside sustituye los dos primeros movimientos de `ranger-trial` por el grupo y la espera. Conserva el diálogo siguiente una sola vez.
+
+```json
+[
+  {
+    "action": "parallelMovement",
+    "movements": [
+      {"actor":"trail-keeper","path":[{"direction":"right","tiles":1},{"direction":"up","tiles":1}]},
+      {"actor":"PLAYER","startDelayTicks":4,"path":[{"direction":"up","tiles":1}]}
+    ]
+  },
+  {"action":"wait","ticks":12},
+  {"action":"say","text":"Wait here by the path. Ranger Vale is coming."}
+]
+```
+
+La simulación avanza a 60 Hz. Un grupo registra de dos a ocho participantes distintos en el mismo reloj. Los pasos duran 8, 16 o 31 pulsos según el ritmo rápido, normal o lento. La orientación final opcional añade cuatro. El grupo espera a todos. Una espera explícita admite de 1 a 3.600 pulsos.
+
+El planificador permite entrar en una casilla si su ocupante la habrá dejado a tiempo. Rechaza destinos simultáneos iguales, intercambios directos y obstáculos intermedios. Al fallar se cancelan las solicitudes y termina la ejecución antes de las recompensas posteriores. Los efectos anteriores independientes no se deshacen automáticamente. Para depurar revisa `LastActionSource`, `ProgramCounter`, `Context.Phase` y `NativeMovementScheduler.PrepareDepartures`. El diagnóstico identifica evento, rama, participante, segmento y paso.
+
+En [Oldale](../../content/authored/maps/OldaleCampaign/project.json) **Events** ofrece las acciones del empleado y el investigador. `story.flags` enumera las referencias a la campaña. Las demás banderas siguen en el espacio del paquete. `$playerFacing` lee la orientación inicial. Los tres accesos del empleado usan caminos distintos. Si el jugador mira hacia abajo espera 64 pulsos para dejar paso al guía.
+
+La marca temporal se activa después de caminar. La entrega usa `giveItem` con `receipt` y el registro existente `story:oldale-potion`. Si la mochila está llena, se muestra el aviso y se ejecuta `ifFull` sin registrar el regalo. Con espacio, se esperan la fanfarria y los mensajes normales. La bandera permanente se activa tras la explicación. El investigador consulta `FLAG_ADVENTURE_STARTED` y recupera su orientación original antes de la aventura.
+
+### Dependencias de campaña
+
+- Con la historia nativa instalada, `HistoricalCampaign.Load` omite `oldale-employee008.json`. La secuencia ya no pasa por `BindScene` ni por la rama del empleado de `AddSourceGift008`. Los proyectos antiguos, el importador y las pruebas de compatibilidad aún necesitan el recurso. El investigador tampoco copia las operaciones de `BindConversation`. Su lote compartido conserva otros consumidores.
+- La entrada de Oldale sigue usando `OldaleTown_OnTransition` para colocar actores. Forge respeta las condiciones de entrada al iniciar un mapa adaptado y conserva una carga estable al recuperar la partida. El rival usa `route103-events-001.json` para su aproximación, retirada fuera del mapa y progreso. Los tres disparadores evalúan `VAR_OLDALE_RIVAL_STATE == 1` al completar el paso y dejan el valor 2 después de la salida. La salida requiere la franja vecina de Ruta 101. **Services** permite editar sus textos y consultar su caminata.
+- [Rutas 101 y 103](../../content/authored/maps/NorthRoutes/project.json) conservan nueve disparadores y dos señales. Hay tres conversaciones editables, dos eventos vinculados y 21 actores heredados. El importador identifica cada uno con ID, script y motivo. Algunos carecen de guion ejecutable. El montaje exige conservar sus referencias y orden. El mapa histórico sigue aportando comportamientos de casilla, conexiones, índices de portal, señales, encuentros, posiciones dinámicas y eventos de entrada.
 
 [RustboroServices](../../content/authored/maps/RustboroServices/project.json) convierte `RustboroSupplyCoop` y `RustboroCity_PokemonCenter_1F`. La tienda conserva `MAP_RUSTBORO_CITY_MART`. El Centro requiere el enlace de enfermera y reaparición de `ProjectPokemonCenters` con el exterior. Los programas de venta y curación siguen compartidos.
 
@@ -128,6 +156,24 @@ Para comprobar el paquete, copia el EXE, el PCK y `data_Emerald.Godot_windows_x8
 | `--native-campaign-proof=oldale-reload` | Recarga, salida al pueblo y nueva conversación |
 
 En la prueba privada de Studio, `--forge-studio-dialogue-proof` con `--game` pulsa **Build & Play** y deja `playtest-arguments.json` en las evidencias. El lanzador privado recibe esos argumentos para ejecutar el juego con su propio escritorio, audio Dummy y guardado temporal. De esta forma se prueba el paquete y el punto de aparición que eligió Studio.
+
+### Grupos y rutas de Hoenn en Release
+
+Ocho aperturas por versión con la misma partida del laboratorio, alternando ejecutables e invirtiendo el orden después de cuatro pares. Cada prueba abre un proceso nuevo con la caché del sistema disponible. Las medianas de los relojes de contenido y campo se cuentan desde el mismo origen.
+
+| Medida | Antes | Con grupos y rutas |
+|---|---:|---:|
+| Preparación de contenido | 1.040 ms | 1.050 ms |
+| Campo listo | 3.322 ms | 3.085 ms |
+| Inicio hasta el laboratorio | 5.193 ms | 5.029 ms |
+| Memoria residente | 700,85 MiB | 725,07 MiB |
+| Memoria administrada | 57,94 MiB | 52,33 MiB |
+
+El inicio varió entre 4,66 y 7,39 s antes y entre 4,62 y 6,05 s después. Las diferencias no demuestran una aceleración. La memoria residente subió 24,22 MiB de mediana. En una ejecución aparte por versión, la memoria administrada retenida tras recolección pasó de 41,54 a 42,00 MiB. El PCK creció 259.328 bytes. Las cuatro adaptaciones reutilizaron las capas existentes. Falta aislar la variación de memoria nativa.
+
+Con los mapas preparados y siete repeticiones después del calentamiento, las medianas fueron 18,35 ms para abrir y verificar paquetes, 38,16 ms para preparar catálogo y Centros, 3,12 ms para montar y 2,21 ms para ejecutar la lógica de la escolta. Estas medidas del motor excluyen renderizado y tiempo de lectura humana.
+
+En una pasada independiente desde la introducción, 4.110 pasos promediaron 0,080 ms y 2.686 bytes por paso. La mediana de 11 transiciones fue 0,874 ms. La referencia anterior tuvo 4.092 pasos, 0,115 ms, 2.690 bytes y 1,203 ms. Las cargas simultáneas y el número de pasos difieren. Estas dos pasadas no aíslan el coste de DDG.
 
 ### Recorridos, escenas y Rustboro en Release
 

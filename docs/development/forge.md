@@ -12,6 +12,14 @@ El host abre paquetes con `ForgeLaunch` para pruebas aisladas. Para paquetes ins
 
 En Creekside abre **Events**, elige el evento `ranger-trial` y selecciona el movimiento de `ranger-vale`. Cambia dirección y distancia, añade o quita tramos y usa las flechas para reordenarlos. El amarillo indica el tramo seleccionado y el rojo señala posibles obstáculos. La vista estima la salida desde la posición inicial y los movimientos previos de la rama. No calcula desvíos ni permite dibujar con el ratón. Aplica los cambios y prueba **Build & Play** para comprobar actores móviles y colisiones reales.
 
+## Coordinar una escena
+
+Abre **Events** en **OldaleTown** y selecciona `OldaleTown_EventScript_MartEmployee`. En la condición **Player faces · Up**, entra en **Then** y abre **Coordinated movement**. **Edit route** cambia el participante. **Pace**, **Delay** y **End facing** modifican su movimiento. Para probar un retraso de ocho pulsos en la salida, aplica el mismo valor al empleado y a PLAYER. El grupo espera al último participante.
+
+**Preview start** solo cambia la estimación del editor. En esta rama el empleado empieza en (13, 14) y el jugador en (13, 15). La posición del empleado depende del progreso al entrar al pueblo. Edita también el saludo. Pulsa **Apply event → Save → Validate → Build & Play** y háblale desde abajo antes de recoger el regalo. Una partida que ya obtuvo la poción conserva ese progreso.
+
+Para crear un grupo en Creekside selecciona dos movimientos consecutivos mediante **Group next move** en el primero. También puedes añadir **Coordinated movement** y elegir participantes distintos. **Split** los convierte en movimientos secuenciales. Inserta **Wait** para dejar una pausa después del grupo. Consulta [el ejemplo y las reglas](data-driven.md#coordinación-y-progreso).
+
 ## Cambiar un diálogo y jugarlo
 
 En **Open project…**, abre el `project.json` editable. Con **Inspect**, selecciona una casilla ocupada y abre **NPC at selected cell…**. Si ese NPC tiene un diálogo sencillo y exclusivo, modifica su texto ahí mismo. Para un evento compartido o con varias acciones, abre **Events…**, selecciona la acción **Dialogue** y pulsa **Apply event** después de editarla. Un renglón vacío separa páginas. En textos enlazados con la campaña, conserva `\l` donde quieras desplazar una línea. Los programas de campaña con servicios propios se identifican como enlaces de solo lectura.

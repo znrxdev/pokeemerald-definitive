@@ -5,6 +5,8 @@ description: Trabaja en la importación y validación de mapas, atlas, eventos y
 
 # Contenido
 
+- Clasifica los actores heredados por ID, script y motivo. Comprueba que el mapa compilado conserva su orden, sus interacciones y las coordenadas de historia. Un guion ausente en el catálogo requiere trabajo explícito antes de poder declarar jugable su interacción.
+
 - En DDG, compón la escena con los contratos existentes antes de ampliar el motor. En movimientos nuevos usa `path` con dirección y distancia. Conserva el lector de `steps`, los identificadores y la procedencia de errores. Prueba los mapas vecinos y las condiciones de entrada, regreso y reaparición con los enlaces reales de campaña.
 
 - Revisa `WorldMaps.json` y `WorldExtensions.json` para distinguir el catálogo de mapas integrados y las extensiones. [content/authored](../../../content/authored) conserva las fuentes editables de estas últimas. Para pruebas locales, usa los archivos existentes del proyecto según sus condiciones de uso. Conserva la procedencia de los recursos, usa importación local cuando corresponda y comprueba aparte su redistribución antes de publicar. Mantén las salidas generadas separadas de sus fuentes y genera en `.artifacts/` mientras validas un lote.

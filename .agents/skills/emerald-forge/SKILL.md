@@ -5,6 +5,8 @@ description: Crea, edita e inspecciona mapas, atlas y eventos nativos con Emeral
 
 # Emerald Forge
 
+- En grupos de movimiento edita un participante, modifica el tiempo y revisa la ruta en el mapa. Guarda, reabre y prueba el paquete con el ejecutable exportado. Verifica tanto un inicio nuevo con las posiciones de entrada como una recarga asentada. Mantén las opciones de velocidad, espera y orientación en el inspector de la acción.
+
 - Usa divulgación progresiva. Sitúa las herramientas junto a la selección en Maps, Actors, Events, Battles o Services. Revisa la captura de cada contexto afectado, el regreso al mapa, deshacer, guardar, reabrir y jugar.
 - En **Events**, prueba un recorrido con varios segmentos y una copia antigua con `steps`. El trazado es una estimación. Comprueba en el juego la orientación, los bloqueos y la siguiente acción. Evita convertir las esperas de escenas coordinadas en desplazamientos.
 
