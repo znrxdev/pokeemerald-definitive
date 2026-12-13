@@ -7,6 +7,10 @@ namespace Emerald.Forge.Studio;
 
 public sealed partial class StudioMain : Control
 {
+    // En el escritorio privado, el lanzador externo asigna audio y directorios de prueba a cada proceso.
+    private string? _playtestProofDirectory;
+    private ForgePlaytest? _preparedPlaytest;
+
     private async void StartDialogueProof(string projectPath, string[] args)
     {
         try
@@ -77,10 +81,13 @@ public sealed partial class StudioMain : Control
                 "The runtime package lost the dialogue or other event actions.");
             if (Argument(args, "--game=") is { } game)
             {
-                // El lanzador privado controla cada proceso gráfico, incluido el juego que consume este paquete.
-                var test = ForgeWorkspace.PreparePlaytest(_source, mapId, game, folder);
-                Require(test.Spawn == map.Spawn && NativePackage.Open(test.Manifest).Fingerprint == built.Fingerprint,
+                _playtestProofDirectory = Path.Combine(evidence, "playtest-package");
+                _playtestGame = game;
+                await Click(_play.GetGlobalRect().GetCenter());
+                var test = _preparedPlaytest ?? throw new InvalidOperationException($"Build & Play failed. {_status.Text}");
+                Require(test.Map == mapId && test.Spawn == map.Spawn && NativePackage.Open(test.Manifest).Fingerprint == built.Fingerprint,
                     "Build & Play prepared a different revision or spawn.");
+                File.WriteAllText(Path.Combine(evidence, "playtest-arguments.json"), JsonSerializer.Serialize(test.GameArguments));
             }
             GD.Print($"Forge Studio dialogue proof passed: {mapId}/{eventId}/{index} · {manifest}");
             GetTree().Quit();

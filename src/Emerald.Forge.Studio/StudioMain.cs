@@ -523,9 +523,12 @@ public sealed partial class StudioMain : Control
         {
             if (!NativeContentValidation.IsId(source.Project.Id))
                 throw new InvalidDataException(Tr("Choose a valid project ID before playtesting."));
-            string output = ProjectSettings.GlobalizePath($"user://playtests/package-{source.Project.Id}");
+            string output = _playtestProofDirectory ?? ProjectSettings.GlobalizePath($"user://playtests/package-{source.Project.Id}");
             var test = ForgeWorkspace.PreparePlaytest(source, map.Id, game, output);
-            test.Launch();
+            if (_playtestProofDirectory is null)
+                test.Launch();
+            else
+                _preparedPlaytest = test;
             _playtestGame = test.Game;
             Report(Tr("Playing {0} with the isolated Forge save for {1}.").FormatWith(map.Id, source.Project.Id));
         }, () => _playtestGame = null);

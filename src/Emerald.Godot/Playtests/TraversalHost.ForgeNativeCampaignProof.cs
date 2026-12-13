@@ -13,7 +13,7 @@ public partial class TraversalHost
     private async Task ProveForgeNativeCampaign(string mode)
     {
         string? package = _forgeLaunch?.Package.Project.Id;
-        bool creekside = package == "forge-creekside-ranger";
+        bool creekside = package is "forge-creekside-ranger" or "forge-creekside-first-aid";
         string map = creekside ? "MAP_FORGE_CREEK" : "MAP_FORGE_NATIVE_SEQUENCE";
         string label = creekside ? "creekside" : "garden";
         string guide = creekside ? "trail-keeper" : "guide";
@@ -27,7 +27,7 @@ public partial class TraversalHost
         ushort sceneY = creekside ? (ushort)5 : (ushort)3;
         var spawn = new MapPosition(map, creekside ? (ushort)8 : (ushort)4, checked((ushort)(sceneY + 2)));
         var events = _session.Events!;
-        if (package is not ("forge-native-campaign-lab" or "forge-creekside-ranger") ||
+        if (!creekside && package != "forge-native-campaign-lab" ||
             events.TrainerBattles is null || !_session.IsCampaign)
             throw new InvalidOperationException("Open a native ranger trial through the campaign host.");
 
@@ -140,6 +140,12 @@ public partial class TraversalHost
 
     private void AssertRangerTrialComplete(bool creekside, string guide, string ranger)
     {
+        if (_forgeLaunch?.Package.Project.Id == "forge-creekside-first-aid" &&
+            (!_session.WorldSnapshot.Flags.Contains(NativeWorldAdapter.FlagKey("creekside-first-aid")) ||
+             !_session.WorldSnapshot.Flags.Contains(NativeWorldAdapter.FlagKey("creekside-field-kit")) ||
+             _session.Party.Slots.OfType<PartyPokemon>().Any(member => member.CurrentHp != member.MaxHp)))
+            throw new InvalidOperationException("The first-aid event did not keep the healed party and reward flags.");
+
         string stage = creekside ? "creekside-trial-stage" : "garden-stage";
         string flag = creekside ? "creekside-trial-finished" : "trial-finished";
         if (_session.WorldSnapshot.Vars.GetValueOrDefault(NativeWorldAdapter.VariableKey(stage)) != 1 ||

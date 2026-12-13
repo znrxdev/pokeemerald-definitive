@@ -6,6 +6,9 @@ namespace Emerald.Forge.Core;
 /// <summary>Paquete y punto de entrada de una prueba. El juego resuelve el guardado aislado a partir del ID del proyecto.</summary>
 public sealed record ForgePlaytest(string Game, string Manifest, string Map, NativePoint Spawn)
 {
+    public string[] GameArguments =>
+        ["--developer-mode", $"--forge-package={Manifest}", $"--forge-spawn={Map},{Spawn.X},{Spawn.Y}"];
+
     public int Launch()
     {
         var start = new ProcessStartInfo(Game)
@@ -14,9 +17,8 @@ public sealed record ForgePlaytest(string Game, string Manifest, string Map, Nat
             UseShellExecute = false
         };
         start.ArgumentList.Add("--");
-        start.ArgumentList.Add("--developer-mode");
-        start.ArgumentList.Add($"--forge-package={Manifest}");
-        start.ArgumentList.Add($"--forge-spawn={Map},{Spawn.X},{Spawn.Y}");
+        foreach (string argument in GameArguments)
+            start.ArgumentList.Add(argument);
         using var process = Process.Start(start) ?? throw new IOException("Could not launch the game.");
         return process.Id;
     }

@@ -19,16 +19,16 @@ public partial class TraversalHost
             if (_session.Snapshot.Map != OldaleMart)
                 throw new InvalidOperationException("The Oldale save did not restore the original shop ID.");
             await TakeOldaleDoor(OldaleTown);
-            await WalkOldale(14, 11);
         }
         else if (_forgeLaunch is null)
         {
             await TakeOldaleDoor("MAP_LITTLEROOT_TOWN");
             await VisitOldaleMap("MAP_ROUTE101", 11, 0, Facing.Up);
             await VisitOldaleMap(OldaleTown, 10, 0, Facing.Up);
-            await WalkOldale(14, 11);
         }
 
+        // Studio abre el punto de aparición del mapa. El jugador llega andando hasta la conversación.
+        await WalkOldale(14, 11);
         await ForgeStep(Facing.Right);
         if (_session.Snapshot is not { Map: OldaleTown, X: 15, Y: 11 } ||
             _session.SourceMapMusic005 != "MUS_OLDALE" ||
