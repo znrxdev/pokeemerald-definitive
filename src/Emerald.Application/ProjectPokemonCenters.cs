@@ -8,7 +8,6 @@ namespace Emerald.Application;
 /// <summary>Connects an imported standard Center to the campaign services and its known recovery point.</summary>
 public static class ProjectPokemonCenters
 {
-    private const string TemplateEntry = "PetalburgCity_PokemonCenter_1F_EventScript_Nurse";
     private sealed record Manifest(int Schema, string[] HealLocations);
 
     public static (SourceEventBundle Bundle, SourceMapScriptDefinition[] MapScripts) Bind(
@@ -20,7 +19,7 @@ public static class ProjectPokemonCenters
             throw new InvalidDataException("Invalid project Center bindings.");
 
         var events = campaignBundles.SelectMany(bundle => bundle.Events).ToArray();
-        var template = events.LastOrDefault(entry => entry.Id == TemplateEntry)?.Program
+        var template = events.LastOrDefault(entry => entry.Id == NativeWorldAdapter.NurseTemplate)?.Program
             ?? throw new InvalidDataException("Shared Center nurse program is missing.");
         if (!template.IsSupported || template.Operations[0] is not
             { Code: EventOpCode.SetVar, Argument: "VAR_0x800B", Target: "LOCALID_PETALBURG_NURSE" })

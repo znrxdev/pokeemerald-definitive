@@ -96,6 +96,13 @@ public static partial class NativeContentValidation
         foreach (var map in maps.Values)
         {
             string at = $"maps/{map.Id}";
+            if (map.Shop is { } shop)
+            {
+                if (map.CampaignBase is null)
+                    Error("shop-map", at + "/shop", "Select a registered campaign shop.");
+                else if (shop.Validate(map.Id) is { } problem)
+                    Error("shop-stock", at + "/shop/stock", problem);
+            }
             if (!IsText(map.Name, 90)) Error("map-name", at, "Provide a display name.");
             if (map.CampaignBase is { } source && !IsId(source))
                 Error("campaign-base", at, "Use the registered name of the imported map.");
@@ -208,6 +215,34 @@ public static partial class NativeContentValidation
         }
         foreach (var entry in events.Values)
         {
+            if (entry.ConditionalDialogue is { } dialogue)
+            {
+                string branch = $"{at}/events/{entry.Id}/conditionalDialogue";
+                if (map.CampaignBase is null || !IsId(entry.CampaignScript) || entry.PokemonCenter is not null ||
+                    entry.CampaignDialogue is not null || entry.Actions is not { Length: 0 } ||
+                    !actors.Values.Any(actor => actor.Event == entry.Id))
+                    error("conditional-event", branch, "Bind one conditional conversation to its original campaign actor.");
+                if (!NativeConditionalDialogue.Supports(dialogue.Flag))
+                    error("conditional-flag", branch + "/flag", "Use FLAG_ADVENTURE_STARTED or FLAG_SYS_POKEDEX_GET.");
+                if (!IsText(dialogue.Before, 512) || !IsText(dialogue.After, 512))
+                    error("conditional-text", branch, "Provide both responses using escaped line breaks.");
+                continue;
+            }
+            if (entry.PokemonCenter is { } center)
+            {
+                string service = $"{at}/events/{entry.Id}/pokemonCenter";
+                if (map.CampaignBase is null || !IsId(entry.CampaignScript) ||
+                    entry.CampaignDialogue is not null || entry.Actions is not { Length: 0 })
+                    error("center-event", service, "Bind the Center service to a registered nurse without extra actions.");
+                var nurses = actors.Values.Where(actor => actor.Event == entry.Id).ToArray();
+                if (nurses is not [{ CampaignGraphics: "OBJ_EVENT_GFX_NURSE", Facing: NativeFacing.Down,
+                    VisibleWhen: null, TrainerSight: null, Movement: null }])
+                    error("center-actor", service, "Use one stationary, permanently visible nurse facing down.");
+                if (!IsText(center.Prompt, 512) || center.Prompt.Contains('{') || center.Prompt.Contains('}') ||
+                    System.Text.RegularExpressions.Regex.IsMatch(center.Prompt, @"\\(?![npl])"))
+                    error("center-prompt", service + "/prompt", @"Use a Center question with \n, \p or \l controls and no placeholders.");
+                continue;
+            }
             if (entry.CampaignScript is not null || entry.CampaignDialogue is not null)
             {
                 string location = $"{at}/events/{entry.Id}";

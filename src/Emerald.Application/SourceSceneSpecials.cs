@@ -218,13 +218,21 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         }
         if(special=="DoPCTurnOnEffect"){_pcScreen001.Start();return true;}
         if(special=="DoPCTurnOffEffect"){_pcScreen001.TurnOff();return true;}
-        if(special.StartsWith("Pokemart:",StringComparison.Ordinal))
+        const string shopPrefix = "Pokemart:";
+        if (special.StartsWith(shopPrefix, StringComparison.Ordinal))
         {
-            var expected = SourceShopCatalog.Select(world.CurrentMap, world.HasFlag);
-            if (special[9..] != expected.Label)
-                throw new NotSupportedException("The shop list does not match the current source story condition.");
-            var items=SourceCampaignServiceLowering001.ReadPublishedPokemart(new(EventOpCode.Special,special,Argument2:argument));
-            return Menus001.Execute(execution,"Mart",items.Select(ItemCatalog.ResolveRuntimeId).ToArray());
+            var stage = SourceShopCatalog.Select(world.CurrentMap, world.HasFlag);
+            if (!special.AsSpan(shopPrefix.Length).SequenceEqual(stage.Label))
+                throw new NotSupportedException($"{world.CurrentMap}/shop: The clerk does not match the active story stage.");
+
+            var stock = world.Maps.Find(world.CurrentMap)?.StockForStage(stage.RequiredFlag);
+            if (stock is null)
+            {
+                var operation = new EventOperation(EventOpCode.Special, special, Argument2: argument);
+                stock = SourceCampaignServiceLowering001.ReadPublishedPokemart(operation)
+                    .Select(ItemCatalog.ResolveRuntimeId).ToArray();
+            }
+            return Menus001.Execute(execution, "Mart", stock);
         }
         if(special.StartsWith("HardwareFade:",StringComparison.Ordinal))special="Fade:"+special[13..];
         if(special=="BufferLeadSpeciesName")

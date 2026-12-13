@@ -21,6 +21,55 @@ public static partial class NativeWorldAdapter
             { Code: EventOpCode.ReleaseAll }, { Code: EventOpCode.End }
         ] ? message : null;
 
+    // El servicio conserva las elecciones, ramas de historia, sonido y esperas del programa común.
+    public const string NurseTemplate = "PetalburgCity_PokemonCenter_1F_EventScript_Nurse";
+    public const string NursePrompt = "gText_WouldYouLikeToRestYourPkmn";
+
+    public static bool IsStandardNurse(UnifiedSourceProgram program, string actorId) =>
+        program.Operations is [{ Code: EventOpCode.SetVar, Argument: "VAR_0x800B", Target: var target }, ..] &&
+        target == actorId &&
+        program.Operations.Any(op => op is { Code: EventOpCode.Message, Argument: NursePrompt }) &&
+        program.Operations.Any(op => op is { Code: EventOpCode.Special, Argument: "StartPokemonCenterHeal" });
+
+    private static void BindPokemonCenter(WorldMap source, NativeMap map, NativeEvent entry,
+        EventContentCatalog campaign, List<UnifiedSourceProgram> programs, List<SourceDialogueEntry> dialogues,
+        string package, string fingerprint)
+    {
+        string origin = $"forge://{package}/{map.Id}/{entry.Id}/pokemonCenter";
+        using var header = JsonDocument.Parse(source.OriginalHeaderJson);
+        var actors = map.Actors.Where(actor => actor.Event == entry.Id).ToArray();
+        if (!header.RootElement.TryGetProperty("layout", out var layout) || layout.GetString() != "LAYOUT_POKEMON_CENTER_1F" ||
+            actors is not [var actor] || actor.CampaignGraphics != "OBJ_EVENT_GFX_NURSE" ||
+            source.Objects.SingleOrDefault(item => item.LocalId == actor.Id) is not
+                { GraphicsId: "OBJ_EVENT_GFX_NURSE", Flag: "0" } original ||
+            actor.At != new NativePoint(original.X, original.Y))
+            throw new InvalidDataException($"{origin}: preserve the original Center nurse and her position at the counter.");
+
+        var template = campaign.PrepareScript(NurseTemplate);
+        if (!IsStandardNurse(template, "LOCALID_PETALBURG_NURSE"))
+            throw new InvalidDataException($"{origin}: the shared nurse program has changed.");
+
+        var operations = template.Operations.ToArray();
+        operations[0] = operations[0] with { Target = actor.Id };
+        var shared = campaign.Dialogue(NursePrompt);
+        var question = SourceDialogueImporter.WithText(shared, entry.PokemonCenter!.Prompt);
+        if (!ReferenceEquals(question, shared))
+        {
+            // El catálogo original se comparte entre ciudades. Una edición local necesita su propia clave.
+            string key = $"{EventKey(map.Id, entry.Id)}:prompt";
+            dialogues.Add(question with { Id = key, SourcePath = origin + "/prompt", SourceSha256 = fingerprint, SourceLine = 0 });
+            int index = Array.FindIndex(operations, op => op is { Code: EventOpCode.Message, Argument: NursePrompt });
+            operations[index] = operations[index] with { Argument = key };
+        }
+
+        programs.Add(template with
+        {
+            Label = entry.CampaignScript!, SourcePath = origin, SourceLine = 0, SourceSha256 = fingerprint,
+            Operations = Array.AsReadOnly(operations),
+            ActionSources = Array.AsReadOnly(Enumerable.Repeat(origin, operations.Length).ToArray())
+        });
+    }
+
     private static WorldMap AdaptCampaignMap(WorldMap? source, NativeMap map, WorldMap authored,
         EventContentCatalog? campaign, Dictionary<string, string> revisions,
         IReadOnlyDictionary<string, NativeMap> packageMaps)
@@ -35,7 +84,7 @@ public static partial class NativeWorldAdapter
         var bindings = map.Events.ToDictionary(entry => entry.Id, StringComparer.Ordinal);
         foreach (var entry in map.Events)
         {
-            if (entry.CampaignScript is not { } script)
+            if (entry.CampaignScript is not { } script || entry.PokemonCenter is not null)
                 continue;
             try
             {
@@ -59,10 +108,11 @@ public static partial class NativeWorldAdapter
             if (source.CoordEvents.Any(existing => existing.X == trigger.X && existing.Y == trigger.Y))
                 throw new InvalidDataException($"{location}/stepTriggers/{trigger.Index}: occupied by a campaign trigger.");
         }
-        var cells = source.Cells.ToArray();
-        for (int index = 0; index < cells.Length; index++)
+        // Una edición de diálogo o servicio conserva las casillas inmutables del mapa.
+        WorldCell[]? cells = null;
+        for (int index = 0; index < source.Cells.Count; index++)
         {
-            var original = cells[index];
+            var original = source.Cells[index];
             var edited = authored.Cells[index];
             if (map.Terrain[index] == NativeTerrain.Portal)
             {
@@ -77,14 +127,16 @@ public static partial class NativeWorldAdapter
                 throw new InvalidDataException($"{location}: cannot repaint a reserved campaign warp.");
             if (source.CoordEvents.Any(trigger => trigger.X == original.X && trigger.Y == original.Y))
                 throw new InvalidDataException($"{location}: cannot repaint a reserved campaign trigger.");
+            cells ??= source.Cells.ToArray();
             cells[index] = edited;
         }
 
         return source with
         {
             AdaptedByPackage = authored.AuthoredPackageId,
+            Shop = map.Shop,
             AuthoredMusic = map.CampaignMusic,
-            Cells = Array.AsReadOnly(cells),
+            Cells = cells is null ? source.Cells : Array.AsReadOnly(cells),
             Objects = objects,
             CoordEvents = [.. source.CoordEvents, .. authored.CoordEvents.Select((trigger, index) =>
                 trigger with { Index = source.CoordEvents.Count + index })],
@@ -131,7 +183,9 @@ public static partial class NativeWorldAdapter
                 NativeActorMovementKind.WanderHorizontal => original.MovementType == "MOVEMENT_TYPE_WANDER_RIGHT_AND_LEFT",
                 _ => false
             };
-            bool stationary = actor.Movement is null && original.MovementType.StartsWith("MOVEMENT_TYPE_FACE_", StringComparison.Ordinal);
+            // Los mapas originales guardan rangos incluso para actores que solo giran.
+            bool stationary = actor.Movement is null && original.MovementType.StartsWith("MOVEMENT_TYPE_FACE_", StringComparison.Ordinal)
+                || actor.Movement?.Kind == NativeActorMovementKind.LookAround && original.MovementType == "MOVEMENT_TYPE_LOOK_AROUND";
             revised.Add(actor.Id, definition with
             {
                 Flag = original.Flag,

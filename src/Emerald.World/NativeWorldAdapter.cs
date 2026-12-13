@@ -18,20 +18,27 @@ public static partial class NativeWorldAdapter
         string progressPrefix = scopeProgressToPackage ? project.Id + ":" : "";
         var integrated = (historicalMaps ?? []).ToDictionary(map => map.Id, StringComparer.Ordinal);
         var revisions = new Dictionary<string, string>(StringComparer.Ordinal);
+        var programs = new List<UnifiedSourceProgram>();
+        var dialogues = new List<SourceDialogueEntry>();
         foreach (var map in project.Maps)
         {
             var authored = AdaptMap(project, map, maps, progressPrefix);
             if (map.CampaignBase is null)
                 integrated.Add(map.Id, authored);
             else
-                integrated[map.Id] = AdaptCampaignMap(integrated.GetValueOrDefault(map.Id), map, authored,
+            {
+                var source = integrated.GetValueOrDefault(map.Id);
+                integrated[map.Id] = AdaptCampaignMap(source, map, authored,
                     campaign, revisions, maps);
+                foreach (var center in map.Events.Where(entry => entry.PokemonCenter is not null))
+                    BindPokemonCenter(source!, map, center, campaign!, programs, dialogues, project.Id, packageFingerprint);
+                foreach (var conversation in map.Events.Where(entry => entry.ConditionalDialogue is not null))
+                    BindConversation(map.Id, conversation, campaign!, programs, revisions, project.Id, packageFingerprint);
+            }
         }
         if (revisions.Count > 0)
             campaign = campaign!.WithDialogueText(revisions);
         var catalogue = new WorldMapCatalogue(integrated.Values);
-        var programs = new List<UnifiedSourceProgram>();
-        var dialogues = new List<SourceDialogueEntry>();
         foreach (var map in project.Maps)
         {
             foreach (var entry in map.Events.Where(entry => entry.CampaignScript is null))

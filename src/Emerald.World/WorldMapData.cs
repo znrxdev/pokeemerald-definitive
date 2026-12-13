@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using Emerald.Content;
+using Emerald.Core;
 
 namespace Emerald.World;
 
@@ -33,6 +35,28 @@ public sealed record WorldMap(string Id,string Name,int Width,int Height,
     // Continúa usando las reglas de puertas, guiones y guardado del mapa importado.
     public string? AdaptedByPackage { get; init; }
     public string? AuthoredMusic { get; init; }
+    private readonly NativeShop? _shop;
+    private readonly IReadOnlyDictionary<string, IReadOnlyList<ItemId>>? _stock;
+    public NativeShop? Shop
+    {
+        get => _shop;
+        init
+        {
+            _shop = value;
+            _stock = null;
+            if (value is null)
+                return;
+            if (value.Validate(Id) is { } error)
+                throw new InvalidDataException($"{Id}/shop: {error}");
+
+            // Los guiones anteriores aún eligen la fase de la historia. Los artículos proceden de Forge.
+            _stock = value.Stock.ToDictionary(row => row.RequiredFlag ?? "",
+                row => (IReadOnlyList<ItemId>)Array.AsReadOnly(row.Items.Select(ItemCatalog.ResolveRuntimeId).ToArray()),
+                StringComparer.Ordinal);
+        }
+    }
+
+    public IReadOnlyList<ItemId>? StockForStage(string? requiredFlag) => _stock?[requiredFlag ?? ""];
     public WorldEncounterTable? LandEncounters { get; init; }
     public WorldEncounterTable? WaterEncounters { get; init; }
     public WorldCell? Cell(int x,int y) => x >= 0 && y >= 0 && x < Width && y < Height ? Cells[y*Width+x] : null;

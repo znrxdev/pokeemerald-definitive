@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Emerald.Battle;
+using Emerald.Content;
 using Emerald.Core;
+using Emerald.Forge.Core;
 using Emerald.MapImport;
 using Emerald.World;
 using Xunit;
@@ -28,7 +30,37 @@ public sealed class PokemonCenterNurse005Tests
     [InlineData(Petalburg, true)]
     [InlineData(Rustboro, false)]
     [InlineData(Rustboro, true)]
-    public void SourceNurseChoiceAndHealingWaitUseTheActualParty(string map, bool accept)
+    public void SourceNurseChoiceAndHealingWaitUseTheActualParty(string map, bool accept) =>
+        CheckNurse(map, accept, null);
+
+    [Theory]
+    [InlineData(Oldale, false)]
+    [InlineData(Oldale, true)]
+    [InlineData(Petalburg, false)]
+    [InlineData(Petalburg, true)]
+    public void NativeCenterUsesTheEditedPromptAndPreservesHealingAndRefusal(string map, bool accept)
+    {
+        var checkout = new DirectoryInfo(AppContext.BaseDirectory);
+        while (checkout is not null && !File.Exists(Path.Combine(checkout.FullName, "content", "authored", "hoenn.json")))
+            checkout = checkout.Parent;
+        Assert.NotNull(checkout);
+        string root = checkout.FullName;
+        string folder = map == Oldale ? "OldaleCampaign" : "PetalburgServices";
+        var source = ForgeWorkspace.Open(Path.Combine(root, "content", "authored", "maps", folder, "project.json"));
+        var area = Assert.Single(source.Project.Maps, candidate => candidate.Id == map);
+        var nurse = Assert.Single(area.Events, item => item.PokemonCenter is not null);
+        var edited = ForgeWorkspace.PutEvent(source.Project, map, nurse with { PokemonCenter = new("Rest your team here?") });
+        var history = HistoricalCampaign.Load(file => File.ReadAllBytes(Path.Combine(root, "src", "Emerald.Godot", "Events", file)));
+        var catalog = history.CreateCatalog();
+        var original = catalog.Dialogue(NativeWorldAdapter.NursePrompt);
+        var worlds = edited.Maps.Select(item => PokemonCenterMaintenance001.Apply(LegacyWorkspace.Open(root, item.CampaignBase!).World));
+        var adapted = NativeWorldAdapter.Adapt(edited, source.Fingerprint, worlds, catalog);
+        Assert.Same(original, adapted.Events.Dialogue(original.Id));
+        Assert.True(adapted.Events.IsAuthoredProgram(nurse.CampaignScript));
+        CheckNurse(map, accept, adapted);
+    }
+
+    private static void CheckNurse(string map, bool accept, NativeTraversalContent? native)
     {
         var (source, healLocation) = map switch
         {
@@ -70,6 +102,11 @@ public sealed class PokemonCenterNurse005Tests
         }
         var content = new EventContentCatalog(bundle, movementEnabled: true, sourceObjectsEnabled: true,
             sceneServicesEnabled: true);
+        if (native is not null)
+        {
+            content = native.Events;
+            maps = native.Maps;
+        }
         var world = new WorldState(map, 7, 4, Facing.Up, maps);
         world.MarkFreshNewGame();
         world.SetPlayerIdentity("HOENN", 1);
@@ -121,6 +158,11 @@ public sealed class PokemonCenterNurse005Tests
 
         var start = events.Interact(avatarBusy: false);
         Assert.True(start.Accepted, start.Reason);
+        if (native is not null)
+        {
+            Assert.Equal("Rest your team here?", events.Snapshot.Dialogue?.Text);
+            Assert.EndsWith("/pokemonCenter", events.LastActionSource);
+        }
         int? firstBall = null, fanfareStart = null, healed = null;
         bool selected = false, sawBow = false;
         for (int tick = 1; tick <= 900 && events.IsActive; tick++)

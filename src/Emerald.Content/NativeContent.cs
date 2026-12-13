@@ -40,6 +40,15 @@ public sealed record NativeEvent(string Id, NativeAction[] Actions)
     public string? CampaignScript { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? CampaignDialogue { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativePokemonCenter? PokemonCenter { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeConditionalDialogue? ConditionalDialogue { get; init; }
+}
+public sealed record NativePokemonCenter(string Prompt);
+public sealed record NativeConditionalDialogue(string Flag, string Before, string After)
+{
+    public static bool Supports(string flag) => flag is "FLAG_ADVENTURE_STARTED" or "FLAG_SYS_POKEDEX_GET";
 }
 public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, string Variable, ushort Value);
 
@@ -76,6 +85,8 @@ public sealed record NativeMap(string Id, string Name, int Width, int Height, st
     NativeTerrain[] Terrain, NativeLayer[] Layers)
 {
     public string? CampaignMusic { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeShop? Shop { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? CampaignBase { get; init; }
     [JsonConverter(typeof(ElevationArrayConverter))]

@@ -22,6 +22,13 @@ public static class SourceShopCatalog
 
     public static byte RegionSection(string map) => GetShop(map).Section;
 
+    // El conversor necesita todas las fases en orden, no solo la visible para la partida actual.
+    public static IReadOnlyList<ShopInventory>? StockForMap(string map) =>
+        Shops.TryGetValue(map, out var shop) ? Array.AsReadOnly(shop.Stock) : null;
+
+    public static IReadOnlyList<string> ReviewedItems { get; } = Array.AsReadOnly(Inventories.Values
+        .SelectMany(inventory => inventory.Items).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray());
+
     private static Shop GetShop(string map) => Shops.TryGetValue(map, out var shop)
         ? shop : throw new NotSupportedException("No registered shop in " + map);
 
