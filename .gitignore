@@ -1,6 +1,8 @@
 .local/
 /.artifacts/
 /build/
+/src/Emerald.Godot/NativeCampaign/
+/content/authored/maps/OldaleCampaign/*.png
 **/bin/
 **/obj/
 **/.godot/

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "projects": [
+    "maps/OldaleCampaign/project.json"
+  ]
+}
