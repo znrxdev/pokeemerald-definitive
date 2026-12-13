@@ -8,6 +8,12 @@ namespace Emerald.Forge.Studio;
 
 public sealed partial class StudioMain
 {
+    private string WalkDistance(MoveActorAction move)
+    {
+        int length = move.Segments.Sum(step => step.Tiles);
+        return length == 1 ? Tr("1 tile") : Tr("{0} tiles").FormatWith(length);
+    }
+
     private enum EventActionKind
     {
         Dialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, FaceActor, MoveActor, SetActorVisible,
@@ -19,6 +25,7 @@ public sealed partial class StudioMain
     private LineEdit _eventId = null!;
     private OptionButton _eventActionType = null!;
     private VBoxContainer _eventProperties = null!;
+    private ScrollContainer _eventPropertiesScroll = null!;
     private Label _eventBranchLabel = null!, _eventNotice = null!;
     private Button _eventNew = null!, _eventRemove = null!, _eventBack = null!, _eventUp = null!, _eventDown = null!,
         _eventDeleteAction = null!, _eventAddAction = null!, _eventStepTriggers = null!;
@@ -97,14 +104,14 @@ public sealed partial class StudioMain
         _eventDeleteAction = Command(tools, "Remove", DeleteEventAction, "Remove the selected action");
         editor.AddChild(tools);
 
-        var propertiesScroll = new ScrollContainer
+        _eventPropertiesScroll = new ScrollContainer
         {
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(0, 158)
         };
         _eventProperties = Column(7);
         _eventProperties.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        propertiesScroll.AddChild(_eventProperties);
-        editor.AddChild(Panel(propertiesScroll, StudioTheme.Panel));
+        _eventPropertiesScroll.AddChild(_eventProperties);
+        editor.AddChild(Panel(_eventPropertiesScroll, StudioTheme.Panel));
         _eventNotice = TextLabel("", 12, StudioTheme.Error);
         _eventNotice.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         editor.AddChild(_eventNotice);
@@ -124,7 +131,7 @@ public sealed partial class StudioMain
         _eventPicker.Clear();
         foreach (var entry in map.Events.OrderBy(item => item.Id, StringComparer.Ordinal)) _eventPicker.AddItem(entry.Id);
         ResetEventDraft(eventId ?? map.Events.FirstOrDefault()?.Id);
-        _eventDialog.PopupCentered(new Vector2I(875, 590));
+        _eventDialog.PopupCentered(new Vector2I(986, 633));
         if (_eventOriginal is null)
             _eventId.GrabFocus();
     }
@@ -318,7 +325,7 @@ public sealed partial class StudioMain
             EventActionKind.SetVariable => new SetVariableAction("", 0),
             EventActionKind.CheckVariable => new IfVariableAction("", 0, []),
             EventActionKind.FaceActor => new FaceActorAction("PLAYER", NativeFacing.Down),
-            EventActionKind.MoveActor => new MoveActorAction("PLAYER", [NativeFacing.Down]),
+            EventActionKind.MoveActor => MoveActorAction.FromPath("PLAYER", [new(NativeFacing.Down, 1)]),
             EventActionKind.SetActorVisible => new SetActorVisibleAction("", true),
             EventActionKind.TrainerBattle => new TrainerBattleAction("", ""),
             EventActionKind.CheckTrainerDefeated => new IfTrainerDefeatedAction("", []),
@@ -361,6 +368,9 @@ public sealed partial class StudioMain
     {
         ReplaceChildren(_eventProperties);
         var actions = CurrentEventActions();
+        bool editingPath = index >= 0 && index < actions.Length && actions[index] is MoveActorAction;
+        _eventPropertiesScroll.CustomMinimumSize = new Vector2(0, editingPath ? 250 : 158);
+        _eventPropertiesScroll.ScrollVertical = 0;
         _eventUp.Disabled = index <= 0;
         _eventDown.Disabled = index < 0 || index + 1 >= actions.Length;
         _eventDeleteAction.Disabled = index < 0 || _eventOriginal?.CampaignScript is not null;
@@ -423,10 +433,7 @@ public sealed partial class StudioMain
                     value => UpdateEventAction<FaceActorAction>(index, action => action with { Direction = value }));
                 break;
             case MoveActorAction move:
-                EventChoice("Actor", new[] { "PLAYER" }.Concat(ActiveMap?.Actors.Select(actor => actor.Id) ?? [])
-                    .Select(id => (id, id)).ToArray(), move.Actor,
-                    value => UpdateEventAction<MoveActorAction>(index, action => action with { Actor = value }));
-                EventMoveSteps(index, move.Steps);
+                BuildPathEditor(index, move);
                 break;
             case SetActorVisibleAction visible:
                 string[] visibleActors = ActiveMap?.Actors.Select(actor => actor.Id).ToArray() ?? [];
@@ -481,62 +488,6 @@ public sealed partial class StudioMain
         _eventProperties.AddChild(row);
     }
 
-    private void EventMoveSteps(int index, NativeFacing[] steps)
-    {
-        var directions = new ItemList { CustomMinimumSize = new Vector2(0, 68) };
-        foreach (NativeFacing step in steps) directions.AddItem(Tr(step.ToString()));
-        if (steps.Length > 0) directions.Select(0);
-        var picker = new OptionButton { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        foreach (NativeFacing facing in Enum.GetValues<NativeFacing>())
-            picker.AddItem(Tr(facing.ToString()), (int)facing);
-        var controls = Row(5);
-        controls.AddChild(picker);
-        Command(controls, "Add step", () =>
-        {
-            if (steps.Length >= 64) return;
-            UpdateEventAction<MoveActorAction>(index, action => action with { Steps = [.. action.Steps, (NativeFacing)picker.GetSelectedId()] });
-            ShowEventActionForm(index);
-        }, "Append one cardinal movement step.");
-        Command(controls, "Set selected", () =>
-        {
-            int[] selected = directions.GetSelectedItems();
-            if (selected.Length == 0) return;
-            UpdateEventAction<MoveActorAction>(index, action =>
-            {
-                var changed = (NativeFacing[])action.Steps.Clone();
-                changed[selected[0]] = (NativeFacing)picker.GetSelectedId();
-                return action with { Steps = changed };
-            });
-            ShowEventActionForm(index);
-        }, "Change the selected step's direction.");
-        Command(controls, "↑", () => MoveStep(-1), "Move the selected step earlier.");
-        Command(controls, "↓", () => MoveStep(1), "Move the selected step later.");
-        Command(controls, "Remove step", () =>
-        {
-            int[] selected = directions.GetSelectedItems();
-            if (selected.Length == 0) return;
-            UpdateEventAction<MoveActorAction>(index, action => action with { Steps = action.Steps.Where((_, i) => i != selected[0]).ToArray() });
-            ShowEventActionForm(index);
-        }, "Remove the selected movement step.");
-        _eventProperties.AddChild(directions);
-        _eventProperties.AddChild(controls);
-        _eventProperties.AddChild(TextLabel("Steps run in order; the actor stops if a step is blocked.", 12, StudioTheme.Muted));
-
-        void MoveStep(int offset)
-        {
-            int[] selected = directions.GetSelectedItems();
-            if (selected.Length == 0) return;
-            int destination = selected[0] + offset;
-            if (destination < 0 || destination >= steps.Length) return;
-            UpdateEventAction<MoveActorAction>(index, action =>
-            {
-                var changed = (NativeFacing[])action.Steps.Clone();
-                (changed[selected[0]], changed[destination]) = (changed[destination], changed[selected[0]]);
-                return action with { Steps = changed };
-            });
-            ShowEventActionForm(index);
-        }
-    }
 
     private void EventTrainerChoice(string selected, Action<string> update)
     {
@@ -694,7 +645,7 @@ public sealed partial class StudioMain
         SetVariableAction variable => Tr("Set variable · {0} = {1}").FormatWith(variable.Variable, variable.Value),
         IfVariableAction variable => Tr("Check variable · {0} = {1}").FormatWith(variable.Variable, variable.Value),
         FaceActorAction face => Tr("Face · {0} {1}").FormatWith(face.Actor, Tr(face.Direction.ToString())),
-        MoveActorAction move => Tr("Move · {0} ({1} steps)").FormatWith(move.Actor, move.Steps.Length),
+        MoveActorAction move => Tr("Move · {0} ({1})").FormatWith(move.Actor, WalkDistance(move)),
         SetActorVisibleAction visible => Tr("Actor visibility · {0} = {1}").FormatWith(visible.Actor, visible.Visible),
         TrainerBattleAction battle => Tr("Trainer battle · {0}").FormatWith(battle.Trainer),
         IfTrainerDefeatedAction defeated => Tr("Check trainer defeated · {0}").FormatWith(defeated.Trainer),

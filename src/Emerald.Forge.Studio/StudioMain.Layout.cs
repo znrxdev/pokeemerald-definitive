@@ -73,7 +73,6 @@ public sealed partial class StudioMain : Control
     private SpinBox _createHeight = null!;
     private OptionButton _createTileset = null!;
     private Label _createError = null!;
-    private HBoxContainer _combatMapCommands = null!;
 
     private void BuildInterface()
     {
@@ -111,15 +110,14 @@ public sealed partial class StudioMain : Control
         bar.AddChild(title);
         Command(bar, "Open project…", RequestOpenProject, "Open a native Forge project (Ctrl+O)");
         Command(bar, "Open legacy…", RequestOpenLegacy, "Browse integrated maps from a game checkout in read-only mode");
-        BuildCombatContentCommands(bar, null);
         bar.AddChild(new VSeparator());
-        _newMap = Command(bar, "New map…", ShowCreateMap, "Create a native map in this project (Ctrl+N)");
         _save = Command(bar, "Save", Save, "Save native project (Ctrl+S)");
-        bar.AddChild(new VSeparator());
         _undoCommand = Command(bar, "Undo", Undo, "Undo the last edit (Ctrl+Z)");
         _redoCommand = Command(bar, "Redo", Redo, "Redo an edit (Ctrl+Shift+Z or Ctrl+Y)");
         _validate = Command(bar, "Validate", Validate, "Check the project with the shared Forge validator");
-        _buildPackage = Command(bar, "Build package…", RequestPackage, "Build a playable package from the saved project");
+        _buildPackage = Command(bar, "Build package…", RequestPackage, "Write a package to a folder without launching the game.");
+        _play = Command(bar, "Build & Play", RequestPlaytest, "Build and launch this map with a separate playtest save.");
+        _play.AddThemeColorOverride("font_color", StudioTheme.Accent);
     }
 
     private void BuildMapBrowser(HBoxContainer workbench)
@@ -140,20 +138,17 @@ public sealed partial class StudioMain : Control
         _mapList = new ItemList { SizeFlagsVertical = SizeFlags.ExpandFill };
         _mapList.ItemSelected += index => OpenMap(_mapList.GetItemMetadata((int)index).AsString());
         content.AddChild(_mapList);
-        _play = Command(content, "Build & Play", RequestPlaytest, "Build the saved project and play this map with an isolated Forge save.");
-        content.AddChild(new HSeparator());
-        content.AddChild(TextLabel("Connections", 14));
+        _newMap = Command(content, "New map…", ShowCreateMap, "Create a native map in this project (Ctrl+N)");
+        _linkSection = Column(7);
+        content.AddChild(_linkSection);
+        _linkSection.AddChild(new HSeparator());
+        _linkSection.AddChild(TextLabel("Connections", 14));
         _links = PlainText(12, 104, StudioTheme.Muted);
-        content.AddChild(_links);
+        _linkSection.AddChild(_links);
         var commands = Row(5);
-        content.AddChild(commands);
+        _linkSection.AddChild(commands);
         _editLinks = Command(commands, "Links…", ShowLinks, "Pair map edges or place and link two door cells.");
-        _editEvents = Command(commands, "Events…", ShowEvents, "Create, edit or reorder the map's native event actions.");
-        _combatMapCommands = Row(5);
-        content.AddChild(_combatMapCommands);
-        BuildCombatContentCommands(null, _combatMapCommands);
-        BuildMusicCommands(_combatMapCommands);
-        _servicesButton = Command(content, "Map services…", ShowServices, "Edit the shop inventory or the nurse's question.");
+        BuildMusicCommands(commands);
     }
 
     private void BuildCanvas(HBoxContainer workbench)
@@ -161,6 +156,7 @@ public sealed partial class StudioMain : Control
         var center = Column(0);
         center.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         workbench.AddChild(center);
+        BuildWorkspaces(center);
 
         var heading = Row(10);
         var mapHeading = Column(2);
@@ -195,7 +191,8 @@ public sealed partial class StudioMain : Control
             SelectTool(CanvasTool.Inspect);
             UpdateCommands();
         };
-        tools.AddChild(new VSeparator());
+        _paintSeparator = new VSeparator();
+        tools.AddChild(_paintSeparator);
         _grid = Overlay(tools, "Grid", pressed: false, "Show tile boundaries");
         _collision = Overlay(tools, "Collision", pressed: false, "Show terrain and collision overlays");
         _elevations = Overlay(tools, "Elevation", pressed: false, "Color each cell by elevation");
@@ -203,7 +200,8 @@ public sealed partial class StudioMain : Control
         _trainerSightOverlay = Overlay(tools, "Trainer sight", pressed: false, "Show each trainer's facing and sight range");
         _actorMovementOverlay = Overlay(tools, "Movement", pressed: false,
             "Show wandering bounds and patrol directions. Red outlines mark patrols that extend outside the map.");
-        center.AddChild(Panel(tools, StudioTheme.Bar, 9, 6));
+        _toolsPanel = Panel(tools, StudioTheme.Bar, 9, 6);
+        center.AddChild(_toolsPanel);
 
         var clip = new Control { ClipContents = true, SizeFlagsVertical = SizeFlags.ExpandFill };
         center.AddChild(clip);
@@ -239,11 +237,14 @@ public sealed partial class StudioMain : Control
 
         var content = Column(9);
         side.AddChild(Panel(content, StudioTheme.Panel, 11, 10));
-        content.AddChild(TextLabel("Cell inspector", 15));
+        _inspectorHeading = TextLabel("Cell inspector", 15);
+        content.AddChild(_inspectorHeading);
         _inspector = PlainText(13, 106, StudioTheme.Muted);
         content.AddChild(_inspector);
-        BuildCellCommands(content);
-        _editActor = Command(content, "NPC at selected cell…", ShowActor, "Place or edit an NPC using the current cell.");
+        _cellCommands = Column(5);
+        content.AddChild(_cellCommands);
+        BuildCellCommands(_cellCommands);
+        BuildWorkspaceCommands(content, side);
 
         _layers = Column(5);
         var layerSection = Column(7);
@@ -315,12 +316,13 @@ public sealed partial class StudioMain : Control
     {
         var section = Column(4);
         var heading = Row(5);
-        var title = TextLabel("Validation", 13);
-        title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        heading.AddChild(title);
+        _validationTitle = TextLabel("Validation", 13);
+        _validationTitle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        heading.AddChild(_validationTitle);
+        _locateIssue = Command(heading, "Locate issue", LocateIssue, "Open the next affected map and workspace.");
         Command(heading, "Hide", () => _diagnosticsPanel.Hide(), "Hide validation results");
         section.AddChild(heading);
-        _diagnostics = PlainText(13, 66);
+        _diagnostics = PlainText(13, 48);
         section.AddChild(_diagnostics);
         _diagnosticsPanel = Panel(section, StudioTheme.Panel, 11, 8);
         desktop.AddChild(_diagnosticsPanel);

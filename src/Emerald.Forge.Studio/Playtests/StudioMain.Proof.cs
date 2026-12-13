@@ -31,8 +31,10 @@ public sealed partial class StudioMain : Control
                 eventId = actor.Event;
                 index = 0;
                 text = Argument(args, "--text=") ?? throw new ArgumentException("Specify the new dialogue with --text.");
+                await SelectWorkspaceProof(Workspace.Actors);
                 await Click(_inspect.GetGlobalRect().GetCenter());
                 await Click(CanvasPoint(actor.At));
+                await Capture(Path.Combine(evidence, "workspace-actors.png"));
                 await Click(_editActor.GetGlobalRect().GetCenter());
                 Require(ActorDialogOpen && _editedActor == actor && _existingDialogue.Visible,
                     $"The NPC must own one unshared dialogue on '{mapId}': '{actorId}'.");
@@ -101,6 +103,9 @@ public sealed partial class StudioMain : Control
 
     private async Task EditTrialDialogue(string eventId, int index, string text, string evidence)
     {
+        await SelectWorkspaceProof(Workspace.Events);
+        SelectInspectorEntry(Enumerable.Range(0, _selectionList.ItemCount).Single(i => _selectionList.GetItemText(i) == eventId));
+        await Capture(Path.Combine(evidence, "workspace-events.png"));
         await Click(_editEvents.GetGlobalRect().GetCenter());
         Require(EventDialogOpen, "The Events command did not open.");
         Vector2 ItemPosition(ItemList list, int item) =>
@@ -199,6 +204,8 @@ public sealed partial class StudioMain : Control
 
     private async Task VerifyRoute104Forms(NativeMap map, string? game, string evidence)
     {
+        await SelectWorkspaceProof(Workspace.Battles);
+        await Capture(Path.Combine(evidence, "workspace-battles.png"));
         await Click(_trainerSightOverlay.GetGlobalRect().GetCenter());
         Require(_trainerSightOverlay.ButtonPressed && map.Actors.Any(actor =>
             actor is { Id: "route104-cindy", TrainerSight.Range: 3 }), "The original Route 104 trainer sight overlay could not open.");
@@ -215,6 +222,7 @@ public sealed partial class StudioMain : Control
         _encounterDialog.Hide();
         await NextFrame();
 
+        await SelectWorkspaceProof(Workspace.Maps);
         if (game is null) ShowMusic();
         else
         {
@@ -243,6 +251,7 @@ public sealed partial class StudioMain : Control
 
     private async Task VerifyRoute104Movement(NativeMap map, string evidence)
     {
+        await SelectWorkspaceProof(Workspace.Actors);
         NativeActor original = map.Actors.Single(actor => actor.Id == "route104-billy");
         await Click(_inspect.GetGlobalRect().GetCenter());
         await Click(CanvasPoint(original.At));
@@ -278,6 +287,7 @@ public sealed partial class StudioMain : Control
 
     private async Task VerifyRoute104BridgeDeck(NativeMap map, string evidence)
     {
+        await SelectWorkspaceProof(Workspace.Maps);
         var point = new NativePoint(24, 9);
         await Click(_terrain.GetGlobalRect().GetCenter());
         _terrainPicker.Select(_terrainPicker.GetItemIndex((int)NativeTerrain.BridgeDeck));
@@ -486,6 +496,14 @@ public sealed partial class StudioMain : Control
         using (var released = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = position, GlobalPosition = position })
             Input.ParseInputEvent(released);
         Input.FlushBufferedEvents();
+        await NextFrame();
+    }
+
+    private async Task SelectWorkspaceProof(Workspace mode)
+    {
+        await NextFrame();
+        if (_workspace != mode) await Click(_workspaceButtons[mode].GetGlobalRect().GetCenter());
+        Require(_workspace == mode, $"Could not open the {mode} workspace.");
         await NextFrame();
     }
 

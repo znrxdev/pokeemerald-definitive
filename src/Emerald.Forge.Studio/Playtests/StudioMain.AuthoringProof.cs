@@ -21,10 +21,14 @@ public sealed partial class StudioMain : Control
             await VerifyPrefabAuthoring();
             await VerifyTerrainAuthoring();
             if (_source!.Project.Id == "forge-creekside-composition") await VerifyPathAuthoring();
+            await SelectWorkspaceProof(Workspace.Events);
             string eventId = await VerifyEventAuthoring();
+            await SelectWorkspaceProof(Workspace.Maps);
             NativePoint actorLocation = await VerifyActorAuthoring(eventId);
+            await SelectWorkspaceProof(Workspace.Events);
             await VerifyCampaignEventAuthoring(eventId);
             string triggerId = VerifyStepTriggerAuthoring(eventId);
+            await SelectWorkspaceProof(Workspace.Maps);
             await VerifyWarpAuthoring();
             bool rangerTrial = _source!.Project.Id == "forge-creekside-ranger";
             if (rangerTrial) VerifyNativeFieldsSurviveForms();
@@ -201,6 +205,7 @@ public sealed partial class StudioMain : Control
     private async Task<NativePoint> VerifyActorAuthoring(string eventId)
     {
         PickResource(ResourceKind.RawTiles);
+        await SelectWorkspaceProof(Workspace.Actors);
         await Click(_inspect.GetGlobalRect().GetCenter());
         await Click(CanvasPoint(new(7, 7)));
         await Click(_editActor.GetGlobalRect().GetCenter());
@@ -246,16 +251,13 @@ public sealed partial class StudioMain : Control
         ShowEvent(eventId);
         _eventActionType.Select((int)EventActionKind.MoveActor);
         _eventAddAction.EmitSignal(Button.SignalName.Pressed);
-        var directions = _eventProperties.GetChildren().OfType<ItemList>().Single();
         var choices = EventProofControls<OptionButton>();
-        Require(choices.Length == 2 && directions.ItemCount == 1, "The movement action did not expose its actor and ordered steps.");
+        Require(choices.Length == 2 && EventProofControls<ItemList>().Single().ItemCount == 1,
+            "The movement action did not expose its actor and ordered segments.");
         choices[1].Select((int)NativeFacing.Right);
-        directions.Select(0);
-        var setDirection = _eventProperties.GetChildren().OfType<HBoxContainer>().Last()
-            .GetChildren().OfType<Button>().Single(button => button.Text == Tr("Set selected"));
-        setDirection.EmitSignal(Button.SignalName.Pressed);
-        Require(CurrentEventActions().Last() is MoveActorAction { Actor: "PLAYER", Steps: [NativeFacing.Right] },
-            "The movement step editor did not change the selected direction.");
+        choices[1].EmitSignal(OptionButton.SignalName.ItemSelected, (int)NativeFacing.Right);
+        Require(CurrentEventActions().Last() is MoveActorAction { Actor: "PLAYER", Segments: [{ Direction: NativeFacing.Right, Tiles: 1 }] },
+            "The movement editor did not change the selected direction.");
 
         _eventActionType.Select((int)EventActionKind.SetActorVisible);
         _eventAddAction.EmitSignal(Button.SignalName.Pressed);
@@ -375,6 +377,7 @@ public sealed partial class StudioMain : Control
 
     private async Task VerifyWarpAuthoring()
     {
+        await Click(_inspect.GetGlobalRect().GetCenter());
         await Click(CanvasPoint(new(6, 3)));
         await Click(_editLinks.GetGlobalRect().GetCenter());
         Require(_linkDialog.Visible && LinkDoor && _fromX.Value == 6 && _fromY.Value == 3 && _toX.Value == 3 && _toY.Value == 5,

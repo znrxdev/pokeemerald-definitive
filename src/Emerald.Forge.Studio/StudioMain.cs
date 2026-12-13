@@ -44,7 +44,9 @@ public sealed partial class StudioMain : Control
 
         string[] args = OS.GetCmdlineUserArgs();
         string? proof = Argument(args, "--forge-studio-proof=");
-        if (Argument(args, "--forge-studio-services-proof=") is { } servicesProof)
+        if (Argument(args, "--forge-studio-path-proof=") is { } pathProof)
+            Callable.From(() => StartPathProof(pathProof, args)).CallDeferred();
+        else if (Argument(args, "--forge-studio-services-proof=") is { } servicesProof)
             Callable.From(() => StartServicesProof(servicesProof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-dialogue-proof=") is { } dialogueProof)
             Callable.From(() => StartDialogueProof(dialogueProof, args)).CallDeferred();
@@ -128,6 +130,8 @@ public sealed partial class StudioMain : Control
 
     private void ResetHistory()
     {
+        _workspace = Workspace.Maps;
+        _mapTool = CanvasTool.Brush;
         _undo.Clear();
         _redo.Clear();
         _mapFilter.Text = "";
@@ -149,8 +153,13 @@ public sealed partial class StudioMain : Control
 
     private void ResetMapView(string? preferredTile = null)
     {
+        _selectedEvent = null;
+        if (_workspace == Workspace.Services && !HasServices(ActiveMap))
+            _workspace = Workspace.Maps;
         RefreshComposedMap();
         ResetAuthoringTools();
+        if (ActiveMap is not null)
+            SelectTool(_workspace == Workspace.Maps ? _mapTool : CanvasTool.Inspect);
         _activeLayer = ActiveMap?.Layers.FirstOrDefault()?.Id;
         _hiddenLayers.Clear();
         _hiddenLegacyBackgrounds.Clear();
@@ -278,13 +287,18 @@ public sealed partial class StudioMain : Control
                 image = LegacyWorkspace.Render(legacy, options, _hiddenLegacyBackgrounds);
             }
             _canvas.Display(image, resetView);
-            _canvas.SetTrainerSightActors(_trainerSightOverlay.ButtonPressed
-                ? ActiveMap?.Actors.Where(actor => actor.TrainerSight is not null).ToArray() ?? []
-                : []);
-            _canvas.SetMovingActors(_actorMovementOverlay.ButtonPressed
-                ? _composedMap?.Actors.Where(actor => actor.Movement is not null).ToArray() ?? []
-                : []);
+            RefreshActorOverlays();
         }, () => _canvas.Display(null, resetView: true));
+    }
+
+    private void RefreshActorOverlays()
+    {
+        _canvas.SetTrainerSightActors(_trainerSightOverlay.ButtonPressed && _workspace is Workspace.Actors or Workspace.Battles
+            ? ActiveMap?.Actors.Where(actor => actor.TrainerSight is not null).ToArray() ?? []
+            : []);
+        _canvas.SetMovingActors(_actorMovementOverlay.ButtonPressed && _workspace == Workspace.Actors
+            ? _composedMap?.Actors.Where(actor => actor.Movement is not null).ToArray() ?? []
+            : []);
     }
 
     private void RefreshLinks()
@@ -310,6 +324,7 @@ public sealed partial class StudioMain : Control
     private void InspectPoint(NativePoint point)
     {
         _inspected = point;
+        _selectedEvent = null;
         RefreshInspector();
         if (_legacyMap is { } legacy && LegacyWorkspace.NativeTileIdAt(legacy, point.X, point.Y) is { } tile && _paletteTiles is not null)
             RevealTile(tile);
@@ -318,6 +333,12 @@ public sealed partial class StudioMain : Control
     private void RefreshInspector()
     {
         UpdateCellCommands();
+        if (_workspace != Workspace.Maps && ActiveMap is { } active)
+        {
+            InspectWorkspace(active);
+            return;
+        }
+        _inspectorHeading.Text = Tr("Cell inspector");
         if (_inspected is not { } point)
         {
             _inspector.Text = Tr("Click a map cell to inspect its tiles, terrain and objects.");
@@ -327,6 +348,11 @@ public sealed partial class StudioMain : Control
         if (_composedMap is { } map && map.Contains(point))
         {
             int index = map.Index(point);
+            if (map.Warps.FirstOrDefault(warp => warp.At == point) is { } exit)
+            {
+                _inspectorHeading.Text = Tr("Warp destination");
+                details.Add($"{exit.Id} → {exit.Map} / {exit.Destination}");
+            }
             details.Add(Tr("Cell {0}, {1}  ·  {2}").FormatWith(point.X, point.Y, TerrainName(map.Terrain[index])));
             details.Add(Tr("Elevation {0}").FormatWith(map.ElevationAt(index)));
             if (point == map.Spawn)
@@ -340,7 +366,6 @@ public sealed partial class StudioMain : Control
                         ? $"\n{Tr("Visible when")} {visibility.Flag} = {visibility.Value}"
                         : "") + (actor.Movement is { } movement
                         ? $"\n{Tr("Movement")} {MovementName(movement.Kind)}" : "")));
-            details.AddRange(map.Warps.Where(warp => warp.At == point).Select(warp => $"{warp.Id} → {warp.Map} / {warp.Destination}"));
             details.AddRange((map.StepTriggers ?? []).Where(trigger => trigger.At == point).Select(trigger =>
                 Tr("Step trigger {0} → {1}\n{2} = {3}").FormatWith(trigger.Id, trigger.Event, trigger.Variable, trigger.Value)));
         }
@@ -538,7 +563,11 @@ public sealed partial class StudioMain : Control
 
     private void ShowDiagnostics(IReadOnlyList<ContentDiagnostic> issues)
     {
-        _diagnostics.Text = issues.Count == 0 ? Tr("The native project passed validation.") :
+        _issues = issues;
+        _issueIndex = 0;
+        _validationTitle.Text = Tr("Validation · {0} issues").FormatWith(issues.Count);
+        _locateIssue.Visible = issues.Any(issue => issue.Location.StartsWith("maps/", StringComparison.Ordinal));
+        _diagnostics.Text = issues.Count == 0 ? Tr("Static checks passed. Use Build & Play to verify movement and story conditions.") :
             string.Join("\n", issues.Select(issue => $"{issue.Location}  ·  {issue.Code}  ·  {issue.Message}"));
         _diagnosticsPanel.Show();
     }
@@ -603,11 +632,7 @@ public sealed partial class StudioMain : Control
         _trainerSightOverlay.Disabled = !map;
         _actorMovementOverlay.Disabled = !native;
         if (_editMusic is not null) _editMusic.Disabled = !native;
-        if (_servicesButton is not null)
-            _servicesButton.Visible = native && ActiveMap is { } area &&
-                (area.Shop is not null || area.Events.Any(entry => entry.PokemonCenter is not null || entry.ConditionalDialogue is not null));
-        _layerPanel.Visible = map;
-        _materialPanel.Visible = map;
+        RefreshWorkspaceControls(native, map);
         _welcome.Visible = !map;
         _dirtyLabel.Text = _source is null ? "" : Dirty ? Tr("Unsaved changes") : Tr("Saved");
         _dirtyLabel.AddThemeColorOverride("font_color", Dirty ? StudioTheme.Accent : StudioTheme.Muted);
@@ -618,6 +643,7 @@ public sealed partial class StudioMain : Control
         bool baseLayer = ActiveMap?.Layers.Any(layer => layer.Id == _activeLayer) == true;
         _canvas.CanPaint = native && (!tiles || (_activeLayer is not null && !hiddenLayer && (baseLayer || _manualOverride.ButtonPressed)));
         UpdateAuthoringCommands(native);
+        if (_workspace != Workspace.Maps) _canvas.CanPaint = false;
         UpdateCombatContentCommands();
     }
 

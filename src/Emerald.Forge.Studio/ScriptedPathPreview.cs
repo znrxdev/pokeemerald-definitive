@@ -1,0 +1,86 @@
+using Emerald.Content;
+using Godot;
+
+namespace Emerald.Forge.Studio;
+
+/// <summary>Proyección de la ruta sobre la textura existente. No ejecuta ni bloquea el evento.</summary>
+internal sealed class ScriptedPathPreview
+{
+    private readonly List<(Vector2 Point, int Segment, bool Blocked)> _points = [];
+    private Vector2 _start;
+    public string? Warning { get; private set; }
+
+    public void Project(NativeMap map, string actor, IEnumerable<MovementSegment> path, IEnumerable<NativeAction> previous)
+    {
+        _points.Clear();
+        var origin = map.Actors.FirstOrDefault(npc => npc.Id == actor)?.At ?? map.Spawn;
+        Warning = actor == "PLAYER" ? "Estimate from spawn. The player's actual starting tile depends on the trigger." : null;
+        _start = new Vector2(origin.X + 0.5f, origin.Y + 0.5f);
+        foreach (var action in previous.OfType<MoveActorAction>().Where(action => action.Actor == actor))
+            foreach (var segment in action.Segments)
+                _start += Delta(segment.Direction) * segment.Tiles;
+
+        Vector2 cursor = _start;
+        int part = 0;
+        foreach (var segment in path)
+        {
+            Vector2 direction = Delta(segment.Direction);
+            for (int step = 0; step < segment.Tiles; step++)
+            {
+                cursor += direction;
+                NativePoint tile = new(Mathf.FloorToInt(cursor.X), Mathf.FloorToInt(cursor.Y));
+                bool blocked = !map.Contains(tile) || !NativeContentValidation.IsWalkable(map, tile);
+                if (blocked)
+                    Warning = "Estimated route crosses a blocked tile or map edge. Verify the actual start in Build & Play.";
+                _points.Add((cursor, part, blocked));
+            }
+            part++;
+        }
+    }
+
+    private static Vector2 Delta(NativeFacing facing) => facing switch
+    {
+        NativeFacing.Down => Vector2.Down,
+        NativeFacing.Up => Vector2.Up,
+        NativeFacing.Left => Vector2.Left,
+        NativeFacing.Right => Vector2.Right,
+        _ => throw new ArgumentOutOfRangeException(nameof(facing))
+    };
+
+    public void Draw(Control canvas, Texture2D? texture, int selected)
+    {
+        var bounds = new Rect2(_start, Vector2.Zero);
+        foreach (var point in _points)
+            bounds = bounds.Expand(point.Point);
+        bounds = bounds.Grow(1.6f);
+        float scale = Mathf.Min(42f, Mathf.Min(canvas.Size.X / bounds.Size.X, canvas.Size.Y / bounds.Size.Y));
+        Vector2 offset = (canvas.Size / 2 - bounds.GetCenter() * scale).Round();
+        canvas.DrawRect(new Rect2(Vector2.Zero, canvas.Size), StudioTheme.Page);
+        if (texture is not null)
+            canvas.DrawTextureRect(texture, new Rect2(offset, texture.GetSize() * (scale / NativeContentJson.CellSize)),
+                false, new Color(0.75f, 0.78f, 0.83f));
+
+        Vector2 start = offset + _start * scale;
+        Vector2 from = start;
+        foreach (var (point, part, blocked) in _points)
+        {
+            var to = offset + point * scale;
+            var color = blocked ? StudioTheme.Error : part == selected ? new Color("ffe998") : StudioTheme.Accent;
+            canvas.DrawLine(from, to, StudioTheme.Page, 7);
+            canvas.DrawLine(from, to, color, 3);
+            var heading = (to - from).Normalized();
+            var middle = to.Lerp(from, 0.4f);
+            if (scale >= 15)
+            {
+                canvas.DrawLine(middle, middle - heading * 5 + heading.Orthogonal() * 4, color, 3);
+                canvas.DrawLine(middle, middle - heading * 5 - heading.Orthogonal() * 4, color, 3);
+            }
+            canvas.DrawCircle(to, 3, color);
+            from = to;
+        }
+        canvas.DrawCircle(start, 6, StudioTheme.Page);
+        canvas.DrawCircle(start, 4, Colors.White);
+        canvas.DrawCircle(from, 7, StudioTheme.Page);
+        canvas.DrawCircle(from, 5, StudioTheme.Accent);
+    }
+}

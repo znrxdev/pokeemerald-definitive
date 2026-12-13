@@ -57,9 +57,14 @@ public sealed partial class StudioMain
         var edits = new List<Func<NativeEvent>>();
         foreach (var entry in map.Events)
         {
+            if (entry.Scene is { } scene)
+            {
+                edits.Add(BuildScenePage(tabs, entry, scene));
+                continue;
+            }
             if (entry.ConditionalDialogue is not { } dialogue) continue;
             var page = Column(5);
-            page.Name = $"Story {edits.Count + 1}";
+            page.Name = entry.Id.Split('_').Last();
             tabs.AddChild(page);
             page.AddChild(TextLabel(entry.Id, 13));
             page.AddChild(TextLabel(dialogue.Flag, 14));
@@ -94,6 +99,38 @@ public sealed partial class StudioMain
             }
         };
         dialog.PopupCentered(new Vector2I(600, 390));
+    }
+
+    private Func<NativeEvent> BuildScenePage(TabContainer tabs, NativeEvent entry, NativeCampaignScene scene)
+    {
+        var page = Column(6);
+        page.Name = entry.Id.Split('_').Last();
+        tabs.AddChild(page);
+        var lines = new Dictionary<string, string>(scene.Lines);
+        var choices = new OptionButton();
+        foreach (var id in lines.Keys)
+            choices.AddItem(id);
+        page.AddChild(choices);
+        var text = new TextEdit { CustomMinimumSize = new Vector2(480, 115), Text = lines[choices.Text],
+            WrapMode = TextEdit.LineWrappingMode.Boundary };
+        page.AddChild(text);
+        text.TextChanged += () => lines[choices.Text] = text.Text;
+        choices.ItemSelected += _ => text.Text = lines[choices.Text];
+        page.AddChild(TextLabel("Coordinated walks · timing and story events are linked", 13));
+        var routes = new OptionButton();
+        foreach (var id in scene.Walks.Keys)
+            routes.AddItem(id);
+        page.AddChild(routes);
+        var summary = TextLabel("", 14);
+        summary.CustomMinimumSize = new Vector2(480, 52);
+        summary.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+        summary.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        page.AddChild(summary);
+        void Refresh() => summary.Text = string.Join("  →  ", scene.Walks[routes.Text]
+            .Select(step => $"{step.Direction} × {step.Tiles}"));
+        routes.ItemSelected += _ => Refresh();
+        Refresh();
+        return () => entry with { Scene = scene with { Lines = lines } };
     }
 
     private Func<NativeShop> BuildStockForm(VBoxContainer form, NativeShop shop)

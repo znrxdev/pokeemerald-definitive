@@ -31,6 +31,7 @@ internal sealed partial class MapCanvas : Control
     public CanvasTool Tool { get; set; } = CanvasTool.Brush;
     public bool CanPaint { get; set; }
     public bool HasMap => _texture is not null;
+    internal Texture2D? PreviewTexture => _texture;
     public float Zoom => ZoomLevels[_zoomIndex];
     public event Action<NativePoint?>? PointHovered;
     public event Action<NativePoint>? PointSelected;
@@ -95,6 +96,12 @@ internal sealed partial class MapCanvas : Control
     }
 
     public void StepZoom(int step) => ZoomFrom(step, Size / 2);
+
+    public void SelectCell(NativePoint? point)
+    {
+        _selection = point;
+        QueueRedraw();
+    }
 
     public Vector2 PointCenter(NativePoint point) => Origin + new Vector2(point.X + .5f, point.Y + .5f) * (NativeContentJson.CellSize * Zoom);
 

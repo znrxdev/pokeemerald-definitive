@@ -15,6 +15,8 @@ public sealed partial class StudioMain
             const string mart = "MAP_OLDALE_TOWN_MART";
             LoadNative(copy, mart);
             await NextFrame();
+            await SelectWorkspaceProof(Workspace.Services);
+            await Capture(Path.Combine(evidence, "workspace-shop.png"));
             await Click(_servicesButton.GetGlobalRect().GetCenter());
             var dialog = _servicesDialog ?? throw new InvalidOperationException("Shop editor missing.");
             var field = (TextEdit)dialog.FindChild("StockItems", owned: false);
@@ -32,10 +34,18 @@ public sealed partial class StudioMain
             await Click(_save.GetGlobalRect().GetCenter());
             LoadNative(copy, "MAP_OLDALE_TOWN_POKEMON_CENTER_1F");
             await NextFrame();
+            await SelectWorkspaceProof(Workspace.Services);
             await Click(_servicesButton.GetGlobalRect().GetCenter());
             var center = _servicesDialog ?? throw new InvalidOperationException("Nurse editor missing.");
             await Capture(Path.Combine(evidence, "center-editor.png"));
             center.Hide();
+            LoadNative(copy, "MAP_OLDALE_TOWN");
+            await NextFrame();
+            await SelectWorkspaceProof(Workspace.Services);
+            await Click(_servicesButton.GetGlobalRect().GetCenter());
+            await NextFrame();
+            await Capture(Path.Combine(evidence, "oldale-scenes.png"));
+            _servicesDialog!.Hide();
             var saved = ForgeWorkspace.Open(copy);
             Require(ForgeWorkspace.Map(saved.Project, mart).Shop!.Stock.All(tier => tier.Items[^1] == "ITEM_REPEL"),
                 "An inventory was lost on reload.");
