@@ -30,6 +30,8 @@ public sealed record WorldMap(string Id,string Name,int Width,int Height,
     IReadOnlyList<WorldWarp> Warps,IReadOnlyList<WorldCoordEvent> CoordEvents,string OriginalHeaderJson,string OriginalLayoutJson,string ProvenanceJson,IReadOnlyDictionary<int,WorldMetatile>? Metatiles=null)
 {
     public string? AuthoredPackageId { get; init; }
+    // Continúa usando las reglas de puertas, guiones y guardado del mapa importado.
+    public string? AdaptedByPackage { get; init; }
     public string? AuthoredMusic { get; init; }
     public WorldEncounterTable? LandEncounters { get; init; }
     public WorldEncounterTable? WaterEncounters { get; init; }

@@ -43,7 +43,7 @@ public sealed partial class WorldState
         get
         {
             var map = Maps.Find(CurrentMap)!;
-            if (map.AuthoredPackageId is not null)
+            if (map.AuthoredPackageId is not null || map.AdaptedByPackage is not null)
                 return map.AuthoredMusic ?? "MUS_DUMMY";
             using var h = System.Text.Json.JsonDocument.Parse(map.OriginalHeaderJson);
             return h.RootElement.GetProperty("music").GetString()!;

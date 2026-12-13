@@ -308,7 +308,7 @@ public partial class OriginalCampaignSound005 : Node
     {
         foreach(var map in maps.Maps)
         {
-            if (map.AuthoredPackageId is not null)
+            if (map.AuthoredPackageId is not null || map.AdaptedByPackage is not null)
             {
                 if (map.AuthoredMusic is { } authored && authored != "MUS_DUMMY")
                 {

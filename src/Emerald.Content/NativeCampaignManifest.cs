@@ -1,6 +1,9 @@
 namespace Emerald.Content;
 
-public sealed record NativeCampaignPackageReference(string Id, string Manifest, string Sha256);
+public sealed record NativeCampaignPackageReference(string Id, string Manifest, string Sha256)
+{
+    public string[] AdaptMaps { get; init; } = [];
+}
 public sealed record NativeCampaignConnection(string From, string To, NativeFacing Direction, int Offset = 0);
 public sealed record NativeCampaignPortal(string Map, NativePoint At);
 public sealed record NativeCampaignVariableCondition(string Package, string Variable, int Value);

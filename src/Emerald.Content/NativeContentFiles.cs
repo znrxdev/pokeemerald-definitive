@@ -48,7 +48,8 @@ public static class NativeContentFiles
 
     internal static bool IsRelativePath(string path) => path.Split('/').All(IsFilePart);
 
-    internal static string Inside(string directory, string relativePath)
+    /// <summary>Resuelve una ruta de contenido relativa y comprueba cada directorio antes de acceder al archivo.</summary>
+    public static string Inside(string directory, string relativePath)
     {
         string path = Path.GetFullPath(directory);
         CheckRegularPath(path);

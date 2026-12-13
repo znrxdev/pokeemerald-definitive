@@ -37,10 +37,19 @@ public partial class TraversalHost
     private void BuildForgeLayers(NativePackage package)
     {
         const int cell = NativeContentJson.CellSize;
+        var changes = package.Project.Maps.Where(map => map.CampaignBase is not null)
+            .ToDictionary(map => map.Id, ChangedCampaignArt, StringComparer.Ordinal);
+        var visibleMaps = package.Project.Maps.Where(map =>
+            !changes.TryGetValue(map.Id, out var edited) || edited.Count > 0).ToArray();
+        if (visibleMaps.Length == 0)
+            return;
+        var used = visibleMaps.Select(map => map.Tileset).ToHashSet(StringComparer.Ordinal);
         var textures = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
         var atlases = new Dictionary<string, (Texture2D Texture, TileSet Set, Dictionary<string, NativeTile> Tiles)>(StringComparer.Ordinal);
         foreach (var tileset in package.Project.Tilesets)
         {
+            if (!used.Contains(tileset.Id))
+                continue;
             if (!textures.TryGetValue(tileset.Image, out var texture))
             {
                 using var image = new Image();
@@ -65,13 +74,23 @@ public partial class TraversalHost
             atlases.Add(tileset.Id, (texture, set, tileset.Tiles.ToDictionary(tile => tile.Id, StringComparer.Ordinal)));
         }
 
-        foreach (var map in package.Project.Maps)
+        foreach (var map in visibleMaps)
         {
             var art = atlases[map.Tileset];
             var position = _placements[map.Id];
-            var root = new Node2D { Name = map.Id, Position = new(position.X, position.Y), TextureFilter = TextureFilterEnum.Nearest };
-            _viewport.AddChild(root);
-            _nodes.Add(map.Id, root);
+            changes.TryGetValue(map.Id, out var changed);
+            Node2D root;
+            if (changed is null)
+            {
+                root = new Node2D { Name = map.Id, Position = new(position.X, position.Y), TextureFilter = TextureFilterEnum.Nearest };
+                _viewport.AddChild(root);
+                _nodes.Add(map.Id, root);
+            }
+            else
+            {
+                root = _nodes[map.Id];
+                ClearImportedArtwork(root, changed, map.Width);
+            }
             for (int index = 0; index < map.Layers.Length; index++)
             {
                 var layer = map.Layers[index];
@@ -83,11 +102,15 @@ public partial class TraversalHost
                 root.AddChild(view);
                 for (int tileIndex = 0; tileIndex < layer.Tiles.Length; tileIndex++)
                 {
+                    if (changed is not null && !changed.Contains(tileIndex))
+                        continue;
                     if (layer.Tiles[tileIndex] is not { } id) continue;
                     var tile = art.Tiles[id];
                     view.SetCell(new(tileIndex % map.Width, tileIndex / map.Width), 0, new(tile.X / cell, tile.Y / cell));
                 }
             }
+            if (changed is not null)
+                continue;
             foreach (var actor in map.Actors)
             {
                 var sprite = new Sprite2D
@@ -109,10 +132,47 @@ public partial class TraversalHost
         }
     }
 
+    // La escena de origen mantiene la animación de puertas, agua y bordes. Solo se reemplazan
+    // las casillas que cambiaron en Forge. El catálogo de actores ya se dibuja en BuildWorld.
+    private HashSet<int> ChangedCampaignArt(NativeMap map)
+    {
+        var changed = new HashSet<int>();
+        foreach (var cell in _maps[map.Id].Cells)
+        {
+            int index = cell.Y * map.Width + cell.X;
+            string tile = $"metatile-{cell.MetatileId:D4}";
+            bool split = map.Layers[0].Tiles[index] == tile + "-base";
+            if (map.Layers[0].Foreground || !split && map.Layers[0].Tiles[index] != tile ||
+                split && (map.Layers.Length < 2 || !map.Layers[1].Foreground || map.Layers[1].Tiles[index] != tile + "-front") ||
+                map.Layers.Skip(split ? 2 : 1).Any(layer => layer.Tiles[index] is not null))
+                changed.Add(index);
+        }
+        return changed;
+    }
+
+    private static void ClearImportedArtwork(Node2D root, HashSet<int> changed, int width)
+    {
+        foreach (var name in new[] { "BG1", "BG2", "BG3" })
+        {
+            var layer = root.GetNode<TileMapLayer>(name);
+            foreach (int index in changed)
+            {
+                int x = 2 * (index % width);
+                int y = 2 * (index / width);
+                for (int quadrant = 0; quadrant < 4; quadrant++)
+                    layer.EraseCell(new(x + quadrant % 2, y + quadrant / 2));
+            }
+        }
+    }
+
     private void CheckForgeCampaignGraphics(NativeProject project)
     {
-        foreach (var symbol in project.Maps.SelectMany(map => map.Actors)
-            .Select(actor => actor.CampaignGraphics).OfType<string>().Distinct(StringComparer.Ordinal))
+        // El rival heredado usa una variable que se enlaza al entrar en su escena. Una
+        // partida de Forge puede empezar antes de que exista el valor de esa variable.
+        var symbols = project.Maps.SelectMany(map => map.Actors
+            .Select(actor => actor.CampaignGraphics).OfType<string>()
+            .Where(symbol => map.CampaignBase is null || !symbol.StartsWith("OBJ_EVENT_GFX_VAR_", StringComparison.Ordinal)));
+        foreach (var symbol in symbols.Distinct(StringComparer.Ordinal))
         {
             if (FindCampaignActor(symbol) is not { } definition || CampaignActorTexture(definition) is null)
                 throw new InvalidDataException($"Campaign actor graphics '{symbol}' are unavailable for this Forge package.");

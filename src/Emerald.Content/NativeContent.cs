@@ -32,7 +32,15 @@ public sealed record NativeActor(string Id, NativePoint At, NativeFacing Facing,
 public sealed record NativeActorVisibility(string Flag, bool Value = true);
 public sealed record NativeConnection(NativeFacing Direction, string Map, int Offset = 0, bool OneWay = false);
 public sealed record NativeWarp(string Id, NativePoint At, string Map, string Destination, bool OneWay = false);
-public sealed record NativeEvent(string Id, NativeAction[] Actions);
+public sealed record NativeEvent(string Id, NativeAction[] Actions)
+{
+    // Una escena que ya tiene servicios de campaña conserva su programa y su contador.
+    // Una conversación simple puede sustituir solo el texto, manteniendo su ID.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CampaignScript { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CampaignDialogue { get; init; }
+}
 public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, string Variable, ushort Value);
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "action")]
@@ -68,6 +76,8 @@ public sealed record NativeMap(string Id, string Name, int Width, int Height, st
     NativeTerrain[] Terrain, NativeLayer[] Layers)
 {
     public string? CampaignMusic { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CampaignBase { get; init; }
     [JsonConverter(typeof(ElevationArrayConverter))]
     public byte[]? Elevations { get; init; }
     public NativeActor[] Actors { get; init; } = [];

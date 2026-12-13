@@ -14,8 +14,20 @@ public sealed record NativeCampaignWorld(WorldMapCatalogue Maps, EventContentCat
             .Concat(map.Warps.Select(warp => warp.DestinationMap))).ToHashSet(StringComparer.Ordinal);
         foreach (var package in installation.Packages)
         {
+            var reference = installation.Manifest.Packages.Single(entry => entry.Id == package.Project.Id);
+            if (reference.AdaptMaps is null ||
+                !reference.AdaptMaps.Order(StringComparer.Ordinal).SequenceEqual(
+                    package.Project.Maps.Where(map => map.CampaignBase is not null)
+                        .Select(map => map.Id).Order(StringComparer.Ordinal)))
+                throw new InvalidDataException($"Campaign adaptations for '{package.Project.Id}' must match the deployment.");
             foreach (var map in package.Project.Maps)
             {
+                if (map.CampaignBase is not null)
+                {
+                    if (legacy.Find(map.Id) is null || catalogue.Find(map.Id)?.AdaptedByPackage is not null)
+                        throw new InvalidDataException($"Invalid or repeated campaign adaptation '{map.Id}'.");
+                    continue;
+                }
                 if (!ids.Add(map.Id))
                     throw new InvalidDataException($"A native campaign package would replace map '{map.Id}'.");
                 if (inheritedLinks.Contains(map.Id))

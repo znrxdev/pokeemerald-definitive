@@ -97,6 +97,8 @@ public static partial class NativeContentValidation
         {
             string at = $"maps/{map.Id}";
             if (!IsText(map.Name, 90)) Error("map-name", at, "Provide a display name.");
+            if (map.CampaignBase is { } source && !IsId(source))
+                Error("campaign-base", at, "Use the registered name of the imported map.");
             if (map.CampaignMusic is { } music && !IsCatalogId(music, "MUS_"))
                 Error("music-id", at, "Use a music ID from the game catalog.");
             if (map.Width is < 3 or > MaxMapExtent || map.Height is < 3 or > MaxMapExtent ||
@@ -177,6 +179,11 @@ public static partial class NativeContentValidation
                 error("actor-graphics-id", location, "Use an actor graphics ID from the game catalog.");
             if (actor.Event is null || !events.ContainsKey(actor.Event))
                 error("unknown-event", location, $"Event '{actor.Event}' does not exist on this map.");
+            if (map.CampaignBase is not null && actor.CampaignGraphics is null)
+                error("campaign-graphics", location, "Use a campaign actor graphic on a registered map.");
+            if (actor.TrainerSight is not null && actor.Event is not null &&
+                events.TryGetValue(actor.Event, out var revisit) && revisit.CampaignScript is not null)
+                error("campaign-sight", location, "Trainer sight requires a native interaction event.");
             if (actor.TrainerSight is { } sight)
                 ValidateTrainerSight(sight, $"{location}/trainerSight", trainers, error);
             if (actor.Movement is { } movement)
@@ -201,6 +208,23 @@ public static partial class NativeContentValidation
         }
         foreach (var entry in events.Values)
         {
+            if (entry.CampaignScript is not null || entry.CampaignDialogue is not null)
+            {
+                string location = $"{at}/events/{entry.Id}";
+                if (map.CampaignBase is null || !IsId(entry.CampaignScript))
+                    error("campaign-script", location, "A linked script requires a registered campaign map and script ID.");
+                if (!actors.Values.Any(actor => actor.Event == entry.Id))
+                    error("campaign-owner", location, "A linked campaign event needs its original actor.");
+                if (entry.CampaignDialogue is null)
+                {
+                    if (entry.Actions is not { Length: 0 })
+                        error("campaign-actions", location, "A linked scene runs its existing program. Use a separate event for new actions.");
+                }
+                else if (!IsId(entry.CampaignDialogue) || entry.Actions is not [SayAction { Text: var text }] ||
+                    !IsText(text, 512))
+                    error("campaign-dialogue", location, "Use one say action with its original dialogue ID and escaped line breaks.");
+                continue;
+            }
             int budget = 128;
             ValidateActions(entry.Actions, $"{at}/events/{entry.Id}", actors, trainers, error, 1, ref budget);
         }
@@ -224,6 +248,8 @@ public static partial class NativeContentValidation
                 error("unsafe-step-trigger", entry, "Choose a walkable step trigger cell without an actor.");
             if (trigger.Event is null || !events.ContainsKey(trigger.Event))
                 error("unknown-event", entry, $"Event '{trigger.Event}' does not exist on this map.");
+            else if (events[trigger.Event].CampaignScript is not null)
+                error("campaign-trigger", entry, "A step trigger cannot call an actor's linked campaign script.");
             if (!IsId(trigger.Variable))
                 error("step-trigger-variable", entry, "Provide a valid world variable for the step condition.");
             else if (!conditions.TryGetValue(trigger.At, out var condition))

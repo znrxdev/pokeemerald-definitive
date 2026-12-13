@@ -69,7 +69,10 @@ public partial class TraversalHost
             maps = native.Maps;
             events = native.Events;
             _nativePackages = [package];
-            nativePlacements = NativeLayout.Place(package.Project);
+            nativePlacements = NativeLayout.Place(package.Project with
+            {
+                Maps = package.Project.Maps.Where(map => map.CampaignBase is null).ToArray()
+            });
         }
         else if (_installedNativeCampaign is { } deployment)
         {

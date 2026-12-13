@@ -16,12 +16,25 @@ public static partial class NativeWorldAdapter
     {
         var maps = project.Maps.ToDictionary(map => map.Id, StringComparer.Ordinal);
         string progressPrefix = scopeProgressToPackage ? project.Id + ":" : "";
-        var catalogue = new WorldMapCatalogue((historicalMaps ?? []).Concat(project.Maps.Select(map => AdaptMap(project, map, maps, progressPrefix))));
+        var integrated = (historicalMaps ?? []).ToDictionary(map => map.Id, StringComparer.Ordinal);
+        var revisions = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var map in project.Maps)
+        {
+            var authored = AdaptMap(project, map, maps, progressPrefix);
+            if (map.CampaignBase is null)
+                integrated.Add(map.Id, authored);
+            else
+                integrated[map.Id] = AdaptCampaignMap(integrated.GetValueOrDefault(map.Id), map, authored,
+                    campaign, revisions, maps);
+        }
+        if (revisions.Count > 0)
+            campaign = campaign!.WithDialogueText(revisions);
+        var catalogue = new WorldMapCatalogue(integrated.Values);
         var programs = new List<UnifiedSourceProgram>();
         var dialogues = new List<SourceDialogueEntry>();
         foreach (var map in project.Maps)
         {
-            foreach (var entry in map.Events)
+            foreach (var entry in map.Events.Where(entry => entry.CampaignScript is null))
                 AddProgram(map, EventKey(map.Id, entry.Id), entry.Id, entry.Actions);
             foreach (var actor in map.Actors.Where(actor => actor.TrainerSight is not null))
             {
