@@ -5,6 +5,10 @@ public sealed record UnifiedSourceProgram(string Label, string Backend, string S
 {
     public IReadOnlyDictionary<string,int>? EntryConditions {get;init;}
     public IReadOnlyDictionary<string,int[]>? EntryDomains {get;init;}
+    // Se genera solo al montar acciones de Forge. No forma parte del formato histórico ni de la partida.
+    internal IReadOnlyList<string?>? ActionSources { get; init; }
+    public string? ActionSource(int pc) =>
+        ActionSources is { } sources && pc >= 0 && pc < sources.Count ? sources[pc] : null;
     public bool IsSupported => Operations.Count > 0 && UnsupportedCommands.Count == 0;
 }
 

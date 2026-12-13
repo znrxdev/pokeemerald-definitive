@@ -51,22 +51,28 @@ public static partial class NativeWorldAdapter
         {
             string location = $"forge://{project.Id}/{map.Id}/{path}";
             var operations = new List<EventOperation> { new(EventOpCode.LockAll) };
+            var sources = new List<string?>();
+            string interaction = location;
             if (trainer?.TrainerSight is { } sight)
             {
                 operations.Add(new(EventOpCode.FacePlayer, Target: trainer.Id));
                 int defeated = operations.Count;
                 operations.Add(new(EventOpCode.BranchIfFlagSet, TrainerDefeatFlag(project.Id, sight.Trainer)));
                 Lower([new TrainerBattleAction(sight.Trainer, sight.Defeat, sight.Intro)], operations, dialogues,
-                    project.Id, key, location, packageFingerprint, map, formatDialogue, progressPrefix);
+                    project.Id, key, location, packageFingerprint, map, formatDialogue, progressPrefix, sources, trainerSight: true);
+                interaction = $"forge://{project.Id}/{map.Id}/{trainer.Event}";
                 operations.Add(new(EventOpCode.ReleaseAll));
                 operations.Add(new(EventOpCode.End));
                 operations[defeated] = operations[defeated] with { Target = Address(operations.Count) };
             }
-            Lower(actions, operations, dialogues, project.Id, key, location, packageFingerprint, map, formatDialogue, progressPrefix);
+            Lower(actions, operations, dialogues, project.Id, key, interaction, packageFingerprint, map, formatDialogue, progressPrefix, sources);
             operations.Add(new(EventOpCode.ReleaseAll));
             operations.Add(new(EventOpCode.End));
             if (operations.Count >= 4096) throw new InvalidDataException($"Authored event {key} exceeds the execution budget.");
-            programs.Add(new(key, "forge-native-v1", location, 0, packageFingerprint, operations.AsReadOnly(), []));
+            programs.Add(new(key, "forge-native-v1", location, 0, packageFingerprint, operations.AsReadOnly(), [])
+            {
+                ActionSources = sources.AsReadOnly()
+            });
         }
     }
 
@@ -170,11 +176,14 @@ public static partial class NativeWorldAdapter
 
     private static void Lower(NativeAction[] actions, List<EventOperation> operations, List<SourceDialogueEntry> dialogues,
         string package, string eventKey, string location, string fingerprint, NativeMap map, Func<string, string>? formatDialogue,
-        string progressPrefix)
+        string progressPrefix, List<string?> sources, bool trainerSight = false)
     {
-        foreach (var action in actions)
+        string origin = location;
+        for (int index = 0; index < actions.Length; index++)
         {
-            switch (action)
+            int first = operations.Count;
+            origin = trainerSight ? $"{location}/trainerSight" : $"{location}/{Address(index)}";
+            switch (actions[index])
             {
                 case SayAction say:
                     operations.Add(new(EventOpCode.Message, AddDialogue(say.Text, "text")));
@@ -198,7 +207,7 @@ public static partial class NativeWorldAdapter
                 case MoveActorAction move:
                     var instructions = move.Steps.Select(step => NativeSourceMovementCompiler.DecodeTimed(
                         $"walk_{ToFacing(step).ToString().ToLowerInvariant()}")).ToArray();
-                    var movement = new TimedMovementProgram($"{eventKey}:move:{Address(operations.Count)}", location, fingerprint, instructions);
+                    var movement = new TimedMovementProgram($"{eventKey}:move:{Address(operations.Count)}", origin, fingerprint, instructions);
                     operations.Add(new(EventOpCode.AuthoredMove, Target: move.Actor, Argument2: JsonSerializer.Serialize(movement)));
                     operations.Add(new(EventOpCode.WaitMovementAll));
                     break;
@@ -228,33 +237,39 @@ public static partial class NativeWorldAdapter
                     int skipFull = operations.Count;
                     operations.Add(new(EventOpCode.Jump));
                     operations[give] = operations[give] with { Target = Address(operations.Count) };
-                    Lower(item.IfFull ?? [], operations, dialogues, package, eventKey, location, fingerprint, map, formatDialogue, progressPrefix);
+                    Lower(item.IfFull ?? [], operations, dialogues, package, eventKey, origin + "/ifFull", fingerprint, map, formatDialogue, progressPrefix, sources);
                     operations[skipFull] = new(EventOpCode.Jump, Address(operations.Count));
                     break;
                 case HealPartyAction:
                     operations.Add(new(EventOpCode.AuthoredHealParty));
                     break;
                 default:
-                    throw new InvalidDataException($"Invalid or unsupported action in authored event {eventKey}.");
+                    throw new InvalidDataException($"Invalid or unsupported action at {origin}.");
             }
+
+            // Una acción puede emitir varios pasos. Las ramas internas ya tienen su propia ruta.
+            while (sources.Count < operations.Count)
+                sources.Add(null);
+            for (int pc = first; pc < operations.Count; pc++)
+                sources[pc] ??= origin;
         }
 
         void Branch(EventOperation whenFalse, NativeAction[] then, NativeAction[]? otherwise)
         {
             int branch = operations.Count;
             operations.Add(whenFalse);
-            Lower(then, operations, dialogues, package, eventKey, location, fingerprint, map, formatDialogue, progressPrefix);
+            Lower(then, operations, dialogues, package, eventKey, origin + "/then", fingerprint, map, formatDialogue, progressPrefix, sources);
             int done = operations.Count;
             operations.Add(new(EventOpCode.Jump));
             operations[branch] = whenFalse with { Target = Address(operations.Count) };
-            Lower(otherwise ?? [], operations, dialogues, package, eventKey, location, fingerprint, map, formatDialogue, progressPrefix);
+            Lower(otherwise ?? [], operations, dialogues, package, eventKey, origin + "/otherwise", fingerprint, map, formatDialogue, progressPrefix, sources);
             operations[done] = new(EventOpCode.Jump, Address(operations.Count));
         }
 
         string AddDialogue(string text, string kind)
         {
             string id = $"{eventKey}:{kind}:{Address(operations.Count)}";
-            dialogues.Add(new(1, id, location, 0, fingerprint, text, formatDialogue?.Invoke(text) ?? text, []));
+            dialogues.Add(new(1, id, origin, 0, fingerprint, text, formatDialogue?.Invoke(text) ?? text, []));
             return id;
         }
     }

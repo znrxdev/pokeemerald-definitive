@@ -40,6 +40,9 @@ public sealed partial class WorldEventSession
     public bool IsActive { get; private set; }
     public bool RequiresNeutralInput { get; private set; }
     public int ProgramCounter => _executor?.ProgramCounter ?? 0;
+    // Una pausa puede dejar el contador apuntando a la siguiente orden. La traza conserva la ejecutada.
+    public string? LastActionSource => _executor?.Context.Trace is { Count: > 0 } trace && _content.IsAuthoredProgram(_eventId)
+        ? _content.PrepareScript(_eventId!).ActionSource(trace[^1].Pc) : null;
     public IReadOnlyList<EventLifecycleSignal> Signals => _signals.AsReadOnly();
     public EventSessionSnapshot Snapshot => new(
         IsActive, _executor?.Context.Phase.ToString() ?? "Idle", _executor?.ExecutionId, _eventId,
@@ -299,14 +302,11 @@ public sealed partial class WorldEventSession
         catch (NotSupportedException ex)
         {
             _signals.Add(new(_tick, "EventBlocked", id, "", ex.Message));
-            if (IsActive)
-                Recover(ex);
-            return Result(false, "UnsupportedEvent: " + ex.Message);
+            return Result(false, "UnsupportedEvent: " + Recover(ex));
         }
         catch (Exception ex)
         {
-            Recover(ex);
-            return Result(false, "EventFailed: " + ex.Message);
+            return Result(false, "EventFailed: " + Recover(ex));
         }
     }
 
@@ -428,14 +428,18 @@ public sealed partial class WorldEventSession
         _signals.Add(new(_tick, "DialogueSuspended", _eventId!, executor.ExecutionId, dialogue.MessageId));
     }
 
-    private void Recover(Exception ex)
+    private string Recover(Exception ex)
     {
+        string detail = ex.Message;
         if (_executor is not null && IsActive)
         {
+            if (LastActionSource is { } origin)
+                detail = $"{origin} · {detail}";
             _executor.Fail("Application recovery: " + ex.GetType().Name, _services);
             Finish("EventFailed: " + ex.GetType().Name);
         }
-        _lastResult = "EventFailed: " + ex.Message;
+        _lastResult = "EventFailed: " + detail;
+        return detail;
     }
 
     private void Finish(string result)

@@ -177,10 +177,13 @@ public sealed class ForgeNativeCampaignTests
         if (bagFull)
         {
             Assert.Equal("Your Bag is full. The trial is complete.", events.Snapshot.Dialogue!.Text);
+            Assert.Equal($"forge://{project.Id}/{map.Id}/trial/9/ifFull/0", events.LastActionSource);
+            Assert.Equal(events.LastActionSource, events.Snapshot.Dialogue.SourcePath);
             Confirm(game);
             Wait(game, () => events.Snapshot.Dialogue is not null);
         }
         Assert.Equal("The meadow is open for field practice.", events.Snapshot.Dialogue!.Text);
+        Assert.Equal($"forge://{project.Id}/{map.Id}/trial/14", events.LastActionSource);
         Confirm(game);
         Wait(game, () => game.SaveBlockedReason is null);
         Assert.Equal(120u, game.GameState.Wallet.Money);
@@ -208,7 +211,13 @@ public sealed class ForgeNativeCampaignTests
         var events = game.Events!;
         Wait(game, () => events.Snapshot.Dialogue is not null, () => game.Tick(Facing.Up));
         Confirm(game);
-        if (blocked) Wait(game, () => !events.IsActive);
+        if (blocked)
+        {
+            Wait(game, () => !events.IsActive);
+            string action = $"forge://{project.Id}/{map.Id}/trial/5";
+            Assert.Equal(action, events.LastActionSource);
+            Assert.Contains(action, events.Snapshot.LastResult);
+        }
         else
         {
             Wait(game, () => events.TrainerBattles?.Phase == TrainerCampaignPhase098.Intro);

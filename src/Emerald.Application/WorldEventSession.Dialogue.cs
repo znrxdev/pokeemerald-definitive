@@ -44,8 +44,7 @@ public sealed partial class WorldEventSession
         catch (Exception ex)
         {
             _choiceAnswer = null;
-            Recover(ex);
-            return Result(false, "EventFailed: " + ex.Message);
+            return Result(false, "EventFailed: " + Recover(ex));
         }
     }
 
@@ -103,8 +102,7 @@ public sealed partial class WorldEventSession
         }
         catch (Exception ex)
         {
-            Recover(ex);
-            return Result(false, "EventFailed: " + ex.Message);
+            return Result(false, "EventFailed: " + Recover(ex));
         }
     }
 

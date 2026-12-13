@@ -46,7 +46,7 @@ public sealed partial class WorldEventSession
             var result = TrainerBattles!.SubmitItem(executionId, item, slot, moveSlot);
             RefreshTrainer098(executionId); return result;
         }
-        catch (Exception ex) { Recover(ex); return new(false, "Technical trainer failure: " + ex.Message); }
+        catch (Exception ex) { return new(false, "Technical trainer failure: " + Recover(ex)); }
     }
 
     public bool SwitchTrainerPlayer098(string executionId, int slot, bool forced = false)
