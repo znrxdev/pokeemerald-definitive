@@ -5,5 +5,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Emerald.Forge.Core/Emerald.Forge.Core.csproj" />
+    <EmbeddedResource Include="../Emerald.Godot/Effects066/exclamation.png" LogicalName="Emotes.Exclamation.png" />
   </ItemGroup>
 </Project>

@@ -5,6 +5,22 @@ namespace Emerald.Forge.Studio;
 
 public sealed partial class StudioMain
 {
+    private OptionButton EventActorPicker(string selected, string name, HashSet<string>? reserved = null)
+    {
+        var picker = new OptionButton { Name = name, FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        picker.AddItem("PLAYER");
+        foreach (var npc in ActiveMap!.Actors)
+            picker.AddItem(npc.Id);
+        picker.Select(-1);
+        for (int i = 0; i < picker.ItemCount; i++)
+        {
+            string id = picker.GetItemText(i);
+            if (id == selected) picker.Select(i);
+            if (reserved?.Contains(id) == true) picker.SetItemDisabled(i, true);
+        }
+        return picker;
+    }
+
     private void BuildPathEditor(int index, MoveActorAction move, Action<MoveActorAction> changed,
         HashSet<string>? reserved = null)
     {
@@ -15,16 +31,11 @@ public sealed partial class StudioMain
         controls.CustomMinimumSize = new Vector2(294, 0);
         columns.AddChild(controls);
 
-        var actor = new OptionButton { Name = "RouteActor", FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        actor.AddItem("PLAYER");
-        foreach (var npc in map.Actors)
-            actor.AddItem(npc.Id);
-        actor.Select(Array.FindIndex(map.Actors, npc => npc.Id == move.Actor) + 1);
-        for (int i = 0; i < actor.ItemCount; i++)
-            actor.SetItemDisabled(i, reserved?.Contains(actor.GetItemText(i)) == true);
+        var actor = EventActorPicker(move.Actor, "RouteActor", reserved);
         AddField(controls, "Actor", actor);
 
         var segments = move.Segments.ToList();
+        string? neighbor = move.ConnectedMap;
         var list = new ItemList { CustomMinimumSize = new Vector2(0, 69), SizeFlagsVertical = SizeFlags.ExpandFill };
         controls.AddChild(list);
         var values = Row(6);
@@ -112,6 +123,48 @@ public sealed partial class StudioMain
 
         // El proyecto sigue intacto hasta aplicar el evento. La lista de segmentos pertenece al borrador.
         var path = new ScriptedPathPreview();
+        var edge = Row(7);
+        _eventProperties.AddChild(edge);
+        edge.AddChild(RouteLabel("Connected map"));
+        var edgeState = RouteLabel("");
+        var connections = map.Connections;
+        if (connections.Length > 0)
+        {
+            var target = new OptionButton { Name = "RouteConnection", SizeFlagsHorizontal = SizeFlags.ExpandFill, FitToLongestItem = false };
+            target.AddItem(Tr("This map only"));
+            foreach (var connection in connections)
+                target.AddItem(Tr("{0} · {1} · offset {2}").FormatWith(Tr(connection.Direction.ToString()), connection.Map, connection.Offset));
+            int match = Array.FindIndex(connections, connection => connection.Map == neighbor);
+            if (neighbor is not null && match < 0)
+            {
+                target.AddItem(Tr("Missing · {0}").FormatWith(neighbor));
+                target.SetItemDisabled(target.ItemCount - 1, true);
+                target.Select(target.ItemCount - 1);
+            }
+            else target.Select(match + 1);
+            target.ItemSelected += choice =>
+            {
+                neighbor = choice == 0 ? null : connections[(int)choice - 1].Map;
+                UpdateDraft();
+            };
+            edge.AddChild(target);
+        }
+        else if (map.CampaignBase is not null || neighbor is not null)
+        {
+            var target = new LineEdit
+            {
+                Name = "RouteConnectionId", Text = neighbor ?? "", ClearButtonEnabled = true,
+                PlaceholderText = Tr("Optional campaign map ID"), SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                TooltipText = Tr("Campaign links load at runtime. Use an existing neighbor ID and verify the crossing in Build & Play.")
+            };
+            target.TextChanged += text =>
+            {
+                neighbor = string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+                UpdateDraft();
+            };
+            edge.AddChild(target);
+        }
+        edge.AddChild(edgeState);
         add.Pressed += AppendSegment;
         up.Pressed += () => Shift(-1);
         down.Pressed += () => Shift(1);
@@ -158,6 +211,18 @@ public sealed partial class StudioMain
 
         void SelectSegment(int i)
         {
+            bool turnOnly = segments.Count == 0;
+            direction.Disabled = turnOnly;
+            tiles.Editable = !turnOnly;
+            speed.Disabled = turnOnly;
+            finish.SetItemDisabled(0, turnOnly);
+            if (turnOnly)
+            {
+                selected = -1;
+                up.Disabled = down.Disabled = remove.Disabled = true;
+                Preview();
+                return;
+            }
             selected = i;
             list.Select(i);
             list.EnsureCurrentIsVisible();
@@ -166,7 +231,6 @@ public sealed partial class StudioMain
             tiles.SetValueNoSignal(segments[i].Tiles);
             up.Disabled = i == 0;
             down.Disabled = i == segments.Count - 1;
-            remove.Disabled = segments.Count == 1;
             Preview();
         }
 
@@ -174,12 +238,20 @@ public sealed partial class StudioMain
         {
             int distance = segments.Sum(segment => segment.Tiles);
             add.Disabled = distance >= MoveActorAction.MaxSteps;
-            tiles.MaxValue = MoveActorAction.MaxSteps - distance + segments[selected].Tiles;
+            if (selected >= 0)
+                tiles.MaxValue = MoveActorAction.MaxSteps - distance + segments[selected].Tiles;
+            remove.Disabled = segments.Count == 0 || segments.Count == 1 && (finish.Selected == 0 || move.ConnectedMap is not null);
+            remove.TooltipText = Tr("Set an end facing and clear the connected map to remove the last tile and turn in place.");
+            edge.Visible = edge.GetChildCount() > 2 && actor.Text != "PLAYER" && distance > 0;
+            _eventPropertiesScroll.CustomMinimumSize = new Vector2(0,
+                (reserved is null ? 252 : 294) + (edge.Visible ? 38 : 0));
             total.Text = Tr("Route · {0} / {1} tiles · {2}").FormatWith(distance, MoveActorAction.MaxSteps, TickDuration(move.DurationTicks));
             speed.TooltipText = Tr("{0} ticks per tile").FormatWith(move.TicksPerTile);
             if (startX is not null && startY is not null)
                 start = new((int)startX.Value, (int)startY.Value);
-            path.Project(map, start, segments);
+            path.Project(map, start, segments, move.ConnectedMap);
+            edgeState.Text = path.CrossesEdge ? Tr("Crosses edge · verify in game")
+                : path.AtBoundary ? Tr("Reaches boundary") : Tr("Inside map");
             note.TooltipText = path.Warning is { } warning ? Tr(warning) : actor.Text == "PLAYER"
                 ? Tr("Estimate from spawn. The player's actual starting tile depends on the trigger.")
                 : Tr("Estimated from placement and earlier moves. Test collisions with Build & Play.");
@@ -194,6 +266,7 @@ public sealed partial class StudioMain
             {
                 Speed = (NativeWalkSpeed)speed.GetSelectedId(),
                 StartDelayTicks = (int)delay.Value,
+                ConnectedMap = actor.Text == "PLAYER" || segments.Count == 0 ? null : neighbor,
                 FinishFacing = finish.Selected == 0 ? null : (NativeFacing)(finish.GetSelectedId() - 1)
             };
             changed(move);
@@ -209,7 +282,7 @@ public sealed partial class StudioMain
 
         void AppendSegment()
         {
-            segments.Add(new(segments[selected].Direction, 1));
+            segments.Add(new(selected < 0 ? move.FinishFacing ?? NativeFacing.Down : segments[selected].Direction, 1));
             selected = segments.Count - 1;
             RefreshList();
             UpdateDraft();

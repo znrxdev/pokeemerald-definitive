@@ -20,12 +20,26 @@ public sealed partial class StudioMain
             Require(EventDialogOpen, "Could not open Events.");
             int row = Enumerable.Range(0, _eventPicker.ItemCount).Single(i => _eventPicker.GetItemText(i) == "ranger-trial");
             await Click(EventItem(_eventPicker, row));
-            await Click(EventItem(_eventActionList, 4));
+            _eventActionList.Select(4);
+            _eventActionList.EnsureCurrentIsVisible();
+            _eventActionList.EmitSignal(ItemList.SignalName.ItemSelected, 4);
             await NextFrame();
             var inputs = EventProofControls<OptionButton>();
             var tiles = EventProofControls<SpinBox>().Single(input => input.Name == "RouteTiles");
-            Require(inputs.Length == 4 && inputs[0].Text == "ranger-vale" && tiles.Value == 4, "Expected Vale's four-tile approach.");
-            var direction = inputs[1];
+            Require(inputs.Single(input => input.Name == "RouteActor").Text == "ranger-vale" && tiles.Value == 4,
+                $"Expected Vale's four-tile approach, got action {SelectedEventAction()}, distance {tiles.Value}.");
+            var direction = inputs.Single(input => input.Name == "RouteDirection");
+            if (args.Contains("--actor-expression"))
+            {
+                var link = inputs.Single(input => input.Name == "RouteConnection");
+                link.Select(1);
+                link.EmitSignal(OptionButton.SignalName.ItemSelected, 1);
+                tiles.Value = 3;
+                Require(CurrentMove().ConnectedMap == "MAP_FORGE_ORCHARD", "Distance editing dropped the NPC connection.");
+                link.Select(0);
+                link.EmitSignal(OptionButton.SignalName.ItemSelected, 0);
+                Require(CurrentMove().ConnectedMap is null, "Could not clear the NPC connection.");
+            }
             tiles.Value = 3;
             Require(CurrentMove().Segments[0].Tiles == 3, "Distance edit was ignored.");
             tiles.Value = 4;
@@ -46,11 +60,22 @@ public sealed partial class StudioMain
             list.EmitSignal(ItemList.SignalName.ItemSelected, 0);
             await NextFrame();
             await Capture(Path.Combine(evidence, "path-editor.png"));
-            bool coordinated = args.Contains("--coordinate-paths");
+            bool expression = args.Contains("--actor-expression");
+            bool coordinated = expression || args.Contains("--coordinate-paths");
             if (coordinated)
                 await VerifyGroupAuthoring(evidence);
+            if (expression)
+                await VerifyEmoteAuthoring(evidence);
             await Click((Vector2)_eventDialog.Position + _eventDialog.GetOkButton().GetGlobalRect().GetCenter());
             Require(Dirty && !EventDialogOpen, $"Could not apply the route. {_eventNotice.Text}");
+            if (expression)
+            {
+                NativeAction[] Draft() => ActiveMap!.Events.Single(entry => entry.Id == "ranger-trial").Actions;
+                await Click(_undoCommand.GetGlobalRect().GetCenter());
+                Require(Draft() is [MoveActorAction, MoveActorAction, ..], "Undo did not restore the original route.");
+                await Click(_redoCommand.GetGlobalRect().GetCenter());
+                Require(Draft() is [FacePlayerAction, EmoteAction, ..], "Redo did not restore the expression.");
+            }
             await Click(_save.GetGlobalRect().GetCenter());
             Require(!Dirty, "Saving the path failed.");
             LoadNative(copy, mapId);
@@ -71,14 +96,20 @@ public sealed partial class StudioMain
                 ForgeWorkspace.Build(_source!, output);
             var built = NativePackage.Open(Path.Combine(output, NativeContentJson.PackageFileName));
             var trial = ForgeWorkspace.Map(built.Project, mapId).Events.Single(entry => entry.Id == "ranger-trial");
-            Require(trial.Actions[4] is MoveActorAction { Steps: null, Actor: "ranger-vale",
+            if (expression)
+                Require(trial.Actions is [FacePlayerAction { Actor: "trail-keeper" },
+                    EmoteAction { Actor: "trail-keeper", Expression: EmoteExpression.Exclamation, WaitForCompletion: true },
+                    SayAction { Text: "Stay close!" }, CloseDialogueAction, ParallelMovementAction, WaitAction,
+                    EmoteAction { Actor: "PLAYER", WaitForCompletion: true }, SayAction, ..],
+                    "The cinematic sequence did not survive packaging.");
+            Require(trial.Actions.OfType<MoveActorAction>().First(move => move.Actor == "ranger-vale") is { Steps: null,
                 Path: [{ Direction: NativeFacing.Left, Tiles: 4 }, { Direction: NativeFacing.Down, Tiles: 1 }] },
                 "The package did not preserve the edited route.");
             if (coordinated)
-                Require(trial.Actions is [ParallelMovementAction { Movements: [
+                Require(trial.Actions[(expression ? 4 : 0)..] is [ParallelMovementAction { Movements: [
                     { Actor: "trail-keeper", Segments: [{ Direction: NativeFacing.Right, Tiles: 1 }, { Direction: NativeFacing.Up, Tiles: 1 }] },
                     { Actor: "PLAYER", StartDelayTicks: 4, Segments: [{ Direction: NativeFacing.Up, Tiles: 1 }] }
-                ] }, WaitAction { Ticks: 12 }, SayAction, ..], "The edited group or wait did not survive packaging.");
+                ] }, WaitAction { Ticks: 12 }, ..], "The edited group or wait did not survive packaging.");
             GD.Print("STUDIO_PATH PASS");
             GetTree().Quit();
 
@@ -102,6 +133,69 @@ public sealed partial class StudioMain
             GD.PushError(error.ToString());
             GetTree().Quit(1);
         }
+    }
+
+    private async Task VerifyEmoteAuthoring(string evidence)
+    {
+        void Add(EventActionKind kind)
+        {
+            _eventActionType.Select(_eventActionType.GetItemIndex((int)kind));
+            _eventAddAction.EmitSignal(Button.SignalName.Pressed);
+        }
+
+        void MoveLastTo(int destination)
+        {
+            for (int index = CurrentEventActions().Length - 1; index > destination; index--)
+                _eventUp.EmitSignal(Button.SignalName.Pressed);
+        }
+
+        static void ChooseKeeper(OptionButton actor)
+        {
+            actor.Select(Enumerable.Range(0, actor.ItemCount).Single(i => actor.GetItemText(i) == "trail-keeper"));
+            actor.EmitSignal(OptionButton.SignalName.ItemSelected, actor.Selected);
+        }
+
+        Add(EventActionKind.MoveActor);
+        var facing = EventProofControls<OptionButton>().Single(input => input.Name == "RouteFacing");
+        facing.Select(facing.GetItemIndex((int)NativeFacing.Left + 1));
+        facing.EmitSignal(OptionButton.SignalName.ItemSelected, facing.Selected);
+        EventProofControls<Button>().Single(button => button.Text == Tr("Remove")).EmitSignal(Button.SignalName.Pressed);
+        EventProofControls<SpinBox>().Single(input => input.Name == "RouteDelay").Value = 8;
+        Require(CurrentEventActions()[^1] is MoveActorAction { Path.Length: 0, FinishFacing: NativeFacing.Left,
+            DurationTicks: 12 }, "A timed turn in place must not add a step.");
+        _eventDeleteAction.EmitSignal(Button.SignalName.Pressed);
+
+        Add(EventActionKind.FacePlayer);
+        ChooseKeeper(EventProofControls<OptionButton>().Single());
+        MoveLastTo(0);
+        Add(EventActionKind.Dialogue);
+        var greeting = EventProofControls<TextEdit>().Single();
+        greeting.Text = "Stay close!";
+        greeting.EmitSignal(TextEdit.SignalName.TextChanged);
+        MoveLastTo(1);
+        Add(EventActionKind.CloseDialogue);
+        MoveLastTo(2);
+        Add(EventActionKind.Emote);
+        Require(CurrentEventActions()[^1] is EmoteAction { Actor: "PLAYER", WaitForCompletion: true },
+            "Expected a blocking player expression.");
+        _eventDeleteAction.EmitSignal(Button.SignalName.Pressed);
+        Require(!CurrentEventActions().OfType<EmoteAction>().Any(), "Remove left the expression in the draft.");
+        Add(EventActionKind.Emote);
+        MoveLastTo(5);
+        Add(EventActionKind.Emote);
+        ChooseKeeper(EventProofControls<OptionButton>().Single(input => input.Name == "EmoteActor"));
+        var wait = EventProofControls<CheckButton>().Single();
+        wait.ButtonPressed = false;
+        Require(CurrentEventActions()[^1] is EmoteAction { Actor: "trail-keeper", WaitForCompletion: false },
+            "The actor or wait setting did not update.");
+        wait.ButtonPressed = true;
+        MoveLastTo(1);
+        Require(CurrentEventActions()[1] is EmoteAction { Actor: "trail-keeper", WaitForCompletion: true },
+            "Could not move the expression before the coordinated walks.");
+        await NextFrame();
+        Require(EventProofControls<TextureRect>().Single(view => view.Name == "EmotePreview").Texture is not null,
+            "Missing exclamation preview.");
+        await Capture(Path.Combine(evidence, "emote-inspector.png"));
     }
 
     private async Task VerifyGroupAuthoring(string evidence)

@@ -17,7 +17,7 @@ public sealed partial class StudioMain
     private enum EventActionKind
     {
         Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
-        FaceActor, FacePlayer, RestoreFacing, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
+        FaceActor, FacePlayer, RestoreFacing, Emote, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
         TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent
     }
 
@@ -339,6 +339,7 @@ public sealed partial class StudioMain
             EventActionKind.FaceActor => new FaceActorAction("PLAYER", NativeFacing.Down),
             EventActionKind.FacePlayer => new FacePlayerAction(ActiveMap!.Actors[0].Id),
             EventActionKind.RestoreFacing => new RestoreFacingAction(ActiveMap!.Actors[0].Id),
+            EventActionKind.Emote => new EmoteAction("PLAYER", EmoteExpression.Exclamation),
             EventActionKind.MoveActor => NewWalk("PLAYER"),
             EventActionKind.ParallelMovement => new ParallelMovementAction([NewWalk(ActiveMap!.Actors[0].Id), NewWalk("PLAYER")]),
             EventActionKind.Wait => new WaitAction(SimulationHz / 2),
@@ -473,6 +474,9 @@ public sealed partial class StudioMain
             case RestoreFacingAction turn:
                 EventChoice("Actor", ActiveMap!.Actors.Select(npc => (npc.Id, npc.Id)).ToArray(), turn.Actor,
                     value => UpdateEventAction<RestoreFacingAction>(index, action => action with { Actor = value }));
+                break;
+            case EmoteAction emote:
+                BuildEmoteEditor(index, emote);
                 break;
             case MoveActorAction move:
                 BuildPathEditor(index, move, changed => UpdateEventAction<MoveActorAction>(index, _ => changed));
@@ -699,6 +703,7 @@ public sealed partial class StudioMain
         EventActionKind.FaceActor => Tr("Face actor"),
         EventActionKind.FacePlayer => Tr("Turn toward player"),
         EventActionKind.RestoreFacing => Tr("Restore original facing"),
+        EventActionKind.Emote => Tr("Actor expression"),
         EventActionKind.MoveActor => Tr("Move actor"),
         EventActionKind.ParallelMovement => Tr("Coordinated movement"),
         EventActionKind.Wait => Tr("Wait"),
@@ -725,7 +730,12 @@ public sealed partial class StudioMain
         IfVariableAction variable => Tr("Check variable · {0} = {1}").FormatWith(variable.Variable, variable.Value),
         FacePlayerAction turn => Tr("Turn toward player · {0}").FormatWith(turn.Actor),
         RestoreFacingAction turn => Tr("Restore original facing · {0}").FormatWith(turn.Actor),
+        EmoteAction emote => Tr("Emote · {0} · {1} · {2}").FormatWith(emote.Actor,
+            Tr(emote.Expression.ToString()), emote.WaitForCompletion ? Tr("Wait") : Tr("Continue")),
         FaceActorAction face => Tr("Face · {0} {1}").FormatWith(face.Actor, Tr(face.Direction.ToString())),
+        MoveActorAction { ConnectedMap: { } map } move => Tr("Move · {0} ({1}) → {2}").FormatWith(move.Actor, WalkDistance(move), map),
+        MoveActorAction { Path.Length: 0 } move => Tr("Turn · {0} · {1} · {2}").FormatWith(move.Actor,
+            Tr(move.FinishFacing.ToString() ?? ""), TickDuration(move.DurationTicks)),
         MoveActorAction move => Tr("Move · {0} ({1})").FormatWith(move.Actor, WalkDistance(move)),
         ParallelMovementAction group => Tr("Coordinated movement · {0} actors · wait for all · {1}")
             .FormatWith(group.Movements.Length, TickDuration(group.Movements.Max(move => move.DurationTicks))),

@@ -25,6 +25,35 @@ public sealed partial class StudioMain
         CustomMinimumSize = new Vector2(115, 0), TooltipText = Tr("60 simulation ticks = 1 second.")
     };
 
+    private void BuildEmoteEditor(int index, EmoteAction emote)
+    {
+        var actor = EventActorPicker(emote.Actor, "EmoteActor");
+        actor.ItemSelected += selected => UpdateEventAction<EmoteAction>(index,
+            action => action with { Actor = actor.GetItemText((int)selected) });
+        AddField(_eventProperties, "Actor", actor);
+        EventChoice("Expression", [(EmoteExpression.Exclamation, Tr("Exclamation"))], emote.Expression,
+            value => UpdateEventAction<EmoteAction>(index, action => action with { Expression = value }));
+        EventBoolean("Wait for completion", emote.WaitForCompletion,
+            value => UpdateEventAction<EmoteAction>(index, action => action with { WaitForCompletion = value }));
+
+        var preview = Row(8);
+        _eventProperties.AddChild(preview);
+        using var stream = typeof(StudioMain).Assembly.GetManifestResourceStream("Emotes.Exclamation.png");
+        if (stream is not null)
+        {
+            byte[] png = new byte[stream.Length];
+            stream.ReadExactly(png);
+            using var image = new Image();
+            if (image.LoadPngFromBuffer(png) == Error.Ok)
+                preview.AddChild(new TextureRect
+                {
+                    Name = "EmotePreview", Texture = ImageTexture.CreateFromImage(image), TextureFilter = TextureFilterEnum.Nearest,
+                    CustomMinimumSize = new Vector2(32, 32), StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered
+                });
+        }
+        preview.AddChild(RouteLabel(Tr("Duration · {0}").FormatWith(TickDuration(Emerald.World.SourceSceneRules066.ExclamationTicks))));
+    }
+
     private void BuildWaitEditor(int index, WaitAction wait)
     {
         var input = TickInput(wait.Ticks, 1);

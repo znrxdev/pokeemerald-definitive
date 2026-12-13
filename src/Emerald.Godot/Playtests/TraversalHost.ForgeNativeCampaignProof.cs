@@ -54,7 +54,23 @@ public partial class TraversalHost
             Inject(nameof(Facing.Up));
             await WaitForge(() => events.IsActive, "enter the trial through the coordinate trigger");
             Inject(null);
+            if (mode == "sequence-expressions")
+            {
+                await CaptureReaction(guide, "guide");
+                await AcknowledgeForgeDialogue("Stay close!", "escort-invitation", settle: false);
+                Inject(nameof(Facing.Left));
+                await CaptureReaction("PLAYER", "player");
+                Inject(null);
+            }
             await WaitForge(() => events.Snapshot.Dialogue is not null, "finish the opening choreography");
+
+            async Task CaptureReaction(string actor, string shot)
+            {
+                await WaitForge(() => events.Emotes.Any(pose => pose.ObjectId == actor && pose.Age >= 6),
+                    $"show expression above {actor}");
+                await CaptureForgeViewport($"reaction-{shot}");
+                await WaitForge(() => events.Emotes.Count == 0, $"finish expression above {actor}");
+            }
             var scenePosition = new MapPosition(map, x, sceneY);
             if (_session.WorldSnapshot.Position != scenePosition ||
                 !_session.Actors.Any(actor => actor.LocalId == guide && actor.X == (creekside ? 6 : 4) && actor.Y == sceneY))

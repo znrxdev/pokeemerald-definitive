@@ -9,6 +9,8 @@ internal sealed class ScriptedPathPreview
     private readonly List<(Vector2 Point, int Segment, bool Blocked)> _points = [];
     private Vector2 _start;
     public string? Warning { get; private set; }
+    public bool CrossesEdge { get; private set; }
+    public bool AtBoundary { get; private set; }
 
     public static NativePoint Start(NativeMap map, string actor, IEnumerable<NativeAction> previous)
     {
@@ -29,10 +31,11 @@ internal sealed class ScriptedPathPreview
         return new NativePoint((int)start.X, (int)start.Y);
     }
 
-    public void Project(NativeMap map, NativePoint origin, IEnumerable<MovementSegment> path)
+    public void Project(NativeMap map, NativePoint origin, IEnumerable<MovementSegment> path, string? connectedMap)
     {
         _points.Clear();
         Warning = null;
+        CrossesEdge = AtBoundary = false;
         _start = new Vector2(origin.X + 0.5f, origin.Y + 0.5f);
         Vector2 cursor = _start;
         int part = 0;
@@ -43,7 +46,19 @@ internal sealed class ScriptedPathPreview
             {
                 cursor += direction;
                 NativePoint tile = new(Mathf.FloorToInt(cursor.X), Mathf.FloorToInt(cursor.Y));
-                bool blocked = !map.Contains(tile) || !NativeContentValidation.IsWalkable(map, tile);
+                bool inside = map.Contains(tile);
+                CrossesEdge |= !inside;
+                AtBoundary |= inside && (tile.X == 0 || tile.Y == 0 || tile.X == map.Width - 1 || tile.Y == map.Height - 1);
+                bool blocked = inside ? !NativeContentValidation.IsWalkable(map, tile) : connectedMap is null ||
+                    map.Connections.Length > 0 && !map.Connections.Any(link => link.Map == connectedMap &&
+                        (link.Direction switch
+                        {
+                            NativeFacing.Left => tile.X < 0,
+                            NativeFacing.Right => tile.X >= map.Width,
+                            NativeFacing.Up => tile.Y < 0,
+                            NativeFacing.Down => tile.Y >= map.Height,
+                            _ => false
+                        }));
                 if (blocked)
                     Warning = "Estimated route crosses a blocked tile or map edge. Verify the actual start in Build & Play.";
                 _points.Add((cursor, part, blocked));
