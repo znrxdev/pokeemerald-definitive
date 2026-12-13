@@ -16,6 +16,15 @@ public partial class TraversalHost
             _session.Catalogue.Maps.Count(map => map.AdaptedByPackage == town.AdaptedByPackage) != 5)
             throw new InvalidOperationException("Expected the complete Oldale campaign package.");
 
+        if (mode is "oldale-tour" or "oldale-tour-reload")
+        {
+            await ProveMartTour(mode == "oldale-tour-reload");
+            GD.Print($"OLDALE_PASS {mode} map={_session.Snapshot.Map}");
+            _sourceSounds005?.PrepareProcessShutdown005();
+            GetTree().Quit();
+            return;
+        }
+
         bool reload = mode is "oldale-reload" or "oldale-services-reload";
         if (reload)
         {
@@ -85,6 +94,46 @@ public partial class TraversalHost
         GD.Print($"OLDALE_PASS {mode} map={_session.Snapshot.Map} source={(_forgeLaunch is null ? "campaign" : "Forge")}");
         _sourceSounds005?.PrepareProcessShutdown005();
         GetTree().Quit();
+    }
+
+    private async Task ProveMartTour(bool reload)
+    {
+        var events = _session.Events!;
+        const string received = "FLAG_RECEIVED_POTION_OLDALE";
+        int before = _session.GameState.Inventory.Count(ItemId.Potion);
+        if (_session.WorldSnapshot.Flags.Contains(received) != reload)
+            throw new InvalidOperationException("Expected the previous visit's gift state.");
+        if (!reload)
+            await TakeOldaleDoor(OldaleTown);
+        var employee = _session.Actors.Single(actor => actor.LocalId == "LOCALID_OLDALE_MART_EMPLOYEE");
+        await WalkOldale(employee.X, employee.Y + 2);
+        await ForgeStep(Facing.Up);
+        TrainerProofKey(Key.Z);
+        await WaitForge(() => events.IsActive, "begin the Mart employee conversation");
+        bool walked = false, spoke = false;
+        for (int frame = 0; frame < 2000 && events.IsActive; frame++)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (!walked && _session.Snapshot.Y < employee.Y)
+            {
+                walked = true;
+                await CaptureForgeViewport("oldale-escort");
+            }
+            if (frame % 8 != 0 || !events.CanConfirmDialogue) continue;
+            if (!spoke)
+            {
+                await CaptureForgeViewport(reload ? "oldale-repeat" : "oldale-invitation");
+                spoke = true;
+            }
+            TrainerProofKey(Key.Z);
+        }
+        if (!spoke || walked == reload || events.IsActive || !_session.WorldSnapshot.Flags.Contains(received) ||
+            _session.GameState.Inventory.Count(ItemId.Potion) != before + (reload ? 0 : 1))
+            throw new InvalidOperationException($"Escort failed at {events.LastActionSource}: {events.Snapshot.LastResult}, {events.ProgramCounter}");
+        await WaitForge(() => _session.SaveBlockedReason is null, "finish the escort");
+        await ForgeStep(Facing.Down);
+        if (!reload)
+            await SaveForgeCampaignProof(overwrite: true);
     }
 
     private async Task FaceOldaleCounter(int x, int y)

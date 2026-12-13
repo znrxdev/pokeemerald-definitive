@@ -54,7 +54,7 @@ public static partial class LegacyWorkspace
         var sources = names.Select(name => Open(checkout, name)).ToArray();
         string directory = Path.Combine(sources[0].HostDirectory, "Events");
         var history = HistoricalCampaign.Load(name => File.ReadAllBytes(Path.Combine(directory, name)));
-        var imported = InitializeMapProject(sources, output, history.CreateCatalog());
+        var imported = InitializeMapProject(sources, output, history.CreateCatalog(), history.CenterBindings);
         var maps = imported.Project.Project.Maps;
         var events = maps.SelectMany(map => map.Events).ToArray();
         return new(imported.Project.Path, maps.Sum(map => map.Actors.Length),
@@ -68,7 +68,7 @@ public static partial class LegacyWorkspace
             events.Where(entry => entry.ConditionalDialogue is not null).Select(entry => entry.Id).ToArray());
     }
 
-    private static NativeMap LinkActors(LegacyMapFile source, NativeMap map, EventContentCatalog campaign)
+    private static NativeMap LinkActors(LegacyMapFile source, NativeMap map, EventContentCatalog campaign, string centers)
     {
         var events = new Dictionary<string, NativeEvent>(StringComparer.Ordinal);
         var actors = new List<NativeActor>();
@@ -78,6 +78,16 @@ public static partial class LegacyWorkspace
             string script = raw.RootElement.GetProperty("script").GetString()!;
             try
             {
+                if (ProjectPokemonCenters.IsRegisteredNurse(centers, source.World, actor))
+                {
+                    events.Add(script, new(script, [])
+                    {
+                        CampaignScript = script,
+                        PokemonCenter = new(campaign.Dialogue(NativeWorldAdapter.NursePrompt).RawText)
+                    });
+                    actors.Add(ConvertActor(actor, script));
+                    continue;
+                }
                 var program = campaign.PrepareScript(script);
                 string? dialogue = NativeWorldAdapter.SingleConversation(program);
                 NativeAction[] actions = dialogue is null ? [] : [new SayAction(campaign.Dialogue(dialogue).RawText)];
@@ -88,7 +98,8 @@ public static partial class LegacyWorkspace
                 {
                     CampaignScript = script, CampaignDialogue = dialogue,
                     PokemonCenter = nurse ? new(campaign.Dialogue(NativeWorldAdapter.NursePrompt).RawText) : null,
-                    ConditionalDialogue = NativeWorldAdapter.ConditionalConversation(program, campaign)
+                    ConditionalDialogue = NativeWorldAdapter.ConditionalConversation(program, campaign),
+                    Scene = nurse ? null : NativeWorldAdapter.CampaignScene(program, campaign, source.Name)
                 });
                 actors.Add(ConvertActor(actor, script));
             }

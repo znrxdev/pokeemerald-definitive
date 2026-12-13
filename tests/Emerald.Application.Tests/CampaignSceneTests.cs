@@ -1,0 +1,129 @@
+using Emerald.Core;
+using Emerald.Forge.Core;
+using Emerald.World;
+using Xunit;
+
+namespace Emerald.Application.Tests;
+
+public sealed class CampaignSceneTests
+{
+    private const string Town = "MAP_OLDALE_TOWN";
+    private const string Gift = "FLAG_RECEIVED_POTION_OLDALE";
+    private const string Explanation = "OldaleTown_Text_PotionExplanation";
+
+    private static readonly string Root = FindRoot();
+    private static readonly HistoricalCampaign History = HistoricalCampaign.Load(
+        file => File.ReadAllBytes(Path.Combine(Root, "src", "Emerald.Godot", "Events", file)));
+    private static readonly EventContentCatalog Events = History.CreateCatalog(PokemonCenterMaintenance001.Content());
+    private static readonly NativeTraversalContent TownContent = Adapt();
+
+    private static string FindRoot()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+            if (File.Exists(Path.Combine(dir.FullName, "content", "authored", "hoenn.json")))
+                return dir.FullName;
+        throw new DirectoryNotFoundException("Oldale campaign checkout missing.");
+    }
+
+    private static NativeTraversalContent Adapt()
+    {
+        var workspace = ForgeWorkspace.Open(Path.Combine(Root, "content", "authored", "maps", "OldaleCampaign", "project.json"));
+        // The final steps of the rival's departure use the adjoining Route 101 strip.
+        var maps = LegalNewGameTests.Content().Maps.Maps.Select(map => PokemonCenterMaintenance001.Apply(map));
+        return NativeWorldAdapter.Adapt(workspace.Project, workspace.Fingerprint, maps, Events, scopeProgressToPackage: true);
+    }
+
+    private static TraversalSession Session(ushort x, ushort y, Facing facing, bool full = false,
+        bool historical = false, PlayerAvatar? rivalVisit = null)
+    {
+        var state = new ApplicationGameState(new(), new Sfc32Random(1).Capture(), inventory: new InventoryState(full ? 1 : 30));
+        if (full) Assert.True(state.Inventory.TryAdd(ItemId.PokeBall, 1));
+        var session = new TraversalSession(historical ? LegalNewGameTests.Content().Maps : TownContent.Maps, Town, x, y, facing,
+            diagnosticVariables: rivalVisit == null ? null : new Dictionary<string, int> { ["VAR_OLDALE_RIVAL_STATE"] = 1 },
+            startup: rivalVisit is { } avatar ? new((int)avatar, [], "Oldale", []) : null,
+            eventContent: historical ? Events : TownContent.Events, gameState: state,
+            mapScripts: History.Scripts.Where(script => script.Map == Town).ToArray());
+        for (int tick = 0; tick < 8; tick++) session.Tick(null);
+        return session;
+    }
+
+    private static string[] Talk(TraversalSession session)
+    {
+        var messages = new List<string>();
+        var start = EventProductCommands.Activate(session);
+        Assert.True(start.Accepted, start.ToString());
+        var events = session.Events!;
+        for (int tick = 0; tick < 3000 && events.IsActive; tick++)
+        {
+            if (events.Snapshot.Dialogue is { } dialogue && messages.LastOrDefault() != dialogue.MessageId)
+                messages.Add(dialogue.MessageId);
+            if (events.CanConfirmDialogue) Assert.True(EventProductCommands.Activate(session).Accepted);
+            session.Tick(null);
+        }
+        Assert.False(events.IsActive, events.Snapshot.LastResult);
+        Assert.False(events.Snapshot.LastResult.StartsWith("EventFailed"), events.Snapshot.LastResult);
+        for (int tick = 0; tick < 4; tick++) session.Tick(null);
+        return messages.ToArray();
+    }
+
+    [Theory]
+    [InlineData(13, 13, Facing.Down)]
+    [InlineData(13, 15, Facing.Up)]
+    [InlineData(12, 14, Facing.Right)]
+    public void EmployeeGuidesFromEachApproachAndAwardsExactlyOnePotion(ushort x, ushort y, Facing facing)
+    {
+        Assert.EndsWith("/scene", TownContent.Events.PrepareScript("OldaleTown_EventScript_MartEmployee").SourcePath);
+        var session = Session(x, y, facing);
+        var random = session.GameState.RandomState;
+        Assert.Equal(new[] { "OldaleTown_Text_IWorkAtPokemonMart", "OldaleTown_Text_ThisIsAPokemonMart",
+            "gText_ObtainedTheItem", "gText_PutItemInPocket", Explanation }, Talk(session));
+        Assert.Equal((13, 8), ((int)session.Snapshot.X, (int)session.Snapshot.Y));
+        var employee = session.Actors.Single(actor => actor.LocalId == "LOCALID_OLDALE_MART_EMPLOYEE");
+        Assert.Equal((13, 7), ((int)employee.X, (int)employee.Y));
+        Assert.Contains(Gift, session.WorldSnapshot.Flags);
+        Assert.Equal(1, session.GameState.Inventory.Count(ItemId.Potion));
+        Assert.Equal(new[] { Explanation }, Talk(session));
+        Assert.Equal(1, session.GameState.Inventory.Count(ItemId.Potion));
+        Assert.Equal("story:oldale-potion", Assert.Single(session.CaptureGameSave().World.ItemLedger));
+        Assert.Equal(random, session.GameState.RandomState);
+    }
+
+    [Fact]
+    public void FullBagLeavesGiftUnclaimed()
+    {
+        var session = Session(13, 15, Facing.Up, full: true);
+        Assert.Equal(new[] { "OldaleTown_Text_IWorkAtPokemonMart", "OldaleTown_Text_ThisIsAPokemonMart",
+            "gText_TooBadBagIsFull" }, Talk(session));
+        Assert.Equal(new[] { Explanation }, Talk(session));
+        Assert.DoesNotContain(Gift, session.WorldSnapshot.Flags);
+        Assert.Equal(0, session.GameState.Inventory.Count(ItemId.Potion));
+        Assert.Equal(1, session.GameState.Inventory.Count(ItemId.PokeBall));
+        Assert.Empty(session.CaptureGameSave().World.ItemLedger);
+    }
+
+    [Fact]
+    public void HistoricalSaveKeepsClaimedPotionAfterMigration()
+    {
+        var before = Session(13, 15, Facing.Up, historical: true);
+        Assert.Contains("gText_ObtainedTheItem", Talk(before));
+        var saved = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(before));
+        var restored = Session(13, 15, Facing.Up).CreateGameSaveCandidate(saved, advanceBerryTime002: false);
+        Assert.Equal(new[] { Explanation }, Talk(restored));
+        Assert.Equal(1, restored.GameState.Inventory.Count(ItemId.Potion));
+        Assert.Contains(Gift, restored.WorldSnapshot.Flags);
+        Assert.Equal("story:oldale-potion", Assert.Single(restored.CaptureGameSave().World.ItemLedger));
+    }
+
+    [Theory]
+    [InlineData(PlayerAvatar.Brendan, "OldaleTown_Text_MayLetsGoBack")]
+    [InlineData(PlayerAvatar.May, "OldaleTown_Text_BrendanLetsGoBack")]
+    public void RivalWalksOutAndReleasesTheScene(PlayerAvatar avatar, string message)
+    {
+        Assert.EndsWith("/scene", TownContent.Events.PrepareScript("OldaleTown_EventScript_Rival").SourcePath);
+        var session = Session(11, 18, Facing.Down, rivalVisit: avatar);
+        Assert.Equal(new[] { message }, Talk(session));
+        Assert.Equal(2, session.WorldSnapshot.Vars["VAR_OLDALE_RIVAL_STATE"]);
+        Assert.Contains("FLAG_HIDE_OLDALE_TOWN_RIVAL", session.WorldSnapshot.Flags);
+        Assert.DoesNotContain(session.Actors, actor => actor.LocalId == "LOCALID_OLDALE_RIVAL");
+    }
+}

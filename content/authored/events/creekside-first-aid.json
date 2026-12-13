@@ -5,7 +5,10 @@
     { "action": "move", "actor": "PLAYER", "steps": ["up"] },
     { "action": "say", "text": "Wait here by the path. Ranger Vale is coming." },
     { "action": "setActorVisible", "actor": "ranger-vale", "visible": true },
-    { "action": "move", "actor": "ranger-vale", "steps": ["left", "left", "left", "left", "down"] },
+    { "action": "move", "actor": "ranger-vale", "path": [
+      { "direction": "left", "tiles": 4 },
+      { "direction": "down", "tiles": 1 }
+    ] },
     { "action": "face", "actor": "ranger-vale", "direction": "left" },
     { "action": "trainerBattle", "trainer": "ranger-vale", "intro": "Let's test your team.", "defeat": "Well done, trainer." },
     {
@@ -33,7 +36,10 @@
         }
       ]
     },
-    { "action": "move", "actor": "ranger-vale", "steps": ["up", "right", "right", "right", "right"] },
+    { "action": "move", "actor": "ranger-vale", "path": [
+      { "direction": "up", "tiles": 1 },
+      { "direction": "right", "tiles": 4 }
+    ] },
     { "action": "setActorVisible", "actor": "ranger-vale", "visible": false },
     { "action": "move", "actor": "trail-keeper", "steps": ["down", "left"] },
     { "action": "setFlag", "flag": "creekside-trial-finished", "value": true },

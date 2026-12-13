@@ -20,7 +20,8 @@ public sealed record LegacyProjectImportResult(ForgeProjectFile Project, LegacyM
 public static partial class LegacyWorkspace
 {
     public static LegacyProjectImportResult InitializeMapProject(
-        IReadOnlyList<LegacyMapFile> sourceMaps, string outputDirectory, EventContentCatalog? campaign = null)
+        IReadOnlyList<LegacyMapFile> sourceMaps, string outputDirectory, EventContentCatalog? campaign = null,
+        string? centers = null)
     {
         if (sourceMaps is not { Count: > 0 and <= 64 } ||
             sourceMaps.Any(map => map is null) ||
@@ -125,7 +126,7 @@ public static partial class LegacyWorkspace
             {
                 Id = $"campaign-{Slug(sourceMaps[0].Name)}",
                 Name = sourceMaps[0].DisplayName + " · Campaign",
-                Maps = maps.Select(map => LinkActors(sourceById[map.Id], map, campaign)).ToArray()
+                Maps = maps.Select(map => LinkActors(sourceById[map.Id], map, campaign, centers!)).ToArray()
             };
             // Prueba los enlaces antes de crear el directorio. Un guion no soportado debe
             // identificar al actor afectado, sin dejar un proyecto a medio convertir.

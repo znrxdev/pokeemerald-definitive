@@ -215,6 +215,27 @@ public static partial class NativeContentValidation
         }
         foreach (var entry in events.Values)
         {
+            if (entry.Scene is { } scene)
+            {
+                string location = $"{at}/events/{entry.Id}/scene";
+                if (map.CampaignBase is null || entry.CampaignScript != entry.Id ||
+                    entry.PokemonCenter is not null || entry.ConditionalDialogue is not null ||
+                    entry.CampaignDialogue is not null || entry.Actions is not { Length: 0 } ||
+                    !actors.Values.Any(actor => actor.Event == entry.Id))
+                    error("scene-binding", location, "Keep the original scene and actor binding.");
+                if (scene.Lines is not { Count: > 0 and <= 64 } || scene.Walks is not { Count: > 0 and <= 64 })
+                    error("scene-data", location, "Keep the scene's dialogue and movement definitions.");
+                else
+                {
+                    foreach (var (id, text) in scene.Lines)
+                        if (!IsId(id) || !IsText(text, 512))
+                            error("scene-text", $"{location}/lines/{id}", "Use a dialogue ID and escaped line breaks.");
+                    foreach (var (id, path) in scene.Walks)
+                        if (!IsId(id) || path is null || MoveActorAction.FromPath("PLAYER", path).ValidatePath() is not null)
+                            error("scene-walk", $"{location}/walks/{id}", "Use an existing walk and 1 to 64 cardinal steps.");
+                }
+                continue;
+            }
             if (entry.ConditionalDialogue is { } dialogue)
             {
                 string branch = $"{at}/events/{entry.Id}/conditionalDialogue";
@@ -391,10 +412,14 @@ public static partial class NativeContentValidation
                 case SetVariableAction { Variable: var variable } when IsId(variable):
                 case FaceActorAction { Actor: var actor, Direction: var direction }
                     when actor is not null && (actor == "PLAYER" || actors.ContainsKey(actor)) && Enum.IsDefined(direction):
-                case MoveActorAction { Actor: var moving, Steps: { Length: >= 1 and <= 64 } steps }
-                    when moving is not null && (moving == "PLAYER" || actors.ContainsKey(moving)) && steps.All(Enum.IsDefined):
                 case SetActorVisibleAction { Actor: var visible } when visible is not null && actors.ContainsKey(visible):
                 case HealPartyAction:
+                    break;
+                case MoveActorAction move:
+                    if (move.Actor is null || move.Actor != "PLAYER" && !actors.ContainsKey(move.Actor))
+                        error("movement-actor", location, "Choose PLAYER or an actor on this map.");
+                    if (move.ValidatePath() is { } issue)
+                        error("movement-path", location, issue);
                     break;
                 case TrainerBattleAction battle:
                     if (battle.Trainer is null || !trainers.ContainsKey(battle.Trainer))

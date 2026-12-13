@@ -84,7 +84,8 @@ public static partial class NativeWorldAdapter
         var bindings = map.Events.ToDictionary(entry => entry.Id, StringComparer.Ordinal);
         foreach (var entry in map.Events)
         {
-            if (entry.CampaignScript is not { } script || entry.PokemonCenter is not null)
+            if (entry.CampaignScript is not { } script || entry.PokemonCenter is not null ||
+                entry.ConditionalDialogue is not null || entry.Scene is not null)
                 continue;
             try
             {

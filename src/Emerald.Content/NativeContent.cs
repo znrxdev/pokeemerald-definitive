@@ -44,7 +44,10 @@ public sealed record NativeEvent(string Id, NativeAction[] Actions)
     public NativePokemonCenter? PokemonCenter { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeConditionalDialogue? ConditionalDialogue { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeCampaignScene? Scene { get; init; }
 }
+public sealed record NativeCampaignScene(Dictionary<string, string> Lines, Dictionary<string, MovementSegment[]> Walks);
 public sealed record NativePokemonCenter(string Prompt);
 public sealed record NativeConditionalDialogue(string Flag, string Before, string After)
 {
@@ -73,7 +76,80 @@ public sealed record SetVariableAction(string Variable, ushort Value) : NativeAc
 public sealed record IfFlagAction(string Flag, bool Value, NativeAction[] Then, NativeAction[]? Otherwise = null) : NativeAction;
 public sealed record IfVariableAction(string Variable, ushort Value, NativeAction[] Then, NativeAction[]? Otherwise = null) : NativeAction;
 public sealed record FaceActorAction(string Actor, NativeFacing Direction) : NativeAction;
-public sealed record MoveActorAction(string Actor, NativeFacing[] Steps) : NativeAction;
+public sealed record MovementSegment(
+    [property: JsonRequired] NativeFacing Direction,
+    [property: JsonRequired] int Tiles);
+
+public sealed record MoveActorAction : NativeAction
+{
+    public const int MaxSteps = 64;
+    private readonly NativeFacing[]? _steps;
+    private readonly MovementSegment[]? _path;
+
+    [JsonConstructor]
+    public MoveActorAction(string actor) => Actor = actor;
+    public MoveActorAction(string Actor, NativeFacing[] Steps) : this(Actor) => this.Steps = Steps;
+    public static MoveActorAction FromPath(string actor, MovementSegment[] path) => new(actor) { Path = path };
+    public string Actor { get; init; }
+
+    // Conserva el formato de los documentos anteriores al editar otras acciones.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeFacing[]? Steps
+    {
+        get => _steps;
+        init => _steps = value ?? throw new JsonException("Provide an array of steps.");
+    }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MovementSegment[]? Path
+    {
+        get => _path;
+        init => _path = value ?? throw new JsonException("Provide an array of movement segments.");
+    }
+
+    [JsonIgnore]
+    public MovementSegment[] Segments
+    {
+        get
+        {
+            if (Path is not null) return Path;
+            if (Steps is null) return [];
+            var result = new List<MovementSegment>();
+            for (int start = 0; start < Steps.Length;)
+            {
+                int end = start + 1;
+                while (end < Steps.Length && Steps[end] == Steps[start])
+                    end++;
+                result.Add(new(Steps[start], end - start));
+                start = end;
+            }
+            return result.ToArray();
+        }
+    }
+
+    public string? ValidatePath()
+    {
+        if ((Steps is null) == (Path is null))
+            return "Use exactly one of path or steps.";
+        if (Steps is not null)
+            return Steps.Length is >= 1 and <= MaxSteps && Steps.All(Enum.IsDefined)
+                ? null : $"Provide 1 to {MaxSteps} cardinal steps.";
+        if (Path is not { Length: >= 1 and <= MaxSteps })
+            return $"Provide 1 to {MaxSteps} movement segments.";
+
+        int remaining = MaxSteps;
+        for (int index = 0; index < Path.Length; index++)
+        {
+            var segment = Path[index];
+            if (segment is null || !Enum.IsDefined(segment.Direction))
+                return $"path/{index}: Choose a cardinal direction.";
+            if (segment.Tiles < 1 || segment.Tiles > remaining)
+                return $"path/{index}/tiles: Use positive distances totaling at most {MaxSteps} tiles.";
+            remaining -= segment.Tiles;
+        }
+        return null;
+    }
+}
 public sealed record SetActorVisibleAction(string Actor, bool Visible) : NativeAction;
 public sealed record TrainerBattleAction(string Trainer, string Defeat, string? Intro = null) : NativeAction;
 public sealed record IfTrainerDefeatedAction(string Trainer, NativeAction[] Then, NativeAction[]? Otherwise = null) : NativeAction;

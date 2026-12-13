@@ -4,6 +4,7 @@
 /src/Emerald.Godot/NativeCampaign/
 /content/authored/maps/OldaleCampaign/*.png
 /content/authored/maps/PetalburgServices/*.png
+/content/authored/maps/RustboroServices/*.png
 **/bin/
 **/obj/
 **/.godot/

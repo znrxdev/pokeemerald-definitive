@@ -4,7 +4,26 @@ using System.Text.RegularExpressions;
 
 namespace Emerald.World;
 
-public sealed record TimedMovementProgram(string Label,string SourcePath,string SourceSha256,SourceMovementInstruction[] Instructions);
+public sealed record TimedMovementProgram(string Label, string SourcePath, string SourceSha256, SourceMovementInstruction[] Instructions)
+{
+    // Solo para diagnósticos. El reloj y las colisiones operan sobre las instrucciones individuales.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int[]? SegmentLengths { get; init; }
+
+    internal string StepLocation(int index)
+    {
+        if (SegmentLengths is null)
+            return $"steps/{index}";
+        int offset = index;
+        for (int segment = 0; segment < SegmentLengths.Length; segment++)
+        {
+            if (offset < SegmentLengths[segment])
+                return $"path/{segment}, tile {offset + 1} of {SegmentLengths[segment]} (step {index + 1})";
+            offset -= SegmentLengths[segment];
+        }
+        return $"step {index + 1}";
+    }
+}
 public sealed record TimedMovementPose(string ExecutionId,string Token,string ObjectId,MapFramePoint From,MapFramePoint To,Facing Facing,
     string Command,int ElapsedTicks,int DurationTicks,int OffsetY=0)
 {
@@ -63,6 +82,11 @@ public static class TimedMovementProgramCodec
             program.SourceSha256 is not { Length: 64 } || !program.SourceSha256.All(char.IsAsciiHexDigit) ||
             program.Instructions is not { Length: >= 1 and <= 1024 })
             throw new InvalidDataException("Invalid movement provenance or size.");
+
+        if (program.SegmentLengths is { } lengths &&
+            (lengths.Length > program.Instructions.Length || lengths.Any(count => count <= 0) ||
+            lengths.Sum(count => (long)count) != program.Instructions.Length))
+            throw new InvalidDataException("Movement segments do not match the prepared walk.");
 
         foreach (var instruction in program.Instructions)
         {

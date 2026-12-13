@@ -98,8 +98,21 @@ public sealed partial class NativeMovementScheduler
         foreach(string token in _active.Values.Where(r=>r.ExecutionId==executionId).Select(r=>r.Token).ToArray())
         {
             if(!_active.TryGetValue(token,out var request))continue;
-            if(_programs.TryGetValue(token,out var state))AdvanceProgram(request,state);
-            else Tick(executionId,token);
+            if (!_programs.TryGetValue(token, out var state))
+            {
+                Tick(executionId, token);
+                continue;
+            }
+            try
+            {
+                AdvanceProgram(request, state);
+            }
+            catch (Exception error) when (error is InvalidOperationException or NotSupportedException &&
+                state.Program.SourcePath.StartsWith("forge://", StringComparison.Ordinal))
+            {
+                string location = state.Program.StepLocation(state.Index);
+                throw new InvalidOperationException($"{location}: {error.Message}", error);
+            }
         }
     }
     private void ValidateStep(string objectId,MapFramePoint from,MapFramePoint to,Facing direction,bool allowScriptedOverlap)

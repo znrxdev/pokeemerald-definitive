@@ -38,6 +38,8 @@ public sealed class PokemonCenterNurse005Tests
     [InlineData(Oldale, true)]
     [InlineData(Petalburg, false)]
     [InlineData(Petalburg, true)]
+    [InlineData(Rustboro, false)]
+    [InlineData(Rustboro, true)]
     public void NativeCenterUsesTheEditedPromptAndPreservesHealingAndRefusal(string map, bool accept)
     {
         var checkout = new DirectoryInfo(AppContext.BaseDirectory);
@@ -45,13 +47,23 @@ public sealed class PokemonCenterNurse005Tests
             checkout = checkout.Parent;
         Assert.NotNull(checkout);
         string root = checkout.FullName;
-        string folder = map == Oldale ? "OldaleCampaign" : "PetalburgServices";
+        string folder = map switch
+        {
+            Oldale => "OldaleCampaign",
+            Petalburg => "PetalburgServices",
+            Rustboro => "RustboroServices",
+            _ => throw new ArgumentOutOfRangeException(nameof(map))
+        };
         var source = ForgeWorkspace.Open(Path.Combine(root, "content", "authored", "maps", folder, "project.json"));
         var area = Assert.Single(source.Project.Maps, candidate => candidate.Id == map);
         var nurse = Assert.Single(area.Events, item => item.PokemonCenter is not null);
         var edited = ForgeWorkspace.PutEvent(source.Project, map, nurse with { PokemonCenter = new("Rest your team here?") });
         var history = HistoricalCampaign.Load(file => File.ReadAllBytes(Path.Combine(root, "src", "Emerald.Godot", "Events", file)));
-        var catalog = history.CreateCatalog();
+        var catalog = map == Rustboro
+            ? history.CreateCatalog(ProjectPokemonCenters.Bind(
+                new WorldMapCatalogue([ReadWestMap("RustboroCenter.json"), ReadWestMap("RustboroCity.json")]),
+                history.CenterBindings, history.Bundles).Bundle, PokemonCenterMaintenance001.Content())
+            : history.CreateCatalog();
         var original = catalog.Dialogue(NativeWorldAdapter.NursePrompt);
         var worlds = edited.Maps.Select(item => PokemonCenterMaintenance001.Apply(LegacyWorkspace.Open(root, item.CampaignBase!).World));
         var adapted = NativeWorldAdapter.Adapt(edited, source.Fingerprint, worlds, catalog);

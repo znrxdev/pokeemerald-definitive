@@ -559,6 +559,8 @@ public sealed class EventScriptExecutor
                     var authoredMovement = authoredScheduler.ApplyAuthoredProgram(ExecutionId, op.Target,
                         services.MovementProgram(op.Argument2));
                     Context.MovementTokens[op.Target] = authoredMovement.Token;
+                    Context.MovementToken = authoredMovement.Token;
+                    Context.LastMovementObjectId = op.Target;
                     _pc++;
                     break;
                 case EventOpCode.AuthoredActorVisibility when world is not null && services?.Objects is { } sceneObjects:

@@ -4063,17 +4063,97 @@
         {
           "id": "OldaleTown_EventScript_MartEmployee",
           "actions": [],
-          "campaignScript": "OldaleTown_EventScript_MartEmployee"
+          "campaignScript": "OldaleTown_EventScript_MartEmployee",
+          "scene": {
+            "lines": {
+              "OldaleTown_Text_IWorkAtPokemonMart": "Hi!\\nI work at a POK\u00E9MON MART.\\pCan I get you to come with me?",
+              "OldaleTown_Text_PotionExplanation": "A POTION can be used anytime, so it\u0027s\\neven more useful than a POK\u00E9MON CENTER\\lin certain situations.",
+              "OldaleTown_Text_ThisIsAPokemonMart": "This is a POK\u00E9MON MART.\\nJust look for our blue roof.\\pWe sell a variety of goods including\\nPOK\u00E9 BALLS for catching POK\u00E9MON.\\pHere, I\u0027d like you to have this as\\na promotional item."
+            },
+            "walks": {
+              "OldaleTown_Movement_EmployeeSouth": [
+                {
+                  "direction": "left",
+                  "tiles": 1
+                },
+                {
+                  "direction": "up",
+                  "tiles": 2
+                },
+                {
+                  "direction": "right",
+                  "tiles": 1
+                },
+                {
+                  "direction": "up",
+                  "tiles": 5
+                }
+              ],
+              "OldaleTown_Movement_PlayerSouth": [
+                {
+                  "direction": "up",
+                  "tiles": 5
+                }
+              ],
+              "OldaleTown_Movement_EmployeeNorth": [
+                {
+                  "direction": "up",
+                  "tiles": 7
+                }
+              ],
+              "OldaleTown_Movement_PlayerNorth": [
+                {
+                  "direction": "up",
+                  "tiles": 7
+                }
+              ],
+              "OldaleTown_Movement_PlayerEast": [
+                {
+                  "direction": "right",
+                  "tiles": 1
+                },
+                {
+                  "direction": "up",
+                  "tiles": 6
+                }
+              ],
+              "OldaleTown_Movement_EmployeeEast": [
+                {
+                  "direction": "up",
+                  "tiles": 7
+                }
+              ]
+            }
+          }
         },
         {
           "id": "OldaleTown_EventScript_FootprintsMan",
           "actions": [],
-          "campaignScript": "OldaleTown_EventScript_FootprintsMan"
+          "campaignScript": "OldaleTown_EventScript_FootprintsMan",
+          "conditionalDialogue": {
+            "flag": "FLAG_ADVENTURE_STARTED",
+            "before": "I just discovered the footprints of\\na rare POK\u00E9MON!\\pWait until I finish sketching\\nthem, okay?",
+            "after": "I finished sketching the footprints of\\na rare POK\u00E9MON.\\pBut it turns out they were only my\\nown footprints\u2026"
+          }
         },
         {
           "id": "OldaleTown_EventScript_Rival",
           "actions": [],
-          "campaignScript": "OldaleTown_EventScript_Rival"
+          "campaignScript": "OldaleTown_EventScript_Rival",
+          "scene": {
+            "lines": {
+              "OldaleTown_Text_MayLetsGoBack": "MAY: {PLAYER}{KUN}!\\nOver here!\\lLet\u0027s hurry home!",
+              "OldaleTown_Text_BrendanLetsGoBack": "BRENDAN: I\u0027m heading back to my dad\u0027s\\nLAB now.\\l{PLAYER}, you should hustle back, too."
+            },
+            "walks": {
+              "OldaleTown_Movement_RivalExit": [
+                {
+                  "direction": "down",
+                  "tiles": 6
+                }
+              ]
+            }
+          }
         }
       ]
     },

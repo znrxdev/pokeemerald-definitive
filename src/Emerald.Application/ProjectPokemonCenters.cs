@@ -10,6 +10,17 @@ public static class ProjectPokemonCenters
 {
     private sealed record Manifest(int Schema, string[] HealLocations);
 
+    // Forge abre los interiores antes de que la campaña vincule los puntos de reaparición.
+    public static bool IsRegisteredNurse(string bindings, WorldMap map, WorldObject actor)
+    {
+        if (actor.GraphicsId != "OBJ_EVENT_GFX_NURSE" || !SourceWhiteoutRules067.IsStandardCenter(map))
+            return false;
+        var manifest = JsonSerializer.Deserialize<Manifest>(bindings);
+        return manifest is { Schema: 1, HealLocations.Length: > 0 } &&
+            manifest.HealLocations.Select(SourceWhiteoutRules067.Destination)
+                .Any(site => site.Arrival.Map == map.Id && site.Healer == actor.LocalId);
+    }
+
     public static (SourceEventBundle Bundle, SourceMapScriptDefinition[] MapScripts) Bind(
         WorldMapCatalogue maps, string manifestJson, IEnumerable<SourceEventBundle> campaignBundles)
     {

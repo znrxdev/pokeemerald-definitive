@@ -34,6 +34,8 @@ public static partial class NativeWorldAdapter
                     BindPokemonCenter(source!, map, center, campaign!, programs, dialogues, project.Id, packageFingerprint);
                 foreach (var conversation in map.Events.Where(entry => entry.ConditionalDialogue is not null))
                     BindConversation(map.Id, conversation, campaign!, programs, revisions, project.Id, packageFingerprint);
+                foreach (var entry in map.Events.Where(entry => entry.Scene is not null))
+                    BindScene(map, entry, campaign!, programs, revisions, project.Id, packageFingerprint);
             }
         }
         if (revisions.Count > 0)
@@ -212,9 +214,7 @@ public static partial class NativeWorldAdapter
                     operations.Add(new(EventOpCode.Face, ToFacing(face.Direction).ToString(), Target: face.Actor));
                     break;
                 case MoveActorAction move:
-                    var instructions = move.Steps.Select(step => NativeSourceMovementCompiler.DecodeTimed(
-                        $"walk_{ToFacing(step).ToString().ToLowerInvariant()}")).ToArray();
-                    var movement = new TimedMovementProgram($"{eventKey}:move:{Address(operations.Count)}", origin, fingerprint, instructions);
+                    var movement = CompileWalk(move, $"{eventKey}:move:{Address(operations.Count)}", origin, fingerprint);
                     operations.Add(new(EventOpCode.AuthoredMove, Target: move.Actor, Argument2: JsonSerializer.Serialize(movement)));
                     operations.Add(new(EventOpCode.WaitMovementAll));
                     break;
@@ -279,6 +279,26 @@ public static partial class NativeWorldAdapter
             dialogues.Add(new(1, id, origin, 0, fingerprint, text, formatDialogue?.Invoke(text) ?? text, []));
             return id;
         }
+    }
+
+    private static TimedMovementProgram CompileWalk(MoveActorAction move, string label, string origin, string fingerprint)
+    {
+        if (move.ValidatePath() is { } error)
+            throw new InvalidDataException($"{origin}: {error}");
+        var segments = move.Segments;
+        var instructions = new SourceMovementInstruction[segments.Sum(segment => segment.Tiles)];
+        int start = 0;
+        foreach (var segment in segments)
+        {
+            // Un walk cambia la mirada y desplaza una casilla. El giro manual del jugador es independiente.
+            string command = $"walk_{ToFacing(segment.Direction).ToString().ToLowerInvariant()}";
+            Array.Fill(instructions, NativeSourceMovementCompiler.DecodeTimed(command), start, segment.Tiles);
+            start += segment.Tiles;
+        }
+        return new TimedMovementProgram(label, origin, fingerprint, instructions)
+        {
+            SegmentLengths = move.Path?.Select(segment => segment.Tiles).ToArray()
+        };
     }
 
     private static string Address(int index) => index.ToString(CultureInfo.InvariantCulture);
