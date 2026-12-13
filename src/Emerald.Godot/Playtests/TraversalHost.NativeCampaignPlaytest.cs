@@ -15,6 +15,11 @@ public partial class TraversalHost
                 _overworldOwner?.DeveloperAccessEnabled != false || _developerScenario is not null || _forgeLaunch is not null)
                 throw new InvalidOperationException("The package did not load through the locked normal Continue path.");
 
+            if (phase.StartsWith("rustboro-", StringComparison.Ordinal))
+            {
+                await ProveRustboro(phase);
+                return;
+            }
             if (phase.StartsWith("oldale-", StringComparison.Ordinal))
             {
                 await ProveOldale(phase);

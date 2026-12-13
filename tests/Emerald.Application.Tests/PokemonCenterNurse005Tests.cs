@@ -42,11 +42,7 @@ public sealed class PokemonCenterNurse005Tests
     [InlineData(Rustboro, true)]
     public void NativeCenterUsesTheEditedPromptAndPreservesHealingAndRefusal(string map, bool accept)
     {
-        var checkout = new DirectoryInfo(AppContext.BaseDirectory);
-        while (checkout is not null && !File.Exists(Path.Combine(checkout.FullName, "content", "authored", "hoenn.json")))
-            checkout = checkout.Parent;
-        Assert.NotNull(checkout);
-        string root = checkout.FullName;
+        string root = CampaignRoot();
         string folder = map switch
         {
             Oldale => "OldaleCampaign",
@@ -276,12 +272,23 @@ public sealed class PokemonCenterNurse005Tests
         }
     }
 
-    [Fact]
-    public void PetalburgWhiteoutReturnsToTheSharedNurseAndReloadsTheSourceLocation()
+    private static string CampaignRoot()
     {
-        const string route = "MAP_ROUTE102", heal = "HEAL_LOCATION_PETALBURG_CITY";
-        var maps = new WorldMapCatalogue([
-            LegalNewGameTests.Content().Maps.Find(route)!, PokemonCenterMaintenance001.Apply(ReadPetalburgCenter())]);
+        var checkout = new DirectoryInfo(AppContext.BaseDirectory);
+        while (checkout is not null && !File.Exists(Path.Combine(checkout.FullName, "content", "authored", "hoenn.json")))
+            checkout = checkout.Parent;
+        Assert.NotNull(checkout);
+        return checkout.FullName;
+    }
+
+    [Theory]
+    [InlineData(Petalburg, "HEAL_LOCATION_PETALBURG_CITY")]
+    [InlineData(Rustboro, "HEAL_LOCATION_RUSTBORO_CITY")]
+    public void WhiteoutReturnsToTheSharedNurseAndReloadsTheSourceLocation(string center, string heal)
+    {
+        const string route = "MAP_ROUTE102";
+        var routeMap = LegalNewGameTests.Content().Maps.Find(route)!;
+        var maps = new WorldMapCatalogue([routeMap, PokemonCenterMaintenance001.Apply(ReadPetalburgCenter())]);
         var sourceBundles = new[]
         {
             ReadBundle(Path.Combine(LegalNewGameTests.Root, "Events", "whiteout-events-067.json")),
@@ -294,6 +301,21 @@ public sealed class PokemonCenterNurse005Tests
             sourceBundles.SelectMany(bundle => bundle.Dialogues).GroupBy(dialogue => dialogue.Id).Select(group => group.Last()).ToArray(),
             sourceBundles[0].MacroSourceSha256), movementEnabled: true, sourceObjectsEnabled: true, sceneServicesEnabled: true);
         var mapScripts = JsonSerializer.Deserialize<SourceMapScriptDefinition[]>(File.ReadAllText(Corpus("CenterLifecycle.json")))!;
+        if (center == Rustboro)
+        {
+            string root = CampaignRoot();
+            var source = ForgeWorkspace.Open(Path.Combine(root, "content", "authored", "maps", "RustboroServices", "project.json"));
+            var history = HistoricalCampaign.Load(file => File.ReadAllBytes(Path.Combine(root, "src", "Emerald.Godot", "Events", file)));
+            var worlds = source.Project.Maps.Select(item => PokemonCenterMaintenance001.Apply(
+                LegacyWorkspace.Open(root, item.CampaignBase!).World)).Append(routeMap).Append(ReadWestMap("RustboroCity.json")).ToArray();
+            var bound = ProjectPokemonCenters.Bind(new WorldMapCatalogue(worlds), history.CenterBindings, history.Bundles);
+            var native = NativeWorldAdapter.Adapt(source.Project, source.Fingerprint, worlds,
+                history.CreateCatalog(bound.Bundle, PokemonCenterMaintenance001.Content()));
+            mapScripts = bound.MapScripts;
+            content = native.Events;
+            maps = native.Maps;
+            Assert.Equal(source.Project.Id, maps.Find(center)!.AdaptedByPackage);
+        }
         var rng = new Sfc32Random(3);
         var starter = CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref rng);
         var member = starter with
@@ -335,7 +357,7 @@ public sealed class PokemonCenterNurse005Tests
             session.Tick(null);
         }
         Assert.Equal("Completed", session.Whiteout?.Phase);
-        Assert.Equal(new Emerald.World.MapPosition(Petalburg, 7, 4), session.WorldSnapshot.Position);
+        Assert.Equal(new Emerald.World.MapPosition(center, 7, 4), session.WorldSnapshot.Position);
         Assert.Equal(2960u, session.GameState.Wallet.Money);
         Assert.Equal(defeatedRandom, session.GameState.RandomState);
         Assert.Equal(member.Personality, session.Party.Active!.Personality);

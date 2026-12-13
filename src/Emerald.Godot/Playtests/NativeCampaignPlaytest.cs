@@ -13,8 +13,9 @@ internal static class NativeCampaignPlaytest
         string? evidence = args.SingleOrDefault(argument => argument.StartsWith("--evidence-dir=", StringComparison.Ordinal))?[15..];
         bool oldale = phase is "oldale-visit" or "oldale-reload" or "oldale-services" or "oldale-services-reload"
             or "oldale-tour" or "oldale-tour-reload";
-        string required = oldale ? "campaign-oldaletown" : "forge-creekside-composition";
-        if (!oldale && phase is not ("write" or "read") || root is null || !root.Name.StartsWith("EmeraldTesting-", StringComparison.Ordinal) ||
+        bool rustboro = phase is "rustboro-services" or "rustboro-services-reload";
+        string required = rustboro ? "campaign-rustborosupplycoop" : oldale ? "campaign-oldaletown" : "forge-creekside-composition";
+        if (!oldale && !rustboro && phase is not ("write" or "read") || root is null || !root.Name.StartsWith("EmeraldTesting-", StringComparison.Ordinal) ||
             args.Contains("--developer-mode", StringComparer.Ordinal) || ForgeLaunch.Requested(args) ||
             !args.Contains("--save-dir=" + Path.Combine(root.FullName, "saves"), StringComparer.OrdinalIgnoreCase) ||
             !args.Contains("--preferences-dir=" + Path.Combine(root.FullName, "preferences"), StringComparer.OrdinalIgnoreCase) ||
