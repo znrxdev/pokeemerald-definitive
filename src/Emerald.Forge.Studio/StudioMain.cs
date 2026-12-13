@@ -44,7 +44,9 @@ public sealed partial class StudioMain : Control
 
         string[] args = OS.GetCmdlineUserArgs();
         string? proof = Argument(args, "--forge-studio-proof=");
-        if (Argument(args, "--forge-studio-authoring-proof=") is { } authoringProof)
+        if (Argument(args, "--forge-studio-dialogue-proof=") is { } dialogueProof)
+            Callable.From(() => StartDialogueProof(dialogueProof, args)).CallDeferred();
+        else if (Argument(args, "--forge-studio-authoring-proof=") is { } authoringProof)
             Callable.From(() => StartAuthoringProof(authoringProof, args)).CallDeferred();
         else if (proof is not null)
             Callable.From(() => StartProof(proof, args)).CallDeferred();
@@ -60,7 +62,7 @@ public sealed partial class StudioMain : Control
     {
         if (input is not InputEventKey { Pressed: true, Echo: false, CtrlPressed: true } key ||
             _projectChooser.Visible || _legacyChooser.Visible || _packageChooser.Visible || _initializeChooser.Visible ||
-            _discardDialog.Visible || _createMapDialog.Visible || AuthoringDialogOpen())
+            _discardDialog.Visible || _createMapDialog.Visible || _gameChooser.Visible || AuthoringDialogOpen())
             return;
         Key code = key.PhysicalKeycode != Key.None ? key.PhysicalKeycode : key.Keycode;
         switch (code)
@@ -493,6 +495,42 @@ public sealed partial class StudioMain : Control
         });
     }
 
+    private string? _playtestGame;
+
+    private void RequestPlaytest()
+    {
+        if (ActiveMap is null || Dirty)
+            return;
+        // La distribución de Studio está junto a la del juego. Un proyecto abierto nunca elige el ejecutable.
+        if (_playtestGame is null && !OS.HasFeature("editor"))
+        {
+            string installed = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(OS.GetExecutablePath())!,
+                "..", "..", "windows-x64", "PokemonEmeraldDefinitive.exe"));
+            if (File.Exists(installed))
+                _playtestGame = installed;
+        }
+        if (_playtestGame is { } game && File.Exists(game))
+            PlaySavedMap(game);
+        else
+            _gameChooser.PopupCentered(new Vector2I(840, 580));
+    }
+
+    private void PlaySavedMap(string game)
+    {
+        if (_source is not { } source || ActiveMap is not { } map || Dirty)
+            return;
+        TryWork(() =>
+        {
+            if (!NativeContentValidation.IsId(source.Project.Id))
+                throw new InvalidDataException(Tr("Choose a valid project ID before playtesting."));
+            string output = ProjectSettings.GlobalizePath($"user://playtests/package-{source.Project.Id}");
+            var test = ForgeWorkspace.PreparePlaytest(source, map.Id, game, output);
+            test.Launch();
+            _playtestGame = test.Game;
+            Report(Tr("Playing {0} with the isolated Forge save for {1}.").FormatWith(map.Id, source.Project.Id));
+        }, () => _playtestGame = null);
+    }
+
     private void ShowDiagnostics(IReadOnlyList<ContentDiagnostic> issues)
     {
         _diagnostics.Text = issues.Count == 0 ? Tr("The native project passed validation.") :
@@ -548,6 +586,10 @@ public sealed partial class StudioMain : Control
         _redoCommand.Disabled = _redo.Count == 0;
         _validate.Disabled = _source is null;
         _buildPackage.Disabled = _source is null || Dirty;
+        _play.Disabled = !native || Dirty;
+        _play.TooltipText = Dirty
+            ? Tr("Save changes before starting a playtest.")
+            : Tr("Build the saved project and play this map with an isolated Forge save.");
         _brush.Disabled = !native;
         _rectangle.Disabled = !native;
         _inspect.Disabled = !map;
@@ -605,7 +647,7 @@ public sealed partial class StudioMain : Control
     }
 
     private static bool IsWorkspaceError(Exception error) => error is IOException or InvalidDataException or UnauthorizedAccessException
-        or JsonException or KeyNotFoundException or ArgumentException or InvalidOperationException;
+        or JsonException or KeyNotFoundException or ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception;
 
     private static void ReplaceChildren(Node parent)
     {

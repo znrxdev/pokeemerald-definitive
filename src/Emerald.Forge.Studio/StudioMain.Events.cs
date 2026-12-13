@@ -13,8 +13,6 @@ public sealed partial class StudioMain
         Dialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, FaceActor, MoveActor, SetActorVisible,
         TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty
     }
-    private enum EventBranchKind { Then, Otherwise, BagFull }
-    private readonly record struct EventBranch(int Action, EventBranchKind Kind);
 
     private ConfirmationDialog _eventDialog = null!;
     private ItemList _eventPicker = null!, _eventActionList = null!;
@@ -25,12 +23,20 @@ public sealed partial class StudioMain
     private Button _eventNew = null!, _eventRemove = null!, _eventBack = null!, _eventUp = null!, _eventDown = null!,
         _eventDeleteAction = null!, _eventAddAction = null!, _eventStepTriggers = null!;
     private MenuButton _eventTemplate = null!;
-    private string? _eventOriginalId;
+    private NativeEvent? _eventOriginal;
     private NativeAction[] _eventDraft = [];
     private readonly List<EventBranch> _eventBranches = [];
     private bool _eventDraftChanged;
 
     private bool EventDialogOpen => _eventDialog?.Visible == true;
+    private string? OriginalEventId => _eventOriginal?.Id;
+
+    private static string EditableDialogue(string text, string? campaignDialogue)
+    {
+        if (campaignDialogue is not null)
+            text = text.Replace(@"\n", "\n", StringComparison.Ordinal).Replace(@"\p", "\f", StringComparison.Ordinal);
+        return text.Replace("\f", "\n\n", StringComparison.Ordinal);
+    }
 
     private void BuildEventDialog()
     {
@@ -119,12 +125,14 @@ public sealed partial class StudioMain
         foreach (var entry in map.Events.OrderBy(item => item.Id, StringComparer.Ordinal)) _eventPicker.AddItem(entry.Id);
         ResetEventDraft(eventId ?? map.Events.FirstOrDefault()?.Id);
         _eventDialog.PopupCentered(new Vector2I(875, 590));
-        if (_eventOriginalId is null) _eventId.GrabFocus();
+        if (_eventOriginal is null)
+            _eventId.GrabFocus();
     }
 
     private void SelectEvent(string? id)
     {
-        if (id == _eventOriginalId) return;
+        if (id == OriginalEventId)
+            return;
         if (_eventDraftChanged)
         {
             SelectCurrentEvent();
@@ -135,12 +143,12 @@ public sealed partial class StudioMain
         if (id is null) _eventId.GrabFocus();
     }
 
-    private void ResetEventDraft() => ResetEventDraft(_eventOriginalId);
+    private void ResetEventDraft() => ResetEventDraft(OriginalEventId);
 
     private void ResetEventDraft(string? id)
     {
         NativeEvent? entry = ActiveMap?.Events.FirstOrDefault(item => item.Id == id);
-        _eventOriginalId = entry?.Id;
+        _eventOriginal = entry;
         _eventId.Text = entry?.Id ?? "";
         _eventId.Editable = entry is null;
         _eventId.TooltipText = entry is null ? Tr("Stable ID for this map") : Tr("Existing event IDs stay stable.");
@@ -156,12 +164,12 @@ public sealed partial class StudioMain
     {
         _eventPicker.DeselectAll();
         for (int i = 0; i < _eventPicker.ItemCount; i++)
-            if (_eventPicker.GetItemText(i) == _eventOriginalId)
+            if (_eventPicker.GetItemText(i) == OriginalEventId)
                 _eventPicker.Select(i);
-        _eventNew.Disabled = _eventOriginalId is null;
-        var assigned = ActiveMap?.Actors.Where(actor => actor.Event == _eventOriginalId).Select(actor => actor.Id).ToArray() ?? [];
-        var triggers = ActiveMap?.StepTriggers?.Where(trigger => trigger.Event == _eventOriginalId).Select(trigger => trigger.Id).ToArray() ?? [];
-        _eventRemove.Disabled = _eventOriginalId is null || assigned.Length > 0 || triggers.Length > 0;
+        _eventNew.Disabled = _eventOriginal is null;
+        var assigned = ActiveMap?.Actors.Where(actor => actor.Event == OriginalEventId).Select(actor => actor.Id).ToArray() ?? [];
+        var triggers = ActiveMap?.StepTriggers?.Where(trigger => trigger.Event == OriginalEventId).Select(trigger => trigger.Id).ToArray() ?? [];
+        _eventRemove.Disabled = _eventOriginal is null || assigned.Length > 0 || triggers.Length > 0;
         _eventRemove.TooltipText = triggers.Length > 0
             ? Tr("Used by step triggers {0}. Reassign them before removing the event.").FormatWith(string.Join(", ", triggers))
             : assigned.Length > 0
@@ -171,22 +179,35 @@ public sealed partial class StudioMain
 
     private void ApplyEventDraft()
     {
-        if (!_eventDraftChanged && _eventOriginalId is not null) { _eventDialog.Hide(); return; }
+        if (!_eventDraftChanged && _eventOriginal is not null)
+        {
+            _eventDialog.Hide();
+            return;
+        }
         string id = _eventId.Text.Trim();
         ChangeEvents((project, map) =>
         {
-            if (!NativeContentValidation.IsId(id)) throw new ArgumentException(Tr("Start the event ID with a letter. Use ASCII letters, digits, underscores or hyphens."));
-            if (_eventOriginalId is null && map.Events.Any(item => item.Id.Equals(id, StringComparison.OrdinalIgnoreCase)))
+            if (!NativeContentValidation.IsId(id))
+                throw new ArgumentException(Tr("Start the event ID with a letter. Use ASCII letters, digits, underscores or hyphens."));
+            if (_eventOriginal is null && map.Events.Any(item => item.Id.Equals(id, StringComparison.OrdinalIgnoreCase)))
                 throw new ArgumentException(Tr("This map already contains event ID '{0}'.").FormatWith(id));
-            if (_eventDraft.Length == 0) throw new ArgumentException(Tr("Add at least one action."));
-            return ForgeWorkspace.PutEvent(project, map.Id, new NativeEvent(id, _eventDraft));
+            if (_eventDraft.Length == 0)
+                throw new ArgumentException(Tr("Add at least one action."));
+            var entry = _eventOriginal is null ? new NativeEvent(id, _eventDraft)
+                : _eventOriginal with { Actions = _eventDraft };
+            return ForgeWorkspace.PutEvent(project, map.Id, entry);
         });
     }
 
     private void RemoveEventDraft()
     {
-        if (_eventOriginalId is not { } id) return;
-        if (_eventDraftChanged) { EventError(Tr("Reset the draft before removing this event.")); return; }
+        if (OriginalEventId is not { } id)
+            return;
+        if (_eventDraftChanged)
+        {
+            EventError(Tr("Reset the draft before removing this event."));
+            return;
+        }
         ChangeEvents((project, map) => ForgeWorkspace.RemoveEvent(project, map.Id, id));
     }
 
@@ -207,7 +228,15 @@ public sealed partial class StudioMain
             Commit(draft);
             _eventDialog.Hide();
         }
-        catch (Exception error) when (IsWorkspaceError(error)) { EventError(error.Message); }
+        catch (NativeContentException error)
+        {
+            var first = error.Diagnostics[0];
+            EventError($"{source.Project.Id} · {first.Location} · {first.Message}");
+        }
+        catch (Exception error) when (IsWorkspaceError(error))
+        {
+            EventError(error.Message);
+        }
     }
 
     private void EventError(string message)
@@ -225,41 +254,13 @@ public sealed partial class StudioMain
 
     private void SetEventActions(NativeAction[] actions)
     {
-        NativeAction[] Replace(NativeAction[] parent, int depth)
-        {
-            if (depth == _eventBranches.Count) return actions;
-            EventBranch step = _eventBranches[depth];
-            var changed = (NativeAction[])parent.Clone();
-            NativeAction[] children = Replace(EventBranchActions(parent[step.Action], step.Kind), depth + 1);
-            changed[step.Action] = (parent[step.Action], step.Kind) switch
-            {
-                (IfFlagAction flag, EventBranchKind.Then) => flag with { Then = children },
-                (IfFlagAction flag, EventBranchKind.Otherwise) => flag with { Otherwise = children },
-                (IfVariableAction variable, EventBranchKind.Then) => variable with { Then = children },
-                (IfVariableAction variable, EventBranchKind.Otherwise) => variable with { Otherwise = children },
-                (IfTrainerDefeatedAction defeated, EventBranchKind.Then) => defeated with { Then = children },
-                (IfTrainerDefeatedAction defeated, EventBranchKind.Otherwise) => defeated with { Otherwise = children },
-                (GiveItemAction item, EventBranchKind.BagFull) => item with { IfFull = children },
-                _ => throw new InvalidOperationException("Invalid event branch.")
-            };
-            return changed;
-        }
-        _eventDraft = Replace(_eventDraft, 0);
+        _eventDraft = ForgeWorkspace.ReplaceEventActions(_eventDraft, _eventBranches, actions);
         _eventDraftChanged = true;
         EventError("");
     }
 
-    private static NativeAction[] EventBranchActions(NativeAction action, EventBranchKind branch) => (action, branch) switch
-    {
-        (IfFlagAction flag, EventBranchKind.Then) => flag.Then,
-        (IfFlagAction flag, EventBranchKind.Otherwise) => flag.Otherwise ?? [],
-        (IfVariableAction variable, EventBranchKind.Then) => variable.Then,
-        (IfVariableAction variable, EventBranchKind.Otherwise) => variable.Otherwise ?? [],
-        (IfTrainerDefeatedAction defeated, EventBranchKind.Then) => defeated.Then,
-        (IfTrainerDefeatedAction defeated, EventBranchKind.Otherwise) => defeated.Otherwise ?? [],
-        (GiveItemAction item, EventBranchKind.BagFull) => item.IfFull ?? [],
-        _ => throw new InvalidOperationException("Invalid event branch.")
-    };
+    private static NativeAction[] EventBranchActions(NativeAction action, EventBranchKind branch) =>
+        ForgeWorkspace.EventBranchActions(action, branch) ?? throw new InvalidOperationException("Invalid event branch.");
 
     private void EnterEventBranch(int action, EventBranchKind kind)
     {
@@ -282,7 +283,10 @@ public sealed partial class StudioMain
         for (int i = 0; i < actions.Length; i++)
             _eventActionList.AddItem(EventActionSummary(actions[i]));
         _eventBack.Disabled = _eventBranches.Count == 0;
-        _eventTemplate.Disabled = _eventBranches.Count != 0 || actions.Length > 0;
+        bool linked = _eventOriginal?.CampaignScript is not null;
+        _eventTemplate.Disabled = linked || _eventBranches.Count != 0 || actions.Length > 0;
+        _eventAddAction.Disabled = linked;
+        _eventActionType.Disabled = linked;
         string path = Tr("Actions");
         foreach (EventBranch branch in _eventBranches)
             path += $" › {branch.Action + 1} {EventBranchName(branch.Kind)}";
@@ -359,31 +363,39 @@ public sealed partial class StudioMain
         var actions = CurrentEventActions();
         _eventUp.Disabled = index <= 0;
         _eventDown.Disabled = index < 0 || index + 1 >= actions.Length;
-        _eventDeleteAction.Disabled = index < 0;
+        _eventDeleteAction.Disabled = index < 0 || _eventOriginal?.CampaignScript is not null;
         if (index < 0)
         {
-            _eventProperties.AddChild(TextLabel("Add an action to this list.", 13, StudioTheme.Muted));
+            string note = _eventOriginal?.CampaignScript is { } script
+                ? Tr("Linked campaign script · {0} (read-only)").FormatWith(script)
+                : Tr("Add an action to this list.");
+            _eventProperties.AddChild(TextLabel(note, 13, StudioTheme.Muted));
             return;
         }
 
         switch (actions[index])
         {
             case SayAction say:
+                string? linkedDialogue = _eventOriginal?.CampaignDialogue;
                 var dialogue = new TextEdit
                 {
-                    Text = say.Text.Replace("\f", "\n\n", StringComparison.Ordinal), WrapMode = TextEdit.LineWrappingMode.Boundary,
+                    Text = EditableDialogue(say.Text, linkedDialogue),
+                    WrapMode = TextEdit.LineWrappingMode.Boundary,
                     CustomMinimumSize = new Vector2(0, 103)
                 };
                 dialogue.TextChanged += () =>
                 {
-                    if (dialogue.IsInsideTree())
-                        UpdateEventAction<SayAction>(index, action => action with
-                        {
-                            Text = dialogue.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n\n", "\f", StringComparison.Ordinal)
-                        });
+                    if (!dialogue.IsInsideTree())
+                        return;
+                    var edited = ForgeWorkspace.ReplaceDialogue(CurrentEventActions(), index, dialogue.Text, linkedDialogue);
+                    SetEventActions(edited);
+                    _eventActionList.SetItemText(index, EventActionSummary(edited[index]));
                 };
                 _eventProperties.AddChild(dialogue);
-                _eventProperties.AddChild(TextLabel("Use a blank line between pages. Up to 84 characters per page, 300 in total.", 12, StudioTheme.Muted));
+                string help = linkedDialogue is null
+                    ? Tr("Use a blank line between pages. Up to 84 characters per page, 300 in total.")
+                    : Tr(@"Linked text · {0}. Blank lines start pages. Keep \l to scroll.").FormatWith(linkedDialogue);
+                _eventProperties.AddChild(TextLabel(help, 12, StudioTheme.Muted));
                 break;
             case SetFlagAction flag:
                 EventText("Flag ID", flag.Flag, value => UpdateEventAction<SetFlagAction>(index, action => action with { Flag = value }));
@@ -451,6 +463,9 @@ public sealed partial class StudioMain
                 break;
             case HealPartyAction:
                 _eventProperties.AddChild(TextLabel("Restore the party using the campaign healing service.", 13, StudioTheme.Muted));
+                break;
+            default:
+                _eventProperties.AddChild(TextLabel("This action is read-only. Other edits preserve its data.", 13, StudioTheme.Muted));
                 break;
         }
     }
@@ -684,7 +699,9 @@ public sealed partial class StudioMain
         TrainerBattleAction battle => Tr("Trainer battle · {0}").FormatWith(battle.Trainer),
         IfTrainerDefeatedAction defeated => Tr("Check trainer defeated · {0}").FormatWith(defeated.Trainer),
         GiveItemAction give => Tr("Give · {0} × {1}").FormatWith(ItemName(give.Item), give.Quantity),
-        _ => EventActionName(EventActionKind.HealParty)
+        HealPartyAction => EventActionName(EventActionKind.HealParty),
+        AwardBadgeAction badge => Tr("Award badge {0} · {1} (read-only)").FormatWith(badge.Badge, badge.Trainer),
+        _ => Tr("Unsupported action (read-only)")
     };
 
     private async Task<string> VerifyEventAuthoring()
@@ -697,7 +714,8 @@ public sealed partial class StudioMain
         Vector2 Place(Control control) => (Vector2)_eventDialog.Position + control.GetGlobalRect().GetCenter();
         await Click(_editEvents.GetGlobalRect().GetCenter());
         Require(EventDialogOpen, "The Events command did not open its form.");
-        if (_eventOriginalId is not null) await Click(Place(_eventNew));
+        if (_eventOriginal is not null)
+            await Click(Place(_eventNew));
         Require(_eventId.Editable, "A new event did not get an editable stable ID.");
         _eventId.Text = id;
         _eventTemplate.GetPopup().EmitSignal(PopupMenu.SignalName.IdPressed, 1);

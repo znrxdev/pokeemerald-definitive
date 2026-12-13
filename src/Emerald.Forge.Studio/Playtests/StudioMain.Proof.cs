@@ -7,6 +7,116 @@ namespace Emerald.Forge.Studio;
 
 public sealed partial class StudioMain : Control
 {
+    private async void StartDialogueProof(string projectPath, string[] args)
+    {
+        try
+        {
+            string evidence = PrivateEvidence(args);
+            string copy = CopyProofProject(projectPath, evidence);
+            string mapId = Argument(args, "--map=") ?? "MAP_FORGE_CREEK";
+            LoadNative(copy, mapId);
+            await NextFrame();
+            var original = _source!.Project;
+            var map = ActiveMap!;
+            string eventId;
+            int index;
+            string text;
+            if (Argument(args, "--actor=") is { } actorId)
+            {
+                var actor = map.Actors.Single(item => item.Id == actorId);
+                eventId = actor.Event;
+                index = 0;
+                text = Argument(args, "--text=") ?? throw new ArgumentException("Specify the new dialogue with --text.");
+                await Click(_inspect.GetGlobalRect().GetCenter());
+                await Click(CanvasPoint(actor.At));
+                await Click(_editActor.GetGlobalRect().GetCenter());
+                Require(ActorDialogOpen && _editedActor == actor && _existingDialogue.Visible,
+                    $"The NPC must own one unshared dialogue on '{mapId}': '{actorId}'.");
+                _existingDialogue.Text = text;
+                _existingDialogue.GrabFocus();
+                await NextFrame();
+                await Capture(Path.Combine(evidence, "npc-dialogue.png"));
+                _actorDialog.GetOkButton().EmitSignal(Button.SignalName.Pressed);
+                Require(!ActorDialogOpen, $"The NPC form did not apply. {_actorError.Text}");
+            }
+            else
+            {
+                eventId = "ranger-trial";
+                index = 2;
+                text = "By the creek, wait here for Ranger Vale.";
+                await EditTrialDialogue(eventId, index, text, evidence);
+            }
+
+            var entry = map.Events.Single(item => item.Id == eventId);
+            var actions = (NativeAction[])entry.Actions.Clone();
+            actions[index] = ((SayAction)actions[index]) with { Text = text };
+            var expected = ForgeWorkspace.PutEvent(original, mapId, entry with { Actions = actions });
+            byte[] expectedBytes = NativeContentFiles.Encode(expected);
+            Require(Dirty && _play.Disabled && expectedBytes.SequenceEqual(NativeContentFiles.Encode(_source.Project)),
+                "The dialogue edit changed unrelated project data or left Build & Play enabled before saving.");
+            await Click(_undoCommand.GetGlobalRect().GetCenter());
+            Require(!Dirty && _source.Project == original, "Undo failed to restore the original dialogue.");
+            await Click(_redoCommand.GetGlobalRect().GetCenter());
+            await Click(_save.GetGlobalRect().GetCenter());
+            Require(!Dirty && !_play.Disabled, $"Save failed. {_status.Text}");
+            LoadNative(copy, mapId);
+            Require(expectedBytes.SequenceEqual(NativeContentFiles.Encode(_source.Project)), "The reopened dialogue differs.");
+            await NextFrame();
+            await Click(_validate.GetGlobalRect().GetCenter());
+            Require(_diagnosticsPanel.Visible && ForgeWorkspace.Validate(_source).Count == 0, "Validation failed.");
+
+            string folder = Path.Combine(evidence, "dialogue-package");
+            Directory.CreateDirectory(folder);
+            await Click(_buildPackage.GetGlobalRect().GetCenter());
+            Require(_packageChooser.Visible, "Build package did not open.");
+            _packageChooser.EmitSignal(FileDialog.SignalName.DirSelected, folder);
+            _packageChooser.Hide();
+            string manifest = Path.Combine(folder, NativeContentJson.PackageFileName);
+            var built = NativePackage.Open(manifest);
+            Require(NativeContentFiles.Encode(ForgeWorkspace.Compile(expected)).SequenceEqual(NativeContentFiles.Encode(built.Project)),
+                "The runtime package lost the dialogue or other event actions.");
+            if (Argument(args, "--game=") is { } game)
+            {
+                // El lanzador privado controla cada proceso gráfico, incluido el juego que consume este paquete.
+                var test = ForgeWorkspace.PreparePlaytest(_source, mapId, game, folder);
+                Require(test.Spawn == map.Spawn && NativePackage.Open(test.Manifest).Fingerprint == built.Fingerprint,
+                    "Build & Play prepared a different revision or spawn.");
+            }
+            GD.Print($"Forge Studio dialogue proof passed: {mapId}/{eventId}/{index} · {manifest}");
+            GetTree().Quit();
+        }
+        catch (Exception error)
+        {
+            GD.PushError($"Forge Studio dialogue proof failed: {error}");
+            GetTree().Quit(1);
+        }
+    }
+
+    private async Task EditTrialDialogue(string eventId, int index, string text, string evidence)
+    {
+        await Click(_editEvents.GetGlobalRect().GetCenter());
+        Require(EventDialogOpen, "The Events command did not open.");
+        Vector2 ItemPosition(ItemList list, int item) =>
+            (Vector2)_eventDialog.Position + list.GetGlobalRect().Position + list.GetItemRect(item).GetCenter();
+        int row = Enumerable.Range(0, _eventPicker.ItemCount).Single(item => _eventPicker.GetItemText(item) == eventId);
+        await Click(ItemPosition(_eventPicker, row));
+        await Click(ItemPosition(_eventActionList, index));
+        var field = _eventProperties.GetChild<TextEdit>(0);
+        Require(field.Text == "Wait here by the path. Ranger Vale is coming.", "Unexpected starting dialogue.");
+        var confirm = (Vector2)_eventDialog.Position + _eventDialog.GetOkButton().GetGlobalRect().GetCenter();
+        field.Text = new string('X', 85);
+        field.EmitSignal(TextEdit.SignalName.TextChanged);
+        await Click(confirm);
+        Require(EventDialogOpen && !Dirty && _eventNotice.Text.Contains($"events/{eventId}/{index}", StringComparison.Ordinal),
+            $"The event editor did not identify the invalid dialogue. {_eventNotice.Text}");
+        field.Text = text;
+        field.EmitSignal(TextEdit.SignalName.TextChanged);
+        await NextFrame();
+        await Capture(Path.Combine(evidence, "trial-dialogue.png"));
+        await Click((Vector2)_eventDialog.Position + _eventDialog.GetOkButton().GetGlobalRect().GetCenter());
+        Require(!EventDialogOpen, $"The trial dialogue did not apply. {_eventNotice.Text}");
+    }
+
     private async void StartProof(string projectPath, string[] args)
     {
         try

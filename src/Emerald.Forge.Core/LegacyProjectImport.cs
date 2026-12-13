@@ -20,7 +20,7 @@ public sealed record LegacyProjectImportResult(ForgeProjectFile Project, LegacyM
 public static partial class LegacyWorkspace
 {
     public static LegacyProjectImportResult InitializeMapProject(
-        IReadOnlyList<LegacyMapFile> sourceMaps, string outputDirectory)
+        IReadOnlyList<LegacyMapFile> sourceMaps, string outputDirectory, EventContentCatalog? campaign = null)
     {
         if (sourceMaps is not { Count: > 0 and <= 64 } ||
             sourceMaps.Any(map => map is null) ||
@@ -119,6 +119,18 @@ public static partial class LegacyWorkspace
             : $"Imported map set ({sourceMaps.Count})";
         var project = new NativeProject(NativeContentJson.SchemaVersion, projectId, projectName,
             tilesetsByPalette.Values.OrderBy(tileset => tileset.Id, StringComparer.Ordinal).ToArray(), maps);
+        if (campaign is not null)
+        {
+            project = project with
+            {
+                Id = $"campaign-{Slug(sourceMaps[0].Name)}",
+                Name = sourceMaps[0].DisplayName + " · Campaign",
+                Maps = maps.Select(map => LinkActors(sourceById[map.Id], map, campaign)).ToArray()
+            };
+            // Prueba los enlaces antes de crear el directorio. Un guion no soportado debe
+            // identificar al actor afectado, sin dejar un proyecto a medio convertir.
+            NativeWorldAdapter.Adapt(project, new string('0', 64), sourceMaps.Select(source => source.World), campaign);
+        }
 
         bool createdDirectory = !Directory.Exists(directory);
         if (createdDirectory) Directory.CreateDirectory(directory);
@@ -143,7 +155,7 @@ public static partial class LegacyWorkspace
                 warps[source.Id].Count(warp => warp.OneWay),
                 source.World.Warps.Count - warps[source.Id].Count,
                 source.World.Connections.Count - connections[source.Id].Count,
-                source.World.Objects.Count,
+                campaign is null ? source.World.Objects.Count : 0,
                 source.World.CoordEvents.Count,
                 BackgroundEventCount(source))).ToArray();
             return new(file, summaries);
@@ -188,7 +200,7 @@ public static partial class LegacyWorkspace
                 ground[index] = tile;
             }
 
-            terrain[index] = ProjectTerrain(cell);
+            terrain[index] = NativeWorldAdapter.ProjectTerrain(cell);
             elevations[index] = cell.Elevation;
         }
 
@@ -225,13 +237,6 @@ public static partial class LegacyWorkspace
             Connections = [.. connections]
         };
     }
-
-    private static NativeTerrain ProjectTerrain(WorldCell cell) =>
-        cell.Collision != 0 ? NativeTerrain.Blocked :
-        SourceSurfRules002.IsSurfable(cell.Behavior) ? NativeTerrain.Water :
-        cell.Behavior == 2 ? NativeTerrain.Grass :
-        TerrainRules.IsBridgeDeck(cell) ? NativeTerrain.BridgeDeck :
-        TerrainRules.SupportedWalkBehavior(cell.Behavior) ? NativeTerrain.Walk : NativeTerrain.Blocked;
 
     private static NativeFacing ToNativeFacing(Facing direction) => direction switch
     {

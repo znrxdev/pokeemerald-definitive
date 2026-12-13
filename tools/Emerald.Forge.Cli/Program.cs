@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -16,6 +15,8 @@ internal static class ForgeCli
           project init ID --tileset <tileset.json> --map ID --size WIDTHxHEIGHT [--name NAME]
           project from-legacy MAP --legacy CHECKOUT --output NEW_FOLDER
           project import-legacy MAP... --legacy CHECKOUT --output NEW_FOLDER
+          project adapt-campaign MAP... --legacy CHECKOUT --output NEW_FOLDER
+          campaign build --project RECIPE.json --output FOLDER [--legacy CHECKOUT]
           demo create --legacy CHECKOUT --output NEW_FOLDER
           demo ranger-trial --legacy CHECKOUT --output NEW_FOLDER
           map list
@@ -39,6 +40,8 @@ internal static class ForgeCli
           map put-actor MAP ACTOR.json [--previous ID]
           map remove-actor MAP ACTOR
           map put-event MAP EVENT.json
+          map set-dialogue MAP EVENT ACTION_PATH TEXT [--dry-run] [--expected-hash SHA256]
+            Use zero-based action paths, e.g. 2 or 0/otherwise/1. Separate pages with a blank line.
           map remove-event MAP EVENT
           map render MAP --output FILE.png [--grid] [--collision] [--elevation] [--markers] [--crop X,Y,W,H] [--scale 1-8]
           world apply CHANGES.json [--dry-run] [--expected-hash SHA256]
@@ -96,6 +99,11 @@ internal static class ForgeCli
 
     private static object Execute(Arguments fields)
     {
+        if (fields.Positionals is ["campaign", "build"])
+        {
+            string manifest = CampaignBuild.Stage(fields.Require("project"), fields.Require("output"), fields.Get("legacy"));
+            return new { manifest };
+        }
         if (fields.Get("legacy") is { } legacy)
         {
             if (fields.Get("project") is not null) throw new ArgumentException("Choose one content source.");
@@ -149,6 +157,8 @@ internal static class ForgeCli
                 ForgeWorkspace.PutActor(source.Project, map, Read<NativeActor>(actor), fields.Get("previous")), [map]),
             ["map", "remove-actor", var map, var actor] => Write(fields, source, ForgeWorkspace.RemoveActor(source.Project, map, actor), [map]),
             ["map", "put-event", var map, var entry] => Write(fields, source, ForgeWorkspace.PutEvent(source.Project, map, Read<NativeEvent>(entry)), [map]),
+            ["map", "set-dialogue", var map, var entry, var actionPath, var text] => Write(fields, source,
+                ForgeWorkspace.SetDialogue(source.Project, map, entry, actionPath, text), [map]),
             ["map", "remove-event", var map, var entry] => Write(fields, source, ForgeWorkspace.RemoveEvent(source.Project, map, entry), [map]),
             ["world", "apply", var patch] => ApplyWorld(fields, source, Read<Dictionary<string, ForgeChanges>>(patch)),
             ["map", "render", var map] => Render(fields, ForgeWorkspace.Render(source, map, fields.Render), map),
@@ -174,6 +184,7 @@ internal static class ForgeCli
             LegacyWorkspace.InitializeProject(LegacyWorkspace.Open(root, map), fields.Require("output")).Path
         },
         ["project", "import-legacy", .. var maps] => ImportLegacyProject(fields, root, maps),
+        ["project", "adapt-campaign", .. var maps] => LegacyWorkspace.AdaptCampaign(root, maps, fields.Require("output")),
         ["demo", "create"] => new { ExistingArtDemo.Create(root, fields.Require("output")).Path },
         ["demo", "ranger-trial"] => new { ExistingArtDemo.Create(root, fields.Require("output"), rangerTrial: true).Path },
         ["map", "list"] => LegacyWorkspace.List(root),
@@ -361,28 +372,12 @@ internal static class ForgeCli
 
     private static object Playtest(Arguments fields, ForgeProjectFile source, string id)
     {
-        var map = ForgeWorkspace.MaterializeMap(source.Project, id);
-        var spawn = map.Spawn;
-        if (fields.Get("spawn") is { } coordinates)
-        {
-            var parts = coordinates.Split(',');
-            if (parts.Length != 2) throw new ArgumentException("Use --spawn X,Y.");
-            spawn = new(Int(parts[0]), Int(parts[1]));
-        }
-        if (!NativeContentValidation.IsWalkable(map, spawn) || map.Actors.Any(actor => actor.At == spawn))
-            throw new ArgumentException("Choose a walkable spawn with no actor.");
+        NativePoint? spawn = fields.Get("spawn") is { } coordinates ? Point(coordinates) : null;
         string? root = Checkout();
-        string game = Path.GetFullPath(fields.Get("game") ?? Path.Combine(root ?? "", "build", "windows-x64", "PokemonEmeraldDefinitive.exe"));
-        if (!File.Exists(game)) throw new FileNotFoundException($"Game executable is missing: {game}");
+        string game = fields.Get("game") ?? Path.Combine(root ?? "", "build", "windows-x64", "PokemonEmeraldDefinitive.exe");
         string directory = fields.Get("output") ?? Path.Combine(root ?? "", ".artifacts", "forge", source.Project.Id);
-        string manifest = ForgeWorkspace.Build(source, directory);
-        var start = new ProcessStartInfo(game) { WorkingDirectory = Path.GetDirectoryName(game)!, UseShellExecute = false };
-        start.ArgumentList.Add("--");
-        start.ArgumentList.Add("--developer-mode");
-        start.ArgumentList.Add($"--forge-package={manifest}");
-        start.ArgumentList.Add($"--forge-spawn={map.Id},{spawn.X},{spawn.Y}");
-        using var process = Process.Start(start) ?? throw new IOException("Could not launch the game.");
-        return new { game, manifest, map = map.Id, spawn, process = process.Id };
+        var test = ForgeWorkspace.PreparePlaytest(source, id, game, directory, spawn);
+        return new { test.Game, test.Manifest, test.Map, test.Spawn, process = test.Launch() };
     }
 
     private static string? Checkout()
@@ -480,7 +475,8 @@ internal static class ForgeCli
             string[] commandOptions = Positionals switch
             {
                 ["project", "init", ..] => ["tileset", "name", "map", "size", "dry-run", "expected-hash"],
-                ["project", "from-legacy", ..] or ["project", "import-legacy", ..] or ["demo", "create" or "ranger-trial"] => ["output"],
+                ["project", "from-legacy" or "import-legacy" or "adapt-campaign", ..] or
+                    ["campaign", "build"] or ["demo", "create" or "ranger-trial"] => ["output"],
                 ["map", "create", ..] => ["tileset", "name", "size", "dry-run", "expected-hash"],
                 ["map", "music" or "encounters", ..] => ["dry-run", "expected-hash"],
                 ["map", "apply", ..] or ["world", "apply", ..] => ["dry-run", "expected-hash"],
@@ -491,7 +487,7 @@ internal static class ForgeCli
                 ["map", "disconnect", ..] => ["dry-run", "expected-hash"],
                 ["map", "link-warps", ..] => ["at", "to", "dry-run", "expected-hash"],
                 ["map", "put-actor", ..] => ["previous", "dry-run", "expected-hash"],
-                ["map", "put-event" or "remove-actor" or "remove-event", ..] => ["dry-run", "expected-hash"],
+                ["map", "put-event" or "set-dialogue" or "remove-actor" or "remove-event", ..] => ["dry-run", "expected-hash"],
                 ["prefab", "extract", ..] => ["region", "output", "name", "category", "anchor"],
                 ["map", "render", ..] => ["output", "crop", "grid", "collision", "elevation", "markers", "scale"],
                 ["prefab", "inspect", ..] => ["output", "scale"],

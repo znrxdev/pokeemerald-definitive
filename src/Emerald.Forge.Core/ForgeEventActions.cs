@@ -1,0 +1,110 @@
+using System.Globalization;
+using Emerald.Content;
+
+namespace Emerald.Forge.Core;
+
+public enum EventBranchKind { Then, Otherwise, BagFull }
+public readonly record struct EventBranch(int Action, EventBranchKind Kind);
+
+public static partial class ForgeWorkspace
+{
+    /// <summary>Cambia un diálogo usando la misma ruta relativa que devuelve el validador, por ejemplo 0/otherwise/2.</summary>
+    public static NativeProject SetDialogue(NativeProject project, string mapId, string eventId, string path, string text)
+    {
+        var map = Map(project, mapId);
+        string location = $"maps/{mapId}/events/{eventId}/{path}";
+        NativeContentException InvalidPath() => new([new ContentDiagnostic("dialogue-path", location,
+            $"Project '{project.Id}' requires a dialogue action here. Use a zero-based path such as 2 or 0/then/1.")]);
+
+        var entry = map.Events.SingleOrDefault(item => item.Id == eventId) ?? throw InvalidPath();
+        string[] parts = path.Split('/');
+        var branches = new List<EventBranch>();
+        var actions = entry.Actions;
+        for (int part = 0; part < parts.Length; part += 2)
+        {
+            if (!int.TryParse(parts[part], NumberStyles.None, CultureInfo.InvariantCulture, out int index) ||
+                index >= actions.Length)
+                throw InvalidPath();
+            if (part == parts.Length - 1)
+            {
+                if (actions[index] is not SayAction)
+                    throw InvalidPath();
+
+                var edited = ReplaceDialogue(actions, index, text, entry.CampaignDialogue);
+                return PutEvent(project, mapId, entry with
+                {
+                    Actions = ReplaceEventActions(entry.Actions, branches, edited)
+                });
+            }
+
+            var kind = parts[part + 1] switch
+            {
+                "then" => EventBranchKind.Then,
+                "otherwise" => EventBranchKind.Otherwise,
+                "ifFull" => EventBranchKind.BagFull,
+                _ => throw InvalidPath()
+            };
+            actions = EventBranchActions(actions[index], kind) ?? throw InvalidPath();
+            branches.Add(new(index, kind));
+        }
+        throw InvalidPath();
+    }
+
+    public static NativeAction[] ReplaceDialogue(NativeAction[] actions, int index, string text, string? campaignDialogue)
+    {
+        if ((uint)index >= actions.Length || actions[index] is not SayAction dialogue)
+            throw new ArgumentException("Choose a dialogue action.");
+        var edited = (NativeAction[])actions.Clone();
+        string pages = DialoguePages(text);
+        // Los enlaces de campaña conservan los escapes originales. El control de desplazamiento \l queda explícito.
+        if (campaignDialogue is not null)
+            pages = pages.Replace("\n", @"\n", StringComparison.Ordinal).Replace("\f", @"\p", StringComparison.Ordinal);
+        edited[index] = dialogue with { Text = pages };
+        return edited;
+    }
+
+    public static string DialoguePages(string text) =>
+        text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n\n", "\f", StringComparison.Ordinal);
+
+    public static NativeAction[]? EventBranchActions(NativeAction action, EventBranchKind branch) => (action, branch) switch
+    {
+        (IfFlagAction flag, EventBranchKind.Then) => flag.Then,
+        (IfFlagAction flag, EventBranchKind.Otherwise) => flag.Otherwise ?? [],
+        (IfVariableAction variable, EventBranchKind.Then) => variable.Then,
+        (IfVariableAction variable, EventBranchKind.Otherwise) => variable.Otherwise ?? [],
+        (IfTrainerDefeatedAction defeated, EventBranchKind.Then) => defeated.Then,
+        (IfTrainerDefeatedAction defeated, EventBranchKind.Otherwise) => defeated.Otherwise ?? [],
+        (GiveItemAction item, EventBranchKind.BagFull) => item.IfFull ?? [],
+        _ => null
+    };
+
+    public static NativeAction[] ReplaceEventActions(NativeAction[] original, IReadOnlyList<EventBranch> path,
+        NativeAction[] replacement)
+    {
+        // Copiar solo los antecesores del cambio conserva las otras ramas y la versión de Deshacer.
+        return Replace(original, 0);
+
+        NativeAction[] Replace(NativeAction[] parent, int depth)
+        {
+            if (depth == path.Count)
+                return replacement;
+            EventBranch step = path[depth];
+            var action = parent[step.Action];
+            var branch = EventBranchActions(action, step.Kind) ?? throw new InvalidOperationException("Invalid event branch.");
+            var children = Replace(branch, depth + 1);
+            var changed = (NativeAction[])parent.Clone();
+            changed[step.Action] = (action, step.Kind) switch
+            {
+                (IfFlagAction flag, EventBranchKind.Then) => flag with { Then = children },
+                (IfFlagAction flag, EventBranchKind.Otherwise) => flag with { Otherwise = children },
+                (IfVariableAction variable, EventBranchKind.Then) => variable with { Then = children },
+                (IfVariableAction variable, EventBranchKind.Otherwise) => variable with { Otherwise = children },
+                (IfTrainerDefeatedAction defeated, EventBranchKind.Then) => defeated with { Then = children },
+                (IfTrainerDefeatedAction defeated, EventBranchKind.Otherwise) => defeated with { Otherwise = children },
+                (GiveItemAction item, EventBranchKind.BagFull) => item with { IfFull = children },
+                _ => throw new InvalidOperationException("Invalid event branch.")
+            };
+            return changed;
+        }
+    }
+}

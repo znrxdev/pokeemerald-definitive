@@ -27,6 +27,7 @@ public sealed partial class StudioMain : Control
     private Button _redoCommand = null!;
     private Button _validate = null!;
     private Button _buildPackage = null!;
+    private Button _play = null!;
     private Button _brush = null!;
     private Button _rectangle = null!;
     private Button _inspect = null!;
@@ -62,6 +63,7 @@ public sealed partial class StudioMain : Control
     private FileDialog _projectChooser = null!;
     private FileDialog _legacyChooser = null!;
     private FileDialog _packageChooser = null!;
+    private FileDialog _gameChooser = null!;
     private FileDialog _initializeChooser = null!;
     private ConfirmationDialog _discardDialog = null!;
     private ConfirmationDialog _createMapDialog = null!;
@@ -138,6 +140,7 @@ public sealed partial class StudioMain : Control
         _mapList = new ItemList { SizeFlagsVertical = SizeFlags.ExpandFill };
         _mapList.ItemSelected += index => OpenMap(_mapList.GetItemMetadata((int)index).AsString());
         content.AddChild(_mapList);
+        _play = Command(content, "Build & Play", RequestPlaytest, "Build the saved project and play this map with an isolated Forge save.");
         content.AddChild(new HSeparator());
         content.AddChild(TextLabel("Connections", 14));
         _links = PlainText(12, 104, StudioTheme.Muted);
@@ -364,6 +367,17 @@ public sealed partial class StudioMain : Control
         };
         _packageChooser.DirSelected += BuildPackage;
         AddChild(_packageChooser);
+
+        _gameChooser = new FileDialog
+        {
+            Title = Tr("Choose the game to launch for this playtest"),
+            FileMode = FileDialog.FileModeEnum.OpenFile,
+            Access = FileDialog.AccessEnum.Filesystem,
+            UseNativeDialog = false,
+            Filters = ["*.exe; Windows game"]
+        };
+        _gameChooser.FileSelected += PlaySavedMap;
+        AddChild(_gameChooser);
 
         _discardDialog = new ConfirmationDialog
         {

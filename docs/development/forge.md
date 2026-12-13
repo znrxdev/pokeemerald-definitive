@@ -2,11 +2,34 @@
 
 Un `NativeProject` agrupa mapas y recursos. Cada mapa define identidad, tamaño, terreno, elevaciones y capas de dibujo. Los actores enlazan con eventos o entrenadores, y las tablas de encuentros describen la aparición de Pokémon. Las capas son la presentación. El terreno y la elevación se usan para resolver la navegación. [Contrato de contenido](../../src/Emerald.Content/NativeContent.cs)
 
-[ForgeWorkspace](../../src/Emerald.Forge.Core/ForgeWorkspace.cs) es la entrada compartida por la [CLI](../../tools/Emerald.Forge.Cli/Program.cs) y [Studio](../../src/Emerald.Forge.Studio/StudioMain.cs). Para entender un pincel, sigue `Paint` desde cualquiera de las dos entradas. Para un NPC, sigue `PutActor`. Al pulsar guardar, Studio conserva el proyecto editable. Al construir un paquete, `ForgeAuthoringCompiler.Compile` materializa las operaciones de autoría. `NativeContentValidation` verifica las referencias y `NativePackage.Build` escribe el manifiesto y sus recursos.
+[ForgeWorkspace](../../src/Emerald.Forge.Core/ForgeWorkspace.cs) es la entrada compartida por la [CLI](../../tools/Emerald.Forge.Cli/Program.cs) y [Studio](../../src/Emerald.Forge.Studio/StudioMain.cs). Para entender un pincel, sigue `Paint` desde cualquiera de las dos entradas. Para un NPC, sigue `PutActor`. Al pulsar guardar, Studio conserva el proyecto editable. Al construir un paquete, [ForgeWorkspace.Compile](../../src/Emerald.Forge.Core/ForgeAuthoringCompiler.cs) materializa las operaciones de autoría. `NativeContentValidation` verifica las referencias y `NativePackage.Build` escribe el manifiesto y sus recursos.
 
 El host abre paquetes con `ForgeLaunch` para pruebas aisladas. Para paquetes instalados en campaña, `NativeCampaignWorld.Mount` valida las identidades y los enlaces. `NativeWorldAdapter.Adapt` convierte mapas y eventos en los objetos que ya usan las sesiones. En campaña, las variables y banderas propias del paquete reciben un prefijo estable. [Carga en campaña](../native-campaign-deployment.md)
 
-## Recorrido para probar una edición
+## Cambiar un diálogo y jugarlo
+
+En **Open project…**, abre el `project.json` editable. Con **Inspect**, selecciona una casilla ocupada y abre **NPC at selected cell…**. Si ese NPC tiene un diálogo sencillo y exclusivo, modifica su texto ahí mismo. Para un evento compartido o con varias acciones, abre **Events…**, selecciona la acción **Dialogue** y pulsa **Apply event** después de editarla. Un renglón vacío separa páginas. En textos enlazados con la campaña, conserva `\l` donde quieras desplazar una línea. Los programas de campaña con servicios propios se identifican como enlaces de solo lectura.
+
+Pulsa **Save**, **Validate** y **Build & Play**. Studio construye el paquete del proyecto guardado, abre el mapa seleccionado en el juego ya compilado y usa la partida de prueba del ID del proyecto. Si la distribución del juego está fuera de su ubicación habitual, selecciónala en el diálogo. **Build package…** permite elegir una carpeta de salida sin iniciar el juego.
+
+Este ejemplo de la CLI crea una copia de Creekside y cambia la frase anterior a la llegada del guardabosques. Ejecútalo desde la raíz con una carpeta de proyecto nueva y los recursos locales de Hoenn.
+
+```powershell
+$forge = 'build/forge-studio/windows-x64/cli/forge.exe'
+$project = '.artifacts/forge/creek-dialogue/project.json'
+& $forge demo ranger-trial --legacy . --output (Split-Path $project)
+& $forge map set-dialogue MAP_FORGE_CREEK ranger-trial 2 'By the creek, wait here for Ranger Vale.' --project $project
+& $forge world validate --project $project
+& $forge map playtest MAP_FORGE_CREEK --project $project
+```
+
+Avanza hacia el norte desde el punto inicial. El diálogo aparece antes del combate. Para repetirlo usa un guardado de prueba en el que el evento siga pendiente.
+
+La ruta de la acción empieza en cero y coincide con el diagnóstico. `2` es la tercera acción del evento y `9/ifFull/0` es la primera acción de la rama de bolsa llena del décimo paso. También existen `then` y `otherwise`. Puedes ensayar con `--dry-run` y usar `--expected-hash` con la huella de `map inspect` para evitar sobrescribir otra revisión.
+
+Para depurar, pon un punto de interrupción en [ForgeWorkspace.ReplaceDialogue](../../src/Emerald.Forge.Core/ForgeEventActions.cs) y observa `actions[index]`. La edición copia los antecesores de la acción para conservar las otras ramas y permitir **Undo**. [ForgeWorkspace.PreparePlaytest](../../src/Emerald.Forge.Core/ForgePlaytest.cs) comprueba la revisión guardada y prepara el mapa, las coordenadas y el manifiesto. `ForgePlaytest.Launch` entrega esos datos al ejecutable.
+
+## Recorrido para probar una edición de mapa
 
 Abre una copia editable de Ruta 104 con sus atlas locales. Cambia una casilla o la orientación de un actor, guarda, cierra y abre de nuevo. Construye el paquete y pruébalo en el juego con su ranura aislada. Para una edición de conectividad, realiza el cruce en los dos sentidos y después recarga la partida.
 

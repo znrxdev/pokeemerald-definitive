@@ -29,6 +29,8 @@ public sealed partial class StudioMain : Control
     private SpinBox _actorSightRange = null!;
     private TextEdit _actorSightIntro = null!, _actorSightDefeat = null!;
     private TextEdit _actorDialogue = null!;
+    private TextEdit _existingDialogue = null!;
+    private Label _actorEventNote = null!;
     private TextureRect _actorSprite = null!;
     private Label _actorError = null!;
     private NativeActor? _editedActor;
@@ -91,10 +93,19 @@ public sealed partial class StudioMain : Control
         _actorSightDefeat = TrainerSightDialogue("Defeat dialogue");
         AddField(form, "Post-battle dialogue", _actorSightDefeat);
         _actorEvent = new OptionButton();
-        _actorEvent.ItemSelected += _ => _actorDialogue.Visible = _actorEvent.Selected == 0;
+        _actorEvent.ItemSelected += _ => RefreshActorDialogue();
         AddField(form, "Event", _actorEvent);
         _actorDialogue = new TextEdit { PlaceholderText = Tr("Enter the NPC's dialogue"), CustomMinimumSize = new Vector2(0, 60), WrapMode = TextEdit.LineWrappingMode.Boundary };
         form.AddChild(_actorDialogue);
+        _existingDialogue = new TextEdit
+        {
+            CustomMinimumSize = new Vector2(0, 76),
+            WrapMode = TextEdit.LineWrappingMode.Boundary
+        };
+        form.AddChild(_existingDialogue);
+        _actorEventNote = TextLabel("", 12, StudioTheme.Muted);
+        _actorEventNote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        form.AddChild(_actorEventNote);
 
         var tools = Row(8);
         _actorFilter = new LineEdit { PlaceholderText = Tr("Filter campaign sprites…"), ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -185,7 +196,8 @@ public sealed partial class StudioMain : Control
         foreach (string id in _actorEventIds) _actorEvent.AddItem(id);
         _actorEvent.Select(Array.IndexOf(_actorEventIds, _editedActor?.Event) + 1);
         _actorDialogue.Clear();
-        _actorDialogue.Visible = _actorEvent.Selected == 0;
+        _existingDialogue.Text = DialogueForThisActor() ?? "";
+        RefreshActorDialogue();
         _actorFilter.Clear();
         _actorError.Text = "";
         EnsureArtwork();
@@ -194,6 +206,28 @@ public sealed partial class StudioMain : Control
         _actorDialog.PopupCenteredClamped(new Vector2I(620, 790));
         _actorId.GrabFocus();
         _actorScroll.ScrollVertical = 0;
+    }
+
+    private string? DialogueForThisActor()
+    {
+        if (ActiveMap is not { } map || _editedActor is not { } actor || _actorEvent.Selected <= 0 ||
+            _actorEventIds[_actorEvent.Selected - 1] != actor.Event)
+            return null;
+        // Una edición en la ficha de un NPC no debe cambiar lo que dice otro ni lo que dispara una casilla.
+        if (map.Actors.Any(other => other.Id != actor.Id && other.Event == actor.Event) ||
+            map.StepTriggers?.Any(trigger => trigger.Event == actor.Event) == true)
+            return null;
+        var entry = map.Events.FirstOrDefault(item => item.Id == actor.Event);
+        return entry?.Actions is [SayAction dialogue] ? EditableDialogue(dialogue.Text, entry.CampaignDialogue) : null;
+    }
+
+    private void RefreshActorDialogue()
+    {
+        _actorDialogue.Visible = _actorEvent.Selected == 0;
+        _existingDialogue.Visible = DialogueForThisActor() is not null;
+        _actorEventNote.Text = _actorDialogue.Visible || _existingDialogue.Visible
+            ? Tr("Use a blank line between pages.")
+            : Tr("Use Events… to inspect linked scripts or edit shared dialogue.");
     }
 
     private void SetTrainerSightFieldsVisible(bool visible)
@@ -375,9 +409,14 @@ public sealed partial class StudioMain : Control
             string root = id + "-talk";
             eventId = root;
             for (int n = 2; map.Events.Any(entry => entry.Id == eventId); n++) eventId = $"{root}-{n}";
-            edit = ForgeWorkspace.PutEvent(edit, map.Id, new(eventId, [new SayAction(dialogue)]));
+            edit = ForgeWorkspace.PutEvent(edit, map.Id, new(eventId, [new SayAction(ForgeWorkspace.DialoguePages(dialogue))]));
         }
-        else eventId = _actorEventIds[_actorEvent.Selected - 1];
+        else
+        {
+            eventId = _actorEventIds[_actorEvent.Selected - 1];
+            if (DialogueForThisActor() is { } current && _existingDialogue.Text != current)
+                edit = ForgeWorkspace.SetDialogue(edit, map.Id, eventId, "0", _existingDialogue.Text);
+        }
         NativeTrainerSight? trainerSight = null;
         if (_actorHasTrainerSight.ButtonPressed)
         {
@@ -429,7 +468,9 @@ public sealed partial class StudioMain : Control
         }
         catch (Exception error) when (IsWorkspaceError(error))
         {
-            issue.Text = error is NativeContentException content ? content.Diagnostics[0].Message : error.Message;
+            issue.Text = error is NativeContentException content
+                ? $"{_source?.Project.Id} · {content.Diagnostics[0].Location} · {content.Diagnostics[0].Message}"
+                : error.Message;
         }
     }
 
