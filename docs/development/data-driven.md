@@ -66,9 +66,9 @@ La marca temporal se activa después de caminar. La entrega usa `giveItem` con `
 - Con la historia nativa instalada, `HistoricalCampaign.Load` omite `oldale-employee008.json`. La secuencia ya no pasa por `BindScene` ni por la rama del empleado de `AddSourceGift008`. Los proyectos antiguos, el importador y las pruebas de compatibilidad aún necesitan el recurso. El investigador tampoco copia las operaciones de `BindConversation`. Su lote compartido conserva otros consumidores.
 - El rival usa las acciones de `OldaleTown_EventScript_Rival` y sus tres variantes `RivalTrigger1` a `RivalTrigger3`. Cada `story.step` comprueba casilla, guion y condición contra el disparador integrado. Al pisar (8,19), (9,19) o (10,19) con `VAR_OLDALE_RIVAL_STATE` en 1, se ejecuta el programa nativo correspondiente. La geometría sigue decidiendo cuándo se dispara. `story.variables` conserva los identificadores de guardado. `$playerGender` consulta el protagonista mediante `CheckPlayerGender`. La retirada acaba con la variable en 2 y `FLAG_HIDE_OLDALE_TOWN_RIVAL`.
 - La retirada sustituye `BindScene` y los cuatro programas anteriores del rival de Oldale. El giro del jugador comienza tras 12 pulsos. El rival camina seis casillas reales hacia Ruta 101. Una vez fuera de cámara se oculta y espera 96 pulsos, la duración del segundo tramo histórico. Su séptimo paso atravesaría una casilla bloqueada. La espera conserva el tiempo sin ignorar la colisión.
-- [Rutas 101 y 103](../../content/authored/maps/NorthRoutes/project.json) conservan nueve disparadores, dos señales y 21 actores heredados. Tres conversaciones usan ahora `facePlayer`, `say` y `closeDialogue` con sus IDs originales. La mochila y el encuentro con el rival de Ruta 103 siguen enlazados. Varios actores carecen de guion ejecutable.
+- [Rutas 101 y 103](../../content/authored/maps/NorthRoutes/project.json) conservan nueve disparadores, dos señales y 21 actores heredados. Tres conversaciones usan ahora `facePlayer`, `say` y `closeDialogue` con sus IDs originales. La mochila sigue enlazada. El [rival de Ruta 103](route103.md) selecciona un equipo del catálogo según el inicial y el protagonista, y la victoria habilita la visita del rival en Oldale. Varios actores carecen de guion ejecutable.
 - `NativeMap.OnTransition` establece gráficos según el protagonista en Oldale y Ruta 103. En Oldale también registra la visita, coloca al investigador y al empleado según las banderas y actualiza el estado del pueblo. Para editarlo usa `onTransition` en el JSON. [CompileEntry](../../src/Emerald.World/NativeWorldAdapter.Entry.cs) genera operaciones con el nombre de callback existente. El guardado estable recupera posiciones sin volver a ejecutar la entrada.
-- `HistoricalCampaign.Load` valida los lotes compartidos y excluye del catálogo combinado los programas sustituidos. `route103-events-001.json` todavía aporta el encuentro y la carga de Ruta 103. Se conservan sus textos, el importador y el respaldo para paquetes antiguos. `MapLifecycleSession` sigue utilizando las tablas históricas de callbacks. Las celdas, conexiones, puertas, señales y encuentros originales siguen siendo necesarios.
+- `HistoricalCampaign.Load` valida los lotes compartidos y excluye del catálogo combinado los programas sustituidos. `route103-events-001.json` conserva los diálogos, la carga de Ruta 103 y el respaldo para proyectos antiguos. El montaje integrado excluye las operaciones sustituidas tanto del catálogo como de los lotes retenidos en memoria. Se conservan sus textos, el importador y el respaldo para paquetes antiguos. `MapLifecycleSession` sigue utilizando las tablas históricas de callbacks. Las celdas, conexiones, puertas, señales y encuentros originales siguen siendo necesarios.
 
 ### Expresiones y cruces
 
@@ -249,3 +249,18 @@ Se alternaron tres pares de arranques Release con la misma partida temporal del 
 | Heap administrado | 46,15 MiB | 59,54 MiB |
 
 Los intervalos de memoria residente se solapan (704–748 y 697–745 MiB). La variación dentro de una misma versión supera los 24 MiB observados antes. En una pareja aparte con `--content-memory`, la memoria administrada retenida en campo pasó de 44.013.144 a 44.289.440 bytes. El montaje de paquetes pasó de 2.012.040 a 2.194.648 bytes retenidos. El PCK creció 14.032 bytes. Estas medidas no permiten atribuir la variación residente a texturas, al motor gráfico ni al recolector. No se concluye una mejora general.
+
+
+### Condiciones y coste de arranque
+
+En la comparación Release se alternaron tres pares de arranques desde la misma partida temporal del laboratorio. Se usaron audio Dummy y el escritorio privado. Las cifras corresponden a la build con condiciones y la migración de Ruta 103.
+
+| Mediana | Versión anterior | Versión con condiciones |
+| --- | ---: | ---: |
+| Montaje de contenido | 1.274,9 ms | 1.215,7 ms |
+| Preparación del campo | 3.975,5 ms | 3.913,4 ms |
+| Arranque total | 6.168 ms | 6.254 ms |
+| Memoria residente | 695,9 MiB | 690,3 MiB |
+| Heap administrado | 59,6 MiB | 59,8 MiB |
+
+La memoria residente osciló entre 695,8 y 737,9 MiB en la versión anterior y entre 678,8 y 694,6 MiB en esta. La muestra no permite atribuir las diferencias a un sistema concreto. El evaluador consulta solo el estado que necesita la condición alcanzada. Las ramas del evento no se evalúan en cada pulso.

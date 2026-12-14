@@ -4,7 +4,7 @@ La recuperación usa como base la versión existente de Pokémon Esmeralda Edici
 
 ## Pendientes del proyecto
 
-- **Campaña editable.** La entrada de Oldale y Ruta 103, la salida del rival y tres conversaciones de las rutas usan datos nativos. Quedan el encuentro de Ruta 103, la mochila de Ruta 101, actores heredados y servicios vinculados. Mantén las conexiones aceptadas y las tablas de entrada hasta verificar sus sustitutos.
+- **Campaña editable.** La entrada de Oldale y Ruta 103, ambos encuentros con el rival y tres conversaciones de las rutas usan datos nativos. Quedan la mochila de Ruta 101, actores heredados y servicios vinculados. Mantén las conexiones aceptadas y las tablas de entrada hasta verificar sus sustitutos.
 - **Recorridos.** Añade en Studio la inspección de las condiciones de entrada y las posiciones dinámicas. Valida la vista previa del terreno vecino y estudia entradas desde otro mapa cuando lo requiera una escena concreta.
 
 - **Mantenibilidad.** El arranque del campo separa la elección de sesión, la carga de mapas y la presentación. Queda revisar las fases de menús, empezando por las transiciones entre la pausa y sus submenús, y organizar las herramientas de edición de Studio. [Guía](docs/development/README.md) · [Deuda técnica](docs/development/mantenibilidad.md)

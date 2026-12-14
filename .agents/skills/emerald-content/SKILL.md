@@ -5,6 +5,7 @@ description: Trabaja en la importación y validación de mapas, atlas, eventos y
 
 # Contenido
 
+- Las condiciones consultan el estado al alcanzarlas. Mantén la retirada de objetos como una acción separada y comprueba que una retirada insuficiente impide las acciones posteriores.
 - Clasifica los actores heredados por ID, script y motivo. Comprueba que el mapa compilado conserva su orden, sus interacciones y las coordenadas de historia. Un guion ausente en el catálogo requiere trabajo explícito antes de poder declarar jugable su interacción.
 
 - En DDG, compón la escena con los contratos existentes antes de ampliar el motor. En movimientos nuevos usa `path` con dirección y distancia. Conserva el lector de `steps`, los identificadores y la procedencia de errores. Prueba los mapas vecinos y las condiciones de entrada, regreso y reaparición con los enlaces reales de campaña.

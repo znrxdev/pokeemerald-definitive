@@ -1,0 +1,75 @@
+# Condiciones y autoría compartida
+
+Studio y la CLI abren el mismo proyecto. Los dos usan `ForgeWorkspace`, `NativeContentJson` y el validador de Emerald.Content. En la CLI, `--json` devuelve `ok` y `result` con código 0 o `ok: false` y `diagnostics` con código 2. Cada diagnóstico identifica código, ubicación y mensaje. Con PowerShell 7, desde la raíz del checkout, usa una carpeta nueva.
+
+```powershell
+dotnet build tools/Emerald.Forge.Cli
+$forge = (Resolve-Path tools/Emerald.Forge.Cli/bin/Debug/net8.0/forge.exe).Path
+& $forge catalog contracts --json
+& $forge catalog items Potion --json
+& $forge catalog trainers ROUTE_103 --json
+python -B tools/forge_conditions_demo.py --forge $forge --output .artifacts/delivery --draft
+$p = (Resolve-Path .artifacts/delivery/project.json).Path
+$m = 'MAP_FORGE_CREEK'
+& $forge project inspect --project $p --json
+& $forge project trainer ranger-vale --project $p --json
+& $forge map event $m guide --project $p --json
+& $forge map event $m ranger-trial --project $p --json
+```
+
+`catalog contracts` consulta los discriminadores y campos serializables del contrato real. `catalog trainers` enumera los símbolos de campaña. Los entrenadores propios se consultan con `project inspect` y se crean o sustituyen por ID con `project put-trainer TRAINER.json`. Usa `map inspect MAP` para leer el detalle de los actores. Los comandos `map put-actor` y `map put-event` reciben definiciones completas. Conserva las propiedades ajenas a la edición. Usa una revisión reciente y una huella de escritura para detectar conflictos.
+
+## De la CLI a Studio y de vuelta
+
+La opción `--draft` deja dos requisitos en 2 para practicar. Sin ella se crea directamente el resultado jugable. El generador parte de `demo ranger-trial`, asigna una identidad propia a la copia nueva e instala [la entrega](../../content/authored/events/creekside-delivery.json) y [la restricción](../../content/authored/events/creekside-access.json) sobre [la prueba de Vale](../../content/authored/events/creekside-first-aid.json) mediante la CLI.
+
+1. Abre el proyecto en Studio. En **Events → Edit events… → guide**, abre la rama **Otherwise** de la primera condición. Cambia el mínimo de Potion a 1 y el texto del primer diálogo de éxito a «A POTION! Thank you!». Comprueba **Undo** y **Redo**.
+2. En **ranger-trial** cambia el mínimo de medallas a 1 dentro de **Not → All**. Conserva los requisitos de Great Ball y entrega. Aplica los eventos, guarda, reabre y valida.
+3. Inspecciona el documento desde la CLI. Para editar otra rama sin sustituir el evento usa su ruta de índices desde cero. Esta prueba previa no escribe cambios.
+
+```powershell
+& $forge map event $m guide --project $p --json
+$rev = (& $forge project inspect --project $p --json | ConvertFrom-Json).result.fingerprint
+& $forge map set-dialogue $m guide 0/otherwise/0/then/2/ifInsufficient/0 'Please bring a POTION.' --project $p --dry-run --expected-hash $rev
+& $forge world validate --project $p
+& $forge content build --project $p --output .artifacts/delivery-package
+```
+
+Para una prueba manual usa `map playtest MAP_FORGE_CREEK --project $p --game $game` con la ruta del ejecutable en `$game`. Para automatización usa [el escritorio privado](../../BUILD-AND-RUN.md) y el paquete compilado. Al recargar omite la posición forzada.
+
+En Creekside entra al taller por (6,3) y habla con el encargado para conseguir una Potion. Habla con la guía en (5,6). Se consume una Potion al confirmar el diálogo y se concede una Great Ball. Si falta sitio se registra `reward-pending` y puedes volver a reclamarla sin entregar otra Potion. Una entrega completada no se repite. El acceso a la prueba de Vale en (7,6) y (8,6) exige la entrega, una medalla y una Great Ball. La comprobación no consume la bola. El rechazo hace retroceder al jugador. Esta restricción cubre la prueba, no el mapa completo.
+
+## Editar la entrada de Oldale
+
+En una copia de Oldale con sus atlas, define `$p` con la ruta del proyecto y ejecuta lo siguiente. Cambia la marca de visita solo en una copia de prueba. En Studio vuelve a seleccionar `FLAG_VISITED_OLDALE_TOWN` antes de usar el contenido de campaña.
+
+```powershell
+$entry = (& $forge map entry MAP_OLDALE_TOWN --project $p --json | ConvertFrom-Json).result
+$entry.onTransition.visitedFlag = 'FLAG_VISITED_OLDALE_TOWN_DEMO'
+$entry.onTransition | ConvertTo-Json -Depth 20 | Set-Content .artifacts/entry.json -Encoding utf8NoBOM
+& $forge map entry MAP_OLDALE_TOWN .artifacts/entry.json --project $p --expected-hash $entry.fingerprint
+& $forge world validate --project $p
+```
+
+`map entry MAP clear` retira la configuración nativa de esa copia. Para reconstruir la campaña integrada usa `campaign build --project content/authored/hoenn.json --legacy . --output src/Emerald.Godot/NativeCampaign`. El montaje, las partidas antiguas y las pruebas del juego siguen siendo necesarios para comprobar las referencias históricas.
+
+## Cobertura de autoría
+
+Todas las filas admiten JSON directo. La validación compartida controla el documento antes de escribir. El montaje y la ejecución comprueban también los recursos y el estado real.
+
+| Contrato | Motor | Studio | CLI | Validación y límites |
+| --- | --- | --- | --- | --- |
+| Diálogo, cierre, fin, música, orientación, visibilidad y expresión | Sí | Events | map put-event, map set-dialogue | Actor y texto, solo exclamación |
+| Caminata, grupo, giro, espera, salto y conexión | Sí | Events | map put-event | Trayecto y tiempos, terreno y ocupación en juego |
+| if, all, any, not, inventario, medallas, bandera, variable y entrenador derrotado | Sí | Events | map put-event | 8 niveles, 64 nodos por condición, grupos no vacíos |
+| ifFlag, ifVariable, ifTrainerDefeated, setFlag, setVariable | Sí | Events | map put-event | Se conservan los formatos anteriores |
+| giveItem, removeItem, healParty | Sí | Events | map put-event | Cantidad positiva. La rama de insuficiencia termina el evento |
+| trainerBattle, awardBadge, equipo local y detección | Sí | Events, Battles, Actors | project put-trainer, map put-actor, map put-event | Equipo individual. Medalla condicionada a victoria |
+| campaignBattle | Sí | Events | map put-event, catalog trainers | Equipo integrado por símbolo, sin redefinirlo |
+| onTransition | Sí | Editor de entrada | map entry | Mapa adaptado, posiciones y símbolos válidos. Se conserva la tabla de callbacks |
+| stepTriggers | Sí | Step triggers | map apply con stepTriggers | El arreglo sustituye los disparadores nativos del mapa |
+| story, story.step | Sí | Selección de referencias vinculadas, sin edición completa de IDs | map put-event | El montaje verifica la coincidencia con la campaña original |
+
+Al ampliar el contrato compara `catalog contracts` con esta tabla y prueba una edición de ida y vuelta. Para depurar escrituras revisa `ForgeWorkspace.Save`, `ForgeWorkspace.SetDialogue` y `ForgeWorkspace.SetMapEntry`. Para depurar condiciones revisa `NativeWorldAdapter.Lower`, `NativeConditionEvaluator.Matches` y `AuthoredPartyEvents.TryRemoveItem`. Las condiciones leen el estado vivo y los grupos se detienen al decidir el resultado. Un fallo al retirar objetos no deshace acciones previas independientes.
+
+Ejecuta `python -B tools/forge/test_conditions.py` después de compilar la CLI en Debug para verificar el catálogo, las ramas anidadas, el renombrado de actores, la validación y la protección contra cambios simultáneos.

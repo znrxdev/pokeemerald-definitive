@@ -33,6 +33,12 @@ Esta escena corta se puede usar en una copia del evento. En el ejemplo instalado
 
 En **Oldale-Rival**, selecciona el evento del rival y la ruta de salida. **Connected map** permite elegir un vecino registrado. Para conexiones externas del mapa adaptado escribe `MAP_ROUTE101`. La vista previa local no certifica las casillas del mapa vecino. Compruébalas en el juego. Para girar sin caminar, establece la orientación final, limpia la conexión y elimina el último segmento. El disparador automático requiere el estado de campaña posterior al encuentro de Ruta 103. Abrir el proyecto no modifica ese progreso.
 
+## Editar requisitos, entregas y entradas
+
+En **Events → Edit events…** añade **If condition**. Los grupos **All**, **Any** y **Not** combinan requisitos. Usa **Remove item** para consumir un objeto y **Not enough items** para la respuesta si falta cantidad. Esa rama termina el evento antes de continuar con una recompensa. El ejemplo de Creekside protege el encuentro con Vale mediante una insignia, una Great Ball y la entrega registrada. La ruta sigue abierta para la exploración.
+
+En un mapa adaptado, **Events → Map entry…** permite editar la visita, las posiciones de actores, las variables condicionadas por banderas y el gráfico según el protagonista. La partida restaurada conserva sus posiciones. Los callbacks vinculados siguen formando parte de la integración. Consulta los comandos equivalentes y la [matriz de autoría](cli-conditions.md).
+
 ## Elegir la tarea
 
 **Maps** reúne terreno, conexiones y música. **Actors** permite localizar y editar personajes. **Events** muestra guiones y disparadores. **Battles** agrupa entrenadores y encuentros. **Services** aparece en mapas con servicios o escenas vinculadas. Los espacios comparten el documento y su historial. Guarda, valida y construye desde la barra superior.
