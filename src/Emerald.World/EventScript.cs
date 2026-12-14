@@ -3,10 +3,16 @@ namespace Emerald.World;
 
 public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry, AuthoredGiveItem, AuthoredHealParty, AuthoredMove, AuthoredActorVisibility, Emote, BranchUnless, AuthoredRemoveItem }
 public enum SourceComparisonOperator : byte { LessThan, Equal, GreaterThan, LessThanOrEqual, GreaterThanOrEqual, NotEqual }
+public sealed record EventChoiceOption(string Label, int Target);
+public sealed record EventChoiceMenu(EventChoiceOption[] Options, int? CancelIndex);
+
 public readonly record struct EventOperation(EventOpCode Code, string Argument = "", int Value = 0, string Target = "PLAYER", int Value2 = 0, string Argument2 = "")
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Emerald.Content.NativeCondition? Condition { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EventChoiceMenu? Menu { get; init; }
 }
 public readonly record struct EventTrace(int Pc, EventOpCode Code, string Argument, WorldEventPhase Phase);
 public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled, SuspendedForDoor, SuspendedForWarp, SuspendedForSpecial, SuspendedForText, SuspendedForSound, SuspendedForEmote }
@@ -20,6 +26,7 @@ public sealed class EventContext
     public HashSet<string> Flags { get; } = new(StringComparer.Ordinal);
     public List<EventTrace> Trace { get; } = [];
     public WorldEventPhase Phase { get; internal set; } = WorldEventPhase.Ready;
+    public EventChoiceMenu? PendingChoiceMenu { get; internal set; }
     public string? PendingChoiceVariable {get;internal set;}
     public string? SelectedStarter { get; internal set; }
     public string? CancellationReason { get; internal set; }
@@ -328,6 +335,21 @@ public sealed class EventScriptExecutor
                         throw new InvalidOperationException($"Unable to add source object '{op.Argument}'.");
                     }
                     _pc++;
+                    break;
+                case EventOpCode.Choice when op.Menu is { } menu:
+                    Context.PendingChoiceMenu = menu;
+                    var selected = choiceProvider?.Invoke(op.Argument);
+                    if (selected is null)
+                    {
+                        Context.Phase = WorldEventPhase.SuspendedForChoice;
+                        return;
+                    }
+                    if (selected.Value < 0 || selected.Value >= menu.Options.Length ||
+                        menu.Options[selected.Value].Target < 0 || menu.Options[selected.Value].Target >= _operations.Count)
+                        throw new InvalidDataException("Invalid authored choice continuation.");
+                    Context.PendingChoiceMenu = null;
+                    services?.Dialogue.Close();
+                    _pc = menu.Options[selected.Value].Target;
                     break;
                 case EventOpCode.Choice:
                     Context.PendingChoiceVariable=op.Argument;
@@ -737,7 +759,8 @@ public sealed class EventScriptExecutor
 
     private static bool RetainsAcknowledgedMessage(EventOperation next) =>
         next.Code is EventOpCode.CloseMessage or EventOpCode.WaitSe or EventOpCode.WaitMonCry ||
-        next is { Code: EventOpCode.Special, Argument: SourceCampaignServiceLowering001.YesNoInfo002 };
+        next is { Code: EventOpCode.Special, Argument: SourceCampaignServiceLowering001.YesNoInfo002 } or
+            { Code: EventOpCode.Choice, Menu: not null };
 
     public void Fail(string reason,NativeEventServices? services=null)
     {

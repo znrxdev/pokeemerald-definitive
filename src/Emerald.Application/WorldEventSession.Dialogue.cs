@@ -2,18 +2,42 @@ using Emerald.World;
 
 namespace Emerald.Application;
 
+public sealed record AuthoredChoiceSnapshot(string ExecutionId, long Revision, string Prompt,
+    IReadOnlyList<EventChoiceOption> Options, int Selection, bool CanCancel);
+
 public sealed partial class WorldEventSession
 {
     private int? _choiceAnswer;
     private long _choiceRevision;
     private bool _choiceYes = true;
+    private int _authoredChoiceSelection;
+
+    public AuthoredChoiceSnapshot? AuthoredChoice => IsActive && _executor?.Context.PendingChoiceMenu is { } menu
+        ? new(_executor.ExecutionId, _choiceRevision, _dialogue.LastText, menu.Options,
+            _authoredChoiceSelection, menu.CancelIndex is not null)
+        : null;
+
+    public void NavigateAuthoredChoice(int delta)
+    {
+        if (AuthoredChoice is not { } choice || delta is not (-1 or 1)) return;
+        _authoredChoiceSelection = (_authoredChoiceSelection + delta + choice.Options.Count) % choice.Options.Count;
+        _choiceRevision++;
+    }
+
+    public EventCommandResult SelectAuthoredChoice(string owner, long revision, bool cancel = false)
+    {
+        if (AuthoredChoice is not { } choice || choice.ExecutionId != owner || choice.Revision != revision)
+            return Result(false, "StaleAuthoredChoice");
+        int? selection = cancel ? _executor!.Context.PendingChoiceMenu!.CancelIndex : choice.Selection;
+        return selection is { } index ? CommitChoice(index) : Result(false, "ChoiceCancellationDisabled");
+    }
 
     public SourceChoiceSnapshot? Choice => IsActive && _executor?.Context.PendingChoiceVariable is not null
         ? new(_executor.ExecutionId, _choiceRevision, _dialogue.LastText, _choiceYes)
         : null;
 
     public bool CanConfirmDialogue =>
-        IsActive && _dialogue.IsOpen && !_dialogue.AutoPrinting002 && DialogueAwaitsInput();
+        IsActive && AuthoredChoice is null && _dialogue.IsOpen && !_dialogue.AutoPrinting002 && DialogueAwaitsInput();
 
     private bool DialogueAwaitsInput() =>
         _executor?.Context.Phase is WorldEventPhase.SuspendedForChoice or WorldEventPhase.SuspendedForText ||
@@ -33,7 +57,13 @@ public sealed partial class WorldEventSession
         if (Choice is not { } choice || choice.ExecutionId != owner || choice.Revision != revision)
             return Result(false, "StaleSourceChoice");
 
-        _choiceAnswer = (yes ?? _choiceYes) ? 1 : 0;
+        return CommitChoice((yes ?? _choiceYes) ? 1 : 0);
+    }
+
+    private EventCommandResult CommitChoice(int answer)
+    {
+        _choiceAnswer = answer;
+        _authoredChoiceSelection = 0;
         _choiceYes = true;
         _choiceRevision++;
         try
@@ -59,6 +89,8 @@ public sealed partial class WorldEventSession
     {
         if (!IsActive || _executor?.ExecutionId != executionId || _dialogue.Snapshot?.Revision != revision)
             return Result(false, "StaleDialogueAcknowledgement");
+        if (AuthoredChoice is not null)
+            return Result(false, "ChoiceOwnsInput");
         if (_dialogue.AutoPrinting002)
             return Result(false, "SourceAutoPrintingOwnsInput");
         if (_executor.Context.Phase == WorldEventPhase.SuspendedForSound)

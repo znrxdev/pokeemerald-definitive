@@ -134,6 +134,7 @@ public partial class TraversalHost
             SourceSavePhase.Success=>_session.PlayerName+" saved the game.",
             _=>"Save error.\nThe game could not be saved.",
         };
+        overlay.AuthoredChoice = null;
         overlay.ChoiceYes=_sourceSave008 is SourceSavePhase.Confirm or SourceSavePhase.Overwrite?_sourceSaveYes008:null;
         overlay.QueueRedraw();
         return true;

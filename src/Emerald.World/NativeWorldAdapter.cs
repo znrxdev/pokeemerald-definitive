@@ -207,6 +207,9 @@ public static partial class NativeWorldAdapter
             origin = trainerSight ? $"{location}/trainerSight" : $"{location}/{Address(index)}";
             switch (actions[index])
             {
+                case ChoiceAction choice:
+                    LowerChoice(choice);
+                    break;
                 case IfAction test:
                     Branch(new(EventOpCode.BranchUnless) { Condition = Bind(test.Condition) }, test.Then, test.Otherwise);
                     break;
@@ -236,6 +239,9 @@ public static partial class NativeWorldAdapter
                     break;
                 case CloseDialogueAction:
                     operations.Add(new(EventOpCode.CloseMessage));
+                    break;
+                case ChooseStarterAction when story is not null && ChooseStarterAction.IsBag(map, eventKey):
+                    operations.Add(CompileStarterSelection());
                     break;
                 case CampaignBattleAction encounter when story is not null:
                     operations.Add(new(EventOpCode.StartTrainerBattle, encounter.Trainer, TrainerBattleEntry.NoIntro, "",
@@ -376,6 +382,28 @@ public static partial class NativeWorldAdapter
         {
             var movement = CompileWalk(move, $"{eventKey}:move:{Address(operations.Count)}", at, fingerprint);
             operations.Add(new(EventOpCode.AuthoredMove, Target: move.Actor, Argument2: JsonSerializer.Serialize(movement)));
+        }
+
+        void LowerChoice(ChoiceAction choice)
+        {
+            operations.Add(new(EventOpCode.Message, AddDialogue(choice.Prompt, "choice")));
+            int input = operations.Count;
+            operations.Add(new(EventOpCode.Choice));
+            var options = new List<EventChoiceOption>(choice.Options.Length);
+            var exits = new List<int>(choice.Options.Length);
+            int? cancel = null;
+            foreach (var option in choice.Options)
+            {
+                if (choice.CancelOption == option.Id) cancel = options.Count;
+                options.Add(new(option.Text, operations.Count));
+                Lower(option.Actions, operations, dialogues, package, eventKey, origin + "/option:" + option.Id,
+                    fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions);
+                exits.Add(operations.Count);
+                operations.Add(new(EventOpCode.Jump));
+            }
+            operations[input] = operations[input] with { Menu = new(options.ToArray(), cancel) };
+            foreach (int exit in exits)
+                operations[exit] = new(EventOpCode.Jump, Address(operations.Count));
         }
 
         void Branch(EventOperation whenFalse, NativeAction[] then, NativeAction[]? otherwise)

@@ -60,6 +60,7 @@ public sealed record NativeConditionalDialogue(string Flag, string Before, strin
 public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, string Variable, ushort Value);
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "action")]
+[JsonDerivedType(typeof(ChoiceAction), "choice")]
 [JsonDerivedType(typeof(IfAction), "if")]
 [JsonDerivedType(typeof(RemoveItemAction), "removeItem")]
 [JsonDerivedType(typeof(SayAction), "say")]
@@ -67,6 +68,7 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 [JsonDerivedType(typeof(FacePlayerAction), "facePlayer")]
 [JsonDerivedType(typeof(RestoreFacingAction), "restoreFacing")]
 [JsonDerivedType(typeof(CloseDialogueAction), "closeDialogue")]
+[JsonDerivedType(typeof(ChooseStarterAction), "chooseStarter")]
 [JsonDerivedType(typeof(CampaignBattleAction), "campaignBattle")]
 [JsonDerivedType(typeof(JumpLedgeAction), "jumpLedge")]
 [JsonDerivedType(typeof(SceneMusicAction), "sceneMusic")]

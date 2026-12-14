@@ -35,6 +35,8 @@ public static partial class NativeWorldAdapter
         return walks.Count > 0 && lines.Count > 0 ? new(lines, walks) : null;
     }
 
+    private static EventOperation CompileStarterSelection() => new(EventOpCode.Special, "ChooseStarter");
+
     private static bool IsWalk(SourceMovementInstruction step) =>
         step.Command is "walk_left" or "walk_right" or "walk_up" or "walk_down";
 
@@ -55,6 +57,20 @@ public static partial class NativeWorldAdapter
 
         var operations = source.Operations.ToArray();
         var locations = Enumerable.Repeat<string?>(origin, operations.Length).ToArray();
+        if (entry.Actions is not { Length: 0 })
+        {
+            if (!ChooseStarterAction.CanUseInLinkedScene(map, entry) || entry.Actions is not [ChooseStarterAction])
+                throw new InvalidDataException($"{origin}: unsupported interactive action in a linked scene.");
+
+            // La preparación y la salida del rescate siguen en el programa enlazado.
+            // Sustituimos solo la llamada al selector. Los índices de salto se conservan.
+            var instruction = CompileStarterSelection();
+            var slots = Enumerable.Range(0, operations.Length).Where(index => operations[index] == instruction).ToArray();
+            if (slots is not [var slot])
+                throw new InvalidDataException($"{origin}: the campaign starter selection slot changed.");
+            operations[slot] = instruction;
+            locations[slot] = $"forge://{package}/{map.Id}/{entry.Id}/0";
+        }
         for (int pc = 0; pc < operations.Length; pc++)
         {
             var op = operations[pc];

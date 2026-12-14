@@ -10,6 +10,7 @@ public partial class CampaignOverlay001 : Control
     public bool SourceRecoveryNarration005 { get; set; }
     private SourceMenuArt001? _recoveryFont005;
     public bool? ChoiceYes {get;set;}
+    public AuthoredChoiceSnapshot? AuthoredChoice { get; set; }
     public IReadOnlyList<string>? SaveInfo013 {get;set;}
     public bool MenuVisible {get;set;}
     public bool ShowControls {get;set;}
@@ -46,7 +47,18 @@ public partial class CampaignOverlay001 : Control
             {string line="";foreach(string word in paragraph.Split(' ',StringSplitOptions.RemoveEmptyEntries)){if(_font.Measure(line.Length==0?word:line+" "+word)>220){lines.Add(line);line="";}line=line.Length==0?word:line+" "+word;}lines.Add(line);}
             var visible=lines.TakeLast(2).ToArray();int count=Math.Clamp(FrontendCanvas001.Wrap(DialogueLayoutText.Length==0?Dialogue:DialogueLayoutText,220,_font.Measure).Length,1,2);
             int top=120+(32-count*16)/2;for(int i=0;i<visible.Length;i++)Text(visible[i],9,top+i*16,222);
-            if(ChoiceYes is {} yes)
+            if (AuthoredChoice is { } choice)
+            {
+                int width = Math.Clamp(choice.Options.Max(option => _font.Measure(option.Label)) + 30, 76, 235);
+                int height = 12 + 16 * choice.Options.Count;
+                int x = 238 - width;
+                int y = 109 - height;
+                _window.Draw(this, new(x, y, width, height), Options.WindowFrame);
+                for (int i = 0; i < choice.Options.Count; i++)
+                    Text(choice.Options[i].Label, x + 21, y + 5 + 16 * i, width - 28);
+                Cursor102(x + 9, y + 5 + 16 * choice.Selection);
+            }
+            else if(ChoiceYes is {} yes)
             {
                 _window.Draw(this,new(162,65,76,44),Options.WindowFrame);
                 Text("YES",183,70,46);Text("NO",183,86,46);

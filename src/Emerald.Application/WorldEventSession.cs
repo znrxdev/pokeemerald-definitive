@@ -415,7 +415,7 @@ public sealed partial class WorldEventSession
         }
 
         // A pending yes/no prompt or battle owns its next command.
-        if (executor.Context.PendingChoiceVariable is not null)
+        if (executor.Context.PendingChoiceVariable is not null || executor.Context.PendingChoiceMenu is not null)
             return;
         if (phase == WorldEventPhase.SuspendedForBattle && TrainerBattles is not null)
             return;
@@ -451,6 +451,10 @@ public sealed partial class WorldEventSession
             return;
 
         _lastResult = result;
+        _choiceAnswer = null;
+        _authoredChoiceSelection = 0;
+        _choiceYes = true;
+        _choiceRevision++;
         // Keep the last execution available for diagnostics after releasing its locks.
         if (_dialogue.IsOpen)
             _dialogue.Close();

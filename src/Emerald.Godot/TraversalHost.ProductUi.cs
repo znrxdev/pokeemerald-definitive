@@ -97,6 +97,12 @@ public partial class TraversalHost
         if(_campaignOverlay is null)return;
         if (PresentSourceSave008()) return;
         _campaignOverlay.DialogueVisible=_dialoguePanel.Visible;_campaignOverlay.Dialogue=_dialogueText.Text;_campaignOverlay.DialogueLayoutText=_session.Events?.Snapshot.Dialogue?.Text??_dialogueText.Text;_campaignOverlay.ChoiceYes=_session.Events?.Choice?.Yes;
+        _campaignOverlay.AuthoredChoice = _session.Events?.AuthoredChoice;
+        if (_campaignOverlay.AuthoredChoice is { } choice)
+        {
+            _campaignOverlay.DialogueVisible = true;
+            _campaignOverlay.Dialogue = _campaignOverlay.DialogueLayoutText = choice.Prompt;
+        }
         _campaignOverlay.SourceRecoveryNarration005 = _session.Events?.Snapshot.Dialogue?.MessageId is
             "sText_PlayerScurriedToCenter" or "sText_PlayerScurriedBackHome";
         _campaignOverlay.QueueRedraw();_dialoguePanel.Visible=false;

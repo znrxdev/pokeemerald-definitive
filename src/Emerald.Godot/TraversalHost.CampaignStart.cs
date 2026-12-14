@@ -97,6 +97,25 @@ public partial class TraversalHost
     }
     private bool HandleCampaignSceneKey(Key code)
     {
+        if (_session.Events?.AuthoredChoice is { } authoredChoice)
+        {
+            switch (code)
+            {
+                case Key.Up or Key.Left:
+                    _session.Events.NavigateAuthoredChoice(-1);
+                    break;
+                case Key.Down or Key.Right:
+                    _session.Events.NavigateAuthoredChoice(1);
+                    break;
+                case Key.Z or Key.Enter or Key.Space:
+                    _session.Events.SelectAuthoredChoice(authoredChoice.ExecutionId, authoredChoice.Revision);
+                    break;
+                case Key.X or Key.Escape:
+                    _session.Events.SelectAuthoredChoice(authoredChoice.ExecutionId, authoredChoice.Revision, cancel: true);
+                    break;
+            }
+            return true;
+        }
         if (_session.Events?.Choice is { } choice)
         {
             if (code is Key.Up or Key.Down or Key.Left or Key.Right)

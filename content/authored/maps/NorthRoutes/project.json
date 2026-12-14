@@ -2749,7 +2749,11 @@
         },
         {
           "id": "Route101_EventScript_BirchsBag",
-          "actions": [],
+          "actions": [
+            {
+              "action": "chooseStarter"
+            }
+          ],
           "campaignScript": "Route101_EventScript_BirchsBag",
           "scene": {
             "lines": {
