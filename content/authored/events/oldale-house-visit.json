@@ -1,0 +1,251 @@
+{
+  "id": "visit-house",
+  "actions": [
+    {
+      "action": "choice",
+      "prompt": "How would you like to visit?",
+      "options": [
+        {
+          "id": "group",
+          "text": "Enter together",
+          "actions": []
+        },
+        {
+          "id": "observe",
+          "text": "Watch the doorway",
+          "actions": [
+            {
+              "action": "door",
+              "at": {
+                "x": 5,
+                "y": 7
+              },
+              "open": true
+            },
+            {
+              "action": "setActorPosition",
+              "actor": "LOCALID_1",
+              "position": {
+                "x": 5,
+                "y": 7
+              },
+              "facing": "down",
+              "atDoor": true
+            },
+            {
+              "action": "move",
+              "actor": "LOCALID_1",
+              "path": [
+                {
+                  "direction": "down",
+                  "tiles": 1
+                },
+                {
+                  "direction": "left",
+                  "tiles": 1
+                }
+              ]
+            },
+            {
+              "action": "say",
+              "text": "I will be back inside."
+            },
+            {
+              "action": "move",
+              "actor": "LOCALID_1",
+              "path": [
+                {
+                  "direction": "right",
+                  "tiles": 1
+                },
+                {
+                  "direction": "up",
+                  "tiles": 1
+                }
+              ],
+              "enterDoor": true
+            },
+            {
+              "action": "setActorVisible",
+              "actor": "LOCALID_1",
+              "visible": false
+            },
+            {
+              "action": "door",
+              "at": {
+                "x": 5,
+                "y": 7
+              },
+              "open": false
+            },
+            {
+              "action": "say",
+              "text": "The door is closed."
+            },
+            {
+              "action": "setVariable",
+              "variable": "house-visit",
+              "value": 1
+            },
+            {
+              "action": "end"
+            }
+          ]
+        }
+      ],
+      "cancelOption": "observe"
+    },
+    {
+      "action": "say",
+      "text": "The house is ready. Come inside."
+    },
+    {
+      "action": "setActorPosition",
+      "actor": "LOCALID_1",
+      "position": {
+        "x": 4,
+        "y": 8
+      },
+      "facing": "up"
+    },
+    {
+      "action": "setActorPosition",
+      "actor": "LOCALID_FOOTPRINTS_MAN",
+      "position": {
+        "x": 6,
+        "y": 8
+      },
+      "facing": "up"
+    },
+    {
+      "action": "door",
+      "at": {
+        "x": 5,
+        "y": 7
+      },
+      "open": true
+    },
+    {
+      "action": "move",
+      "actor": "PLAYER",
+      "path": [
+        {
+          "direction": "up",
+          "tiles": 1
+        },
+        {
+          "direction": "up",
+          "tiles": 1
+        }
+      ],
+      "enterDoor": true
+    },
+    {
+      "action": "setActorVisible",
+      "actor": "PLAYER",
+      "visible": false
+    },
+    {
+      "action": "wait",
+      "ticks": 20
+    },
+    {
+      "action": "move",
+      "actor": "LOCALID_1",
+      "path": [
+        {
+          "direction": "right",
+          "tiles": 1
+        },
+        {
+          "direction": "up",
+          "tiles": 1
+        }
+      ],
+      "enterDoor": true
+    },
+    {
+      "action": "setActorVisible",
+      "actor": "LOCALID_1",
+      "visible": false
+    },
+    {
+      "action": "wait",
+      "ticks": 20
+    },
+    {
+      "action": "move",
+      "actor": "LOCALID_FOOTPRINTS_MAN",
+      "path": [
+        {
+          "direction": "left",
+          "tiles": 1
+        },
+        {
+          "direction": "up",
+          "tiles": 1
+        }
+      ],
+      "enterDoor": true
+    },
+    {
+      "action": "setActorVisible",
+      "actor": "LOCALID_FOOTPRINTS_MAN",
+      "visible": false
+    },
+    {
+      "action": "wait",
+      "ticks": 20
+    },
+    {
+      "action": "door",
+      "at": {
+        "x": 5,
+        "y": 7
+      },
+      "open": false
+    },
+    {
+      "action": "fadeScreen",
+      "out": true
+    },
+    {
+      "action": "warp",
+      "map": "MAP_OLDALE_TOWN_HOUSE1",
+      "position": {
+        "x": 5,
+        "y": 5
+      },
+      "facing": "up",
+      "arrival": [
+        {
+          "action": "setActorPosition",
+          "actor": "LOCALID_1",
+          "position": {
+            "x": 5,
+            "y": 4
+          },
+          "facing": "up"
+        },
+        {
+          "action": "setActorVisible",
+          "actor": "PLAYER",
+          "visible": true
+        },
+        {
+          "action": "fadeScreen",
+          "out": false
+        },
+        {
+          "action": "say",
+          "text": "Welcome inside. We can talk now."
+        },
+        {
+          "action": "setVariable",
+          "variable": "house-visit",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}

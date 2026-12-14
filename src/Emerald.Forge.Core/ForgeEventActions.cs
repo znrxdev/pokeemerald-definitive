@@ -3,7 +3,7 @@ using Emerald.Content;
 
 namespace Emerald.Forge.Core;
 
-public enum EventBranchKind { Then, Otherwise, BagFull, Insufficient, Option }
+public enum EventBranchKind { Then, Otherwise, BagFull, Insufficient, Option, Arrival }
 public readonly record struct EventBranch(int Action, EventBranchKind Kind, string? OptionId = null);
 
 public static partial class ForgeWorkspace
@@ -46,6 +46,7 @@ public static partial class ForgeWorkspace
             {
                 "then" => EventBranchKind.Then,
                 "otherwise" => EventBranchKind.Otherwise,
+                "arrival" => EventBranchKind.Arrival,
                 "ifFull" => EventBranchKind.BagFull,
                 "ifInsufficient" => EventBranchKind.Insufficient,
                 _ when NativeContentValidation.IsId(optionId) => EventBranchKind.Option,
@@ -76,6 +77,7 @@ public static partial class ForgeWorkspace
     public static NativeAction[]? EventBranchActions(NativeAction action, EventBranchKind branch, string? optionId = null) =>
         (action, branch) switch
     {
+        (WarpAction transfer, EventBranchKind.Arrival) => transfer.Arrival,
         (ChoiceAction choice, EventBranchKind.Option) when optionId is not null =>
             choice.Options.SingleOrDefault(option => option.Id == optionId)?.Actions,
         (IfAction condition, EventBranchKind.Then) => condition.Then,
@@ -109,6 +111,7 @@ public static partial class ForgeWorkspace
             var changed = (NativeAction[])parent.Clone();
             changed[step.Action] = (action, step.Kind) switch
             {
+                (WarpAction transfer, EventBranchKind.Arrival) => transfer with { Arrival = children },
                 (ChoiceAction choice, EventBranchKind.Option) => choice with
                 {
                     Options = choice.Options.Select(option =>

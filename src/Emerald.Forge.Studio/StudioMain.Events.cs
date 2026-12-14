@@ -16,7 +16,7 @@ public sealed partial class StudioMain
 
     private enum EventActionKind
     {
-        Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
+        PositionActor, Door, FadeScreen, Transfer, Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
         FaceActor, FacePlayer, RestoreFacing, Emote, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
         TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter
     }
@@ -332,7 +332,7 @@ public sealed partial class StudioMain
     {
         NativeAction[] actions = CurrentEventActions();
         var kind = (EventActionKind)_eventActionType.GetSelectedId();
-        if (kind is EventActionKind.ParallelMovement or EventActionKind.FacePlayer or EventActionKind.RestoreFacing && ActiveMap!.Actors.Length == 0)
+        if (kind is EventActionKind.ParallelMovement or EventActionKind.FacePlayer or EventActionKind.RestoreFacing && EventMap.Actors.Length == 0)
         {
             EventError(Tr("Add a map actor before using this action."));
             return;
@@ -343,6 +343,10 @@ public sealed partial class StudioMain
             EventActionKind.Choice => NewYesNoChoice(),
             EventActionKind.ChooseStarter => new ChooseStarterAction(),
             EventActionKind.CloseDialogue => new CloseDialogueAction(),
+            EventActionKind.PositionActor => new SetActorPositionAction("PLAYER", EventMap.Spawn),
+            EventActionKind.Door => new DoorAction(FirstDoorTile(EventMap), true),
+            EventActionKind.FadeScreen => new FadeScreenAction(true),
+            EventActionKind.Transfer => NewTransfer(),
             EventActionKind.SceneMusic => new SceneMusicAction(),
             EventActionKind.EndEvent => new EndEventAction(),
             EventActionKind.SetFlag => new SetFlagAction(""),
@@ -351,11 +355,11 @@ public sealed partial class StudioMain
             EventActionKind.CheckVariable => new IfVariableAction("", 0, []),
             EventActionKind.CheckFacing => new IfVariableAction("$playerFacing", 1, []),
             EventActionKind.FaceActor => new FaceActorAction("PLAYER", NativeFacing.Down),
-            EventActionKind.FacePlayer => new FacePlayerAction(ActiveMap!.Actors[0].Id),
-            EventActionKind.RestoreFacing => new RestoreFacingAction(ActiveMap!.Actors[0].Id),
+            EventActionKind.FacePlayer => new FacePlayerAction(EventMap.Actors[0].Id),
+            EventActionKind.RestoreFacing => new RestoreFacingAction(EventMap.Actors[0].Id),
             EventActionKind.Emote => new EmoteAction("PLAYER", EmoteExpression.Exclamation),
             EventActionKind.MoveActor => NewWalk("PLAYER"),
-            EventActionKind.ParallelMovement => new ParallelMovementAction([NewWalk(ActiveMap!.Actors[0].Id), NewWalk("PLAYER")]),
+            EventActionKind.ParallelMovement => new ParallelMovementAction([NewWalk(EventMap.Actors[0].Id), NewWalk("PLAYER")]),
             EventActionKind.Wait => new WaitAction(SimulationHz / 2),
             EventActionKind.SetActorVisible => new SetActorVisibleAction("", true),
             EventActionKind.TrainerBattle => new TrainerBattleAction("", ""),
@@ -465,6 +469,19 @@ public sealed partial class StudioMain
             case EndEventAction:
                 _eventProperties.AddChild(TextLabel("Finish the entire event here, even inside a branch.", 13, StudioTheme.Muted));
                 break;
+            case SetActorPositionAction position:
+                BuildPositionEditor(index, position);
+                break;
+            case DoorAction door:
+                EventPosition(door.At, at => UpdateEventAction<DoorAction>(index, action => action with { At = at }));
+                EventBoolean("Open", door.Open, open => UpdateEventAction<DoorAction>(index, action => action with { Open = open }));
+                break;
+            case FadeScreenAction fade:
+                EventBoolean("Fade out", fade.Out, value => UpdateEventAction<FadeScreenAction>(index, action => action with { Out = value }));
+                break;
+            case WarpAction transfer:
+                BuildTransferEditor(index, transfer);
+                break;
             case SceneMusicAction music:
                 EventMusic(index, music.Track);
                 BuildMusicPersistence(index, music);
@@ -502,18 +519,18 @@ public sealed partial class StudioMain
                 AddEventBranches(index, EventBranchKind.Then, EventBranchKind.Otherwise);
                 break;
             case FaceActorAction face:
-                EventChoice("Actor", new[] { "PLAYER" }.Concat(ActiveMap?.Actors.Select(actor => actor.Id) ?? [])
+                EventChoice("Actor", new[] { "PLAYER" }.Concat(EventMap.Actors.Select(actor => actor.Id))
                     .Select(id => (id, id)).ToArray(), face.Actor,
                     value => UpdateEventAction<FaceActorAction>(index, action => action with { Actor = value }));
                 EventChoice("Direction", Enum.GetValues<NativeFacing>().Select(facing => (facing, Tr(facing.ToString()))).ToArray(), face.Direction,
                     value => UpdateEventAction<FaceActorAction>(index, action => action with { Direction = value }));
                 break;
             case FacePlayerAction turn:
-                EventChoice("Actor", ActiveMap!.Actors.Select(npc => (npc.Id, npc.Id)).ToArray(), turn.Actor,
+                EventChoice("Actor", EventMap.Actors.Select(npc => (npc.Id, npc.Id)).ToArray(), turn.Actor,
                     value => UpdateEventAction<FacePlayerAction>(index, action => action with { Actor = value }));
                 break;
             case RestoreFacingAction turn:
-                EventChoice("Actor", ActiveMap!.Actors.Select(npc => (npc.Id, npc.Id)).ToArray(), turn.Actor,
+                EventChoice("Actor", EventMap.Actors.Select(npc => (npc.Id, npc.Id)).ToArray(), turn.Actor,
                     value => UpdateEventAction<RestoreFacingAction>(index, action => action with { Actor = value }));
                 break;
             case EmoteAction emote:
@@ -529,7 +546,7 @@ public sealed partial class StudioMain
                 BuildWaitEditor(index, wait);
                 break;
             case SetActorVisibleAction visible:
-                string[] visibleActors = ActiveMap?.Actors.Select(actor => actor.Id).ToArray() ?? [];
+                string[] visibleActors = EventMap.Actors.Select(actor => actor.Id).Prepend("PLAYER").ToArray();
                 if (visibleActors.Length > 0)
                     EventChoice("Actor", visibleActors.Select(id => (id, id)).ToArray(), visible.Actor,
                         value => UpdateEventAction<SetActorVisibleAction>(index, action => action with { Actor = value }));
@@ -764,6 +781,7 @@ public sealed partial class StudioMain
 
     private string EventBranchName(EventBranchKind branch, string? optionId = null) => branch switch
     {
+        EventBranchKind.Arrival => Tr("Arrival"),
         EventBranchKind.Then => Tr("Then"),
         EventBranchKind.Otherwise => Tr("Otherwise"),
         EventBranchKind.Insufficient => Tr("Not enough items"),
@@ -780,6 +798,10 @@ public sealed partial class StudioMain
         EventActionKind.Choice => Tr("Ask a choice"),
         EventActionKind.ChooseStarter => Tr("Choose starter"),
         EventActionKind.CloseDialogue => Tr("Close dialogue"),
+        EventActionKind.PositionActor => Tr("Place actor"),
+        EventActionKind.Door => Tr("Animate door"),
+        EventActionKind.FadeScreen => Tr("Fade screen"),
+        EventActionKind.Transfer => Tr("Transfer to map"),
         EventActionKind.SceneMusic => Tr("Scene music"),
         EventActionKind.EndEvent => Tr("End event"),
         EventActionKind.SetFlag => Tr("Set flag"),
@@ -817,6 +839,10 @@ public sealed partial class StudioMain
         ChoiceAction choice => Tr("Choice · {0} · {1} options").FormatWith(choice.Prompt, choice.Options.Length),
         ChooseStarterAction => EventActionName(EventActionKind.ChooseStarter),
         EndEventAction => EventActionName(EventActionKind.EndEvent),
+        SetActorPositionAction place => Tr("Place · {0} · {1}, {2}").FormatWith(place.Actor, place.Position.X, place.Position.Y),
+        DoorAction door => Tr("{0} · {1}, {2}").FormatWith(door.Open ? Tr("Open door") : Tr("Close door"), door.At.X, door.At.Y),
+        FadeScreenAction fade => fade.Out ? Tr("Fade out") : Tr("Fade in"),
+        WarpAction transfer => Tr("Transfer · {0}").FormatWith(transfer.Map),
         SceneMusicAction music => music.Track is null ? Tr("Restore map music") : Tr("Scene music · {0}").FormatWith(music.Track),
         SetFlagAction flag => Tr("Set flag · {0} = {1}").FormatWith(flag.Flag, flag.Value),
         IfFlagAction flag => Tr("Check flag · {0} = {1}").FormatWith(flag.Flag, flag.Value),

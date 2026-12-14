@@ -113,7 +113,7 @@ public sealed partial class StudioMain
 
         void SaveGroup() => UpdateEventAction<ParallelMovementAction>(index, current => current with { Movements = moves });
 
-        string? AvailableActor() => ActiveMap!.Actors.Select(npc => npc.Id).Prepend("PLAYER")
+        string? AvailableActor() => EventMap.Actors.Select(npc => npc.Id).Prepend("PLAYER")
             .FirstOrDefault(actor => moves.All(m => m.Actor != actor));
 
         void RefreshOptions()

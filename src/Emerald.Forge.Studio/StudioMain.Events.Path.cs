@@ -9,7 +9,7 @@ public sealed partial class StudioMain
     {
         var picker = new OptionButton { Name = name, FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         picker.AddItem("PLAYER");
-        foreach (var npc in ActiveMap!.Actors)
+        foreach (var npc in EventMap.Actors)
             picker.AddItem(npc.Id);
         picker.Select(-1);
         for (int i = 0; i < picker.ItemCount; i++)
@@ -24,7 +24,7 @@ public sealed partial class StudioMain
     private void BuildPathEditor(int index, MoveActorAction move, Action<MoveActorAction> changed,
         HashSet<string>? reserved = null)
     {
-        var map = ActiveMap!;
+        var map = EventMap;
         var columns = Row(12);
         _eventProperties.AddChild(columns);
         var controls = Column(6);
@@ -260,12 +260,24 @@ public sealed partial class StudioMain
             route.QueueRedraw();
         }
 
+        if (map.CampaignBase is not null)
+        {
+            var doorway = new CheckBox { Text = Tr("End at an open doorway"), ButtonPressed = move.EnterDoor };
+            _eventProperties.AddChild(doorway);
+            doorway.Toggled += entered =>
+            {
+                move = move with { EnterDoor = entered };
+                UpdateDraft();
+            };
+        }
+
         void UpdateDraft()
         {
             move = MoveActorAction.FromPath(actor.Text, segments.ToArray()) with
             {
                 Speed = (NativeWalkSpeed)speed.GetSelectedId(),
                 StartDelayTicks = (int)delay.Value,
+                EnterDoor = move.EnterDoor && segments.Count > 0 && neighbor is null,
                 ConnectedMap = actor.Text == "PLAYER" || segments.Count == 0 ? null : neighbor,
                 FinishFacing = finish.Selected == 0 ? null : (NativeFacing)(finish.GetSelectedId() - 1)
             };
