@@ -101,7 +101,9 @@ public sealed class Route103Campaign001Tests
                 e.SubmitNickname(n.ExecutionId, null);
             else if (d.BattleCommand is { } command)
             {
-                if (s.WildMenu?.Snapshot is { } v)
+                if (e.PokemonSelection is { } selection)
+                    Assert.True(e.SubmitPokemonSelection(selection.ExecutionId, selection.Revision, command).Accepted);
+                else if (s.WildMenu?.Snapshot is { } v)
                     Assert.True(s.SubmitWildCommand(v.ExecutionId, v.Revision, command));
                 else if (menu.Snapshot is { } t)
                 {

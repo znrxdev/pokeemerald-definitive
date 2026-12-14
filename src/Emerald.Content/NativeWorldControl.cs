@@ -19,6 +19,7 @@ public sealed record SetActorPositionAction(string Actor, [property: System.Text
 }
 public sealed record DoorAction([property: System.Text.Json.Serialization.JsonRequired] NativePoint At, [property: System.Text.Json.Serialization.JsonRequired] bool Open) : NativeAction;
 public sealed record FadeScreenAction([property: System.Text.Json.Serialization.JsonRequired] bool Out) : NativeAction;
+public sealed record CampaignWarpAction(string Map, [property: System.Text.Json.Serialization.JsonRequired] NativePoint Position) : NativeAction;
 public sealed record WarpAction(string Map, [property: System.Text.Json.Serialization.JsonRequired] NativePoint Position, NativeFacing Facing, NativeAction[] Arrival) : NativeAction;
 
 public sealed record CameraMoveAction(NativePoint Position, int DurationTicks = 30) : NativeAction

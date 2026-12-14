@@ -9,6 +9,11 @@ public sealed class OpeningStoryAcceptanceReplay002(PlayerAvatar avatar,bool res
         var e=s.Events??throw new InvalidOperationException("Source events required.");var state=s.Snapshot;
         if(e.Choice is {} choice)return new(Confirm:true,Stage:"Original source yes/no",SourceAnswer:choice.Prompt.Contains("nickname",StringComparison.OrdinalIgnoreCase)?nickname:true);
         if(e.Nickname is not null)return new(Stage:"Original nickname cancel",CancelNickname:true);
+        if (battle && e.PokemonSelection is { } picker)
+            return new(BattleCommand: picker.Confirming || picker.Selection == starter ? CampaignBattleCommand.Confirm :
+                picker.Selection < starter ? CampaignBattleCommand.Right : CampaignBattleCommand.Left);
+        if (battle && s.WildMenu is not null)
+            return new(BattleCommand: CampaignBattleCommand.Confirm);
         if(battle&&e.StarterBattle?.Snapshot is {} encounter)
         {
             var command=CampaignBattleCommand.Confirm;

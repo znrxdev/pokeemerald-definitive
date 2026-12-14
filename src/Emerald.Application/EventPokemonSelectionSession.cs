@@ -22,7 +22,7 @@ internal sealed class EventPokemonSelectionSession : IEventPokemonSelection
     {
         if (_view is null)
         {
-            Start(execution, menu.Options.Select(option => option.Candidate).ToArray(), menu.CancelTarget is not null);
+            Start(execution, menu.Options.Select(option => option.Candidate).ToArray(), menu.CancelTarget is not null, menu.InitialSelection);
             return null;
         }
         return TakeResult(execution);

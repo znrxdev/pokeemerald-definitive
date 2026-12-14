@@ -66,6 +66,7 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 [JsonDerivedType(typeof(CameraRestoreAction), "cameraRestore")]
 [JsonDerivedType(typeof(DoorAction), "door")]
 [JsonDerivedType(typeof(FadeScreenAction), "fadeScreen")]
+[JsonDerivedType(typeof(CampaignWarpAction), "campaignWarp")]
 [JsonDerivedType(typeof(WarpAction), "warp")]
 [JsonDerivedType(typeof(ChoiceAction), "choice")]
 [JsonDerivedType(typeof(IfAction), "if")]

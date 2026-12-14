@@ -110,6 +110,7 @@ public static partial class ForgeWorkspace
             {
                 OnWin = RenameBranch(battle.OnWin),
                 OnLoss = RenameBranch(battle.OnLoss),
+                OnOpponentFlee = RenameBranch(battle.OnOpponentFlee),
                 OnEscape = RenameBranch(battle.OnEscape),
                 OnCapture = RenameBranch(battle.OnCapture)
             },

@@ -123,7 +123,7 @@ public partial class TraversalHost
             }
             else if (decision.BattleCommand is { } command)
             {
-                var view = _session.Events.StarterBattle!.Snapshot!;
+                var view = CurrentBattleSnapshot() ?? throw new InvalidOperationException("Missing battle or selection view.");
                 _newGameObservations.Add(new
                 {
                     kind = "BattleCommand",

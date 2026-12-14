@@ -30,4 +30,4 @@ Al terminar se oculta el rival, se registra `FLAG_DEFEATED_RIVAL_ROUTE103`, se a
 
 El encuentro integrado ya no ejecuta el programa de control histórico ni pasa por `BindScene`. Después de comprobar las referencias, `HistoricalCampaign.Load` retira los programas sustituidos del catálogo y de los lotes conservados en memoria. El archivo `route103-events-001.json` sigue aportando textos y `Route103_OnLoad`. Los proyectos anteriores y el importador todavía pueden requerir su programa original.
 
-La mochila de la Ruta 101 conserva su escena vinculada. El rescate aún necesita la elección interactiva del inicial, la constitución del equipo, el combate de rescate y el traspaso al laboratorio. Las condiciones y los combates de entrenador de este ejemplo no sustituyen esos servicios.
+La [mochila nativa](interactive.md) actualiza el índice del inicial desde la rama elegida y conserva el identificador que consulta el rival.

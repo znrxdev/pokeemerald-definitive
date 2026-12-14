@@ -469,6 +469,11 @@ public static partial class NativeContentValidation
                     break;
                 case FadeScreenAction:
                     break;
+                case CampaignWarpAction exit:
+                    if (!story || depth != 1 || index != actions.Length - 1 || !IsCatalogId(exit.Map ?? "", "MAP_") ||
+                        exit.Position.X is < 0 or > ushort.MaxValue || exit.Position.Y is < 0 or > ushort.MaxValue)
+                        error("campaign-warp", location, "End the campaign event with a valid map ID and coordinates.");
+                    break;
                 case WarpAction warp:
                     var destination = maps.FirstOrDefault(candidate => candidate is not null && candidate.Id == warp.Map);
                     if (index != actions.Length - 1 || destination is null || destination.Id == map.Id ||
@@ -487,6 +492,8 @@ public static partial class NativeContentValidation
                         error("pokemon-selection-options", location + "/options", "Provide one to three Pokémon options.");
                         break;
                     }
+                    if ((uint)selection.InitialSelection >= selection.Options.Length)
+                        error("pokemon-selection-index", location, "Select an initial candidate from the list.");
                     var candidateIds = new HashSet<string>(StringComparer.Ordinal);
                     for (int i = 0; i < selection.Options.Length; i++)
                     {
@@ -612,6 +619,10 @@ public static partial class NativeContentValidation
                 case WildBattleAction wild:
                     if (!CanCreatePokemon(wild.Species, wild.Level))
                         error("wild-battle-opponent", location, "Choose a supported species and level from 1 to 100.");
+                    if (!wild.AllowBag && wild.AllowCapture)
+                        error("wild-battle-capture", location, "Enable the bag before allowing capture.");
+                    if (wild.OnOpponentFlee is { } fled)
+                        ValidateActions(fled, location + "/onOpponentFlee", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     if (wild.OnWin is { } won)
                         ValidateActions(won, location + "/onWin", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     if (wild.OnLoss is { } lost)

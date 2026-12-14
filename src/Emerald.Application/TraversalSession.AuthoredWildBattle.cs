@@ -85,7 +85,8 @@ public sealed partial class TraversalSession : IEventWildBattles
             EncounterOutcome.Won => EventWildBattleOutcome.Won,
             EncounterOutcome.Lost => EventWildBattleOutcome.Lost,
             EncounterOutcome.Captured => EventWildBattleOutcome.Captured,
-            EncounterOutcome.Escaped or EncounterOutcome.OpponentEscaped => EventWildBattleOutcome.Escaped,
+            EncounterOutcome.Escaped => EventWildBattleOutcome.Escaped,
+            EncounterOutcome.OpponentEscaped => EventWildBattleOutcome.OpponentFled,
             _ => EventWildBattleOutcome.Interrupted
         };
         // El evento sigue suspendido hasta que termina la presentación y el campo recibe entrada neutra.

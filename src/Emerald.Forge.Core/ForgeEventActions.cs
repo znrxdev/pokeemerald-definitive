@@ -5,7 +5,7 @@ namespace Emerald.Forge.Core;
 
 public enum EventBranchKind
 {
-    Then, Otherwise, BagFull, Insufficient, Option, Arrival, Unavailable, Cancelled, Win, Loss, Escape, Capture
+    Then, Otherwise, BagFull, Insufficient, Option, Arrival, Unavailable, Cancelled, Win, Loss, Escape, Capture, OpponentFlee
 }
 public readonly record struct EventBranch(int Action, EventBranchKind Kind, string? OptionId = null);
 
@@ -56,6 +56,7 @@ public static partial class ForgeWorkspace
                 "ifCancelled" => EventBranchKind.Cancelled,
                 "onWin" => EventBranchKind.Win,
                 "onLoss" => EventBranchKind.Loss,
+                "onOpponentFlee" => EventBranchKind.OpponentFlee,
                 "onEscape" => EventBranchKind.Escape,
                 "onCapture" => EventBranchKind.Capture,
                 _ when NativeContentValidation.IsId(optionId) => EventBranchKind.Option,
@@ -94,6 +95,7 @@ public static partial class ForgeWorkspace
         (ChoosePokemonAction choice, EventBranchKind.Cancelled) => choice.IfCancelled ?? [],
         (WildBattleAction battle, EventBranchKind.Win) => battle.OnWin ?? [],
         (WildBattleAction battle, EventBranchKind.Loss) => battle.OnLoss ?? [],
+        (WildBattleAction battle, EventBranchKind.OpponentFlee) => battle.OnOpponentFlee ?? [],
         (WildBattleAction battle, EventBranchKind.Escape) => battle.OnEscape ?? [],
         (WildBattleAction battle, EventBranchKind.Capture) => battle.OnCapture ?? [],
         (IfAction condition, EventBranchKind.Then) => condition.Then,
@@ -143,6 +145,7 @@ public static partial class ForgeWorkspace
                 (ChoosePokemonAction choice, EventBranchKind.Cancelled) => choice with { IfCancelled = children },
                 (WildBattleAction battle, EventBranchKind.Win) => battle with { OnWin = children },
                 (WildBattleAction battle, EventBranchKind.Loss) => battle with { OnLoss = children },
+                (WildBattleAction battle, EventBranchKind.OpponentFlee) => battle with { OnOpponentFlee = children },
                 (WildBattleAction battle, EventBranchKind.Escape) => battle with { OnEscape = children },
                 (WildBattleAction battle, EventBranchKind.Capture) => battle with { OnCapture = children },
                 (IfAction condition, EventBranchKind.Then) => condition with { Then = children },

@@ -235,6 +235,10 @@ public static partial class NativeWorldAdapter
                 case FadeScreenAction fade:
                     operations.Add(new(EventOpCode.FadeScreen, fade.Out ? "FADE_TO_BLACK" : "FADE_FROM_BLACK", Value2: 1));
                     break;
+                case CampaignWarpAction exit when story is not null:
+                    operations.Add(new(EventOpCode.WarpToPosition, $"{exit.Map}:{exit.Position.X}:{exit.Position.Y}"));
+                    operations.Add(new(EventOpCode.WaitState, "MAP_TRANSITION"));
+                    break;
                 case WarpAction warp when projectMaps is not null && projectMaps.TryGetValue(warp.Map, out var destination):
                     operations.Add(new(EventOpCode.AuthoredTransfer, warp.Map, warp.Position.X, ToFacing(warp.Facing).ToString(), warp.Position.Y));
                     Lower(warp.Arrival, operations, dialogues, package, eventKey, origin + "/arrival", fingerprint,
@@ -429,13 +433,15 @@ public static partial class NativeWorldAdapter
             int? win = LowerOutcome("onWin", wild.OnWin);
             int? loss = LowerOutcome("onLoss", wild.OnLoss);
             int? escape = LowerOutcome("onEscape", wild.OnEscape);
+            int? opponentFlee = LowerOutcome("onOpponentFlee", wild.OnOpponentFlee);
             int? capture = LowerOutcome("onCapture", wild.OnCapture);
             int resume = operations.Count;
             operations[battle] = operations[battle] with
             {
                 WildBattle = new(
-                    new(wild.Species, wild.Level, wild.AllowEscape, wild.AllowCapture, loss.HasValue),
-                    win ?? resume, loss, escape ?? resume, capture ?? resume)
+                    new(wild.Species, wild.Level, wild.AllowEscape, wild.AllowCapture, loss.HasValue,
+                        wild.AllowBag, wild.AllowPartySwitch, wild.FleeOnLowPlayerHp, wild.FirstBattle),
+                    win ?? resume, loss, escape ?? resume, capture ?? resume, opponentFlee)
             };
             foreach (int jump in exits)
                 operations[jump] = new(EventOpCode.Jump, Address(resume));
@@ -505,7 +511,7 @@ public static partial class NativeWorldAdapter
                     fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
             }
 
-            operations[input] = operations[input] with { PokemonMenu = new(options.ToArray(), cancel) };
+            operations[input] = operations[input] with { PokemonMenu = new(options.ToArray(), cancel, selection.InitialSelection) };
             foreach (int exit in exits)
                 operations[exit] = new(EventOpCode.Jump, Address(operations.Count));
         }

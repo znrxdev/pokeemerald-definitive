@@ -70,6 +70,10 @@ public sealed partial class EncounterBattleSession067
     public CampaignBattleTerrain002 Terrain002 {get;}
     public bool CaptureAllowed {get;}
     public bool RunAllowed {get;}
+    public bool BagAllowed { get; }
+    public bool PartySwitchAllowed { get; }
+    private readonly bool _firstBattle;
+    private readonly bool _fleeOnLowPlayerHp;
     public bool CanChooseBattleForm => Outcome == EncounterOutcome.Active && _state.AvailableBattleForm(Battle) is not null;
     public Sfc32State RandomState=>_random.Capture();
     public IReadOnlyList<EvolutionEntry105> EvolutionEntry105 { get; }
@@ -87,7 +91,8 @@ public sealed partial class EncounterBattleSession067
     };
     public EncounterBattleSession067(string id,ApplicationGameState state,PartyPokemon opponent,CaptureContext context,
         bool captureAllowed=false,bool runAllowed=true,CampaignBattleTerrain002 terrain=CampaignBattleTerrain002.Grass,
-        ushort? regionMapSection=null)
+        ushort? regionMapSection=null, bool allowBag = true, bool allowPartySwitch = true,
+        bool firstBattle = false, bool fleeOnLowPlayerHp = false)
     {
         if(!Enum.IsDefined(terrain))throw new ArgumentOutOfRangeException(nameof(terrain));
         Terrain002=terrain;
@@ -109,8 +114,13 @@ public sealed partial class EncounterBattleSession067
         if(opponent.IsFainted)throw new ArgumentException("Encounter target is fainted.",nameof(opponent));
         Id=id;Party=party;Inventory=inventory;Pokedex=pokedex;Storage=services?.Storage??new();_opponent=opponent;_captureContext=context;
         EvolutionEntry105 = BattleEvolutionBatch105.Capture(party);
-        CaptureAllowed=captureAllowed;RunAllowed=runAllowed;_sourcePokerusExit123=sourcePokerusExit123;
-        Session=new(party,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),deferVictoryRewards:true);
+        BagAllowed = allowBag;
+        PartySwitchAllowed = allowPartySwitch;
+        _firstBattle = firstBattle;
+        _fleeOnLowPlayerHp = fleeOnLowPlayerHp;
+        CaptureAllowed=captureAllowed && allowBag;RunAllowed=runAllowed;_sourcePokerusExit123=sourcePokerusExit123;
+        Session=new(party,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),deferVictoryRewards:true,
+            criticalOptions: new(FirstBattle: firstBattle));
         Battle.SwitchOpponent(opponent);Session.ResolveEntryEvents067(ref _random);Pokedex.RegisterSeen(opponent.Pokemon.Species);_participants.Add(party.ActiveSlot);
     }
 
@@ -187,17 +197,30 @@ public sealed partial class EncounterBattleSession067
                     return Reject("Move is restricted or out of PP");
                 var form = action.ActivateForm ? _state.AvailableBattleForm(Battle) : null;
                 if (action.ActivateForm && form is null) return Reject("Mega Evolution is unavailable.");
-                // Battle validates both selected moves before RNG or battle mutation.
-                try { turn=Session.ResolveTurn(action.Move,ref _random,playerForm:form,reportRejectedAction:true); }
+                if (_fleeOnLowPlayerHp && (uint)Battle.PlayerHp * 100 / Battle.Player.CalculateStats().Hp
+                    <= CampaignBattleRules066.FleeThreshold)
+                {
+                    Session.OpponentFlee();
+                    reason = Battle.LastMessage;
+                    break;
+                }
+                // The first encounter draws its opponent move even with just one legal choice.
+                // Commit the draw only if both submitted moves pass battle validation.
+                var turnRandom = _random;
+                MoveId? selectedMove = _firstBattle ? ChooseOpponentMove(ref turnRandom) : null;
+                try { turn=Session.ResolveTurn(action.Move, ref turnRandom, selectedMove, form, reportRejectedAction:true); }
                 catch (BattleFormTurnRejected ex) { return Reject(ex.Message); }
                 catch (BattleMoveRejectedException ex) { return Reject(ex.Message); }
+                _random = turnRandom;
                 reason="Turn resolved";break;
             case EncounterActionKind.Switch:
+                if (!PartySwitchAllowed) return Reject("Switching is not allowed in this battle.");
                 if(action.Slot==Party.ActiveSlot||!Party.IsSelectable(action.Slot))return Reject("Illegal switch target");
                 try { Battle.ValidateVoluntarySwitch002(); }
                 catch (InvalidOperationException ex) { return Reject(ex.Message); }
                 turn=Session.SwitchActive(action.Slot,ref _random);_participants.Add(action.Slot);reason="Switched";break;
             case EncounterActionKind.Item:
+                if (!BagAllowed) return Reject("The Bag is unavailable in this battle.");
                 if(CaptureMechanics.IsActiveBall(action.Item))
                 {
                     if(Inventory.Count(action.Item)==0)return Reject("Item is not in the owned inventory");
@@ -273,6 +296,14 @@ public sealed partial class EncounterBattleSession067
         }
         Session.Snapshot();SettleRewards();Revision++;return new(true,reason,Revision,Outcome,turn,capture,escape)
         { Presentation006 = presentation006 };
+    }
+
+    private MoveId ChooseOpponentMove(ref Sfc32Random random)
+    {
+        if (Battle.RequiredMove(false) is { } required) return required;
+        var legal = Battle.OpponentPp.Keys.Where(move => Battle.CanSelectMove(move, false)).ToArray();
+        if (legal.Length == 0) return MoveId.Struggle;
+        return legal[(int)(((uint)legal.Length * random.Next16()) >> 16)];
     }
 
     private void SettleRewards()

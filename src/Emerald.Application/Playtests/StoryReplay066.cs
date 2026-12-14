@@ -46,6 +46,18 @@ public sealed class StoryReplay066(
         }
         if (events.Nickname is not null)
             return new(Stage: "Original nickname cancel", CancelNickname: true);
+        if (battle && events.PokemonSelection is { } picker)
+        {
+            var command = picker.Confirming || picker.Selection == starter ? CampaignBattleCommand.Confirm :
+                picker.Selection < starter ? CampaignBattleCommand.Right : CampaignBattleCommand.Left;
+            return new(BattleCommand: command, Stage: "Choose partner");
+        }
+        if (battle && session.WildMenu is { } wild)
+        {
+            var view = wild.Snapshot;
+            var command = view.Phase == "Moves" && view.MoveSelection != 0 ? CampaignBattleCommand.Up : CampaignBattleCommand.Confirm;
+            return new(BattleCommand: command, Stage: "Opening encounter");
+        }
         if (battle && events.StarterBattle?.Snapshot is { } encounter)
         {
             var command = CampaignBattleCommand.Confirm;

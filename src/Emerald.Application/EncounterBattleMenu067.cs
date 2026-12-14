@@ -104,6 +104,16 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
             {
                 _selection=0;
                 if(_action==0){_phase="Moves";_move=0;_megaSelected=false;}
+                else if (_action == 1 && !battle.BagAllowed)
+                {
+                    _phase = "Message";
+                    _message = "The Bag is unavailable in this battle.";
+                }
+                else if (_action == 2 && !battle.PartySwitchAllowed)
+                {
+                    _phase = "Message";
+                    _message = "Switching is not allowed in this battle.";
+                }
                 else if(_action==1)_phase="Bag";
                 else if(_action==2){_phase="Party";_partyMenu005=new(battle.Party,false,ownerIdentity,playerName,avatar);}
                 else Execute(EncounterActionKind.Run);
@@ -221,6 +231,8 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
             if(result.Accepted&&result.Presentation006 is {} presentation)_capture006=presentation;
             string name = battle.Party.Active?.Nickname ?? battle.Battle.Player.GetSpeciesFacts().Name;
             _message=!result.Accepted?result.Reason:result.Capture is {} capture?CaptureOutcomeMessage006(capture):result.Escape is {} escape?escape.Success?"Got away safely!":"Can't escape!":kind==EncounterActionKind.Move?$"{name} used {MoveCatalog.Get(result.Turn?.Player.Move??move).Name}!":kind==EncounterActionKind.Item?"Used the item!":kind is EncounterActionKind.LearnMove or EncounterActionKind.DeclineMove?"Move learning completed.":"Go, "+name+"!";
+            if (result is { Accepted: true, Outcome: EncounterOutcome.OpponentEscaped })
+                _message = result.Reason;
             if(result.Accepted&&result.Turn is {} turn&&kind==EncounterActionKind.Move&&!turn.Player.Executed)
                 _message=turn.Player.LoafedAround?$"{name} is loafing around!":turn.Player.Recharged?$"{name} must recharge!":turn.Player.PreventedByFlinch?$"{name} flinched!":turn.Player.PreventedByDisable?"That move is disabled!":turn.Player.PreventedByTaunt?"Taunt prevented that move!":$"{name} couldn't move!";
             if(result.Accepted&&kind is EncounterActionKind.SendCapturedToPc or EncounterActionKind.SwapCapturedIntoParty)_message="Caught POKéMON placed safely.";

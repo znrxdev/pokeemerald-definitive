@@ -13,6 +13,33 @@ public sealed class NativeWildBattleTests
     private const ushort Zigzagoon = (ushort)SpeciesId.Zigzagoon;
     private static string Fixture => Path.Combine(AppContext.BaseDirectory, "ForgeCampaign");
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OpponentDepartureResumesOnlyTheSelectedBranch(bool separate)
+    {
+        var game = Prepare([
+            new WildBattleAction(Zigzagoon, 2, AllowEscape: false, FleeOnLowPlayerHp: true,
+                OnEscape: [new SetFlagAction("shared")],
+                OnOpponentFlee: separate ? [new SetFlagAction("opponent")] : null),
+            new SetFlagAction("finished")
+        ]);
+        AddLead(game, 5, MoveId.Harden);
+        game.Party.UpdateSlot(0, mon => mon with { CurrentHp = 1 });
+        Interact(game);
+        Command(game, CampaignBattleCommand.Confirm);
+        Command(game, CampaignBattleCommand.Confirm);
+        Assert.Equal(EncounterOutcome.OpponentEscaped, game.WildBattle!.Outcome);
+        Assert.DoesNotContain(Flag("finished"), game.WorldSnapshot.Flags);
+        FinishBattle(game);
+        game.Tick(null);
+        game.Tick(null);
+        Assert.Equal(separate, game.WorldSnapshot.Flags.Contains(Flag("opponent")));
+        Assert.Equal(!separate, game.WorldSnapshot.Flags.Contains(Flag("shared")));
+        Assert.Contains(Flag("finished"), game.WorldSnapshot.Flags);
+        Assert.False(game.Events!.IsActive);
+    }
+
     [Fact]
     public void VictoryGivesExperienceAndOnlyResumesAfterResultAndNeutralInput()
     {

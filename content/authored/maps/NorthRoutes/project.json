@@ -3006,22 +3006,268 @@
           "id": "Route101_EventScript_BirchsBag",
           "actions": [
             {
-              "action": "chooseStarter"
-            }
-          ],
-          "campaignScript": "Route101_EventScript_BirchsBag",
-          "scene": {
-            "lines": {
-              "Route101_Text_YouSavedMe": "PROF. BIRCH: Whew\u2026\\pI was in the tall grass studying wild\\nPOK\u00E9MON when I was jumped.\\pYou saved me.\\nThanks a lot!\\pOh?\\pHi, you\u0027re {PLAYER}{KUN}!\\pThis is not the place to chat, so come\\nby my POK\u00E9MON LAB later, okay?"
+              "action": "if",
+              "condition": {
+                "type": "variable",
+                "variable": "VAR_ROUTE101_STATE",
+                "operator": "notEqual",
+                "value": 2
+              },
+              "then": [
+                {
+                  "action": "end"
+                }
+              ]
             },
-            "walks": {
-              "Route101_Movement_BirchApproachPlayer": [
+            {
+              "action": "if",
+              "condition": {
+                "type": "partyCount",
+                "operator": "notEqual",
+                "value": 0
+              },
+              "then": [
+                {
+                  "action": "end"
+                }
+              ]
+            },
+            {
+              "action": "if",
+              "condition": {
+                "type": "hasReceivedPokemon",
+                "receipt": "first-partner"
+              },
+              "then": [
+                {
+                  "action": "end"
+                }
+              ]
+            },
+            {
+              "action": "facePlayer",
+              "actor": "LOCALID_3"
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_SYS_POKEMON_GET",
+              "value": true
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_RESCUED_BIRCH",
+              "value": true
+            },
+            {
+              "action": "fadeScreen",
+              "out": true
+            },
+            {
+              "action": "setActorVisible",
+              "actor": "LOCALID_ROUTE101_ZIGZAGOON",
+              "visible": false
+            },
+            {
+              "action": "setActorPosition",
+              "actor": "PLAYER",
+              "position": {
+                "x": 6,
+                "y": 13
+              }
+            },
+            {
+              "action": "move",
+              "actor": "PLAYER",
+              "path": [],
+              "finishFacing": "left"
+            },
+            {
+              "action": "choosePokemon",
+              "options": [
+                {
+                  "id": "treecko",
+                  "species": 252,
+                  "level": 5,
+                  "actions": [
+                    {
+                      "action": "givePokemon",
+                      "species": 252,
+                      "level": 5,
+                      "receipt": "first-partner"
+                    },
+                    {
+                      "action": "setVariable",
+                      "variable": "VAR_STARTER_MON",
+                      "value": 0
+                    },
+                    {
+                      "action": "setVariable",
+                      "variable": "VAR_RESULT",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "torchic",
+                  "species": 255,
+                  "level": 5,
+                  "actions": [
+                    {
+                      "action": "givePokemon",
+                      "species": 255,
+                      "level": 5,
+                      "receipt": "first-partner"
+                    },
+                    {
+                      "action": "setVariable",
+                      "variable": "VAR_STARTER_MON",
+                      "value": 1
+                    },
+                    {
+                      "action": "setVariable",
+                      "variable": "VAR_RESULT",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "mudkip",
+                  "species": 258,
+                  "level": 5,
+                  "actions": [
+                    {
+                      "action": "givePokemon",
+                      "species": 258,
+                      "level": 5,
+                      "receipt": "first-partner"
+                    },
+                    {
+                      "action": "setVariable",
+                      "variable": "VAR_STARTER_MON",
+                      "value": 2
+                    },
+                    {
+                      "action": "setVariable",
+                      "variable": "VAR_RESULT",
+                      "value": 2
+                    }
+                  ]
+                }
+              ],
+              "initialSelection": 1
+            },
+            {
+              "action": "wildBattle",
+              "species": 263,
+              "level": 2,
+              "allowCapture": false,
+              "allowEscape": false,
+              "allowBag": false,
+              "allowPartySwitch": false,
+              "firstBattle": true,
+              "fleeOnLowPlayerHp": true,
+              "onLoss": []
+            },
+            {
+              "action": "sceneMusic",
+              "persist": true
+            },
+            {
+              "action": "fadeScreen",
+              "out": false
+            },
+            {
+              "action": "move",
+              "actor": "LOCALID_ROUTE101_BIRCH",
+              "path": [
                 {
                   "direction": "right",
                   "tiles": 1
                 }
               ]
+            },
+            {
+              "action": "campaignMessage",
+              "textId": "Route101_Text_YouSavedMe"
+            },
+            {
+              "action": "healParty"
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE",
+              "value": true
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH",
+              "value": false
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG",
+              "value": true
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_BIRCH_LAB_STATE",
+              "value": 2
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_ROUTE101_STATE",
+              "value": 3
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_HIDE_MAP_NAME_POPUP",
+              "value": false
+            },
+            {
+              "action": "ifVariable",
+              "variable": "$playerGender",
+              "value": 0,
+              "then": [
+                {
+                  "action": "setFlag",
+                  "flag": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM",
+                  "value": true
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "setFlag",
+                  "flag": "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "action": "campaignWarp",
+              "map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
+              "position": {
+                "x": 6,
+                "y": 5
+              }
             }
+          ],
+          "story": {
+            "flags": [
+              "FLAG_SYS_POKEMON_GET",
+              "FLAG_RESCUED_BIRCH",
+              "FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE",
+              "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH",
+              "FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG",
+              "FLAG_HIDE_MAP_NAME_POPUP",
+              "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM",
+              "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM"
+            ],
+            "variables": [
+              "VAR_STARTER_MON",
+              "VAR_RESULT",
+              "VAR_BIRCH_LAB_STATE",
+              "VAR_ROUTE101_STATE"
+            ]
           }
         },
         {

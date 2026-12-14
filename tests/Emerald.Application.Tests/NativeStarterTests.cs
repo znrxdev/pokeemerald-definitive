@@ -24,6 +24,76 @@ public sealed class NativeStarterTests
         }
     }
 
+    [Theory]
+    [InlineData(0, SpeciesId.Treecko)]
+    [InlineData(1, SpeciesId.Torchic)]
+    [InlineData(2, SpeciesId.Mudkip)]
+    public void NormalOpeningAcquiresExactlyOnePartnerThroughTheNativeEncounter(int index, SpeciesId species)
+    {
+        var original = ForgeWorkspace.Open(Path.Combine(NorthRoutesFolder, "project.json"));
+        var source = LegalNewGameTests.Content();
+        var world = NativeWorldAdapter.Adapt(original.Project, original.Fingerprint, source.Maps.Maps, source.Events, scopeProgressToPackage: true);
+        var game = NewGameSessionFactory.Create(world.Maps, world.Events, new("HOENN", PlayerAvatar.May),
+            source.Reset, source.Scripts, source.Doors, _ => new(true, "Test campaign resources"),
+            new(TextSpeed.Instant), 1, new WorldClock(() => 0));
+        var events = game.Events!;
+        var replay = new StoryReplay066(PlayerAvatar.May, rescue: true, battle: true, starter: index);
+        uint? pid = null;
+        uint? experience = null;
+        bool inspectedPicker = false;
+        for (int tick = 0; tick < 8000 && !replay.Complete(game); tick++)
+        {
+            var d = replay.Decide(game);
+            if (d.SourceAnswer is { } answer && events.Choice is { } c)
+                events.SelectChoice(c.ExecutionId, c.Revision, answer);
+            else if (d.CancelNickname && events.Nickname is { } n)
+                events.SubmitNickname(n.ExecutionId, null);
+            else if (d.BattleCommand is { } command)
+            {
+                if (events.PokemonSelection is { } picker)
+                {
+                    Assert.Null(events.StarterBattle?.Snapshot);
+                    Assert.Equal(0, game.Party.Count);
+                    Assert.False(picker.CanCancel);
+                    if (!inspectedPicker)
+                    {
+                        Assert.Equal(1, picker.Selection);
+                        Assert.True(events.SubmitPokemonSelection(picker.ExecutionId, picker.Revision, CampaignBattleCommand.Cancel).Accepted);
+                        Assert.NotNull(events.PokemonSelection);
+                        inspectedPicker = true;
+                        continue;
+                    }
+                    Assert.True(events.SubmitPokemonSelection(picker.ExecutionId, picker.Revision, command).Accepted);
+                }
+                else if (game.WildMenu?.Snapshot is { } view)
+                {
+                    Assert.Null(events.StarterBattle?.Snapshot);
+                    Assert.Equal(index, game.WorldSnapshot.Vars["VAR_STARTER_MON"]);
+                    Assert.Equal(species, game.Party.Active!.Pokemon.Species);
+                    Assert.Equal(1, game.Party.Count);
+                    pid ??= game.Party.Active.Personality;
+                    experience = game.Party.Active.Pokemon.Experience;
+                    Assert.True(game.SubmitWildCommand(view.ExecutionId, view.Revision, command));
+                }
+                else Assert.Fail("Unexpected encounter owner");
+            }
+            else if (d.Confirm && events.Clock.Snapshot is not null) events.Clock.Confirm();
+            else if (d.Confirm || d.Interact) EventProductCommands.Activate(game);
+            game.Tick(d.Direction);
+            Assert.False(events.Snapshot.LastResult.StartsWith("EventFailed"), events.Snapshot.LastResult);
+        }
+        Assert.True(replay.Complete(game), System.Text.Json.JsonSerializer.Serialize(new { events.Snapshot, events.SceneDarkness,
+            pid, game.WildOwnsInput, game.WildRequiresNeutralInput, game.WildFailure, game.Party.Count, last = events.Signals.TakeLast(3) }));
+        Assert.True(inspectedPicker);
+        Assert.NotNull(pid);
+        Assert.Equal(pid, game.Party.Active!.Personality);
+        Assert.Equal(experience, game.Party.Active.Pokemon.Experience);
+        Assert.Equal(game.GameState.PlayerIdentity!.OriginalTrainerId, game.Party.Active.OriginalTrainerId);
+        Assert.Equal(index, game.WorldSnapshot.Vars["VAR_STARTER_MON"]);
+        Assert.Equal(unchecked((int)pid.Value), game.WorldSnapshot.Vars["forge:pokemon:campaign-route101:first-partner"]);
+        Assert.Equal(1, game.Party.Count);
+    }
+
     private static NativeProject StarterOnlyProject()
     {
         var original = ForgeWorkspace.Open(Path.Combine(NorthRoutesFolder, "project.json")).Project;
@@ -111,19 +181,30 @@ public sealed class NativeStarterTests
     }
 
     [Fact]
-    public void LinkedBagKeepsOriginalPreparationAndExitAtTheSameAddresses()
+    public void NativeBagOwnsSelectionAcquisitionEncounterAndLabExit()
     {
         var original = ForgeWorkspace.Open(Path.Combine(NorthRoutesFolder, "project.json"));
         var history = LegalNewGameTests.Content();
-        var linked = NativeWorldAdapter.Adapt(original.Project, original.Fingerprint, history.Maps.Maps, history.Events);
-        var fallback = history.Events.PrepareScript(ChooseStarterAction.EventId);
+        var stories = original.Project.Maps.SelectMany(map => map.Events)
+            .Where(entry => entry.Story is not null).Select(entry => entry.Id).ToHashSet();
+        Assert.Contains(ChooseStarterAction.EventId, stories);
+        string root = Path.GetFullPath(Path.Combine(NorthRoutesFolder, "../../../.."));
+        var filtered = HistoricalCampaign.Load(
+            file => File.ReadAllBytes(Path.Combine(root, "src/Emerald.Godot/Events", file)), stories);
+        Assert.DoesNotContain(filtered.Merged.Events, entry => entry.Id == ChooseStarterAction.EventId);
+        Assert.DoesNotContain(filtered.Bundles.SelectMany(bundle => bundle.Events), entry => entry.Id == ChooseStarterAction.EventId);
+        var linked = NativeWorldAdapter.Adapt(original.Project, original.Fingerprint, history.Maps.Maps, filtered.CreateCatalog());
         var compiled = linked.Events.PrepareScript(ChooseStarterAction.EventId);
-        Assert.Equal(fallback.Operations, compiled.Operations);
-        int slot = Array.FindIndex(compiled.Operations.ToArray(), op =>
-            op is { Code: EventOpCode.Special, Argument: "ChooseStarter" });
-        Assert.True(slot > 0);
-        Assert.EndsWith($"/{ChooseStarterAction.EventId}/0", compiled.ActionSource(slot));
-        Assert.All(Enumerable.Range(0, slot).Select(compiled.ActionSource), path => Assert.EndsWith("/scene", path));
+        Assert.StartsWith("forge://", compiled.SourcePath);
+        Assert.DoesNotContain(compiled.Operations, op => op.Argument == "ChooseStarter");
+        var selection = Assert.Single(compiled.Operations, op => op.Code == EventOpCode.AuthoredChoosePokemon);
+        Assert.Null(selection.PokemonMenu!.CancelTarget);
+        Assert.Equal(1, selection.PokemonMenu.InitialSelection);
+        Assert.Equal(3, compiled.Operations.Count(op => op.Code == EventOpCode.AuthoredGivePokemon));
+        var battle = Assert.Single(compiled.Operations, op => op.Code == EventOpCode.AuthoredWildBattle);
+        Assert.True(battle.WildBattle!.Request is { AllowEscape: false, AllowCapture: false, AllowBag: false,
+            AllowPartySwitch: false, FleeOnLowPlayerHp: true, FirstBattle: true, ContinueOnLoss: true });
+        Assert.Contains(compiled.Operations, op => op.Code == EventOpCode.WarpToPosition);
     }
 
     [Fact]

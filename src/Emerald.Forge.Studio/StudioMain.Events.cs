@@ -18,7 +18,7 @@ public sealed partial class StudioMain
     {
         GivePokemon, NicknamePokemon, ChoosePokemon, WildBattle, CameraMove, CameraFocus, CameraRestore, PositionActor, Door, FadeScreen, Transfer, Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
         FaceActor, FacePlayer, RestoreFacing, Emote, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
-        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter, CampaignMessage
+        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter, CampaignMessage, CampaignWarp
     }
 
     private ConfirmationDialog _eventDialog = null!;
@@ -300,12 +300,15 @@ public sealed partial class StudioMain
         int campaign = _eventActionType.GetItemIndex((int)EventActionKind.CampaignBattle);
         int starter = _eventActionType.GetItemIndex((int)EventActionKind.CheckStarter);
         int chooseStarter = _eventActionType.GetItemIndex((int)EventActionKind.ChooseStarter);
-        bool canChooseStarter = ActiveMap is { } map && _eventOriginal is { } entry && ChooseStarterAction.CanUse(map, entry);
+        bool canChooseStarter = _eventBranches.Count == 0 && _eventDraft.Length == 0 &&
+            ActiveMap is { } map && _eventOriginal is { } entry && ChooseStarterAction.CanUse(map, entry);
         _eventActionType.SetItemDisabled(chooseStarter, !canChooseStarter);
         _eventActionType.SetItemTooltip(chooseStarter, canChooseStarter
             ? Tr("Open the campaign starter selection.")
-            : Tr("Available in the bound campaign starter event."));
+            : Tr("Legacy selection requires an empty starter event. Use Choose Pokémon for native branches."));
         _eventActionType.SetItemDisabled(_eventActionType.GetItemIndex((int)EventActionKind.CampaignMessage), _eventOriginal?.Story is null);
+        _eventActionType.SetItemDisabled(_eventActionType.GetItemIndex((int)EventActionKind.CampaignWarp),
+            _eventOriginal?.Story is null || _eventBranches.Count > 0 || actions.Any(action => action is CampaignWarpAction));
         _eventActionType.SetItemDisabled(campaign, _eventOriginal?.Story is null);
         _eventActionType.SetItemDisabled(starter, _eventOriginal?.Story?.Variables?.Contains("VAR_STARTER_MON") != true);
         if (_eventActionType.Selected >= 0 && _eventActionType.IsItemDisabled(_eventActionType.Selected))
@@ -359,6 +362,7 @@ public sealed partial class StudioMain
             EventActionKind.Door => new DoorAction(FirstDoorTile(EventMap), true),
             EventActionKind.FadeScreen => new FadeScreenAction(true),
             EventActionKind.Transfer => NewTransfer(),
+            EventActionKind.CampaignWarp => new CampaignWarpAction("MAP_", default),
             EventActionKind.SceneMusic => new SceneMusicAction(),
             EventActionKind.EndEvent => new EndEventAction(),
             EventActionKind.SetFlag => new SetFlagAction(""),
@@ -386,8 +390,9 @@ public sealed partial class StudioMain
             EventActionKind.GiveItem => new GiveItemAction((ushort)ItemId.Potion, 1),
             _ => new HealPartyAction()
         };
-        SetEventActions([.. actions, action]);
-        RefreshEventActions(actions.Length);
+        int insertion = actions is [.., CampaignWarpAction] ? actions.Length - 1 : actions.Length;
+        SetEventActions([.. actions[..insertion], action, .. actions[insertion..]]);
+        RefreshEventActions(insertion);
     }
 
     private void MoveEventAction(int offset)
@@ -425,14 +430,14 @@ public sealed partial class StudioMain
         _eventPropertiesScroll.CustomMinimumSize = new Vector2(0, actions.ElementAtOrDefault(index) switch
         {
             IfAction or RemoveItemAction => 280,
-            ChoiceAction => 300,
+            ChoiceAction or ChoosePokemonAction or WildBattleAction => 300,
             ParallelMovementAction => 294,
             MoveActorAction => 252,
             _ => 158
         });
         _eventPropertiesScroll.ScrollVertical = 0;
-        _eventUp.Disabled = index <= 0;
-        _eventDown.Disabled = index < 0 || index + 1 >= actions.Length;
+        _eventUp.Disabled = index <= 0 || actions[index] is CampaignWarpAction;
+        _eventDown.Disabled = index < 0 || index + 1 >= actions.Length || actions[index + 1] is CampaignWarpAction;
         _eventDeleteAction.Disabled = index < 0 || _eventOriginal?.CampaignScript is not null;
         if (index < 0)
         {
@@ -521,6 +526,13 @@ public sealed partial class StudioMain
                 break;
             case FadeScreenAction fade:
                 EventBoolean("Fade out", fade.Out, value => UpdateEventAction<FadeScreenAction>(index, action => action with { Out = value }));
+                break;
+            case CampaignWarpAction warp:
+                EventText("Campaign map ID", warp.Map,
+                    value => UpdateEventAction<CampaignWarpAction>(index, action => action with { Map = value }));
+                EventPosition(warp.Position,
+                    point => UpdateEventAction<CampaignWarpAction>(index, action => action with { Position = point }));
+                _eventProperties.AddChild(TextLabel(Tr("Ends this event at the destination. New actions go before this warp."), 12, StudioTheme.Muted));
                 break;
             case WarpAction transfer:
                 BuildTransferEditor(index, transfer);
@@ -842,6 +854,7 @@ public sealed partial class StudioMain
         EventBranchKind.Win => Tr("Victory"),
         EventBranchKind.Loss => Tr("Defeat"),
         EventBranchKind.Escape => Tr("Escape"),
+        EventBranchKind.OpponentFlee => Tr("Opponent fled"),
         EventBranchKind.Capture => Tr("Capture"),
         EventBranchKind.Option => Tr("Option · {0}").FormatWith(optionId ?? ""),
         _ => Tr("Bag full")
@@ -858,6 +871,7 @@ public sealed partial class StudioMain
         EventActionKind.ChoosePokemon => Tr("Choose Pokémon"),
         EventActionKind.WildBattle => Tr("Wild battle"),
         EventActionKind.CampaignMessage => Tr("Campaign message"),
+        EventActionKind.CampaignWarp => Tr("Warp to campaign map"),
         EventActionKind.CloseDialogue => Tr("Close dialogue"),
         EventActionKind.CameraMove => Tr("Move camera"),
         EventActionKind.CameraFocus => Tr("Focus camera on actor"),
@@ -914,6 +928,7 @@ public sealed partial class StudioMain
         SetActorPositionAction place => Tr("Place · {0} · {1}, {2}").FormatWith(place.Actor, place.Position.X, place.Position.Y),
         DoorAction door => Tr("{0} · {1}, {2}").FormatWith(door.Open ? Tr("Open door") : Tr("Close door"), door.At.X, door.At.Y),
         FadeScreenAction fade => fade.Out ? Tr("Fade out") : Tr("Fade in"),
+        CampaignWarpAction warp => Tr("Campaign warp · {0} · {1}, {2}").FormatWith(warp.Map, warp.Position.X, warp.Position.Y),
         WarpAction transfer => Tr("Transfer · {0}").FormatWith(transfer.Map),
         SceneMusicAction music => music.Track is null ? Tr("Restore map music") : Tr("Scene music · {0}").FormatWith(music.Track),
         SetFlagAction flag => Tr("Set flag · {0} = {1}").FormatWith(flag.Flag, flag.Value),

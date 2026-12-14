@@ -96,17 +96,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
         // Validate the whole supported content slice before acquiring a Pokémon or consuming RNG.
         var species=SpeciesForChoice(_starter);_=CampaignBattleRules066.InitialMoves(species,5);_=CampaignBattleRules066.InitialMoves(SpeciesId.Zigzagoon,2);
         var pending=Random;
-        var player=CampaignBattleRules066.Create(species,5,ref pending) with {OriginalTrainerId=state.PlayerIdentity!.OriginalTrainerId};
-        if (state.CampaignServices005 is not null)
-        {
-            // The preceding source boundary requires Route 101. MAPSEC_ROUTE_101 is 16.
-            player = player with
-            {
-                Pokerus = 0, // freshly created source mon, not an inferred legacy byte
-                Origin005 = new(world.PlayerName, checked((byte)world.PlayerGender), 5, 16,
-                    3, 1, SpeciesCatalog.Get(species).Friendship, 0, 0, false, false)
-            };
-        }
+        var player = PartyAcquisition.Prepare(state, world, species, 5, ref pending);
         var opponent=CampaignBattleRules066.Create(SpeciesId.Zigzagoon,2,ref pending);
         // The scripted wild creation uses OTID_STRUCT_PLAYER_ID and the fresh
         // zero modifier. This presentation projection never draws another PID.
@@ -114,8 +104,9 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
         var candidate=new PartyState();candidate.Add(player);candidate.SelectActive(0);
         _=new PartyBattleSession(candidate,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),deferVictoryRewards:true,criticalOptions:new(FirstBattle:true));
         Random=pending;_opponentShiny002=opponentShiny;
-        Party.Add(player);Party.SelectActive(0);world.SetVar("VAR_STARTER_MON",_starter);world.SetVar("VAR_RESULT",_starter);
-        state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterCaught(species);
+        PartyAcquisition.Add(state, player);
+        world.SetVar("VAR_STARTER_MON", _starter);
+        world.SetVar("VAR_RESULT", _starter);
         state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterSeen(opponent.Pokemon.Species);
         _battle=new(Party,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),deferVictoryRewards:true,criticalOptions:new(FirstBattle:true));
         _phase="Actions";_message="Wild ZIGZAGOON appeared!";LastOutcome=null;

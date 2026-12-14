@@ -175,6 +175,40 @@ public sealed class NativePokemonEventsTests
         Assert.DoesNotContain(Flag("named"), aborted.WorldSnapshot.Flags);
     }
 
+    [Theory]
+    [InlineData(SpeciesId.Treecko)]
+    [InlineData(SpeciesId.Torchic)]
+    [InlineData(SpeciesId.Mudkip)]
+    public void CampaignAcquisitionPreservesOpeningGenerationAndLeavesEncounterToCaller(SpeciesId species)
+    {
+        var world = new WorldState("MAP_ROUTE101", 6, 13, Facing.Left, LegalNewGameTests.Content().Maps);
+        world.SetPlayerIdentity("TEST", 1);
+        world.MarkFreshNewGame();
+        var state = ApplicationGameState.Empty(42);
+        state.InitializeExplicitDiagnosticIdentity(0xAABBCCDD);
+        state.CampaignServices005 = new(state.Party) { Acquisition006 = CampaignAcquisitionState006.Fresh() };
+        var party = new AuthoredPartyEvents(state, world, new(state.Party));
+
+        var expectedRandom = state.Random;
+        var expected = CampaignBattleRules066.Create(species, 5, ref expectedRandom);
+        Assert.True(party.TryGivePokemon((ushort)species, 5, Receipt));
+        var member = Assert.IsType<PartyPokemon>(state.Party.Active);
+        Assert.Equal(expected.Personality, member.Personality);
+        Assert.Equal(expected.Pokemon, member.Pokemon);
+        Assert.Equal(expected.Moves.ToArray(), member.Moves.ToArray());
+        Assert.Equal(expected.CurrentHp, member.CurrentHp);
+        Assert.Equal(0xAABBCCDD, member.OriginalTrainerId);
+        Assert.Equal(new PokemonOrigin005("TEST", 1, 5, 16, 3, 1, SpeciesCatalog.Get(species).Friendship,
+            0, 0, false, false), member.Origin005);
+        Assert.Equal((byte)0, member.Pokerus);
+        Assert.Equal(member.Personality, party.ReceivedPokemon(Receipt));
+        Assert.Contains(species, state.CampaignServices005.Acquisition006.Pokedex!.Caught);
+        Assert.False(world.Vars.ContainsKey("VAR_STARTER_MON"));
+        Assert.False(party.TryGivePokemon((ushort)species, 5, Receipt));
+        Assert.Equal(1, state.Party.Count);
+        Assert.Equal(expectedRandom.Capture(), state.RandomState);
+    }
+
     [Fact]
     public void CampaignGiftUsesThePlayerTrainerIdentityAndRegistersAcquisition()
     {

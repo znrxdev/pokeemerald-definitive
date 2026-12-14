@@ -89,8 +89,9 @@ Todas las filas admiten JSON directo. La validación compartida controla el docu
 | choice | Sí | Events | map put-event, map set-dialogue con option:<id> | De dos a cinco opciones con IDs únicos. Cancelar usa la opción configurada |
 | setActorPosition | Sí | Events | map put-event | NPC del proyecto o heredado registrado en el mapa. Casilla local representada, con salida válida y restitución si queda en terreno bloqueado |
 | choosePokemon | Sí | Events | map put-event, map set-dialogue con option:<id> e ifCancelled | De uno a tres candidatos con IDs estables, especie y nivel. La rama determina el efecto |
-| wildBattle | Sí | Events | map put-event, map set-dialogue con onWin, onLoss, onEscape y onCapture | Combate individual con equipo utilizable, permisos de huida y captura, resultados después de confirmar la presentación |
-| chooseStarter | Sí | Events | map put-event | Disponible en la interacción nativa con la mochila de Ruta 101. Usa el selector y los resultados de campaña vigentes |
+| wildBattle | Sí | Events | map put-event, map set-dialogue con onWin, onLoss, onEscape, onOpponentFlee y onCapture | Combate individual con equipo utilizable, permisos de huida y captura, resultados después de confirmar la presentación |
+| chooseStarter | Sí | Events | map put-event | Compatibilidad con proyectos anteriores. NorthRoutes usa choosePokemon, givePokemon y wildBattle |
+| campaignWarp | Sí | Events | map put-event | Última acción de historia. Entrega la llegada al mapa de campaña y sus callbacks |
 | trainerBattle, awardBadge, equipo local y detección | Sí | Events, Battles, Actors | project put-trainer, map put-actor, map put-event | Equipo individual. Medalla condicionada a victoria |
 | campaignBattle | Sí | Events | map put-event, catalog trainers | Equipo integrado por símbolo, sin redefinirlo |
 | onTransition | Sí | Editor de entrada | map entry | Mapa adaptado, posiciones y símbolos válidos. Se conserva la tabla de callbacks |

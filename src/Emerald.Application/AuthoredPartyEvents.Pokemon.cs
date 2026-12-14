@@ -24,13 +24,25 @@ internal sealed partial class AuthoredPartyEvents
         if (ReceivedPokemon(receipt).HasValue || Count >= PartyState.MaxPartySize)
             return false;
 
-        var owner = state.PlayerIdentity;
-        if (world.IsFreshNewGame && owner is null)
+        if (world.IsFreshNewGame && (state.PlayerIdentity is null || state.IsPlayerIdentityInitializationPending))
             return false;
 
-        var species = (SpeciesId)speciesId;
-        var storage = state.CampaignServices005?.Storage;
         var random = state.Random;
+        var member = PartyAcquisition.Prepare(state, world, (SpeciesId)speciesId, level, ref random);
+        PartyAcquisition.Add(state, member);
+        world.SetVar(receipt, unchecked((int)member.Personality));
+        state.Random = random;
+        return true;
+    }
+}
+
+// Keep generation on the caller's candidate RNG until it has validated any dependent encounter.
+internal static class PartyAcquisition
+{
+    public static PartyPokemon Prepare(ApplicationGameState state, WorldState world, SpeciesId species,
+        byte level, ref Sfc32Random random)
+    {
+        var storage = state.CampaignServices005?.Storage;
         PartyPokemon member;
         do
         {
@@ -39,7 +51,7 @@ internal sealed partial class AuthoredPartyEvents
         while (state.Party.Slots.Any(other => other?.Personality == member.Personality) ||
             storage?.Contains(member.Personality) == true);
 
-        if (world.IsFreshNewGame && owner is not null)
+        if (world.IsFreshNewGame && state.PlayerIdentity is { } owner)
         {
             ushort location = CampaignSummaryMetadata005.Instance.LocationId(world.Maps.Find(world.CurrentMap)) ?? ushort.MaxValue;
             member = (member with
@@ -51,14 +63,14 @@ internal sealed partial class AuthoredPartyEvents
             }).Validate();
         }
 
+        return member;
+    }
+
+    public static void Add(ApplicationGameState state, PartyPokemon member)
+    {
         int slot = state.Party.Add(member);
         if (state.Party.ActiveSlot < 0)
             state.Party.SelectActive(slot);
-        state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterCaught(species);
-
-        // The saved world record is both the receipt and the stable identity of its Pokémon.
-        world.SetVar(receipt, unchecked((int)member.Personality));
-        state.Random = random;
-        return true;
+        state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterCaught(member.Pokemon.Species);
     }
 }
