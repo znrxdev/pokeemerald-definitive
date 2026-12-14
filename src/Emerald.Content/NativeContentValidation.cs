@@ -435,6 +435,18 @@ public static partial class NativeContentValidation
             string location = $"{at}/{index}";
             switch (actions[index])
             {
+                case IfAction test:
+                    ValidateCondition(test.Condition, location + "/condition", trainers, error);
+                    ValidateActions(test.Then, location + "/then", actors, trainers, error, depth + 1, ref budget, story);
+                    if (test.Otherwise is { } alternate)
+                        ValidateActions(alternate, location + "/otherwise", actors, trainers, error, depth + 1, ref budget, story);
+                    break;
+                case RemoveItemAction removal:
+                    if (removal.Item == 0 || !Enum.IsDefined((ItemId)removal.Item) || removal.Quantity == 0)
+                        error("remove-item", location, "Choose a valid item and a positive quantity.");
+                    if (removal.IfInsufficient is { } failed)
+                        ValidateActions(failed, location + "/ifInsufficient", actors, trainers, error, depth + 1, ref budget, story);
+                    break;
                 case EmoteAction emote:
                     if (emote.Actor != "PLAYER" && (emote.Actor is null || !actors.ContainsKey(emote.Actor)))
                         error("emote-actor", location + "/actor", $"Unknown expression target '{emote.Actor}'. Choose PLAYER or an actor on this map.");
@@ -445,6 +457,10 @@ public static partial class NativeContentValidation
                 case RestoreFacingAction restore when restore.Actor is not null && actors.ContainsKey(restore.Actor):
                 case EndEventAction:
                 case CloseDialogueAction:
+                case JumpLedgeAction jump when Enum.IsDefined(jump.Direction) &&
+                    (jump.Actor == "PLAYER" ? jump.TurnPlayerAfterTicks is null :
+                        jump.Actor is not null && actors.ContainsKey(jump.Actor) &&
+                        jump.TurnPlayerAfterTicks is null or <= WaitAction.MaxTicks):
                 case SceneMusicAction music when music.Track is null || IsCatalogId(music.Track, "MUS_"):
                 case SayAction { TextId: null, Text: var text } when IsDialogue(text):
                 case SayAction say when story && IsId(say.TextId) && IsText(say.Text, 512):
@@ -477,6 +493,11 @@ public static partial class NativeContentValidation
                     break;
                 case MoveActorAction move:
                     CheckWalk(move, location);
+                    break;
+                case CampaignBattleAction encounter:
+                    if (!story || !Emerald.Battle.SourceTrainerParties099.Symbols.Contains(encounter.Trainer) ||
+                        !IsId(encounter.Defeat))
+                        error("campaign-battle", location, "Choose a known campaign trainer and defeat message in a story event.");
                     break;
                 case TrainerBattleAction battle:
                     if (battle.Trainer is null || !trainers.ContainsKey(battle.Trainer))

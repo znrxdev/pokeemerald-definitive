@@ -1,9 +1,13 @@
 
 namespace Emerald.World;
 
-public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry, AuthoredGiveItem, AuthoredHealParty, AuthoredMove, AuthoredActorVisibility, Emote }
+public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry, AuthoredGiveItem, AuthoredHealParty, AuthoredMove, AuthoredActorVisibility, Emote, BranchUnless, AuthoredRemoveItem }
 public enum SourceComparisonOperator : byte { LessThan, Equal, GreaterThan, LessThanOrEqual, GreaterThanOrEqual, NotEqual }
-public readonly record struct EventOperation(EventOpCode Code, string Argument = "", int Value = 0, string Target = "PLAYER", int Value2 = 0, string Argument2 = "");
+public readonly record struct EventOperation(EventOpCode Code, string Argument = "", int Value = 0, string Target = "PLAYER", int Value2 = 0, string Argument2 = "")
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Emerald.Content.NativeCondition? Condition { get; init; }
+}
 public readonly record struct EventTrace(int Pc, EventOpCode Code, string Argument, WorldEventPhase Phase);
 public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled, SuspendedForDoor, SuspendedForWarp, SuspendedForSpecial, SuspendedForText, SuspendedForSound, SuspendedForEmote }
 
@@ -691,6 +695,17 @@ public sealed class EventScriptExecutor
                     services?.Dialogue.Close();
                     _pc++;
                     break;
+                case EventOpCode.BranchUnless:
+                    if (world is null || op.Condition is null)
+                        throw new InvalidDataException("Missing world or native condition.");
+                    _pc = NativeConditionEvaluator.Matches(op.Condition, world, services?.Authored)
+                        ? _pc + 1 : NativeTarget(op.Target);
+                    break;
+                case EventOpCode.AuthoredRemoveItem:
+                    if (services?.Authored is not { } bag) throw new NotSupportedException("Authored bag unavailable.");
+                    int success = NativeTarget(op.Target);
+                    _pc = bag.TryRemoveItem(checked((ushort)op.Value), checked((ushort)op.Value2)) ? success : _pc + 1;
+                    break;
                 case EventOpCode.AuthoredGiveItem:
                     if (services?.Authored is not { } inventory) throw new NotSupportedException("Authored party service unavailable.");
                     if (inventory.TryGiveItem(checked((ushort)op.Value), checked((ushort)op.Value2),
@@ -715,6 +730,10 @@ public sealed class EventScriptExecutor
         }
         Context.Phase = WorldEventPhase.Completed;
     }
+
+    private int NativeTarget(string target) =>
+        int.TryParse(target, out int offset) && offset >= 0 && offset < _operations.Count
+            ? offset : throw new InvalidDataException($"Invalid native continuation '{target}'.");
 
     private static bool RetainsAcknowledgedMessage(EventOperation next) =>
         next.Code is EventOpCode.CloseMessage or EventOpCode.WaitSe or EventOpCode.WaitMonCry ||

@@ -80,6 +80,13 @@ public static partial class NativeWorldAdapter
             Lower(actions, operations, dialogues, project.Id, key, interaction, packageFingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions);
             operations.Add(new(EventOpCode.ReleaseAll));
             operations.Add(new(EventOpCode.End));
+            foreach (var op in operations)
+                if (op is { Code: EventOpCode.StartTrainerBattle, Value: TrainerBattleEntry.NoIntro })
+                {
+                    if (campaign is null || !op.Argument2.StartsWith(map.CampaignBase + "_Text_", StringComparison.Ordinal))
+                        throw new InvalidDataException($"{location}: choose a defeat message from this campaign map.");
+                    _ = campaign.Dialogue(op.Argument2);
+                }
             if (operations.Count >= 4096) throw new InvalidDataException($"Authored event {key} exceeds the execution budget.");
             programs.Add(new(key, "forge-native-v1", location, 0, packageFingerprint, operations.AsReadOnly(), [])
             {
@@ -200,6 +207,19 @@ public static partial class NativeWorldAdapter
             origin = trainerSight ? $"{location}/trainerSight" : $"{location}/{Address(index)}";
             switch (actions[index])
             {
+                case IfAction test:
+                    Branch(new(EventOpCode.BranchUnless) { Condition = Bind(test.Condition) }, test.Then, test.Otherwise);
+                    break;
+                case RemoveItemAction remove when remove.Item != 0 && Enum.IsDefined((ItemId)remove.Item) && remove.Quantity > 0:
+                    int attempt = operations.Count;
+                    operations.Add(new(EventOpCode.AuthoredRemoveItem, Value: remove.Item, Value2: remove.Quantity));
+                    Lower(remove.IfInsufficient ?? [], operations, dialogues, package, eventKey, origin + "/ifInsufficient",
+                        fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions);
+                    // Un fallo siempre termina el evento antes de alcanzar la recompensa.
+                    operations.Add(new(EventOpCode.ReleaseAll));
+                    operations.Add(new(EventOpCode.End));
+                    operations[attempt] = operations[attempt] with { Target = Address(operations.Count) };
+                    break;
                 case EmoteAction { Expression: EmoteExpression.Exclamation } emote:
                     operations.Add(new(EventOpCode.Emote, Argument: "exclamation", Target: emote.Actor,
                         Value: emote.WaitForCompletion ? 1 : 0));
@@ -217,8 +237,26 @@ public static partial class NativeWorldAdapter
                 case CloseDialogueAction:
                     operations.Add(new(EventOpCode.CloseMessage));
                     break;
+                case CampaignBattleAction encounter when story is not null:
+                    operations.Add(new(EventOpCode.StartTrainerBattle, encounter.Trainer, TrainerBattleEntry.NoIntro, "",
+                        Argument2: encounter.Defeat));
+                    break;
+                case JumpLedgeAction jump:
+                    operations.Add(new(EventOpCode.PlaySe, "SE_LEDGE"));
+                    if (jump.TurnPlayerAfterTicks is { } delay)
+                        StartWalk(new MoveActorAction("PLAYER") { Path = [], StartDelayTicks = delay, FinishFacing = jump.Direction },
+                            origin + "/turnPlayerAfterTicks");
+                    string command = "jump_2_" + ToFacing(jump.Direction).ToString().ToLowerInvariant();
+                    var program = new TimedMovementProgram($"{eventKey}:jump:{Address(operations.Count)}", origin,
+                        fingerprint, [NativeSourceMovementCompiler.DecodeTimed(command)]);
+                    operations.Add(new(EventOpCode.AuthoredMove, Target: jump.Actor, Argument2: JsonSerializer.Serialize(program)));
+                    operations.Add(new(EventOpCode.WaitMovementAll));
+                    break;
                 case SceneMusicAction music:
-                    operations.Add(music.Track is null ? new(EventOpCode.FadeDefaultBgm) : new(EventOpCode.PlayBgm, music.Track));
+                    if (music.Track is null && music.Persist)
+                        operations.Add(new(EventOpCode.SaveBgm, "MUS_DUMMY"));
+                    operations.Add(music.Track is null ? new(EventOpCode.FadeDefaultBgm) :
+                        new(EventOpCode.PlayBgm, music.Track, music.Persist ? 1 : 0));
                     break;
                 case SayAction { TextId: { } id } line when story is not null:
                     if (!id.StartsWith(map.CampaignBase + "_Text_", StringComparison.Ordinal))
@@ -322,6 +360,17 @@ public static partial class NativeWorldAdapter
             for (int pc = first; pc < operations.Count; pc++)
                 sources[pc] ??= origin;
         }
+
+        NativeCondition Bind(NativeCondition condition) => condition switch
+        {
+            FlagCondition flag => new FlagCondition(Flag(flag.Flag)),
+            TrainerDefeatedCondition trainer => new FlagCondition(TrainerDefeatFlag(package, trainer.Trainer)),
+            VariableCondition variable => variable with { Variable = Variable(variable.Variable) },
+            NotCondition not => new NotCondition(Bind(not.Condition)),
+            AllCondition all => new AllCondition(all.Conditions.Select(Bind).ToArray()),
+            AnyCondition any => new AnyCondition(any.Conditions.Select(Bind).ToArray()),
+            _ => condition
+        };
 
         void StartWalk(MoveActorAction move, string at)
         {

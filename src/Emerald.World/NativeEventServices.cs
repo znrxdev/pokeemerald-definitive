@@ -89,6 +89,8 @@ public interface IEventEmotes
 
 public interface IAuthoredPartyEvents
 {
+    ushort CountItem(ushort item);
+    bool TryRemoveItem(ushort item, ushort quantity);
     bool TryGiveItem(ushort item, ushort quantity, string? receipt = null);
     void HealParty();
 }

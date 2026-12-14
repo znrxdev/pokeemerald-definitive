@@ -5,6 +5,11 @@ namespace Emerald.Application;
 
 internal sealed class AuthoredPartyEvents(ApplicationGameState state, WorldState world) : IAuthoredPartyEvents
 {
+    public ushort CountItem(ushort item) => state.Inventory.Count((ItemId)item);
+
+    public bool TryRemoveItem(ushort item, ushort quantity) =>
+        item != 0 && Enum.IsDefined((ItemId)item) && quantity > 0 && state.Inventory.TryRemove((ItemId)item, quantity);
+
     public bool TryGiveItem(ushort item, ushort quantity, string? receipt = null)
     {
         if (receipt is null) return state.Inventory.TryAdd((ItemId)item, quantity);

@@ -2,6 +2,7 @@ using Emerald.Application;
 using Emerald.Battle;
 using Emerald.Core;
 using Emerald.World;
+using Emerald.Forge.Core;
 using System.Text.Json;
 using Xunit;
 namespace Emerald.Application.Tests;
@@ -17,16 +18,83 @@ public sealed class Route103Campaign001Tests
     [InlineData(PlayerAvatar.May, 2)]
     public void LegalOpeningOrdinaryWildMotherHealSourceConnectionsAndActualRivalPersist(PlayerAvatar avatar, int starter)
     {
-        var s = LegalNewGameTests.New(avatar);
+        ExerciseRival(LegalNewGameTests.New(avatar), avatar, starter);
+    }
+
+    [Theory]
+    [InlineData(PlayerAvatar.Brendan, 0)]
+    [InlineData(PlayerAvatar.Brendan, 1)]
+    [InlineData(PlayerAvatar.Brendan, 2)]
+    [InlineData(PlayerAvatar.May, 0)]
+    [InlineData(PlayerAvatar.May, 1)]
+    [InlineData(PlayerAvatar.May, 2)]
+    [InlineData(PlayerAvatar.Brendan, 0, true)]
+    public void NativeRivalKeepsOpeningBattleAndOldaleProgress(PlayerAvatar avatar, int starter, bool loseFirst = false)
+    {
+        var source = LegalNewGameTests.Content();
+        var root = Checkout();
+        var project = ForgeWorkspace.Open(Path.Combine(root.FullName, "content", "authored", "maps", "NorthRoutes", "project.json"));
+        var native = NativeWorldAdapter.Adapt(project.Project, project.Fingerprint, source.Maps.Maps,
+            source.Events, scopeProgressToPackage: true);
+        var program = native.Events.PrepareScript("Route103_EventScript_Rival");
+        Assert.StartsWith("forge://", program.SourcePath);
+        var session = NewGameSessionFactory.Create(native.Maps, native.Events, new("HOENN", avatar),
+            source.Reset, source.Scripts, source.Doors, _ => new(true, "Test campaign resources"),
+            new(TextSpeed.Instant), 1, new WorldClock(() => 0));
+        if (loseFirst)
+        {
+            // Simular una actualización antes del combate con la partida real de la ruta anterior.
+            LegalNewGameTests.SettleTruck(session);
+            session = ExerciseRival(LegalNewGameTests.New(avatar), avatar, starter, session);
+        }
+        else
+        {
+            // Los cuatro accesos comparten el combate y eligen su recorrido al salir.
+            Facing approach = (avatar, starter) switch
+            {
+                (PlayerAvatar.Brendan, 1) => Facing.Right,
+                (PlayerAvatar.May, 0) => Facing.Left,
+                (PlayerAvatar.May, 2) => Facing.Down,
+                _ => Facing.Up
+            };
+            ExerciseRival(session, avatar, starter, approach: approach);
+        }
+        Assert.Contains("FLAG_DEFEATED_RIVAL_ROUTE103", session.WorldSnapshot.Flags);
+        Assert.DoesNotContain("FLAG_HIDE_OLDALE_TOWN_RIVAL", session.WorldSnapshot.Flags);
+    }
+
+    private static TraversalSession ExerciseRival(TraversalSession s, PlayerAvatar avatar, int starter,
+        TraversalSession? migrationTarget = null, Facing approach = Facing.Up)
+    {
+        bool loseFirst = migrationTarget != null;
         var plan = new CampaignRoute103AcceptanceReplay002(avatar, starter);
         var menu = new TrainerBattleMenu098(s.Events!);
-        var stages = new HashSet<string>();
+        bool sawReaction = false;
         bool battle = false;
+        bool recovery = false;
         for (int tick = 0; tick < 150000 && !plan.Complete(s); tick++)
         {
+            if (migrationTarget != null && s.Snapshot.Map == "MAP_ROUTE103" && s.SaveBlockedReason is null)
+            {
+                var checkpoint = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(s));
+                var restored = migrationTarget.CreateGameSaveCandidate(checkpoint, advanceBerryTime002: false);
+                Assert.Equal(s.WorldSnapshot.Position, restored.WorldSnapshot.Position);
+                Assert.Equal(s.GameState.RandomState, restored.GameState.RandomState);
+                s = restored;
+                menu = new TrainerBattleMenu098(s.Events!);
+                migrationTarget = null;
+            }
             var d = plan.Decide(s, menu.Snapshot);
-            stages.Add(d.Stage);
+            if (approach != Facing.Up && s.Snapshot.Map == "MAP_ROUTE103" &&
+                d.Stage is "Source connections to Route103 rival" or "Original rival interaction")
+            {
+                var (x, y) = approach switch { Facing.Left => (11, 3), Facing.Right => (9, 3), _ => (10, 2) };
+                d = s.Snapshot.X != x || s.Snapshot.Y != y ? new(StoryReplay066.Toward(s, x, y)) :
+                    s.Snapshot.Facing != approach ? new(approach) : new(Interact: true);
+            }
             var e = s.Events!;
+            if (e.Snapshot.EventId == "Route103_EventScript_Rival" && e.Emotes.Any(p => p.ObjectId == "LOCALID_ROUTE103_RIVAL"))
+                sawReaction = true;
             if (d.SourceAnswer is { } answer && e.Choice is { } c)
                 e.SelectChoice(c.ExecutionId, c.Revision, answer);
             else if (d.CancelNickname && e.Nickname is { } n)
@@ -38,6 +106,14 @@ public sealed class Route103Campaign001Tests
                 else if (menu.Snapshot is { } t)
                 {
                     battle = true;
+                    // Primer intento solo con movimientos de estado, sin alterar PS ni RNG.
+                    if (loseFirst && !recovery && t.Phase == "Moves")
+                    {
+                        int status = t.Moves.Select((move, slot) => (move, slot))
+                            .First(pair => pair.move.Pp > 0 && MoveCatalog.Get(pair.move.Id).Category == MoveCategory.Status).slot;
+                        command = t.MoveSelection == status ? CampaignBattleCommand.Confirm :
+                            BattleMenuGrid001.Toward(t.MoveSelection, status);
+                    }
                     Assert.True(menu.Handle(t.ExecutionId, t.Revision, command));
                 }
                 else if (e.StarterBattle?.Snapshot is { } starterView)
@@ -48,19 +124,32 @@ public sealed class Route103Campaign001Tests
             else if (d.Confirm || d.Interact)
                 EventProductCommands.Activate(s);
             s.Tick(d.Direction);
+            if (loseFirst && battle && s.RecoveryOwnsInput)
+            {
+                recovery = true;
+                Assert.DoesNotContain("FLAG_DEFEATED_RIVAL_ROUTE103", s.WorldSnapshot.Flags);
+                Assert.DoesNotContain("FLAG_HIDE_ROUTE_103_RIVAL", s.WorldSnapshot.Flags);
+                Assert.NotEqual(1, s.WorldSnapshot.Vars.GetValueOrDefault("VAR_OLDALE_RIVAL_STATE"));
+                Assert.NotEqual(4, s.WorldSnapshot.Vars.GetValueOrDefault("VAR_BIRCH_LAB_STATE"));
+            }
             Assert.Null(s.WildFailure);
             Assert.NotEqual("Blocked", s.Lifecycle?.Phase);
             Assert.False(e.Snapshot.LastResult.StartsWith("EventFailed"), e.Snapshot.LastResult + " stage=" + plan.Stage + " " + JsonSerializer.Serialize(s.Snapshot));
         }
         Assert.True(plan.Complete(s), "stage=" + plan.Stage + " " + JsonSerializer.Serialize(s.Snapshot) + " " + s.Events!.Snapshot.LastResult);
         Assert.True(battle);
+        Assert.True(sawReaction);
+        Assert.Contains(s.Events!.MovementSignals, signal => signal.ObjectId == "LOCALID_ROUTE103_RIVAL" &&
+            signal.Command == "jump_2_down" && signal.Kind == "StepStarted");
+        Assert.Null(migrationTarget);
+        if (loseFirst) Assert.True(recovery);
         Assert.Contains(s.Signals, x => x.Kind == "WildBattleReturned" && x.Detail == "Won");
         Assert.Equal("MAP_ROUTE103", s.Snapshot.Map);
         Assert.Equal(4, s.WorldSnapshot.Vars["VAR_BIRCH_LAB_STATE"]);
         Assert.Equal(1, s.WorldSnapshot.Vars["VAR_OLDALE_RIVAL_STATE"]);
         Assert.Contains("FLAG_HIDE_ROUTE_103_RIVAL", s.WorldSnapshot.Flags);
         Assert.DoesNotContain(s.Actors, a => a.LocalId == "LOCALID_ROUTE103_RIVAL");
-        Assert.Equal(3300u, s.GameState.Wallet.Money);
+        if (!loseFirst) Assert.Equal(3300u, s.GameState.Wallet.Money);
         Assert.Empty(s.GameState.Inventory.Snapshot());
         Assert.Equal(s.GameState.PlayerIdentity!.OriginalTrainerId, s.Party.Active!.OriginalTrainerId);
         var request = s.Events!.TrainerBattles!.Request!;
@@ -85,6 +174,29 @@ public sealed class Route103Campaign001Tests
         Assert.Equal(money, copy.GameState.Wallet.Money);
         Assert.Equal(rng, copy.GameState.RandomState);
         Assert.DoesNotContain(copy.Actors, a => a.LocalId == "LOCALID_ROUTE103_RIVAL");
+        return s;
+    }
+
+    private static DirectoryInfo Checkout()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root != null && !File.Exists(Path.Combine(root.FullName, "content", "authored", "hoenn.json")))
+            root = root.Parent;
+        return root ?? throw new DirectoryNotFoundException("Run campaign tests from a complete checkout.");
+    }
+
+    [Fact]
+    public void NativeRivalDropsHistoricalProgramFromBothViewsButPreservesSharedTexts()
+    {
+        const string id = "Route103_EventScript_Rival";
+        var root = Checkout();
+        var history = HistoricalCampaign.Load(
+            name => File.ReadAllBytes(Path.Combine(root.FullName, "src", "Emerald.Godot", "Events", name)),
+            new HashSet<string> { id });
+        Assert.DoesNotContain(history.Merged.Events, e => e.Id == id);
+        Assert.DoesNotContain(history.Bundles.SelectMany(bundle => bundle.Events), e => e.Id == id);
+        Assert.Contains(history.Merged.Events, e => e.Id == "Route103_OnLoad");
+        Assert.Contains(history.Merged.Dialogues, text => text.Id == "Route103_Text_MayDefeated");
     }
     [Theory]
     [InlineData("TREECKO", 255)]

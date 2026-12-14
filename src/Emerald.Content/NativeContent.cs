@@ -60,11 +60,15 @@ public sealed record NativeConditionalDialogue(string Flag, string Before, strin
 public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, string Variable, ushort Value);
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "action")]
+[JsonDerivedType(typeof(IfAction), "if")]
+[JsonDerivedType(typeof(RemoveItemAction), "removeItem")]
 [JsonDerivedType(typeof(SayAction), "say")]
 [JsonDerivedType(typeof(EmoteAction), "emote")]
 [JsonDerivedType(typeof(FacePlayerAction), "facePlayer")]
 [JsonDerivedType(typeof(RestoreFacingAction), "restoreFacing")]
 [JsonDerivedType(typeof(CloseDialogueAction), "closeDialogue")]
+[JsonDerivedType(typeof(CampaignBattleAction), "campaignBattle")]
+[JsonDerivedType(typeof(JumpLedgeAction), "jumpLedge")]
 [JsonDerivedType(typeof(SceneMusicAction), "sceneMusic")]
 [JsonDerivedType(typeof(EndEventAction), "end")]
 [JsonDerivedType(typeof(SetFlagAction), "setFlag")]
@@ -97,7 +101,17 @@ public sealed record EmoteAction(string Actor, EmoteExpression Expression = Emot
 public sealed record FacePlayerAction(string Actor) : NativeAction;
 public sealed record RestoreFacingAction(string Actor) : NativeAction;
 public sealed record CloseDialogueAction : NativeAction;
-public sealed record SceneMusicAction(string? Track = null) : NativeAction;
+public sealed record CampaignBattleAction(string Trainer, string Defeat) : NativeAction;
+public sealed record JumpLedgeAction(string Actor, [property: JsonRequired] NativeFacing Direction) : NativeAction
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ushort? TurnPlayerAfterTicks { get; init; }
+}
+public sealed record SceneMusicAction(string? Track = null) : NativeAction
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Persist { get; init; }
+}
 public sealed record EndEventAction : NativeAction;
 public sealed record SayAction(string Text) : NativeAction
 {
@@ -312,7 +326,8 @@ public static class NativeContentJson
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        MaxDepth = 32,
+        // Una condición válida puede estar dentro de ocho niveles de acciones.
+        MaxDepth = 48,
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) }
     };
 }

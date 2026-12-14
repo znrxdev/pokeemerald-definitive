@@ -98,7 +98,17 @@ public sealed class HistoricalCampaign
         // Los lotes compartidos aún aportan textos y otros guiones. Validamos la procedencia
         // completa antes de excluir los programas que sustituye el paquete instalado.
         if (nativeStories is { Count: > 0 })
-            merged = merged with { Events = merged.Events.Where(item => !nativeStories.Contains(item.Id)).ToArray() };
+        {
+            // El arranque también conserva los lotes para el reinicio y los centros.
+            // Descarta las operaciones sustituidas de ambas vistas tras validar sus referencias.
+            SourceEventBundle WithoutReplacedPrograms(SourceEventBundle source) =>
+                source.Events.Any(item => nativeStories.Contains(item.Id))
+                    ? source with { Events = source.Events.Where(item => !nativeStories.Contains(item.Id)).ToArray() }
+                    : source;
+            merged = WithoutReplacedPrograms(merged);
+            for (int i = 0; i < bundles.Count; i++)
+                bundles[i] = WithoutReplacedPrograms(bundles[i]);
+        }
 
         string centers = Encoding.UTF8.GetString(ReadResource(manifest.CenterBindings));
         return new(bundles.ToArray(), merged, scripts.ToArray(), centers);

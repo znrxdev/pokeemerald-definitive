@@ -208,6 +208,13 @@ public sealed partial class NativeMovementScheduler
             {
                 var direction=instruction.Direction!.Value;
                 int distance=instruction.Kind==SourceMovementKind.JumpFar?2:1;
+                if (distance == 2 && _authoredStarts.ContainsKey((request.ExecutionId, request.ObjectId)))
+                {
+                    var edge = Destination(current, direction, 1);
+                    if (_world.EffectiveCell(edge.Map, edge.X, edge.Y) is not { } cell ||
+                        !TerrainRules.IsLedge(cell.Behavior, direction))
+                        throw new InvalidOperationException($"Expected a {direction} ledge at {edge}.");
+                }
                 var (_, x, y) = Destination(current, direction, distance);
                 if((request.ObjectId=="PLAYER"&&(x<0||y<0))||x>ushort.MaxValue||y>ushort.MaxValue)
                     throw new InvalidOperationException("Scripted player/map boundary.");

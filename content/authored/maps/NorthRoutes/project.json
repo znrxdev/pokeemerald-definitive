@@ -9998,47 +9998,346 @@
       "events": [
         {
           "id": "Route103_EventScript_Rival",
-          "actions": [],
-          "campaignScript": "Route103_EventScript_Rival",
-          "scene": {
-            "lines": {
-              "Route103_Text_MayRoute103Pokemon": "MAY: Let\u0027s see\u2026 The POK\u00E9MON found\\non ROUTE 103 include\u2026",
-              "Route103_Text_MayLetsBattle": "Oh, hi, {PLAYER}{KUN}!\\p\u2026Oh, I see, my dad gave you\\na POK\u00E9MON as a gift.\\pSince we\u0027re here, let\u0027s have a quick\\nbattle!\\pI\u0027ll give you a taste of what being\\na TRAINER is like.",
-              "Route103_Text_BrendanRoute103Pokemon": "BRENDAN: Okay, so it\u0027s this one and\\nthat one that live on ROUTE 103\u2026",
-              "Route103_Text_BrendanLetsBattle": "Hey, it\u0027s {PLAYER}!\\p\u2026Oh, yeah, Dad gave you a POK\u00E9MON.\\pSince we\u0027re here, how about a little\\nbattle?\\pI\u0027ll teach you what being a TRAINER\u0027s\\nabout!",
-              "Route103_Text_MayTimeToHeadBack": "MAY: I think I know why my dad has\\nan eye out for you now.\\pI mean, you just got that POK\u00E9MON,\\nbut it already likes you.\\pYou might be able to befriend any\\nkind of POK\u00E9MON easily.\\pWell, it\u0027s time to head back to\\nthe LAB.",
-              "Route103_Text_BrendanTimeToHeadBack": "BRENDAN: I think I get it.\\nI think I know why my dad has his eye\\lout for you now.\\pLook, your POK\u00E9MON already likes you,\\neven though you just got it.\\p{PLAYER}, I get the feeling that you\\ncould befriend any POK\u00E9MON with ease.\\pWe should head back to the LAB."
-            },
-            "walks": {
-              "Route103_Movement_RivalExit1": [
+          "actions": [
+            {
+              "action": "ifFlag",
+              "flag": "FLAG_DEFEATED_RIVAL_ROUTE103",
+              "value": true,
+              "then": [
                 {
-                  "direction": "down",
-                  "tiles": 1
-                }
-              ],
-              "Route103_Movement_RivalExit2": [
-                {
-                  "direction": "down",
-                  "tiles": 3
-                }
-              ],
-              "Route103_Movement_RivalExitFacingNorth1": [
-                {
-                  "direction": "left",
-                  "tiles": 1
-                },
-                {
-                  "direction": "down",
-                  "tiles": 1
-                }
-              ],
-              "Route103_Movement_RivalExitFacingNorth2": [
-                {
-                  "direction": "down",
-                  "tiles": 4
+                  "action": "end"
                 }
               ]
+            },
+            {
+              "action": "ifVariable",
+              "variable": "$playerGender",
+              "value": 0,
+              "then": [
+                {
+                  "action": "say",
+                  "text": "MAY: Let\u0027s see\u2026 The POK\u00e9MON found\\non ROUTE 103 include\u2026",
+                  "textId": "Route103_Text_MayRoute103Pokemon"
+                },
+                {
+                  "action": "closeDialogue"
+                },
+                {
+                  "action": "sceneMusic",
+                  "track": "MUS_ENCOUNTER_MAY",
+                  "persist": true
+                },
+                {
+                  "action": "facePlayer",
+                  "actor": "LOCALID_ROUTE103_RIVAL"
+                },
+                {
+                  "action": "emote",
+                  "actor": "LOCALID_ROUTE103_RIVAL",
+                  "expression": "exclamation",
+                  "waitForCompletion": true
+                },
+                {
+                  "action": "wait",
+                  "ticks": 48
+                },
+                {
+                  "action": "say",
+                  "text": "Oh, hi, {PLAYER}{KUN}!\\p\u2026Oh, I see, my dad gave you\\na POK\u00e9MON as a gift.\\pSince we\u0027re here, let\u0027s have a quick\\nbattle!\\pI\u0027ll give you a taste of what being\\na TRAINER is like.",
+                  "textId": "Route103_Text_MayLetsBattle"
+                },
+                {
+                  "action": "ifVariable",
+                  "variable": "VAR_STARTER_MON",
+                  "value": 0,
+                  "then": [
+                    {
+                      "action": "campaignBattle",
+                      "trainer": "TRAINER_MAY_ROUTE_103_TREECKO",
+                      "defeat": "Route103_Text_MayDefeated"
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "ifVariable",
+                      "variable": "VAR_STARTER_MON",
+                      "value": 1,
+                      "then": [
+                        {
+                          "action": "campaignBattle",
+                          "trainer": "TRAINER_MAY_ROUTE_103_TORCHIC",
+                          "defeat": "Route103_Text_MayDefeated"
+                        }
+                      ],
+                      "otherwise": [
+                        {
+                          "action": "ifVariable",
+                          "variable": "VAR_STARTER_MON",
+                          "value": 2,
+                          "then": [
+                            {
+                              "action": "campaignBattle",
+                              "trainer": "TRAINER_MAY_ROUTE_103_MUDKIP",
+                              "defeat": "Route103_Text_MayDefeated"
+                            }
+                          ],
+                          "otherwise": [
+                            {
+                              "action": "end"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "action": "say",
+                  "text": "MAY: I think I know why my dad has\\nan eye out for you now.\\pI mean, you just got that POK\u00e9MON,\\nbut it already likes you.\\pYou might be able to befriend any\\nkind of POK\u00e9MON easily.\\pWell, it\u0027s time to head back to\\nthe LAB.",
+                  "textId": "Route103_Text_MayTimeToHeadBack"
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "BRENDAN: Okay, so it\u0027s this one and\\nthat one that live on ROUTE 103\u2026",
+                  "textId": "Route103_Text_BrendanRoute103Pokemon"
+                },
+                {
+                  "action": "closeDialogue"
+                },
+                {
+                  "action": "sceneMusic",
+                  "track": "MUS_ENCOUNTER_BRENDAN",
+                  "persist": true
+                },
+                {
+                  "action": "facePlayer",
+                  "actor": "LOCALID_ROUTE103_RIVAL"
+                },
+                {
+                  "action": "emote",
+                  "actor": "LOCALID_ROUTE103_RIVAL",
+                  "expression": "exclamation",
+                  "waitForCompletion": true
+                },
+                {
+                  "action": "wait",
+                  "ticks": 48
+                },
+                {
+                  "action": "say",
+                  "text": "Hey, it\u0027s {PLAYER}!\\p\u2026Oh, yeah, Dad gave you a POK\u00e9MON.\\pSince we\u0027re here, how about a little\\nbattle?\\pI\u0027ll teach you what being a TRAINER\u0027s\\nabout!",
+                  "textId": "Route103_Text_BrendanLetsBattle"
+                },
+                {
+                  "action": "ifVariable",
+                  "variable": "VAR_STARTER_MON",
+                  "value": 0,
+                  "then": [
+                    {
+                      "action": "campaignBattle",
+                      "trainer": "TRAINER_BRENDAN_ROUTE_103_TREECKO",
+                      "defeat": "Route103_Text_BrendanDefeated"
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "ifVariable",
+                      "variable": "VAR_STARTER_MON",
+                      "value": 1,
+                      "then": [
+                        {
+                          "action": "campaignBattle",
+                          "trainer": "TRAINER_BRENDAN_ROUTE_103_TORCHIC",
+                          "defeat": "Route103_Text_BrendanDefeated"
+                        }
+                      ],
+                      "otherwise": [
+                        {
+                          "action": "ifVariable",
+                          "variable": "VAR_STARTER_MON",
+                          "value": 2,
+                          "then": [
+                            {
+                              "action": "campaignBattle",
+                              "trainer": "TRAINER_BRENDAN_ROUTE_103_MUDKIP",
+                              "defeat": "Route103_Text_BrendanDefeated"
+                            }
+                          ],
+                          "otherwise": [
+                            {
+                              "action": "end"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "action": "say",
+                  "text": "BRENDAN: I think I get it.\\nI think I know why my dad has his eye\\lout for you now.\\pLook, your POK\u00e9MON already likes you,\\neven though you just got it.\\p{PLAYER}, I get the feeling that you\\ncould befriend any POK\u00e9MON with ease.\\pWe should head back to the LAB.",
+                  "textId": "Route103_Text_BrendanTimeToHeadBack"
+                }
+              ]
+            },
+            {
+              "action": "closeDialogue"
+            },
+            {
+              "action": "ifVariable",
+              "variable": "$playerFacing",
+              "value": 2,
+              "then": [
+                {
+                  "action": "move",
+                  "actor": "LOCALID_ROUTE103_RIVAL",
+                  "path": [
+                    {
+                      "direction": "left",
+                      "tiles": 1
+                    }
+                  ]
+                },
+                {
+                  "action": "parallelMovement",
+                  "movements": [
+                    {
+                      "actor": "LOCALID_ROUTE103_RIVAL",
+                      "path": [
+                        {
+                          "direction": "down",
+                          "tiles": 1
+                        }
+                      ]
+                    },
+                    {
+                      "actor": "PLAYER",
+                      "path": [],
+                      "startDelayTicks": 4,
+                      "finishFacing": "left"
+                    }
+                  ]
+                },
+                {
+                  "action": "jumpLedge",
+                  "actor": "LOCALID_ROUTE103_RIVAL",
+                  "direction": "down",
+                  "turnPlayerAfterTicks": 8
+                },
+                {
+                  "action": "wait",
+                  "ticks": 16
+                },
+                {
+                  "action": "move",
+                  "actor": "LOCALID_ROUTE103_RIVAL",
+                  "path": [
+                    {
+                      "direction": "down",
+                      "tiles": 4
+                    }
+                  ]
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "move",
+                  "actor": "LOCALID_ROUTE103_RIVAL",
+                  "path": [
+                    {
+                      "direction": "down",
+                      "tiles": 1
+                    }
+                  ]
+                },
+                {
+                  "action": "ifVariable",
+                  "variable": "$playerFacing",
+                  "value": 1,
+                  "then": [
+                    {
+                      "action": "jumpLedge",
+                      "actor": "LOCALID_ROUTE103_RIVAL",
+                      "direction": "down"
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "jumpLedge",
+                      "actor": "LOCALID_ROUTE103_RIVAL",
+                      "direction": "down",
+                      "turnPlayerAfterTicks": 0
+                    }
+                  ]
+                },
+                {
+                  "action": "wait",
+                  "ticks": 16
+                },
+                {
+                  "action": "move",
+                  "actor": "LOCALID_ROUTE103_RIVAL",
+                  "path": [
+                    {
+                      "direction": "down",
+                      "tiles": 3
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "action": "setActorVisible",
+              "actor": "LOCALID_ROUTE103_RIVAL",
+              "visible": false
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_HIDE_ROUTE_103_RIVAL"
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_BIRCH_LAB_STATE",
+              "value": 4
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_RIVAL",
+              "value": false
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_DEFEATED_RIVAL_ROUTE103"
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_OLDALE_RIVAL_STATE",
+              "value": 1
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_HIDE_OLDALE_TOWN_RIVAL",
+              "value": false
+            },
+            {
+              "action": "sceneMusic",
+              "persist": true
             }
+          ],
+          "story": {
+            "flags": [
+              "FLAG_HIDE_ROUTE_103_RIVAL",
+              "FLAG_DEFEATED_RIVAL_ROUTE103",
+              "FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_RIVAL",
+              "FLAG_HIDE_OLDALE_TOWN_RIVAL"
+            ],
+            "variables": [
+              "VAR_STARTER_MON",
+              "VAR_BIRCH_LAB_STATE",
+              "VAR_OLDALE_RIVAL_STATE"
+            ]
           }
         },
         {

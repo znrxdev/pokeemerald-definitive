@@ -331,12 +331,12 @@ public sealed partial class WorldEventSession
 
         var context = executor.Context;
         if (selected is { } actor)
-        {
             context.SelectObject(actor);
-            if (program.Operations.Any(op =>
-                (op.Code == EventOpCode.CopyVar && op.Target == "VAR_FACING") || op.Argument == "VAR_FACING"))
-                _world.SetVar("VAR_FACING", SourceSceneRules066.FacingValue(_world.Facing));
-        }
+        // Los disparadores de casilla no seleccionan un NPC. Conserva la dirección de
+        // entrada durante todo el evento aunque después se mueva al jugador.
+        if ((selected is not null || program.Backend == "forge-native-v1") && program.Operations.Any(op =>
+            (op.Code == EventOpCode.CopyVar && op.Target == "VAR_FACING") || op.Argument == "VAR_FACING"))
+            _world.SetVar("VAR_FACING", SourceSceneRules066.FacingValue(_world.Facing));
 
         foreach (var pair in _world.Vars)
             context.Vars[pair.Key] = pair.Value;
