@@ -3,7 +3,7 @@ using Emerald.Content;
 
 namespace Emerald.Forge.Core;
 
-public enum EventBranchKind { Then, Otherwise, BagFull }
+public enum EventBranchKind { Then, Otherwise, BagFull, Insufficient }
 public readonly record struct EventBranch(int Action, EventBranchKind Kind);
 
 public static partial class ForgeWorkspace
@@ -42,6 +42,7 @@ public static partial class ForgeWorkspace
                 "then" => EventBranchKind.Then,
                 "otherwise" => EventBranchKind.Otherwise,
                 "ifFull" => EventBranchKind.BagFull,
+                "ifInsufficient" => EventBranchKind.Insufficient,
                 _ => throw InvalidPath()
             };
             actions = EventBranchActions(actions[index], kind) ?? throw InvalidPath();
@@ -68,6 +69,9 @@ public static partial class ForgeWorkspace
 
     public static NativeAction[]? EventBranchActions(NativeAction action, EventBranchKind branch) => (action, branch) switch
     {
+        (IfAction condition, EventBranchKind.Then) => condition.Then,
+        (IfAction condition, EventBranchKind.Otherwise) => condition.Otherwise ?? [],
+        (RemoveItemAction removal, EventBranchKind.Insufficient) => removal.IfInsufficient ?? [],
         (IfFlagAction flag, EventBranchKind.Then) => flag.Then,
         (IfFlagAction flag, EventBranchKind.Otherwise) => flag.Otherwise ?? [],
         (IfVariableAction variable, EventBranchKind.Then) => variable.Then,
@@ -95,6 +99,9 @@ public static partial class ForgeWorkspace
             var changed = (NativeAction[])parent.Clone();
             changed[step.Action] = (action, step.Kind) switch
             {
+                (IfAction condition, EventBranchKind.Then) => condition with { Then = children },
+                (IfAction condition, EventBranchKind.Otherwise) => condition with { Otherwise = children },
+                (RemoveItemAction removal, EventBranchKind.Insufficient) => removal with { IfInsufficient = children },
                 (IfFlagAction flag, EventBranchKind.Then) => flag with { Then = children },
                 (IfFlagAction flag, EventBranchKind.Otherwise) => flag with { Otherwise = children },
                 (IfVariableAction variable, EventBranchKind.Then) => variable with { Then = children },

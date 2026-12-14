@@ -1,0 +1,49 @@
+{
+  "id": "guide",
+  "actions": [
+    {
+      "action": "if",
+      "condition": { "type": "flag", "flag": "delivered" },
+      "then": [
+        {
+          "action": "if",
+          "condition": { "type": "flag", "flag": "reward-pending" },
+          "then": [
+            {
+              "action": "giveItem", "item": 2, "quantity": 1,
+              "ifFull": [
+                { "action": "say", "text": "Please make room." },
+                { "action": "end" }
+              ]
+            },
+            { "action": "setFlag", "flag": "reward-pending", "value": false }
+          ]
+        },
+        { "action": "say", "text": "Thank you again!" }
+      ],
+      "otherwise": [
+        {
+          "action": "if",
+          "condition": { "type": "itemCount", "item": 28, "operator": "greaterThanOrEqual", "value": 1 },
+          "then": [
+            { "action": "emote", "actor": "trail-keeper", "expression": "exclamation" },
+            { "action": "say", "text": "A POTION! Thank you!" },
+            {
+              "action": "removeItem", "item": 28, "quantity": 1,
+              "ifInsufficient": [{ "action": "say", "text": "I need a POTION." }]
+            },
+            { "action": "setFlag", "flag": "delivered", "value": true },
+            {
+              "action": "giveItem", "item": 2, "quantity": 1,
+              "ifFull": [
+                { "action": "setFlag", "flag": "reward-pending", "value": true },
+                { "action": "say", "text": "Please make room." }
+              ]
+            }
+          ],
+          "otherwise": [{ "action": "say", "text": "I need a POTION." }]
+        }
+      ]
+    }
+  ]
+}

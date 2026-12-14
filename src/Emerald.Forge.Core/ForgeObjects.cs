@@ -4,6 +4,12 @@ namespace Emerald.Forge.Core;
 
 public static partial class ForgeWorkspace
 {
+    public static IReadOnlyList<string> BadgeNames { get; } = Array.AsReadOnly(new[]
+    {
+        "Stone Badge", "Knuckle Badge", "Dynamo Badge", "Heat Badge",
+        "Balance Badge", "Feather Badge", "Mind Badge", "Rain Badge"
+    });
+
     public static NativeProject PutActor(NativeProject project, string mapId, NativeActor actor, string? previousId = null)
     {
         var map = Map(project, mapId);
@@ -14,7 +20,18 @@ public static partial class ForgeWorkspace
             throw new ArgumentException($"Actor ID '{actor.Id}' is already in use.");
         var events = previous == actor.Id ? map.Events : map.Events.Select(item =>
             item with { Actions = RenameActorReferences(item.Actions, previous, actor.Id) }).ToArray();
-        return ReplaceMap(project, map with { Actors = PutById(map.Actors, item => item.Id, previous, actor), Events = events });
+        var entry = map.OnTransition;
+        if (previous != actor.Id && entry is not null)
+            entry = entry with
+            {
+                Placements = entry.Placements.Select(p => p.Actor == previous ? p with { Actor = actor.Id } : p).ToArray(),
+                AvatarGraphics = entry.AvatarGraphics is { } graphics && graphics.Actor == previous
+                    ? graphics with { Actor = actor.Id } : entry.AvatarGraphics
+            };
+        return ReplaceMap(project, map with
+        {
+            Actors = PutById(map.Actors, item => item.Id, previous, actor), Events = events, OnTransition = entry
+        });
     }
 
     public static NativeProject RemoveActor(NativeProject project, string mapId, string id)
@@ -22,6 +39,15 @@ public static partial class ForgeWorkspace
         var map = Map(project, mapId);
         if (!map.Actors.Any(item => item.Id == id)) throw new KeyNotFoundException($"Unknown actor '{id}'.");
         return ReplaceMap(project, map with { Actors = map.Actors.Where(item => item.Id != id).ToArray() });
+    }
+
+    public static NativeProject PutTrainer(NativeProject project, NativeTrainerDefinition trainer) =>
+        project with { Trainers = PutById(project.Trainers ?? [], item => item.Id, trainer.Id, trainer) };
+
+    public static NativeProject SetMapEntry(NativeProject project, string mapId, NativeMapEntry? entry)
+    {
+        var map = Map(project, mapId);
+        return ReplaceMap(project, map with { OnTransition = entry });
     }
 
     public static NativeProject PutEvent(NativeProject project, string mapId, NativeEvent entry)
@@ -46,7 +72,31 @@ public static partial class ForgeWorkspace
     private static NativeAction[] RenameActorReferences(NativeAction[] actions, string previous, string replacement) =>
         actions.Select(action => action switch
         {
+            JumpLedgeAction jump when jump.Actor == previous => jump with { Actor = replacement },
             FaceActorAction face when face.Actor == previous => face with { Actor = replacement },
+            FacePlayerAction face when face.Actor == previous => face with { Actor = replacement },
+            RestoreFacingAction face when face.Actor == previous => face with { Actor = replacement },
+            EmoteAction emote when emote.Actor == previous => emote with { Actor = replacement },
+            MoveActorAction walk when walk.Actor == previous => walk with { Actor = replacement },
+            ParallelMovementAction group => group with
+            {
+                Movements = group.Movements.Select(m => m.Actor == previous ? m with { Actor = replacement } : m).ToArray()
+            },
+            SetActorVisibleAction show when show.Actor == previous => show with { Actor = replacement },
+            RemoveItemAction { IfInsufficient: { } other } removal => removal with
+            {
+                IfInsufficient = RenameActorReferences(other, previous, replacement)
+            },
+            IfAction condition => condition with
+            {
+                Then = RenameActorReferences(condition.Then, previous, replacement),
+                Otherwise = condition.Otherwise is { } other ? RenameActorReferences(other, previous, replacement) : null
+            },
+            IfTrainerDefeatedAction condition => condition with
+            {
+                Then = RenameActorReferences(condition.Then, previous, replacement),
+                Otherwise = condition.Otherwise is { } other ? RenameActorReferences(other, previous, replacement) : null
+            },
             IfFlagAction condition => condition with
             {
                 Then = RenameActorReferences(condition.Then, previous, replacement),

@@ -18,7 +18,7 @@ public sealed partial class StudioMain
     {
         Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
         FaceActor, FacePlayer, RestoreFacing, Emote, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
-        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent
+        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter
     }
 
     private ConfirmationDialog _eventDialog = null!;
@@ -295,6 +295,12 @@ public sealed partial class StudioMain
         _eventTemplate.Disabled = linked || _eventBranches.Count != 0 || actions.Length > 0;
         _eventAddAction.Disabled = linked;
         _eventActionType.Disabled = linked;
+        int campaign = _eventActionType.GetItemIndex((int)EventActionKind.CampaignBattle);
+        int starter = _eventActionType.GetItemIndex((int)EventActionKind.CheckStarter);
+        _eventActionType.SetItemDisabled(campaign, _eventOriginal?.Story is null);
+        _eventActionType.SetItemDisabled(starter, _eventOriginal?.Story?.Variables?.Contains("VAR_STARTER_MON") != true);
+        if (_eventActionType.Selected >= 0 && _eventActionType.IsItemDisabled(_eventActionType.Selected))
+            _eventActionType.Select(0);
         string path = Tr("Actions");
         foreach (EventBranch branch in _eventBranches)
             path += $" › {branch.Action + 1} {EventBranchName(branch.Kind)}";
@@ -346,6 +352,13 @@ public sealed partial class StudioMain
             EventActionKind.SetActorVisible => new SetActorVisibleAction("", true),
             EventActionKind.TrainerBattle => new TrainerBattleAction("", ""),
             EventActionKind.CheckTrainerDefeated => new IfTrainerDefeatedAction("", []),
+            EventActionKind.CampaignBattle => new CampaignBattleAction("", ""),
+            EventActionKind.AwardBadge => new AwardBadgeAction(_source?.Project.Trainers?.FirstOrDefault()?.Id ?? "", 1),
+            EventActionKind.CheckAvatar => new IfVariableAction("$playerGender", 0, []),
+            EventActionKind.CheckStarter => new IfVariableAction("VAR_STARTER_MON", 0, []),
+            EventActionKind.JumpLedge => new JumpLedgeAction("PLAYER", NativeFacing.Down),
+            EventActionKind.Condition => new IfAction(NewRequirement(Requirement.Inventory), []),
+            EventActionKind.RemoveItem => new RemoveItemAction((ushort)ItemId.Potion, 1),
             EventActionKind.GiveItem => new GiveItemAction((ushort)ItemId.Potion, 1),
             _ => new HealPartyAction()
         };
@@ -387,6 +400,7 @@ public sealed partial class StudioMain
         var actions = CurrentEventActions();
         _eventPropertiesScroll.CustomMinimumSize = new Vector2(0, actions.ElementAtOrDefault(index) switch
         {
+            IfAction or RemoveItemAction => 280,
             ParallelMovementAction => 294,
             MoveActorAction => 252,
             _ => 158
@@ -436,6 +450,7 @@ public sealed partial class StudioMain
                 break;
             case SceneMusicAction music:
                 EventMusic(index, music.Track);
+                BuildMusicPersistence(index, music);
                 break;
             case SetFlagAction flag:
                 EventText("Flag ID", flag.Flag, value => UpdateEventAction<SetFlagAction>(index, action => action with { Flag = value }));
@@ -452,6 +467,15 @@ public sealed partial class StudioMain
                 break;
             case IfVariableAction { Variable: "$playerFacing" } facing:
                 EventChoice("Player faces", FacingChoices(), facing.Value,
+                    value => UpdateEventAction<IfVariableAction>(index, action => action with { Value = value }));
+                AddEventBranches(index, EventBranchKind.Then, EventBranchKind.Otherwise);
+                break;
+            case IfVariableAction { Variable: "VAR_STARTER_MON" } check:
+                BuildStarterChoice(index, check);
+                AddEventBranches(index, EventBranchKind.Then, EventBranchKind.Otherwise);
+                break;
+            case IfVariableAction { Variable: "$playerGender" } avatar:
+                EventChoice<ushort>("Protagonist", [(0, "Brendan"), (1, "May")], avatar.Value,
                     value => UpdateEventAction<IfVariableAction>(index, action => action with { Value = value }));
                 AddEventBranches(index, EventBranchKind.Then, EventBranchKind.Otherwise);
                 break;
@@ -514,6 +538,30 @@ public sealed partial class StudioMain
                     value => UpdateEventAction<IfTrainerDefeatedAction>(index, action => action with { Trainer = value }));
                 AddEventBranches(index, EventBranchKind.Then, EventBranchKind.Otherwise);
                 break;
+            case AwardBadgeAction badge:
+                EventTrainerChoice(badge.Trainer, value => UpdateEventAction<AwardBadgeAction>(index,
+                    action => action with { Trainer = value }));
+                EventChoice("Badge", BadgeNames.Select((name, i) => (i + 1, Tr(name))).ToArray(), badge.Badge,
+                    value => UpdateEventAction<AwardBadgeAction>(index, action => action with { Badge = value }));
+                _eventProperties.AddChild(TextLabel("Awarded only after this trainer is defeated. Existing badges are kept.", 13, StudioTheme.Muted));
+                break;
+            case CampaignBattleAction battle:
+                BuildCampaignBattle(index, battle);
+                break;
+            case JumpLedgeAction jump:
+                BuildJumpLedge(index, jump);
+                break;
+            case IfAction conditional:
+                BuildRequirementEditor(index, conditional, []);
+                break;
+            case RemoveItemAction remove:
+                EventItemChoice(remove.Item,
+                    value => UpdateEventAction<RemoveItemAction>(index, action => action with { Item = value }), false);
+                EventNumber("Quantity", remove.Quantity, 1,
+                    value => UpdateEventAction<RemoveItemAction>(index, action => action with { Quantity = value }));
+                AddEventBranches(index, EventBranchKind.Insufficient);
+                _eventProperties.AddChild(TextLabel("Success continues below. Insufficient stock runs this branch and ends the event.", 12, StudioTheme.Muted));
+                break;
             case GiveItemAction item:
                 EventItemChoice(item.Item,
                     value => UpdateEventAction<GiveItemAction>(index, action => action with { Item = value }),
@@ -561,7 +609,25 @@ public sealed partial class StudioMain
     {
         var input = EventIdInput(value);
         input.TextChanged += value => update(value.Trim());
-        AddField(_eventProperties, label, input);
+        string[]? storyIds = label switch
+        {
+            "Flag ID" => _eventOriginal?.Story?.Flags,
+            "Variable ID" => _eventOriginal?.Story?.Variables,
+            _ => null
+        };
+        if (storyIds is not { Length: > 0 })
+        {
+            AddField(_eventProperties, label, input);
+            return;
+        }
+        var row = Row(6);
+        input.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        row.AddChild(input);
+        var menu = new MenuButton { Text = Tr("Story IDs…"), TooltipText = Tr("Other IDs are local to this package.") };
+        foreach (string id in storyIds) menu.GetPopup().AddItem(id);
+        menu.GetPopup().IndexPressed += i => { input.Text = storyIds[i]; update(input.Text); };
+        row.AddChild(menu);
+        AddField(_eventProperties, label, row);
     }
 
     private void EventDialogue(string label, string value, Action<string> update)
@@ -589,9 +655,9 @@ public sealed partial class StudioMain
         _eventProperties.AddChild(field);
     }
 
-    private void EventNumber(string label, ushort value, ushort minimum, Action<ushort> update)
+    private void EventNumber(string label, ushort value, ushort minimum, Action<ushort> update, ushort maximum = ushort.MaxValue)
     {
-        var number = new SpinBox { MinValue = minimum, MaxValue = ushort.MaxValue, Step = 1, Value = value };
+        var number = new SpinBox { MinValue = minimum, MaxValue = maximum, Step = 1, Value = value };
         number.ValueChanged += next => update((ushort)next);
         AddField(_eventProperties, label, number);
     }
@@ -683,6 +749,7 @@ public sealed partial class StudioMain
     {
         EventBranchKind.Then => Tr("Then"),
         EventBranchKind.Otherwise => Tr("Otherwise"),
+        EventBranchKind.Insufficient => Tr("Not enough items"),
         _ => Tr("Bag full")
     };
 
@@ -710,6 +777,13 @@ public sealed partial class StudioMain
         EventActionKind.SetActorVisible => Tr("Set actor visibility"),
         EventActionKind.TrainerBattle => Tr("Trainer battle"),
         EventActionKind.CheckTrainerDefeated => Tr("Check trainer defeated"),
+        EventActionKind.CampaignBattle => Tr("Campaign battle"),
+        EventActionKind.AwardBadge => Tr("Award badge"),
+        EventActionKind.CheckAvatar => Tr("Check protagonist"),
+        EventActionKind.CheckStarter => Tr("Check starter"),
+        EventActionKind.JumpLedge => Tr("Jump ledge"),
+        EventActionKind.Condition => Tr("If condition"),
+        EventActionKind.RemoveItem => Tr("Remove item"),
         EventActionKind.GiveItem => Tr("Give item"),
         _ => Tr("Heal party")
     };
@@ -743,9 +817,13 @@ public sealed partial class StudioMain
         SetActorVisibleAction visible => Tr("Actor visibility · {0} = {1}").FormatWith(visible.Actor, visible.Visible),
         TrainerBattleAction battle => Tr("Trainer battle · {0}").FormatWith(battle.Trainer),
         IfTrainerDefeatedAction defeated => Tr("Check trainer defeated · {0}").FormatWith(defeated.Trainer),
+        CampaignBattleAction battle => Tr("Campaign battle · {0}").FormatWith(battle.Trainer),
+        JumpLedgeAction jump => Tr("Jump ledge · {0} · {1}").FormatWith(jump.Actor, jump.Direction),
+        IfAction test => Tr("If · {0}").FormatWith(RequirementSummary(test.Condition)),
+        RemoveItemAction remove => Tr("Remove · {0} × {1}").FormatWith(ItemName(remove.Item), remove.Quantity),
         GiveItemAction give => Tr("Give · {0} × {1}").FormatWith(ItemName(give.Item), give.Quantity),
         HealPartyAction => EventActionName(EventActionKind.HealParty),
-        AwardBadgeAction badge => Tr("Award badge {0} · {1} (read-only)").FormatWith(badge.Badge, badge.Trainer),
+        AwardBadgeAction badge => Tr("Award {0} · {1}").FormatWith(BadgeNames.ElementAtOrDefault(badge.Badge - 1) ?? "?", badge.Trainer),
         _ => Tr("Unsupported action (read-only)")
     };
 

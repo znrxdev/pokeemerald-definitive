@@ -19,6 +19,12 @@ internal static class ForgeCli
           campaign build --project RECIPE.json --output FOLDER [--legacy CHECKOUT]
           demo create --legacy CHECKOUT --output NEW_FOLDER
           demo ranger-trial --legacy CHECKOUT --output NEW_FOLDER
+          catalog contracts                 # Action, condition and map-entry fields, comparisons and badges
+          catalog trainers [SEARCH]          # Integrated campaign roster symbols (read only)
+          catalog items [SEARCH]             # Find the numeric item ID for a name or symbol
+          project inspect                    # Maps, connections, actors, trainers and events
+          project trainer ID                 # Inspect a local trainer and party
+          project put-trainer TRAINER.json   # Create or replace by ID, preserving other trainers
           map list
           map inspect MAP
           map cell MAP X Y
@@ -40,7 +46,10 @@ internal static class ForgeCli
           map unlink-warps MAP WARP
           map put-actor MAP ACTOR.json [--previous ID]
           map remove-actor MAP ACTOR
-          map put-event MAP EVENT.json
+          map event MAP EVENT                 # Inspect one complete event, including nested actions
+          map put-event MAP EVENT.json        # Create or replace, including movement and condition branches
+          map entry MAP [ENTRY.json|clear]    # Inspect, replace or remove native onTransition
+          # put-event, put-trainer and entry writes accept --dry-run and --expected-hash SHA256
           map set-dialogue MAP EVENT ACTION_PATH TEXT [--dry-run] [--expected-hash SHA256]
             Use zero-based action paths, e.g. 2 or 0/otherwise/1. Separate pages with a blank line.
           map remove-event MAP EVENT
@@ -84,12 +93,12 @@ internal static class ForgeCli
             return 2;
         }
         catch (Exception failure) when (failure is IOException or InvalidDataException or JsonException or
-            ArgumentException or InvalidOperationException or OverflowException or KeyNotFoundException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+            ArgumentException or InvalidOperationException or NotSupportedException or OverflowException or KeyNotFoundException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
             string code = failure switch
             {
                 ForgeConflictException => "write-conflict",
-                JsonException => "invalid-json",
+                JsonException or NotSupportedException => "invalid-json",
                 KeyNotFoundException => "unknown-id",
                 _ => "forge-error"
             };
@@ -100,6 +109,9 @@ internal static class ForgeCli
 
     private static object Execute(Arguments fields)
     {
+        if (fields.Positionals is ["catalog", ..])
+            return ForgeCatalog.Describe(fields.Positionals);
+
         if (fields.Positionals is ["campaign", "build"])
         {
             string manifest = CampaignBuild.Stage(fields.Require("project"), fields.Require("output"), fields.Get("legacy"));
@@ -124,6 +136,18 @@ internal static class ForgeCli
         var source = ForgeWorkspace.Open(path);
         return verb switch
         {
+            ["project", "inspect"] => ForgeCatalog.Summarize(source),
+            ["project", "trainer", var trainer] =>
+                source.Project.Trainers?.FirstOrDefault(entry => entry.Id == trainer)
+                ?? throw new KeyNotFoundException($"Unknown project trainer '{trainer}'."),
+            ["project", "put-trainer", var file] => Write(fields, source,
+                ForgeWorkspace.PutTrainer(source.Project, Read<NativeTrainerDefinition>(file)), []),
+            ["map", "event", var map, var idOfEvent] =>
+                ForgeWorkspace.Map(source.Project, map).Events.FirstOrDefault(entry => entry.Id == idOfEvent)
+                ?? throw new KeyNotFoundException($"Unknown event '{idOfEvent}' on map '{map}'."),
+            ["map", "entry", var map] => new { source.Fingerprint, ForgeWorkspace.Map(source.Project, map).OnTransition },
+            ["map", "entry", var map, var file] => Write(fields, source,
+                ForgeWorkspace.SetMapEntry(source.Project, map, file == "clear" ? null : Read<NativeMapEntry>(file)), [map]),
             ["map", "list"] => source.Project.Maps.Select(m => new { m.Id, m.Name, m.Width, m.Height, m.Tileset, m.Spawn }),
             ["map", "inspect", var map] => new { source.Fingerprint, map = ForgeWorkspace.Map(source.Project, map) },
             ["map", "cell", var map, var x, var y] => Cell(source.Project, map, Int(x), Int(y)),
@@ -492,6 +516,7 @@ internal static class ForgeCli
                 ["map", "disconnect", ..] => ["dry-run", "expected-hash"],
                 ["map", "link-warps", ..] => ["at", "to", "dry-run", "expected-hash"],
                 ["map", "put-actor", ..] => ["previous", "dry-run", "expected-hash"],
+                ["project", "put-trainer", _] or ["map", "entry", _, _] => ["dry-run", "expected-hash"],
                 ["map", "put-event" or "set-dialogue" or "remove-actor" or "remove-event", ..] => ["dry-run", "expected-hash"],
                 ["prefab", "extract", ..] => ["region", "output", "name", "category", "anchor"],
                 ["map", "render", ..] => ["output", "crop", "grid", "collision", "elevation", "markers", "scale"],

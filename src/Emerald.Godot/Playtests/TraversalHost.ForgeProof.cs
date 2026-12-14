@@ -21,6 +21,11 @@ public partial class TraversalHost
         try
         {
             await WaitForge(() => _session.SaveBlockedReason is null, "settle package spawn");
+            if (mode is "requirements" or "requirements-reload")
+            {
+                await ProveRequirements(mode == "requirements-reload");
+                return;
+            }
             if (mode.StartsWith("oldale-", StringComparison.Ordinal))
             {
                 await ProveOldale(mode);

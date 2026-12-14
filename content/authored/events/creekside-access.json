@@ -1,0 +1,27 @@
+{
+  "action": "if",
+  "condition": {
+    "type": "not",
+    "condition": {
+      "type": "all",
+      "conditions": [
+        { "type": "badgeCount", "operator": "greaterThanOrEqual", "value": 1 },
+        { "type": "itemCount", "item": 2, "operator": "greaterThanOrEqual", "value": 1 },
+        { "type": "flag", "flag": "delivered" }
+      ]
+    }
+  },
+  "then": [
+    { "action": "emote", "actor": "trail-keeper", "expression": "exclamation" },
+    { "action": "say", "text": "Bring a badge and a GREAT BALL after helping me." },
+    { "action": "ifVariable", "variable": "$playerFacing", "value": 2,
+      "then": [{ "action": "move", "actor": "PLAYER", "steps": ["down"] }] },
+    { "action": "ifVariable", "variable": "$playerFacing", "value": 1,
+      "then": [{ "action": "move", "actor": "PLAYER", "steps": ["up"] }] },
+    { "action": "ifVariable", "variable": "$playerFacing", "value": 3,
+      "then": [{ "action": "move", "actor": "PLAYER", "steps": ["right"] }] },
+    { "action": "ifVariable", "variable": "$playerFacing", "value": 4,
+      "then": [{ "action": "move", "actor": "PLAYER", "steps": ["left"] }] },
+    { "action": "end" }
+  ]
+}

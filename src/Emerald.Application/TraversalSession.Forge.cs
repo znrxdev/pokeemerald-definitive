@@ -28,6 +28,17 @@ public sealed partial class TraversalSession
             runMapEntry: map?.AdaptedByPackage is not null && _world.CurrentMap != spawn.Map);
     }
 
+    // Solo ajusta la partida aislada de un mapa de pruebas sin geometría de campaña.
+    public void SetForgeTestBadge(int number, bool obtained)
+    {
+        RequireDeveloperField();
+        if (Catalogue.Find(_world.CurrentMap)?.AuthoredPackageId is null || number is < 1 or > 8)
+            throw new InvalidOperationException("Use a valid badge on a Forge test map.");
+        string flag = FormattableString.Invariant($"FLAG_BADGE{number:D2}_GET");
+        if (obtained) _world.SetFlag(flag);
+        else _world.ClearFlag(flag);
+    }
+
     private static bool IsForgeMap(WorldMap? map) =>
         map?.AuthoredPackageId is not null || map?.AdaptedByPackage is not null;
 }

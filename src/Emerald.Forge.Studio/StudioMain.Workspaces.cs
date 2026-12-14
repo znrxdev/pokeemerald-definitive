@@ -52,6 +52,8 @@ public sealed partial class StudioMain
         content.AddChild(_eventCommands);
         _editEvents = Command(_eventCommands, "Edit events…", () => ShowEvent(_selectedEvent),
             "Edit this event, create another or configure step triggers.");
+        _mapEntryButton = Command(_eventCommands, "Map entry…", ShowMapEntry,
+            "Edit the campaign rules applied on entry, separate from save restoration.");
         _battleCommands = Column(5);
         content.AddChild(_battleCommands);
         BuildCombatContentCommands(_battleCommands, _battleCommands);
@@ -107,6 +109,7 @@ public sealed partial class StudioMain
         _cellCommands.Visible = maps;
         _actorCommands.Visible = actors;
         _eventCommands.Visible = events;
+        _mapEntryButton.Visible = ActiveMap?.CampaignBase is not null;
         _battleCommands.Visible = battles;
         _servicesButton.Visible = _workspace == Workspace.Services;
         _selectionPanel.Visible = actors || events;
