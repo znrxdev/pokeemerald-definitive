@@ -10,6 +10,7 @@ Parte de la versión jugable existente y verifica los cambios desde la entrada n
 
 - Para escenas DDG usa el reloj de campo, también para expresiones y grupos. Comprueba los accesos, un bloqueo a mitad de camino, el cruce de borde, la devolución del control y la recarga con el premio recibido sin forzar la posición inicial. Mantén visibles en Forge solo los controles de la acción elegida. Al sustituir un programa, prueba el arranque sin abrir su recurso histórico y conserva el respaldo si lo necesitan proyectos anteriores.
 
+- Las escenas pueden separar la entrada visual y el traslado. Verifica puerta, ocupación, oscuridad, devolución de control y regreso por el portal ordinario. [Puertas y transferencias](docs/development/world-control.md)
 - Para decisiones interactivas, verifica confirmación, rechazo, cancelación, devolución de entrada y guardado. Mantén los identificadores de las opciones al reordenarlas. [Escenas interactivas](docs/development/interactive.md)
 - Al ampliar un contrato DDG, comprueba su edición en Studio, su inspección y escritura desde CLI y su ejecución en el juego. Mantén la matriz de [autoría compartida](docs/development/cli-conditions.md) y distingue qué identificadores históricos siguen siendo necesarios.
 - Aplica la divulgación progresiva en Studio. Mantén visibles las acciones de proyecto y muestra herramientas según la tarea, el mapa y la selección. Conserva el documento, el historial y la posición del lienzo al cambiar de espacio. Comprueba la edición hasta el juego.

@@ -33,6 +33,10 @@ Esta escena corta se puede usar en una copia del evento. En el ejemplo instalado
 
 En **Oldale-Rival**, selecciona el evento del rival y la ruta de salida. **Connected map** permite elegir un vecino registrado. Para conexiones externas del mapa adaptado escribe `MAP_ROUTE101`. La vista previa local no certifica las casillas del mapa vecino. Compruébalas en el juego. Para girar sin caminar, establece la orientación final, limpia la conexión y elimina el último segmento. El disparador automático requiere el estado de campaña posterior al encuentro de Ruta 103. Abrir el proyecto no modifica ese progreso.
 
+## Control del mundo
+
+Edita la puerta, los actores y el fundido antes de **Transfer to map**. Continúa la escena en **Arrival**. El [ejemplo de Oldale](world-control.md) reproduce el flujo desde CLI y Studio.
+
 ## Editar decisiones
 
 Usa **Choice** en el editor de eventos para definir la pregunta, sus opciones y la respuesta al cancelar. Entra en una opción para editar su rama. Consulta el [recorrido interactivo](interactive.md) para probar la entrega y la selección del inicial.

@@ -5,7 +5,7 @@ La recuperación usa como base la versión existente de Pokémon Esmeralda Edici
 ## Forge Campaign Ready
 
 - **Interacción.** Las elecciones, sus ramas y la selección inicial ya se editan en Forge. Amplía adquisición y consultas de equipo cuando una entrega de campaña las necesite.
-- **Control del mundo.** Prioriza colocación validada, fundidos y traslado a una casilla registrada para sustituir la escena vinculada de rescate.
+- **Control del mundo.** Las escenas pueden colocar actores, usar puertas, fundir y continuar en el destino. Para el rescate quedan la colocación en el borde de Ruta 101, los actores heredados y la activación del laboratorio en su orden original. [Puertas y transferencias](docs/development/world-control.md)
 - **Servicios y compatibilidad.** Conserva el resultado del rescate y la propiedad del inicial al migrar la salida y el laboratorio. Repite la carga de partidas anteriores y elimina rutas históricas después de verificar sus consumidores.
 - **Conversión y producción.** Revisa los programas por zona con el inventario de capacidades. Cataloga los recursos necesarios y monta el siguiente tramo jugable con sus mapas, eventos y guardados. [Capacidades y dependencias](docs/development/interactive.md)
 
