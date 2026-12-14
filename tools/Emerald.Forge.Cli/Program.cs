@@ -51,7 +51,7 @@ internal static class ForgeCli
           map entry MAP [ENTRY.json|clear]    # Inspect, replace or remove native onTransition
           # put-event, put-trainer and entry writes accept --dry-run and --expected-hash SHA256
           map set-dialogue MAP EVENT ACTION_PATH TEXT [--dry-run] [--expected-hash SHA256]
-            Use zero-based action paths, e.g. 2 or 0/otherwise/1. Separate pages with a blank line.
+            Use zero-based action paths, e.g. 0/otherwise/1 or 0/option:yes/1. Separate pages with a blank line.
           map remove-event MAP EVENT
           map render MAP --output FILE.png [--grid] [--collision] [--elevation] [--markers] [--crop X,Y,W,H] [--scale 1-8]
           world apply CHANGES.json [--dry-run] [--expected-hash SHA256]

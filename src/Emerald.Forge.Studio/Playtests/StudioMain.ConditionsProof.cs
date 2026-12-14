@@ -47,8 +47,16 @@ public sealed partial class StudioMain
             else
             {
                 var guide = map.Events.Single(item => item.Id == "guide");
-                Require(guide.Actions[0] is IfAction { Otherwise: [IfAction { Condition: ItemCountCondition { Value: 1 },
-                    Then: [EmoteAction, SayAction { Text: "A POTION! Thank you!" }, ..] }, ..] }, "Delivery event did not survive packaging.");
+                Require(guide.Actions[0] is IfAction { Otherwise: [IfAction { Condition: ItemCountCondition { Value: 1 } }, ..] },
+                    "Delivery requirement did not survive packaging.");
+                var delivery = ((IfAction)((IfAction)guide.Actions[0]).Otherwise![0]).Then;
+                if (delivery.FirstOrDefault() is ChoiceAction choice)
+                {
+                    Require(choice is { CancelOption: "no", Options: [{ Id: "yes" }, { Id: "no", Actions: [SayAction { Text: "Perhaps another time." }] }] },
+                        "Choice options or cancellation did not survive packaging.");
+                    delivery = choice.Options[0].Actions;
+                }
+                Require(delivery is [EmoteAction, SayAction { Text: "A POTION! Thank you!" }, ..], "Delivery event did not survive packaging.");
                 Require(BadgeMinimum(map) == 1, "Badge condition did not survive packaging.");
             }
             GD.Print($"STUDIO_CONDITIONS PASS {mapId}");
@@ -86,6 +94,59 @@ public sealed partial class StudioMain
     {
         var guard = (IfAction)map.Events.Single(item => item.Id == "ranger-trial").Actions[0];
         return ((AllCondition)((NotCondition)guard.Condition).Condition).Conditions.OfType<BadgeCountCondition>().Single().Value;
+    }
+
+    private async Task VerifyDeliveryChoice(string evidence)
+    {
+        ChoiceAction CurrentChoice() => (ChoiceAction)CurrentEventActions()[0];
+        T Field<T>(string id) where T : Control => (T)_eventProperties.FindChild(id, recursive: true, owned: false);
+
+        async Task PressButton(string id)
+        {
+            await Click((Vector2)_eventDialog.Position + Field<Button>(id).GetGlobalRect().GetCenter());
+        }
+
+        async Task SelectOption(int position)
+        {
+            var options = Field<OptionButton>("ChoiceOption");
+            options.Select(position);
+            options.EmitSignal(OptionButton.SignalName.ItemSelected, position);
+            await NextFrame();
+        }
+
+        async Task SelectCancel(int position)
+        {
+            var cancel = Field<OptionButton>("ChoiceCancellation");
+            cancel.Select(position);
+            cancel.EmitSignal(OptionButton.SignalName.ItemSelected, position);
+            await NextFrame();
+        }
+
+        Require(CurrentChoice() is { CancelOption: "no", Options: [{ Id: "yes" }, { Id: "no" }] },
+            "CLI choice did not reach the editor.");
+        await PressButton("ChoiceAdd");
+        Require(CurrentChoice().Options.Length == 3, "Could not add an option.");
+        var field = Field<LineEdit>("ChoiceOptionLabel");
+        field.Text = "Ask later";
+        field.EmitSignal(LineEdit.SignalName.TextChanged, field.Text);
+        await PressButton("ChoicePrevious");
+        Require(CurrentChoice().Options[1].Text == "Ask later", "Moving an option lost its label.");
+        await SelectCancel(2);
+        Require(CurrentChoice().CancelOption == CurrentChoice().Options[1].Id, "Could not change cancellation.");
+        await PressButton("ChoiceRemove");
+        Require(CurrentChoice() is { CancelOption: null, Options.Length: 2 }, "Removing the cancellation target left an invalid result.");
+        await SelectCancel(2);
+        await SelectOption(1);
+        await Capture(Path.Combine(evidence, "choice-inspector.png"));
+        await PressButton("ChoiceActions");
+        Require(CurrentEventActions() is [SayAction], "Could not open the No branch.");
+        var line = EventProofControls<TextEdit>().Single();
+        line.Text = "Perhaps another time.";
+        line.EmitSignal(TextEdit.SignalName.TextChanged);
+        await Click((Vector2)_eventDialog.Position + _eventBack.GetGlobalRect().GetCenter());
+        await SelectOption(0);
+        await PressButton("ChoiceActions");
+        Require(CurrentEventActions().FirstOrDefault() is EmoteAction, "Could not open the Yes branch.");
     }
 
     private async Task VerifyConditionEditor(string evidence)
@@ -127,6 +188,8 @@ public sealed partial class StudioMain
         amount.Value = 1;
         await Capture(Path.Combine(evidence, "condition-inventory.png"));
         await Press(Tr("Then"));
+        if (CurrentEventActions().FirstOrDefault() is ChoiceAction)
+            await VerifyDeliveryChoice(evidence);
         await Select(1);
         var text = EventProofControls<TextEdit>().Single();
         text.Text = "A POTION! Thank you!";

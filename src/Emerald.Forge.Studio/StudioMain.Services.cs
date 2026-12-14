@@ -59,7 +59,7 @@ public sealed partial class StudioMain
         {
             if (entry.Scene is { } scene)
             {
-                edits.Add(BuildScenePage(tabs, entry, scene));
+                edits.Add(BuildScenePage(tabs, map, entry, scene));
                 continue;
             }
             if (entry.ConditionalDialogue is not { } dialogue) continue;
@@ -101,7 +101,7 @@ public sealed partial class StudioMain
         dialog.PopupCentered(new Vector2I(600, 390));
     }
 
-    private Func<NativeEvent> BuildScenePage(TabContainer tabs, NativeEvent entry, NativeCampaignScene scene)
+    private Func<NativeEvent> BuildScenePage(TabContainer tabs, NativeMap map, NativeEvent entry, NativeCampaignScene scene)
     {
         var page = Column(6);
         page.Name = entry.Id.Split('_').Last();
@@ -130,7 +130,22 @@ public sealed partial class StudioMain
             .Select(step => $"{step.Direction} × {step.Tiles}"));
         routes.ItemSelected += _ => Refresh();
         Refresh();
-        return () => entry with { Scene = scene with { Lines = lines } };
+        CheckButton? explicitStarter = null;
+        if (ChooseStarterAction.CanUseInLinkedScene(map, entry))
+        {
+            explicitStarter = new CheckButton
+            {
+                Name = "ExplicitStarter", Text = Tr("Explicit starter selection"),
+                ButtonPressed = entry.Actions is [ChooseStarterAction],
+                TooltipText = Tr("Use the campaign starter action at the registered selection point. Turn off to use the linked default.")
+            };
+            page.AddChild(explicitStarter);
+        }
+        return () => entry with
+        {
+            Scene = scene with { Lines = lines },
+            Actions = explicitStarter is null ? entry.Actions : explicitStarter.ButtonPressed ? [new ChooseStarterAction()] : []
+        };
     }
 
     private Func<NativeShop> BuildStockForm(VBoxContainer form, NativeShop shop)

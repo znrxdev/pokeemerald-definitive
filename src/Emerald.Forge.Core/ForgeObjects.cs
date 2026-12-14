@@ -83,6 +83,13 @@ public static partial class ForgeWorkspace
                 Movements = group.Movements.Select(m => m.Actor == previous ? m with { Actor = replacement } : m).ToArray()
             },
             SetActorVisibleAction show when show.Actor == previous => show with { Actor = replacement },
+            ChoiceAction choice => choice with
+            {
+                Options = choice.Options.Select(option => option with
+                {
+                    Actions = RenameActorReferences(option.Actions, previous, replacement)
+                }).ToArray()
+            },
             RemoveItemAction { IfInsufficient: { } other } removal => removal with
             {
                 IfInsufficient = RenameActorReferences(other, previous, replacement)

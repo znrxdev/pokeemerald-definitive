@@ -26,18 +26,36 @@
           "action": "if",
           "condition": { "type": "itemCount", "item": 28, "operator": "greaterThanOrEqual", "value": 1 },
           "then": [
-            { "action": "emote", "actor": "trail-keeper", "expression": "exclamation" },
-            { "action": "say", "text": "A POTION! Thank you!" },
             {
-              "action": "removeItem", "item": 28, "quantity": 1,
-              "ifInsufficient": [{ "action": "say", "text": "I need a POTION." }]
-            },
-            { "action": "setFlag", "flag": "delivered", "value": true },
-            {
-              "action": "giveItem", "item": 2, "quantity": 1,
-              "ifFull": [
-                { "action": "setFlag", "flag": "reward-pending", "value": true },
-                { "action": "say", "text": "Please make room." }
+              "action": "choice",
+              "prompt": "Will you give me a POTION?",
+              "cancelOption": "no",
+              "options": [
+                {
+                  "id": "yes",
+                  "text": "Yes",
+                  "actions": [
+                    { "action": "emote", "actor": "trail-keeper", "expression": "exclamation" },
+                    { "action": "say", "text": "A POTION! Thank you!" },
+                    {
+                      "action": "removeItem", "item": 28, "quantity": 1,
+                      "ifInsufficient": [{ "action": "say", "text": "I need a POTION." }]
+                    },
+                    { "action": "setFlag", "flag": "delivered", "value": true },
+                    {
+                      "action": "giveItem", "item": 2, "quantity": 1,
+                      "ifFull": [
+                        { "action": "setFlag", "flag": "reward-pending", "value": true },
+                        { "action": "say", "text": "Please make room." }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "no",
+                  "text": "No",
+                  "actions": [{ "action": "say", "text": "Maybe another time." }]
+                }
               ]
             }
           ],

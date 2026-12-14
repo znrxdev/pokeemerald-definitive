@@ -18,7 +18,7 @@ public sealed partial class StudioMain
     {
         Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
         FaceActor, FacePlayer, RestoreFacing, Emote, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
-        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter
+        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter
     }
 
     private ConfirmationDialog _eventDialog = null!;
@@ -256,7 +256,7 @@ public sealed partial class StudioMain
     private NativeAction[] CurrentEventActions()
     {
         NativeAction[] actions = _eventDraft;
-        foreach (EventBranch step in _eventBranches) actions = EventBranchActions(actions[step.Action], step.Kind);
+        foreach (EventBranch step in _eventBranches) actions = EventBranchActions(actions[step.Action], step.Kind, step.OptionId);
         return actions;
     }
 
@@ -267,12 +267,12 @@ public sealed partial class StudioMain
         EventError("");
     }
 
-    private static NativeAction[] EventBranchActions(NativeAction action, EventBranchKind branch) =>
-        ForgeWorkspace.EventBranchActions(action, branch) ?? throw new InvalidOperationException("Invalid event branch.");
+    private static NativeAction[] EventBranchActions(NativeAction action, EventBranchKind branch, string? optionId = null) =>
+        ForgeWorkspace.EventBranchActions(action, branch, optionId) ?? throw new InvalidOperationException("Invalid event branch.");
 
-    private void EnterEventBranch(int action, EventBranchKind kind)
+    private void EnterEventBranch(int action, EventBranchKind kind, string? optionId = null)
     {
-        _eventBranches.Add(new(action, kind));
+        _eventBranches.Add(new(action, kind, optionId));
         RefreshEventActions();
     }
 
@@ -297,13 +297,19 @@ public sealed partial class StudioMain
         _eventActionType.Disabled = linked;
         int campaign = _eventActionType.GetItemIndex((int)EventActionKind.CampaignBattle);
         int starter = _eventActionType.GetItemIndex((int)EventActionKind.CheckStarter);
+        int chooseStarter = _eventActionType.GetItemIndex((int)EventActionKind.ChooseStarter);
+        bool canChooseStarter = ActiveMap is { } map && _eventOriginal is { } entry && ChooseStarterAction.CanUse(map, entry);
+        _eventActionType.SetItemDisabled(chooseStarter, !canChooseStarter);
+        _eventActionType.SetItemTooltip(chooseStarter, canChooseStarter
+            ? Tr("Open the campaign starter selection.")
+            : Tr("Available in the bound campaign starter event."));
         _eventActionType.SetItemDisabled(campaign, _eventOriginal?.Story is null);
         _eventActionType.SetItemDisabled(starter, _eventOriginal?.Story?.Variables?.Contains("VAR_STARTER_MON") != true);
         if (_eventActionType.Selected >= 0 && _eventActionType.IsItemDisabled(_eventActionType.Selected))
             _eventActionType.Select(0);
         string path = Tr("Actions");
         foreach (EventBranch branch in _eventBranches)
-            path += $" › {branch.Action + 1} {EventBranchName(branch.Kind)}";
+            path += $" › {branch.Action + 1} {EventBranchName(branch.Kind, branch.OptionId)}";
         _eventBranchLabel.Text = path;
         _eventBranchLabel.TooltipText = path;
         if (actions.Length == 0) ShowEventActionForm(-1);
@@ -334,6 +340,8 @@ public sealed partial class StudioMain
         NativeAction action = kind switch
         {
             EventActionKind.Dialogue => new SayAction(""),
+            EventActionKind.Choice => NewYesNoChoice(),
+            EventActionKind.ChooseStarter => new ChooseStarterAction(),
             EventActionKind.CloseDialogue => new CloseDialogueAction(),
             EventActionKind.SceneMusic => new SceneMusicAction(),
             EventActionKind.EndEvent => new EndEventAction(),
@@ -401,6 +409,7 @@ public sealed partial class StudioMain
         _eventPropertiesScroll.CustomMinimumSize = new Vector2(0, actions.ElementAtOrDefault(index) switch
         {
             IfAction or RemoveItemAction => 280,
+            ChoiceAction => 300,
             ParallelMovementAction => 294,
             MoveActorAction => 252,
             _ => 158
@@ -441,6 +450,14 @@ public sealed partial class StudioMain
                     ? Tr("Use a blank line between pages. Up to 84 characters per page, 300 in total.")
                     : Tr(@"Linked text · {0}. Blank lines start pages. Keep \l to scroll.").FormatWith(linkedDialogue);
                 _eventProperties.AddChild(TextLabel(help, 12, StudioTheme.Muted));
+                break;
+            case ChoiceAction choice:
+                BuildChoiceEditor(index, choice, participant);
+                break;
+            case ChooseStarterAction:
+                _eventProperties.AddChild(TextLabel(
+                    "Open the configured starter selection. Continue after the player confirms a Pokémon.",
+                    13, StudioTheme.Muted));
                 break;
             case CloseDialogueAction:
                 _eventProperties.AddChild(TextLabel("Close the current text window before the next action.", 13, StudioTheme.Muted));
@@ -745,11 +762,12 @@ public sealed partial class StudioMain
         RefreshEventActions();
     }
 
-    private string EventBranchName(EventBranchKind branch) => branch switch
+    private string EventBranchName(EventBranchKind branch, string? optionId = null) => branch switch
     {
         EventBranchKind.Then => Tr("Then"),
         EventBranchKind.Otherwise => Tr("Otherwise"),
         EventBranchKind.Insufficient => Tr("Not enough items"),
+        EventBranchKind.Option => Tr("Option · {0}").FormatWith(optionId ?? ""),
         _ => Tr("Bag full")
     };
 
@@ -759,6 +777,8 @@ public sealed partial class StudioMain
     private string EventActionName(EventActionKind kind) => kind switch
     {
         EventActionKind.Dialogue => Tr("Show dialogue"),
+        EventActionKind.Choice => Tr("Ask a choice"),
+        EventActionKind.ChooseStarter => Tr("Choose starter"),
         EventActionKind.CloseDialogue => Tr("Close dialogue"),
         EventActionKind.SceneMusic => Tr("Scene music"),
         EventActionKind.EndEvent => Tr("End event"),
@@ -794,6 +814,8 @@ public sealed partial class StudioMain
     {
         SayAction say => Tr("Dialogue · {0}").FormatWith(EditableDialogue(say.Text, say.TextId).Split('\n')[0]),
         CloseDialogueAction => EventActionName(EventActionKind.CloseDialogue),
+        ChoiceAction choice => Tr("Choice · {0} · {1} options").FormatWith(choice.Prompt, choice.Options.Length),
+        ChooseStarterAction => EventActionName(EventActionKind.ChooseStarter),
         EndEventAction => EventActionName(EventActionKind.EndEvent),
         SceneMusicAction music => music.Track is null ? Tr("Restore map music") : Tr("Scene music · {0}").FormatWith(music.Track),
         SetFlagAction flag => Tr("Set flag · {0} = {1}").FormatWith(flag.Flag, flag.Value),

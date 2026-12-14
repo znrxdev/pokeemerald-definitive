@@ -40,6 +40,11 @@ class ConditionEditingTests(unittest.TestCase):
         contracts = self.forge("catalog", "contracts")
         self.assertEqual(contracts["schemaVersion"], 1)
         self.assertIn("ifInsufficient", next(x["fields"] for x in contracts["actions"] if x["id"] == "removeItem"))
+        self.assertIn("cancelOption", next(x["fields"] for x in contracts["actions"] if x["id"] == "choice"))
+        self.assertEqual(contracts["choice"]["option"], ["id", "text", "actions"])
+        self.assertEqual(contracts["choice"]["branchSegment"], "option:<id>")
+        self.assertIn("chooseStarter", [x["id"] for x in contracts["actions"]])
+        self.assertEqual(contracts["starter"]["map"], "MAP_ROUTE101")
         self.assertIn("itemCount", [x["id"] for x in contracts["conditions"]])
         self.assertIn("greaterThanOrEqual", contracts["comparisons"])
         self.assertEqual(len(contracts["badges"]), 8)
@@ -60,7 +65,7 @@ class ConditionEditingTests(unittest.TestCase):
         delivery = json.loads((ROOT / "content/authored/events/creekside-delivery.json").read_bytes())
         delivery["id"] = "notice"
         check = delivery["actions"][0]["otherwise"][0]
-        check["then"][0]["actor"] = "guide"
+        check["then"][0]["options"][0]["actions"][0]["actor"] = "guide"
         source = self.document(delivery)
         before = self.project.read_bytes()
         preview = self.forge("map", "put-event", MAP, source, "--dry-run")
@@ -68,17 +73,48 @@ class ConditionEditingTests(unittest.TestCase):
         self.forge("map", "put-event", MAP, source, "--expected-hash", preview["fingerprint"])
         problem = self.forge("map", "put-event", MAP, source, "--expected-hash", preview["fingerprint"], success=False)
         self.assertEqual(problem["code"], "write-conflict")
-        self.forge("map", "set-dialogue", MAP, "notice", "0/otherwise/0/then/2/ifInsufficient/0", "Not enough.")
+        no_path = "0/otherwise/0/then/0/option:no/0"
+        yes_path = "0/otherwise/0/then/0/option:yes/2/ifInsufficient/0"
+        self.forge("map", "set-dialogue", MAP, "notice", yes_path, "Not enough.")
+        self.forge("map", "set-dialogue", MAP, "notice", no_path, "Come back anytime.")
+        original = self.project.read_bytes()
+        diagnostic = self.forge("map", "set-dialogue", MAP, "notice", no_path.replace(":no", ":NO"),
+                                "An invalid path.", success=False)
+        self.assertEqual(diagnostic["code"], "dialogue-path")
+        self.assertEqual(original, self.project.read_bytes())
         actor = self.forge("map", "inspect", MAP)["map"]["actors"][0]
         actor["id"] = "keeper"
         self.forge("map", "put-actor", MAP, self.document(actor), "--previous", "guide")
         notice = self.forge("map", "event", MAP, "notice")
-        actions = notice["actions"][0]["otherwise"][0]["then"]
+        choice = notice["actions"][0]["otherwise"][0]["then"][0]
+        actions = choice["options"][0]["actions"]
         self.assertEqual(actions[0]["actor"], "keeper")
         self.assertEqual(actions[2]["ifInsufficient"][0]["text"], "Not enough.")
+        self.assertEqual(choice["cancelOption"], "no")
+        self.assertEqual(choice["options"][1]["actions"][0]["text"], "Come back anytime.")
         package = self.forge("content", "build", "--output", self.directory / "package")
         compiled = json.loads(Path(package["manifest"]).read_bytes())["project"]
         self.assertEqual(compiled["maps"][0]["events"][1], notice)
+
+    def test_multi_option_edits_follow_ids_when_reordered(self):
+        option = lambda id: {"id": id, "text": id.title(), "actions": [{"action": "say", "text": id.title()}]}
+        choice = {
+            "action": "choice", "prompt": "Choose a trail.", "cancelOption": "return",
+            "options": [option("pond"), option("forest"), option("return")]
+        }
+        event = {"id": "notice", "actions": [choice]}
+        self.forge("map", "put-event", MAP, self.document(event))
+        choice["options"].reverse()
+        self.forge("map", "put-event", MAP, self.document(event))
+        self.forge("map", "set-dialogue", MAP, "notice", "0/option:pond/0", "This way.")
+        saved = self.forge("map", "event", MAP, "notice")["actions"][0]
+        self.assertEqual(saved["cancelOption"], "return")
+        self.assertEqual([x["id"] for x in saved["options"]], ["return", "forest", "pond"])
+        self.assertEqual([x["actions"][0]["text"] for x in saved["options"]], ["Return", "Forest", "This way."])
+        before = self.project.read_bytes()
+        choice["cancelOption"] = "unknown"
+        self.forge("map", "put-event", MAP, self.document(event), success=False)
+        self.assertEqual(before, self.project.read_bytes())
 
     def test_malformed_edits_leave_the_file_intact(self):
         before = self.project.read_bytes()
@@ -86,6 +122,9 @@ class ConditionEditingTests(unittest.TestCase):
                           {"type": "flag", "flag": "gate", "lostProperty": 4}, {"type": "unknown"}):
             proposal = {"id": "notice", "actions": [{"action": "if", "condition": condition, "then": []}]}
             self.forge("map", "put-event", MAP, self.document(proposal), success=False)
+        wrong_map = {"id": "notice", "actions": [{"action": "chooseStarter"}]}
+        problem = self.forge("map", "put-event", MAP, self.document(wrong_map), success=False)
+        self.assertEqual(problem["code"], "starter-rescue-context")
         entry = {"visitedFlag": "FLAG_VISITED", "placements": [], "variables": []}
         self.forge("map", "entry", MAP, self.document(entry), success=False)
         self.assertEqual(before, self.project.read_bytes())

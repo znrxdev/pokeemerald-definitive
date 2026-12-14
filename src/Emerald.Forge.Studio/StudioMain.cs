@@ -44,8 +44,11 @@ public sealed partial class StudioMain : Control
 
         string[] args = OS.GetCmdlineUserArgs();
         string? proof = Argument(args, "--forge-studio-proof=");
-        if (Argument(args, "--forge-studio-conditions-proof=") is { } conditionsProof)
+        if ((Argument(args, "--forge-studio-interactive-proof=") ??
+            Argument(args, "--forge-studio-conditions-proof=")) is { } conditionsProof)
             Callable.From(() => StartConditionsProof(conditionsProof, args)).CallDeferred();
+        else if (Argument(args, "--forge-studio-starter-proof=") is { } starterProof)
+            Callable.From(() => StartStarterProof(starterProof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-path-proof=") is { } pathProof)
             Callable.From(() => StartPathProof(pathProof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-services-proof=") is { } servicesProof)

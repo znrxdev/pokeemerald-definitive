@@ -44,6 +44,16 @@ internal static class ForgeCatalog
         {
             NativeContentJson.SchemaVersion,
             actions = Variants(typeof(NativeAction)),
+            choice = new
+            {
+                option = Fields(typeof(NativeChoiceOption)),
+                branchSegment = "option:<id>",
+                ChoiceAction.MinOptions,
+                ChoiceAction.MaxOptions,
+                ChoiceAction.MaxOptionText,
+                cancellation = "Set cancelOption to an option ID. Omit it to require a selection."
+            },
+            starter = new { map = ChooseStarterAction.MapId, eventId = ChooseStarterAction.EventId },
             eventFields = Fields(typeof(NativeEvent)),
             trigger = Fields(typeof(NativeStepTrigger)),
             story = Fields(typeof(StoryBindings)),

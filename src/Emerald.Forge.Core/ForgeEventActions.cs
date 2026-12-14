@@ -3,8 +3,8 @@ using Emerald.Content;
 
 namespace Emerald.Forge.Core;
 
-public enum EventBranchKind { Then, Otherwise, BagFull, Insufficient }
-public readonly record struct EventBranch(int Action, EventBranchKind Kind);
+public enum EventBranchKind { Then, Otherwise, BagFull, Insufficient, Option }
+public readonly record struct EventBranch(int Action, EventBranchKind Kind, string? OptionId = null);
 
 public static partial class ForgeWorkspace
 {
@@ -14,7 +14,7 @@ public static partial class ForgeWorkspace
         var map = Map(project, mapId);
         string location = $"maps/{mapId}/events/{eventId}/{path}";
         NativeContentException InvalidPath() => new([new ContentDiagnostic("dialogue-path", location,
-            $"Project '{project.Id}' requires a dialogue action here. Use a zero-based path such as 2 or 0/then/1.")]);
+            $"Project '{project.Id}' requires a dialogue action here. Use a zero-based path such as 2, 0/then/1, or 0/option:yes/1.")]);
 
         var entry = map.Events.SingleOrDefault(item => item.Id == eventId) ?? throw InvalidPath();
         string[] parts = path.Split('/');
@@ -37,16 +37,22 @@ public static partial class ForgeWorkspace
                 });
             }
 
-            var kind = parts[part + 1] switch
+            const string optionPrefix = "option:";
+            string segment = parts[part + 1];
+            string? optionId = segment.StartsWith(optionPrefix, StringComparison.Ordinal)
+                ? segment[optionPrefix.Length..]
+                : null;
+            var kind = segment switch
             {
                 "then" => EventBranchKind.Then,
                 "otherwise" => EventBranchKind.Otherwise,
                 "ifFull" => EventBranchKind.BagFull,
                 "ifInsufficient" => EventBranchKind.Insufficient,
+                _ when NativeContentValidation.IsId(optionId) => EventBranchKind.Option,
                 _ => throw InvalidPath()
             };
-            actions = EventBranchActions(actions[index], kind) ?? throw InvalidPath();
-            branches.Add(new(index, kind));
+            actions = EventBranchActions(actions[index], kind, optionId) ?? throw InvalidPath();
+            branches.Add(new(index, kind, optionId));
         }
         throw InvalidPath();
     }
@@ -67,8 +73,11 @@ public static partial class ForgeWorkspace
     public static string DialoguePages(string text) =>
         text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n\n", "\f", StringComparison.Ordinal);
 
-    public static NativeAction[]? EventBranchActions(NativeAction action, EventBranchKind branch) => (action, branch) switch
+    public static NativeAction[]? EventBranchActions(NativeAction action, EventBranchKind branch, string? optionId = null) =>
+        (action, branch) switch
     {
+        (ChoiceAction choice, EventBranchKind.Option) when optionId is not null =>
+            choice.Options.SingleOrDefault(option => option.Id == optionId)?.Actions,
         (IfAction condition, EventBranchKind.Then) => condition.Then,
         (IfAction condition, EventBranchKind.Otherwise) => condition.Otherwise ?? [],
         (RemoveItemAction removal, EventBranchKind.Insufficient) => removal.IfInsufficient ?? [],
@@ -94,11 +103,17 @@ public static partial class ForgeWorkspace
                 return replacement;
             EventBranch step = path[depth];
             var action = parent[step.Action];
-            var branch = EventBranchActions(action, step.Kind) ?? throw new InvalidOperationException("Invalid event branch.");
+            var branch = EventBranchActions(action, step.Kind, step.OptionId) ??
+                throw new InvalidOperationException("Invalid event branch.");
             var children = Replace(branch, depth + 1);
             var changed = (NativeAction[])parent.Clone();
             changed[step.Action] = (action, step.Kind) switch
             {
+                (ChoiceAction choice, EventBranchKind.Option) => choice with
+                {
+                    Options = choice.Options.Select(option =>
+                        option.Id == step.OptionId ? option with { Actions = children } : option).ToArray()
+                },
                 (IfAction condition, EventBranchKind.Then) => condition with { Then = children },
                 (IfAction condition, EventBranchKind.Otherwise) => condition with { Otherwise = children },
                 (RemoveItemAction removal, EventBranchKind.Insufficient) => removal with { IfInsufficient = children },

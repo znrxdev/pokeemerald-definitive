@@ -53,7 +53,8 @@ def prepare(forge, output, draft):
             # Estado inicial para probar el ciclo CLI → Studio → CLI.
             check = delivery["actions"][0]["otherwise"][0]
             check["condition"]["value"] = 2
-            check["then"][1]["text"] = "A POTION! You helped me!"
+            yes = next(option for option in check["then"][0]["options"] if option["id"] == "yes")
+            yes["actions"][1]["text"] = "A POTION! You helped me!"
             access["condition"]["condition"]["conditions"][0]["value"] = 2
         put("event", delivery)
         trial["actions"].insert(0, access)
