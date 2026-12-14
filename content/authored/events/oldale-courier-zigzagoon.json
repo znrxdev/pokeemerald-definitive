@@ -1,0 +1,9 @@
+{
+  "id": "courier-zigzagoon",
+  "actions": [
+    {
+      "action": "say",
+      "text": "Zigzagoon sniffs the air."
+    }
+  ]
+}

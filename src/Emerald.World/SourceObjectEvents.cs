@@ -52,6 +52,7 @@ public sealed partial class NativeObjectRegistry
     private readonly HashSet<string> _persistedRemoved = new(StringComparer.Ordinal);
     private readonly HashSet<string> _explicitlyAdded = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (string Execution, bool Visible)> _sceneVisibility = new(StringComparer.Ordinal);
+    private readonly Dictionary<(string Execution, string Actor), SceneActorPlacement> _scenePlacements = [];
     public string? CurrentMap { get; private set; }
     public IReadOnlyCollection<NativeNpcState> ActiveObjects => _active.Values;
     public IReadOnlyCollection<SourceObjectEvent> RegisteredDefinitions => _definitions.Values;
@@ -133,11 +134,7 @@ public sealed partial class NativeObjectRegistry
             var active = _active.ContainsKey(pair.Key);
             if (visible.IsVisible && visible.IsSupported && !active)
             {
-                var state = new NativeNpcState(pair.Value);
-                if (_permanentPositions.TryGetValue(pair.Key, out var permanent)) state.SetPosition(permanent.X, permanent.Y);
-                if (_movementTypes.TryGetValue(pair.Key, out var movementType)) state.SetMovementType(movementType);
-                _active.Add(pair.Key, state);
-                world.SetDynamicObjectPosition(pair.Key, pair.Value.Map, state.X, state.Y);
+                Activate(world, pair.Key, pair.Value);
                 changes.Add($"{pair.Key}:hidden->visible");
             }
             else if ((!visible.IsVisible || !visible.IsSupported) && active)
@@ -165,6 +162,7 @@ public sealed partial class NativeObjectRegistry
         _retainedConnected002.Clear();
         _explicitlyAdded.Clear();
         _sceneVisibility.Clear();
+        _scenePlacements.Clear();
         foreach (var key in _active.Keys.ToArray()) world.RemoveDynamicObject(key);
         _active.Clear();
         _definitions.Clear();
@@ -182,14 +180,47 @@ public sealed partial class NativeObjectRegistry
     public NativeNpcState? Find(string localId)
         => _active.Values.FirstOrDefault(state => state.Definition.LocalId == localId);
 
-    internal void SetSceneVisibility(WorldState world, string execution, string localId, bool visible)
+    internal void StageScenePlacement(WorldState world, string execution, string localId, SceneActorPlacement placement)
+    {
+        if (CurrentMap != world.CurrentMap || !_definitions.ContainsKey($"{world.CurrentMap}:{localId}"))
+            throw new InvalidOperationException($"Unknown scene actor '{localId}'.");
+        _scenePlacements[(execution, localId)] = placement;
+    }
+
+    internal SceneActorPlacement? GetScenePlacement(string execution, string localId)
+        => _scenePlacements.TryGetValue((execution, localId), out var placement) ? placement : null;
+
+    internal void SetSceneVisibility(WorldState world, string execution, string localId, bool visible,
+        MapPosition? placement = null, bool occupiesMap = true)
     {
         string key = $"{world.CurrentMap}:{localId}";
         if (CurrentMap != world.CurrentMap || !_definitions.TryGetValue(key, out var actor))
             throw new InvalidOperationException($"Unknown scene actor '{localId}'.");
-        if (visible && !_active.ContainsKey(key)) EnsureSceneSpawnFree(world, actor);
+        bool activating = visible && !_active.ContainsKey(key);
+        if (activating && occupiesMap)
+            EnsureSceneSpawnFree(world, actor, placement ?? DefaultPosition(key, actor));
         _sceneVisibility[key] = (execution, visible);
+        if (activating)
+            Activate(world, key, actor, placement, occupiesMap);
+        if (visible)
+            _scenePlacements.Remove((execution, localId));
         RefreshVisibility(world);
+    }
+
+    private MapPosition DefaultPosition(string key, SourceObjectEvent actor)
+        => _permanentPositions.TryGetValue(key, out var permanent)
+            ? new(actor.Map, permanent.X, permanent.Y)
+            : new(actor.Map, actor.X, actor.Y);
+
+    private void Activate(WorldState world, string key, SourceObjectEvent actor, MapPosition? placement = null, bool occupiesMap = true)
+    {
+        var at = placement ?? DefaultPosition(key, actor);
+        var state = new NativeNpcState(actor);
+        state.SetPosition(at.X, at.Y);
+        if (_movementTypes.TryGetValue(key, out var movementType)) state.SetMovementType(movementType);
+        _active.Add(key, state);
+        if (occupiesMap)
+            world.SetDynamicObjectPosition(key, actor.Map, state.X, state.Y);
     }
 
     internal void ValidateAuthoredVisibilityChange(WorldState world, string flag, bool value)
@@ -197,13 +228,12 @@ public sealed partial class NativeObjectRegistry
         foreach (var (key, actor) in _definitions)
             if (actor.AuthoredVisibility is { } condition && condition.Flag == flag && condition.Value == value &&
                 !_active.ContainsKey(key))
-                EnsureSceneSpawnFree(world, actor);
+                EnsureSceneSpawnFree(world, actor, DefaultPosition(key, actor));
     }
 
-    private void EnsureSceneSpawnFree(WorldState world, SourceObjectEvent actor)
+    private void EnsureSceneSpawnFree(WorldState world, SourceObjectEvent actor, MapPosition at)
     {
-        if (world.Position == new MapPosition(actor.Map, actor.X, actor.Y) ||
-            _active.Values.Any(other => other.Definition.Map == actor.Map && other.X == actor.X && other.Y == actor.Y))
+        if (world.Position == at || world.IsDynamicObjectBlocked(at.Map, at.X, at.Y))
             throw new InvalidOperationException($"The spawn for scene actor '{actor.LocalId}' is occupied.");
     }
 
@@ -221,6 +251,8 @@ public sealed partial class NativeObjectRegistry
 
     internal void ReleaseSceneVisibility(WorldState world, string execution)
     {
+        foreach (var key in _scenePlacements.Keys.Where(key => key.Execution == execution).ToArray())
+            _scenePlacements.Remove(key);
         int count = 0;
         foreach (var key in _sceneVisibility.Where(pair => pair.Value.Execution == execution).Select(pair => pair.Key).ToArray())
             if (_sceneVisibility.Remove(key)) count++;

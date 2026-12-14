@@ -36,11 +36,11 @@ public sealed partial class StudioMain
         return new(target?.Id ?? "", target?.Spawn ?? default, NativeFacing.Up, []);
     }
 
-    private void EventPosition(NativePoint position, Action<NativePoint> edit)
+    private void EventPosition(NativePoint position, Action<NativePoint> edit, int margin = 0)
     {
         var point = position;
-        EventNumber("X", checked((ushort)position.X), 0, x => { point = point with { X = x }; edit(point); }, 255);
-        EventNumber("Y", checked((ushort)position.Y), 0, y => { point = point with { Y = y }; edit(point); }, 255);
+        EventInteger("X", position.X, -margin, 255 + margin, x => { point = point with { X = x }; edit(point); });
+        EventInteger("Y", position.Y, -margin, 255 + margin, y => { point = point with { Y = y }; edit(point); });
     }
 
     private void BuildPositionEditor(int index, SetActorPositionAction position)
@@ -52,11 +52,23 @@ public sealed partial class StudioMain
         if (EventMap.CampaignBase is not null)
             EventBoolean("At open doorway", position.AtDoor,
                 enabled => UpdateEventAction<SetActorPositionAction>(index, action => action with { AtDoor = enabled }));
-        EventPosition(position.Position, at => UpdateEventAction<SetActorPositionAction>(index, action => action with { Position = at }));
+        EventPosition(position.Position, at => UpdateEventAction<SetActorPositionAction>(index, action => action with { Position = at }),
+            SetActorPositionAction.MaxConnectedDepth);
+        EventConnectedMap(position.ConnectedMap, map =>
+            UpdateEventAction<SetActorPositionAction>(index, action => action with { ConnectedMap = map }));
         (NativeFacing? Value, string Label)[] facings =
             [(null, Tr("Keep facing")), .. Enum.GetValues<NativeFacing>().Select(facing => ((NativeFacing?)facing, Tr(facing.ToString())))];
         EventChoice("Facing", facings, position.Facing,
             facing => UpdateEventAction<SetActorPositionAction>(index, action => action with { Facing = facing }));
+    }
+
+    private void EventConnectedMap(string? neighbor, Action<string?> edit)
+    {
+        var choices = (EventMap.Connections ?? []).Select(edge => ((string?)edge.Map, edge.Map))
+            .Prepend((null, Tr("Current map"))).ToArray();
+        EventChoice("Coordinate map", choices, neighbor, edit);
+        if (choices.Length > 1)
+            _eventProperties.AddChild(TextLabel("For a connected edge, enter coordinates relative to the current map.", 12, StudioTheme.Muted));
     }
 
     private void BuildTransferEditor(int index, WarpAction transfer)

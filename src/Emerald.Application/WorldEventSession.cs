@@ -25,7 +25,9 @@ public sealed partial class WorldEventSession
     private readonly EventDialogueService _dialogue;
     private readonly NativeEventServices _services;
     private readonly NativeMovementScheduler _movement;
+    private readonly CinematicCameraSession _camera;
     private readonly SourceSceneSpecials? _specials;
+    private readonly EventPokemonNicknameSession? _pokemonNaming;
     private readonly SourceFieldEffectSession _effects;
     private readonly List<EventLifecycleSignal> _signals = [];
 
@@ -59,7 +61,7 @@ public sealed partial class WorldEventSession
     public WallClockSession Clock { get; }
     public StarterRescueSession? StarterBattle { get; }
     public PokemonCenterHealSnapshot005? PokemonCenterHeal005 => _specials?.HealingSnapshot005;
-    public NicknameRequest? Nickname => _specials?.Nickname;
+    public NicknameRequest? Nickname => _specials?.Nickname ?? _pokemonNaming?.Request;
     public CampaignMenuSession001? Menus001 => _specials?.Menus001;
     public WallyTutorialSession002? WallyTutorial002 => _specials?.WallyTutorial002;
     public bool BerryWateringActive002 => _specials?.BerryWateringActive002 == true;
@@ -70,6 +72,8 @@ public sealed partial class WorldEventSession
     public bool CloseFieldRegionMap008() => _specials?.RegionMap008?.Close() == true;
     public void SetRegionMapHeld008(Facing facing, bool held) => _specials?.RegionMap008?.SetHeld(facing, held);
     public IReadOnlyList<TimedMovementPose> MovementPoses => _movement.Poses;
+    public CinematicCameraPoint? CameraPoint(float interpolation = 0) =>
+        IsActive ? _camera.Sample(Math.Clamp(interpolation, 0, 1)) : null;
     internal IReadOnlyList<string> ReferencedMovementActors002 => _executor?.Context.MovementActors002 ?? [];
     public IReadOnlyCollection<string> RetainedConnectedActors002 => _objects.RetainedConnectedActors002;
     public IReadOnlyList<ScheduledMovementSignal> MovementSignals => _movement.Signals;
@@ -86,6 +90,7 @@ public sealed partial class WorldEventSession
         _content = content;
         _dialogue = new(content, world, options);
         _movement = new(world, objects);
+        _camera = new(world, objects, _movement);
         _movement.SourceExitInputLocked002 = () => _host.InputLocked;
         _movement.ConnectedMapOwner002 = warps;
 
@@ -98,11 +103,14 @@ public sealed partial class WorldEventSession
         Sounds = content.SceneServicesEnabled ? new() : null;
         ClockState = clockState ?? new();
         Clock = new(ClockState);
+        if (state is not null)
+            _pokemonNaming = new(state.Party);
         if (content.SceneServicesEnabled)
         {
             StarterBattle = new(world, state ?? throw new InvalidOperationException("Campaign requires the Application owner."));
             Fanfare = new();
-            _specials = new(world, Clock, ClockState, StarterBattle, state, Sounds!, Fanfare, options, _movement, _dialogue);
+            _specials = new(world, Clock, ClockState, StarterBattle, state, Sounds!, Fanfare, options, _movement, _dialogue,
+                _pokemonNaming);
         }
 
         _services = new(_dialogue, _host, _movement, new SourceWorldStateService(world), objects,
@@ -110,8 +118,9 @@ public sealed partial class WorldEventSession
         {
             Content = content,
             Emotes = _effects,
+            Camera = _camera,
             Authored = content.HasAuthoredPrograms ? new AuthoredPartyEvents(state ??
-                throw new InvalidOperationException("Authored events require an Application state owner."), world) : null
+                throw new InvalidOperationException("Authored events require an Application state owner."), world, _pokemonNaming!) : null
         };
         BindKeyItemUse002(state);
     }
@@ -151,6 +160,7 @@ public sealed partial class WorldEventSession
             return;
 
         _tick = tick;
+        _camera.ObserveTick(tick);
         _movement.ObserveTick(tick);
         _dialogue.Tick();
         Clock.Tick(held);
@@ -191,6 +201,7 @@ public sealed partial class WorldEventSession
 
             if (WaitsForClock(executor.Context.Phase))
                 Resume(acknowledged: false);
+            _camera.DiscardUnavailableTarget();
         }
         catch (Exception ex)
         {
@@ -209,6 +220,7 @@ public sealed partial class WorldEventSession
         WorldEventPhase.SuspendedForFanfare or
         WorldEventPhase.SuspendedForText or
         WorldEventPhase.SuspendedForEmote or
+        WorldEventPhase.SuspendedForCamera or
         WorldEventPhase.SuspendedForSound;
 
     public void TickFieldMenuFrame005()
@@ -234,7 +246,8 @@ public sealed partial class WorldEventSession
         _ = BeginFieldCallback(match.Script, "Coordinate event");
     }
 
-    public bool SubmitNickname(string owner, string? name) => _specials?.SubmitNickname(owner, name) == true;
+    public bool SubmitNickname(string owner, string? name) =>
+        _specials?.SubmitNickname(owner, name) ?? _pokemonNaming?.Submit(owner, name) == true;
     public void ValidateProgram(string id) => _content.GetExecutable(id, _world);
     public EventCommandResult RunMapCallback(string map, string id)
         => RunMapCallback(map, id, null);

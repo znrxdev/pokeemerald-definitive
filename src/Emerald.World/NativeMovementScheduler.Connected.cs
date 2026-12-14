@@ -26,7 +26,7 @@ public sealed partial class NativeMovementScheduler
 
         bool blocked = map.Id == _world.CurrentMap
             ? _world.Position == to || _registry!.BlocksSceneDestination(_world, actor, to) ||
-                _registry.ActiveObjects.Any(a => a.Definition.LocalId != actor && a.Position == to)
+                _registry.ActiveObjects.Any(a => a.Definition.LocalId != actor && a.Position == to && OccupiesHomeTile(a.Definition.LocalId))
             : _world.IsWalkOccupied(map, target.X, target.Y, source.Elevation) ||
                 _signedNpcFrames002.Any(p => p.Key != actor && p.Value.Point == to &&
                     _registry!.Find(p.Key) is not null && !Vacating(p.Key, to));

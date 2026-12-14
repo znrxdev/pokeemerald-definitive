@@ -164,7 +164,8 @@ public sealed class EventContentCatalog
             SourceObjectsEnabled && op.Code is EventOpCode.SetObjectPosition or EventOpCode.SetObjectPermanentPosition or
                 EventOpCode.SetObjectMovementType or EventOpCode.AddObject or EventOpCode.RemoveObject ||
             MovementEnabled && op.Code is EventOpCode.ApplyMovement or EventOpCode.Delay or
-                EventOpCode.WaitMovement or EventOpCode.WaitMovementAll ||
+                EventOpCode.WaitMovement or EventOpCode.WaitMovementAll or EventOpCode.CameraMove or
+                EventOpCode.CameraFocus or EventOpCode.CameraRestore ||
             SceneServicesEnabled && SupportsSceneOperation(program, op);
         if (!enabled)
             throw new NotSupportedException("Unavailable host capability: " + op.Code);

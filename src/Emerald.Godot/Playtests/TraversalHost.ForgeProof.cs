@@ -26,6 +26,11 @@ public partial class TraversalHost
                 await ProveHouseVisit(mode == "house-observe");
                 return;
             }
+            if (mode is "courier" or "courier-reload")
+            {
+                await ProveCourier(mode == "courier-reload");
+                return;
+            }
             if (mode is "requirements" or "requirements-reload")
             {
                 await ProveRequirements(mode == "requirements-reload");

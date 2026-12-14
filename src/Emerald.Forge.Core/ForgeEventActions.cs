@@ -3,7 +3,7 @@ using Emerald.Content;
 
 namespace Emerald.Forge.Core;
 
-public enum EventBranchKind { Then, Otherwise, BagFull, Insufficient, Option, Arrival }
+public enum EventBranchKind { Then, Otherwise, BagFull, Insufficient, Option, Arrival, Unavailable }
 public readonly record struct EventBranch(int Action, EventBranchKind Kind, string? OptionId = null);
 
 public static partial class ForgeWorkspace
@@ -49,6 +49,7 @@ public static partial class ForgeWorkspace
                 "arrival" => EventBranchKind.Arrival,
                 "ifFull" => EventBranchKind.BagFull,
                 "ifInsufficient" => EventBranchKind.Insufficient,
+                "ifUnavailable" => EventBranchKind.Unavailable,
                 _ when NativeContentValidation.IsId(optionId) => EventBranchKind.Option,
                 _ => throw InvalidPath()
             };
@@ -83,6 +84,8 @@ public static partial class ForgeWorkspace
         (IfAction condition, EventBranchKind.Then) => condition.Then,
         (IfAction condition, EventBranchKind.Otherwise) => condition.Otherwise ?? [],
         (RemoveItemAction removal, EventBranchKind.Insufficient) => removal.IfInsufficient ?? [],
+        (GivePokemonAction gift, EventBranchKind.Unavailable) => gift.IfUnavailable ?? [],
+        (NicknamePokemonAction nickname, EventBranchKind.Unavailable) => nickname.IfUnavailable ?? [],
         (IfFlagAction flag, EventBranchKind.Then) => flag.Then,
         (IfFlagAction flag, EventBranchKind.Otherwise) => flag.Otherwise ?? [],
         (IfVariableAction variable, EventBranchKind.Then) => variable.Then,
@@ -120,6 +123,8 @@ public static partial class ForgeWorkspace
                 (IfAction condition, EventBranchKind.Then) => condition with { Then = children },
                 (IfAction condition, EventBranchKind.Otherwise) => condition with { Otherwise = children },
                 (RemoveItemAction removal, EventBranchKind.Insufficient) => removal with { IfInsufficient = children },
+                (GivePokemonAction gift, EventBranchKind.Unavailable) => gift with { IfUnavailable = children },
+                (NicknamePokemonAction nickname, EventBranchKind.Unavailable) => nickname with { IfUnavailable = children },
                 (IfFlagAction flag, EventBranchKind.Then) => flag with { Then = children },
                 (IfFlagAction flag, EventBranchKind.Otherwise) => flag with { Otherwise = children },
                 (IfVariableAction variable, EventBranchKind.Then) => variable with { Then = children },

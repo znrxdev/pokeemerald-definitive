@@ -1,7 +1,7 @@
 
 namespace Emerald.World;
 
-public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry, AuthoredGiveItem, AuthoredHealParty, AuthoredMove, AuthoredActorVisibility, Emote, BranchUnless, AuthoredRemoveItem, AuthoredActorPosition, AuthoredTransfer }
+public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry, AuthoredGiveItem, AuthoredHealParty, AuthoredMove, AuthoredActorVisibility, Emote, BranchUnless, AuthoredRemoveItem, AuthoredActorPosition, AuthoredTransfer, CameraMove, CameraFocus, CameraRestore, AuthoredGivePokemon, AuthoredNicknamePokemon }
 public enum SourceComparisonOperator : byte { LessThan, Equal, GreaterThan, LessThanOrEqual, GreaterThanOrEqual, NotEqual }
 public sealed record EventChoiceOption(string Label, int Target);
 public sealed record EventChoiceMenu(EventChoiceOption[] Options, int? CancelIndex);
@@ -15,7 +15,7 @@ public readonly record struct EventOperation(EventOpCode Code, string Argument =
     public EventChoiceMenu? Menu { get; init; }
 }
 public readonly record struct EventTrace(int Pc, EventOpCode Code, string Argument, WorldEventPhase Phase);
-public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled, SuspendedForDoor, SuspendedForWarp, SuspendedForSpecial, SuspendedForText, SuspendedForSound, SuspendedForEmote }
+public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled, SuspendedForDoor, SuspendedForWarp, SuspendedForSpecial, SuspendedForText, SuspendedForSound, SuspendedForEmote, SuspendedForCamera }
 
 public sealed class EventContext
 {
@@ -101,6 +101,9 @@ public sealed class EventScriptExecutor
             if (services.Emotes.IsActive(ExecutionId, actor)) return;
             _waitingEmote = null;
         }
+        if (Context.Phase == WorldEventPhase.SuspendedForCamera &&
+            services?.Camera?.IsMoving(ExecutionId) == true)
+            return;
         if (Context.Phase == WorldEventPhase.SuspendedForDelay && Context.DelayRemaining > 0)
         {
             Context.DelayRemaining--;
@@ -132,6 +135,7 @@ public sealed class EventScriptExecutor
                     if(!services!.Host.InputLocked)services.Host.LockAll();
                     if(trainerProgress == NativeTrainerBattleProgress.Pending)
                     {
+                        services.Camera?.Restore(ExecutionId);
                         Context.PendingTrainerBattleIntro=op.Target;Context.PendingTrainerBattleDefeat=op.Argument2;
                         Context.Phase=WorldEventPhase.SuspendedForBattle;return;
                     }
@@ -193,6 +197,7 @@ public sealed class EventScriptExecutor
                     var transfer = services?.Warps ?? throw new NotSupportedException("Transfer service unavailable.");
                     if (!_authoredTransferPending)
                     {
+                        services?.Camera?.Restore(ExecutionId);
                         transfer.RequestTransfer(ExecutionId, op.Argument, checked((ushort)op.Value),
                             checked((ushort)op.Value2), ParseFacing(op.Target));
                         _authoredTransferPending = true;
@@ -208,6 +213,7 @@ public sealed class EventScriptExecutor
                     break;
                 case EventOpCode.WarpSilent:
                 case EventOpCode.WarpToPosition:
+                    services?.Camera?.Restore(ExecutionId);
                     var warp=op.Argument.Split(':');
                     if(warp.Length!=3||!ushort.TryParse(warp[1],out var wx)||!ushort.TryParse(warp[2],out var wy))throw new InvalidDataException("Invalid source warp operands.");
                     (services?.Warps??throw new NotSupportedException("Script warp service unavailable.")).Request(ExecutionId,warp[0],wx,wy,op.Code==EventOpCode.WarpSilent);_pc++;break;
@@ -223,6 +229,8 @@ public sealed class EventScriptExecutor
                     if(world is null)throw new InvalidOperationException("Source gender query requires world identity.");
                     Context.Vars["VAR_RESULT"]=world.PlayerGender;world.SetVar("VAR_RESULT",world.PlayerGender);_pc++;break;
                 case EventOpCode.Special when services?.Specials is not null:
+                    if (op.Argument is "ChooseStarter" or "StartWallyTutorialBattle")
+                        services.Camera?.Restore(ExecutionId);
                     if(!services.Specials.Execute(ExecutionId,op.Argument,op.Argument2)){Context.Phase=WorldEventPhase.SuspendedForSpecial;return;}
                     if(services.Specials.TakeCompletedResult(ExecutionId,op.Argument) is {} specialResult)
                         ApplyVariableArithmetic(string.IsNullOrEmpty(op.Argument2) ? "VAR_RESULT" : op.Argument2,
@@ -620,13 +628,17 @@ public sealed class EventScriptExecutor
                     _pc++;
                     break;
                 case EventOpCode.AuthoredActorPosition when services?.Movement is NativeMovementScheduler placement:
-                    placement.PlaceActor(ExecutionId, op.Target, checked((ushort)op.Value), checked((ushort)op.Value2),
-                        op.Argument.Length == 0 ? null : ParseFacing(op.Argument), op.Argument2 == "door");
+                    placement.PlaceActor(ExecutionId, op.Target, op.Value, op.Value2,
+                        op.Argument.Length == 0 ? null : ParseFacing(op.Argument), op.Argument2);
                     _pc++;
                     break;
                 case EventOpCode.AuthoredActorVisibility when world is not null && op.Target == "PLAYER":
                     _cinematicPresentation = true;
                     world.SetPlayerHidden(op.Value == 0);
+                    _pc++;
+                    break;
+                case EventOpCode.AuthoredActorVisibility when services?.Movement is NativeMovementScheduler sceneMovement:
+                    sceneMovement.SetAuthoredVisibility(ExecutionId, op.Target, op.Value != 0);
                     _pc++;
                     break;
                 case EventOpCode.AuthoredActorVisibility when world is not null && services?.Objects is { } sceneObjects:
@@ -657,6 +669,28 @@ public sealed class EventScriptExecutor
                     Context.LastMovementObjectId=delayTarget;
                     Context.MovementToken = movementDelay.Token;
                     Context.MovementTokens[delayTarget] = movementDelay.Token;
+                    _pc++;
+                    break;
+                case EventOpCode.CameraMove:
+                case EventOpCode.CameraFocus:
+                    var camera = services?.Camera ?? throw new NotSupportedException("Event camera unavailable.");
+                    int cameraDuration = op.Value;
+                    if (op.Code == EventOpCode.CameraMove)
+                    {
+                        if (!int.TryParse(op.Argument, System.Globalization.NumberStyles.None,
+                                System.Globalization.CultureInfo.InvariantCulture, out cameraDuration))
+                            throw new InvalidDataException("Invalid camera movement duration.");
+                        camera.Move(ExecutionId, op.Value, op.Value2, cameraDuration, op.Argument2);
+                    }
+                    else
+                        camera.Focus(ExecutionId, ResolveObjectTarget(op.Target), cameraDuration, follow: op.Value2 == 1);
+                    _pc++;
+                    if (cameraDuration == 0)
+                        break;
+                    Context.Phase = WorldEventPhase.SuspendedForCamera;
+                    return;
+                case EventOpCode.CameraRestore:
+                    services?.Camera?.Restore(ExecutionId);
                     _pc++;
                     break;
                 case EventOpCode.Delay:
@@ -723,6 +757,7 @@ public sealed class EventScriptExecutor
                             throw new InvalidOperationException("Reveal the player before ending the cinematic.");
                         ResetCinematicPresentation(services);
                     }
+                    services?.Camera?.Restore(ExecutionId);
                     Context.Phase = WorldEventPhase.Completed; _pc++; return;
                 case EventOpCode.WaitMessagePrinted:
                     if (services?.Dialogue is { IsFullyPrinted: false })
@@ -767,6 +802,23 @@ public sealed class EventScriptExecutor
                     int success = NativeTarget(op.Target);
                     _pc = bag.TryRemoveItem(checked((ushort)op.Value), checked((ushort)op.Value2)) ? success : _pc + 1;
                     break;
+                case EventOpCode.AuthoredGivePokemon:
+                    if (services?.Authored is not { } party) throw new NotSupportedException("Authored party unavailable.");
+                    int granted = NativeTarget(op.Target);
+                    _pc = party.TryGivePokemon(checked((ushort)op.Value), checked((byte)op.Value2), op.Argument)
+                        ? granted : _pc + 1;
+                    break;
+                case EventOpCode.AuthoredNicknamePokemon:
+                    if (services?.Authored is not { } naming) throw new NotSupportedException("Authored party unavailable.");
+                    var nickname = naming.NamePokemon(ExecutionId, op.Argument);
+                    if (nickname == EventPokemonNamingStatus.Waiting)
+                    {
+                        if (services.Dialogue.IsOpen) services.Dialogue.Close();
+                        Context.Phase = WorldEventPhase.SuspendedForSpecial;
+                        return;
+                    }
+                    _pc = nickname == EventPokemonNamingStatus.Complete ? NativeTarget(op.Target) : _pc + 1;
+                    break;
                 case EventOpCode.AuthoredGiveItem:
                     if (services?.Authored is not { } inventory) throw new NotSupportedException("Authored party service unavailable.");
                     if (inventory.TryGiveItem(checked((ushort)op.Value), checked((ushort)op.Value2),
@@ -789,6 +841,7 @@ public sealed class EventScriptExecutor
                 default: Context.Phase = WorldEventPhase.Failed; throw new NotSupportedException($"Unsupported event opcode {op.Code}.");
             }
         }
+        services?.Camera?.Restore(ExecutionId);
         Context.Phase = WorldEventPhase.Completed;
     }
 
@@ -851,6 +904,8 @@ public sealed class EventScriptExecutor
 
     private void CleanupScene(NativeEventServices? services)
     {
+        services?.Camera?.Restore(ExecutionId);
+        services?.Authored?.CancelNaming(ExecutionId);
         services?.Sounds?.CancelCry(ExecutionId);
         services?.TrainerBattles?.Cancel(ExecutionId);services?.Fanfare?.Cancel(ExecutionId);
         services?.Doors?.ClearExecution(ExecutionId);services?.Warps?.Cancel(ExecutionId);services?.Specials?.Cancel(ExecutionId);

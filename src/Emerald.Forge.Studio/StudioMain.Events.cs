@@ -16,7 +16,7 @@ public sealed partial class StudioMain
 
     private enum EventActionKind
     {
-        PositionActor, Door, FadeScreen, Transfer, Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
+        GivePokemon, NicknamePokemon, CameraMove, CameraFocus, CameraRestore, PositionActor, Door, FadeScreen, Transfer, Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
         FaceActor, FacePlayer, RestoreFacing, Emote, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
         TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter
     }
@@ -339,10 +339,15 @@ public sealed partial class StudioMain
         }
         NativeAction action = kind switch
         {
+            EventActionKind.GivePokemon => new GivePokemonAction((ushort)SpeciesId.Treecko, 5, ""),
+            EventActionKind.NicknamePokemon => new NicknamePokemonAction(""),
             EventActionKind.Dialogue => new SayAction(""),
             EventActionKind.Choice => NewYesNoChoice(),
             EventActionKind.ChooseStarter => new ChooseStarterAction(),
             EventActionKind.CloseDialogue => new CloseDialogueAction(),
+            EventActionKind.CameraMove => new CameraMoveAction(EventMap.Spawn),
+            EventActionKind.CameraFocus => new CameraFocusAction(EventMap.Actors.FirstOrDefault()?.Id ?? "PLAYER"),
+            EventActionKind.CameraRestore => new CameraRestoreAction(),
             EventActionKind.PositionActor => new SetActorPositionAction("PLAYER", EventMap.Spawn),
             EventActionKind.Door => new DoorAction(FirstDoorTile(EventMap), true),
             EventActionKind.FadeScreen => new FadeScreenAction(true),
@@ -468,6 +473,27 @@ public sealed partial class StudioMain
                 break;
             case EndEventAction:
                 _eventProperties.AddChild(TextLabel("Finish the entire event here, even inside a branch.", 13, StudioTheme.Muted));
+                break;
+            case CameraMoveAction pan:
+                EventPosition(pan.Position, at => UpdateEventAction<CameraMoveAction>(index, action => action with { Position = at }),
+                    SetActorPositionAction.MaxConnectedDepth);
+                EventConnectedMap(pan.ConnectedMap, map =>
+                    UpdateEventAction<CameraMoveAction>(index, action => action with { ConnectedMap = map }));
+                EventNumber("Duration (ticks)", checked((ushort)pan.DurationTicks), 0,
+                    ticks => UpdateEventAction<CameraMoveAction>(index, action => action with { DurationTicks = ticks }),
+                    CameraMoveAction.MaxDurationTicks);
+                break;
+            case CameraFocusAction focus:
+                EventChoice("Actor", EventMap.Actors.Select(a => a.Id).Prepend("PLAYER").Select(id => (id, id)).ToArray(),
+                    focus.Actor, value => UpdateEventAction<CameraFocusAction>(index, action => action with { Actor = value }));
+                EventNumber("Duration (ticks)", checked((ushort)focus.DurationTicks), 0,
+                    ticks => UpdateEventAction<CameraFocusAction>(index, action => action with { DurationTicks = ticks }),
+                    CameraMoveAction.MaxDurationTicks);
+                EventBoolean("Follow after focusing", focus.Follow,
+                    value => UpdateEventAction<CameraFocusAction>(index, action => action with { Follow = value }));
+                break;
+            case CameraRestoreAction:
+                _eventProperties.AddChild(TextLabel("Follow the player again.", 13, StudioTheme.Muted));
                 break;
             case SetActorPositionAction position:
                 BuildPositionEditor(index, position);
@@ -596,6 +622,21 @@ public sealed partial class StudioMain
                 AddEventBranches(index, EventBranchKind.Insufficient);
                 _eventProperties.AddChild(TextLabel("Success continues below. Insufficient stock runs this branch and ends the event.", 12, StudioTheme.Muted));
                 break;
+            case GivePokemonAction gift:
+                EventSpecies(gift.Species, value => UpdateEventAction<GivePokemonAction>(index, action => action with { Species = value }));
+                EventNumber("Level", gift.Level, 1,
+                    value => UpdateEventAction<GivePokemonAction>(index, action => action with { Level = (byte)value }), 100);
+                EventText("Receipt ID (one per gift)", gift.Receipt,
+                    value => UpdateEventAction<GivePokemonAction>(index, action => action with { Receipt = value }));
+                AddEventBranches(index, EventBranchKind.Unavailable);
+                _eventProperties.AddChild(TextLabel("The gift requires a free party slot and grants once per save.", 12, StudioTheme.Muted));
+                break;
+            case NicknamePokemonAction naming:
+                EventText("Gift receipt ID", naming.Receipt,
+                    value => UpdateEventAction<NicknamePokemonAction>(index, action => action with { Receipt = value }));
+                AddEventBranches(index, EventBranchKind.Unavailable);
+                _eventProperties.AddChild(TextLabel("Opens the naming screen for the Pokémon granted by this receipt.", 12, StudioTheme.Muted));
+                break;
             case GiveItemAction item:
                 EventItemChoice(item.Item,
                     value => UpdateEventAction<GiveItemAction>(index, action => action with { Item = value }),
@@ -689,10 +730,13 @@ public sealed partial class StudioMain
         _eventProperties.AddChild(field);
     }
 
-    private void EventNumber(string label, ushort value, ushort minimum, Action<ushort> update, ushort maximum = ushort.MaxValue)
+    private void EventNumber(string label, ushort value, ushort minimum, Action<ushort> update, ushort maximum = ushort.MaxValue) =>
+        EventInteger(label, value, minimum, maximum, next => update((ushort)next));
+
+    private void EventInteger(string label, int value, int minimum, int maximum, Action<int> update)
     {
         var number = new SpinBox { MinValue = minimum, MaxValue = maximum, Step = 1, Value = value };
-        number.ValueChanged += next => update((ushort)next);
+        number.ValueChanged += next => update((int)next);
         AddField(_eventProperties, label, number);
     }
 
@@ -785,6 +829,7 @@ public sealed partial class StudioMain
         EventBranchKind.Then => Tr("Then"),
         EventBranchKind.Otherwise => Tr("Otherwise"),
         EventBranchKind.Insufficient => Tr("Not enough items"),
+        EventBranchKind.Unavailable => Tr("If unavailable"),
         EventBranchKind.Option => Tr("Option · {0}").FormatWith(optionId ?? ""),
         _ => Tr("Bag full")
     };
@@ -798,6 +843,9 @@ public sealed partial class StudioMain
         EventActionKind.Choice => Tr("Ask a choice"),
         EventActionKind.ChooseStarter => Tr("Choose starter"),
         EventActionKind.CloseDialogue => Tr("Close dialogue"),
+        EventActionKind.CameraMove => Tr("Move camera"),
+        EventActionKind.CameraFocus => Tr("Focus camera on actor"),
+        EventActionKind.CameraRestore => Tr("Restore player camera"),
         EventActionKind.PositionActor => Tr("Place actor"),
         EventActionKind.Door => Tr("Animate door"),
         EventActionKind.FadeScreen => Tr("Fade screen"),
@@ -827,6 +875,8 @@ public sealed partial class StudioMain
         EventActionKind.Condition => Tr("If condition"),
         EventActionKind.RemoveItem => Tr("Remove item"),
         EventActionKind.GiveItem => Tr("Give item"),
+        EventActionKind.GivePokemon => Tr("Give Pokémon"),
+        EventActionKind.NicknamePokemon => Tr("Nickname a gifted Pokémon"),
         _ => Tr("Heal party")
     };
 
@@ -839,6 +889,9 @@ public sealed partial class StudioMain
         ChoiceAction choice => Tr("Choice · {0} · {1} options").FormatWith(choice.Prompt, choice.Options.Length),
         ChooseStarterAction => EventActionName(EventActionKind.ChooseStarter),
         EndEventAction => EventActionName(EventActionKind.EndEvent),
+        CameraMoveAction pan => Tr("Camera · {0}, {1} · {2}").FormatWith(pan.Position.X, pan.Position.Y, TickDuration(pan.DurationTicks)),
+        CameraFocusAction focus => Tr("Camera focus · {0} · {1}").FormatWith(focus.Actor, TickDuration(focus.DurationTicks)),
+        CameraRestoreAction => Tr("Restore player camera"),
         SetActorPositionAction place => Tr("Place · {0} · {1}, {2}").FormatWith(place.Actor, place.Position.X, place.Position.Y),
         DoorAction door => Tr("{0} · {1}, {2}").FormatWith(door.Open ? Tr("Open door") : Tr("Close door"), door.At.X, door.At.Y),
         FadeScreenAction fade => fade.Out ? Tr("Fade out") : Tr("Fade in"),
@@ -869,6 +922,8 @@ public sealed partial class StudioMain
         JumpLedgeAction jump => Tr("Jump ledge · {0} · {1}").FormatWith(jump.Actor, jump.Direction),
         IfAction test => Tr("If · {0}").FormatWith(RequirementSummary(test.Condition)),
         RemoveItemAction remove => Tr("Remove · {0} × {1}").FormatWith(ItemName(remove.Item), remove.Quantity),
+        GivePokemonAction gift => Tr("Give {0} · Lv. {1}").FormatWith(EventSpeciesName(gift.Species), gift.Level),
+        NicknamePokemonAction naming => Tr("Nickname gift · {0}").FormatWith(naming.Receipt),
         GiveItemAction give => Tr("Give · {0} × {1}").FormatWith(ItemName(give.Item), give.Quantity),
         HealPartyAction => EventActionName(EventActionKind.HealParty),
         AwardBadgeAction badge => Tr("Award {0} · {1}").FormatWith(BadgeNames.ElementAtOrDefault(badge.Badge - 1) ?? "?", badge.Trainer),

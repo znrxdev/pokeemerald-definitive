@@ -5,9 +5,11 @@ public sealed record NicknameRequest(string ExecutionId,int Slot,string Current)
 {
     public PokemonNicknameEditor005 Editor005 { get; init; } = new();
 }
-internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSession clock,WorldClock clockState,StarterRescueSession battle,ApplicationGameState state, SourceSoundService sounds, SourceFanfareService067 fanfare,GameOptions options,NativeMovementScheduler? movement=null,EventDialogueService? dialogue=null):ISourceSpecialService
+internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSession clock,WorldClock clockState,StarterRescueSession battle,ApplicationGameState state, SourceSoundService sounds, SourceFanfareService067 fanfare,GameOptions options,NativeMovementScheduler? movement=null,EventDialogueService? dialogue=null,EventPokemonNicknameSession? pokemonNickname=null):ISourceSpecialService
 {
-    public NicknameRequest? Nickname {get;private set;}
+    private readonly EventPokemonNicknameSession _pokemonNaming = pokemonNickname ?? new(state.Party);
+    private NicknameRequest? _waldaNickname;
+    public NicknameRequest? Nickname => _waldaNickname ?? _pokemonNaming.Request;
     public CampaignMenuSession001 Menus001 {get;}=new(state,()=>world.HasFlag("FLAG_ADVENTURE_STARTED"),(PlayerAvatar)world.PlayerGender,world.HasFlag,()=>world.PlayerName,()=>(PlayerAvatar)world.PlayerGender,()=>world.CurrentMap,world.GetVar)
     {
         SourceFanfare005=fanfare,SourceSounds005=sounds,SourceOptions005=options,FieldItems002=new(world,state,sounds),
@@ -27,7 +29,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         }
     };
     private readonly SourcePcScreen001 _pcScreen001=new(world);
-    private bool _nicknameDone;
+    private bool _waldaNamingDone;
     private (string Owner,string Special,int Result)? _completedMenu005;
     public int? TakeCompletedResult(string execution,string special)
     {
@@ -36,31 +38,30 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
     }
     public bool SubmitNickname(string owner,string? name)
     {
-        if(Nickname is not {} request||request.ExecutionId!=owner||_nicknameDone)return false;
-        if (request.Editor005.IsWaldaPhrase)
+        if (_waldaNickname is not { } request)
+            return _pokemonNaming.Submit(owner, name);
+        if (request.ExecutionId != owner || _waldaNamingDone)
+            return false;
+
+        var services = WaldaOwner();
+        string previous = services.Walda.Phrase;
+        if (name is { Length: > WaldaWallpaper005.PhraseLength } || name?.Any(char.IsControl) == true)
+            return false;
+        int result = 1;
+        if (string.IsNullOrEmpty(name) && previous.Length == 0)
         {
-            var services = WaldaOwner();
-            string previous = services.Walda.Phrase;
-            if (name is { Length: > WaldaWallpaper005.PhraseLength } || name?.Any(char.IsControl) == true)
-                return false;
-            int result = 1;
-            if (string.IsNullOrEmpty(name) && previous.Length == 0)
-            {
-                services.Walda = services.Walda with { Phrase = "PEEKABOO!" };
-                result = 2;
-            }
-            else if (!string.IsNullOrEmpty(name) && name != previous)
-            {
-                services.Walda = services.Walda with { Phrase = name };
-                result = 0;
-            }
-            world.SetTextVariable("STR_VAR_1", services.Walda.Phrase);
-            _completedMenu005 = (owner, "DoWaldaNamingScreen", result);
-            _nicknameDone = true;
-            return true;
+            services.Walda = services.Walda with { Phrase = "PEEKABOO!" };
+            result = 2;
         }
-        if(name is not null){try{NicknameRules.Validate(name);}catch(ArgumentException){return false;}state.Party.UpdateSlot(request.Slot,p=>p with{Nickname=name});}
-        _nicknameDone=true;return true;
+        else if (!string.IsNullOrEmpty(name) && name != previous)
+        {
+            services.Walda = services.Walda with { Phrase = name };
+            result = 0;
+        }
+        world.SetTextVariable("STR_VAR_1", services.Walda.Phrase);
+        _completedMenu005 = (owner, "DoWaldaNamingScreen", result);
+        _waldaNamingDone = true;
+        return true;
     }
     private string? _fadeOwner;private string? _fade;private int _fadeTick;private float _fadeStart;
     public float Darkness{get;private set;}
@@ -240,24 +241,35 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             var mon=state.Party.Slots.OfType<PartyPokemon>().FirstOrDefault()??throw new InvalidOperationException("No source party member to buffer.");
             world.SetTextVariable("STR_VAR_1",SpeciesCatalog.Get(mon.Pokemon.Species).Name.ToUpperInvariant());return true;
         }
-        if(special is "ChangePokemonNickname" or "DoWaldaNamingScreen")
+        if (special == "ChangePokemonNickname")
         {
-            if(Nickname is null)
+            int slot = world.GetVar("VAR_0x8004");
+            uint? identity = slot is >= 0 and < PartyState.MaxPartySize ? state.Party.Slots[slot]?.Personality : null;
+            var result = _pokemonNaming.Continue(execution, identity);
+            if (result == EventPokemonNamingStatus.Unavailable)
+                throw new NotSupportedException("Nickname slot invalid.");
+            if (result == EventPokemonNamingStatus.Waiting)
+                return false;
+            Darkness = 0;
+            return true;
+        }
+
+        if (special == "DoWaldaNamingScreen")
+        {
+            if (_waldaNickname is null)
             {
-                if (special == "DoWaldaNamingScreen")
-                {
-                    string phrase = WaldaOwner().Walda.Phrase;
-                    Nickname = new(execution, -1, phrase) { Editor005 = new(waldaPhrase: phrase) };
-                }
-                else
-                {
-                    int slot=world.GetVar("VAR_0x8004");if(slot is <0 or >=PartyState.MaxPartySize||state.Party.Slots[slot] is not {} mon)throw new NotSupportedException("Nickname slot invalid.");
-                    Nickname=new(execution,slot,mon.Nickname??"");
-                }
-                _nicknameDone=false;return false;
+                string phrase = WaldaOwner().Walda.Phrase;
+                _waldaNickname = new(execution, -1, phrase) { Editor005 = new(waldaPhrase: phrase) };
+                _waldaNamingDone = false;
+                return false;
             }
-            if(Nickname.ExecutionId!=execution)throw new InvalidOperationException("Nickname continuation owner changed.");
-            if(!_nicknameDone)return false;Nickname=null;Darkness=0;return true;
+            if (_waldaNickname.ExecutionId != execution)
+                throw new InvalidOperationException("Nickname continuation owner changed.");
+            if (!_waldaNamingDone)
+                return false;
+            _waldaNickname = null;
+            Darkness = 0;
+            return true;
         }
         if(special=="ChooseStarter"){bool complete=battle.ExecuteChooseStarter(execution);if(complete)Darkness=0;return complete;}
         if(special=="HealPlayerParty"){battle.HealParty();return true;}
@@ -328,5 +340,5 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             _healing = null;
         }
         AbortFieldRegionMap008(execution);
-        Menus001.Abort(execution);if(Nickname?.ExecutionId==execution)Nickname=null;clock.Abort(execution);battle.Cancel(execution);if(_fadeOwner==execution)_fadeOwner=null;Darkness=0;}
+        Menus001.Abort(execution);if(_waldaNickname?.ExecutionId==execution)_waldaNickname=null;_pokemonNaming.Cancel(execution);clock.Abort(execution);battle.Cancel(execution);if(_fadeOwner==execution)_fadeOwner=null;Darkness=0;}
 }

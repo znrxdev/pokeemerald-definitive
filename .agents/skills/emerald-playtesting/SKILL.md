@@ -5,6 +5,7 @@ description: Diagnostica fallos reproducibles y verifica el comportamiento visua
 
 # Depuración y prueba en Godot
 
+- Para una cámara de evento comprueba la panorámica antes de continuar, el seguimiento durante el movimiento, la posición estable del jugador y la devolución del control. En una entrega, guarda y vuelve a abrir el mismo escenario aislado. Comprueba que conserva el apodo y que el recibo evita repetir la entrega.
 - Para una entrada cinematográfica comprueba el exterior con el protagonista oculto, la ocupación del umbral, el fundido, la continuación y una entrada y salida ordinarias. Comprueba por separado el rechazo del traslado.
 - Usa sequence-expressions y después sequence-reload con el mismo paquete y la misma sesión privada, sin --forge-spawn al recargar. Para oldale-rival usa la partida temporal del laboratorio con --native-campaign-proof=oldale-rival.
 - Reproduce el síntoma desde la entrada que lo expone con la configuración, semilla y fixture que correspondan. Reduce el caso y sigue los datos a través de Godot, Application y dominio hasta localizar el cambio de estado que falla. Instrumenta el punto que discrimina una hipótesis o usa un breakpoint. Retira las sondas al terminar.

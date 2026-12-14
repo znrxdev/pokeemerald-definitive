@@ -61,12 +61,17 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "action")]
 [JsonDerivedType(typeof(SetActorPositionAction), "setActorPosition")]
+[JsonDerivedType(typeof(CameraMoveAction), "cameraMove")]
+[JsonDerivedType(typeof(CameraFocusAction), "cameraFocus")]
+[JsonDerivedType(typeof(CameraRestoreAction), "cameraRestore")]
 [JsonDerivedType(typeof(DoorAction), "door")]
 [JsonDerivedType(typeof(FadeScreenAction), "fadeScreen")]
 [JsonDerivedType(typeof(WarpAction), "warp")]
 [JsonDerivedType(typeof(ChoiceAction), "choice")]
 [JsonDerivedType(typeof(IfAction), "if")]
 [JsonDerivedType(typeof(RemoveItemAction), "removeItem")]
+[JsonDerivedType(typeof(GivePokemonAction), "givePokemon")]
+[JsonDerivedType(typeof(NicknamePokemonAction), "nicknamePokemon")]
 [JsonDerivedType(typeof(SayAction), "say")]
 [JsonDerivedType(typeof(EmoteAction), "emote")]
 [JsonDerivedType(typeof(FacePlayerAction), "facePlayer")]
@@ -137,7 +142,7 @@ public sealed record ParallelMovementAction([property: JsonRequired] MoveActorAc
 {
     public const int MaxActors = 8;
 }
-public enum NativeWalkSpeed { Normal, Fast, Slow }
+public enum NativeWalkSpeed { Normal, Fast, Slow, Faster }
 public sealed record MovementSegment(
     [property: JsonRequired] NativeFacing Direction,
     [property: JsonRequired] int Tiles);
@@ -170,7 +175,13 @@ public sealed record MoveActorAction : NativeAction
     public bool EnterDoor { get; init; }
 
     [JsonIgnore]
-    public int TicksPerTile => Speed switch { NativeWalkSpeed.Fast => 8, NativeWalkSpeed.Slow => 31, _ => 16 };
+    public int TicksPerTile => Speed switch
+    {
+        NativeWalkSpeed.Faster => 4,
+        NativeWalkSpeed.Fast => 8,
+        NativeWalkSpeed.Slow => 31,
+        _ => 16
+    };
 
     [JsonIgnore]
     public int DurationTicks => StartDelayTicks + Segments.Sum(segment => segment.Tiles) * TicksPerTile +

@@ -21,10 +21,13 @@ Ejecuta `python -B tools/forge/campaign_capabilities.py` para listar las operaci
 | Familia | Situación comprobada |
 | --- | --- |
 | Preguntas y ramas | Elecciones nativas con varias opciones. Condiciones, entregas de objetos y acciones posteriores usan las mismas ramas. |
-| Adquisición | Selección inicial vinculada al servicio de rescate. Falta exponer regalos y consultas de equipo para otras escenas. |
-| Control del mundo | Los recorridos, expresiones y visibilidad de escena ya tienen acciones. El rescate todavía usa colocación de actores, fundidos, transferencia al laboratorio y condiciones originales de mapa. |
-| Servicios de campaña | El combate de rescate y la conversión del inicial prestado conservan sus servicios originales. El laboratorio todavía coordina apodo, regalo del inicial y entrega de Pokédex con sus guiones. |
-| Compatibilidad | Esta entrega conserva el programa vinculado de la mochila y las tablas de activación. Queda retirar el programa histórico completo cuando exista una sustitución comprobada. |
-| Recursos | Catalogar actores y mapas por zona conforme se prepare el siguiente tramo jugable. |
+| Selección de Pokémon | La selección de la mochila sigue vinculada al rescate. Falta un selector de candidatos configurable para eventos independientes. |
+| Entrega, apodo y equipo | Acciones nativas para regalar y apodar por recibo. Condiciones para tamaño del equipo, especie y entrega previa. |
+| Cámara y actores | Panorámica con duración, encuadre o seguimiento de actor y retorno al protagonista. Actores humanos y Pokémon con el mismo catálogo de campo, aparición explícita y ritmos individuales. |
+| Bordes | Colocación en suelo válido o en la franja de una conexión directa. El arranque histórico de Zigzagoon utiliza una casilla bloqueada en Ruta 101. |
+| Ciclo de mapa | Transferencia nativa con rama de llegada y callbacks históricos encolados. Falta verificar la secuencia específica de activación del laboratorio. |
+| Combate y progresión | Forge invoca combates de entrenador y campañas compatibles. El combate de rescate y la conversión del inicial prestado conservan sus servicios. El laboratorio todavía coordina la progresión y la Pokédex con su programa. |
+| Retiro histórico | El apodo de origen y el nativo comparten una sola sesión de entrada. Los programas de rescate, mochila y laboratorio siguen teniendo consumidores en la campaña. |
+| Recursos | Catalogar nuevas hojas direccionales conforme se prepare cada zona. |
 
-La próxima conversión comprobable es la secuencia de colocación y salida del rescate. Requiere posición validada de actores, transición a una casilla registrada y fundido con devolución de control. Conserva el laboratorio y su guardado al sustituir esas operaciones.
+La práctica de Oldale cubre las nuevas acciones en una escena editable con partida aislada. La siguiente dependencia de campaña es preparar la colocación inicial del rescate y la activación del laboratorio con el estado de entrada correcto. [Cámara, actores y regalos Pokémon](cinematic-actors.md)

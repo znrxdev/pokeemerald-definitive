@@ -115,6 +115,8 @@ public static partial class ForgeWorkspace
                 Otherwise = condition.Otherwise is { } other ? RenameActorReferences(other, previous, replacement) : null
             },
             GiveItemAction { IfFull: { } other } gift => gift with { IfFull = RenameActorReferences(other, previous, replacement) },
+            GivePokemonAction { IfUnavailable: { } other } gift => gift with { IfUnavailable = RenameActorReferences(other, previous, replacement) },
+            NicknamePokemonAction { IfUnavailable: { } other } nickname => nickname with { IfUnavailable = RenameActorReferences(other, previous, replacement) },
             _ => action
         }).ToArray();
 }

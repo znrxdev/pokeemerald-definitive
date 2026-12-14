@@ -26,6 +26,13 @@ internal static class NativeConditionEvaluator
             case ItemCountCondition item:
                 var count = party?.CountItem(item.Item) ?? throw new InvalidOperationException("Missing campaign inventory.");
                 return Compare(count, item.Operator, item.Value);
+            case PartyCountCondition partyCount:
+                int members = Party().Count;
+                return Compare(members, partyCount.Operator, partyCount.Value);
+            case HasSpeciesCondition species:
+                return Party().HasSpecies(species.Species);
+            case HasReceivedPokemonCondition gift:
+                return Party().ReceivedPokemon(gift.Receipt).HasValue;
             case HasBadgeCondition badge:
                 return world.HasFlag(Badges[badge.Badge - 1]);
             case BadgeCountCondition total:
@@ -40,6 +47,8 @@ internal static class NativeConditionEvaluator
             default:
                 throw new InvalidDataException("Unknown native condition.");
         }
+
+        IAuthoredPartyEvents Party() => party ?? throw new InvalidOperationException("Missing campaign party.");
     }
 
     private static bool Compare(int actual, NativeComparison comparison, int expected) => comparison switch

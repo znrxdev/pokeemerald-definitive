@@ -1,0 +1,14 @@
+{
+  "id": "practice-zigzagoon",
+  "at": {
+    "x": 4,
+    "y": 10
+  },
+  "facing": "right",
+  "event": "courier-zigzagoon",
+  "campaignGraphics": "OBJ_EVENT_GFX_ZIGZAGOON_1",
+  "visibleWhen": {
+    "flag": "courier-zigzagoon-visible",
+    "value": true
+  }
+}

@@ -461,10 +461,12 @@ public partial class TraversalHost : Control
         RecordFieldReplayFrame(fraction);
     }
 
-    private Vector2 Pixel(MapFramePoint p)
+    private Vector2 Pixel(MapFramePoint p) => Pixel(p.Map, p.X, p.Y);
+
+    private Vector2 Pixel(string map, float x, float y)
     {
-        var place = _placements[p.Map];
-        return new(place.X + p.X * 16 + 8, place.Y + p.Y * 16 + 16);
+        var place = _placements[map];
+        return new(place.X + x * 16 + 8, place.Y + y * 16 + 16);
     }
 
     private void UpdateVisual(float fraction)
@@ -537,7 +539,9 @@ public partial class TraversalHost : Control
         }
         if (playerMotion is not null && playerMotion.Command.StartsWith("walk", StringComparison.Ordinal))
             frame = (playerMotion.Facing == Facing.Down ? 3 : playerMotion.Facing == Facing.Up ? 5 : 7) + (playerMotion.ElapsedTicks < playerMotion.DurationTicks / 2 ? 0 : 1);
-        _camera.Position = _avatar.Position;
+        _camera.Position = !_session.WarpSnapshot.InputLocked && _session.Events?.CameraPoint(fraction) is { } shot
+            ? Pixel(shot.Map, shot.X, shot.Y).Round()
+            : _avatar.Position;
         _camera.ForceUpdateScroll();
         if (s.Phase == "LedgeJump" || surfJump && stepElapsed > 0)
         {

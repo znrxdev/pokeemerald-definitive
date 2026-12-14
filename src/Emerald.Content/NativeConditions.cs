@@ -7,6 +7,9 @@ public enum NativeComparison { Equal, NotEqual, LessThan, LessThanOrEqual, Great
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(ItemCountCondition), "itemCount")]
+[JsonDerivedType(typeof(PartyCountCondition), "partyCount")]
+[JsonDerivedType(typeof(HasSpeciesCondition), "hasSpecies")]
+[JsonDerivedType(typeof(HasReceivedPokemonCondition), "hasReceivedPokemon")]
 [JsonDerivedType(typeof(BadgeCountCondition), "badgeCount")]
 [JsonDerivedType(typeof(HasBadgeCondition), "hasBadge")]
 [JsonDerivedType(typeof(FlagCondition), "flag")]
@@ -52,6 +55,9 @@ public static partial class NativeContentValidation
                 case AnyCondition any: Group(any.Conditions, at, depth); break;
                 case NotCondition not: Visit(not.Condition, at + "/condition", depth + 1); break;
                 case ItemCountCondition item when item.Item != 0 && Enum.IsDefined((ItemId)item.Item) && Enum.IsDefined(item.Operator):
+                case PartyCountCondition partyCount when partyCount.Value is >= 0 and <= PartyState.MaxPartySize && Enum.IsDefined(partyCount.Operator):
+                case HasSpeciesCondition species when SpeciesCatalog.TryGetMetadata(species.Species, out _):
+                case HasReceivedPokemonCondition gift when IsId(gift.Receipt):
                 case HasBadgeCondition { Badge: >= 1 and <= 8 }:
                 case BadgeCountCondition count when count.Value <= 8 && Enum.IsDefined(count.Operator):
                 case FlagCondition flag when IsId(flag.Flag):
@@ -59,7 +65,7 @@ public static partial class NativeContentValidation
                 case TrainerDefeatedCondition trainer when trainer.Trainer != null && trainers.ContainsKey(trainer.Trainer):
                     break;
                 default:
-                    error("condition", at, "Choose a valid item, flag, variable, trainer or badge (1–8, count 0–8) and comparison.");
+                    error("condition", at, "Choose a valid condition value: item, flag, variable, trainer, badge, party count (0–6), species or gift receipt.");
                     break;
             }
         }

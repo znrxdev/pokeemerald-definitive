@@ -53,7 +53,7 @@ internal sealed record ForgeLaunch(NativePackage Package, GameLaunchStorage Stor
     {
         var root = new DirectoryInfo(Path.GetTempPath()).Parent;
         if (proof is not ("write" or "read" or "edited" or "sequence-left" or "sequence-right" or "sequence-reload" or
-                "house-visit" or "house-observe" or "requirements" or "requirements-reload" or "sequence-expressions" or "sequence-edited" or "oldale-edited" or "oldale-visit" or "oldale-reload" or "oldale-shop" or
+                "house-visit" or "house-observe" or "courier" or "courier-reload" or "requirements" or "requirements-reload" or "sequence-expressions" or "sequence-edited" or "oldale-edited" or "oldale-visit" or "oldale-reload" or "oldale-shop" or
                 "oldale-tour" or "oldale-tour-reload" or
                 "woods-left" or "woods-right" or "woods-reload" or "drain-trainer" or "drain-wild" or "route104-sight" or
                 "route104-music-woods" or "route104-music-house" or "route104-music-flowers" or "route104-music-reload" or

@@ -38,7 +38,8 @@ public sealed class ConnectedNpcWalkTests
     private static MoveActorAction Walk(NativeFacing direction, int tiles) =>
         MoveActorAction.FromPath("guide", [new(direction, tiles)]) with { ConnectedMap = Next };
 
-    private static TraversalSession Start(NativeFacing edge, NativeAction[] actions, string? obstruction = null)
+    private static TraversalSession Start(NativeFacing edge, NativeAction[] actions, string? obstruction = null,
+        bool withHiddenActor = false)
     {
         var neighbor = new NativeMap(Next, Next, 5, 5, "garden", new(0, 0), new NativeTerrain[25], []);
         var home = neighbor with
@@ -48,6 +49,13 @@ public sealed class ConnectedNpcWalkTests
             Actors = [new("guide", new(2, 2), NativeFacing.Left, "guide", "visit")],
             Events = [new("visit", actions)]
         };
+        if (withHiddenActor)
+            home = home with
+            {
+                Actors = [.. home.Actors,
+                    new NativeActor("staged", new(4, 4), NativeFacing.Right, "guide", "visit")
+                        { VisibleWhen = new("actor-visible", true) }]
+            };
         // Entrada por el norte. El desplazamiento de la conexión proyecta (2,-2) en (1,3).
         var tile = new NativePoint(1, 3);
         switch (obstruction)
@@ -171,6 +179,101 @@ public sealed class ConnectedNpcWalkTests
         Finish(game);
         Assert.Contains("outside the map", game.Events!.Snapshot.LastResult);
         Assert.Contains(game.Actors, a => a.X == 2 && a.Y == 2);
+    }
+
+    [Fact]
+    public void StagedActorOccupiesNothingUntilRevealedAndThenUsesItsStagedPosition()
+    {
+        var game = Start(NativeFacing.Up, [
+            new SetActorPositionAction("staged", new(3, 1), NativeFacing.Down), new WaitAction(10),
+            new SetActorVisibleAction("staged", true), new WaitAction(15)
+        ], withHiddenActor: true);
+        for (int tick = 0; tick < 4; tick++) game.Tick(null);
+        Assert.DoesNotContain(game.Actors, actor => actor.LocalId == "staged");
+        Assert.DoesNotContain(game.Occupants, actor => actor.X == 3 && actor.Y == 1);
+        for (int tick = 0; tick < 12; tick++) game.Tick(null);
+        Assert.Contains(game.Actors, actor => actor.LocalId == "staged" && actor.X == 3 && actor.Y == 1 &&
+            actor.Facing == Facing.Down);
+        Assert.Contains(game.Occupants, actor => actor.X == 3 && actor.Y == 1);
+        Finish(game);
+        Assert.DoesNotContain(game.Actors, actor => actor.LocalId == "staged");
+        Assert.DoesNotContain(game.Occupants, actor => actor.X == 3 && actor.Y == 1);
+    }
+
+    [Fact]
+    public void StagedActorCanBeRevealedBeyondTheEdgeAndWalkIntoTheOriginMap()
+    {
+        var walkIn = MoveActorAction.FromPath("staged", [new(NativeFacing.Down, 3)]) with { ConnectedMap = Next };
+        var game = Start(NativeFacing.Up, [
+            new SetActorPositionAction("staged", new(2, -2), NativeFacing.Down) { ConnectedMap = Next },
+            new SetActorVisibleAction("staged", true), new WaitAction(10), walkIn, new WaitAction(10),
+            new SetFlagAction("done")
+        ], withHiddenActor: true);
+        for (int tick = 0; tick < 4; tick++) game.Tick(null);
+        var pose = Assert.Single(game.Events!.MovementPoses);
+        Assert.Equal("staged", pose.ObjectId);
+        Assert.Equal(new MapFramePoint(Home, 2, -2), pose.To);
+        Assert.Equal(Facing.Down, pose.Facing);
+        Assert.DoesNotContain(game.Occupants, actor => actor.X == 4 && actor.Y == 4);
+        for (int tick = 0; tick < 54; tick++) game.Tick(null);
+        Assert.Contains(game.Actors, actor => actor.LocalId == "staged" && actor.X == 2 && actor.Y == 1);
+        Finish(game);
+        Assert.DoesNotContain(game.Actors, actor => actor.LocalId == "staged");
+        Assert.Contains(NativeWorldAdapter.FlagKey("done"), game.WorldSnapshot.Flags);
+    }
+
+    [Theory]
+    [InlineData(2, -8, Next, null)]
+    [InlineData(-1, -1, Next, null)]
+    [InlineData(2, -2, "MAP_WRONG", null)]
+    [InlineData(2, -2, Next, "Terrain")]
+    [InlineData(2, -2, Next, "warp")]
+    [InlineData(2, -2, Next, "occupied")]
+    public void UnsafeConnectedPlacementAbortsWithoutMovingActor(int x, int y, string neighbor, string? obstruction)
+    {
+        var game = Start(NativeFacing.Up, [
+            new WaitAction(1),
+            new SetActorPositionAction("guide", new(x, y), NativeFacing.Down) { ConnectedMap = neighbor },
+            new SetFlagAction("done")
+        ], obstruction);
+        Finish(game);
+        Assert.Contains("Unsafe connected placement", game.Events!.Snapshot.LastResult);
+        Assert.DoesNotContain(NativeWorldAdapter.FlagKey("done"), game.WorldSnapshot.Flags);
+        Assert.Contains(game.Actors, actor => actor.LocalId == "guide" && actor.X == 2 && actor.Y == 2 &&
+            actor.Facing == Facing.Left);
+    }
+
+    [Fact]
+    public void RevealChecksWhetherAStagedTileBecameOccupied()
+    {
+        var game = Start(NativeFacing.Up, [
+            new SetActorPositionAction("staged", new(3, 1)), new WaitAction(1),
+            new SetActorPositionAction("PLAYER", new(3, 1)),
+            new SetActorVisibleAction("staged", true), new SetFlagAction("done")
+        ], withHiddenActor: true);
+        Finish(game);
+        Assert.Contains("Unsafe placement", game.Events!.Snapshot.LastResult);
+        Assert.DoesNotContain(game.Actors, actor => actor.LocalId == "staged");
+        Assert.DoesNotContain(NativeWorldAdapter.FlagKey("done"), game.WorldSnapshot.Flags);
+        Assert.Equal(new MapPosition(Home, 1, 2), game.WorldSnapshot.Position);
+    }
+
+    [Fact]
+    public void CancellationBeforeRevealingDiscardsTheStagedPosition()
+    {
+        var stage = new SetActorPositionAction("staged", new(3, 1), NativeFacing.Down);
+        var game = Start(NativeFacing.Up, [
+            new IfFlagAction("try-again", true, [new SetActorVisibleAction("staged", true), new WaitAction(20)],
+                [stage, new SetFlagAction("try-again"), new WaitAction(30)])
+        ], withHiddenActor: true);
+        for (int tick = 0; tick < 4; tick++) game.Tick(null);
+        Assert.True(game.Events!.DiagnosticAbort(game.Events.Snapshot.ExecutionId!).Accepted);
+        Finish(game);
+        Assert.True(EventProductCommands.Activate(game).Accepted, game.Events.Snapshot.LastResult);
+        for (int tick = 0; tick < 4; tick++) game.Tick(null);
+        Assert.Contains(game.Actors, actor => actor.LocalId == "staged" && actor.X == 4 && actor.Y == 4 &&
+            actor.Facing == Facing.Right);
+        Finish(game);
     }
 
     [Fact]

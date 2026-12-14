@@ -439,13 +439,25 @@ public static partial class NativeContentValidation
             string location = $"{at}/{index}";
             switch (actions[index])
             {
+                case CameraMoveAction pan:
+                    bool destinationValid = pan.ConnectedMap is { } cameraNeighbor
+                        ? ConnectedTile(map, maps, cameraNeighbor, pan.Position) is not null
+                        : map.Contains(pan.Position);
+                    if (!destinationValid || pan.DurationTicks is < 0 or > CameraMoveAction.MaxDurationTicks)
+                        error("camera-move", location, "Choose a tile on the current map or a connected edge, and a duration from 0 to 3600 ticks.");
+                    break;
+                case CameraFocusAction focus:
+                    if ((focus.Actor != "PLAYER" && (focus.Actor is null || !actors.ContainsKey(focus.Actor))) ||
+                        focus.DurationTicks is < 0 or > CameraMoveAction.MaxDurationTicks)
+                        error("camera-focus", location, "Choose an actor on this map and a duration from 0 to 3600 ticks.");
+                    break;
+                case CameraRestoreAction:
+                    break;
                 case SetActorPositionAction place:
                     if (place.Actor != "PLAYER" && (place.Actor is null || !actors.ContainsKey(place.Actor)) ||
-                        !(place.AtDoor
-                            ? map.CampaignBase is not null && map.Contains(place.Position) &&
-                                map.Terrain[map.Index(place.Position)] == NativeTerrain.Portal
-                            : IsWalkable(map, place.Position)) || place.Facing is { } facing && !Enum.IsDefined(facing))
-                        error("actor-position", location, "Choose a known actor, walkable tile and valid facing.");
+                        !IsActorPlacementValid(place, map, maps) ||
+                        place.Facing is { } facing && !Enum.IsDefined(facing))
+                        error("actor-position", location, "Choose a known actor, walkable tile and valid facing. Connected placement requires an NPC and a tile within seven steps of the selected edge.");
                     break;
                 case DoorAction door:
                     if (map.CampaignBase is null || !map.Contains(door.At) ||
@@ -496,6 +508,20 @@ public static partial class NativeContentValidation
                     ValidateActions(test.Then, location + "/then", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     if (test.Otherwise is { } alternate)
                         ValidateActions(alternate, location + "/otherwise", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
+                    break;
+                case GivePokemonAction pokemon:
+                    if (!CanGivePokemon(pokemon.Species, pokemon.Level))
+                        error("give-pokemon", location, "Choose a species with supported acquisition data and a level from 1 to 100.");
+                    if (!IsId(pokemon.Receipt))
+                        error("pokemon-receipt", location + "/receipt", "Provide a stable receipt ID for this Pokémon gift within the package.");
+                    if (pokemon.IfUnavailable is { } unavailable)
+                        ValidateActions(unavailable, location + "/ifUnavailable", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
+                    break;
+                case NicknamePokemonAction nickname:
+                    if (!IsId(nickname.Receipt))
+                        error("pokemon-receipt", location + "/receipt", "Choose the stable receipt ID of a Pokémon gift within the package.");
+                    if (nickname.IfUnavailable is { } missing)
+                        ValidateActions(missing, location + "/ifUnavailable", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 case RemoveItemAction removal:
                     if (removal.Item == 0 || !Enum.IsDefined((ItemId)removal.Item) || removal.Quantity == 0)
@@ -625,6 +651,43 @@ public static partial class NativeContentValidation
     private static bool IsCatalogId(string value, string prefix) => value.Length > prefix.Length && IsId(value) &&
         value.StartsWith(prefix, StringComparison.Ordinal) &&
         value.All(c => char.IsAsciiLetterUpper(c) || char.IsAsciiDigit(c) || c == '_');
+
+    private static bool IsActorPlacementValid(SetActorPositionAction place, NativeMap map, NativeMap[] maps)
+    {
+        if (place.AtDoor)
+            return place.ConnectedMap is null && map.CampaignBase is not null && map.Contains(place.Position) &&
+                map.Terrain[map.Index(place.Position)] == NativeTerrain.Portal;
+        if (place.ConnectedMap is not { } neighbor)
+            return IsWalkable(map, place.Position);
+        if (place.Actor == "PLAYER" || ConnectedTile(map, maps, neighbor, place.Position) is not { } destination)
+            return false;
+
+        var (target, tile) = destination;
+        return IsWalkable(target, tile) && !(target.Warps ?? []).Any(warp => warp is not null && warp.At == tile);
+    }
+
+    private static (NativeMap Map, NativePoint Tile)? ConnectedTile(NativeMap map, NativeMap[] maps, string neighbor, NativePoint point)
+    {
+        if (neighbor == map.Id || !SetActorPositionAction.IsInConnectedStrip(map.Width, map.Height, point))
+            return null;
+
+        var (x, y) = point;
+        var direction = x < 0 ? NativeFacing.Left : x >= map.Width ? NativeFacing.Right :
+            y < 0 ? NativeFacing.Up : NativeFacing.Down;
+        var connection = (map.Connections ?? []).FirstOrDefault(edge => edge is not null &&
+            edge.Direction == direction && edge.Map == neighbor);
+        var target = maps.FirstOrDefault(candidate => candidate is not null && candidate.Id == neighbor);
+        if (connection is null || target is null)
+            return null;
+        var tile = direction switch
+        {
+            NativeFacing.Left => new NativePoint(target.Width + x, y - connection.Offset),
+            NativeFacing.Right => new NativePoint(x - map.Width, y - connection.Offset),
+            NativeFacing.Up => new NativePoint(x - connection.Offset, target.Height + y),
+            _ => new NativePoint(x - connection.Offset, y - map.Height)
+        };
+        return target.Contains(tile) ? (target, tile) : null;
+    }
 
     public static bool IsWalkable(NativeMap map, NativePoint point)
     {

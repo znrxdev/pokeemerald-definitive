@@ -11,9 +11,11 @@ internal static class ForgeCatalog
         ["catalog", "contracts"] => Contracts(),
         ["catalog", "items"] => Items(""),
         ["catalog", "items", var search] => Items(search),
+        ["catalog", "species"] => Species(""),
+        ["catalog", "species", var search] => Species(search),
         ["catalog", "trainers"] => Trainers(""),
         ["catalog", "trainers", var search] => Trainers(search),
-        _ => throw new ArgumentException("Use catalog contracts, catalog trainers [SEARCH] or catalog items [SEARCH].")
+        _ => throw new ArgumentException("Use catalog contracts, catalog trainers [SEARCH], catalog species [SEARCH] or catalog items [SEARCH].")
     };
 
     public static object Summarize(ForgeProjectFile source) => new
@@ -63,6 +65,7 @@ internal static class ForgeCatalog
             trainerSight = Fields(typeof(NativeTrainerSight)),
             actor = Fields(typeof(NativeActor)),
             segment = Fields(typeof(MovementSegment)),
+            movementSpeeds = Enum.GetValues<NativeWalkSpeed>(),
             conditions = Variants(typeof(NativeCondition)),
             comparisons = Enum.GetValues<NativeComparison>(),
             expressions = Enum.GetValues<EmoteExpression>(),
@@ -81,6 +84,15 @@ internal static class ForgeCatalog
     {
         campaignTrainers = Emerald.Battle.SourceTrainerParties099.Symbols
             .Where(symbol => symbol.Contains(query, StringComparison.OrdinalIgnoreCase))
+    };
+
+    private static object Species(string query) => new
+    {
+        species = SpeciesCatalog.ValidatedMetadata.Values
+            .Where(entry => entry.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                ushort.TryParse(query, out ushort id) && entry.Id == id)
+            .OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(entry => new { id = entry.Id, name = entry.Name })
     };
 
     private static object Items(string query) => new

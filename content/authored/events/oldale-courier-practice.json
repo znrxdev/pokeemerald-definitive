@@ -1,0 +1,191 @@
+{
+  "id": "courier-practice",
+  "actions": [
+    {
+      "action": "say",
+      "text": "Ready for courier practice? Watch my partner take the lead."
+    },
+    {
+      "action": "cameraMove",
+      "position": {
+        "x": 12,
+        "y": 10
+      },
+      "durationTicks": 30
+    },
+    {
+      "action": "setActorPosition",
+      "actor": "LOCALID_1",
+      "position": {
+        "x": 6,
+        "y": 10
+      },
+      "facing": "right"
+    },
+    {
+      "action": "setActorPosition",
+      "actor": "practice-zigzagoon",
+      "position": {
+        "x": 7,
+        "y": 10
+      },
+      "facing": "right"
+    },
+    {
+      "action": "setActorVisible",
+      "actor": "practice-zigzagoon",
+      "visible": true
+    },
+    {
+      "action": "cameraFocus",
+      "actor": "practice-zigzagoon",
+      "durationTicks": 20,
+      "follow": true
+    },
+    {
+      "action": "parallelMovement",
+      "movements": [
+        {
+          "actor": "practice-zigzagoon",
+          "path": [
+            {
+              "direction": "right",
+              "tiles": 7
+            }
+          ],
+          "speed": "faster"
+        },
+        {
+          "actor": "LOCALID_1",
+          "path": [
+            {
+              "direction": "right",
+              "tiles": 6
+            }
+          ],
+          "speed": "fast",
+          "startDelayTicks": 4
+        }
+      ]
+    },
+    {
+      "action": "say",
+      "text": "Look at that pace! That is our fastest delivery yet."
+    },
+    {
+      "action": "cameraRestore"
+    },
+    {
+      "action": "setActorVisible",
+      "actor": "practice-zigzagoon",
+      "visible": false
+    },
+    {
+      "action": "setActorPosition",
+      "actor": "LOCALID_1",
+      "position": {
+        "x": 16,
+        "y": 11
+      },
+      "facing": "left"
+    },
+    {
+      "action": "if",
+      "condition": {
+        "type": "hasReceivedPokemon",
+        "receipt": "oldale-courier-partner"
+      },
+      "then": [
+        {
+          "action": "say",
+          "text": "Keep practicing with your new partner. I will be here."
+        },
+        {
+          "action": "end"
+        }
+      ]
+    },
+    {
+      "action": "choice",
+      "prompt": "Would you like a Zigzagoon of your own?",
+      "cancelOption": "later",
+      "options": [
+        {
+          "id": "accept",
+          "text": "Take a partner",
+          "actions": [
+            {
+              "action": "if",
+              "condition": {
+                "type": "partyCount",
+                "operator": "greaterThanOrEqual",
+                "value": 6
+              },
+              "then": [
+                {
+                  "action": "say",
+                  "text": "Your party is full. Come back with an open slot."
+                },
+                {
+                  "action": "end"
+                }
+              ]
+            },
+            {
+              "action": "givePokemon",
+              "species": 263,
+              "level": 5,
+              "receipt": "oldale-courier-partner",
+              "ifUnavailable": [
+                {
+                  "action": "say",
+                  "text": "I cannot give you a partner right now."
+                }
+              ]
+            },
+            {
+              "action": "say",
+              "text": "Zigzagoon joined your party!"
+            },
+            {
+              "action": "choice",
+              "prompt": "Would you like to give it a nickname?",
+              "cancelOption": "skip",
+              "options": [
+                {
+                  "id": "name",
+                  "text": "Give a nickname",
+                  "actions": [
+                    {
+                      "action": "nicknamePokemon",
+                      "receipt": "oldale-courier-partner"
+                    }
+                  ]
+                },
+                {
+                  "id": "skip",
+                  "text": "Keep its name",
+                  "actions": []
+                }
+              ]
+            },
+            {
+              "action": "say",
+              "text": "Take good care of your new partner."
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Maybe later",
+          "actions": [
+            {
+              "action": "say",
+              "text": "Come by whenever you are ready."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

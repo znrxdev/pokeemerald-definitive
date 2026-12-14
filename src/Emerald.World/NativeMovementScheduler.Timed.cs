@@ -17,7 +17,7 @@ public sealed partial class NativeMovementScheduler
             s.Program.Instructions[s.Index].Kind == SourceMovementKind.Directional);
     }
     private bool DestinationVacating(MapFramePoint position,string except)
-        =>_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=except&&a.X==position.X&&a.Y==position.Y&&Vacating(a.Definition.LocalId,position))==true||except!="PLAYER"&&_world.Position==position&&Vacating("PLAYER",position);
+        =>_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=except&&a.X==position.X&&a.Y==position.Y&&OccupiesHomeTile(a.Definition.LocalId)&&Vacating(a.Definition.LocalId,position))==true||except!="PLAYER"&&_world.Position==position&&Vacating("PLAYER",position);
     private bool BecomingInvisible(string objectId)=>_active.Values.Any(r=>r.ObjectId==objectId&&_programs.TryGetValue(r.Token,out var s)&&s.Program.Instructions[s.Index].Command=="set_invisible");
     private sealed class ProgramState(TimedMovementProgram program,string map)
     {
@@ -35,12 +35,13 @@ public sealed partial class NativeMovementScheduler
     private readonly Dictionary<string,ProgramState> _programs=new(StringComparer.Ordinal);
     private readonly Dictionary<string,TimedMovementPose> _poses=new(StringComparer.Ordinal);
     private readonly Dictionary<string,(string Execution,Facing Facing)> _facingLocks=new(StringComparer.Ordinal);
-    // En una salida nativa, la última casilla del mapa propio queda reservada para el regreso.
-    // Solo la escena conoce la proyección temporal, incluso si cabe en un ushort.
-    private readonly Dictionary<string,(string Execution,MapFramePoint Point)> _signedNpcFrames002=new(StringComparer.Ordinal);
+    // Una salida por movimiento reserva la última casilla local. Un actor
+    // colocado directamente en el borde conectado no ocupa una casilla local.
+    private readonly Dictionary<string,(string Execution,MapFramePoint Point,bool OccupiesHomeTile)> _signedNpcFrames002=new(StringComparer.Ordinal);
     private readonly List<ScheduledMovementSignal> _signals=[];
     private long _clockTick,_lastAdvanceTick=-1;
     public IReadOnlyList<TimedMovementPose> Poses=>_poses.Values.OrderBy(p=>p.ObjectId,StringComparer.Ordinal).ToArray();
+    public TimedMovementPose? PoseFor(string actor) => _poses.GetValueOrDefault(actor);
     public IReadOnlyList<ScheduledMovementSignal> Signals=>_signals.AsReadOnly();
     public bool HasActive(string executionId)=>_active.Values.Any(r=>r.ExecutionId==executionId)||_invalidated.Keys.Any(t=>t.StartsWith(executionId+"|",StringComparison.Ordinal));
     public void ObserveTick(long tick)
@@ -61,8 +62,10 @@ public sealed partial class NativeMovementScheduler
     private void RecordAuthoredStart(string execution, string actor)
     {
         var key = (execution, actor);
-        if (!_authoredStarts.TryGetValue(key, out var before) || before.At.Map != _world.CurrentMap)
-            _authoredStarts[key] = (PositionFor(actor).ToPersistentCoordinates(), FacingFor(actor));
+        if (_authoredStarts.TryGetValue(key, out var before) && before.At.Map == _world.CurrentMap)
+            return;
+        var at = actor == "PLAYER" ? _world.Position : ActiveNpc(actor).Position;
+        _authoredStarts[key] = (at, FacingFor(actor));
     }
     private NativeMovementRequest RegisterProgram(string executionId,string objectId,TimedMovementProgram program,bool allowScriptedOverlap)
     {
@@ -137,28 +140,6 @@ public sealed partial class NativeMovementScheduler
             }
         }
     }
-    internal void PlaceActor(string execution, string actor, ushort x, ushort y, Facing? facing, bool atDoor)
-    {
-        var map = _world.Maps.Find(_world.CurrentMap)!;
-        var at = new MapPosition(map.Id, x, y);
-        bool validTerrain = atDoor
-            ? Doors?.AllowsPassage(at, execution) == true
-            : _world.EffectiveCell(map.Id, x, y) is { Collision: 0 } cell &&
-                TerrainRules.SupportsWalking(cell) && !map.Warps.Any(warp => warp.X == x && warp.Y == y);
-        if (HasActive(execution) || !validTerrain ||
-            actor != "PLAYER" && !_world.IsPlayerHidden && _world.Position == at ||
-            _registry?.ActiveObjects.Any(other => other.Definition.LocalId != actor && other.X == x && other.Y == y &&
-                !other.IsInvisible) == true ||
-            _registry?.BlocksSceneDestination(_world, actor, new(map.Id, x, y)) == true)
-            throw new InvalidOperationException($"Unsafe placement of {actor} at {at}.");
-        RecordAuthoredStart(execution, actor);
-        if (actor == "PLAYER")
-            _world.SetPosition(map.Id, x, y);
-        else if (_registry?.SetObjectPosition(_world, actor, x, y) != true)
-            throw new InvalidOperationException($"Positioning requires an active actor '{actor}'.");
-        if (facing is { } direction) Face(execution, actor, direction);
-    }
-
     private void ValidateStep(string objectId,MapFramePoint from,MapFramePoint to,Facing direction,bool allowScriptedOverlap,
         string? connectedMap, string? enterDoorOwner = null)
     {
@@ -200,7 +181,7 @@ public sealed partial class NativeMovementScheduler
         // keep the stricter reviewed policy for all ordinary and player movement.
         bool connectedExit = connectedNpc && (map.Cell(from.X,from.Y) is null || map.Cell(to.X,to.Y) is null);
         if(reason!=WorldMovementBlockReason.None && !connectedExit)throw new InvalidOperationException("Scripted terrain blocked: "+reason+" "+objectId+" "+from+" -> "+to);
-        if(!allowScriptedOverlap&&(_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=objectId&&a.X==to.X&&a.Y==to.Y&&!(door&&(a.IsInvisible||BecomingInvisible(a.Definition.LocalId)))&&!Vacating(a.Definition.LocalId,to))==true || objectId!="PLAYER"&&_world.Position==to&&!(enterDoorOwner is not null && _world.IsPlayerHidden)&&!Vacating("PLAYER",to)))
+        if(!allowScriptedOverlap&&(_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=objectId&&a.X==to.X&&a.Y==to.Y&&OccupiesHomeTile(a.Definition.LocalId)&&!(door&&(a.IsInvisible||BecomingInvisible(a.Definition.LocalId)))&&!Vacating(a.Definition.LocalId,to))==true || objectId!="PLAYER"&&_world.Position==to&&!(enterDoorOwner is not null && _world.IsPlayerHidden)&&!Vacating("PLAYER",to)))
             throw new InvalidOperationException("Scripted destination occupied.");
         if (!allowScriptedOverlap && _registry?.BlocksSceneDestination(_world, objectId, to) == true)
             throw new InvalidOperationException("Scripted destination is reserved for a returning actor.");
@@ -338,7 +319,7 @@ public sealed partial class NativeMovementScheduler
         {
             var actor=_registry!.Find(objectId)!;
             if(!to.FitsPersistentCoordinates || connected && _world.Maps.Find(to.Map)!.Cell(to.X, to.Y) is null)
-                _signedNpcFrames002[objectId]=(_active.Values.Single(r=>r.ObjectId==objectId).ExecutionId,to);
+                _signedNpcFrames002[objectId]=(_active.Values.Single(r=>r.ObjectId==objectId).ExecutionId,to,OccupiesHomeTile(objectId));
             else
             {
                 _signedNpcFrames002.Remove(objectId);
@@ -370,19 +351,20 @@ public sealed partial class NativeMovementScheduler
         foreach(string key in _facingLocks.Where(p=>p.Value.Execution==executionId).Select(p=>p.Key).ToArray())_facingLocks.Remove(key);
         foreach(string token in _invalidated.Keys.Where(t=>t.StartsWith(executionId+"|",StringComparison.Ordinal)).ToArray())_invalidated.Remove(token);
         _completed.RemoveWhere(t=>t.StartsWith(executionId+"|",StringComparison.Ordinal));
+        if (restoreVisibility && _authoredStarts.TryGetValue((executionId, "PLAYER"), out var player) &&
+            player.At.Map == _world.CurrentMap)
+        {
+            _world.SetPosition(player.At.Map, player.At.X, player.At.Y);
+            _world.Face(player.Facing);
+        }
+        _registry?.ReleaseSceneVisibility(_world, executionId);
         foreach (var entry in _authoredStarts.Where(pair => pair.Key.Execution == executionId).ToArray())
         {
             _authoredStarts.Remove(entry.Key);
             var (at, facing) = entry.Value;
-            if (!restoreVisibility || at.Map != _world.CurrentMap) continue;
-            if (entry.Key.Object == "PLAYER")
-            {
-                _world.SetPosition(at.Map, at.X, at.Y);
-                _world.Face(facing);
-            }
-            else if (_registry?.SetObjectPosition(_world, entry.Key.Object, at.X, at.Y) == true)
+            if (restoreVisibility && at.Map == _world.CurrentMap && entry.Key.Object != "PLAYER" &&
+                _registry?.SetObjectPosition(_world, entry.Key.Object, at.X, at.Y) == true)
                 Face(executionId, entry.Key.Object, facing);
         }
-        _registry?.ReleaseSceneVisibility(_world, executionId);
     }
 }

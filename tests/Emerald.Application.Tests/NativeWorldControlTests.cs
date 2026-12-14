@@ -30,6 +30,22 @@ public sealed class NativeWorldControlTests
         NativeContentValidation.Validate(project, image => NativeContentFiles.ReadImage(Fixture, image));
 
     [Theory]
+    [InlineData("guide", 3, -2, Destination, true)]
+    [InlineData("PLAYER", 3, -2, Destination, false)]
+    [InlineData("guide", 3, -8, Destination, false)]
+    [InlineData("guide", -1, -1, Destination, false)]
+    [InlineData("guide", 3, -2, "MAP_MISSING", false)]
+    public void ConnectedActorPlacementValidatesTheSignedStrip(string actor, int x, int y, string neighbor, bool allowed)
+    {
+        var project = Project(new SetActorPositionAction(actor, new(x, y)) { ConnectedMap = neighbor });
+        var origin = project.Maps[0];
+        var target = project.Maps[1];
+        project.Maps[0] = origin with { Connections = [new(NativeFacing.Up, Destination, 1, OneWay: true)] };
+        project.Maps[1] = target with { Terrain = new NativeTerrain[target.Width * target.Height], Elevations = null };
+        Assert.Equal(allowed, !Validate(project).Any(diagnostic => diagnostic.Code == "actor-position"));
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void TransferKeepsOneExecutionAndRecoversDeniedArrival(bool destinationReady)

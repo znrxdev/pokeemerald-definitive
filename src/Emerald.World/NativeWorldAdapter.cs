@@ -96,6 +96,7 @@ public static partial class NativeWorldAdapter
     }
 
     public static string FlagKey(string id) => "FLAG_FORGE_" + id;
+    private static string PokemonGiftKey(string package, string receipt) => $"forge:pokemon:{package}:{receipt}";
     public static string VariableKey(string id) => "VAR_FORGE_" + id;
     public static string AuthoredTrainerKey(string package, string id) => $"forge:{package}:trainer:{id}";
     private static string TrainerDefeatFlag(string package, string id) => $"FLAG_FORGE_TRAINER_{package}:{id}";
@@ -207,10 +208,21 @@ public static partial class NativeWorldAdapter
             origin = trainerSight ? $"{location}/trainerSight" : $"{location}/{Address(index)}";
             switch (actions[index])
             {
+                case CameraMoveAction pan:
+                    operations.Add(new(EventOpCode.CameraMove, Address(pan.DurationTicks), pan.Position.X,
+                        Value2: pan.Position.Y, Argument2: pan.ConnectedMap ?? ""));
+                    break;
+                case CameraFocusAction focus:
+                    operations.Add(new(EventOpCode.CameraFocus, Value: focus.DurationTicks,
+                        Target: focus.Actor, Value2: focus.Follow ? 1 : 0));
+                    break;
+                case CameraRestoreAction:
+                    operations.Add(new(EventOpCode.CameraRestore));
+                    break;
                 case SetActorPositionAction place:
                     operations.Add(new(EventOpCode.AuthoredActorPosition,
                         place.Facing is { } standing ? ToFacing(standing).ToString() : "",
-                        place.Position.X, place.Actor, place.Position.Y, place.AtDoor ? "door" : ""));
+                        place.Position.X, place.Actor, place.Position.Y, place.AtDoor ? ":door" : place.ConnectedMap ?? ""));
                     break;
                 case DoorAction door:
                     operations.Add(new(door.Open ? EventOpCode.OpenDoor : EventOpCode.CloseDoor,
@@ -232,6 +244,14 @@ public static partial class NativeWorldAdapter
                     break;
                 case IfAction test:
                     Branch(new(EventOpCode.BranchUnless) { Condition = Bind(test.Condition) }, test.Then, test.Otherwise);
+                    break;
+                case GivePokemonAction pokemon when NativeContentValidation.IsId(pokemon.Receipt):
+                    LowerPokemonAction(new(EventOpCode.AuthoredGivePokemon, PokemonGiftKey(package, pokemon.Receipt),
+                        pokemon.Species, Value2: pokemon.Level), pokemon.IfUnavailable);
+                    break;
+                case NicknamePokemonAction nickname when NativeContentValidation.IsId(nickname.Receipt):
+                    LowerPokemonAction(new(EventOpCode.AuthoredNicknamePokemon, PokemonGiftKey(package, nickname.Receipt)),
+                        nickname.IfUnavailable);
                     break;
                 case RemoveItemAction remove when remove.Item != 0 && Enum.IsDefined((ItemId)remove.Item) && remove.Quantity > 0:
                     int attempt = operations.Count;
@@ -387,12 +407,24 @@ public static partial class NativeWorldAdapter
                 sources[pc] ??= origin;
         }
 
+        void LowerPokemonAction(EventOperation operation, NativeAction[]? unavailable)
+        {
+            int attempt = operations.Count;
+            operations.Add(operation);
+            Lower(unavailable ?? [], operations, dialogues, package, eventKey, origin + "/ifUnavailable",
+                fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
+            operations.Add(new(EventOpCode.ReleaseAll));
+            operations.Add(new(EventOpCode.End));
+            operations[attempt] = operations[attempt] with { Target = Address(operations.Count) };
+        }
+
         NativeCondition Bind(NativeCondition condition) => condition switch
         {
             FlagCondition flag => new FlagCondition(Flag(flag.Flag)),
             TrainerDefeatedCondition trainer => new FlagCondition(TrainerDefeatFlag(package, trainer.Trainer)),
             VariableCondition variable => variable with { Variable = Variable(variable.Variable) },
             NotCondition not => new NotCondition(Bind(not.Condition)),
+            HasReceivedPokemonCondition gift => new HasReceivedPokemonCondition(PokemonGiftKey(package, gift.Receipt)),
             AllCondition all => new AllCondition(all.Conditions.Select(Bind).ToArray()),
             AnyCondition any => new AnyCondition(any.Conditions.Select(Bind).ToArray()),
             _ => condition
@@ -461,7 +493,13 @@ public static partial class NativeWorldAdapter
                 delay -= ticks;
             }
         int prefix = instructions.Count;
-        string speed = move.Speed switch { NativeWalkSpeed.Fast => "fast_", NativeWalkSpeed.Slow => "slow_", _ => "" };
+        string speed = move.Speed switch
+        {
+            NativeWalkSpeed.Faster => "faster_",
+            NativeWalkSpeed.Fast => "fast_",
+            NativeWalkSpeed.Slow => "slow_",
+            _ => ""
+        };
         foreach (var segment in segments)
         {
             // Un walk cambia la mirada y desplaza una casilla. El giro manual del jugador es independiente.

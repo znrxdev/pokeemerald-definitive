@@ -23,6 +23,8 @@ $project = (Resolve-Path .artifacts/oldale-visit/project.json).Path
 
 En el juego, da un paso hacia arriba desde la posición inicial y elige **Enter together**. Observa cómo entran los tres antes del fundido. **Watch the doorway** muestra a un NPC salir y regresar mientras el jugador permanece fuera. Sal y vuelve a entrar en una visita en grupo para comprobar que el portal ordinario sigue operativo. Una visita completada deja su propio progreso en una partida aislada.
 
+El mismo proyecto incluye una escena que desplaza la cámara, sigue a Zigzagoon y devuelve el control al jugador. [Cámara, actores y regalos Pokémon](cinematic-actors.md)
+
 ## Dependencias del rescate
 
 La selección inicial sigue vinculada al servicio de rescate. La preparación histórica de la Ruta 101 sitúa a Birch y Zigzagoon en el borde y coordina su persecución. El compilador de la persecución todavía usa movimientos de origen con sus propios permisos. El regreso al laboratorio comprueba su estado de entrada y la entrega del inicial y apodo. Para retirar esos programas hace falta integrar el laboratorio y representar la colocación de esos actores heredados y la activación del destino con su orden original. La primera prueba de puertas usa una copia de Oldale. Ninguna escena de campaña cambia por instalarla.

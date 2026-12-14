@@ -3,7 +3,7 @@ using Emerald.World;
 
 namespace Emerald.Application;
 
-internal sealed class AuthoredPartyEvents(ApplicationGameState state, WorldState world) : IAuthoredPartyEvents
+internal sealed partial class AuthoredPartyEvents(ApplicationGameState state, WorldState world, EventPokemonNicknameSession naming) : IAuthoredPartyEvents
 {
     public ushort CountItem(ushort item) => state.Inventory.Count((ItemId)item);
 

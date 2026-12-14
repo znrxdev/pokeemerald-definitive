@@ -87,12 +87,28 @@ public interface IEventEmotes
     bool IsActive(string executionId, string actor);
 }
 
+public enum EventPokemonNamingStatus { Unavailable, Waiting, Complete }
+
 public interface IAuthoredPartyEvents
 {
     ushort CountItem(ushort item);
+    int Count { get; }
+    bool HasSpecies(ushort species);
+    uint? ReceivedPokemon(string receipt);
+    bool TryGivePokemon(ushort species, byte level, string receipt);
+    EventPokemonNamingStatus NamePokemon(string execution, string receipt);
+    void CancelNaming(string execution);
     bool TryRemoveItem(ushort item, ushort quantity);
     bool TryGiveItem(ushort item, ushort quantity, string? receipt = null);
     void HealParty();
+}
+
+public interface IEventCamera
+{
+    void Move(string execution, int x, int y, int durationTicks, string expectedMap);
+    void Focus(string execution, string actor, int durationTicks, bool follow);
+    bool IsMoving(string execution);
+    void Restore(string execution);
 }
 
 public sealed class NativeEventServices
@@ -109,6 +125,7 @@ public sealed class NativeEventServices
     public ISourceSpecialService? Specials {get;}
     public SourceFanfareService067? Fanfare {get;}
     public IEventEmotes? Emotes { get; init; }
+    public IEventCamera? Camera { get; init; }
     public IAuthoredPartyEvents? Authored { get; init; }
     public EventContentCatalog? Content { get; init; }
 

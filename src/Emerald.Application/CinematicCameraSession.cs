@@ -1,0 +1,104 @@
+using Emerald.Content;
+using Emerald.World;
+
+namespace Emerald.Application;
+
+/// <summary>Field camera center in map tiles, independent of the gameplay position.</summary>
+public readonly record struct CinematicCameraPoint(string Map, float X, float Y);
+
+internal sealed class CinematicCameraSession(
+    WorldState world, NativeObjectRegistry objects, NativeMovementScheduler movement) : IEventCamera
+{
+    private sealed record ActorTarget(string Id, NativeNpcState? Instance);
+    private sealed record Shot(string Owner, CinematicCameraPoint From, CinematicCameraPoint To,
+        long Start, int Duration, ActorTarget? Actor, bool Follow);
+
+    private long _tick;
+    private Shot? _shot;
+
+    public void ObserveTick(long tick)
+    {
+        _tick = tick;
+        DiscardUnavailableTarget();
+    }
+
+    public void DiscardUnavailableTarget()
+    {
+        if (_shot is { } shot && !IsAvailable(shot))
+            _shot = null;
+    }
+
+    public void Move(string execution, int x, int y, int durationTicks, string expectedMap)
+    {
+        var map = world.CurrentMap;
+        if (WorldConnectionCoordinates.Resolve(world.Maps, map, x, y) is not { } destination ||
+            expectedMap.Length != 0 && expectedMap != destination.Map)
+            throw new InvalidOperationException($"Camera destination ({x}, {y}) is outside the available map and connected strips.");
+        Start(execution, new(map, x, y), durationTicks, null, false);
+    }
+
+    public void Focus(string execution, string actor, int durationTicks, bool follow)
+    {
+        var map = world.CurrentMap;
+        var target = new ActorTarget(actor, actor == "PLAYER" ? null : objects.FindScoped002(map, actor));
+        if (!IsVisible(map, target))
+            throw new InvalidOperationException($"Camera actor '{actor}' is unavailable on '{map}'.");
+        Start(execution, ActorPoint(map, target, execution, 0), durationTicks, target, follow);
+    }
+
+    public bool IsMoving(string execution) => _shot is { } shot && shot.Owner == execution &&
+        IsAvailable(shot) && _tick - shot.Start < shot.Duration;
+
+    public void Restore(string execution)
+    {
+        if (_shot?.Owner == execution)
+            _shot = null;
+    }
+
+    public CinematicCameraPoint? Sample(float fraction)
+    {
+        if (_shot is not { } shot || !IsAvailable(shot))
+            return null;
+
+        var point = shot.Follow && shot.Actor is { } actor
+            ? ActorPoint(shot.To.Map, actor, shot.Owner, fraction)
+            : shot.To;
+        float progress = shot.Duration == 0 ? 1 :
+            Math.Clamp((_tick - shot.Start + fraction) / shot.Duration, 0, 1);
+        return Interpolate(shot.From, point, progress);
+    }
+
+    private void Start(string execution, CinematicCameraPoint to, int duration, ActorTarget? actor, bool follow)
+    {
+        if (duration is < 0 or > CameraMoveAction.MaxDurationTicks)
+            throw new ArgumentOutOfRangeException(nameof(duration));
+        if (_shot is { } shot && shot.Owner != execution)
+            throw new InvalidOperationException("Another event owns the camera.");
+
+        var from = Sample(0) ?? ActorPoint(to.Map, new("PLAYER", null), execution, 0);
+        _shot = new(execution, from, to, _tick, duration, actor, follow);
+    }
+
+    private bool IsAvailable(Shot shot) => world.CurrentMap == shot.To.Map &&
+        (shot.Actor is null || IsVisible(shot.To.Map, shot.Actor));
+
+    private bool IsVisible(string map, ActorTarget target) => target.Id == "PLAYER"
+        ? !world.IsPlayerHidden
+        : target.Instance is { IsInvisible: false } actor &&
+            ReferenceEquals(actor, objects.FindScoped002(map, target.Id));
+
+    private CinematicCameraPoint ActorPoint(string map, ActorTarget actor, string execution, float fraction)
+    {
+        var pose = movement.PoseFor(actor.Id);
+        if (pose is { DurationTicks: > 0 } && pose.ExecutionId == execution &&
+            pose.From.Map == map && pose.To.Map == map)
+        {
+            float progress = Math.Clamp((pose.ElapsedTicks + fraction) / pose.DurationTicks, 0, 1);
+            return Interpolate(new(map, pose.From.X, pose.From.Y), new(map, pose.To.X, pose.To.Y), progress);
+        }
+        return actor.Instance is { } npc ? new(map, npc.X, npc.Y) : new(map, world.Position.X, world.Position.Y);
+    }
+
+    private static CinematicCameraPoint Interpolate(CinematicCameraPoint from, CinematicCameraPoint to, float progress) =>
+        new(to.Map, from.X + (to.X - from.X) * progress, from.Y + (to.Y - from.Y) * progress);
+}

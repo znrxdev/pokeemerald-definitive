@@ -21,6 +21,7 @@ internal static class ForgeCli
           demo ranger-trial --legacy CHECKOUT --output NEW_FOLDER
           catalog contracts                 # Action, condition and map-entry fields, comparisons and badges
           catalog trainers [SEARCH]          # Integrated campaign roster symbols (read only)
+          catalog species [SEARCH]           # Find a valid species ID
           catalog items [SEARCH]             # Find the numeric item ID for a name or symbol
           project inspect                    # Maps, connections, actors, trainers and events
           project trainer ID                 # Inspect a local trainer and party
