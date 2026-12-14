@@ -41,6 +41,23 @@ public partial class TraversalHost
         _ => null
     };
 
+    private bool HandlePokemonSelectionInput(InputEventKey key, Key code)
+    {
+        if (_session.Events?.PokemonSelection is not { } picker)
+            return false;
+
+        _held.Clear();
+        if (key.Pressed && !key.Echo && _trainerOverlay?.StarterBusy008 != true &&
+            BattleCommandFor(code) is { } command && command != CampaignBattleCommand.ToggleMega)
+        {
+            var result = _session.Events.SubmitPokemonSelection(picker.ExecutionId, picker.Revision, command);
+            if (result.Accepted && command is CampaignBattleCommand.Confirm or CampaignBattleCommand.Cancel)
+                _sourceSounds005?.PlayCaptureCue006("SE_SELECT");
+            PresentBattle();
+        }
+        return true;
+    }
+
     // True means the active menu owns the key, including an unbound key.
     // Only the corresponding session can accept or reject the command.
     private bool DispatchBattleKey(Key code)

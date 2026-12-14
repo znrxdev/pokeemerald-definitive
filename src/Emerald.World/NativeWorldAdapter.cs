@@ -239,6 +239,9 @@ public static partial class NativeWorldAdapter
                     operations.Add(new(EventOpCode.ReleaseAll));
                     operations.Add(new(EventOpCode.End));
                     break;
+                case ChoosePokemonAction selection:
+                    LowerPokemonSelection(selection);
+                    break;
                 case ChoiceAction choice:
                     LowerChoice(choice);
                     break;
@@ -282,6 +285,9 @@ public static partial class NativeWorldAdapter
                     break;
                 case ChooseStarterAction when story is not null && ChooseStarterAction.IsBag(map, eventKey):
                     operations.Add(CompileStarterSelection());
+                    break;
+                case WildBattleAction wild:
+                    LowerWildBattle(wild);
                     break;
                 case CampaignBattleAction encounter when story is not null:
                     operations.Add(new(EventOpCode.StartTrainerBattle, encounter.Trainer, TrainerBattleEntry.NoIntro, "",
@@ -407,6 +413,38 @@ public static partial class NativeWorldAdapter
                 sources[pc] ??= origin;
         }
 
+        void LowerWildBattle(WildBattleAction wild)
+        {
+            int battle = operations.Count;
+            operations.Add(new(EventOpCode.AuthoredWildBattle));
+            var exits = new List<int>();
+            int? win = LowerOutcome("onWin", wild.OnWin);
+            int? loss = LowerOutcome("onLoss", wild.OnLoss);
+            int? escape = LowerOutcome("onEscape", wild.OnEscape);
+            int? capture = LowerOutcome("onCapture", wild.OnCapture);
+            int resume = operations.Count;
+            operations[battle] = operations[battle] with
+            {
+                WildBattle = new(
+                    new(wild.Species, wild.Level, wild.AllowEscape, wild.AllowCapture, loss.HasValue),
+                    win ?? resume, loss, escape ?? resume, capture ?? resume)
+            };
+            foreach (int jump in exits)
+                operations[jump] = new(EventOpCode.Jump, Address(resume));
+
+            int? LowerOutcome(string branch, NativeAction[]? actions)
+            {
+                if (actions is null)
+                    return null;
+                int start = operations.Count;
+                Lower(actions, operations, dialogues, package, eventKey, origin + "/" + branch,
+                    fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
+                exits.Add(operations.Count);
+                operations.Add(new(EventOpCode.Jump));
+                return start;
+            }
+        }
+
         void LowerPokemonAction(EventOperation operation, NativeAction[]? unavailable)
         {
             int attempt = operations.Count;
@@ -434,6 +472,34 @@ public static partial class NativeWorldAdapter
         {
             var movement = CompileWalk(move, $"{eventKey}:move:{Address(operations.Count)}", at, fingerprint);
             operations.Add(new(EventOpCode.AuthoredMove, Target: move.Actor, Argument2: JsonSerializer.Serialize(movement)));
+        }
+
+        void LowerPokemonSelection(ChoosePokemonAction selection)
+        {
+            int input = operations.Count;
+            operations.Add(new(EventOpCode.AuthoredChoosePokemon));
+            var options = new List<EventPokemonOption>(selection.Options.Length);
+            var exits = new List<int>(selection.Options.Length);
+            foreach (var option in selection.Options)
+            {
+                options.Add(new(new(option.Id, option.Species, option.Level), operations.Count));
+                Lower(option.Actions, operations, dialogues, package, eventKey, origin + "/option:" + option.Id,
+                    fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
+                exits.Add(operations.Count);
+                operations.Add(new(EventOpCode.Jump));
+            }
+
+            int? cancel = null;
+            if (selection.IfCancelled is { } cancelled)
+            {
+                cancel = operations.Count;
+                Lower(cancelled, operations, dialogues, package, eventKey, origin + "/ifCancelled",
+                    fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
+            }
+
+            operations[input] = operations[input] with { PokemonMenu = new(options.ToArray(), cancel) };
+            foreach (int exit in exits)
+                operations[exit] = new(EventOpCode.Jump, Address(operations.Count));
         }
 
         void LowerChoice(ChoiceAction choice)

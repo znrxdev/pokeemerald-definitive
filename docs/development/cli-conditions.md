@@ -87,6 +87,9 @@ Todas las filas admiten JSON directo. La validación compartida controla el docu
 | ifFlag, ifVariable, ifTrainerDefeated, setFlag, setVariable | Sí | Events | map put-event | Se conservan los formatos anteriores |
 | giveItem, removeItem, healParty | Sí | Events | map put-event | Cantidad positiva. La rama de insuficiencia termina el evento |
 | choice | Sí | Events | map put-event, map set-dialogue con option:<id> | De dos a cinco opciones con IDs únicos. Cancelar usa la opción configurada |
+| setActorPosition | Sí | Events | map put-event | NPC de evento en casilla local representada, con salida válida y restitución si queda en terreno bloqueado. Jugador y bordes conectados conservan sus restricciones |
+| choosePokemon | Sí | Events | map put-event, map set-dialogue con option:<id> e ifCancelled | De uno a tres candidatos con IDs estables, especie y nivel. La rama determina el efecto |
+| wildBattle | Sí | Events | map put-event, map set-dialogue con onWin, onLoss, onEscape y onCapture | Combate individual con equipo utilizable, permisos de huida y captura, resultados después de confirmar la presentación |
 | chooseStarter | Sí | Events | map put-event | Disponible en la interacción nativa con la mochila de Ruta 101. Usa el selector y los resultados de campaña vigentes |
 | trainerBattle, awardBadge, equipo local y detección | Sí | Events, Battles, Actors | project put-trainer, map put-actor, map put-event | Equipo individual. Medalla condicionada a victoria |
 | campaignBattle | Sí | Events | map put-event, catalog trainers | Equipo integrado por símbolo, sin redefinirlo |

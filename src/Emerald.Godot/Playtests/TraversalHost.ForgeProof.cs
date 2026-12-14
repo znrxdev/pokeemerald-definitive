@@ -21,9 +21,19 @@ public partial class TraversalHost
         try
         {
             await WaitForge(() => _session.SaveBlockedReason is null, "settle package spawn");
+            if (mode == "authored-wild")
+            {
+                await ProveAuthoredWildBattle();
+                return;
+            }
             if (mode is "house-visit" or "house-observe")
             {
                 await ProveHouseVisit(mode == "house-observe");
+                return;
+            }
+            if (mode == "pokemon-selection")
+            {
+                await ProvePokemonSelection();
                 return;
             }
             if (mode is "courier" or "courier-reload")

@@ -81,7 +81,7 @@ public sealed partial class WorldEventSession
     public WorldEventSession(WorldState world, NativeObjectRegistry objects, EventContentCatalog content,
         ApplicationGameState? state = null, TrainerCampaignConfiguration098? trainers = null,
         SourceDoorCatalog? doors = null, IEventWarpService? warps = null, GameOptions? options = null,
-        WorldClock? clockState = null)
+        WorldClock? clockState = null, IEventWildBattles? wildBattles = null)
     {
         options ??= new();
         _world = world;
@@ -107,7 +107,10 @@ public sealed partial class WorldEventSession
             _pokemonNaming = new(state.Party);
         if (content.SceneServicesEnabled)
         {
-            StarterBattle = new(world, state ?? throw new InvalidOperationException("Campaign requires the Application owner."));
+            StarterBattle = new(world, state ?? throw new InvalidOperationException("Campaign requires the Application owner."))
+            {
+                Selection = _pokemonSelection
+            };
             Fanfare = new();
             _specials = new(world, Clock, ClockState, StarterBattle, state, Sounds!, Fanfare, options, _movement, _dialogue,
                 _pokemonNaming);
@@ -119,6 +122,8 @@ public sealed partial class WorldEventSession
             Content = content,
             Emotes = _effects,
             Camera = _camera,
+            WildBattles = wildBattles,
+            PokemonSelection = _pokemonSelection,
             Authored = content.HasAuthoredPrograms ? new AuthoredPartyEvents(state ??
                 throw new InvalidOperationException("Authored events require an Application state owner."), world, _pokemonNaming!) : null
         };
@@ -221,6 +226,7 @@ public sealed partial class WorldEventSession
         WorldEventPhase.SuspendedForText or
         WorldEventPhase.SuspendedForEmote or
         WorldEventPhase.SuspendedForCamera or
+        WorldEventPhase.SuspendedForWildBattle or
         WorldEventPhase.SuspendedForSound;
 
     public void TickFieldMenuFrame005()
@@ -431,6 +437,8 @@ public sealed partial class WorldEventSession
         if (executor.Context.PendingChoiceVariable is not null || executor.Context.PendingChoiceMenu is not null)
             return;
         if (phase == WorldEventPhase.SuspendedForBattle && TrainerBattles is not null)
+            return;
+        if (phase == WorldEventPhase.SuspendedForPokemonSelection)
             return;
 
         if (UsesEventClock(_eventId) && WaitsForClock(phase))

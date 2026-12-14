@@ -126,6 +126,8 @@ public sealed class NativeEventServices
     public SourceFanfareService067? Fanfare {get;}
     public IEventEmotes? Emotes { get; init; }
     public IEventCamera? Camera { get; init; }
+    public IEventWildBattles? WildBattles { get; init; }
+    public IEventPokemonSelection? PokemonSelection { get; init; }
     public IAuthoredPartyEvents? Authored { get; init; }
     public EventContentCatalog? Content { get; init; }
 

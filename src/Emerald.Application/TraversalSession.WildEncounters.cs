@@ -66,7 +66,8 @@ public sealed partial class TraversalSession
         }
     }
 
-    private void BeginFieldEncounter(PartyPokemon opponent, CampaignBattleTerrain002 terrain, ushort? originRegion = null)
+    private void BeginFieldEncounter(PartyPokemon opponent, CampaignBattleTerrain002 terrain, ushort? originRegion = null,
+        bool allowCapture = true, bool allowEscape = true)
     {
         _wildEncounters ??= new(GameState);
         if (Party.Active is null || Party.Active.IsFainted) Party.SelectActive(Party.UsableSlots()[0]);
@@ -78,17 +79,19 @@ public sealed partial class TraversalSession
                 opponent.Origin005?.Friendship ?? SpeciesCatalog.Get(opponent.Pokemon.Species).Friendship,
                 0, 0, false, opponent.Origin005?.ShinyModifier ?? false) };
         }
-        bool capture = GameState.CampaignServices005?.Acquisition006?.Pokedex is { Obtained: true } &&
+        bool capture = allowCapture && GameState.CampaignServices005?.Acquisition006?.Pokedex is { Obtained: true } &&
             _world.HasFlag("FLAG_SYS_POKEDEX_GET") && _world.HasFlag("FLAG_ADVENTURE_STARTED");
         int badges = Enumerable.Range(1, 8).Count(badge => _world.HasFlag($"FLAG_BADGE{badge:00}_GET"));
         bool charm = GameState.Inventory.Snapshot().Keys.Any(item => ItemCatalog.TryGet((ushort)item, out var data) &&
             data.Identifier == "ITEM_CATCHING_CHARM");
         var battle = new EncounterBattleSession067("wild:" + (_encounterSequence + 1), GameState, opponent,
-            new(badges, 0, charm), captureAllowed: capture, terrain: terrain,
+            new(badges, 0, charm), captureAllowed: capture, runAllowed: allowEscape, terrain: terrain,
             regionMapSection: CampaignSummaryMetadata005.Instance.LocationId(_world.Maps.Find(_world.CurrentMap)));
         WildMenu = new(battle, GameState.PlayerIdentity, PlayerName, (PlayerAvatar)PlayerGender);
         WildBattle = battle;
-        RecordWildTelevisionStart002();
+        // Un combate de evento no alimenta los contadores del ciclo de encuentros de campo.
+        if (_authoredWildBattle is null)
+            RecordWildTelevisionStart002();
         _encounterSequence++;
         WildFailure = null;
         _signals.Add(new(_tick, _step, "WildBattleStarted", _world.CurrentMap, _world.Position.X, _world.Position.Y,
@@ -99,7 +102,8 @@ public sealed partial class TraversalSession
         if(WildMenu is null||!WildMenu.Handle(owner,revision,command))return false;
         if(WildMenu.ReturnRequested)
         {
-            FinishWildTelevision002();
+            if (_authoredWildBattle is null)
+                FinishWildTelevision002();
             LastWildResults=WildMenu.Results.ToArray();
             if (WildBattle!.Outcome != EncounterOutcome.Interrupted &&
                 QueueEvolution105(new(GameState, WildBattle.EvolutionEntry105), FinishWildReturn105, fromBattle: true))
@@ -114,11 +118,29 @@ public sealed partial class TraversalSession
     }
     private void FinishWildReturn105()
     {
-        if(WildBattle!.Outcome==EncounterOutcome.Lost){BeginWildWhiteout();return;}
-        WildBattle.CompleteNormalReturn123();
-        if(WildBattle.FatalFailure006 is {} failure)WildFailure="Capture transaction aborted: "+failure;
-        _signals.Add(new(_tick,_step,"WildBattleReturned",_world.CurrentMap,_world.Position.X,_world.Position.Y,WildBattle.Outcome.ToString()));
-        WildBattle=null;WildMenu=null;_wildEncounters!.ResetOnEntry();_wildNeutral=true;
+        if (_authoredWildBattle is { } authored)
+        {
+            FinishAuthoredWildBattle(authored);
+            return;
+        }
+        if (WildBattle!.Outcome == EncounterOutcome.Lost)
+        {
+            BeginWildWhiteout();
+            return;
+        }
+        ReleaseWildBattle(WildBattle);
+    }
+
+    private void ReleaseWildBattle(EncounterBattleSession067 battle)
+    {
+        battle.CompleteNormalReturn123();
+        if (battle.FatalFailure006 is { } failure)
+            WildFailure = "Capture transaction aborted: " + failure;
+        _signals.Add(new(_tick, _step, "WildBattleReturned", _world.CurrentMap, _world.Position.X, _world.Position.Y, battle.Outcome.ToString()));
+        WildBattle = null;
+        WildMenu = null;
+        _wildEncounters!.ResetOnEntry();
+        _wildNeutral = true;
     }
     private void BeginWildWhiteout()
     {

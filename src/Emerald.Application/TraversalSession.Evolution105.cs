@@ -60,10 +60,16 @@ public sealed partial class TraversalSession
         if (!batch.Complete || _afterEvolution105 is not { } resume)
             throw new InvalidOperationException("The postbattle continuation is unsettled.");
         _lastEvolutionDeferred107 = batch.Deferred107;
+        ReleaseEvolutionControl();
+        resume();
+    }
+
+    private void ReleaseEvolutionControl()
+    {
         _evolutionBatch105 = null;
         _afterEvolution105 = null;
+        Evolution105 = null;
         BattleEvolutionOwnsInput105 = false;
         WildEvolutionResult105 = null;
-        resume();
     }
 }

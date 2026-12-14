@@ -207,6 +207,12 @@ public sealed partial class NativeObjectRegistry
         RefreshVisibility(world);
     }
 
+    internal MapPosition SceneHomePosition(string map, string localId)
+    {
+        string key = $"{map}:{localId}";
+        return DefaultPosition(key, _definitions[key]);
+    }
+
     private MapPosition DefaultPosition(string key, SourceObjectEvent actor)
         => _permanentPositions.TryGetValue(key, out var permanent)
             ? new(actor.Map, permanent.X, permanent.Y)
@@ -288,13 +294,21 @@ public sealed partial class NativeObjectRegistry
         return true;
     }
 
-    public bool SetObjectPosition(WorldState world,string localId,ushort x,ushort y)
+    public bool SetObjectPosition(WorldState world, string localId, ushort x, ushort y) =>
+        SetObjectPosition(world, localId, x, y, occupiesMap: true);
+
+    internal bool SetObjectPosition(WorldState world, string localId, ushort x, ushort y, bool occupiesMap)
     {
         if(CurrentMap!=world.CurrentMap||world.Maps.Find(CurrentMap)?.Cell(x,y) is null)return false;
         if(localId=="PLAYER"){world.SetPosition(CurrentMap,x,y);return true;}
         var key=$"{CurrentMap}:{localId}";
         if(!_active.TryGetValue(key,out var active))return false;
-        active.SetPosition(x,y);world.SetDynamicObjectPosition(key,CurrentMap,x,y);return true;
+        active.SetPosition(x, y);
+        if (occupiesMap)
+            world.SetDynamicObjectPosition(key, CurrentMap, x, y);
+        else
+            world.RemoveDynamicObject(key);
+        return true;
     }
     public bool SetObjectPermanentPosition(WorldState world, string localId, ushort x, ushort y)
     {

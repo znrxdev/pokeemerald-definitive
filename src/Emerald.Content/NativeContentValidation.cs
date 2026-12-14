@@ -457,7 +457,7 @@ public static partial class NativeContentValidation
                     if (place.Actor != "PLAYER" && (place.Actor is null || !actors.ContainsKey(place.Actor)) ||
                         !IsActorPlacementValid(place, map, maps) ||
                         place.Facing is { } facing && !Enum.IsDefined(facing))
-                        error("actor-position", location, "Choose a known actor, walkable tile and valid facing. Connected placement requires an NPC and a tile within seven steps of the selected edge.");
+                        error("actor-position", location, "Choose a known actor, a valid map cell and a facing. The player requires walkable terrain. Connected placement requires an NPC within seven tiles of a walkable edge.");
                     break;
                 case DoorAction door:
                     if (map.CampaignBase is null || !map.Contains(door.At) ||
@@ -477,6 +477,31 @@ public static partial class NativeContentValidation
                     var arrivalActors = Index(destination.Actors ?? [], actor => actor.Id, location + "/arrival/actors", error);
                     ValidateActions(warp.Arrival, location + "/arrival", arrivalActors, trainers, error, depth + 1,
                         ref budget, story, false, destination, maps);
+                    break;
+                case ChoosePokemonAction selection:
+                    if (selection.Options is not { Length: >= ChoosePokemonAction.MinOptions and <= ChoosePokemonAction.MaxOptions })
+                    {
+                        error("pokemon-selection-options", location + "/options", "Provide one to three Pokémon options.");
+                        break;
+                    }
+                    var candidateIds = new HashSet<string>(StringComparer.Ordinal);
+                    for (int i = 0; i < selection.Options.Length; i++)
+                    {
+                        string optionPath = $"{location}/options/{i}";
+                        var candidate = selection.Options[i];
+                        if (candidate is null || !IsId(candidate.Id) || !candidateIds.Add(candidate.Id))
+                        {
+                            error("pokemon-selection-id", optionPath, "Provide a unique Pokémon option ID.");
+                            continue;
+                        }
+                        if (candidate.Level is < 1 or > 100 || !Emerald.Core.SpeciesCatalog.TryGetMetadata(candidate.Species, out _))
+                            error("pokemon-selection-candidate", optionPath, "Choose a known species and a level from 1 to 100.");
+                        ValidateActions(candidate.Actions, optionPath + "/actions", actors, trainers, error, depth + 1,
+                            ref budget, story, starterContext, map, maps);
+                    }
+                    if (selection.IfCancelled is { } cancelled)
+                        ValidateActions(cancelled, location + "/ifCancelled", actors, trainers, error, depth + 1,
+                            ref budget, story, starterContext, map, maps);
                     break;
                 case ChoiceAction choice:
                     if (!IsText(choice.Prompt, 84) || choice.Prompt.Any(char.IsControl))
@@ -510,7 +535,7 @@ public static partial class NativeContentValidation
                         ValidateActions(alternate, location + "/otherwise", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 case GivePokemonAction pokemon:
-                    if (!CanGivePokemon(pokemon.Species, pokemon.Level))
+                    if (!CanCreatePokemon(pokemon.Species, pokemon.Level))
                         error("give-pokemon", location, "Choose a species with supported acquisition data and a level from 1 to 100.");
                     if (!IsId(pokemon.Receipt))
                         error("pokemon-receipt", location + "/receipt", "Provide a stable receipt ID for this Pokémon gift within the package.");
@@ -579,6 +604,18 @@ public static partial class NativeContentValidation
                 case ChooseStarterAction:
                     if (!starterContext)
                         error("starter-rescue-context", location, "Use starter selection in the bound Route 101 bag story event.");
+                    break;
+                case WildBattleAction wild:
+                    if (!CanCreatePokemon(wild.Species, wild.Level))
+                        error("wild-battle-opponent", location, "Choose a supported species and level from 1 to 100.");
+                    if (wild.OnWin is { } won)
+                        ValidateActions(won, location + "/onWin", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
+                    if (wild.OnLoss is { } lost)
+                        ValidateActions(lost, location + "/onLoss", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
+                    if (wild.OnEscape is { } escaped)
+                        ValidateActions(escaped, location + "/onEscape", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
+                    if (wild.OnCapture is { } captured)
+                        ValidateActions(captured, location + "/onCapture", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 case CampaignBattleAction encounter:
                     if (!story || !Emerald.Battle.SourceTrainerParties099.Symbols.Contains(encounter.Trainer) ||
@@ -658,7 +695,7 @@ public static partial class NativeContentValidation
             return place.ConnectedMap is null && map.CampaignBase is not null && map.Contains(place.Position) &&
                 map.Terrain[map.Index(place.Position)] == NativeTerrain.Portal;
         if (place.ConnectedMap is not { } neighbor)
-            return IsWalkable(map, place.Position);
+            return place.Actor == "PLAYER" ? IsWalkable(map, place.Position) : IsNpcSceneCell(map, place.Position);
         if (place.Actor == "PLAYER" || ConnectedTile(map, maps, neighbor, place.Position) is not { } destination)
             return false;
 
@@ -689,21 +726,37 @@ public static partial class NativeContentValidation
         return target.Contains(tile) ? (target, tile) : null;
     }
 
+    private static bool IsNpcSceneCell(NativeMap map, NativePoint point) =>
+        TryReadCell(map, point, out var terrain, out byte elevation) && Enum.IsDefined(terrain) &&
+        terrain != NativeTerrain.Portal && elevation < 15 &&
+        !(map.Warps ?? []).Any(warp => warp is not null && warp.At == point);
+
     public static bool IsWalkable(NativeMap map, NativePoint point)
     {
-        if (!map.Contains(point)) return false;
-        int index = map.Index(point);
-        // La rama de llegada puede referirse a un mapa que aún no se ha validado.
-        if (index < 0 || map.Terrain is not { } terrain || index >= terrain.Length ||
-            map.Elevations is { } heights && index >= heights.Length)
+        if (!TryReadCell(map, point, out var terrain, out byte elevation))
             return false;
-        byte elevation = map.ElevationAt(index);
-        return terrain[index] switch
+        return terrain switch
         {
             NativeTerrain.Walk or NativeTerrain.Grass => elevation != 15,
             NativeTerrain.BridgeDeck => elevation == BridgeDeckElevation,
             _ => false
         };
+    }
+
+    private static bool TryReadCell(NativeMap map, NativePoint point, out NativeTerrain terrain, out byte elevation)
+    {
+        terrain = default;
+        elevation = 0;
+        if (!map.Contains(point))
+            return false;
+        int index = map.Index(point);
+        // La rama de llegada puede referirse a un mapa que aún no se ha validado.
+        if (index < 0 || map.Terrain is not { } cells || index >= cells.Length ||
+            map.Elevations is { } heights && index >= heights.Length)
+            return false;
+        terrain = cells[index];
+        elevation = map.ElevationAt(index);
+        return true;
     }
 
     private static bool IsText(string? text, int max) =>

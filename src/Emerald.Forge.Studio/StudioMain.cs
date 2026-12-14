@@ -44,7 +44,9 @@ public sealed partial class StudioMain : Control
 
         string[] args = OS.GetCmdlineUserArgs();
         string? proof = Argument(args, "--forge-studio-proof=");
-        if (Argument(args, "--forge-studio-courier-proof=") is { } courierProof)
+        if (Argument(args, "--forge-studio-pokemon-proof=") is { } pokemonProof)
+            Callable.From(() => StartPokemonProof(pokemonProof, args)).CallDeferred();
+        else if (Argument(args, "--forge-studio-courier-proof=") is { } courierProof)
             Callable.From(() => StartCourierProof(courierProof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-house-proof=") is { } houseProof)
             Callable.From(() => StartHouseProof(houseProof, args)).CallDeferred();

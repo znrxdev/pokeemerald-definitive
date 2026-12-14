@@ -142,7 +142,8 @@ public sealed partial class TraversalSession : IEventWarpService
         // Diagnostic traversal starts with clear flags/zero vars; it is not a NewGame/save/story reconstruction.
         EnterMap();
         if (eventContent is not null)
-            Events = new(_world, _objects, eventContent, GameState, _persistentTrainers, doors, eventContent.SceneServicesEnabled ? this : null, options, clockState);
+            Events = new(_world, _objects, eventContent, GameState, _persistentTrainers, doors,
+                eventContent.SceneServicesEnabled ? this : null, options, clockState, this);
         Events?.BindBerryVisuals002(IsBerrySparkling002, MarkBerryPicked002);
         Events?.BindSurf002(StartSurf002, () => SourceSurfEligibility002.Inspect(_world, Party));
         if (mapScripts is not null)
@@ -216,7 +217,7 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         if (_wildNeutral && held is null)
             _wildNeutral = false;
-        if (WildOwnsInput)
+        if (WildOwnsInput || _wildNeutral && _authoredWildBattle is not null)
             return Snapshot;
         bool scriptedOwner = Events?.IsActive == true;
         if (Truck?.Snapshot is { InputLocked: true } truck)

@@ -4,8 +4,8 @@ La recuperación usa como base la versión existente de Pokémon Esmeralda Edici
 
 ## Forge Campaign Ready
 
-- **Interacción.** Forge edita elecciones, regalos Pokémon con recibo persistente, condiciones de equipo y apodos para esas entregas. La selección de la mochila sigue vinculada al rescate. Queda exponer candidatos de Pokémon independientes de esa escena. [Escenas y regalos](docs/development/cinematic-actors.md)
-- **Control del mundo.** Las escenas pueden encuadrar y seguir actores, colocarlos en bordes conectados y asignar ritmos individuales. Las puertas, fundidos y ramas de llegada se prueban en Oldale. La conversión de Ruta 101 requiere resolver la casilla local bloqueada usada para iniciar la persecución y preparar la entrada al laboratorio. [Puertas y transferencias](docs/development/world-control.md)
+- **Interacción.** Forge edita elecciones, regalos Pokémon con recibo persistente, condiciones de equipo y apodos para esas entregas. El selector reutilizable admite candidatos y ramas propias. Los encuentros salvajes nativos devuelven su resultado al evento. La mochila de campaña todavía usa el servicio histórico de rescate. [Escenas y regalos](docs/development/cinematic-actors.md)
+- **Control del mundo.** Las escenas pueden encuadrar y seguir actores, colocarlos en bordes conectados y asignar ritmos individuales. Las puertas, fundidos y ramas de llegada se prueban en Oldale. La colocación de NPC en terreno local bloqueado y su salida hacia suelo válido funcionan en el motor. La campaña vigente conserva la persecución y la activación del laboratorio en sus programas de origen. [Puertas y transferencias](docs/development/world-control.md)
 - **Servicios y compatibilidad.** Conserva el resultado del rescate y la propiedad del inicial al migrar la salida y el laboratorio. Repite la carga de partidas anteriores y elimina rutas históricas después de verificar sus consumidores.
 - **Conversión y producción.** Revisa los programas por zona con el inventario de capacidades. Cataloga los recursos necesarios y monta el siguiente tramo jugable con sus mapas, eventos y guardados. [Capacidades y dependencias](docs/development/interactive.md)
 

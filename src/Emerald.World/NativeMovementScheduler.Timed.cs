@@ -141,12 +141,12 @@ public sealed partial class NativeMovementScheduler
         }
     }
     private void ValidateStep(string objectId,MapFramePoint from,MapFramePoint to,Facing direction,bool allowScriptedOverlap,
-        string? connectedMap, string? enterDoorOwner = null)
+        string? connectedMap, string? enterDoorOwner, bool fromScenePlacement)
     {
         var map=_world.Maps.Find(from.Map)!;
         if (connectedMap is not null && (map.Cell(from.X, from.Y) is null || map.Cell(to.X, to.Y) is null))
         {
-            ValidateConnectedStep(objectId, from, to, direction, connectedMap);
+            ValidateConnectedStep(objectId, from, to, direction, connectedMap, fromScenePlacement);
             return;
         }
         bool representedExit=ScriptCell006(from,allowScriptedOverlap) is not null && ScriptCell006(to,allowScriptedOverlap) is not null;
@@ -175,7 +175,8 @@ public sealed partial class NativeMovementScheduler
         if(WorldWarpResolver.IsSupported(source.Behavior)&&WorldWarpResolver.Find(map,from.X,from.Y,source.Elevation)>=0)source=source with{Behavior=0};
         if(door||HeldWarpCell(to))target=target with{Collision=0,Behavior=0};
         if(fromDoor)source=source with{Collision=0,Behavior=0};
-        var reason=TerrainRules.Check(source,target,direction,objectId=="PLAYER"?_world.Elevation:source.Elevation);
+        var reason = fromScenePlacement && target.Elevation == 15 ? WorldMovementBlockReason.Elevation :
+            TerrainRules.Check(source, target, direction, objectId == "PLAYER" ? _world.Elevation : source.Elevation, fromScenePlacement);
         // Held source NPC actions use InitMovementNormal without the ordinary
         // autonomous collision check. Permit their finite connected exit strip;
         // keep the stricter reviewed policy for all ordinary and player movement.
@@ -235,7 +236,8 @@ public sealed partial class NativeMovementScheduler
                 if((request.ObjectId=="PLAYER"&&(x<0||y<0))||x>ushort.MaxValue||y>ushort.MaxValue)
                     throw new InvalidOperationException("Scripted player/map boundary.");
                 state.To=new(current.Map,x,y);
-                ValidateStep(request.ObjectId, current, state.To, direction, request.AllowScriptedOverlap, state.Program.ConnectedMap, doorway);
+                ValidateStep(request.ObjectId, current, state.To, direction, request.AllowScriptedOverlap,
+                    state.Program.ConnectedMap, doorway, LeavesSceneOrigin(request, current));
             }
             if(instruction.Kind==SourceMovementKind.Visibility)
             {
@@ -273,16 +275,19 @@ public sealed partial class NativeMovementScheduler
         {
             if(instruction.Kind is SourceMovementKind.Directional or SourceMovementKind.Jump or SourceMovementKind.JumpFar)
             {
+                bool leavingStaging = LeavesSceneOrigin(request, current);
                 ValidateStep(request.ObjectId, current, state.To, instruction.Direction!.Value, request.AllowScriptedOverlap,
-                    state.Program.ConnectedMap, doorway);
+                    state.Program.ConnectedMap, doorway, leavingStaging);
                 bool connected = state.Program.ConnectedMap is not null &&
                     (_signedNpcFrames002.ContainsKey(request.ObjectId) || _world.Maps.Find(state.Map)!.Cell(state.To.X, state.To.Y) is null);
-                var result = connected || request.AllowScriptedOverlap || instruction.Kind == SourceMovementKind.JumpFar ||
+                var result = leavingStaging || connected || request.AllowScriptedOverlap || instruction.Kind == SourceMovementKind.JumpFar ||
                     AtOpenDoor(state.From) || AtOpenDoor(state.To) || HeldWarpCell(state.To) || DestinationVacating(state.To, request.ObjectId)
                     ? CommitDoorStep(request.ObjectId, state.To, connected)
                     : request.ObjectId == "PLAYER" ? _world.Move(instruction.Direction.Value)
                     : MoveRegisteredObject(request.ObjectId, instruction.Direction.Value);
                 if(result!=WorldMovementResult.Moved)throw new InvalidOperationException("Scripted step failed; warp not committed.");
+                if (leavingStaging)
+                    _sceneOrigins.Remove(request.ObjectId);
                 if(_facingLocks.TryGetValue(request.ObjectId,out var locked))Face(request.ExecutionId,request.ObjectId,locked.Facing);
             }
             AddSignal(request,"StepCompleted",instruction.Command,PositionFor(request.ObjectId,state.Map));
@@ -362,7 +367,10 @@ public sealed partial class NativeMovementScheduler
         {
             _authoredStarts.Remove(entry.Key);
             var (at, facing) = entry.Value;
-            if (restoreVisibility && at.Map == _world.CurrentMap && entry.Key.Object != "PLAYER" &&
+            bool stillStaged = _sceneOrigins.TryGetValue(entry.Key.Object, out var origin) && origin.Owner == executionId;
+            if (stillStaged)
+                _sceneOrigins.Remove(entry.Key.Object);
+            if ((restoreVisibility || stillStaged) && at.Map == _world.CurrentMap && entry.Key.Object != "PLAYER" &&
                 _registry?.SetObjectPosition(_world, entry.Key.Object, at.X, at.Y) == true)
                 Face(executionId, entry.Key.Object, facing);
         }

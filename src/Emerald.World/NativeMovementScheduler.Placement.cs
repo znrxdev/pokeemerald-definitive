@@ -7,6 +7,7 @@ internal readonly record struct SceneActorPlacement(MapFramePoint Point, Facing?
 public sealed partial class NativeMovementScheduler
 {
     private const string DoorPlacement = ":door";
+    private readonly Dictionary<string, (string Owner, MapFramePoint Point)> _sceneOrigins = new(StringComparer.Ordinal);
 
     internal void PlaceActor(string execution, string actor, int x, int y, Facing? facing, string mode)
     {
@@ -22,14 +23,21 @@ public sealed partial class NativeMovementScheduler
 
         RecordAuthoredStart(execution, actor);
         if (IsConnected(placement))
+        {
+            _sceneOrigins.Remove(actor);
             HoldConnectedPlacement(execution, actor, placement.Point);
+        }
         else
         {
             var at = placement.Point.ToPersistentCoordinates();
             if (actor == "PLAYER")
                 _world.SetPosition(at.Map, at.X, at.Y);
             else
-                _registry!.SetObjectPosition(_world, actor, at.X, at.Y);
+            {
+                bool occupies = HoldsPhysicalPosition(placement);
+                _registry!.SetObjectPosition(_world, actor, at.X, at.Y, occupies);
+                TrackSceneOrigin(execution, actor, placement.Point, occupies);
+            }
             ClearConnectedPlacement(actor);
         }
         if (facing is { } direction)
@@ -46,8 +54,16 @@ public sealed partial class NativeMovementScheduler
         {
             ValidatePlacement(execution, actor, placement);
             bool connected = IsConnected(placement);
+            bool occupies = !connected && HoldsPhysicalPosition(placement);
             _registry.SetSceneVisibility(_world, execution, actor, true,
-                connected ? null : placement.Point.ToPersistentCoordinates(), occupiesMap: !connected);
+                connected ? null : placement.Point.ToPersistentCoordinates(), occupiesMap: occupies);
+            if (!connected && !occupies)
+            {
+                var npc = ActiveNpc(actor);
+                _authoredStarts.TryAdd((execution, actor),
+                    (_registry.SceneHomePosition(_world.CurrentMap, actor), npc.Facing));
+                TrackSceneOrigin(execution, actor, placement.Point, occupies);
+            }
             if (placement.Facing is { } direction)
                 Face(execution, actor, direction);
             if (connected)
@@ -65,7 +81,9 @@ public sealed partial class NativeMovementScheduler
     {
         var at = placement.Point;
         var map = _world.Maps.Find(_world.CurrentMap)!;
-        if (HasActive(execution) || _signedNpcFrames002.TryGetValue(actor, out var frame) && frame.Execution != execution)
+        if (HasActive(execution) || _active.Values.Any(request => request.ObjectId == actor) ||
+            _signedNpcFrames002.TryGetValue(actor, out var frame) && frame.Execution != execution ||
+            _sceneOrigins.TryGetValue(actor, out var staged) && staged.Owner != execution)
             throw new InvalidOperationException($"Cannot position '{actor}' during active movement.");
         if (IsConnected(placement))
         {
@@ -82,18 +100,37 @@ public sealed partial class NativeMovementScheduler
 
         bool validTerrain = placement.Mode == DoorPlacement
             ? map.Cell(at.X, at.Y) is not null && Doors?.AllowsPassage(at.ToPersistentCoordinates(), execution) == true
-            : WalkablePlacement(map, at) is not null;
+            : actor == "PLAYER" ? WalkablePlacement(map, at) is not null : RepresentedSceneCell(map, at) is not null;
         if (!validTerrain || actor != "PLAYER" && !_world.IsPlayerHidden && _world.Position == at ||
             _registry?.ActiveObjects.Any(other => other.Definition.LocalId != actor && other.X == at.X &&
                 other.Y == at.Y && OccupiesHomeTile(other.Definition.LocalId) && !other.IsInvisible) == true ||
+            _sceneOrigins.Any(pair => pair.Key != actor && pair.Value.Point == at &&
+                _registry?.Find(pair.Key) is { IsInvisible: false }) ||
             _registry?.BlocksSceneDestination(_world, actor, at) == true)
             throw new InvalidOperationException($"Unsafe placement of {actor} at {at}.");
     }
 
-    private WorldCell? WalkablePlacement(WorldMap map, MapFramePoint at)
-        => _world.EffectiveCell(map.Id, at.X, at.Y) is { Collision: 0, Elevation: not 15 } cell &&
-            TerrainRules.SupportsWalking(cell) && !map.Warps.Any(warp => warp.X == at.X && warp.Y == at.Y)
-                ? cell : null;
+    private WorldCell? RepresentedSceneCell(WorldMap map, MapFramePoint at) =>
+        _world.EffectiveCell(map.Id, at.X, at.Y) is { Collision: <= 3, Elevation: < 15, Behavior: >= 0 and <= 255 } cell &&
+            !map.Warps.Any(warp => warp.X == at.X && warp.Y == at.Y) ? cell : null;
+
+    private WorldCell? WalkablePlacement(WorldMap map, MapFramePoint at) =>
+        RepresentedSceneCell(map, at) is { Collision: 0 } cell && TerrainRules.SupportsWalking(cell) ? cell : null;
+
+    private bool HoldsPhysicalPosition(SceneActorPlacement placement) =>
+        placement.Mode == DoorPlacement || WalkablePlacement(_world.Maps.Find(placement.Point.Map)!, placement.Point) is not null;
+
+    private void TrackSceneOrigin(string execution, string actor, MapFramePoint position, bool occupies)
+    {
+        if (occupies)
+            _sceneOrigins.Remove(actor);
+        else
+            _sceneOrigins[actor] = (execution, position);
+    }
+
+    // Solo el evento que colocó al NPC puede salir de la posición escénica.
+    private bool LeavesSceneOrigin(NativeMovementRequest request, MapFramePoint from) =>
+        _sceneOrigins.TryGetValue(request.ObjectId, out var origin) && origin == (request.ExecutionId, from);
 
     private static bool IsConnected(SceneActorPlacement placement) => placement.Mode is not ("" or DoorPlacement);
 
@@ -109,7 +146,7 @@ public sealed partial class NativeMovementScheduler
     }
 
     private bool OccupiesHomeTile(string actor)
-        => !_signedNpcFrames002.TryGetValue(actor, out var frame) || frame.OccupiesHomeTile;
+        => !_sceneOrigins.ContainsKey(actor) && (!_signedNpcFrames002.TryGetValue(actor, out var frame) || frame.OccupiesHomeTile);
 
     private void ClearConnectedPlacement(string actor)
     {

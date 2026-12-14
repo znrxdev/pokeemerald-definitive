@@ -83,6 +83,10 @@ public static class TerrainRules
         behavior is not (0x03 or 0x0A or 0x28 or >= 0x74 and <= 0x77) &&
         (behavior != 0x78 || (elevation & 1) != 0);
     public static WorldMovementBlockReason Check(WorldCell source,WorldCell target,Facing direction,byte currentElevation)
+        => Check(source, target, direction, currentElevation, fromScenePlacement: false);
+
+    internal static WorldMovementBlockReason Check(WorldCell source, WorldCell target, Facing direction,
+        byte currentElevation, bool fromScenePlacement)
     {
         if (!Enum.IsDefined(direction)) return WorldMovementBlockReason.InvalidCommand;
         if (source.Behavior < 0 || target.Behavior < 0 || source.Behavior > 255 || target.Behavior > 255 || target.Collision > 3 || target.Elevation > 15)
@@ -90,7 +94,8 @@ public static class TerrainRules
         if (target.Collision != 0) return WorldMovementBlockReason.Terrain;
         if (Blocks(source.Behavior,direction) || Blocks(target.Behavior,Opposite(direction))) return WorldMovementBlockReason.Directional;
         if (!ElevationsMeet(currentElevation,target.Elevation)) return WorldMovementBlockReason.Elevation;
-        if (!SupportsWalking(source) || !SupportsWalking(target)) return WorldMovementBlockReason.UnsupportedMode;
+        if ((!fromScenePlacement && !SupportsWalking(source)) || !SupportsWalking(target))
+            return WorldMovementBlockReason.UnsupportedMode;
         return WorldMovementBlockReason.None;
     }
     public static bool IsLedge(int behavior, Facing facing) => facing switch

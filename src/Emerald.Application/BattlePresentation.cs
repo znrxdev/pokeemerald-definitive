@@ -68,6 +68,8 @@ public sealed record CampaignBattleSnapshot(string ExecutionId,long Revision,str
     public CampaignMenuView001? Party005 {get;init;}
     public SpeciesId? CaptureDex006 {get;init;}
     public SpeciesId? CaptureDisplay008 {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EventPokemonSelectionView? PokemonSelection { get; init; }
     public bool CaptureYesNo006 {get;init;}
     public int CaptureChoice006 {get;init;}
     public PokemonNicknameView005? CaptureNickname006 {get;init;}

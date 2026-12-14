@@ -14,7 +14,7 @@ public sealed record NicknamePokemonAction(string Receipt, NativeAction[]? IfUna
 
 public static partial class NativeContentValidation
 {
-    private static bool CanGivePokemon(ushort species, byte level)
+    private static bool CanCreatePokemon(ushort species, byte level)
     {
         if (level is < 1 or > 100 || !SpeciesCatalog.TryGetMetadata(species, out _))
             return false;

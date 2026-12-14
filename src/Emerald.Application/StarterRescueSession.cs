@@ -5,11 +5,15 @@ namespace Emerald.Application;
 /// <summary>Application owns the encounter, party and one RNG stream. Battle/PartyBattleSession own all combat calculations.</summary>
 public sealed class StarterRescueSession(WorldState world,ApplicationGameState state)
 {
-    private static readonly SpeciesId[] Starters=[SpeciesId.Treecko,SpeciesId.Torchic,SpeciesId.Mudkip];
+    private static readonly SpeciesId[] Starters = [SpeciesId.Treecko, SpeciesId.Torchic, SpeciesId.Mudkip];
+    private static readonly EventPokemonCandidate[] StarterCandidates =
+        Starters.Select(species => new EventPokemonCandidate(species.ToString(), (ushort)species, 5)).ToArray();
+
+    internal EventPokemonSelectionSession Selection { get; init; } = new();
     internal static SpeciesId SpeciesForChoice(int choice) => (uint)choice < Starters.Length
         ? Starters[choice] : throw new NotSupportedException("Invalid source starter choice.");
     private ref Sfc32Random Random => ref state.Random;
-    private string? _owner;private string _phase="Idle",_message="";private int _starter=1,_action,_move;private bool _yes=true;private long _revision;
+    private string? _owner;private string _phase="Idle",_message="";private int _starter=1,_action,_move;private long _revision;
     private PartyBattleSession? _battle;
     private bool? _opponentShiny002;
     private readonly List<CampaignTurn066> _turns=[];
@@ -22,7 +26,8 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
         {
             if(_owner is null)return null;var b=_battle?.Battle;
             var moves=b?.PlayerMoves.Select(m=>new CampaignMoveView(m,MoveCatalog.Get(m).Name,b.PlayerPp[m],MoveCatalog.Get(m).Pp){Type=MoveCatalog.Get(m).Type}).ToArray()??[];
-            return new(_owner,_revision,_phase,_starter,_yes,_action,_move,_message,b?.Player.Species,b?.Opponent.Species,b?.Player.Level??0,b?.Opponent.Level??0,b?.PlayerHp??0,b?.Player.CalculateStats().Hp??0,b?.OpponentHp??0,b?.Opponent.CalculateStats().Hp??0,moves,LastOutcome,state.RandomState)
+            var picker = _phase == "Choosing" ? Selection.View : null;
+            return new(_owner,_revision,picker?.Phase ?? _phase,picker?.Selection ?? _starter,picker?.Yes ?? true,_action,_move,_message,b?.Player.Species,b?.Opponent.Species,b?.Player.Level??0,b?.Opponent.Level??0,b?.PlayerHp??0,b?.Player.CalculateStats().Hp??0,b?.OpponentHp??0,b?.Opponent.CalculateStats().Hp??0,moves,LastOutcome,state.RandomState)
             { PlayerIdentity003=Party.Active?.Personality??0,PlayerShiny002=Party.Active is {} displayed?PokemonAppearanceRules002.IsShiny(displayed):null,
                 OpponentShiny002=_opponentShiny002,
                 PlayerGender=Party.Active is {} mon?BattleCardData001.Gender(mon.Personality,SpeciesCatalog.Get(mon.Pokemon.Species).GenderRatio):null,PlayerExperience=Party.Active is {} active?BattleExperienceView001.From(active.Pokemon):null };
@@ -33,7 +38,13 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
         if(_owner is null)
         {
             if(state.PlayerIdentity is null||state.IsPlayerIdentityInitializationPending||!world.IsFreshNewGame||world.Position!=new Emerald.World.MapPosition("MAP_ROUTE101",6,13)||world.GetVar("VAR_ROUTE101_STATE")!=2||!world.HasFlag("FLAG_RESCUED_BIRCH")||!world.HasFlag("FLAG_SYS_POKEMON_GET")||Party.Count!=0)throw new NotSupportedException("Starter service requires the original fresh Route101 bag script and an empty party.");
-            _owner=execution;_phase="SelectingStarter";_starter=1;_revision++;_message="Choose a POKéMON!";return false;
+            Selection.Start(execution, StarterCandidates, canCancel: false, initialSelection: 1);
+            _owner = execution;
+            _phase = "Choosing";
+            _starter = 1;
+            _revision++;
+            _message = "Choose a POKéMON!";
+            return false;
         }
         if(_owner!=execution)throw new InvalidOperationException("Starter/battle continuation owner mismatch.");
         if(_phase!="Returning")return false;
@@ -42,17 +53,16 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
     public bool Submit(string execution,long revision,CampaignBattleCommand command)
     {
         if(_owner!=execution||revision!=_revision||_phase is "Idle" or "Returning")return false;
-        if(_phase=="SelectingStarter")
+        if (_phase == "Choosing")
         {
-            if(command==CampaignBattleCommand.Left)_starter=Math.Max(0,_starter-1);
-            if(command==CampaignBattleCommand.Right)_starter=Math.Min(2,_starter+1);
-            if(command==CampaignBattleCommand.Confirm){_phase="ConfirmStarter";_yes=true;}
-        }
-        else if(_phase=="ConfirmStarter")
-        {
-            if(command is CampaignBattleCommand.Up or CampaignBattleCommand.Down)_yes=!_yes;
-            if(command==CampaignBattleCommand.Cancel||command==CampaignBattleCommand.Confirm&&!_yes)_phase="SelectingStarter";
-            else if(command==CampaignBattleCommand.Confirm)BeginBattle();
+            var picker = Selection.View ?? throw new InvalidOperationException("Starter selection unavailable.");
+            if (!Selection.Submit(execution, picker.Revision, command))
+                return false;
+            if (Selection.TakeResult(execution) is { Index: int selected })
+            {
+                _starter = selected;
+                BeginBattle();
+            }
         }
         else if(_phase=="Actions")
         {
@@ -136,5 +146,12 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
         if(Party.Count==0)throw new InvalidOperationException("Cannot heal an unacquired campaign party.");
         state.HealPlayerParty005();
     }
-    public void Cancel(string execution){if(_owner==execution){_owner=null;_phase="Idle";}}
+    public void Cancel(string execution)
+    {
+        if (_owner != execution)
+            return;
+        Selection.Close(execution);
+        _owner = null;
+        _phase = "Idle";
+    }
 }

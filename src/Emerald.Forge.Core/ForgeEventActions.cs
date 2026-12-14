@@ -3,7 +3,10 @@ using Emerald.Content;
 
 namespace Emerald.Forge.Core;
 
-public enum EventBranchKind { Then, Otherwise, BagFull, Insufficient, Option, Arrival, Unavailable }
+public enum EventBranchKind
+{
+    Then, Otherwise, BagFull, Insufficient, Option, Arrival, Unavailable, Cancelled, Win, Loss, Escape, Capture
+}
 public readonly record struct EventBranch(int Action, EventBranchKind Kind, string? OptionId = null);
 
 public static partial class ForgeWorkspace
@@ -50,6 +53,11 @@ public static partial class ForgeWorkspace
                 "ifFull" => EventBranchKind.BagFull,
                 "ifInsufficient" => EventBranchKind.Insufficient,
                 "ifUnavailable" => EventBranchKind.Unavailable,
+                "ifCancelled" => EventBranchKind.Cancelled,
+                "onWin" => EventBranchKind.Win,
+                "onLoss" => EventBranchKind.Loss,
+                "onEscape" => EventBranchKind.Escape,
+                "onCapture" => EventBranchKind.Capture,
                 _ when NativeContentValidation.IsId(optionId) => EventBranchKind.Option,
                 _ => throw InvalidPath()
             };
@@ -81,6 +89,13 @@ public static partial class ForgeWorkspace
         (WarpAction transfer, EventBranchKind.Arrival) => transfer.Arrival,
         (ChoiceAction choice, EventBranchKind.Option) when optionId is not null =>
             choice.Options.SingleOrDefault(option => option.Id == optionId)?.Actions,
+        (ChoosePokemonAction choice, EventBranchKind.Option) when optionId is not null =>
+            choice.Options.SingleOrDefault(option => option.Id == optionId)?.Actions,
+        (ChoosePokemonAction choice, EventBranchKind.Cancelled) => choice.IfCancelled ?? [],
+        (WildBattleAction battle, EventBranchKind.Win) => battle.OnWin ?? [],
+        (WildBattleAction battle, EventBranchKind.Loss) => battle.OnLoss ?? [],
+        (WildBattleAction battle, EventBranchKind.Escape) => battle.OnEscape ?? [],
+        (WildBattleAction battle, EventBranchKind.Capture) => battle.OnCapture ?? [],
         (IfAction condition, EventBranchKind.Then) => condition.Then,
         (IfAction condition, EventBranchKind.Otherwise) => condition.Otherwise ?? [],
         (RemoveItemAction removal, EventBranchKind.Insufficient) => removal.IfInsufficient ?? [],
@@ -120,6 +135,16 @@ public static partial class ForgeWorkspace
                     Options = choice.Options.Select(option =>
                         option.Id == step.OptionId ? option with { Actions = children } : option).ToArray()
                 },
+                (ChoosePokemonAction choice, EventBranchKind.Option) => choice with
+                {
+                    Options = choice.Options.Select(option =>
+                        option.Id == step.OptionId ? option with { Actions = children } : option).ToArray()
+                },
+                (ChoosePokemonAction choice, EventBranchKind.Cancelled) => choice with { IfCancelled = children },
+                (WildBattleAction battle, EventBranchKind.Win) => battle with { OnWin = children },
+                (WildBattleAction battle, EventBranchKind.Loss) => battle with { OnLoss = children },
+                (WildBattleAction battle, EventBranchKind.Escape) => battle with { OnEscape = children },
+                (WildBattleAction battle, EventBranchKind.Capture) => battle with { OnCapture = children },
                 (IfAction condition, EventBranchKind.Then) => condition with { Then = children },
                 (IfAction condition, EventBranchKind.Otherwise) => condition with { Otherwise = children },
                 (RemoveItemAction removal, EventBranchKind.Insufficient) => removal with { IfInsufficient = children },

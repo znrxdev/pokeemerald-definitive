@@ -56,6 +56,8 @@ public sealed partial class StudioMain
             SetActorPositionAction.MaxConnectedDepth);
         EventConnectedMap(position.ConnectedMap, map =>
             UpdateEventAction<SetActorPositionAction>(index, action => action with { ConnectedMap = map }));
+        _eventProperties.AddChild(TextLabel("An NPC can appear on blocked local terrain during the event. Use a valid walking destination for its next move.",
+            12, StudioTheme.Muted));
         (NativeFacing? Value, string Label)[] facings =
             [(null, Tr("Keep facing")), .. Enum.GetValues<NativeFacing>().Select(facing => ((NativeFacing?)facing, Tr(facing.ToString())))];
         EventChoice("Facing", facings, position.Facing,

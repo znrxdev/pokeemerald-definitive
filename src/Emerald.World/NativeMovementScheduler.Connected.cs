@@ -5,7 +5,7 @@ public sealed partial class NativeMovementScheduler
     // La pose sigue en el marco del mapa de origen. Solo proyectamos para consultar
     // el terreno y la ocupación con las mismas coordenadas que usaría el jugador.
     private void ValidateConnectedStep(string actor, MapFramePoint from, MapFramePoint to, Facing direction,
-        string neighbor)
+        string neighbor, bool fromScenePlacement)
     {
         (WorldMap Map, WorldCell Cell) Resolve(MapFramePoint point)
         {
@@ -20,7 +20,8 @@ public sealed partial class NativeMovementScheduler
         var (map, target) = Resolve(to);
         if (map.Warps.Any(w => w.X == target.X && w.Y == target.Y))
             throw new InvalidOperationException($"NPC cannot cross a warp in {map.Id} at ({target.X}, {target.Y}).");
-        var reason = TerrainRules.Check(source, target, direction, source.Elevation);
+        var reason = fromScenePlacement && target.Elevation == 15 ? WorldMovementBlockReason.Elevation :
+            TerrainRules.Check(source, target, direction, source.Elevation, fromScenePlacement);
         if (reason != WorldMovementBlockReason.None)
             throw new InvalidOperationException($"Connected step blocked in {map.Id} at ({target.X}, {target.Y}): {reason}.");
 

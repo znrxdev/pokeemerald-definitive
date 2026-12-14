@@ -1,7 +1,7 @@
 
 namespace Emerald.World;
 
-public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry, AuthoredGiveItem, AuthoredHealParty, AuthoredMove, AuthoredActorVisibility, Emote, BranchUnless, AuthoredRemoveItem, AuthoredActorPosition, AuthoredTransfer, CameraMove, CameraFocus, CameraRestore, AuthoredGivePokemon, AuthoredNicknamePokemon }
+public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry, AuthoredGiveItem, AuthoredHealParty, AuthoredMove, AuthoredActorVisibility, Emote, BranchUnless, AuthoredRemoveItem, AuthoredActorPosition, AuthoredTransfer, CameraMove, CameraFocus, CameraRestore, AuthoredGivePokemon, AuthoredNicknamePokemon, AuthoredWildBattle, AuthoredChoosePokemon }
 public enum SourceComparisonOperator : byte { LessThan, Equal, GreaterThan, LessThanOrEqual, GreaterThanOrEqual, NotEqual }
 public sealed record EventChoiceOption(string Label, int Target);
 public sealed record EventChoiceMenu(EventChoiceOption[] Options, int? CancelIndex);
@@ -13,9 +13,15 @@ public readonly record struct EventOperation(EventOpCode Code, string Argument =
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EventChoiceMenu? Menu { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EventWildBattlePlan? WildBattle { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EventPokemonMenu? PokemonMenu { get; init; }
 }
 public readonly record struct EventTrace(int Pc, EventOpCode Code, string Argument, WorldEventPhase Phase);
-public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled, SuspendedForDoor, SuspendedForWarp, SuspendedForSpecial, SuspendedForText, SuspendedForSound, SuspendedForEmote, SuspendedForCamera }
+public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled, SuspendedForDoor, SuspendedForWarp, SuspendedForSpecial, SuspendedForText, SuspendedForSound, SuspendedForEmote, SuspendedForCamera, SuspendedForPokemonSelection, SuspendedForWildBattle }
 
 public sealed class EventContext
 {
@@ -121,6 +127,25 @@ public sealed class EventScriptExecutor
             {
                 case EventOpCode.SourceNoOp:
                     if(op.Argument is not("TextColorUnused" or "FollowingPokemonDisabled" or "NormalContextRematchScanInactive002" or "SourceItemDescriptionsDisabled002"))throw new NotSupportedException("Unreviewed source no-op.");_pc++;break;
+                case EventOpCode.AuthoredWildBattle:
+                    var wildPlan = op.WildBattle ?? throw new InvalidDataException("Missing authored wild encounter.");
+                    var wildBattles = services?.WildBattles ?? throw new NotSupportedException("Wild encounter service unavailable.");
+                    var wildOutcome = wildBattles.Update(ExecutionId, wildPlan.Request);
+                    if (wildOutcome == EventWildBattleOutcome.Pending)
+                    {
+                        services!.Camera?.Restore(ExecutionId);
+                        if (!services.Host.InputLocked)
+                            services.Host.LockAll();
+                        Context.Phase = WorldEventPhase.SuspendedForWildBattle;
+                        return;
+                    }
+                    if (wildOutcome == EventWildBattleOutcome.Interrupted)
+                        throw new InvalidOperationException("The wild encounter could not complete.");
+                    int wildContinuation = wildPlan.ContinueAt(wildOutcome);
+                    if (wildContinuation <= _pc || wildContinuation >= _operations.Count)
+                        throw new InvalidDataException("Invalid authored wild encounter continuation.");
+                    _pc = wildContinuation;
+                    break;
                 case EventOpCode.StartTrainerBattle:
                     var trainerService=services?.TrainerBattles??throw new NotSupportedException("Verified trainer battle context/service unavailable; no battle committed.");
                     TrainerBattleEntry.Validate(op, _operations.Count);
@@ -367,6 +392,22 @@ public sealed class EventScriptExecutor
                     }
                     _pc++;
                     break;
+                case EventOpCode.AuthoredChoosePokemon when op.PokemonMenu is { } pokemonMenu:
+                {
+                    var picker = services?.PokemonSelection ?? throw new NotSupportedException("Pokémon selection unavailable.");
+                    if (picker.Continue(ExecutionId, pokemonMenu) is not { } chosenPokemon)
+                    {
+                        Context.Phase = WorldEventPhase.SuspendedForPokemonSelection;
+                        return;
+                    }
+                    int? destination = chosenPokemon.Index is int index && (uint)index < pokemonMenu.Options.Length
+                        ? pokemonMenu.Options[index].Target
+                        : chosenPokemon.Index is null ? pokemonMenu.CancelTarget : null;
+                    if (destination is null || (uint)destination.Value >= _operations.Count)
+                        throw new InvalidDataException("Invalid Pokémon selection continuation.");
+                    _pc = destination.Value;
+                    break;
+                }
                 case EventOpCode.Choice when op.Menu is { } menu:
                     Context.PendingChoiceMenu = menu;
                     var selected = choiceProvider?.Invoke(op.Argument);
@@ -906,6 +947,8 @@ public sealed class EventScriptExecutor
     {
         services?.Camera?.Restore(ExecutionId);
         services?.Authored?.CancelNaming(ExecutionId);
+        services?.WildBattles?.Cancel(ExecutionId);
+        services?.PokemonSelection?.Close(ExecutionId);
         services?.Sounds?.CancelCry(ExecutionId);
         services?.TrainerBattles?.Cancel(ExecutionId);services?.Fanfare?.Cancel(ExecutionId);
         services?.Doors?.ClearExecution(ExecutionId);services?.Warps?.Cancel(ExecutionId);services?.Specials?.Cancel(ExecutionId);

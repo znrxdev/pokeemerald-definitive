@@ -16,7 +16,7 @@ public sealed partial class StudioMain
 
     private enum EventActionKind
     {
-        GivePokemon, NicknamePokemon, CameraMove, CameraFocus, CameraRestore, PositionActor, Door, FadeScreen, Transfer, Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
+        GivePokemon, NicknamePokemon, ChoosePokemon, WildBattle, CameraMove, CameraFocus, CameraRestore, PositionActor, Door, FadeScreen, Transfer, Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
         FaceActor, FacePlayer, RestoreFacing, Emote, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
         TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter
     }
@@ -343,6 +343,8 @@ public sealed partial class StudioMain
             EventActionKind.NicknamePokemon => new NicknamePokemonAction(""),
             EventActionKind.Dialogue => new SayAction(""),
             EventActionKind.Choice => NewYesNoChoice(),
+            EventActionKind.ChoosePokemon => new ChoosePokemonAction([NewPokemonOption([])]),
+            EventActionKind.WildBattle => new WildBattleAction((ushort)SpeciesId.Zigzagoon, 5),
             EventActionKind.ChooseStarter => new ChooseStarterAction(),
             EventActionKind.CloseDialogue => new CloseDialogueAction(),
             EventActionKind.CameraMove => new CameraMoveAction(EventMap.Spawn),
@@ -462,6 +464,12 @@ public sealed partial class StudioMain
                 break;
             case ChoiceAction choice:
                 BuildChoiceEditor(index, choice, participant);
+                break;
+            case ChoosePokemonAction choose:
+                BuildPokemonChoiceEditor(index, choose, participant);
+                break;
+            case WildBattleAction battle:
+                BuildWildBattleEditor(index, battle);
                 break;
             case ChooseStarterAction:
                 _eventProperties.AddChild(TextLabel(
@@ -830,6 +838,11 @@ public sealed partial class StudioMain
         EventBranchKind.Otherwise => Tr("Otherwise"),
         EventBranchKind.Insufficient => Tr("Not enough items"),
         EventBranchKind.Unavailable => Tr("If unavailable"),
+        EventBranchKind.Cancelled => Tr("On cancel"),
+        EventBranchKind.Win => Tr("Victory"),
+        EventBranchKind.Loss => Tr("Defeat"),
+        EventBranchKind.Escape => Tr("Escape"),
+        EventBranchKind.Capture => Tr("Capture"),
         EventBranchKind.Option => Tr("Option · {0}").FormatWith(optionId ?? ""),
         _ => Tr("Bag full")
     };
@@ -842,6 +855,8 @@ public sealed partial class StudioMain
         EventActionKind.Dialogue => Tr("Show dialogue"),
         EventActionKind.Choice => Tr("Ask a choice"),
         EventActionKind.ChooseStarter => Tr("Choose starter"),
+        EventActionKind.ChoosePokemon => Tr("Choose Pokémon"),
+        EventActionKind.WildBattle => Tr("Wild battle"),
         EventActionKind.CloseDialogue => Tr("Close dialogue"),
         EventActionKind.CameraMove => Tr("Move camera"),
         EventActionKind.CameraFocus => Tr("Focus camera on actor"),
@@ -888,6 +903,8 @@ public sealed partial class StudioMain
         CloseDialogueAction => EventActionName(EventActionKind.CloseDialogue),
         ChoiceAction choice => Tr("Choice · {0} · {1} options").FormatWith(choice.Prompt, choice.Options.Length),
         ChooseStarterAction => EventActionName(EventActionKind.ChooseStarter),
+        ChoosePokemonAction choice => Tr("Choose Pokémon · {0} candidates").FormatWith(choice.Options.Length),
+        WildBattleAction battle => Tr("Wild battle · {0} · Lv. {1}").FormatWith(EventSpeciesName(battle.Species), battle.Level),
         EndEventAction => EventActionName(EventActionKind.EndEvent),
         CameraMoveAction pan => Tr("Camera · {0}, {1} · {2}").FormatWith(pan.Position.X, pan.Position.Y, TickDuration(pan.DurationTicks)),
         CameraFocusAction focus => Tr("Camera focus · {0} · {1}").FormatWith(focus.Actor, TickDuration(focus.DurationTicks)),

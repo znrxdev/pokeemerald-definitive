@@ -48,7 +48,9 @@ public sealed class SourceCryBoundary001
         _starterOwner = view?.ExecutionId; _starterConfirm = confirming;
         if (!entering) return null;
         long sequence = ++_starterSequence;
-        SpeciesId? species = view!.StarterSelection switch { 0 => SpeciesId.Treecko, 1 => SpeciesId.Torchic, 2 => SpeciesId.Mudkip, _ => null };
+        SpeciesId? species = view!.PokemonSelection is { } picker
+            ? (SpeciesId)picker.Candidate.Species
+            : view.StarterSelection switch { 0 => SpeciesId.Treecko, 1 => SpeciesId.Torchic, 2 => SpeciesId.Mudkip, _ => null };
         return Create(view.ExecutionId, "starter-confirm", sequence, species, 0);
     }
 

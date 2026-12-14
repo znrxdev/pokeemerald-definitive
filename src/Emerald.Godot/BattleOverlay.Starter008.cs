@@ -62,7 +62,15 @@ public partial class BattleOverlay066
         var text=_starterText008.RootElement;
         var background=StarterTexture008("background");
         base.DrawTexture(PaletteTexture005(background),Vector2.Zero);
-        int selected=view.StarterSelection;
+        var authored = view.PokemonSelection;
+        int count = authored?.Candidates.Count ?? 3;
+        int Slot(int candidate) => count switch
+        {
+            1 => 1,
+            2 => candidate * 2,
+            _ => candidate
+        };
+        int selected = Slot(view.StarterSelection);
         Rect2? labelArea=null;
         if(view.Phase=="SelectingStarter")
         {
@@ -73,10 +81,11 @@ public partial class BattleOverlay066
             base.DrawTextureRectRegion(_starterPalette008.Texture(PaletteTexture005(background),7),area,area);
         }
         var balls=PaletteTexture005(StarterTexture008("pokeball_selection"),true);
-        for(int i=0;i<3;i++)
+        for (int candidate = 0; candidate < count; candidate++)
         {
-            var point=SourceStarterVisual008.Ball(i);
-            int frame=i==selected?SourceStarterVisual008.BallFrame(_starterClock008-_starterBallEpoch008):0;
+            int slot = Slot(candidate);
+            var point = SourceStarterVisual008.Ball(slot);
+            int frame = slot == selected ? SourceStarterVisual008.BallFrame(_starterClock008 - _starterBallEpoch008) : 0;
             DrawStarterSprite008(balls,new(point.X-16,point.Y-16,32,32),new(0,frame*32,32,32),labelArea);
         }
         var hand=SourceStarterVisual008.Hand(selected,_starterClock008);
@@ -84,19 +93,22 @@ public partial class BattleOverlay066
         if(labelArea is not null)
         {
             (int X,int Y)[] labels=[(0,72),(128,80),(64,32)];var label=labels[selected];
-            string category=text.GetProperty("Categories")[selected].GetString()!;
-            string name=text.GetProperty("Names")[selected].GetString()!;
+            string category = authored is null ? text.GetProperty("Categories")[selected].GetString()! :
+                $"Lv. {authored.Candidate.Level}";
+            string name = authored is null ? text.GetProperty("Names")[selected].GetString()! :
+                SpeciesCatalog.Get((SpeciesId)authored.Candidate.Species).Name;
             StarterText008(category,label.X+(104-_starterFont008.Measure(category,"narrow"))/2,label.Y+1,"narrow",true);
             StarterText008(name,label.X+(104-_starterFont008.Measure(name))/2,label.Y+17,white:true);
         }
         if(view.Phase=="ConfirmStarter")
         {
             var reveal=SourceStarterVisual008.Reveal(selected,_starterReveal008);
-            SpeciesId[] species=[SpeciesId.Treecko,SpeciesId.Torchic,SpeciesId.Mudkip];
+            SpeciesId[] original = [SpeciesId.Treecko, SpeciesId.Torchic, SpeciesId.Mudkip];
+            SpeciesId species = authored is null ? original[view.StarterSelection] : (SpeciesId)authored.Candidate.Species;
             var circle=PaletteTexture005(StarterTexture008("starter_circle"),true);
             var circleSize=circle.GetSize()*reveal.CircleScale/256f;
             base.DrawTextureRect(circle,new(new Vector2(reveal.X,reveal.Y)-circleSize/2,circleSize),false);
-            if (SpriteFor(species[selected], false) is { } sprite)
+            if (SpriteFor(species, false) is { } sprite)
             {
                 var mon=PaletteTexture005(sprite.Texture,true);
                 var monSize=mon.GetSize()*reveal.MonScale/256f;
@@ -104,8 +116,10 @@ public partial class BattleOverlay066
             }
         }
         _starterWindow008.Draw(this,new(16,112,208,48),CaptureWindowFrame006);
-        string message=text.GetProperty(view.Phase=="ConfirmStarter"&&!StarterBusy008?
-            "gText_ConfirmStarterChoice":"gText_BirchInTrouble").GetString()!;
+        bool confirming = view.Phase == "ConfirmStarter" && !StarterBusy008;
+        string message = authored is null
+            ? text.GetProperty(confirming ? "gText_ConfirmStarterChoice" : "gText_BirchInTrouble").GetString()!
+            : confirming ? $"Choose {SpeciesCatalog.Get((SpeciesId)authored.Candidate.Species).Name}?" : "Choose a Pokémon.";
         StarterText008(message,24,121);
         if(view.Phase=="ConfirmStarter"&&!StarterBusy008)
         {

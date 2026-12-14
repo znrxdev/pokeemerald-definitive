@@ -69,14 +69,20 @@ public static partial class ForgeWorkspace
         items.Any(item => id(item) == previous) ? items.Select(item => id(item) == previous ? replacement : item).ToArray() :
         [.. items, replacement];
 
-    private static NativeAction[] RenameActorReferences(NativeAction[] actions, string previous, string replacement) =>
-        actions.Select(action => action switch
+    private static NativeAction[] RenameActorReferences(NativeAction[] actions, string previous, string replacement)
+    {
+        NativeAction[]? RenameBranch(NativeAction[]? branch) =>
+            branch is null ? null : RenameActorReferences(branch, previous, replacement);
+
+        return actions.Select(action => action switch
         {
             JumpLedgeAction jump when jump.Actor == previous => jump with { Actor = replacement },
             FaceActorAction face when face.Actor == previous => face with { Actor = replacement },
             FacePlayerAction face when face.Actor == previous => face with { Actor = replacement },
             RestoreFacingAction face when face.Actor == previous => face with { Actor = replacement },
             EmoteAction emote when emote.Actor == previous => emote with { Actor = replacement },
+            CameraFocusAction focus when focus.Actor == previous => focus with { Actor = replacement },
+            SetActorPositionAction place when place.Actor == previous => place with { Actor = replacement },
             MoveActorAction walk when walk.Actor == previous => walk with { Actor = replacement },
             ParallelMovementAction group => group with
             {
@@ -89,6 +95,21 @@ public static partial class ForgeWorkspace
                 {
                     Actions = RenameActorReferences(option.Actions, previous, replacement)
                 }).ToArray()
+            },
+            ChoosePokemonAction choice => choice with
+            {
+                Options = choice.Options.Select(option => option with
+                {
+                    Actions = RenameActorReferences(option.Actions, previous, replacement)
+                }).ToArray(),
+                IfCancelled = RenameBranch(choice.IfCancelled)
+            },
+            WildBattleAction battle => battle with
+            {
+                OnWin = RenameBranch(battle.OnWin),
+                OnLoss = RenameBranch(battle.OnLoss),
+                OnEscape = RenameBranch(battle.OnEscape),
+                OnCapture = RenameBranch(battle.OnCapture)
             },
             RemoveItemAction { IfInsufficient: { } other } removal => removal with
             {
@@ -119,4 +140,5 @@ public static partial class ForgeWorkspace
             NicknamePokemonAction { IfUnavailable: { } other } nickname => nickname with { IfUnavailable = RenameActorReferences(other, previous, replacement) },
             _ => action
         }).ToArray();
+    }
 }

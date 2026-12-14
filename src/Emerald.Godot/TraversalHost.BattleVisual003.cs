@@ -20,8 +20,20 @@ public partial class TraversalHost
 
         return _session.WildMenu?.Snapshot
             ?? _session.WildEvolutionResult105
+            ?? AuthoredPokemonSelectionSnapshot()
             ?? _session.Events?.StarterBattle?.Snapshot
             ?? _trainerMenu?.Snapshot;
+    }
+
+    private CampaignBattleSnapshot? AuthoredPokemonSelectionSnapshot()
+    {
+        if (_session.Events?.PokemonSelection is not { } picker)
+            return null;
+        return new(picker.ExecutionId, picker.Revision, picker.Phase, picker.Selection, picker.Yes,
+            0, 0, "", null, null, 0, 0, 0, 0, 0, 0, [], null, _session.GameState.RandomState)
+        {
+            PokemonSelection = picker
+        };
     }
 
     private string? CurrentTrainerSymbol()

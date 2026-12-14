@@ -322,6 +322,11 @@ public partial class TraversalHost : Control
             GetViewport().SetInputAsHandled();
             return;
         }
+        if (HandlePokemonSelectionInput(key, code))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (key.Echo && (_session.Events?.Menus001?.StorageGroupActive005 != true ||
             code is not (Key.Up or Key.Down or Key.Left or Key.Right)))
             return;

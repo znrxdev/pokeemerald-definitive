@@ -5,6 +5,7 @@ description: Crea, edita e inspecciona mapas, atlas y eventos nativos con Emeral
 
 # Emerald Forge
 
+- En **Choose Pokémon** cada opción tiene un ID estable y una rama independiente. En **Wild battle** define el oponente, los permisos y el resultado. En ambos casos verifica desde la acción inicial hasta la devolución del control. En CLI inspecciona las ramas con `map event` y `catalog contracts`.
 - En una transferencia usa el mapa de la rama Arrival para resolver los actores. Verifica la rama desde Studio y con la ruta arrival de CLI.
 - Usa el ID de la opción para direccionar una rama interactiva desde CLI. Verifica editar, reordenar, deshacer, reabrir y jugar el mismo paquete.
 - Comprueba condiciones, ramas y cambios de entrada con el ciclo CLI → Studio → CLI → juego. Actualiza la matriz de autoría cuando añadas un contrato de contenido.

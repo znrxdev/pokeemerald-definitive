@@ -55,6 +55,20 @@ internal static class ForgeCatalog
                 ChoiceAction.MaxOptionText,
                 cancellation = "Set cancelOption to an option ID. Omit it to require a selection."
             },
+            pokemonSelection = new
+            {
+                option = Fields(typeof(PokemonSelectionOption)),
+                branchSegment = "option:<id>",
+                cancelSegment = "ifCancelled",
+                ChoosePokemonAction.MinOptions,
+                ChoosePokemonAction.MaxOptions,
+                cancellation = "Supply ifCancelled, even an empty array, to enable cancellation."
+            },
+            wildBattle = new
+            {
+                branches = new[] { "onWin", "onLoss", "onEscape", "onCapture" },
+                recovery = "Omit onLoss for ordinary defeat recovery. Use a branch to resume the event on defeat."
+            },
             starter = new { map = ChooseStarterAction.MapId, eventId = ChooseStarterAction.EventId },
             eventFields = Fields(typeof(NativeEvent)),
             trigger = Fields(typeof(NativeStepTrigger)),
@@ -66,6 +80,13 @@ internal static class ForgeCatalog
             actor = Fields(typeof(NativeActor)),
             segment = Fields(typeof(MovementSegment)),
             movementSpeeds = Enum.GetValues<NativeWalkSpeed>(),
+            actorPlacement = new
+            {
+                SetActorPositionAction.MaxConnectedDepth,
+                localNpc = "A scene may place an NPC on represented local terrain. Any departure must use a valid destination.",
+                player = "Choose a walkable tile or an owned open doorway.",
+                connectedNpc = "Choose a walkable tile in the connected map strip, using source-relative coordinates."
+            },
             conditions = Variants(typeof(NativeCondition)),
             comparisons = Enum.GetValues<NativeComparison>(),
             expressions = Enum.GetValues<EmoteExpression>(),

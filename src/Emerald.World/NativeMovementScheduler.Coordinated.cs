@@ -42,7 +42,7 @@ public sealed partial class NativeMovementScheduler
             // el registro del NPC no puede recibir a otro participante del grupo.
             bool keepsHomeTile = state.Program.ConnectedMap is not null &&
                 _world.Maps.Find(from.Map) is { } home && home.Cell(from.X, from.Y) is not null &&
-                home.Cell(to.X, to.Y) is null;
+                home.Cell(to.X, to.Y) is null && OccupiesHomeTile(request.ObjectId);
             _departures.Add(request.ObjectId, new(from, to, remaining, keepsHomeTile));
         }
     }
