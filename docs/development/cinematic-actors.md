@@ -29,6 +29,6 @@ Usa `map put-event` y `map put-actor` para editar las definiciones. `map inspect
 
 ## Dependencias de campaña
 
-La colocación local de un NPC durante un evento acepta terreno bloqueado si la casilla puede representarse. El actor deja libre su posición anterior y obtiene ocupación al alcanzar suelo válido. Si termina la escena y sigue en esa posición temporal, recupera su posición anterior. La comprobación de navegación del jugador sigue usando terreno transitable.
+La colocación local de un NPC durante un evento acepta terreno bloqueado si la casilla puede representarse. El actor deja libre su posición anterior y obtiene ocupación al alcanzar suelo válido. Si termina la escena y sigue en esa posición temporal, recupera su posición anterior. Si alguien ocupa la casilla de retorno, el evento recupera las posiciones que controlaba y libera la entrada. La comprobación de navegación del jugador sigue usando terreno transitable.
 
 El mapa importado de Ruta 101 conserva la colisión 1 y la elevación 0 de (0, 16). La casilla contigua (0, 15) conserva la colisión 0 y la elevación 3. La preparación histórica coloca a Zigzagoon en la primera y después lo mueve a la segunda. Los programas de rescate y laboratorio siguen ejecutando ese recorrido. La mochila usa el controlador de selección compartido y `StarterRescueSession.ExecuteChooseStarter` continúa preparando su combate particular. Los servicios y los programas del laboratorio conservan el apodo y la progresión vigentes. [Contratos de selección y combate](interactive.md)

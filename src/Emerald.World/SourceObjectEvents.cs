@@ -126,11 +126,7 @@ public sealed partial class NativeObjectRegistry
         {
             var visible = _sceneVisibility.TryGetValue(pair.Key, out var scene)
                 ? new SourceObjectVisibility(SourceObjectVisibilityKind.RequiredFlag, scene.Visible, true, "Authored scene visibility")
-                : _explicitlyAdded.Contains(pair.Key)
-                ? new SourceObjectVisibility(SourceObjectVisibilityKind.AlwaysVisible,true,true,"Explicit source addobject until removal or map exit")
-                : _persistedRemoved.Contains(pair.Key)
-                ? new SourceObjectVisibility(SourceObjectVisibilityKind.RequiredFlag, false, true, "persisted source object removal")
-                : SourceObjectVisibilityPolicy.EvaluateVisibility(pair.Value, world);
+                : OrdinaryVisibility(pair.Key, pair.Value, world);
             var active = _active.ContainsKey(pair.Key);
             if (visible.IsVisible && visible.IsSupported && !active)
             {
@@ -145,6 +141,22 @@ public sealed partial class NativeObjectRegistry
             }
         }
         return changes;
+    }
+
+    private SourceObjectVisibility OrdinaryVisibility(string key, SourceObjectEvent actor, WorldState world)
+    {
+        if (_explicitlyAdded.Contains(key))
+            return new(SourceObjectVisibilityKind.AlwaysVisible, true, true, "Explicit source addobject until removal or map exit");
+        if (_persistedRemoved.Contains(key))
+            return new(SourceObjectVisibilityKind.RequiredFlag, false, true, "persisted source object removal");
+        return SourceObjectVisibilityPolicy.EvaluateVisibility(actor, world);
+    }
+
+    internal bool IsVisibleAfterScene(WorldState world, string localId)
+    {
+        string key = $"{world.CurrentMap}:{localId}";
+        return _definitions.TryGetValue(key, out var actor) &&
+            OrdinaryVisibility(key, actor, world) is { IsVisible: true, IsSupported: true };
     }
 
     public static void ValidateDefinitions(IEnumerable<SourceObjectEvent> definitions)

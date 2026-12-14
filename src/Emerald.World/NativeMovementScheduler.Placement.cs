@@ -145,6 +145,25 @@ public sealed partial class NativeMovementScheduler
         _poses[actor] = new(execution, "connected-placement", actor, at, at, FacingFor(actor), "delay_1", 1, 1);
     }
 
+    // La posición habitual queda libre durante la escena y se valida de nuevo antes de recuperarla.
+    private void ValidateSceneReturns(string execution)
+    {
+        if (_registry is null)
+            return;
+
+        var occupiedReturns = new HashSet<MapPosition>();
+        foreach (var (actor, stage) in _sceneOrigins)
+        {
+            if (stage.Owner != execution || stage.Point.Map != _world.CurrentMap ||
+                !_registry.IsVisibleAfterScene(_world, actor))
+                continue;
+            var at = _authoredStarts[(execution, actor)].At;
+            if (_world.Position == at || _world.IsDynamicObjectBlocked(at.Map, at.X, at.Y) ||
+                !occupiedReturns.Add(at))
+                throw new InvalidOperationException($"The return position for scene actor '{actor}' is occupied.");
+        }
+    }
+
     private bool OccupiesHomeTile(string actor)
         => !_sceneOrigins.ContainsKey(actor) && (!_signedNpcFrames002.TryGetValue(actor, out var frame) || frame.OccupiesHomeTile);
 

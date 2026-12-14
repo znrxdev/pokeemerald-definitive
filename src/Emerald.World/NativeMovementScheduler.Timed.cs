@@ -341,6 +341,8 @@ public sealed partial class NativeMovementScheduler
         _departures.Clear();
         if(!restoreVisibility && _signedNpcFrames002.Any(p=>p.Value.Execution==executionId&&_registry?.Find(p.Key) is not null))
             throw new NotSupportedException("An actor outside the map must be hidden or returned before the scene ends.");
+        if (!restoreVisibility)
+            ValidateSceneReturns(executionId);
         foreach(string id in _signedNpcFrames002.Where(p=>p.Value.Execution==executionId).Select(p=>p.Key).ToArray())_signedNpcFrames002.Remove(id);
         foreach(var pair in _visibilityBefore.Where(p=>p.Key.Execution==executionId).ToArray())
         {

@@ -81,6 +81,20 @@ public sealed class SceneActorPlacementTests
     }
 
     [Fact]
+    public void OccupiedReturnPositionAbortsAndRestoresBothActors()
+    {
+        var game = Start(Project(NativeTerrain.Blocked, NativeTerrain.Walk,
+            [Place(), new SetActorPositionAction("PLAYER", Home), new WaitAction(8)]));
+        CheckActor(game, Staging);
+        Assert.Equal((4, 4), ((int)game.Snapshot.X, (int)game.Snapshot.Y));
+        Finish(game);
+        Assert.Contains("return position", game.Events!.Snapshot.LastResult);
+        CheckActor(game, Home);
+        Assert.Equal((1, 3), ((int)game.Snapshot.X, (int)game.Snapshot.Y));
+        Assert.Null(game.SaveBlockedReason);
+    }
+
+    [Fact]
     public void PlayerCannotUseTheStagingCellAsAPath()
     {
         var project = Project(NativeTerrain.Blocked, NativeTerrain.Walk,
