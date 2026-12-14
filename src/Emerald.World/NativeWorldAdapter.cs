@@ -81,7 +81,10 @@ public static partial class NativeWorldAdapter
             operations.Add(new(EventOpCode.ReleaseAll));
             operations.Add(new(EventOpCode.End));
             foreach (var op in operations)
-                if (op is { Code: EventOpCode.StartTrainerBattle, Value: TrainerBattleEntry.NoIntro })
+                if (op.Code == EventOpCode.Message && op.Argument.StartsWith(map.CampaignBase + "_Text_", StringComparison.Ordinal)
+                    && !revisions.ContainsKey(op.Argument))
+                    _ = campaign!.Dialogue(op.Argument);
+                else if (op is { Code: EventOpCode.StartTrainerBattle, Value: TrainerBattleEntry.NoIntro })
                 {
                     if (campaign is null || !op.Argument2.StartsWith(map.CampaignBase + "_Text_", StringComparison.Ordinal))
                         throw new InvalidDataException($"{location}: choose a defeat message from this campaign map.");
@@ -309,6 +312,11 @@ public static partial class NativeWorldAdapter
                         operations.Add(new(EventOpCode.SaveBgm, "MUS_DUMMY"));
                     operations.Add(music.Track is null ? new(EventOpCode.FadeDefaultBgm) :
                         new(EventOpCode.PlayBgm, music.Track, music.Persist ? 1 : 0));
+                    break;
+                case CampaignMessageAction message when story is not null:
+                    if (!message.TextId.StartsWith(map.CampaignBase + "_Text_", StringComparison.Ordinal))
+                        throw new InvalidDataException($"{origin}: invalid campaign text ID {message.TextId}.");
+                    operations.Add(new(EventOpCode.Message, message.TextId));
                     break;
                 case SayAction { TextId: { } id } line when story is not null:
                     if (!id.StartsWith(map.CampaignBase + "_Text_", StringComparison.Ordinal))
@@ -575,8 +583,13 @@ public static partial class NativeWorldAdapter
                 instructions.Add(step);
         }
         if (move.FinishFacing is { } facing)
-            instructions.Add(NativeSourceMovementCompiler.DecodeTimed(
-                $"walk_in_place_faster_{ToFacing(facing).ToString().ToLowerInvariant()}"));
+        {
+            string turnSpeed = move.FinishSpeed == NativeWalkSpeed.Fast ? "fast" : "faster";
+            var turn = NativeSourceMovementCompiler.DecodeTimed(
+                $"walk_in_place_{turnSpeed}_{ToFacing(facing).ToString().ToLowerInvariant()}");
+            for (int i = 0; i < (move.FinishCount ?? 1); i++)
+                instructions.Add(turn);
+        }
         return new TimedMovementProgram(label, origin, fingerprint, instructions.ToArray())
         {
             ConnectedMap = move.ConnectedMap,

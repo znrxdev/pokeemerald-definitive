@@ -2,6 +2,14 @@
 
 En este proyecto, **desarrollar mediante datos** significa elegir en JSON qué sucede en un mapa. El contenido define actores, movimiento, condiciones, diálogos, entrenadores y recompensas. El motor en C# comprueba si se puede dar un paso, ejecuta el combate, aplica los límites de la mochila y conserva el progreso. Una conversación nueva puede usar esas capacidades sin recompilar el motor. Una regla de combate nueva sí requiere código y pruebas.
 
+## Inicio del rescate en Ruta 101
+
+Abre [NorthRoutes](../../content/authored/maps/NorthRoutes/project.json) en Studio y elige **Route101 → Events → Route101_EventScript_StartBirchRescue**. La misma secuencia responde a las dos entradas del mapa. `story.step.at` y `additionalTiles` verifican las posiciones y la condición de los disparadores heredados sin registrar otros nuevos.
+
+Para seguir la ejecución, detente en `NativeWorldAdapter.Lower` y `CompileWalk`. Los grupos se ejecutan en el reloj de campo. Todos los participantes terminan antes de continuar. `campaignMessage` resuelve un ID del catálogo compartido. Tras confirmar el segundo mensaje cambia `VAR_ROUTE101_STATE` de 1 a 2 y se libera la entrada. La interacción con la mochila sigue siendo independiente.
+
+`HistoricalCampaign.Load` excluye el programa de los lotes en memoria y del catálogo combinado cuando se instala NorthRoutes. El archivo compartido `rescue-events-066.json` conserva textos, eventos vecinos y el respaldo para proyectos anteriores. `NativeRescueTests` compara los movimientos con ese respaldo y recorre ambas entradas desde partida nueva con el programa anterior excluido del mundo jugable.
+
 ## Primera edición en Oldale
 
 Usa la raíz del checkout que contiene [el proyecto de Oldale](../../content/authored/maps/OldaleCampaign/project.json). En una copia nueva, prepara los atlas con el primer comando de [exportación local](../../BUILD-AND-RUN.md#exportación-local). Las imágenes se reconstruyen a partir de los recursos del proyecto y quedan fuera de Git.

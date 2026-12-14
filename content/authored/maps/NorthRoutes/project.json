@@ -2728,6 +2728,261 @@
       "warps": [],
       "events": [
         {
+          "id": "Route101_EventScript_StartBirchRescue",
+          "actions": [
+            {
+              "action": "sceneMusic",
+              "track": "MUS_HELP",
+              "persist": true
+            },
+            {
+              "action": "campaignMessage",
+              "textId": "Route101_Text_HelpMe"
+            },
+            {
+              "action": "closeDialogue"
+            },
+            {
+              "action": "setActorPosition",
+              "actor": "LOCALID_ROUTE101_BIRCH",
+              "position": {
+                "x": 0,
+                "y": 15
+              }
+            },
+            {
+              "action": "setActorPosition",
+              "actor": "LOCALID_ROUTE101_ZIGZAGOON",
+              "position": {
+                "x": 0,
+                "y": 16
+              }
+            },
+            {
+              "action": "parallelMovement",
+              "movements": [
+                {
+                  "actor": "PLAYER",
+                  "path": [
+                    {
+                      "direction": "up",
+                      "tiles": 4
+                    }
+                  ],
+                  "speed": "fast",
+                  "finishFacing": "left",
+                  "finishSpeed": "faster",
+                  "finishCount": 1
+                },
+                {
+                  "actor": "LOCALID_ROUTE101_BIRCH",
+                  "path": [
+                    {
+                      "direction": "right",
+                      "tiles": 4
+                    },
+                    {
+                      "direction": "up",
+                      "tiles": 2
+                    }
+                  ],
+                  "speed": "fast"
+                },
+                {
+                  "actor": "LOCALID_ROUTE101_ZIGZAGOON",
+                  "path": [
+                    {
+                      "direction": "up",
+                      "tiles": 1
+                    },
+                    {
+                      "direction": "right",
+                      "tiles": 4
+                    },
+                    {
+                      "direction": "up",
+                      "tiles": 1
+                    }
+                  ],
+                  "speed": "fast"
+                }
+              ]
+            },
+            {
+              "action": "parallelMovement",
+              "movements": [
+                {
+                  "actor": "LOCALID_ROUTE101_ZIGZAGOON",
+                  "path": [
+                    {
+                      "direction": "up",
+                      "tiles": 3
+                    },
+                    {
+                      "direction": "right",
+                      "tiles": 3
+                    },
+                    {
+                      "direction": "down",
+                      "tiles": 2
+                    },
+                    {
+                      "direction": "left",
+                      "tiles": 3
+                    },
+                    {
+                      "direction": "up",
+                      "tiles": 2
+                    },
+                    {
+                      "direction": "right",
+                      "tiles": 3
+                    },
+                    {
+                      "direction": "down",
+                      "tiles": 2
+                    },
+                    {
+                      "direction": "left",
+                      "tiles": 3
+                    },
+                    {
+                      "direction": "up",
+                      "tiles": 2
+                    },
+                    {
+                      "direction": "right",
+                      "tiles": 3
+                    },
+                    {
+                      "direction": "down",
+                      "tiles": 2
+                    },
+                    {
+                      "direction": "left",
+                      "tiles": 2
+                    }
+                  ],
+                  "speed": "fast"
+                },
+                {
+                  "actor": "LOCALID_ROUTE101_BIRCH",
+                  "path": [
+                    {
+                      "direction": "up",
+                      "tiles": 2
+                    },
+                    {
+                      "direction": "right",
+                      "tiles": 3
+                    },
+                    {
+                      "direction": "down",
+                      "tiles": 2
+                    },
+                    {
+                      "direction": "left",
+                      "tiles": 3
+                    },
+                    {
+                      "direction": "up",
+                      "tiles": 2
+                    },
+                    {
+                      "direction": "right",
+                      "tiles": 3
+                    },
+                    {
+                      "direction": "down",
+                      "tiles": 2
+                    },
+                    {
+                      "direction": "left",
+                      "tiles": 3
+                    },
+                    {
+                      "direction": "up",
+                      "tiles": 2
+                    },
+                    {
+                      "direction": "right",
+                      "tiles": 3
+                    },
+                    {
+                      "direction": "down",
+                      "tiles": 2
+                    },
+                    {
+                      "direction": "left",
+                      "tiles": 3
+                    }
+                  ],
+                  "speed": "fast"
+                }
+              ]
+            },
+            {
+              "action": "move",
+              "actor": "LOCALID_ROUTE101_BIRCH",
+              "path": [],
+              "finishFacing": "right",
+              "finishSpeed": "faster",
+              "finishCount": 1
+            },
+            {
+              "action": "parallelMovement",
+              "movements": [
+                {
+                  "actor": "LOCALID_ROUTE101_ZIGZAGOON",
+                  "path": [],
+                  "finishFacing": "left",
+                  "finishSpeed": "fast",
+                  "finishCount": 4
+                },
+                {
+                  "actor": "LOCALID_ROUTE101_BIRCH",
+                  "path": [],
+                  "finishFacing": "right",
+                  "finishSpeed": "fast",
+                  "finishCount": 4
+                }
+              ]
+            },
+            {
+              "action": "campaignMessage",
+              "textId": "Route101_Text_PleaseHelp"
+            },
+            {
+              "action": "closeDialogue"
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_ROUTE101_STATE",
+              "value": 2
+            }
+          ],
+          "story": {
+            "flags": [],
+            "variables": [
+              "VAR_ROUTE101_STATE"
+            ],
+            "step": {
+              "at": {
+                "x": 10,
+                "y": 19
+              },
+              "additionalTiles": [
+                {
+                  "x": 11,
+                  "y": 19
+                }
+              ],
+              "variable": "VAR_ROUTE101_STATE",
+              "value": 1
+            }
+          }
+        },
+        {
           "id": "Route101_EventScript_Youngster",
           "actions": [
             {

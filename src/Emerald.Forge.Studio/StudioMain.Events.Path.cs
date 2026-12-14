@@ -127,6 +127,23 @@ public sealed partial class StudioMain
             finish.AddItem(Tr(facing.ToString()), (int)facing + 1);
         finish.Select(move.FinishFacing is { } last ? finish.GetItemIndex((int)last + 1) : 0);
         timing.AddChild(finish);
+
+        var turn = Row(7);
+        _eventProperties.AddChild(turn);
+        turn.AddChild(RouteLabel("Turn in place"));
+        var turnSpeed = new OptionButton { Name = "RouteFinishSpeed", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        foreach (var pace in new[] { NativeWalkSpeed.Faster, NativeWalkSpeed.Fast })
+        {
+            var turnOnly = new MoveActorAction(move.Actor) { Path = [], FinishFacing = NativeFacing.Down, FinishSpeed = pace };
+            turnSpeed.AddItem($"{Tr(pace.ToString())} · {TickDuration(turnOnly.DurationTicks)}", (int)pace);
+        }
+        turnSpeed.Select(turnSpeed.GetItemIndex((int)(move.FinishSpeed ?? NativeWalkSpeed.Faster)));
+        turn.AddChild(turnSpeed);
+        turn.AddChild(RouteLabel("Repetitions"));
+        var count = new SpinBox { Name = "RouteFinishCount", MinValue = 1, MaxValue = MoveActorAction.MaxSteps,
+            Value = move.FinishCount ?? 1 };
+        turn.AddChild(count);
+
         if (reserved is null && CurrentEventActions().ElementAtOrDefault(index + 1) is MoveActorAction)
             Command(timing, "Group next move", () => GroupAdjacentMoves(index),
                 "Start both routes together and wait for both actors to finish.");
@@ -193,6 +210,8 @@ public sealed partial class StudioMain
         speed.ItemSelected += _ => UpdateDraft();
         delay.ValueChanged += _ => UpdateDraft();
         finish.ItemSelected += _ => UpdateDraft();
+        count.ValueChanged += _ => UpdateDraft();
+        turnSpeed.ItemSelected += _ => UpdateDraft();
         if (startX is not null && startY is not null)
         {
             startX.ValueChanged += _ => Preview();
@@ -255,8 +274,9 @@ public sealed partial class StudioMain
             remove.Disabled = segments.Count == 0 || segments.Count == 1 && (finish.Selected == 0 || move.ConnectedMap is not null);
             remove.TooltipText = Tr("Set an end facing and clear the connected map to remove the last tile and turn in place.");
             edge.Visible = edge.GetChildCount() > 2 && actor.Text != "PLAYER" && distance > 0;
+            turn.Visible = finish.Selected != 0;
             _eventPropertiesScroll.CustomMinimumSize = new Vector2(0,
-                (reserved is null ? 252 : 294) + (edge.Visible ? 38 : 0));
+                (reserved is null ? 252 : 294) + (edge.Visible ? 38 : 0) + (turn.Visible ? 38 : 0));
             total.Text = Tr("Route · {0} / {1} tiles · {2}").FormatWith(distance, MoveActorAction.MaxSteps, TickDuration(move.DurationTicks));
             speed.TooltipText = Tr("{0} ticks per tile").FormatWith(move.TicksPerTile);
             bool dynamicStart = storyStart || IsInheritedEventActor(actor.Text);
@@ -296,7 +316,10 @@ public sealed partial class StudioMain
                 StartDelayTicks = (int)delay.Value,
                 EnterDoor = move.EnterDoor && segments.Count > 0 && neighbor is null,
                 ConnectedMap = actor.Text == "PLAYER" || segments.Count == 0 ? null : neighbor,
-                FinishFacing = finish.Selected == 0 ? null : (NativeFacing)(finish.GetSelectedId() - 1)
+                FinishFacing = finish.Selected == 0 ? null : (NativeFacing)(finish.GetSelectedId() - 1),
+                FinishCount = finish.Selected == 0 || count.Value == 1 ? null : (int)count.Value,
+                FinishSpeed = finish.Selected != 0 && turnSpeed.GetSelectedId() == (int)NativeWalkSpeed.Fast
+                    ? NativeWalkSpeed.Fast : null
             };
             changed(move);
             Preview();

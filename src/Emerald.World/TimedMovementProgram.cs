@@ -97,11 +97,17 @@ public static class TimedMovementProgramCodec
         if (program.InitialDelayCommands < 0 || program.InitialDelayCommands >= program.Instructions.Length ||
             program.Instructions.Take(program.InitialDelayCommands).Any(step => step.Kind != SourceMovementKind.Delay))
             throw new InvalidDataException("Invalid movement delay.");
-        if (program.SegmentLengths is { } lengths &&
-            (lengths.Length > program.Instructions.Length || lengths.Any(count => count <= 0) ||
-            lengths.Sum(count => (long)count) + program.InitialDelayCommands +
-                (program.Instructions[^1].Kind == SourceMovementKind.InPlace ? 1 : 0) != program.Instructions.Length))
-            throw new InvalidDataException("Movement segments do not match the prepared walk.");
+        if (program.SegmentLengths is { } lengths)
+        {
+            // Only travelling steps belong to path segments. A turn can repeat without crossing tiles.
+            int walkEnd = program.Instructions.Length;
+            while (walkEnd > program.InitialDelayCommands &&
+                program.Instructions[walkEnd - 1].Kind == SourceMovementKind.InPlace)
+                walkEnd--;
+            if (lengths.Length > walkEnd || lengths.Any(count => count <= 0) ||
+                lengths.Sum(count => (long)count) != walkEnd - program.InitialDelayCommands)
+                throw new InvalidDataException("Movement segments do not match the prepared walk.");
+        }
 
         foreach (var instruction in program.Instructions)
         {

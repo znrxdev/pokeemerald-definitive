@@ -72,6 +72,7 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 [JsonDerivedType(typeof(RemoveItemAction), "removeItem")]
 [JsonDerivedType(typeof(GivePokemonAction), "givePokemon")]
 [JsonDerivedType(typeof(NicknamePokemonAction), "nicknamePokemon")]
+[JsonDerivedType(typeof(CampaignMessageAction), "campaignMessage")]
 [JsonDerivedType(typeof(SayAction), "say")]
 [JsonDerivedType(typeof(EmoteAction), "emote")]
 [JsonDerivedType(typeof(FacePlayerAction), "facePlayer")]
@@ -99,7 +100,13 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 [JsonDerivedType(typeof(GiveItemAction), "giveItem")]
 [JsonDerivedType(typeof(HealPartyAction), "healParty")]
 public abstract record NativeAction;
-public sealed record StoryStep(NativePoint At, string Variable, ushort Value);
+public sealed record StoryStep(NativePoint At, string Variable, ushort Value)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativePoint[]? AdditionalTiles { get; init; }
+
+    public IEnumerable<NativePoint> Tiles() => (AdditionalTiles ?? []).Prepend(At);
+}
 public sealed record StoryBindings(string[] Flags)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -126,6 +133,7 @@ public sealed record SceneMusicAction(string? Track = null) : NativeAction
     public bool Persist { get; init; }
 }
 public sealed record EndEventAction : NativeAction;
+public sealed record CampaignMessageAction(string TextId) : NativeAction;
 public sealed record SayAction(string Text) : NativeAction
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -171,6 +179,12 @@ public sealed record MoveActorAction : NativeAction
     public NativeFacing? FinishFacing { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeWalkSpeed? FinishSpeed { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? FinishCount { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ConnectedMap { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -187,7 +201,7 @@ public sealed record MoveActorAction : NativeAction
 
     [JsonIgnore]
     public int DurationTicks => StartDelayTicks + Segments.Sum(segment => segment.Tiles) * TicksPerTile +
-        (FinishFacing is null ? 0 : 4);
+        (FinishFacing is null ? 0 : (FinishCount ?? 1) * (FinishSpeed == NativeWalkSpeed.Fast ? 8 : 4));
 
     // Conserva el formato de los documentos anteriores al editar otras acciones.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -232,6 +246,10 @@ public sealed record MoveActorAction : NativeAction
             return "Choose an NPC and a neighboring map for a connected walk.";
         if (!Enum.IsDefined(Speed) || FinishFacing is { } facing && !Enum.IsDefined(facing))
             return "Choose a supported speed and final facing.";
+        if (FinishCount is not null && (FinishFacing is null || FinishCount is < 1 or > MaxSteps))
+            return $"Choose a final facing and 1 to {MaxSteps} repetitions.";
+        if (FinishSpeed is not null && (FinishFacing is null || FinishSpeed is not (NativeWalkSpeed.Fast or NativeWalkSpeed.Faster)))
+            return "finishSpeed requires finishFacing and must be fast or faster.";
         if (StartDelayTicks is < 0 or > WaitAction.MaxTicks)
             return $"Use an initial delay from 0 to {WaitAction.MaxTicks} ticks.";
         if ((Steps is null) == (Path is null))

@@ -100,3 +100,14 @@ Todas las filas admiten JSON directo. La validación compartida controla el docu
 Al ampliar el contrato compara `catalog contracts` con esta tabla y prueba una edición de ida y vuelta. Para depurar escrituras revisa `ForgeWorkspace.Save`, `ForgeWorkspace.SetDialogue` y `ForgeWorkspace.SetMapEntry`. Para depurar condiciones revisa `NativeWorldAdapter.Lower`, `NativeConditionEvaluator.Matches` y `AuthoredPartyEvents.TryRemoveItem`. Las condiciones leen el estado vivo y los grupos se detienen al decidir el resultado. Un fallo al retirar objetos no deshace acciones previas independientes.
 
 Ejecuta `python -B tools/forge/test_conditions.py` después de compilar la CLI en Debug para verificar el catálogo, las ramas anidadas, el renombrado de actores, la validación y la protección contra cambios simultáneos.
+
+## Giros de campaña
+
+En Studio selecciona **End facing** y configura **Turn in place** y **Repetitions** para cada participante. En la CLI consulta la definición con `map event MAP_ROUTE101 Route101_EventScript_StartBirchRescue --project content/authored/maps/NorthRoutes/project.json --json`. Para editar una copia guarda el objeto `result` y usa `map put-event MAP_ROUTE101 EVENT.json --project RUTA`.
+
+| Campo | Comportamiento |
+| --- | --- |
+| `finishFacing` | Con `path: []` el actor gira en su sitio. Con segmentos, gira al terminar el trayecto. |
+| `finishSpeed` | `fast` dura 8 pulsos y `faster` dura 4. Se aplica solo al giro. |
+| `finishCount` | De 1 a 64 repeticiones. Omitir ambos ajustes conserva un giro de 4 pulsos. |
+| `campaignMessage.textId` | **Campaign message** usa un texto registrado del mapa sin sustituir su contenido. |

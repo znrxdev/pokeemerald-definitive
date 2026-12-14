@@ -63,6 +63,36 @@ public sealed class CoordinatedMovementTests
         Assert.Contains(game.Actors, a => a is { LocalId: "guide", Y: 1, Facing: Facing.Down });
     }
 
+    [Theory]
+    [InlineData(null, "walk_in_place_faster_left", 4)]
+    [InlineData(NativeWalkSpeed.Faster, "walk_in_place_faster_left", 4)]
+    [InlineData(NativeWalkSpeed.Fast, "walk_in_place_fast_left", 8)]
+    public void InPlaceTurnUsesItsOwnClockWithoutChangingTiles(NativeWalkSpeed? speed, string command, int ticks)
+    {
+        var turn = new MoveActorAction("guide") { Path = [], FinishFacing = NativeFacing.Left, FinishSpeed = speed };
+        var game = Enter(Scene(3, turn));
+        Finish(game);
+        var signals = game.Events!.MovementSignals;
+        var start = signals.Single(s => s.Kind == "StepStarted");
+        var end = signals.Single(s => s.Kind == "ProgramCompleted");
+        Assert.Equal(command, start.Command);
+        Assert.Equal(ticks, turn.DurationTicks);
+        Assert.Equal(ticks, end.Tick - start.Tick + 1);
+        Assert.Equal(start.Position, end.Position);
+        Assert.Contains(game.Actors, a => a is { LocalId: "guide", X: 3, Y: 3, Facing: Facing.Left });
+    }
+
+    [Fact]
+    public void TurnSpeedRequiresATurnAndASupportedPace()
+    {
+        var walk = Walk("guide", 1) with { FinishSpeed = NativeWalkSpeed.Fast };
+        Assert.NotNull(walk.ValidatePath());
+        var turn = walk with { FinishFacing = NativeFacing.Left };
+        Assert.Equal(24, turn.DurationTicks);
+        Assert.NotNull((turn with { FinishSpeed = NativeWalkSpeed.Slow }).ValidatePath());
+        Assert.NotNull((turn with { FinishSpeed = NativeWalkSpeed.Normal }).ValidatePath());
+    }
+
     [Fact]
     public void DelayedWalkAndDifferentSpeedsUseTheSameClock()
     {

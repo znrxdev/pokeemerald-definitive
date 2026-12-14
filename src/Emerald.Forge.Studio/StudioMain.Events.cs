@@ -18,7 +18,7 @@ public sealed partial class StudioMain
     {
         GivePokemon, NicknamePokemon, ChoosePokemon, WildBattle, CameraMove, CameraFocus, CameraRestore, PositionActor, Door, FadeScreen, Transfer, Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
         FaceActor, FacePlayer, RestoreFacing, Emote, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
-        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter
+        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter, CampaignMessage
     }
 
     private ConfirmationDialog _eventDialog = null!;
@@ -177,6 +177,8 @@ public sealed partial class StudioMain
         _eventNew.Disabled = _eventOriginal is null;
         var assigned = ActiveMap?.Actors.Where(actor => actor.Event == OriginalEventId).Select(actor => actor.Id).ToArray() ?? [];
         var triggers = ActiveMap?.StepTriggers?.Where(trigger => trigger.Event == OriginalEventId).Select(trigger => trigger.Id).ToArray() ?? [];
+        if (_eventOriginal?.Story?.Step is { } step)
+            triggers = [.. triggers, .. step.Tiles().Select(tile => $"({tile.X}, {tile.Y})")];
         _eventRemove.Disabled = _eventOriginal is null || assigned.Length > 0 || triggers.Length > 0;
         _eventRemove.TooltipText = triggers.Length > 0
             ? Tr("Used by step triggers {0}. Reassign them before removing the event.").FormatWith(string.Join(", ", triggers))
@@ -303,6 +305,7 @@ public sealed partial class StudioMain
         _eventActionType.SetItemTooltip(chooseStarter, canChooseStarter
             ? Tr("Open the campaign starter selection.")
             : Tr("Available in the bound campaign starter event."));
+        _eventActionType.SetItemDisabled(_eventActionType.GetItemIndex((int)EventActionKind.CampaignMessage), _eventOriginal?.Story is null);
         _eventActionType.SetItemDisabled(campaign, _eventOriginal?.Story is null);
         _eventActionType.SetItemDisabled(starter, _eventOriginal?.Story?.Variables?.Contains("VAR_STARTER_MON") != true);
         if (_eventActionType.Selected >= 0 && _eventActionType.IsItemDisabled(_eventActionType.Selected))
@@ -347,6 +350,7 @@ public sealed partial class StudioMain
             EventActionKind.ChoosePokemon => new ChoosePokemonAction([NewPokemonOption([])]),
             EventActionKind.WildBattle => new WildBattleAction((ushort)SpeciesId.Zigzagoon, 5),
             EventActionKind.ChooseStarter => new ChooseStarterAction(),
+            EventActionKind.CampaignMessage => new CampaignMessageAction(""),
             EventActionKind.CloseDialogue => new CloseDialogueAction(),
             EventActionKind.CameraMove => new CameraMoveAction(EventMap.Spawn),
             EventActionKind.CameraFocus => new CameraFocusAction(firstNpc ?? "PLAYER"),
@@ -441,6 +445,10 @@ public sealed partial class StudioMain
 
         switch (actions[index])
         {
+            case CampaignMessageAction message:
+                EventText("Campaign text ID", message.TextId,
+                    value => UpdateEventAction<CampaignMessageAction>(index, action => action with { TextId = value }));
+                break;
             case SayAction say:
                 string? linkedDialogue = _eventOriginal?.CampaignDialogue ?? say.TextId;
                 var dialogue = new TextEdit
@@ -849,6 +857,7 @@ public sealed partial class StudioMain
         EventActionKind.ChooseStarter => Tr("Choose starter"),
         EventActionKind.ChoosePokemon => Tr("Choose Pokémon"),
         EventActionKind.WildBattle => Tr("Wild battle"),
+        EventActionKind.CampaignMessage => Tr("Campaign message"),
         EventActionKind.CloseDialogue => Tr("Close dialogue"),
         EventActionKind.CameraMove => Tr("Move camera"),
         EventActionKind.CameraFocus => Tr("Focus camera on actor"),
@@ -891,6 +900,7 @@ public sealed partial class StudioMain
 
     private string EventActionSummary(NativeAction action) => action switch
     {
+        CampaignMessageAction message => Tr("Campaign message · {0}").FormatWith(message.TextId),
         SayAction say => Tr("Dialogue · {0}").FormatWith(EditableDialogue(say.Text, say.TextId).Split('\n')[0]),
         CloseDialogueAction => EventActionName(EventActionKind.CloseDialogue),
         ChoiceAction choice => Tr("Choice · {0} · {1} options").FormatWith(choice.Prompt, choice.Options.Length),

@@ -302,7 +302,8 @@ public static partial class NativeContentValidation
             }
             if (entry.Story is { } story && (map.CampaignBase is null ||
                 (story.Step is null && !actors.Values.Any(actor => actor.Event == entry.Id)) ||
-                (story.Step is { } step && (!map.Contains(step.At) || story.Variables?.Contains(step.Variable) != true)) ||
+                (story.Step is { } step && (step.Tiles().Any(tile => !map.Contains(tile)) ||
+                    step.Tiles().Distinct().Count() != step.Tiles().Count() || story.Variables?.Contains(step.Variable) != true)) ||
                 story.Variables?.Any(id => !IsCatalogId(id ?? "", "VAR_")) == true ||
                 story.Flags is null || story.Flags.Any(flag => !IsCatalogId(flag ?? "", "FLAG_"))))
                 error("story", $"{at}/events/{entry.Id}", "Bind a campaign actor or step with valid campaign flag and variable IDs.");
@@ -571,6 +572,7 @@ public static partial class NativeContentValidation
                         jump.Actor is not null && actors.Contains(jump.Actor) &&
                         jump.TurnPlayerAfterTicks is null or <= WaitAction.MaxTicks):
                 case SceneMusicAction music when music.Track is null || IsCatalogId(music.Track, "MUS_"):
+                case CampaignMessageAction message when story && IsId(message.TextId):
                 case SayAction { TextId: null, Text: var text } when IsDialogue(text):
                 case SayAction say when story && IsId(say.TextId) && IsText(say.Text, 512):
                 case SetFlagAction { Flag: var flag } when IsId(flag):

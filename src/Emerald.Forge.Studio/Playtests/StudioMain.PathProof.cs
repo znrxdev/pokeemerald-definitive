@@ -12,6 +12,12 @@ public sealed partial class StudioMain
         {
             string evidence = PrivateEvidence(args);
             string copy = CopyProofProject(projectPath, evidence);
+            if (args.Contains("--campaign-turns"))
+            {
+                await VerifyCampaignTurns(copy, evidence);
+                GetTree().Quit();
+                return;
+            }
             const string mapId = "MAP_FORGE_CREEK";
             LoadNative(copy, mapId);
             await NextFrame();
@@ -135,6 +141,40 @@ public sealed partial class StudioMain
         }
     }
 
+    private async Task VerifyCampaignTurns(string copy, string evidence)
+    {
+        const string id = "Route101_EventScript_StartBirchRescue";
+        LoadNative(copy, "MAP_ROUTE101");
+        await NextFrame();
+        await SelectWorkspaceProof(Workspace.Events);
+        await Click(_editEvents.GetGlobalRect().GetCenter());
+        int row = Enumerable.Range(0, _eventPicker.ItemCount).Single(i => _eventPicker.GetItemText(i) == id);
+        await Click((Vector2)_eventDialog.Position + _eventPicker.GetGlobalRect().Position + _eventPicker.GetItemRect(row).GetCenter());
+        Require(_eventRemove.Disabled, "Campaign trigger lost its event.");
+        int group = Array.FindLastIndex(CurrentEventActions(), action => action is ParallelMovementAction);
+        _eventActionList.Select(group);
+        _eventActionList.EnsureCurrentIsVisible();
+        _eventActionList.EmitSignal(ItemList.SignalName.ItemSelected, group);
+        await NextFrame();
+        var repeats = EventProofControls<SpinBox>().Single(input => input.Name == "RouteFinishCount");
+        Require(repeats.Value == 4, "Could not inspect repeated turns.");
+        await Capture(Path.Combine(evidence, "campaign-turns.png"));
+        repeats.Value = 3;
+        await Click((Vector2)_eventDialog.Position + _eventDialog.GetOkButton().GetGlobalRect().GetCenter());
+        Require(Dirty && !EventDialogOpen, $"Could not apply turns. {_eventNotice.Text}");
+        await Click(_save.GetGlobalRect().GetCenter());
+        Require(!Dirty, "Failed to save turns.");
+        LoadNative(copy, "MAP_ROUTE101");
+        await NextFrame();
+        var entry = ActiveMap!.Events.Single(item => item.Id == id);
+        Require(entry.Actions[group] is ParallelMovementAction parallel &&
+            parallel.Movements.Any(move => move is { FinishCount: 3, DurationTicks: 24 }) &&
+            entry.Actions.OfType<CampaignMessageAction>().Count() == 2 &&
+            entry.Story?.Step?.Tiles().Count() == 2, "Reopened event differs.");
+        ForgeWorkspace.Build(_source!, Path.Combine(evidence, "turns-package"));
+        GD.Print("STUDIO_CAMPAIGN_TURNS PASS");
+    }
+
     private async Task VerifyEmoteAuthoring(string evidence)
     {
         void Add(EventActionKind kind)
@@ -157,12 +197,21 @@ public sealed partial class StudioMain
 
         Add(EventActionKind.MoveActor);
         var facing = EventProofControls<OptionButton>().Single(input => input.Name == "RouteFacing");
+        var turn = EventProofControls<OptionButton>().Single(input => input.Name == "RouteFinishSpeed");
+        Require(!turn.IsVisibleInTree(), "Turn speed requires an end facing.");
         facing.Select(facing.GetItemIndex((int)NativeFacing.Left + 1));
         facing.EmitSignal(OptionButton.SignalName.ItemSelected, facing.Selected);
         EventProofControls<Button>().Single(button => button.Text == Tr("Remove")).EmitSignal(Button.SignalName.Pressed);
         EventProofControls<SpinBox>().Single(input => input.Name == "RouteDelay").Value = 8;
         Require(CurrentEventActions()[^1] is MoveActorAction { Path.Length: 0, FinishFacing: NativeFacing.Left,
             DurationTicks: 12 }, "A timed turn in place must not add a step.");
+        Require(turn.IsVisibleInTree() && turn.GetSelectedId() == (int)NativeWalkSpeed.Faster, "Expected a four-tick turn.");
+        turn.Select(turn.GetItemIndex((int)NativeWalkSpeed.Fast));
+        turn.EmitSignal(OptionButton.SignalName.ItemSelected, turn.Selected);
+        Require(CurrentEventActions()[^1] is MoveActorAction { Path.Length: 0, FinishSpeed: NativeWalkSpeed.Fast,
+            DurationTicks: 16 }, "Fast turns must add eight ticks without a step.");
+        await NextFrame();
+        await Capture(Path.Combine(evidence, "turn-in-place.png"));
         _eventDeleteAction.EmitSignal(Button.SignalName.Pressed);
 
         Add(EventActionKind.FacePlayer);
