@@ -1,7 +1,7 @@
 
 namespace Emerald.World;
 
-public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry, AuthoredGiveItem, AuthoredHealParty, AuthoredMove, AuthoredActorVisibility, Emote, BranchUnless, AuthoredRemoveItem }
+public enum EventOpCode : byte { LockAll, PlayBgm, PlaySe, PlayFanfare, WaitFanfare, Special, SpecialVar, FadeScreen, Message, CloseMessage, SetObjectPosition, SetObjectPermanentPosition, SetObjectMovementType, AddObject, RemoveObject, SetObjectHidden, RemoveItem, CheckItem, SetMetatile, Face, FacePlayer, ApplyMovement, AnimateInPlace, MovementDelay, Delay, WaitMovement, WaitMovementAll, SetVar, CopyVar, AddVar, SubVar, SetFlag, ClearFlag, GiveItem, GrantMoney, GrantPokedex, ChooseStarter, Choice, BranchIf, BranchIfNot, BranchIfFlagSet, BranchIfFlagUnset, Jump, Compare, BranchIfComparison, Call, CallIfComparison, CallIfFlagSet, CallIfFlagUnset, Return, StartBattle, StartTrainerBattle, WaitState, Warp, WarpSilent, WarpToPosition, OpenDoor, CloseDoor, WaitDoorAnimation, HidePlayer, ShowPlayer, ReleaseAll, End, SetDynamicWarp, SetRespawn, InitializeBerryTree, SetGraphicsVariable, SaveBgm, FadeDefaultBgm, SourceNoOp, WaitMessagePrinted, WaitMessageButton, WaitSe, PlayMonCry, WaitMonCry, AuthoredGiveItem, AuthoredHealParty, AuthoredMove, AuthoredActorVisibility, Emote, BranchUnless, AuthoredRemoveItem, AuthoredActorPosition, AuthoredTransfer }
 public enum SourceComparisonOperator : byte { LessThan, Equal, GreaterThan, LessThanOrEqual, GreaterThanOrEqual, NotEqual }
 public sealed record EventChoiceOption(string Label, int Target);
 public sealed record EventChoiceMenu(EventChoiceOption[] Options, int? CancelIndex);
@@ -69,6 +69,8 @@ public sealed class EventScriptExecutor
     private readonly Stack<int> _callStack = new();
     private const int MaxCallDepth = 32;
     private (string Map,bool Hidden)? _visibilityBefore;
+    private bool _authoredTransferPending;
+    private bool _cinematicPresentation;
     public EventScriptExecutor(IReadOnlyList<EventOperation> operations, string? executionId = null, bool externalMovementClock = false, int entryPoint = 0)
     {
         if (entryPoint < 0 || entryPoint > 0 && entryPoint >= operations.Count)
@@ -178,12 +180,32 @@ public sealed class EventScriptExecutor
                 case EventOpCode.CloseDoor:
                     var coordinates=op.Argument.Split(',',StringSplitOptions.TrimEntries);
                     if(coordinates.Length!=2)throw new InvalidDataException("Invalid source door coordinate operands.");
-                    (services?.Doors??throw new NotSupportedException("Door service unavailable.")).Start(ExecutionId,ReadSourceValue(coordinates[0],services,world),ReadSourceValue(coordinates[1],services,world),op.Code==EventOpCode.OpenDoor);
+                    int doorX = ReadSourceValue(coordinates[0], services, world);
+                    int doorY = ReadSourceValue(coordinates[1], services, world);
+                    (services?.Doors ?? throw new NotSupportedException("Door service unavailable."))
+                        .Start(ExecutionId, doorX, doorY, op.Code == EventOpCode.OpenDoor, authored: op.Value2 == 1);
                     if(op.Code==EventOpCode.OpenDoor)services.Sounds?.Play(ExecutionId,"SE_DOOR");
                     _pc++;break;
                 case EventOpCode.WaitDoorAnimation:
                     if(services?.Doors is null)throw new NotSupportedException("Door service unavailable.");
                     if(services.Doors.IsActive){Context.Phase=WorldEventPhase.SuspendedForDoor;return;}_pc++;break;
+                case EventOpCode.AuthoredTransfer:
+                    var transfer = services?.Warps ?? throw new NotSupportedException("Transfer service unavailable.");
+                    if (!_authoredTransferPending)
+                    {
+                        transfer.RequestTransfer(ExecutionId, op.Argument, checked((ushort)op.Value),
+                            checked((ushort)op.Value2), ParseFacing(op.Target));
+                        _authoredTransferPending = true;
+                    }
+                    if (!transfer.Complete(ExecutionId))
+                    {
+                        Context.Phase = WorldEventPhase.SuspendedForWarp;
+                        return;
+                    }
+                    _authoredTransferPending = false;
+                    Context.ClearSelectedObject();
+                    _pc++;
+                    break;
                 case EventOpCode.WarpSilent:
                 case EventOpCode.WarpToPosition:
                     var warp=op.Argument.Split(':');
@@ -207,6 +229,7 @@ public sealed class EventScriptExecutor
                             specialResult,world,services);
                     _pc++;break;
                 case EventOpCode.FadeScreen when services?.Specials is not null:
+                    _cinematicPresentation |= op.Value2 == 1;
                     if(!services.Specials.Execute(ExecutionId,"Fade:"+op.Argument)){Context.Phase=WorldEventPhase.SuspendedForSpecial;return;}_pc++;break;
                 case EventOpCode.InitializeBerryTree:
                     if(world is null)throw new InvalidOperationException("Berry initialization requires world state.");
@@ -596,6 +619,16 @@ public sealed class EventScriptExecutor
                     Context.LastMovementObjectId = op.Target;
                     _pc++;
                     break;
+                case EventOpCode.AuthoredActorPosition when services?.Movement is NativeMovementScheduler placement:
+                    placement.PlaceActor(ExecutionId, op.Target, checked((ushort)op.Value), checked((ushort)op.Value2),
+                        op.Argument.Length == 0 ? null : ParseFacing(op.Argument), op.Argument2 == "door");
+                    _pc++;
+                    break;
+                case EventOpCode.AuthoredActorVisibility when world is not null && op.Target == "PLAYER":
+                    _cinematicPresentation = true;
+                    world.SetPlayerHidden(op.Value == 0);
+                    _pc++;
+                    break;
                 case EventOpCode.AuthoredActorVisibility when world is not null && services?.Objects is { } sceneObjects:
                     sceneObjects.SetSceneVisibility(world, ExecutionId, op.Target, op.Value != 0);
                     _pc++;
@@ -684,6 +717,12 @@ public sealed class EventScriptExecutor
                     // Keep Application ownership until that already-started action lands.
                     if(_externalMovementClock&&services?.Doors is not null&&services.Movement?.HasActive(ExecutionId)==true){Context.Phase=WorldEventPhase.SuspendedForMovement;return;}
                     if(_externalMovementClock && services?.Movement?.HasActive(ExecutionId)==true)throw new InvalidOperationException("Event ended with required movement still active.");
+                    if (_cinematicPresentation)
+                    {
+                        if (world?.IsPlayerHidden == true)
+                            throw new InvalidOperationException("Reveal the player before ending the cinematic.");
+                        ResetCinematicPresentation(services);
+                    }
                     Context.Phase = WorldEventPhase.Completed; _pc++; return;
                 case EventOpCode.WaitMessagePrinted:
                     if (services?.Dialogue is { IsFullyPrinted: false })
@@ -804,6 +843,12 @@ public sealed class EventScriptExecutor
         _ => throw new ArgumentException($"Unknown movement direction '{value}'.", nameof(value))
     };
 
+    private void ResetCinematicPresentation(NativeEventServices? services)
+    {
+        services?.State?.RevealCinematicPlayer();
+        services?.Specials?.Cancel(ExecutionId);
+    }
+
     private void CleanupScene(NativeEventServices? services)
     {
         services?.Sounds?.CancelCry(ExecutionId);
@@ -811,6 +856,7 @@ public sealed class EventScriptExecutor
         services?.Doors?.ClearExecution(ExecutionId);services?.Warps?.Cancel(ExecutionId);services?.Specials?.Cancel(ExecutionId);
         if(_visibilityBefore is {} before&&services?.State is {} state)state.RestorePlayerVisibility(before.Map,before.Hidden);
         _visibilityBefore=null;
+        if (_cinematicPresentation) ResetCinematicPresentation(services);
     }
 
     private static bool TryParseMetatile(string value, out ushort x, out ushort y, out string name, out bool collision)

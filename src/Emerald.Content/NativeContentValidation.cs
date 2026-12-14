@@ -147,7 +147,7 @@ public static partial class NativeContentValidation
                 }
             }
             ValidateEncounters(map, at, Error);
-            ValidateLocal(map, tiles, trainers, at, Error);
+            ValidateLocal(map, tiles, trainers, at, Error, project.Maps);
         }
         foreach (var map in usableMaps.Values) ValidateLinks(map, usableMaps, Error);
         if (errors.Count == 0)
@@ -159,7 +159,7 @@ public static partial class NativeContentValidation
     }
 
     private static void ValidateLocal(NativeMap map, HashSet<string> tiles, IReadOnlyDictionary<string, NativeTrainerDefinition> trainers, string at,
-        Action<string, string, string> error)
+        Action<string, string, string> error, NativeMap[] maps)
     {
         if (map.Actors is not { Length: <= 64 } || map.Events is not { Length: <= 64 } ||
             map.Warps is not { Length: <= 64 } || map.Connections is not { Length: <= 4 })
@@ -306,7 +306,7 @@ public static partial class NativeContentValidation
                 error("story", $"{at}/events/{entry.Id}", "Bind a campaign actor or step with valid campaign flag and variable IDs.");
             int budget = 128;
             ValidateActions(entry.Actions, $"{at}/events/{entry.Id}", actors, trainers, error, 1, ref budget,
-                entry.Story is not null, starterContext: ChooseStarterAction.CanUse(map, entry));
+                entry.Story is not null, starterContext: ChooseStarterAction.CanUse(map, entry), map, maps);
         }
     }
 
@@ -413,7 +413,7 @@ public static partial class NativeContentValidation
 
     private static void ValidateActions(NativeAction[]? actions, string at, Dictionary<string, NativeActor> actors,
         IReadOnlyDictionary<string, NativeTrainerDefinition> trainers,
-        Action<string, string, string> error, int depth, ref int budget, bool story, bool starterContext = false)
+        Action<string, string, string> error, int depth, ref int budget, bool story, bool starterContext, NativeMap map, NativeMap[] maps)
     {
         void CheckWalk(MoveActorAction? move, string location)
         {
@@ -439,6 +439,33 @@ public static partial class NativeContentValidation
             string location = $"{at}/{index}";
             switch (actions[index])
             {
+                case SetActorPositionAction place:
+                    if (place.Actor != "PLAYER" && (place.Actor is null || !actors.ContainsKey(place.Actor)) ||
+                        !(place.AtDoor
+                            ? map.CampaignBase is not null && map.Contains(place.Position) &&
+                                map.Terrain[map.Index(place.Position)] == NativeTerrain.Portal
+                            : IsWalkable(map, place.Position)) || place.Facing is { } facing && !Enum.IsDefined(facing))
+                        error("actor-position", location, "Choose a known actor, walkable tile and valid facing.");
+                    break;
+                case DoorAction door:
+                    if (map.CampaignBase is null || !map.Contains(door.At) ||
+                        map.Terrain[map.Index(door.At)] != NativeTerrain.Portal)
+                        error("door-position", location, "Choose an integrated animated doorway.");
+                    break;
+                case FadeScreenAction:
+                    break;
+                case WarpAction warp:
+                    var destination = maps.FirstOrDefault(candidate => candidate is not null && candidate.Id == warp.Map);
+                    if (index != actions.Length - 1 || destination is null || destination.Id == map.Id ||
+                        !Enum.IsDefined(warp.Facing) || !IsWalkable(destination, warp.Position))
+                    {
+                        error("world-transfer", location, "Place the transfer last and choose a walkable arrival on another map in this project.");
+                        break;
+                    }
+                    var arrivalActors = Index(destination.Actors ?? [], actor => actor.Id, location + "/arrival/actors", error);
+                    ValidateActions(warp.Arrival, location + "/arrival", arrivalActors, trainers, error, depth + 1,
+                        ref budget, story, false, destination, maps);
+                    break;
                 case ChoiceAction choice:
                     if (!IsText(choice.Prompt, 84) || choice.Prompt.Any(char.IsControl))
                         error("choice-prompt", location + "/prompt", "Use a single prompt of at most 84 characters.");
@@ -459,22 +486,22 @@ public static partial class NativeContentValidation
                         }
                         if (!IsText(option.Text, ChoiceAction.MaxOptionText) || option.Text.Any(char.IsControl))
                             error("choice-option-text", optionPath + "/text", "Provide a label of at most 18 characters.");
-                        ValidateActions(option.Actions, optionPath + "/actions", actors, trainers, error, depth + 1, ref budget, story, starterContext);
+                        ValidateActions(option.Actions, optionPath + "/actions", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     }
                     if (choice.CancelOption is not null && !optionIds.Contains(choice.CancelOption))
                         error("choice-cancel", location + "/cancelOption", "Choose the ID of an existing option.");
                     break;
                 case IfAction test:
                     ValidateCondition(test.Condition, location + "/condition", trainers, error);
-                    ValidateActions(test.Then, location + "/then", actors, trainers, error, depth + 1, ref budget, story, starterContext);
+                    ValidateActions(test.Then, location + "/then", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     if (test.Otherwise is { } alternate)
-                        ValidateActions(alternate, location + "/otherwise", actors, trainers, error, depth + 1, ref budget, story, starterContext);
+                        ValidateActions(alternate, location + "/otherwise", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 case RemoveItemAction removal:
                     if (removal.Item == 0 || !Enum.IsDefined((ItemId)removal.Item) || removal.Quantity == 0)
                         error("remove-item", location, "Choose a valid item and a positive quantity.");
                     if (removal.IfInsufficient is { } failed)
-                        ValidateActions(failed, location + "/ifInsufficient", actors, trainers, error, depth + 1, ref budget, story, starterContext);
+                        ValidateActions(failed, location + "/ifInsufficient", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 case EmoteAction emote:
                     if (emote.Actor != "PLAYER" && (emote.Actor is null || !actors.ContainsKey(emote.Actor)))
@@ -497,7 +524,7 @@ public static partial class NativeContentValidation
                 case SetVariableAction { Variable: var variable } when IsId(variable):
                 case FaceActorAction { Actor: var actor, Direction: var direction }
                     when actor is not null && (actor == "PLAYER" || actors.ContainsKey(actor)) && Enum.IsDefined(direction):
-                case SetActorVisibleAction { Actor: var visible } when visible is not null && actors.ContainsKey(visible):
+                case SetActorVisibleAction { Actor: var visible } when visible == "PLAYER" || visible is not null && actors.ContainsKey(visible):
                 case HealPartyAction:
                     break;
                 case WaitAction wait:
@@ -541,9 +568,9 @@ public static partial class NativeContentValidation
                 case IfTrainerDefeatedAction battle:
                     if (battle.Trainer is null || !trainers.ContainsKey(battle.Trainer))
                         error("unknown-trainer", location, "Choose a trainer defined in this package.");
-                    ValidateActions(battle.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget, story, starterContext);
+                    ValidateActions(battle.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     if (battle.Otherwise is { } unbeaten)
-                        ValidateActions(unbeaten, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget, story, starterContext);
+                        ValidateActions(unbeaten, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 case AwardBadgeAction badge:
                     if (badge.Trainer is null || !trainers.ContainsKey(badge.Trainer))
@@ -552,22 +579,22 @@ public static partial class NativeContentValidation
                         error("badge-number", location, "Choose a badge number from 1 through 8.");
                     break;
                 case IfFlagAction branch when IsId(branch.Flag):
-                    ValidateActions(branch.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget, story, starterContext);
+                    ValidateActions(branch.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     if (branch.Otherwise is { } other)
-                        ValidateActions(other, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget, story, starterContext);
+                        ValidateActions(other, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 case IfVariableAction branch when IsId(branch.Variable) ||
                     branch is { Variable: "$playerGender", Value: <= 1 } ||
                     branch is { Variable: "$playerFacing", Value: >= 1 and <= 4 }:
-                    ValidateActions(branch.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget, story, starterContext);
+                    ValidateActions(branch.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     if (branch.Otherwise is { } fallback)
-                        ValidateActions(fallback, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget, story, starterContext);
+                        ValidateActions(fallback, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 case GiveItemAction gift when gift.Item != 0 && gift.Quantity > 0 && Enum.IsDefined((ItemId)gift.Item):
                     if (gift.Receipt is not null && (!story || !IsId(gift.Receipt) || gift.Quantity != 1))
                         error("receipt", location, "Use one campaign gift and a stable receipt ID.");
                     if (gift.IfFull is { } full)
-                        ValidateActions(full, $"{location}/ifFull", actors, trainers, error, depth + 1, ref budget, story, starterContext);
+                        ValidateActions(full, $"{location}/ifFull", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 default:
                     error("invalid-action", location, "Check the event text, actor, variable, flag or runtime item ID and quantity. Limit dialogue pages to 84 characters.");

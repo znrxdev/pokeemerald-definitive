@@ -23,6 +23,9 @@ public sealed partial class NativeMovementScheduler
     {
         public TimedMovementProgram Program { get; }=program;
         public string Map { get; }=map;
+        public int DoorStep { get; } = program.EnterDoor
+            ? Array.FindLastIndex(program.Instructions, instruction => instruction.Kind == SourceMovementKind.Directional)
+            : -1;
         public int Index,Elapsed;
         public MapFramePoint From,To;
     }
@@ -51,17 +54,23 @@ public sealed partial class NativeMovementScheduler
         =>RegisterProgram(executionId,objectId,program,true);
     internal NativeMovementRequest ApplyAuthoredProgram(string executionId, string objectId, TimedMovementProgram program)
     {
-        var key = (executionId, objectId);
-        if (!_authoredStarts.TryGetValue(key, out var before))
-            before = (PositionFor(objectId).ToPersistentCoordinates(), FacingFor(objectId));
-        var request = ApplyProgram(executionId, objectId, program);
-        _authoredStarts.TryAdd(key, before);
-        return request;
+        RecordAuthoredStart(executionId, objectId);
+        return ApplyProgram(executionId, objectId, program);
+    }
+
+    private void RecordAuthoredStart(string execution, string actor)
+    {
+        var key = (execution, actor);
+        if (!_authoredStarts.TryGetValue(key, out var before) || before.At.Map != _world.CurrentMap)
+            _authoredStarts[key] = (PositionFor(actor).ToPersistentCoordinates(), FacingFor(actor));
     }
     private NativeMovementRequest RegisterProgram(string executionId,string objectId,TimedMovementProgram program,bool allowScriptedOverlap)
     {
         // También acepta programas construidos en C#. Validarlos no requiere una vuelta por JSON.
         TimedMovementProgramCodec.Validate(program);
+        if (program.EnterDoor && (allowScriptedOverlap || program.ConnectedMap is not null ||
+            !program.Instructions.Any(step => step.Kind == SourceMovementKind.Directional)))
+            throw new InvalidDataException("Door entry requires a local authored walk.");
         if (program.ConnectedMap is { } neighbor &&
             (allowScriptedOverlap || objectId == "PLAYER" || neighbor == _world.CurrentMap ||
              _world.Maps.Find(neighbor) is null ||
@@ -128,8 +137,30 @@ public sealed partial class NativeMovementScheduler
             }
         }
     }
+    internal void PlaceActor(string execution, string actor, ushort x, ushort y, Facing? facing, bool atDoor)
+    {
+        var map = _world.Maps.Find(_world.CurrentMap)!;
+        var at = new MapPosition(map.Id, x, y);
+        bool validTerrain = atDoor
+            ? Doors?.AllowsPassage(at, execution) == true
+            : _world.EffectiveCell(map.Id, x, y) is { Collision: 0 } cell &&
+                TerrainRules.SupportsWalking(cell) && !map.Warps.Any(warp => warp.X == x && warp.Y == y);
+        if (HasActive(execution) || !validTerrain ||
+            actor != "PLAYER" && !_world.IsPlayerHidden && _world.Position == at ||
+            _registry?.ActiveObjects.Any(other => other.Definition.LocalId != actor && other.X == x && other.Y == y &&
+                !other.IsInvisible) == true ||
+            _registry?.BlocksSceneDestination(_world, actor, new(map.Id, x, y)) == true)
+            throw new InvalidOperationException($"Unsafe placement of {actor} at {at}.");
+        RecordAuthoredStart(execution, actor);
+        if (actor == "PLAYER")
+            _world.SetPosition(map.Id, x, y);
+        else if (_registry?.SetObjectPosition(_world, actor, x, y) != true)
+            throw new InvalidOperationException($"Positioning requires an active actor '{actor}'.");
+        if (facing is { } direction) Face(execution, actor, direction);
+    }
+
     private void ValidateStep(string objectId,MapFramePoint from,MapFramePoint to,Facing direction,bool allowScriptedOverlap,
-        string? connectedMap)
+        string? connectedMap, string? enterDoorOwner = null)
     {
         var map=_world.Maps.Find(from.Map)!;
         if (connectedMap is not null && (map.Cell(from.X, from.Y) is null || map.Cell(to.X, to.Y) is null))
@@ -155,6 +186,9 @@ public sealed partial class NativeMovementScheduler
         bool connectedSource=allowScriptedOverlap && (connectedNpc||ConnectedMapOwner002 is not null);
         if(to.Map!=from.Map || ScriptCell006(to, connectedSource) is not {} target)throw new InvalidOperationException("Scripted cross-map movement unsupported.");
         bool door=AtOpenDoor(to),fromDoor=AtOpenDoor(from);
+        if (enterDoorOwner is not null && (!to.FitsPersistentCoordinates ||
+            Doors?.AllowsPassage(to.ToPersistentCoordinates(), enterDoorOwner) != true))
+            throw new InvalidOperationException("The final step requires this event's open doorway.");
         if(map.Warps.Any(w=>w.X==to.X&&w.Y==to.Y)&&!door&&!HeldWarpCell(to))throw new NotSupportedException("Scripted warp entry requires Application ownership.");
         var source=ScriptCell006(from, connectedSource) ?? throw new InvalidOperationException("Scripted source cell unavailable.");
         if(WorldWarpResolver.IsSupported(source.Behavior)&&WorldWarpResolver.Find(map,from.X,from.Y,source.Elevation)>=0)source=source with{Behavior=0};
@@ -166,7 +200,7 @@ public sealed partial class NativeMovementScheduler
         // keep the stricter reviewed policy for all ordinary and player movement.
         bool connectedExit = connectedNpc && (map.Cell(from.X,from.Y) is null || map.Cell(to.X,to.Y) is null);
         if(reason!=WorldMovementBlockReason.None && !connectedExit)throw new InvalidOperationException("Scripted terrain blocked: "+reason+" "+objectId+" "+from+" -> "+to);
-        if(!allowScriptedOverlap&&(_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=objectId&&a.X==to.X&&a.Y==to.Y&&!(door&&(a.IsInvisible||BecomingInvisible(a.Definition.LocalId)))&&!Vacating(a.Definition.LocalId,to))==true || objectId!="PLAYER"&&_world.Position==to&&!Vacating("PLAYER",to)))
+        if(!allowScriptedOverlap&&(_registry?.ActiveObjects.Any(a=>a.Definition.LocalId!=objectId&&a.X==to.X&&a.Y==to.Y&&!(door&&(a.IsInvisible||BecomingInvisible(a.Definition.LocalId)))&&!Vacating(a.Definition.LocalId,to))==true || objectId!="PLAYER"&&_world.Position==to&&!(enterDoorOwner is not null && _world.IsPlayerHidden)&&!Vacating("PLAYER",to)))
             throw new InvalidOperationException("Scripted destination occupied.");
         if (!allowScriptedOverlap && _registry?.BlocksSceneDestination(_world, objectId, to) == true)
             throw new InvalidOperationException("Scripted destination is reserved for a returning actor.");
@@ -201,6 +235,7 @@ public sealed partial class NativeMovementScheduler
             throw new InvalidOperationException("Movement map context invalidated.");
         var current=PositionFor(request.ObjectId,state.Map);
         var instruction=state.Program.Instructions[state.Index];
+        string? doorway = state.Index == state.DoorStep ? request.ExecutionId : null;
         if(state.Elapsed==0)
         {
             state.From=state.To=current;
@@ -219,7 +254,7 @@ public sealed partial class NativeMovementScheduler
                 if((request.ObjectId=="PLAYER"&&(x<0||y<0))||x>ushort.MaxValue||y>ushort.MaxValue)
                     throw new InvalidOperationException("Scripted player/map boundary.");
                 state.To=new(current.Map,x,y);
-                ValidateStep(request.ObjectId, current, state.To, direction, request.AllowScriptedOverlap, state.Program.ConnectedMap);
+                ValidateStep(request.ObjectId, current, state.To, direction, request.AllowScriptedOverlap, state.Program.ConnectedMap, doorway);
             }
             if(instruction.Kind==SourceMovementKind.Visibility)
             {
@@ -258,7 +293,7 @@ public sealed partial class NativeMovementScheduler
             if(instruction.Kind is SourceMovementKind.Directional or SourceMovementKind.Jump or SourceMovementKind.JumpFar)
             {
                 ValidateStep(request.ObjectId, current, state.To, instruction.Direction!.Value, request.AllowScriptedOverlap,
-                    state.Program.ConnectedMap);
+                    state.Program.ConnectedMap, doorway);
                 bool connected = state.Program.ConnectedMap is not null &&
                     (_signedNpcFrames002.ContainsKey(request.ObjectId) || _world.Maps.Find(state.Map)!.Cell(state.To.X, state.To.Y) is null);
                 var result = connected || request.AllowScriptedOverlap || instruction.Kind == SourceMovementKind.JumpFar ||

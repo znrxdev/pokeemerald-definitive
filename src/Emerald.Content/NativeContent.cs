@@ -60,6 +60,10 @@ public sealed record NativeConditionalDialogue(string Flag, string Before, strin
 public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, string Variable, ushort Value);
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "action")]
+[JsonDerivedType(typeof(SetActorPositionAction), "setActorPosition")]
+[JsonDerivedType(typeof(DoorAction), "door")]
+[JsonDerivedType(typeof(FadeScreenAction), "fadeScreen")]
+[JsonDerivedType(typeof(WarpAction), "warp")]
 [JsonDerivedType(typeof(ChoiceAction), "choice")]
 [JsonDerivedType(typeof(IfAction), "if")]
 [JsonDerivedType(typeof(RemoveItemAction), "removeItem")]
@@ -162,6 +166,9 @@ public sealed record MoveActorAction : NativeAction
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ConnectedMap { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EnterDoor { get; init; }
+
     [JsonIgnore]
     public int TicksPerTile => Speed switch { NativeWalkSpeed.Fast => 8, NativeWalkSpeed.Slow => 31, _ => 16 };
 
@@ -206,6 +213,8 @@ public sealed record MoveActorAction : NativeAction
 
     public string? ValidatePath()
     {
+        if (EnterDoor && (ConnectedMap is not null || Segments.Length == 0))
+            return "Door entry requires a local walk with a final step.";
         if (ConnectedMap is not null && (Actor == "PLAYER" || string.IsNullOrWhiteSpace(ConnectedMap)))
             return "Choose an NPC and a neighboring map for a connected walk.";
         if (!Enum.IsDefined(Speed) || FinishFacing is { } facing && !Enum.IsDefined(facing))

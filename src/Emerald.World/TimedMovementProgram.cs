@@ -8,6 +8,8 @@ public sealed record TimedMovementProgram(string Label, string SourcePath, strin
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? ConnectedMap { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EnterDoor { get; init; }
 
     // Solo para diagnósticos. El reloj y las colisiones operan sobre las instrucciones individuales.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

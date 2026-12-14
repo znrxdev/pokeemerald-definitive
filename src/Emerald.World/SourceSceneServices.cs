@@ -40,12 +40,16 @@ public sealed class SourceDoorService
         if(catalog.Schema!=1||catalog.EffectiveTicks!=20||!catalog.DrawTicks.SequenceEqual([1,6,11,16])||catalog.Definitions.Any(d=>d.Size!="1x2"||d.PaletteIds.Length!=8||d.TextureSha256.Length!=64))throw new InvalidDataException("Unreviewed door source contract.");
         _world=world;_catalog=catalog;
     }
-    public void Start(string execution,int x,int y,bool opening)
+    public void Start(string execution,int x,int y,bool opening, bool authored = false)
     {
         if(_active is not null)throw new InvalidOperationException("Another door animation is active.");
         var map=_world.Maps.Find(_world.CurrentMap)!;
         var cell=map.Cell(x,y)??throw new InvalidOperationException("Door coordinates invalid.");
         var definition=_catalog.Definitions.SingleOrDefault(d=>d.MetatileId==cell.MetatileId&&map.OriginalLayoutJson.Contains(d.Tileset,StringComparison.Ordinal))??throw new NotSupportedException("Unimported door metatile/tileset.");
+        if (authored && (WorldWarpResolver.Find(map, x, y, cell.Elevation) < 0 ||
+            !opening && (!_world.IsPlayerHidden && _world.Position.X == x && _world.Position.Y == y ||
+                _world.IsDynamicObjectBlocked(map.Id, checked((ushort)x), checked((ushort)y)))))
+            throw new InvalidOperationException("The doorway is unregistered or occupied.");
         if(y<1||cell.Behavior!=0x69)throw new NotSupportedException("Unreviewed door geometry/behavior.");
         var key=new MapPosition(map.Id,checked((ushort)x),checked((ushort)y));
         if(_poses.TryGetValue(key,out var prior)&&prior.ExecutionId!=execution)throw new InvalidOperationException("Door belongs to another execution.");
@@ -64,6 +68,9 @@ public sealed class SourceDoorService
         _poses[new(pose.Map,(ushort)pose.X,(ushort)pose.Y)]=pose;_active=pose.Active?pose:null;
     }
     public bool AllowsPassage(MapPosition position)=>_poses.TryGetValue(position,out var p)&&!p.Active&&p.Opening&&p.FrameOffset==512;
+    internal bool AllowsPassage(MapPosition position, string execution) =>
+        AllowsPassage(position) && _poses[position].ExecutionId == execution;
+
     public void ClearExecution(string execution)
     {
         foreach(var key in _poses.Where(p=>p.Value.ExecutionId==execution).Select(p=>p.Key).ToArray())_poses.Remove(key);
@@ -117,6 +124,8 @@ public interface IEventWarpService
     void CommitConnectedScriptStep(string execution,MapPosition destinationInSourceFrame)
         =>throw new NotSupportedException("Connected source movement requires Application map ownership.");
     void Request(string execution,string destination,ushort x,ushort y,bool silent);
+    void RequestTransfer(string execution, string destination, ushort x, ushort y, Facing facing) =>
+        throw new NotSupportedException("Authored transfer requires Application map ownership.");
     bool Complete(string execution);
     void Cancel(string execution);
 }

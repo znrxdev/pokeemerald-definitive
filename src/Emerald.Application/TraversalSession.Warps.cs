@@ -31,6 +31,7 @@ public sealed partial class TraversalSession
     private MapPosition _warpRollback;
     private string? _warpDoorOwner;
     private string? _scriptWarpOwner, _scriptWarpCompleted, _scriptWarpFailure;
+    private Facing? _authoredTransferFacing;
 
     public WarpTransitionSnapshot WarpSnapshot => new(_warpPhase.ToString(), _warpTicks > 0,
         _warpNeutral, _warpSequence, _warpResult, _pendingWarp);
@@ -138,11 +139,19 @@ public sealed partial class TraversalSession
         if (TryCommitPendingWarp(out string reason))
         {
             ClearWarpDoor();
-            _world.SetPlayerHidden(false);
+            if (_authoredTransferFacing is not { } authoredFacing)
+                _world.SetPlayerHidden(false);
+            else
+                _world.Face(authoredFacing);
             EnterMap();
             _from = _world.Position;
             _to = _from;
             _warpResult = WarpCommitted;
+            if (_authoredTransferFacing is not null)
+            {
+                ReleaseWarpControl();
+                return;
+            }
             _warpPhase = WarpPhase.Revealing;
             WarpSignal("WarpCommitted", JsonSerializer.Serialize(_pendingWarp));
             var arrival = _pendingWarp!;
@@ -190,6 +199,7 @@ public sealed partial class TraversalSession
                 _scriptWarpFailure = _warpResult;
             _scriptWarpOwner = null;
         }
+        _authoredTransferFacing = null;
         WarpSignal("WarpControlReleased", _warpResult);
         _checkpoints.Add(Snapshot);
     }
@@ -216,6 +226,16 @@ public sealed partial class TraversalSession
         WarpSignal("ScriptWarpRequested", $"{execution}; silent={silent}; {destination}({x},{y})");
     }
 
+    public void RequestTransfer(string execution, string destination, ushort x, ushort y, Facing facing)
+    {
+        var map = Catalogue.Find(destination);
+        if (destination == _world.CurrentMap || map?.Cell(x, y) is not { Collision: 0 } cell ||
+            !TerrainRules.SupportsWalking(cell) || map.Warps.Any(warp => warp.X == x && warp.Y == y))
+            throw new InvalidOperationException("Transfer requires a safe destination outside a doorway on another map.");
+        Request(execution, destination, x, y, silent: true);
+        _authoredTransferFacing = facing;
+    }
+
     public bool Complete(string execution)
     {
         if (_scriptWarpFailure is { } failure)
@@ -238,6 +258,7 @@ public sealed partial class TraversalSession
         if (_scriptWarpOwner == execution)
         {
             _scriptWarpOwner = null;
+            _authoredTransferFacing = null;
             _warpTicks = 0;
             _pendingWarp = null;
             _warpPhase = WarpPhase.Idle;

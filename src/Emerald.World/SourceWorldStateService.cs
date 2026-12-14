@@ -3,6 +3,8 @@ public sealed class SourceWorldStateService
 {
     private readonly WorldState _world;
     public SourceWorldStateService(WorldState world) => _world = world ?? throw new ArgumentNullException(nameof(world));
+    internal void RevealCinematicPlayer() => _world.SetPlayerHidden(false);
+
     public bool ReadFlag(string identifier)
     {
         ValidateFlag(identifier);

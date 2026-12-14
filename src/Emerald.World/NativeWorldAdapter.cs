@@ -71,13 +71,13 @@ public static partial class NativeWorldAdapter
                 int defeated = operations.Count;
                 operations.Add(new(EventOpCode.BranchIfFlagSet, TrainerDefeatFlag(project.Id, sight.Trainer)));
                 Lower([new TrainerBattleAction(sight.Trainer, sight.Defeat, sight.Intro)], operations, dialogues,
-                    project.Id, key, location, packageFingerprint, map, formatDialogue, progressPrefix, sources, trainerSight: true);
+                    project.Id, key, location, packageFingerprint, map, formatDialogue, progressPrefix, sources, trainerSight: true, projectMaps: maps);
                 interaction = $"forge://{project.Id}/{map.Id}/{trainer.Event}";
                 operations.Add(new(EventOpCode.ReleaseAll));
                 operations.Add(new(EventOpCode.End));
                 operations[defeated] = operations[defeated] with { Target = Address(operations.Count) };
             }
-            Lower(actions, operations, dialogues, project.Id, key, interaction, packageFingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions);
+            Lower(actions, operations, dialogues, project.Id, key, interaction, packageFingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: maps);
             operations.Add(new(EventOpCode.ReleaseAll));
             operations.Add(new(EventOpCode.End));
             foreach (var op in operations)
@@ -196,7 +196,7 @@ public static partial class NativeWorldAdapter
     private static void Lower(NativeAction[] actions, List<EventOperation> operations, List<SourceDialogueEntry> dialogues,
         string package, string eventKey, string location, string fingerprint, NativeMap map, Func<string, string>? formatDialogue,
         string progressPrefix, List<string?> sources, bool trainerSight = false,
-        StoryBindings? story = null, Dictionary<string, string>? revisions = null)
+        StoryBindings? story = null, Dictionary<string, string>? revisions = null, IReadOnlyDictionary<string, NativeMap>? projectMaps = null)
     {
         string Variable(string id) => story?.Variables?.Contains(id) == true ? id : VariableKey(progressPrefix + id);
         string Flag(string id) => story?.Flags.Contains(id) == true ? id : FlagKey(progressPrefix + id);
@@ -207,6 +207,26 @@ public static partial class NativeWorldAdapter
             origin = trainerSight ? $"{location}/trainerSight" : $"{location}/{Address(index)}";
             switch (actions[index])
             {
+                case SetActorPositionAction place:
+                    operations.Add(new(EventOpCode.AuthoredActorPosition,
+                        place.Facing is { } standing ? ToFacing(standing).ToString() : "",
+                        place.Position.X, place.Actor, place.Position.Y, place.AtDoor ? "door" : ""));
+                    break;
+                case DoorAction door:
+                    operations.Add(new(door.Open ? EventOpCode.OpenDoor : EventOpCode.CloseDoor,
+                        FormattableString.Invariant($"{door.At.X},{door.At.Y}"), Value2: 1));
+                    operations.Add(new(EventOpCode.WaitDoorAnimation));
+                    break;
+                case FadeScreenAction fade:
+                    operations.Add(new(EventOpCode.FadeScreen, fade.Out ? "FADE_TO_BLACK" : "FADE_FROM_BLACK", Value2: 1));
+                    break;
+                case WarpAction warp when projectMaps is not null && projectMaps.TryGetValue(warp.Map, out var destination):
+                    operations.Add(new(EventOpCode.AuthoredTransfer, warp.Map, warp.Position.X, ToFacing(warp.Facing).ToString(), warp.Position.Y));
+                    Lower(warp.Arrival, operations, dialogues, package, eventKey, origin + "/arrival", fingerprint,
+                        destination, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
+                    operations.Add(new(EventOpCode.ReleaseAll));
+                    operations.Add(new(EventOpCode.End));
+                    break;
                 case ChoiceAction choice:
                     LowerChoice(choice);
                     break;
@@ -217,7 +237,7 @@ public static partial class NativeWorldAdapter
                     int attempt = operations.Count;
                     operations.Add(new(EventOpCode.AuthoredRemoveItem, Value: remove.Item, Value2: remove.Quantity));
                     Lower(remove.IfInsufficient ?? [], operations, dialogues, package, eventKey, origin + "/ifInsufficient",
-                        fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions);
+                        fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
                     // Un fallo siempre termina el evento antes de alcanzar la recompensa.
                     operations.Add(new(EventOpCode.ReleaseAll));
                     operations.Add(new(EventOpCode.End));
@@ -350,7 +370,7 @@ public static partial class NativeWorldAdapter
                     operations[give] = operations[give] with { Target = Address(operations.Count) };
                     if (item.Receipt is not null)
                         operations.Add(new(EventOpCode.Message, "gText_TooBadBagIsFull"));
-                    Lower(item.IfFull ?? [], operations, dialogues, package, eventKey, origin + "/ifFull", fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions);
+                    Lower(item.IfFull ?? [], operations, dialogues, package, eventKey, origin + "/ifFull", fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
                     operations[skipFull] = new(EventOpCode.Jump, Address(operations.Count));
                     break;
                 case HealPartyAction:
@@ -397,7 +417,7 @@ public static partial class NativeWorldAdapter
                 if (choice.CancelOption == option.Id) cancel = options.Count;
                 options.Add(new(option.Text, operations.Count));
                 Lower(option.Actions, operations, dialogues, package, eventKey, origin + "/option:" + option.Id,
-                    fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions);
+                    fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
                 exits.Add(operations.Count);
                 operations.Add(new(EventOpCode.Jump));
             }
@@ -410,11 +430,11 @@ public static partial class NativeWorldAdapter
         {
             int branch = operations.Count;
             operations.Add(whenFalse);
-            Lower(then, operations, dialogues, package, eventKey, origin + "/then", fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions);
+            Lower(then, operations, dialogues, package, eventKey, origin + "/then", fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
             int done = operations.Count;
             operations.Add(new(EventOpCode.Jump));
             operations[branch] = whenFalse with { Target = Address(operations.Count) };
-            Lower(otherwise ?? [], operations, dialogues, package, eventKey, origin + "/otherwise", fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions);
+            Lower(otherwise ?? [], operations, dialogues, package, eventKey, origin + "/otherwise", fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
             operations[done] = new(EventOpCode.Jump, Address(operations.Count));
         }
 
@@ -456,6 +476,7 @@ public static partial class NativeWorldAdapter
         return new TimedMovementProgram(label, origin, fingerprint, instructions.ToArray())
         {
             ConnectedMap = move.ConnectedMap,
+            EnterDoor = move.EnterDoor,
             InitialDelayCommands = prefix,
             SegmentLengths = move.Path?.Select(segment => segment.Tiles).ToArray()
         };
