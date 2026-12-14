@@ -630,8 +630,12 @@ public static partial class NativeContentValidation
     {
         if (!map.Contains(point)) return false;
         int index = map.Index(point);
+        // La rama de llegada puede referirse a un mapa que aún no se ha validado.
+        if (index < 0 || map.Terrain is not { } terrain || index >= terrain.Length ||
+            map.Elevations is { } heights && index >= heights.Length)
+            return false;
         byte elevation = map.ElevationAt(index);
-        return map.Terrain[index] switch
+        return terrain[index] switch
         {
             NativeTerrain.Walk or NativeTerrain.Grass => elevation != 15,
             NativeTerrain.BridgeDeck => elevation == BridgeDeckElevation,

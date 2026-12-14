@@ -75,6 +75,16 @@ public sealed class NativeWorldControlTests
     }
 
     [Fact]
+    public void TransferReportsMalformedDestinationBeforeItsMapIsValidated()
+    {
+        var project = Project(new WarpAction(Destination, new(3, 4), NativeFacing.Up, []));
+        project.Maps[1] = project.Maps[1] with { Terrain = [] };
+        var issues = Validate(project);
+        Assert.Contains(issues, issue => issue.Code == "world-transfer");
+        Assert.Contains(issues, issue => issue.Code == "map-size");
+    }
+
+    [Fact]
     public void TransferRequiresLocalDestinationActorAndTerminalArrival()
     {
         var issues = Validate(Project(
