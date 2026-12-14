@@ -91,7 +91,7 @@ public static partial class NativeWorldAdapter
             // Las variantes del diseñador siempre pasan por las colisiones nativas.
             if (original.Instructions[first..(last + 1)].SequenceEqual(walk.Instructions))
                 continue;
-            if (op.Target != "PLAYER" && !map.Actors.Any(actor => actor.Id == op.Target))
+            if (op.Target != "PLAYER" && !map.EventActorIds().Contains(op.Target, StringComparer.Ordinal))
                 throw new InvalidDataException($"{at}: missing actor '{op.Target}'.");
             if (walk.Instructions.Length != last - first + 1)
                 throw new InvalidDataException($"{at}: keep {last - first + 1} tiles to preserve the scene timing.");

@@ -26,6 +26,7 @@ internal static class ForgeCatalog
         {
             map.Id, map.Name, map.CampaignBase, map.Spawn, map.Connections, map.StepTriggers,
             actors = map.Actors.Select(a => new { a.Id, a.At, a.Event }),
+            inheritedActors = map.InheritedActors ?? [],
             events = map.Events.Select(e => e.Id),
             hasEntry = map.OnTransition is not null
         })

@@ -27,7 +27,12 @@ public sealed partial class StudioMain
             var fields = _eventProperties.GetChildren().SelectMany(child => child.GetChildren()).OfType<SpinBox>();
             fields.Single(field => field.MaxValue == CameraMoveAction.MaxDurationTicks).Value = editedTicks;
             int movement = Array.FindIndex(CurrentEventActions(), action => action is ParallelMovementAction);
-            ShowEventActionForm(movement);
+            var group = (ParallelMovementAction)CurrentEventActions()[movement];
+            int courier = Array.FindIndex(group.Movements, move => move.Actor == "LOCALID_1");
+            Require(courier >= 0, "The courier's movement is missing.");
+            ShowEventActionForm(movement, courier);
+            Require(EventProofControls<OptionButton>().Single(field => field.Name == "RouteActor").Text == "LOCALID_1",
+                "The route editor could not select the courier from the map.");
             await Capture(Path.Combine(evidence, "courier-movement.png"));
             int choice = Array.FindIndex(CurrentEventActions(), action => action is ChoiceAction);
             EnterEventBranch(choice, EventBranchKind.Option, "accept");

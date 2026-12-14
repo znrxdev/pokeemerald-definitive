@@ -90,6 +90,71 @@ public sealed class NativeWorldControlTests
         }
     }
 
+    [Theory]
+    [InlineData("retained", true)]
+    [InlineData("missing", false)]
+    public void ArrivalResolvesInheritedActorsInTheDestination(string actor, bool valid)
+    {
+        var project = Project(new WarpAction(Destination, new(3, 4), NativeFacing.Left,
+        [
+            new SetActorVisibleAction(actor, false),
+            new SetActorPositionAction(actor, new(2, 2)),
+            new SetActorVisibleAction(actor, true),
+            new CameraFocusAction(actor, 1),
+            MoveActorAction.FromPath(actor, [new(NativeFacing.Right, 1)]),
+            new CameraRestoreAction()
+        ]));
+        var interior = project.Maps[1];
+        const string sourceName = "FixtureDepot";
+        project.Maps[1] = interior with
+        {
+            CampaignBase = sourceName,
+            Encounters = null,
+            Terrain = new NativeTerrain[interior.Width * interior.Height],
+            Elevations = null,
+            Actors = [],
+            Events = [],
+            InheritedActors = [new("retained", "0x0", "Registered actor without an interaction.")]
+        };
+
+        var issues = Validate(project);
+        if (!valid)
+        {
+            Assert.Contains(issues, issue => issue.Code == "actor-position" && issue.Location.Contains("/arrival/", StringComparison.Ordinal));
+            Assert.Contains(issues, issue => issue.Code == "camera-focus");
+            Assert.Contains(issues, issue => issue.Code == "movement-actor");
+            return;
+        }
+
+        Assert.Empty(issues);
+        var retained = new WorldObject("retained", "OBJ_EVENT_GFX_MAN_1", 4, 3, 3, "MOVEMENT_TYPE_FACE_DOWN", "0",
+            """{"script":"0x0"}""");
+        var cells = Enumerable.Range(0, interior.Width * interior.Height).Select(index =>
+            new WorldCell(index % interior.Width, index / interior.Width, 0, 0, 0, 3, 0, 0)).ToArray();
+        const string layoutId = "LAYOUT_FIXTURE_DEPOT";
+        string header = System.Text.Json.JsonSerializer.Serialize(new { layout = layoutId });
+        string layout = System.Text.Json.JsonSerializer.Serialize(new { id = layoutId, width = interior.Width, height = interior.Height });
+        var registered = new WorldMap(Destination, sourceName, interior.Width, interior.Height, cells,
+            [], [retained], [], [], header, layout, "{}");
+        var catalogue = new EventContentCatalog(new(1, [], [], new string('b', 64)), sceneServicesEnabled: true);
+        var world = NativeWorldAdapter.Adapt(project, new string('a', 64), [registered], catalogue);
+        Assert.Same(retained, Assert.Single(world.Maps.Find(Destination)!.Objects));
+
+        var game = new TraversalSession(world.Maps, project.Maps[0].Id, 3, 5, Facing.Up,
+            eventContent: world.Events, gameState: ApplicationGameState.Empty(1),
+            warpResources: _ => WarpResourceStatus.Available);
+        for (int tick = 0; tick < 60 && !game.Events!.IsActive; tick++)
+            game.Tick(Facing.Up);
+        Assert.True(game.Events!.IsActive, game.Events.Snapshot.LastResult);
+        for (int tick = 0; tick < 220 && (game.Events.IsActive || game.Events.RequiresNeutralInput); tick++)
+            game.Tick(null);
+        Assert.Equal("EventCompleted", game.Events.Snapshot.LastResult);
+        Assert.Equal(new MapPosition(Destination, 3, 4), game.WorldSnapshot.Position);
+        Assert.Contains(game.Actors, state => state.LocalId == actor && state.X == 3 && state.Y == 2);
+        Assert.Null(game.Events.CameraPoint());
+        Assert.Null(game.SaveBlockedReason);
+    }
+
     [Fact]
     public void TransferReportsMalformedDestinationBeforeItsMapIsValidated()
     {

@@ -35,7 +35,7 @@ En **Oldale-Rival**, selecciona el evento del rival y la ruta de salida. **Conne
 
 ## Control del mundo
 
-Edita la puerta, los actores y el fundido antes de **Transfer to map**. Continúa la escena en **Arrival**. El [ejemplo de Oldale](world-control.md) reproduce el flujo desde CLI y Studio.
+Edita la puerta, los actores y el fundido antes de **Transfer to map**. Continúa la escena en **Arrival**. En mapas adaptados, los selectores de actor incluyen los IDs heredados registrados en el mapa de la acción. En CLI, `project inspect` muestra `inheritedActors` con su script y motivo. Puedes dirigir esos actores en eventos y usar **Preview start** para estimar una posición que depende de la escena. Su definición e interacción siguen perteneciendo al mapa de origen. El [ejemplo de Oldale](world-control.md) reproduce el flujo desde CLI y Studio.
 
 ## Editar decisiones
 

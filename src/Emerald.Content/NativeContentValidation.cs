@@ -176,9 +176,11 @@ public static partial class NativeContentValidation
             if (map.CampaignBase is null || retained.Length > 64 - actors.Count)
                 error("inherited-actors", path, "Only registered campaign maps can retain actors, up to 64 actors in total.");
             foreach (var actor in Index(retained, x => x.Id, path, error).Values)
-                if (actors.ContainsKey(actor.Id) || actor.Script != "0x0" && !IsId(actor.Script) || !IsText(actor.Reason, 180))
+                if (actor.Id.Equals("PLAYER", StringComparison.OrdinalIgnoreCase) || actors.ContainsKey(actor.Id) ||
+                    actor.Script != "0x0" && !IsId(actor.Script) || !IsText(actor.Reason, 180))
                     error("inherited-actor", path + "/" + actor.Id, "Keep a distinct original actor, its script and the reason for retaining it.");
         }
+        var eventActors = map.EventActorIds().ToHashSet(StringComparer.Ordinal);
         var events = Index(map.Events, x => x.Id, $"{at}/events", error);
         var warps = Index(map.Warps, x => x.Id, $"{at}/warps", error);
         var occupied = new HashSet<NativePoint> { map.Spawn };
@@ -305,7 +307,7 @@ public static partial class NativeContentValidation
                 story.Flags is null || story.Flags.Any(flag => !IsCatalogId(flag ?? "", "FLAG_"))))
                 error("story", $"{at}/events/{entry.Id}", "Bind a campaign actor or step with valid campaign flag and variable IDs.");
             int budget = 128;
-            ValidateActions(entry.Actions, $"{at}/events/{entry.Id}", actors, trainers, error, 1, ref budget,
+            ValidateActions(entry.Actions, $"{at}/events/{entry.Id}", eventActors, trainers, error, 1, ref budget,
                 entry.Story is not null, starterContext: ChooseStarterAction.CanUse(map, entry), map, maps);
         }
     }
@@ -411,13 +413,13 @@ public static partial class NativeContentValidation
         });
     }
 
-    private static void ValidateActions(NativeAction[]? actions, string at, Dictionary<string, NativeActor> actors,
+    private static void ValidateActions(NativeAction[]? actions, string at, IReadOnlySet<string> actors,
         IReadOnlyDictionary<string, NativeTrainerDefinition> trainers,
         Action<string, string, string> error, int depth, ref int budget, bool story, bool starterContext, NativeMap map, NativeMap[] maps)
     {
         void CheckWalk(MoveActorAction? move, string location)
         {
-            if (move?.Actor is null || move.Actor != "PLAYER" && !actors.ContainsKey(move.Actor))
+            if (move?.Actor is null || move.Actor != "PLAYER" && !actors.Contains(move.Actor))
                 error("movement-actor", location, "Choose PLAYER or an actor on this map.");
             if (move?.ValidatePath() is { } issue)
                 error("movement-path", location, issue);
@@ -447,14 +449,14 @@ public static partial class NativeContentValidation
                         error("camera-move", location, "Choose a tile on the current map or a connected edge, and a duration from 0 to 3600 ticks.");
                     break;
                 case CameraFocusAction focus:
-                    if ((focus.Actor != "PLAYER" && (focus.Actor is null || !actors.ContainsKey(focus.Actor))) ||
+                    if ((focus.Actor != "PLAYER" && (focus.Actor is null || !actors.Contains(focus.Actor))) ||
                         focus.DurationTicks is < 0 or > CameraMoveAction.MaxDurationTicks)
                         error("camera-focus", location, "Choose an actor on this map and a duration from 0 to 3600 ticks.");
                     break;
                 case CameraRestoreAction:
                     break;
                 case SetActorPositionAction place:
-                    if (place.Actor != "PLAYER" && (place.Actor is null || !actors.ContainsKey(place.Actor)) ||
+                    if (place.Actor != "PLAYER" && (place.Actor is null || !actors.Contains(place.Actor)) ||
                         !IsActorPlacementValid(place, map, maps) ||
                         place.Facing is { } facing && !Enum.IsDefined(facing))
                         error("actor-position", location, "Choose a known actor, a valid map cell and a facing. The player requires walkable terrain. Connected placement requires an NPC within seven tiles of a walkable edge.");
@@ -474,7 +476,7 @@ public static partial class NativeContentValidation
                         error("world-transfer", location, "Place the transfer last and choose a walkable arrival on another map in this project.");
                         break;
                     }
-                    var arrivalActors = Index(destination.Actors ?? [], actor => actor.Id, location + "/arrival/actors", error);
+                    var arrivalActors = destination.EventActorIds().ToHashSet(StringComparer.Ordinal);
                     ValidateActions(warp.Arrival, location + "/arrival", arrivalActors, trainers, error, depth + 1,
                         ref budget, story, false, destination, maps);
                     break;
@@ -555,18 +557,18 @@ public static partial class NativeContentValidation
                         ValidateActions(failed, location + "/ifInsufficient", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 case EmoteAction emote:
-                    if (emote.Actor != "PLAYER" && (emote.Actor is null || !actors.ContainsKey(emote.Actor)))
+                    if (emote.Actor != "PLAYER" && (emote.Actor is null || !actors.Contains(emote.Actor)))
                         error("emote-actor", location + "/actor", $"Unknown expression target '{emote.Actor}'. Choose PLAYER or an actor on this map.");
                     if (emote.Expression != EmoteExpression.Exclamation)
                         error("emote-expression", location + "/expression", "Only the exclamation expression is supported.");
                     break;
-                case FacePlayerAction face when face.Actor is not null && actors.ContainsKey(face.Actor):
-                case RestoreFacingAction restore when restore.Actor is not null && actors.ContainsKey(restore.Actor):
+                case FacePlayerAction face when face.Actor is not null && actors.Contains(face.Actor):
+                case RestoreFacingAction restore when restore.Actor is not null && actors.Contains(restore.Actor):
                 case EndEventAction:
                 case CloseDialogueAction:
                 case JumpLedgeAction jump when Enum.IsDefined(jump.Direction) &&
                     (jump.Actor == "PLAYER" ? jump.TurnPlayerAfterTicks is null :
-                        jump.Actor is not null && actors.ContainsKey(jump.Actor) &&
+                        jump.Actor is not null && actors.Contains(jump.Actor) &&
                         jump.TurnPlayerAfterTicks is null or <= WaitAction.MaxTicks):
                 case SceneMusicAction music when music.Track is null || IsCatalogId(music.Track, "MUS_"):
                 case SayAction { TextId: null, Text: var text } when IsDialogue(text):
@@ -574,8 +576,8 @@ public static partial class NativeContentValidation
                 case SetFlagAction { Flag: var flag } when IsId(flag):
                 case SetVariableAction { Variable: var variable } when IsId(variable):
                 case FaceActorAction { Actor: var actor, Direction: var direction }
-                    when actor is not null && (actor == "PLAYER" || actors.ContainsKey(actor)) && Enum.IsDefined(direction):
-                case SetActorVisibleAction { Actor: var visible } when visible == "PLAYER" || visible is not null && actors.ContainsKey(visible):
+                    when actor is not null && (actor == "PLAYER" || actors.Contains(actor)) && Enum.IsDefined(direction):
+                case SetActorVisibleAction { Actor: var visible } when visible == "PLAYER" || visible is not null && actors.Contains(visible):
                 case HealPartyAction:
                     break;
                 case WaitAction wait:

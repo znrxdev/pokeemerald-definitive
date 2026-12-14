@@ -18,6 +18,11 @@ internal sealed class ScriptedPathPreview
         var start = new Vector2(origin.X, origin.Y);
         foreach (var step in previous)
         {
+            if (step is SetActorPositionAction place && place.Actor == actor)
+            {
+                start = new Vector2(place.Position.X, place.Position.Y);
+                continue;
+            }
             var action = step switch
             {
                 MoveActorAction move when move.Actor == actor => move,

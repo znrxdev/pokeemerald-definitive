@@ -5,12 +5,26 @@ namespace Emerald.Forge.Studio;
 
 public sealed partial class StudioMain
 {
+    private (string Id, string Name)[] EventActorChoices(bool includePlayer)
+    {
+        var ids = EventMap.EventActorIds();
+        if (includePlayer)
+            ids = ids.Prepend("PLAYER");
+        return ids.Select(id => (id, IsInheritedEventActor(id) ? Tr("{0} (inherited)").FormatWith(id) : id)).ToArray();
+    }
+
+    private bool IsInheritedEventActor(string id) => EventMap.InheritedActors?.Any(actor => actor.Id == id) == true;
+
     private OptionButton EventActorPicker(string selected, string name, HashSet<string>? reserved = null)
     {
         var picker = new OptionButton { Name = name, FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         picker.AddItem("PLAYER");
-        foreach (var npc in EventMap.Actors)
-            picker.AddItem(npc.Id);
+        foreach (string id in EventMap.EventActorIds())
+        {
+            picker.AddItem(id);
+            if (IsInheritedEventActor(id))
+                picker.GetPopup().SetItemTooltip(picker.ItemCount - 1, Tr("Inherited campaign actor"));
+        }
         picker.Select(-1);
         for (int i = 0; i < picker.ItemCount; i++)
         {
@@ -74,29 +88,25 @@ public sealed partial class StudioMain
         };
         preview.AddChild(route);
         var start = EstimateStart();
-        bool dynamicStart = _eventOriginal?.Story is not null;
+        bool storyStart = _eventOriginal?.Story is not null;
+        HBoxContainer? coordinates = null;
         SpinBox? startX = null, startY = null;
         var note = TextLabel("", 12, StudioTheme.Muted);
-        if (dynamicStart)
+        if (storyStart || map.InheritedActors is { Length: > 0 })
         {
             // Un guion de entrada puede colocar al actor en otra casilla. La estimación nunca modifica el proyecto.
-            var coordinates = Row(4);
+            coordinates = Row(4);
             preview.AddChild(coordinates);
             coordinates.AddChild(RouteLabel("Preview start"));
             startX = Axis("X", start.X, map.Width);
             startY = Axis("Y", start.Y, map.Height);
             coordinates.AddChild(startX);
             coordinates.AddChild(startY);
-            note.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            coordinates.AddChild(note);
         }
-        else
-        {
-            note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            note.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
-            note.CustomMinimumSize = new Vector2(0, 34);
-            preview.AddChild(note);
-        }
+        note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        note.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+        note.CustomMinimumSize = new Vector2(0, 34);
+        preview.AddChild(note);
 
         var timing = Row(7);
         _eventProperties.AddChild(timing);
@@ -194,7 +204,9 @@ public sealed partial class StudioMain
 
         SpinBox Axis(string axis, int position, int size) => new()
         {
-            Name = "Preview" + axis, Prefix = axis, MaxValue = size - 1, Value = position,
+            Name = "Preview" + axis, Prefix = axis,
+            MinValue = -SetActorPositionAction.MaxConnectedDepth,
+            MaxValue = size + SetActorPositionAction.MaxConnectedDepth - 1, Value = position,
             CustomMinimumSize = new Vector2(82, 0),
             TooltipText = Tr("Preview only. A map event may change the actual starting tile.")
         };
@@ -247,14 +259,19 @@ public sealed partial class StudioMain
                 (reserved is null ? 252 : 294) + (edge.Visible ? 38 : 0));
             total.Text = Tr("Route · {0} / {1} tiles · {2}").FormatWith(distance, MoveActorAction.MaxSteps, TickDuration(move.DurationTicks));
             speed.TooltipText = Tr("{0} ticks per tile").FormatWith(move.TicksPerTile);
-            if (startX is not null && startY is not null)
+            bool dynamicStart = storyStart || IsInheritedEventActor(actor.Text);
+            if (coordinates is not null)
+                coordinates.Visible = dynamicStart;
+            if (dynamicStart && startX is not null && startY is not null)
                 start = new((int)startX.Value, (int)startY.Value);
             path.Project(map, start, segments, move.ConnectedMap);
             edgeState.Text = path.CrossesEdge ? Tr("Crosses edge · verify in game")
                 : path.AtBoundary ? Tr("Reaches boundary") : Tr("Inside map");
             note.TooltipText = path.Warning is { } warning ? Tr(warning) : actor.Text == "PLAYER"
                 ? Tr("Estimate from spawn. The player's actual starting tile depends on the trigger.")
-                : Tr("Estimated from placement and earlier moves. Test collisions with Build & Play.");
+                : IsInheritedEventActor(actor.Text)
+                    ? Tr("Inherited actors may start at a different position. Set a preview start or use an earlier placement action.")
+                    : Tr("Estimated from placement and earlier moves. Test collisions with Build & Play.");
             note.Text = dynamicStart ? path.Warning is null ? Tr("Estimate") : Tr("Check terrain") : note.TooltipText;
             note.AddThemeColorOverride("font_color", path.Warning is null ? StudioTheme.Muted : StudioTheme.Error);
             route.QueueRedraw();

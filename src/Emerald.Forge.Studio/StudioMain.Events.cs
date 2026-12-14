@@ -332,7 +332,8 @@ public sealed partial class StudioMain
     {
         NativeAction[] actions = CurrentEventActions();
         var kind = (EventActionKind)_eventActionType.GetSelectedId();
-        if (kind is EventActionKind.ParallelMovement or EventActionKind.FacePlayer or EventActionKind.RestoreFacing && EventMap.Actors.Length == 0)
+        string? firstNpc = EventMap.EventActorIds().FirstOrDefault();
+        if (firstNpc is null && kind is (EventActionKind.ParallelMovement or EventActionKind.FacePlayer or EventActionKind.RestoreFacing))
         {
             EventError(Tr("Add a map actor before using this action."));
             return;
@@ -348,7 +349,7 @@ public sealed partial class StudioMain
             EventActionKind.ChooseStarter => new ChooseStarterAction(),
             EventActionKind.CloseDialogue => new CloseDialogueAction(),
             EventActionKind.CameraMove => new CameraMoveAction(EventMap.Spawn),
-            EventActionKind.CameraFocus => new CameraFocusAction(EventMap.Actors.FirstOrDefault()?.Id ?? "PLAYER"),
+            EventActionKind.CameraFocus => new CameraFocusAction(firstNpc ?? "PLAYER"),
             EventActionKind.CameraRestore => new CameraRestoreAction(),
             EventActionKind.PositionActor => new SetActorPositionAction("PLAYER", EventMap.Spawn),
             EventActionKind.Door => new DoorAction(FirstDoorTile(EventMap), true),
@@ -362,13 +363,13 @@ public sealed partial class StudioMain
             EventActionKind.CheckVariable => new IfVariableAction("", 0, []),
             EventActionKind.CheckFacing => new IfVariableAction("$playerFacing", 1, []),
             EventActionKind.FaceActor => new FaceActorAction("PLAYER", NativeFacing.Down),
-            EventActionKind.FacePlayer => new FacePlayerAction(EventMap.Actors[0].Id),
-            EventActionKind.RestoreFacing => new RestoreFacingAction(EventMap.Actors[0].Id),
+            EventActionKind.FacePlayer => new FacePlayerAction(firstNpc!),
+            EventActionKind.RestoreFacing => new RestoreFacingAction(firstNpc!),
             EventActionKind.Emote => new EmoteAction("PLAYER", EmoteExpression.Exclamation),
             EventActionKind.MoveActor => NewWalk("PLAYER"),
-            EventActionKind.ParallelMovement => new ParallelMovementAction([NewWalk(EventMap.Actors[0].Id), NewWalk("PLAYER")]),
+            EventActionKind.ParallelMovement => new ParallelMovementAction([NewWalk(firstNpc!), NewWalk("PLAYER")]),
             EventActionKind.Wait => new WaitAction(SimulationHz / 2),
-            EventActionKind.SetActorVisible => new SetActorVisibleAction("", true),
+            EventActionKind.SetActorVisible => new SetActorVisibleAction(firstNpc ?? "PLAYER", true),
             EventActionKind.TrainerBattle => new TrainerBattleAction("", ""),
             EventActionKind.CheckTrainerDefeated => new IfTrainerDefeatedAction("", []),
             EventActionKind.CampaignBattle => new CampaignBattleAction("", ""),
@@ -492,7 +493,7 @@ public sealed partial class StudioMain
                     CameraMoveAction.MaxDurationTicks);
                 break;
             case CameraFocusAction focus:
-                EventChoice("Actor", EventMap.Actors.Select(a => a.Id).Prepend("PLAYER").Select(id => (id, id)).ToArray(),
+                EventChoice("Actor", EventActorChoices(includePlayer: true),
                     focus.Actor, value => UpdateEventAction<CameraFocusAction>(index, action => action with { Actor = value }));
                 EventNumber("Duration (ticks)", checked((ushort)focus.DurationTicks), 0,
                     ticks => UpdateEventAction<CameraFocusAction>(index, action => action with { DurationTicks = ticks }),
@@ -553,18 +554,17 @@ public sealed partial class StudioMain
                 AddEventBranches(index, EventBranchKind.Then, EventBranchKind.Otherwise);
                 break;
             case FaceActorAction face:
-                EventChoice("Actor", new[] { "PLAYER" }.Concat(EventMap.Actors.Select(actor => actor.Id))
-                    .Select(id => (id, id)).ToArray(), face.Actor,
+                EventChoice("Actor", EventActorChoices(includePlayer: true), face.Actor,
                     value => UpdateEventAction<FaceActorAction>(index, action => action with { Actor = value }));
                 EventChoice("Direction", Enum.GetValues<NativeFacing>().Select(facing => (facing, Tr(facing.ToString()))).ToArray(), face.Direction,
                     value => UpdateEventAction<FaceActorAction>(index, action => action with { Direction = value }));
                 break;
             case FacePlayerAction turn:
-                EventChoice("Actor", EventMap.Actors.Select(npc => (npc.Id, npc.Id)).ToArray(), turn.Actor,
+                EventChoice("Actor", EventActorChoices(includePlayer: false), turn.Actor,
                     value => UpdateEventAction<FacePlayerAction>(index, action => action with { Actor = value }));
                 break;
             case RestoreFacingAction turn:
-                EventChoice("Actor", EventMap.Actors.Select(npc => (npc.Id, npc.Id)).ToArray(), turn.Actor,
+                EventChoice("Actor", EventActorChoices(includePlayer: false), turn.Actor,
                     value => UpdateEventAction<RestoreFacingAction>(index, action => action with { Actor = value }));
                 break;
             case EmoteAction emote:
@@ -580,16 +580,8 @@ public sealed partial class StudioMain
                 BuildWaitEditor(index, wait);
                 break;
             case SetActorVisibleAction visible:
-                string[] visibleActors = EventMap.Actors.Select(actor => actor.Id).Prepend("PLAYER").ToArray();
-                if (visibleActors.Length > 0)
-                    EventChoice("Actor", visibleActors.Select(id => (id, id)).ToArray(), visible.Actor,
-                        value => UpdateEventAction<SetActorVisibleAction>(index, action => action with { Actor = value }));
-                else
-                {
-                    EventText("Actor ID", visible.Actor,
-                        value => UpdateEventAction<SetActorVisibleAction>(index, action => action with { Actor = value }));
-                    _eventProperties.AddChild(TextLabel("Add a map actor before using this action.", 12, StudioTheme.Muted));
-                }
+                EventChoice("Actor", EventActorChoices(includePlayer: true), visible.Actor,
+                    value => UpdateEventAction<SetActorVisibleAction>(index, action => action with { Actor = value }));
                 EventBoolean("Actor visible", visible.Visible,
                     value => UpdateEventAction<SetActorVisibleAction>(index, action => action with { Visible = value }));
                 break;
