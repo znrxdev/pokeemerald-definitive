@@ -23,21 +23,43 @@ $m = 'MAP_FORGE_CREEK'
 
 La opción `--draft` deja dos requisitos en 2 para practicar. Sin ella se crea directamente el resultado jugable. El generador parte de `demo ranger-trial`, asigna una identidad propia a la copia nueva e instala [la entrega](../../content/authored/events/creekside-delivery.json) y [la restricción](../../content/authored/events/creekside-access.json) sobre [la prueba de Vale](../../content/authored/events/creekside-first-aid.json) mediante la CLI.
 
-1. Abre el proyecto en Studio. En **Events → Edit events… → guide**, abre la rama **Otherwise** de la primera condición. Cambia el mínimo de Potion a 1 y el texto del primer diálogo de éxito a «A POTION! Thank you!». Comprueba **Undo** y **Redo**.
+1. Abre el proyecto en Studio. En **Events → Edit events… → guide**, abre la rama **Otherwise** de la primera condición. Cambia el mínimo de Potion a 1. En la rama **Then**, abre la opción **yes** de la pregunta y cambia el diálogo de entrega a «A POTION! Thank you!». Comprueba **Undo** y **Redo**.
 2. En **ranger-trial** cambia el mínimo de medallas a 1 dentro de **Not → All**. Conserva los requisitos de Great Ball y entrega. Aplica los eventos, guarda, reabre y valida.
 3. Inspecciona el documento desde la CLI. Para editar otra rama sin sustituir el evento usa su ruta de índices desde cero. Esta prueba previa no escribe cambios.
 
 ```powershell
 & $forge map event $m guide --project $p --json
 $rev = (& $forge project inspect --project $p --json | ConvertFrom-Json).result.fingerprint
-& $forge map set-dialogue $m guide 0/otherwise/0/then/2/ifInsufficient/0 'Please bring a POTION.' --project $p --dry-run --expected-hash $rev
+& $forge map set-dialogue $m guide '0/otherwise/0/then/0/option:yes/2/ifInsufficient/0' 'Please bring a POTION.' --project $p --dry-run --expected-hash $rev
 & $forge world validate --project $p
 & $forge content build --project $p --output .artifacts/delivery-package
 ```
 
 Para una prueba manual usa `map playtest MAP_FORGE_CREEK --project $p --game $game` con la ruta del ejecutable en `$game`. Para automatización usa [el escritorio privado](../../BUILD-AND-RUN.md) y el paquete compilado. Al recargar omite la posición forzada.
 
-En Creekside entra al taller por (6,3) y habla con el encargado para conseguir una Potion. Habla con la guía en (5,6). Se consume una Potion al confirmar el diálogo y se concede una Great Ball. Si falta sitio se registra `reward-pending` y puedes volver a reclamarla sin entregar otra Potion. Una entrega completada no se repite. El acceso a la prueba de Vale en (7,6) y (8,6) exige la entrega, una medalla y una Great Ball. La comprobación no consume la bola. El rechazo hace retroceder al jugador. Esta restricción cubre la prueba, no el mapa completo.
+En Creekside entra al taller por (6,3) y habla con el encargado para conseguir una Potion. Habla con la guía en (5,6) y responde **Yes** para entregar una Potion y obtener una Great Ball. **No** y cancelar conservan el objeto y la bandera de progreso. Si falta sitio se registra `reward-pending` y puedes volver a reclamar la recompensa sin entregar otra Potion. Una entrega completada no se repite. El acceso a la prueba de Vale en (7,6) y (8,6) exige la entrega, una medalla y una Great Ball. La comprobación no consume la bola. El rechazo hace retroceder al jugador antes de activar la prueba.
+
+## Definir una pregunta en un evento
+
+Envía el documento de evento completo con `map put-event MAP EVENT.json`. Cada opción tiene un ID, texto de menú y acciones de evento. `cancelOption` referencia el ID de una opción. Si se omite, la pregunta requiere una selección. Para editar un diálogo existente usa un segmento `option:<id>` en la ruta de `map set-dialogue`. La rama se identifica por ID incluso tras cambiar el orden de las opciones. `catalog contracts --json` muestra los campos y límites actuales.
+
+```json
+{
+  "id": "trail-directions",
+  "actions": [
+    {
+      "action": "choice",
+      "prompt": "Which trail?",
+      "cancelOption": "stay",
+      "options": [
+        {"id": "pond", "text": "Pond", "actions": [{"action": "say", "text": "Follow the water."}]},
+        {"id": "forest", "text": "Forest", "actions": [{"action": "say", "text": "Follow the trees."}]},
+        {"id": "stay", "text": "Stay here", "actions": []}
+      ]
+    }
+  ]
+}
+```
 
 ## Editar la entrada de Oldale
 
@@ -64,6 +86,8 @@ Todas las filas admiten JSON directo. La validación compartida controla el docu
 | if, all, any, not, inventario, medallas, bandera, variable y entrenador derrotado | Sí | Events | map put-event | 8 niveles, 64 nodos por condición, grupos no vacíos |
 | ifFlag, ifVariable, ifTrainerDefeated, setFlag, setVariable | Sí | Events | map put-event | Se conservan los formatos anteriores |
 | giveItem, removeItem, healParty | Sí | Events | map put-event | Cantidad positiva. La rama de insuficiencia termina el evento |
+| choice | Sí | Events | map put-event, map set-dialogue con option:<id> | De dos a cinco opciones con IDs únicos. Cancelar usa la opción configurada |
+| chooseStarter | Sí | Events | map put-event | Disponible en la interacción nativa con la mochila de Ruta 101. Usa el selector y los resultados de campaña vigentes |
 | trainerBattle, awardBadge, equipo local y detección | Sí | Events, Battles, Actors | project put-trainer, map put-actor, map put-event | Equipo individual. Medalla condicionada a victoria |
 | campaignBattle | Sí | Events | map put-event, catalog trainers | Equipo integrado por símbolo, sin redefinirlo |
 | onTransition | Sí | Editor de entrada | map entry | Mapa adaptado, posiciones y símbolos válidos. Se conserva la tabla de callbacks |

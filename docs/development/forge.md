@@ -33,6 +33,10 @@ Esta escena corta se puede usar en una copia del evento. En el ejemplo instalado
 
 En **Oldale-Rival**, selecciona el evento del rival y la ruta de salida. **Connected map** permite elegir un vecino registrado. Para conexiones externas del mapa adaptado escribe `MAP_ROUTE101`. La vista previa local no certifica las casillas del mapa vecino. Compruébalas en el juego. Para girar sin caminar, establece la orientación final, limpia la conexión y elimina el último segmento. El disparador automático requiere el estado de campaña posterior al encuentro de Ruta 103. Abrir el proyecto no modifica ese progreso.
 
+## Editar decisiones
+
+Usa **Choice** en el editor de eventos para definir la pregunta, sus opciones y la respuesta al cancelar. Entra en una opción para editar su rama. Consulta el [recorrido interactivo](interactive.md) para probar la entrega y la selección del inicial.
+
 ## Editar requisitos, entregas y entradas
 
 En **Events → Edit events…** añade **If condition**. Los grupos **All**, **Any** y **Not** combinan requisitos. Usa **Remove item** para consumir un objeto y **Not enough items** para la respuesta si falta cantidad. Esa rama termina el evento antes de continuar con una recompensa. El ejemplo de Creekside protege el encuentro con Vale mediante una insignia, una Great Ball y la entrega registrada. La ruta sigue abierta para la exploración.

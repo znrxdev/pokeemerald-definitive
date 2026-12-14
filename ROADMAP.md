@@ -2,9 +2,16 @@
 
 La recuperación usa como base la versión existente de Pokémon Esmeralda Edición Definitiva y su entrada `BootHost.tscn`. Conserva el recorrido aceptado hasta Scott en Petalburg y las extensiones del Sendero del Estuario, Férrica, Survey Trail y Survey Camp. [Commit de referencia](https://github.com/znrxdev/pokeemerald-definitive/commit/4909f2599851fcdfd382c232ae1a6cc70e5e42cf) · [Continuidad](docs/continuity/2026-11-28/README.md)
 
+## Forge Campaign Ready
+
+- **Interacción.** Las elecciones, sus ramas y la selección inicial ya se editan en Forge. Amplía adquisición y consultas de equipo cuando una entrega de campaña las necesite.
+- **Control del mundo.** Prioriza colocación validada, fundidos y traslado a una casilla registrada para sustituir la escena vinculada de rescate.
+- **Servicios y compatibilidad.** Conserva el resultado del rescate y la propiedad del inicial al migrar la salida y el laboratorio. Repite la carga de partidas anteriores y elimina rutas históricas después de verificar sus consumidores.
+- **Conversión y producción.** Revisa los programas por zona con el inventario de capacidades. Cataloga los recursos necesarios y monta el siguiente tramo jugable con sus mapas, eventos y guardados. [Capacidades y dependencias](docs/development/interactive.md)
+
 ## Pendientes del proyecto
 
-- **Campaña editable.** La entrada de Oldale y Ruta 103, ambos encuentros con el rival y tres conversaciones de las rutas usan datos nativos. Quedan la mochila de Ruta 101, actores heredados y servicios vinculados. Mantén las conexiones aceptadas y las tablas de entrada hasta verificar sus sustitutos.
+- **Campaña editable.** La entrada de Oldale y Ruta 103, ambos encuentros con el rival y tres conversaciones de las rutas usan datos nativos. La mochila de Ruta 101 declara la selección del inicial y conserva su secuencia vinculada. Quedan la colocación, el traslado al laboratorio, la entrega del inicial y servicios vinculados. Mantén las conexiones aceptadas y las tablas de entrada hasta verificar sus sustitutos.
 - **Recorridos.** Añade en Studio la inspección de las condiciones de entrada y las posiciones dinámicas. Valida la vista previa del terreno vecino y estudia entradas desde otro mapa cuando lo requiera una escena concreta.
 
 - **Mantenibilidad.** El arranque del campo separa la elección de sesión, la carga de mapas y la presentación. Queda revisar las fases de menús, empezando por las transiciones entre la pausa y sus submenús, y organizar las herramientas de edición de Studio. [Guía](docs/development/README.md) · [Deuda técnica](docs/development/mantenibilidad.md)

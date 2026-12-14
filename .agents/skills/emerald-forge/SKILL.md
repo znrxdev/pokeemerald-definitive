@@ -5,6 +5,7 @@ description: Crea, edita e inspecciona mapas, atlas y eventos nativos con Emeral
 
 # Emerald Forge
 
+- Usa el ID de la opción para direccionar una rama interactiva desde CLI. Verifica editar, reordenar, deshacer, reabrir y jugar el mismo paquete.
 - Comprueba condiciones, ramas y cambios de entrada con el ciclo CLI → Studio → CLI → juego. Actualiza la matriz de autoría cuando añadas un contrato de contenido.
 - Prueba Actor expression antes y después del grupo. Un giro sin desplazamiento requiere orientación final. Valida el mapa vecino en el juego cuando Studio solo conoce el ID externo.
 - En grupos de movimiento edita un participante, modifica el tiempo y revisa la ruta en el mapa. Guarda, reabre y prueba el paquete con el ejecutable exportado. Verifica tanto un inicio nuevo con las posiciones de entrada como una recarga asentada. Mantén las opciones de velocidad, espera y orientación en el inspector de la acción.
