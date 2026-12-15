@@ -1,4 +1,4 @@
-using System.Text.Json;
+using Emerald.Content;
 namespace Emerald.World;
 
 public sealed record FanfareSnapshot067(long Sequence,string ExecutionId,string Identity,int RemainingTicks,bool TaskActive,string LogicalStatus,string PlaybackStatus);
@@ -6,21 +6,12 @@ public sealed record FanfareSnapshot067(long Sequence,string ExecutionId,string 
 /// <summary>Source task lifetime is independent of presentation playback.</summary>
 public sealed class SourceFanfareService067
 {
-    private sealed record Rules(int Schema,Dictionary<string,int> Durations);
-    private static readonly Rules Data=Load();
-    private static Rules Load()
-    {
-        using var stream=typeof(SourceFanfareService067).Assembly.GetManifestResourceStream("Emerald.World.Data.fanfare-rules-067.json")??throw new InvalidDataException("Fanfare source rules missing.");
-        var rules=JsonSerializer.Deserialize<Rules>(stream)??throw new InvalidDataException("Empty fanfare rules.");
-        if(rules.Schema!=1||rules.Durations.Values.Any(v=>v<=0))throw new InvalidDataException("Invalid fanfare duration catalog.");
-        return rules;
-    }
     private long _sequence,_tick=-1;
     public FanfareSnapshot067? Snapshot {get;private set;}
-    public static bool Supports(string identity)=>Data.Durations.ContainsKey(identity);
+    public static bool Supports(string identity)=>FanfareCatalog.Supports(identity);
     public void Play(string execution,string identity)
     {
-        if(!Data.Durations.TryGetValue(identity,out int duration))throw new NotSupportedException("Unimported source fanfare: "+identity);
+        if(!FanfareCatalog.TryGetDuration(identity,out int duration))throw new NotSupportedException("Unimported source fanfare: "+identity);
         if(Snapshot is{TaskActive:true} active&&active.ExecutionId!=execution)throw new InvalidOperationException("Fanfare task belongs to another event.");
         Snapshot=new(++_sequence,execution,identity,duration,true,"RUNNING","REQUESTED; presentation resolves playback");
     }

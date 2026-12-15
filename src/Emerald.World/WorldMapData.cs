@@ -34,6 +34,7 @@ public sealed record WorldMap(string Id,string Name,int Width,int Height,
     public string? AuthoredPackageId { get; init; }
     // Continúa usando las reglas de puertas, guiones y guardado del mapa importado.
     public string? AdaptedByPackage { get; init; }
+    public SourceMapScriptDefinition? AuthoredLifecycle { get; init; }
     public string? AuthoredMusic { get; init; }
     private readonly NativeShop? _shop;
     private readonly IReadOnlyDictionary<string, IReadOnlyList<ItemId>>? _stock;

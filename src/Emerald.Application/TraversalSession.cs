@@ -96,6 +96,7 @@ public sealed partial class TraversalSession : IEventWarpService
     public TraversalSession(WorldMapCatalogue catalogue, string map = "MAP_LITTLEROOT_TOWN", ushort x = 10, ushort y = 10, Facing facing = Facing.Down, IReadOnlyDictionary<string, int>? diagnosticVariables = null, EventContentCatalog? eventContent = null, Func<WorldMap, WarpResourceStatus>? warpResources = null, InteriorStartupState? startup = null, ApplicationGameState? gameState = null, TrainerCampaignConfiguration098? trainers = null, NewGameInitialization? newGame = null, IReadOnlyList<SourceMapScriptDefinition>? mapScripts = null, SourceDoorCatalog? doors = null, GameOptions? options = null, bool deferLifecycle = false, WorldClock? clockState = null)
     {
         _mapScripts = mapScripts;
+        mapScripts = MapLifecycleSession.Bind(catalogue, mapScripts);
         _doors = doors;
         _options = options;
         _persistentContent = eventContent;

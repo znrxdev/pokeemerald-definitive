@@ -24,7 +24,7 @@ public sealed partial class StudioMain
             await SelectWorkspaceProof(Workspace.Events);
             await Click(_editEvents.GetGlobalRect().GetCenter());
             Require(EventDialogOpen, "Could not open Events.");
-            int row = Enumerable.Range(0, _eventPicker.ItemCount).Single(i => _eventPicker.GetItemText(i) == "ranger-trial");
+            int row = Enumerable.Range(0, _eventPicker.ItemCount).Single(i => EventPickerId(i) == "ranger-trial");
             await Click(EventItem(_eventPicker, row));
             _eventActionList.Select(4);
             _eventActionList.EnsureCurrentIsVisible();
@@ -148,7 +148,7 @@ public sealed partial class StudioMain
         await NextFrame();
         await SelectWorkspaceProof(Workspace.Events);
         await Click(_editEvents.GetGlobalRect().GetCenter());
-        int row = Enumerable.Range(0, _eventPicker.ItemCount).Single(i => _eventPicker.GetItemText(i) == id);
+        int row = Enumerable.Range(0, _eventPicker.ItemCount).Single(i => EventPickerId(i) == id);
         await Click((Vector2)_eventDialog.Position + _eventPicker.GetGlobalRect().Position + _eventPicker.GetItemRect(row).GetCenter());
         Require(_eventRemove.Disabled, "Campaign trigger lost its event.");
         int group = Array.FindLastIndex(CurrentEventActions(), action => action is ParallelMovementAction);

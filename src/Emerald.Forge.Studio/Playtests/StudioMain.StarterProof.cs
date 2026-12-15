@@ -14,6 +14,39 @@ public sealed partial class StudioMain
         {
             string evidence = PrivateEvidence(args);
             string copy = CopyProofProject(path, evidence);
+            if (args.Contains("--lab-events"))
+            {
+                const string lab = "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB";
+                const string reward = "LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedexEvent";
+                LoadNative(copy, lab);
+                await NextFrame();
+                await SelectWorkspaceProof(Workspace.Events);
+                ShowEvent(null);
+                int row = Enumerable.Range(0, _eventPicker.ItemCount)
+                    .Single(i => _eventPicker.GetItemText(i) == "GivePokedexEvent");
+                _eventPicker.Select(row);
+                _eventPicker.EmitSignal(ItemList.SignalName.ItemSelected, row);
+                await NextFrame();
+                Require(_activationPhase.Selected == 2 && _activationVariable.Text == "VAR_BIRCH_LAB_STATE" &&
+                    _activationValue.Value == 4, "Missing frame activation.");
+                await Inspect<UnlockPokedexAction>();
+                await Capture(Path.Combine(evidence, "lab-reward.png"));
+                _activationValue.Value = 6;
+                ApplyEventDraft();
+                Require(Dirty && !EventDialogOpen, $"Cannot apply activation. {_eventNotice.Text}");
+                await Click(_save.GetGlobalRect().GetCenter());
+                Require(!Dirty, "Cannot save activation.");
+                LoadNative(copy, lab);
+                await NextFrame();
+                string folder = Path.Combine(evidence, "lab-package");
+                ForgeWorkspace.Build(_source!, folder);
+                var built = NativePackage.Open(Path.Combine(folder, NativeContentJson.PackageFileName));
+                var edited = ForgeWorkspace.Map(built.Project, lab).Events.Single(e => e.Id == reward);
+                Require(edited.Story?.Activation?.Value == 6, "Activation edit did not survive compilation.");
+                GD.Print("STUDIO_LAB PASS");
+                GetTree().Quit();
+                return;
+            }
             LoadNative(copy, mapId);
             await NextFrame();
             await SelectWorkspaceProof(Workspace.Events);

@@ -13,6 +13,7 @@ public partial class TraversalHost
     private bool _wildRight, _wildFinishing, _wildSeen, _wildCaptured;
     private readonly List<object> _wildProof = [];
     private bool _wildProbeInitialized;
+    private readonly PostRivalLabReplay006 _labReplay = new();
     private Route103Replay? _routePlan;
     private bool _rivalCaptured;
 
@@ -47,6 +48,25 @@ public partial class TraversalHost
             if (_session.GameState.IdentityOrigin != PlayerIdentityOrigin001.RestoredV2 || _session.Party.Count == 0)
                 throw new InvalidOperationException("Expected a disk campaign, without identity/party injection.");
             FinishWildValidation();
+            return;
+        }
+        if (_wildProbe == "lab")
+        {
+            if (_labReplay.Complete(_session))
+            {
+                if (_session.GameState.Inventory.Count(ItemId.PokeBall) != 5 ||
+                    _session.GameState.CampaignServices005?.Acquisition006?.Pokedex?.Obtained != true)
+                    throw new InvalidOperationException("Missing laboratory rewards.");
+                FinishWildValidation();
+                return;
+            }
+            var step = _labReplay.Decide(_session);
+            Inject(step.Direction?.ToString());
+            if (tick % 6 == 0)
+            {
+                if (step.BattleCommand is { } move) PressBattleCommand(move);
+                else if (step.Confirm || step.Interact) TrainerProofKey(Key.Z);
+            }
             return;
         }
         if (_wildProbe == "route103")

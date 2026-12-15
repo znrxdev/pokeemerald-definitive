@@ -29,7 +29,10 @@ public static partial class NativeWorldAdapter
             {
                 var source = integrated.GetValueOrDefault(map.Id);
                 integrated[map.Id] = AdaptCampaignMap(source, map, authored,
-                    campaign, revisions, maps);
+                    campaign, revisions, maps) with
+                {
+                    AuthoredLifecycle = CompileLifecycle(map, project.Id, packageFingerprint)
+                };
                 if (map.OnTransition is { } entryRules)
                     programs.Add(CompileEntry(map, entryRules, project.Id, packageFingerprint));
                 foreach (var center in map.Events.Where(entry => entry.PokemonCenter is not null))
@@ -99,7 +102,8 @@ public static partial class NativeWorldAdapter
     }
 
     public static string FlagKey(string id) => "FLAG_FORGE_" + id;
-    private static string PokemonGiftKey(string package, string receipt) => $"forge:pokemon:{package}:{receipt}";
+    private static string PokemonGiftKey(string package, string receipt) =>
+        receipt.Contains(':') ? $"forge:pokemon:{receipt}" : $"forge:pokemon:{package}:{receipt}";
     public static string VariableKey(string id) => "VAR_FORGE_" + id;
     public static string AuthoredTrainerKey(string package, string id) => $"forge:{package}:trainer:{id}";
     private static string TrainerDefeatFlag(string package, string id) => $"FLAG_FORGE_TRAINER_{package}:{id}";
@@ -259,7 +263,7 @@ public static partial class NativeWorldAdapter
                     LowerPokemonAction(new(EventOpCode.AuthoredGivePokemon, PokemonGiftKey(package, pokemon.Receipt),
                         pokemon.Species, Value2: pokemon.Level), pokemon.IfUnavailable);
                     break;
-                case NicknamePokemonAction nickname when NativeContentValidation.IsId(nickname.Receipt):
+                case NicknamePokemonAction nickname when NativeContentValidation.IsPokemonReceipt(nickname.Receipt):
                     LowerPokemonAction(new(EventOpCode.AuthoredNicknamePokemon, PokemonGiftKey(package, nickname.Receipt)),
                         nickname.IfUnavailable);
                     break;
@@ -320,7 +324,11 @@ public static partial class NativeWorldAdapter
                 case CampaignMessageAction message when story is not null:
                     if (!message.TextId.StartsWith(map.CampaignBase + "_Text_", StringComparison.Ordinal))
                         throw new InvalidDataException($"{origin}: invalid campaign text ID {message.TextId}.");
-                    operations.Add(new(EventOpCode.Message, message.TextId));
+                    operations.Add(new(EventOpCode.Message, message.TextId)
+                    {
+                        SpeciesBinding = message.SpeciesReceipt is { } receiptId
+                            ? new(PokemonGiftKey(package, receiptId), message.RecoverSoleMember) : null
+                    });
                     break;
                 case SayAction { TextId: { } id } line when story is not null:
                     if (!id.StartsWith(map.CampaignBase + "_Text_", StringComparison.Ordinal))
@@ -398,7 +406,7 @@ public static partial class NativeWorldAdapter
                     if (item.Receipt is not null)
                     {
                         operations.Add(new(EventOpCode.PlayFanfare, "MUS_OBTAIN_ITEM"));
-                        operations.Add(new(EventOpCode.Message, "gText_ObtainedTheItem", 1));
+                        operations.Add(new(EventOpCode.Message, item.Quantity == 1 ? "gText_ObtainedTheItem" : "gText_ObtainedTheItems", 1));
                         operations.Add(new(EventOpCode.Delay, Value: 10));
                         operations.Add(new(EventOpCode.WaitFanfare));
                         operations.Add(new(EventOpCode.Message, "gText_PutItemInPocket"));
@@ -406,10 +414,19 @@ public static partial class NativeWorldAdapter
                     int skipFull = operations.Count;
                     operations.Add(new(EventOpCode.Jump));
                     operations[give] = operations[give] with { Target = Address(operations.Count) };
-                    if (item.Receipt is not null)
+                    if (item.Receipt is not null && item.IfFull is not [CampaignMessageAction, ..])
                         operations.Add(new(EventOpCode.Message, "gText_TooBadBagIsFull"));
                     Lower(item.IfFull ?? [], operations, dialogues, package, eventKey, origin + "/ifFull", fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
                     operations[skipFull] = new(EventOpCode.Jump, Address(operations.Count));
+                    break;
+                case UnlockPokedexAction:
+                    operations.Add(new(EventOpCode.GrantPokedex));
+                    break;
+                case FanfareAction fanfare:
+                    operations.Add(new(EventOpCode.PlayFanfare, fanfare.Track));
+                    break;
+                case WaitFanfareAction:
+                    operations.Add(new(EventOpCode.WaitFanfare));
                     break;
                 case HealPartyAction:
                     operations.Add(new(EventOpCode.AuthoredHealParty));
@@ -518,9 +535,10 @@ public static partial class NativeWorldAdapter
 
         void LowerChoice(ChoiceAction choice)
         {
-            operations.Add(new(EventOpCode.Message, AddDialogue(choice.Prompt, "choice")));
-            int input = operations.Count;
-            operations.Add(new(EventOpCode.Choice));
+            int question = operations.Count;
+            operations.Add(new(EventOpCode.Message, choice.TextId ?? AddDialogue(choice.Prompt, "choice")));
+            int input = ReserveInput();
+            int? repeatInput = null;
             var options = new List<EventChoiceOption>(choice.Options.Length);
             var exits = new List<int>(choice.Options.Length);
             int? cancel = null;
@@ -530,10 +548,45 @@ public static partial class NativeWorldAdapter
                 options.Add(new(option.Text, operations.Count));
                 Lower(option.Actions, operations, dialogues, package, eventKey, origin + "/option:" + option.Id,
                     fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
+                // A repeat always suspends for a new answer. The branches are compiled only once.
+                if (option.Id == choice.RepeatOption)
+                {
+                    if (choice.RepeatTextId is { } repeat)
+                    {
+                        operations.Add(new(EventOpCode.Message, repeat));
+                        repeatInput = ReserveInput();
+                    }
+                    else operations.Add(new(EventOpCode.Jump, Address(question)));
+                    continue;
+                }
                 exits.Add(operations.Count);
                 operations.Add(new(EventOpCode.Jump));
             }
-            operations[input] = operations[input] with { Menu = new(options.ToArray(), cancel) };
+            BindInput(input);
+            if (repeatInput is { } second) BindInput(second);
+
+            int ReserveInput()
+            {
+                int offset = operations.Count;
+                operations.Add(new(EventOpCode.Choice, choice.YesNo ? "VAR_RESULT" : ""));
+                if (choice.YesNo)
+                {
+                    operations.Add(new(EventOpCode.BranchIf));
+                    operations.Add(new(EventOpCode.Jump));
+                }
+                return offset;
+            }
+
+            void BindInput(int offset)
+            {
+                if (choice.YesNo)
+                {
+                    operations[offset + 1] = new(EventOpCode.BranchIf, "VAR_RESULT", 1, Address(options[0].Target));
+                    operations[offset + 2] = new(EventOpCode.Jump, Address(options[1].Target));
+                }
+                else operations[offset] = operations[offset] with { Menu = new(options.ToArray(), cancel) };
+            }
+
             foreach (int exit in exits)
                 operations[exit] = new(EventOpCode.Jump, Address(operations.Count));
         }

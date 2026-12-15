@@ -54,6 +54,36 @@ public sealed class NativeChoiceTests
         return choice;
     }
 
+    [Fact]
+    public void RepeatingResponsesSuspendAndRejectStaleInputUntilAnExitIsChosen()
+    {
+        const string prompt = "Continue?";
+        var game = Enter(new ChoiceAction(prompt, [new("yes", "Yes", []), new("no", "No", [])], "no")
+            { RepeatOption = "no" }, new SetFlagAction("continued"));
+        var events = game.Events!;
+        for (int answer = 0; answer < 5; answer++)
+        {
+            var question = ReadChoice(game, prompt);
+            Assert.True(events.SelectAuthoredChoice(question.ExecutionId, question.Revision, cancel: true).Accepted);
+            Assert.False(events.SelectAuthoredChoice(question.ExecutionId, question.Revision).Accepted);
+            Assert.DoesNotContain(NativeWorldAdapter.FlagKey("continued"), game.WorldSnapshot.Flags);
+        }
+        var last = ReadChoice(game, prompt);
+        Assert.True(events.SelectAuthoredChoice(last.ExecutionId, last.Revision).Accepted);
+        Assert.False(events.IsActive);
+        Assert.Contains(NativeWorldAdapter.FlagKey("continued"), game.WorldSnapshot.Flags);
+    }
+
+    [Fact]
+    public void RepeatMustReferenceAnExistingOptionAndCampaignReferencesNeedStoryBindings()
+    {
+        var question = new ChoiceAction("Continue?", [new("yes", "Yes", []), new("no", "No", [])], "no");
+        Assert.Contains(Validate(Project(question with { RepeatOption = "missing" })), issue => issue.Code == "choice-repeat");
+        Assert.Contains(Validate(Project(question with { RepeatTextId = "Town_Text_Again" })), issue => issue.Code == "choice-repeat-text");
+        Assert.Contains(Validate(Project(question with { YesNo = true })), issue => issue.Code == "choice-yes-no");
+        Assert.Contains(Validate(Project(question with { Prompt = "", TextId = "Town_Text_Question" })), issue => issue.Code == "choice-text");
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]

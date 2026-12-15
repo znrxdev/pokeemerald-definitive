@@ -61,6 +61,23 @@ public sealed class Route103Campaign001Tests
         }
         Assert.Contains("FLAG_DEFEATED_RIVAL_ROUTE103", session.WorldSnapshot.Flags);
         Assert.DoesNotContain("FLAG_HIDE_OLDALE_TOWN_RIVAL", session.WorldSnapshot.Flags);
+        var partner = session.Party.Active!;
+        var lab = new PostRivalLabReplay006();
+        CampaignAcquisition006Tests.Drive(session, () => lab.Complete(session), () => lab.Decide(session),
+            new TrainerBattleMenu098(session.Events!), 30000);
+        Assert.Contains("FLAG_RECEIVED_POKEDEX_FROM_BIRCH", session.WorldSnapshot.Flags);
+        Assert.Equal(1, session.WorldSnapshot.Vars["VAR_CABLE_CLUB_TUTORIAL_STATE"]);
+        var bytes = GameSaveIdentityCodec001.Encode(session);
+        var copy = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(bytes));
+        Assert.Equal(bytes, GameSaveIdentityCodec001.Encode(copy));
+        for (int i = 0; i < 240; i++) copy.Tick(null);
+        Assert.True(lab.Complete(copy));
+        Assert.Equal(5, copy.GameState.Inventory.Count(ItemId.PokeBall));
+        Assert.Equal(partner.Personality, copy.Party.Active!.Personality);
+        Assert.Equal(partner.OriginalTrainerId, copy.Party.Active.OriginalTrainerId);
+        var dex = copy.GameState.CampaignServices005!.Acquisition006!.Pokedex!;
+        Assert.True(dex.Obtained);
+        Assert.Contains(partner.Pokemon.Species, dex.Caught);
     }
 
     private static TraversalSession ExerciseRival(TraversalSession s, PlayerAvatar avatar, int starter,

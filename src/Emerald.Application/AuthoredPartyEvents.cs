@@ -10,10 +10,22 @@ internal sealed partial class AuthoredPartyEvents(ApplicationGameState state, Wo
     public bool TryRemoveItem(ushort item, ushort quantity) =>
         item != 0 && Enum.IsDefined((ItemId)item) && quantity > 0 && state.Inventory.TryRemove((ItemId)item, quantity);
 
-    public bool TryGiveItem(ushort item, ushort quantity, string? receipt = null)
+    public bool TryGiveItem(ushort item, ushort quantity, string? receipt = null) =>
+        CampaignRewards.TryGiveItem(state, world, item, quantity, receipt);
+
+    public void UnlockPokedex() => CampaignRewards.UnlockPokedex(state, world);
+    public void HealParty() => state.HealPlayerParty005();
+}
+
+internal static class CampaignRewards
+{
+    public static bool TryGiveItem(ApplicationGameState state, WorldState world, ushort item, ushort quantity, string? receipt)
     {
         if (receipt is null) return state.Inventory.TryAdd((ItemId)item, quantity);
         var details = CampaignItemServices001.Describe((ItemId)item);
+        string name = quantity == 1 ? details.Name :
+            Emerald.Content.GiftItemNames.Plural((ItemId)item, details.Name) ??
+                throw new InvalidDataException("Unsupported gift quantity.");
         string pocket = details.Pocket switch
         {
             "POCKET_ITEMS" => "ITEMS",
@@ -21,6 +33,9 @@ internal sealed partial class AuthoredPartyEvents(ApplicationGameState state, Wo
             "POCKET_BERRIES" => "BERRIES",
             _ => throw new InvalidDataException("Unsupported story gift pocket.")
         };
+        world.SetTextVariable("STR_VAR_1", quantity.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        world.SetTextVariable("STR_VAR_2", name);
+        world.SetTextVariable("STR_VAR_3", pocket);
         // Una partida puede conservar el recibo aunque aún falte cerrar el diálogo.
         if (!world.HasCommittedItem(receipt))
         {
@@ -32,10 +47,14 @@ internal sealed partial class AuthoredPartyEvents(ApplicationGameState state, Wo
                 throw new InvalidOperationException("Conflicting gift receipt.");
             }
         }
-        world.SetTextVariable("STR_VAR_1", quantity.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        world.SetTextVariable("STR_VAR_2", details.Name);
-        world.SetTextVariable("STR_VAR_3", pocket);
         return true;
     }
-    public void HealParty() => state.HealPlayerParty005();
+
+    public static void UnlockPokedex(ApplicationGameState state, WorldState world)
+    {
+        var services = state.CampaignServices005 ?? throw new InvalidOperationException("Campaign services required.");
+        services.Acquisition006 ??= CampaignAcquisitionState006.LegacyAtPokedexGift();
+        services.Acquisition006.ReceiveSourcePokedex();
+        world.SetFlag("FLAG_SYS_POKEDEX_GET");
+    }
 }

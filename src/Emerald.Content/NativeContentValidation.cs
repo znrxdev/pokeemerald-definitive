@@ -226,6 +226,7 @@ public static partial class NativeContentValidation
             if (connection is null || !Enum.IsDefined(connection.Direction) || !directions.Add(connection.Direction))
                 error("connection-edge", at, "Use a single connection for each cardinal edge.");
         }
+        var activations = new HashSet<StoryActivation>();
         foreach (var entry in events.Values)
         {
             if (entry.Story is not null && (entry.CampaignScript is not null || entry.CampaignDialogue is not null ||
@@ -300,13 +301,18 @@ public static partial class NativeContentValidation
                     error("campaign-dialogue", location, "Use one say action with its original dialogue ID and escaped line breaks.");
                 continue;
             }
+            if (entry.Story?.Activation is { } activation &&
+                (entry.Story.Step is not null || !Enum.IsDefined(activation.Phase) ||
+                 entry.Story.Variables?.Contains(activation.Variable) != true || !activations.Add(activation)))
+                error("story-activation", $"{at}/events/{entry.Id}/story/activation",
+                    "Choose a unique phase, campaign variable and value without a coordinate binding.");
             if (entry.Story is { } story && (map.CampaignBase is null ||
-                (story.Step is null && !actors.Values.Any(actor => actor.Event == entry.Id)) ||
+                (story.Activation is null && story.Step is null && !actors.Values.Any(actor => actor.Event == entry.Id)) ||
                 (story.Step is { } step && (step.Tiles().Any(tile => !map.Contains(tile)) ||
                     step.Tiles().Distinct().Count() != step.Tiles().Count() || story.Variables?.Contains(step.Variable) != true)) ||
                 story.Variables?.Any(id => !IsCatalogId(id ?? "", "VAR_")) == true ||
                 story.Flags is null || story.Flags.Any(flag => !IsCatalogId(flag ?? "", "FLAG_"))))
-                error("story", $"{at}/events/{entry.Id}", "Bind a campaign actor or step with valid campaign flag and variable IDs.");
+                error("story", $"{at}/events/{entry.Id}", "Bind a campaign actor, step or automatic activation with valid campaign flag and variable IDs.");
             int budget = 128;
             ValidateActions(entry.Actions, $"{at}/events/{entry.Id}", eventActors, trainers, error, 1, ref budget,
                 entry.Story is not null, starterContext: ChooseStarterAction.CanUse(map, entry), map, maps);
@@ -514,7 +520,14 @@ public static partial class NativeContentValidation
                             ref budget, story, starterContext, map, maps);
                     break;
                 case ChoiceAction choice:
-                    if (!IsText(choice.Prompt, 84) || choice.Prompt.Any(char.IsControl))
+                    bool ValidPromptId(string id) => story && IsCampaignId(id) &&
+                        id.StartsWith(map.CampaignBase + "_Text_", StringComparison.Ordinal);
+                    if (choice.TextId is { } promptId)
+                    {
+                        if (!ValidPromptId(promptId) || !string.IsNullOrEmpty(choice.Prompt))
+                            error("choice-text", location, "Use a campaign text ID from this map without an inline prompt.");
+                    }
+                    else if (!IsText(choice.Prompt, 84) || choice.Prompt.Any(char.IsControl))
                         error("choice-prompt", location + "/prompt", "Use a single prompt of at most 84 characters.");
                     if (choice.Options is not { Length: >= ChoiceAction.MinOptions and <= ChoiceAction.MaxOptions })
                     {
@@ -535,6 +548,13 @@ public static partial class NativeContentValidation
                             error("choice-option-text", optionPath + "/text", "Provide a label of at most 18 characters.");
                         ValidateActions(option.Actions, optionPath + "/actions", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     }
+                    if (choice.YesNo && (!story || choice.CancelOption != "no" ||
+                        choice.Options is not [{ Id: "yes", Text: "Yes" }, { Id: "no", Text: "No" }]))
+                        error("choice-yes-no", location, "Campaign yes/no requires Yes and No in order and cancellation to No.");
+                    if (choice.RepeatOption is not null && !optionIds.Contains(choice.RepeatOption))
+                        error("choice-repeat", location, "Choose an existing option to repeat the question.");
+                    if (choice.RepeatTextId is { } repeatId && (choice.RepeatOption is null || !ValidPromptId(repeatId)))
+                        error("choice-repeat-text", location, "Choose a repeat option and a campaign text ID from this map.");
                     if (choice.CancelOption is not null && !optionIds.Contains(choice.CancelOption))
                         error("choice-cancel", location + "/cancelOption", "Choose the ID of an existing option.");
                     break;
@@ -553,7 +573,7 @@ public static partial class NativeContentValidation
                         ValidateActions(unavailable, location + "/ifUnavailable", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 case NicknamePokemonAction nickname:
-                    if (!IsId(nickname.Receipt))
+                    if (!IsPokemonReceipt(nickname.Receipt))
                         error("pokemon-receipt", location + "/receipt", "Choose the stable receipt ID of a Pokémon gift within the package.");
                     if (nickname.IfUnavailable is { } missing)
                         ValidateActions(missing, location + "/ifUnavailable", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
@@ -579,7 +599,8 @@ public static partial class NativeContentValidation
                         jump.Actor is not null && actors.Contains(jump.Actor) &&
                         jump.TurnPlayerAfterTicks is null or <= WaitAction.MaxTicks):
                 case SceneMusicAction music when music.Track is null || IsCatalogId(music.Track, "MUS_"):
-                case CampaignMessageAction message when story && IsId(message.TextId):
+                case CampaignMessageAction message when story && IsCampaignId(message.TextId) &&
+                    (message.SpeciesReceipt is null ? !message.RecoverSoleMember : IsPokemonReceipt(message.SpeciesReceipt)):
                 case SayAction { TextId: null, Text: var text } when IsDialogue(text):
                 case SayAction say when story && IsId(say.TextId) && IsText(say.Text, 512):
                 case SetFlagAction { Flag: var flag } when IsId(flag):
@@ -587,6 +608,9 @@ public static partial class NativeContentValidation
                 case FaceActorAction { Actor: var actor, Direction: var direction }
                     when actor is not null && (actor == "PLAYER" || actors.Contains(actor)) && Enum.IsDefined(direction):
                 case SetActorVisibleAction { Actor: var visible } when visible == "PLAYER" || visible is not null && actors.Contains(visible):
+                case UnlockPokedexAction:
+                case FanfareAction fanfare when FanfareCatalog.Supports(fanfare.Track):
+                case WaitFanfareAction:
                 case HealPartyAction:
                     break;
                 case WaitAction wait:
@@ -669,8 +693,9 @@ public static partial class NativeContentValidation
                         ValidateActions(fallback, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 case GiveItemAction gift when gift.Item != 0 && gift.Quantity > 0 && Enum.IsDefined((ItemId)gift.Item):
-                    if (gift.Receipt is not null && (!story || !IsId(gift.Receipt) || gift.Quantity != 1))
-                        error("receipt", location, "Use one campaign gift and a stable receipt ID.");
+                    if (gift.Receipt is not null && (!story || !IsId(gift.Receipt) ||
+                        gift.Quantity > 1 && GiftItemNames.Plural((ItemId)gift.Item, "") is null))
+                        error("receipt", location, "Use a campaign receipt ID and an item with a supported name for this quantity.");
                     if (gift.IfFull is { } full)
                         ValidateActions(full, $"{location}/ifFull", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
@@ -688,7 +713,7 @@ public static partial class NativeContentValidation
         var unique = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         for (int index = 0; index < entries.Length; index++)
         {
-            if (entries[index] is not { } entry || !IsId(id(entry)))
+            if (entries[index] is not { } entry || !(entry is NativeEvent { Story: not null } ? IsCampaignId(id(entry)) : IsId(id(entry))))
                 error("invalid-id", $"{at}/{index}", "Use 1 to 64 ASCII letters, digits, underscores or hyphens, starting with a letter.");
             else if (!unique.Add(id(entry)))
                 error("duplicate-id", $"{at}/{id(entry)}", "IDs must be unique within this list, including differences in case.");
@@ -697,7 +722,17 @@ public static partial class NativeContentValidation
         return result;
     }
 
-    public static bool IsId(string? value) => value is { Length: > 0 and <= 64 } &&
+    // Gifts are issued locally. A reader may qualify a receipt with its issuing project.
+    public static bool IsPokemonReceipt(string? value) => value?.Split(':') switch
+    {
+        [var local] => IsId(local),
+        [var project, var receipt] => IsId(project) && IsId(receipt),
+        _ => false
+    };
+
+    public static bool IsId(string? value) => value is { Length: <= 64 } && IsCampaignId(value);
+
+    public static bool IsCampaignId(string? value) => value is { Length: > 0 and <= 128 } &&
         char.IsAsciiLetter(value[0]) && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-');
 
     private static bool IsCatalogId(string value, string prefix) => value.Length > prefix.Length && IsId(value) &&

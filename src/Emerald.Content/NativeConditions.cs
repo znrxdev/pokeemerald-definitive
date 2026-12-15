@@ -57,7 +57,7 @@ public static partial class NativeContentValidation
                 case ItemCountCondition item when item.Item != 0 && Enum.IsDefined((ItemId)item.Item) && Enum.IsDefined(item.Operator):
                 case PartyCountCondition partyCount when partyCount.Value is >= 0 and <= PartyState.MaxPartySize && Enum.IsDefined(partyCount.Operator):
                 case HasSpeciesCondition species when SpeciesCatalog.TryGetMetadata(species.Species, out _):
-                case HasReceivedPokemonCondition gift when IsId(gift.Receipt):
+                case HasReceivedPokemonCondition gift when IsPokemonReceipt(gift.Receipt):
                 case HasBadgeCondition { Badge: >= 1 and <= 8 }:
                 case BadgeCountCondition count when count.Value <= 8 && Enum.IsDefined(count.Operator):
                 case FlagCondition flag when IsId(flag.Flag):

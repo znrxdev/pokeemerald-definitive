@@ -19,6 +19,9 @@ public readonly record struct EventOperation(EventOpCode Code, string Argument =
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EventPokemonMenu? PokemonMenu { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EventSpeciesBinding? SpeciesBinding { get; init; }
 }
 public readonly record struct EventTrace(int Pc, EventOpCode Code, string Argument, WorldEventPhase Phase);
 public enum WorldEventPhase : byte { Ready, Running, SuspendedForStarter, SuspendedForBattle, SuspendedForChoice, SuspendedForMovement, SuspendedForDelay, SuspendedForFanfare, Completed, Failed, Cancelled, SuspendedForDoor, SuspendedForWarp, SuspendedForSpecial, SuspendedForText, SuspendedForSound, SuspendedForEmote, SuspendedForCamera, SuspendedForPokemonSelection, SuspendedForWildBattle }
@@ -817,6 +820,8 @@ public sealed class EventScriptExecutor
                     }
                     break;
                 case EventOpCode.Message:
+                    if (op.SpeciesBinding is { } binding)
+                        (services?.Authored ?? throw new InvalidOperationException("Missing campaign party.")).BufferSpecies(binding);
                     // Native message/msgbox replaces the existing field printer.
                     // PC menus intentionally keep their prompt open across a special.
                     if (services?.Dialogue.IsOpen == true) services.Dialogue.Close();
@@ -866,6 +871,10 @@ public sealed class EventScriptExecutor
                         string.IsNullOrEmpty(op.Argument) ? null : op.Argument)) _pc++;
                     else if (int.TryParse(op.Target, out var full) && full >= 0 && full < _operations.Count) _pc = full;
                     else throw new InvalidDataException("Invalid authored item-full continuation.");
+                    break;
+                case EventOpCode.GrantPokedex:
+                    (services?.Authored ?? throw new NotSupportedException("Campaign service unavailable.")).UnlockPokedex();
+                    _pc++;
                     break;
                 case EventOpCode.AuthoredHealParty:
                     (services?.Authored ?? throw new NotSupportedException("Authored party service unavailable.")).HealParty();

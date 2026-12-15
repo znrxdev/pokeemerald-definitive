@@ -155,7 +155,7 @@ public sealed partial class StudioMain
         {
             await Click(_editEvents.GetGlobalRect().GetCenter());
             Require(EventDialogOpen, "Could not open Events.");
-            int row = Enumerable.Range(0, _eventPicker.ItemCount).Single(i => _eventPicker.GetItemText(i) == id);
+            int row = Enumerable.Range(0, _eventPicker.ItemCount).Single(i => EventPickerId(i) == id);
             _eventPicker.Select(row);
             _eventPicker.EmitSignal(ItemList.SignalName.ItemSelected, row);
             await NextFrame();

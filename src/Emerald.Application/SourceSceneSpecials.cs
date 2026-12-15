@@ -203,10 +203,9 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         {
             if (world.CurrentMap != "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB" ||
                 !world.IsFreshNewGame || world.GetVar("VAR_BIRCH_LAB_STATE") != 4 ||
-                !world.HasFlag("FLAG_SYS_POKEDEX_GET") || state.CampaignServices005 is not { } services)
+                !world.HasFlag("FLAG_SYS_POKEDEX_GET") || state.CampaignServices005 is null)
                 throw new NotSupportedException("Pokédex link flags require the original post-rival lab event.");
-            services.Acquisition006 ??= CampaignAcquisitionState006.LegacyAtPokedexGift();
-            services.Acquisition006.ReceiveSourcePokedex();
+            CampaignRewards.UnlockPokedex(state, world);
             return true;
         }
         if(special is "BedroomPC" or "PlayerPC" or "ScriptMenu_CreatePCMultichoice" or "ShowPokemonStorageSystemPC")

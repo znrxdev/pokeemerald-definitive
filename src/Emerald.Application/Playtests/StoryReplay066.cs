@@ -146,7 +146,7 @@ public sealed class StoryReplay066(
         return new(Interact: true, Stage: stage);
     }
 
-    private static Facing? TowardWarp(TraversalSession session, string destination)
+    internal static Facing? TowardWarp(TraversalSession session, string destination)
     {
         var map = session.Catalogue.Find(session.Snapshot.Map)!;
         var warp = map.Warps.First(w => w.DestinationMap == destination);

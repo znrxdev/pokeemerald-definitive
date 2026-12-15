@@ -89,17 +89,21 @@ public interface IEventEmotes
 
 public enum EventPokemonNamingStatus { Unavailable, Waiting, Complete }
 
+public sealed record EventSpeciesBinding(string Receipt, bool RecoverSoleMember);
+
 public interface IAuthoredPartyEvents
 {
     ushort CountItem(ushort item);
     int Count { get; }
     bool HasSpecies(ushort species);
     uint? ReceivedPokemon(string receipt);
+    void BufferSpecies(EventSpeciesBinding binding);
     bool TryGivePokemon(ushort species, byte level, string receipt);
     EventPokemonNamingStatus NamePokemon(string execution, string receipt);
     void CancelNaming(string execution);
     bool TryRemoveItem(ushort item, ushort quantity);
     bool TryGiveItem(ushort item, ushort quantity, string? receipt = null);
+    void UnlockPokedex();
     void HealParty();
 }
 

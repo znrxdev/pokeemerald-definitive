@@ -105,14 +105,15 @@ public sealed partial class WorldEventSession
         Clock = new(ClockState);
         if (state is not null)
             _pokemonNaming = new(state.Party);
+        if (content.SceneServicesEnabled || content.HasAuthoredPrograms)
+            Fanfare = new();
         if (content.SceneServicesEnabled)
         {
             StarterBattle = new(world, state ?? throw new InvalidOperationException("Campaign requires the Application owner."))
             {
                 Selection = _pokemonSelection
             };
-            Fanfare = new();
-            _specials = new(world, Clock, ClockState, StarterBattle, state, Sounds!, Fanfare, options, _movement, _dialogue,
+            _specials = new(world, Clock, ClockState, StarterBattle, state, Sounds!, Fanfare!, options, _movement, _dialogue,
                 _pokemonNaming);
         }
 

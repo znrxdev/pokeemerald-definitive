@@ -172,7 +172,7 @@ public sealed partial class StudioMain
                 EventSpecies(species.Species, id => Edit(new HasSpeciesCondition(id)));
                 break;
             case HasReceivedPokemonCondition gift:
-                EventText("Receipt ID", gift.Receipt, id => Edit(new HasReceivedPokemonCondition(id)));
+                EventText("Receipt (ID or project:ID)", gift.Receipt, id => Edit(new HasReceivedPokemonCondition(id)));
                 break;
             case HasBadgeCondition badge:
                 EventChoice("Badge", BadgeNames.Select((name, i) => ((ushort)(i + 1), Tr(name))).ToArray(),

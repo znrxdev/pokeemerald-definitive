@@ -86,7 +86,11 @@ Todas las filas admiten JSON directo. La validación compartida controla el docu
 | if, all, any, not, inventario, medallas, bandera, variable y entrenador derrotado | Sí | Events | map put-event | 8 niveles, 64 nodos por condición, grupos no vacíos |
 | ifFlag, ifVariable, ifTrainerDefeated, setFlag, setVariable | Sí | Events | map put-event | Se conservan los formatos anteriores |
 | giveItem, removeItem, healParty | Sí | Events | map put-event | Cantidad positiva. La rama de insuficiencia termina el evento |
-| choice | Sí | Events | map put-event, map set-dialogue con option:<id> | De dos a cinco opciones con IDs únicos. Cancelar usa la opción configurada |
+| story.activation | Sí | Events → Activation | map put-event | Fase warp o frame, variable declarada y valor. Se rechazan activaciones en conflicto |
+| campaignMessage, nicknamePokemon, hasReceivedPokemon | Sí | Events | map put-event | Recibo local o proyecto:recibo. La recuperación de partidas antiguas exige un único miembro propio válido |
+| fanfare, waitFanfare | Sí | Events | map put-event, catalog contracts | Pista registrada y espera en el servicio compartido |
+| unlockPokedex | Sí | Events | map put-event | Requiere servicios de campaña. Conserva las especies registradas |
+| choice | Sí | Events | map put-event, map set-dialogue con option:<id> | De dos a cinco opciones con IDs únicos. Admite yesNo, repeatOption y repeatTextId |
 | setActorPosition | Sí | Events | map put-event | NPC del proyecto o heredado registrado en el mapa. Casilla local representada, con salida válida y restitución si queda en terreno bloqueado |
 | choosePokemon | Sí | Events | map put-event, map set-dialogue con option:<id> e ifCancelled | De uno a tres candidatos con IDs estables, especie y nivel. La rama determina el efecto |
 | wildBattle | Sí | Events | map put-event, map set-dialogue con onWin, onLoss, onEscape, onOpponentFlee y onCapture | Combate individual con equipo utilizable, permisos de huida y captura, resultados después de confirmar la presentación |

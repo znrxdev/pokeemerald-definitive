@@ -47,6 +47,9 @@ internal static class ForgeCatalog
         {
             NativeContentJson.SchemaVersion,
             actions = Variants(typeof(NativeAction)),
+            activation = new { fields = Fields(typeof(StoryActivation)), phases = new[] { "warp", "frame" } },
+            pokemonReceipt = "Issue a local ID. Read it as ID or project:ID from a condition, campaign message or nickname.",
+            fanfares = FanfareCatalog.Tracks.Order(StringComparer.Ordinal).ToArray(),
             choice = new
             {
                 option = Fields(typeof(NativeChoiceOption)),
@@ -54,7 +57,9 @@ internal static class ForgeCatalog
                 ChoiceAction.MinOptions,
                 ChoiceAction.MaxOptions,
                 ChoiceAction.MaxOptionText,
-                cancellation = "Set cancelOption to an option ID. Omit it to require a selection."
+                cancellation = "Set cancelOption to an option ID. Omit it to require a selection.",
+                campaign = "Use textId with an empty prompt. For yesNo, supply yes and no in order and cancel to no.",
+                repetition = "Set repeatOption to the ID that asks again. For another campaign prompt, add repeatTextId."
             },
             pokemonSelection = new
             {

@@ -110,7 +110,7 @@ public sealed partial class StudioMain : Control
         Require(EventDialogOpen, "The Events command did not open.");
         Vector2 ItemPosition(ItemList list, int item) =>
             (Vector2)_eventDialog.Position + list.GetGlobalRect().Position + list.GetItemRect(item).GetCenter();
-        int row = Enumerable.Range(0, _eventPicker.ItemCount).Single(item => _eventPicker.GetItemText(item) == eventId);
+        int row = Enumerable.Range(0, _eventPicker.ItemCount).Single(item => EventPickerId(item) == eventId);
         await Click(ItemPosition(_eventPicker, row));
         await Click(ItemPosition(_eventActionList, index));
         var field = _eventProperties.GetChild<TextEdit>(0);

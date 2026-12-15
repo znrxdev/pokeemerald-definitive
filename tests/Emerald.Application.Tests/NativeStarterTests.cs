@@ -37,7 +37,8 @@ public sealed class NativeStarterTests
             source.Reset, source.Scripts, source.Doors, _ => new(true, "Test campaign resources"),
             new(TextSpeed.Instant), 1, new WorldClock(() => 0));
         var events = game.Events!;
-        var replay = new StoryReplay066(PlayerAvatar.May, rescue: true, battle: true, starter: index);
+        var replay = new StoryReplay066(PlayerAvatar.May, rescue: true, battle: true, starter: index, nickname: index == 0);
+        int refusals = 0;
         uint? pid = null;
         uint? experience = null;
         bool inspectedPicker = false;
@@ -45,9 +46,17 @@ public sealed class NativeStarterTests
         {
             var d = replay.Decide(game);
             if (d.SourceAnswer is { } answer && events.Choice is { } c)
+            {
+                if (index == 0 && !c.Prompt.Contains("nickname", StringComparison.OrdinalIgnoreCase) &&
+                    game.WorldSnapshot.Vars.GetValueOrDefault("VAR_BIRCH_LAB_STATE") == 2 && refusals < 2)
+                {
+                    answer = false;
+                    refusals++;
+                }
                 events.SelectChoice(c.ExecutionId, c.Revision, answer);
+            }
             else if (d.CancelNickname && events.Nickname is { } n)
-                events.SubmitNickname(n.ExecutionId, null);
+                events.SubmitNickname(n.ExecutionId, "HOJA");
             else if (d.BattleCommand is { } command)
             {
                 if (events.PokemonSelection is { } picker)
@@ -85,6 +94,11 @@ public sealed class NativeStarterTests
         Assert.True(replay.Complete(game), System.Text.Json.JsonSerializer.Serialize(new { events.Snapshot, events.SceneDarkness,
             pid, game.WildOwnsInput, game.WildRequiresNeutralInput, game.WildFailure, game.Party.Count, last = events.Signals.TakeLast(3) }));
         Assert.True(inspectedPicker);
+        if (index == 0)
+        {
+            Assert.Equal(2, refusals);
+            Assert.Equal("HOJA", game.Party.Active!.Nickname);
+        }
         Assert.NotNull(pid);
         Assert.Equal(pid, game.Party.Active!.Personality);
         Assert.Equal(experience, game.Party.Active.Pokemon.Experience);
@@ -187,6 +201,8 @@ public sealed class NativeStarterTests
         var history = LegalNewGameTests.Content();
         var stories = original.Project.Maps.SelectMany(map => map.Events)
             .Where(entry => entry.Story is not null).Select(entry => entry.Id).ToHashSet();
+        foreach (var map in original.Project.Maps.Where(m => m.OnTransition is not null))
+            stories.Add(map.CampaignBase + "_OnTransition");
         Assert.Contains(ChooseStarterAction.EventId, stories);
         string root = Path.GetFullPath(Path.Combine(NorthRoutesFolder, "../../../.."));
         var filtered = HistoricalCampaign.Load(
@@ -194,6 +210,21 @@ public sealed class NativeStarterTests
         Assert.DoesNotContain(filtered.Merged.Events, entry => entry.Id == ChooseStarterAction.EventId);
         Assert.DoesNotContain(filtered.Bundles.SelectMany(bundle => bundle.Events), entry => entry.Id == ChooseStarterAction.EventId);
         var linked = NativeWorldAdapter.Adapt(original.Project, original.Fingerprint, history.Maps.Maps, filtered.CreateCatalog());
+        var lab = stories.Where(id => id.StartsWith("LittlerootTown_ProfessorBirchsLab_")).ToArray();
+        Assert.Equal(4, lab.Length);
+        foreach (string id in lab)
+        {
+            Assert.DoesNotContain(filtered.Merged.Events, entry => entry.Id == id);
+            Assert.DoesNotContain(filtered.Bundles.SelectMany(bundle => bundle.Events), entry => entry.Id == id);
+            Assert.StartsWith("forge://", linked.Events.PrepareScript(id).SourcePath);
+        }
+        var relocated = NativeWorldAdapter.Adapt(original.Project with { Id = "other-project" },
+            original.Fingerprint, history.Maps.Maps, filtered.CreateCatalog());
+        var acknowledgment = relocated.Events.PrepareScript("LittlerootTown_ProfessorBirchsLab_EventScript_GiveStarterEvent");
+        const string key = "forge:pokemon:campaign-route101:first-partner";
+        Assert.Contains(acknowledgment.Operations, op => op.SpeciesBinding?.Receipt == key);
+        Assert.Contains(acknowledgment.Operations, op => op.Code == EventOpCode.AuthoredNicknamePokemon && op.Argument == key);
+        Assert.DoesNotContain(acknowledgment.Operations, op => op.Code == EventOpCode.AuthoredGivePokemon);
         var compiled = linked.Events.PrepareScript(ChooseStarterAction.EventId);
         Assert.StartsWith("forge://", compiled.SourcePath);
         Assert.DoesNotContain(compiled.Operations, op => op.Argument == "ChooseStarter");

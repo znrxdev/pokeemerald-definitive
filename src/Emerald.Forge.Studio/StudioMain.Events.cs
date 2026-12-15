@@ -18,7 +18,7 @@ public sealed partial class StudioMain
     {
         GivePokemon, NicknamePokemon, ChoosePokemon, WildBattle, CameraMove, CameraFocus, CameraRestore, PositionActor, Door, FadeScreen, Transfer, Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
         FaceActor, FacePlayer, RestoreFacing, Emote, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
-        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter, CampaignMessage, CampaignWarp
+        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter, CampaignMessage, CampaignWarp, UnlockPokedex, Fanfare, WaitFanfare
     }
 
     private ConfirmationDialog _eventDialog = null!;
@@ -59,7 +59,7 @@ public sealed partial class StudioMain
         navigation.CustomMinimumSize = new Vector2(215, 0);
         navigation.AddChild(TextLabel("Events on this map", 14, StudioTheme.Muted));
         _eventPicker = new ItemList { SizeFlagsVertical = SizeFlags.ExpandFill };
-        _eventPicker.ItemSelected += index => SelectEvent(_eventPicker.GetItemText((int)index));
+        _eventPicker.ItemSelected += index => SelectEvent(EventPickerId((int)index));
         navigation.AddChild(_eventPicker);
         _eventNew = Command(navigation, "New event", () => SelectEvent(null), "Create an event for this map");
         Command(navigation, "Reset draft", ResetEventDraft, "Discard edits to the current event");
@@ -72,6 +72,7 @@ public sealed partial class StudioMain
         _eventId.PlaceholderText = Tr("e.g. creekside-guide");
         _eventId.TextChanged += _ => _eventDraftChanged = true;
         AddField(editor, "Event ID", _eventId);
+        BuildActivationControls(editor);
 
         var branch = Row(8);
         _eventBack = Command(branch, "‹ Parent actions", ExitEventBranch, "Go back to the parent action list");
@@ -123,6 +124,8 @@ public sealed partial class StudioMain
         BuildStepTriggerDialog();
     }
 
+    private string EventPickerId(int row) => _eventPicker.GetItemMetadata(row).AsString();
+
     private void ShowEvents() =>
         ShowEvent(ActiveMap?.Actors.FirstOrDefault(actor => actor.At == _inspected)?.Event);
 
@@ -130,7 +133,15 @@ public sealed partial class StudioMain
     {
         if (ActiveMap is not { } map) return;
         _eventPicker.Clear();
-        foreach (var entry in map.Events.OrderBy(item => item.Id, StringComparer.Ordinal)) _eventPicker.AddItem(entry.Id);
+        string prefix = map.CampaignBase + "_EventScript_";
+        foreach (var entry in map.Events.OrderBy(item => item.Id, StringComparer.Ordinal))
+        {
+            string label = map.CampaignBase is not null && entry.Id.StartsWith(prefix, StringComparison.Ordinal)
+                ? entry.Id[prefix.Length..] : entry.Id;
+            int row = _eventPicker.AddItem(label);
+            _eventPicker.SetItemMetadata(row, entry.Id);
+            _eventPicker.SetItemTooltip(row, entry.Id);
+        }
         ResetEventDraft(eventId ?? map.Events.FirstOrDefault()?.Id);
         _eventDialog.PopupCentered(new Vector2I(986, 633));
         if (_eventOriginal is null)
@@ -157,6 +168,7 @@ public sealed partial class StudioMain
     {
         NativeEvent? entry = ActiveMap?.Events.FirstOrDefault(item => item.Id == id);
         _eventOriginal = entry;
+        ResetActivationControls(entry);
         _eventId.Text = entry?.Id ?? "";
         _eventId.Editable = entry is null;
         _eventId.TooltipText = entry is null ? Tr("Stable ID for this map") : Tr("Existing event IDs stay stable.");
@@ -172,7 +184,7 @@ public sealed partial class StudioMain
     {
         _eventPicker.DeselectAll();
         for (int i = 0; i < _eventPicker.ItemCount; i++)
-            if (_eventPicker.GetItemText(i) == OriginalEventId)
+            if (EventPickerId(i) == OriginalEventId)
                 _eventPicker.Select(i);
         _eventNew.Disabled = _eventOriginal is null;
         var assigned = ActiveMap?.Actors.Where(actor => actor.Event == OriginalEventId).Select(actor => actor.Id).ToArray() ?? [];
@@ -197,7 +209,7 @@ public sealed partial class StudioMain
         string id = _eventId.Text.Trim();
         ChangeEvents((project, map) =>
         {
-            if (!NativeContentValidation.IsId(id))
+            if (!(_eventOriginal?.Story is null ? NativeContentValidation.IsId(id) : NativeContentValidation.IsCampaignId(id)))
                 throw new ArgumentException(Tr("Start the event ID with a letter. Use ASCII letters, digits, underscores or hyphens."));
             if (_eventOriginal is null && map.Events.Any(item => item.Id.Equals(id, StringComparison.OrdinalIgnoreCase)))
                 throw new ArgumentException(Tr("This map already contains event ID '{0}'.").FormatWith(id));
@@ -205,7 +217,7 @@ public sealed partial class StudioMain
                 throw new ArgumentException(Tr("Add at least one action."));
             var entry = _eventOriginal is null ? new NativeEvent(id, _eventDraft)
                 : _eventOriginal with { Actions = _eventDraft };
-            return ForgeWorkspace.PutEvent(project, map.Id, entry);
+            return ForgeWorkspace.PutEvent(project, map.Id, ApplyActivation(entry));
         });
     }
 
@@ -364,6 +376,9 @@ public sealed partial class StudioMain
             EventActionKind.Transfer => NewTransfer(),
             EventActionKind.CampaignWarp => new CampaignWarpAction("MAP_", default),
             EventActionKind.SceneMusic => new SceneMusicAction(),
+            EventActionKind.UnlockPokedex => new UnlockPokedexAction(),
+            EventActionKind.Fanfare => new FanfareAction("MUS_OBTAIN_ITEM"),
+            EventActionKind.WaitFanfare => new WaitFanfareAction(),
             EventActionKind.EndEvent => new EndEventAction(),
             EventActionKind.SetFlag => new SetFlagAction(""),
             EventActionKind.CheckFlag => new IfFlagAction("", true, []),
@@ -453,6 +468,14 @@ public sealed partial class StudioMain
             case CampaignMessageAction message:
                 EventText("Campaign text ID", message.TextId,
                     value => UpdateEventAction<CampaignMessageAction>(index, action => action with { TextId = value }));
+                EventText("Species receipt (ID or project:ID)", message.SpeciesReceipt ?? "",
+                    value => UpdateEventAction<CampaignMessageAction>(index, action => action with
+                    {
+                        SpeciesReceipt = string.IsNullOrWhiteSpace(value) ? null : value.Trim(),
+                        RecoverSoleMember = !string.IsNullOrWhiteSpace(value) && action.RecoverSoleMember
+                    }));
+                EventBoolean("Recover missing receipt from sole party member", message.RecoverSoleMember,
+                    value => UpdateEventAction<CampaignMessageAction>(index, action => action with { RecoverSoleMember = value }));
                 break;
             case SayAction say:
                 string? linkedDialogue = _eventOriginal?.CampaignDialogue ?? say.TextId;
@@ -652,7 +675,7 @@ public sealed partial class StudioMain
                 _eventProperties.AddChild(TextLabel("The gift requires a free party slot and grants once per save.", 12, StudioTheme.Muted));
                 break;
             case NicknamePokemonAction naming:
-                EventText("Gift receipt ID", naming.Receipt,
+                EventText("Receipt (ID or project:ID)", naming.Receipt,
                     value => UpdateEventAction<NicknamePokemonAction>(index, action => action with { Receipt = value }));
                 AddEventBranches(index, EventBranchKind.Unavailable);
                 _eventProperties.AddChild(TextLabel("Opens the naming screen for the Pokémon granted by this receipt.", 12, StudioTheme.Muted));
@@ -661,11 +684,31 @@ public sealed partial class StudioMain
                 EventItemChoice(item.Item,
                     value => UpdateEventAction<GiveItemAction>(index, action => action with { Item = value }),
                     storyGift: item.Receipt is not null);
-                if (item.Receipt is null)
-                    EventNumber("Quantity", item.Quantity, 1, value => UpdateEventAction<GiveItemAction>(index, action => action with { Quantity = value }));
+                EventNumber("Quantity", item.Quantity, 1, value => UpdateEventAction<GiveItemAction>(index, action => action with { Quantity = value }));
                 AddEventBranches(index, EventBranchKind.BagFull);
-                if (item.Receipt is { } receipt)
-                    _eventProperties.AddChild(TextLabel(Tr("One item · Campaign receipt · {0}").FormatWith(receipt), 12, StudioTheme.Muted));
+                if (_eventOriginal?.Story is not null)
+                    EventText("Campaign receipt (optional)", item.Receipt ?? "",
+                        value => UpdateEventAction<GiveItemAction>(index, action => action with
+                        {
+                            Receipt = string.IsNullOrWhiteSpace(value) ? null : value
+                        }));
+                break;
+            case FanfareAction fanfare:
+                var tracks = new OptionButton { Name = "FanfareTrack" };
+                foreach (string track in FanfareCatalog.Tracks.Order())
+                {
+                    tracks.AddItem(track);
+                    if (track == fanfare.Track) tracks.Select(tracks.ItemCount - 1);
+                }
+                tracks.ItemSelected += selected => UpdateEventAction<FanfareAction>(index,
+                    action => action with { Track = tracks.GetItemText((int)selected) });
+                AddField(_eventProperties, "Fanfare", tracks);
+                break;
+            case WaitFanfareAction:
+                _eventProperties.AddChild(TextLabel(Tr("Wait for the current fanfare to finish."), 13, StudioTheme.Muted));
+                break;
+            case UnlockPokedexAction:
+                _eventProperties.AddChild(TextLabel(Tr("Enable the Pokédex and keep seen and caught records."), 13, StudioTheme.Muted));
                 break;
             case HealPartyAction:
                 _eventProperties.AddChild(TextLabel("Restore the party using the campaign healing service.", 13, StudioTheme.Muted));
@@ -741,7 +784,7 @@ public sealed partial class StudioMain
         AddField(_eventProperties, label, input);
     }
 
-    private static LineEdit EventIdInput(string value) => new() { Text = value, MaxLength = 64 };
+    private static LineEdit EventIdInput(string value) => new() { MaxLength = 129, Text = value };
 
     private void EventBoolean(string label, bool value, Action<bool> update)
     {
@@ -881,6 +924,9 @@ public sealed partial class StudioMain
         EventActionKind.FadeScreen => Tr("Fade screen"),
         EventActionKind.Transfer => Tr("Transfer to map"),
         EventActionKind.SceneMusic => Tr("Scene music"),
+        EventActionKind.Fanfare => Tr("Play fanfare"),
+        EventActionKind.WaitFanfare => Tr("Wait for fanfare"),
+        EventActionKind.UnlockPokedex => Tr("Unlock Pokédex"),
         EventActionKind.EndEvent => Tr("End event"),
         EventActionKind.SetFlag => Tr("Set flag"),
         EventActionKind.CheckFlag => Tr("Check flag"),
@@ -917,7 +963,7 @@ public sealed partial class StudioMain
         CampaignMessageAction message => Tr("Campaign message · {0}").FormatWith(message.TextId),
         SayAction say => Tr("Dialogue · {0}").FormatWith(EditableDialogue(say.Text, say.TextId).Split('\n')[0]),
         CloseDialogueAction => EventActionName(EventActionKind.CloseDialogue),
-        ChoiceAction choice => Tr("Choice · {0} · {1} options").FormatWith(choice.Prompt, choice.Options.Length),
+        ChoiceAction choice => Tr("Choice · {0} · {1} options").FormatWith(choice.TextId ?? choice.Prompt, choice.Options.Length),
         ChooseStarterAction => EventActionName(EventActionKind.ChooseStarter),
         ChoosePokemonAction choice => Tr("Choose Pokémon · {0} candidates").FormatWith(choice.Options.Length),
         WildBattleAction battle => Tr("Wild battle · {0} · Lv. {1}").FormatWith(EventSpeciesName(battle.Species), battle.Level),
@@ -930,6 +976,9 @@ public sealed partial class StudioMain
         FadeScreenAction fade => fade.Out ? Tr("Fade out") : Tr("Fade in"),
         CampaignWarpAction warp => Tr("Campaign warp · {0} · {1}, {2}").FormatWith(warp.Map, warp.Position.X, warp.Position.Y),
         WarpAction transfer => Tr("Transfer · {0}").FormatWith(transfer.Map),
+        FanfareAction fanfare => Tr("Fanfare · {0}").FormatWith(fanfare.Track),
+        WaitFanfareAction => EventActionName(EventActionKind.WaitFanfare),
+        UnlockPokedexAction => EventActionName(EventActionKind.UnlockPokedex),
         SceneMusicAction music => music.Track is null ? Tr("Restore map music") : Tr("Scene music · {0}").FormatWith(music.Track),
         SetFlagAction flag => Tr("Set flag · {0} = {1}").FormatWith(flag.Flag, flag.Value),
         IfFlagAction flag => Tr("Check flag · {0} = {1}").FormatWith(flag.Flag, flag.Value),

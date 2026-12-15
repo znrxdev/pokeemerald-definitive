@@ -193,6 +193,11 @@ public sealed class NativePokemonEventsTests
         var expected = CampaignBattleRules066.Create(species, 5, ref expectedRandom);
         Assert.True(party.TryGivePokemon((ushort)species, 5, Receipt));
         var member = Assert.IsType<PartyPokemon>(state.Party.Active);
+        const string migrated = "forge:pokemon:old-project:partner";
+        Assert.Null(party.ReceivedPokemon(migrated));
+        party.BufferSpecies(new(migrated, true));
+        Assert.Equal(member.Personality, party.ReceivedPokemon(migrated));
+        Assert.Single(state.Party.Slots.OfType<PartyPokemon>());
         Assert.Equal(expected.Personality, member.Personality);
         Assert.Equal(expected.Pokemon, member.Pokemon);
         Assert.Equal(expected.Moves.ToArray(), member.Moves.ToArray());
@@ -245,6 +250,37 @@ public sealed class NativePokemonEventsTests
         Assert.Equal(3, diagnostics.Count(diagnostic => diagnostic.Code == "condition"));
         Assert.Contains(diagnostics, diagnostic => diagnostic.Code == "give-pokemon");
         Assert.Contains(diagnostics, diagnostic => diagnostic.Code == "pokemon-receipt");
+    }
+
+    [Fact]
+    public void NativeFanfareWaitsOnTheFieldClockAndRejectsUnknownTracks()
+    {
+        Assert.NotEmpty(Validate(Project([new FanfareAction("MUS_UNKNOWN")])));
+        var game = Prepare([new FanfareAction("MUS_OBTAIN_ITEM"), new WaitFanfareAction(), new SetFlagAction("finished")]);
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        Assert.True(game.Events!.Fanfare!.Snapshot!.TaskActive);
+        Assert.DoesNotContain(Flag("finished"), game.WorldSnapshot.Flags);
+        for (int tick = 0; tick < 200 && game.Events.IsActive; tick++) game.Tick(null);
+        Assert.False(game.Events.IsActive);
+        Assert.Contains(Flag("finished"), game.WorldSnapshot.Flags);
+    }
+
+    [Fact]
+    public void NativeDexUnlockPreservesHistoryWithoutMapOrStoryPrerequisites()
+    {
+        var game = Prepare([new UnlockPokedexAction(), new UnlockPokedexAction()]);
+        var state = game.GameState;
+        state.CampaignServices005 = new(state.Party) { Acquisition006 = CampaignAcquisitionState006.Fresh() };
+        var dex = state.CampaignServices005.Acquisition006.Pokedex!;
+        dex.RegisterCaught(SpeciesId.Treecko);
+        dex.RegisterSeen(SpeciesId.Zigzagoon);
+        var before = state.RandomState;
+        Interact(game);
+        Assert.True(dex.Obtained);
+        Assert.Contains("FLAG_SYS_POKEDEX_GET", game.WorldSnapshot.Flags);
+        Assert.Contains(SpeciesId.Treecko, dex.Caught);
+        Assert.Contains(SpeciesId.Zigzagoon, dex.Seen);
+        Assert.Equal(before, state.RandomState);
     }
 
     private static NativeProject Project(NativeAction[] actions)

@@ -4,6 +4,26 @@ namespace Emerald.World;
 
 public static partial class NativeWorldAdapter
 {
+    private static SourceMapScriptDefinition? CompileLifecycle(NativeMap map, string package, string fingerprint)
+    {
+        var conditions = new List<SourceMapConditional>();
+        foreach (var entry in map.Events)
+        {
+            if (entry.Story?.Activation is not { } activation) continue;
+            string kind = activation.Phase switch
+            {
+                ActivationPhase.Warp => "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE",
+                ActivationPhase.Frame => "MAP_SCRIPT_ON_FRAME_TABLE",
+                _ => throw new InvalidDataException($"Invalid activation phase for {entry.Id}.")
+            };
+            conditions.Add(new(kind, activation.Variable, activation.Value, entry.Id));
+        }
+        if (conditions.Count == 0) return null;
+        SourceMapCallback[] callbacks = map.OnTransition is null ? [] :
+            [new("MAP_SCRIPT_ON_TRANSITION", map.CampaignBase + "_OnTransition")];
+        return new(map.Id, $"forge://{package}/{map.Id}/activation", fingerprint, callbacks, conditions.ToArray());
+    }
+
     // MapLifecycleSession conserva la selección y el orden de callbacks. El mismo
     // identificador resuelve este programa antes que el respaldo histórico.
     private static UnifiedSourceProgram CompileEntry(NativeMap map, NativeMapEntry entry,

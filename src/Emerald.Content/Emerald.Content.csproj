@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <EmbeddedResource Include="../../data/generated/fanfare-rules-067.json" LogicalName="Emerald.Content.Data.fanfare-rules-067.json" />
     <ProjectReference Include="../Emerald.Core/Emerald.Core.csproj" />
     <ProjectReference Include="../Emerald.Battle/Emerald.Battle.csproj" />
   </ItemGroup>

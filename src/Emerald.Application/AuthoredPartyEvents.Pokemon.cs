@@ -14,6 +14,24 @@ internal sealed partial class AuthoredPartyEvents
     public uint? ReceivedPokemon(string receipt) => world.Vars.TryGetValue(receipt, out int personality)
         ? unchecked((uint)personality) : null;
 
+    public void BufferSpecies(EventSpeciesBinding binding)
+    {
+        uint? identity = ReceivedPokemon(binding.Receipt);
+        // A pre-receipt save can identify a gift unambiguously only with one party member.
+        if (identity is null && binding.RecoverSoleMember && Count == 1)
+        {
+            var only = state.Party.Slots.OfType<PartyPokemon>().Single();
+            if (only.Origin005?.IsEgg != true && only.OriginalTrainerId == state.PlayerIdentity?.OriginalTrainerId)
+            {
+                identity = only.Personality;
+                world.SetVar(binding.Receipt, unchecked((int)identity.Value));
+            }
+        }
+        var member = state.Party.Slots.OfType<PartyPokemon>().SingleOrDefault(mon => mon.Personality == identity)
+            ?? throw new InvalidOperationException("The referenced gift is not in the party.");
+        world.SetTextVariable("STR_VAR_1", SpeciesCatalog.Get(member.Pokemon.Species).Name.ToUpperInvariant());
+    }
+
     public EventPokemonNamingStatus NamePokemon(string execution, string receipt) =>
         naming.Continue(execution, ReceivedPokemon(receipt));
 

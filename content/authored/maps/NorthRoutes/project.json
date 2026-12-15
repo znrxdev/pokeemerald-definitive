@@ -1024,6 +1024,529 @@
           "animation": null
         }
       ]
+    },
+    {
+      "id": "legacy-building-lab-04210bbf2610",
+      "image": "legacy-building-lab-04210bbf2610.png",
+      "provenance": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB \u00b7 Imported/LittlerootTown_ProfessorBirchsLab/atlas.png \u00b7 SHA-256 4a0fc1ba1060695f84313b5c715bb4ca0f645f795287781ab959709d1db3f89b. Local development copy. See game asset provenance.",
+      "tiles": [
+        {
+          "id": "metatile-0514",
+          "x": 0,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0516",
+          "x": 16,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0518",
+          "x": 32,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0519",
+          "x": 48,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0520",
+          "x": 64,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0521",
+          "x": 80,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0522",
+          "x": 96,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0523",
+          "x": 112,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0524",
+          "x": 128,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0525",
+          "x": 144,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0526",
+          "x": 160,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0528",
+          "x": 176,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0529",
+          "x": 192,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0530",
+          "x": 208,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0531",
+          "x": 224,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0532",
+          "x": 240,
+          "y": 0,
+          "animation": null
+        },
+        {
+          "id": "metatile-0533",
+          "x": 0,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0534",
+          "x": 16,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0534-base",
+          "x": 32,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0534-front",
+          "x": 48,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0536",
+          "x": 64,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0537",
+          "x": 80,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0538",
+          "x": 96,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0539",
+          "x": 112,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0540",
+          "x": 128,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0541",
+          "x": 144,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0542",
+          "x": 160,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0544",
+          "x": 176,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0545",
+          "x": 192,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0546",
+          "x": 208,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0547",
+          "x": 224,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0548",
+          "x": 240,
+          "y": 16,
+          "animation": null
+        },
+        {
+          "id": "metatile-0548-base",
+          "x": 0,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0548-front",
+          "x": 16,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0549",
+          "x": 32,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0549-base",
+          "x": 48,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0549-front",
+          "x": 64,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0550",
+          "x": 80,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0550-base",
+          "x": 96,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0550-front",
+          "x": 112,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0552",
+          "x": 128,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0553",
+          "x": 144,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0553-base",
+          "x": 160,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0553-front",
+          "x": 176,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0554",
+          "x": 192,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0556",
+          "x": 208,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0557",
+          "x": 224,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0558",
+          "x": 240,
+          "y": 32,
+          "animation": null
+        },
+        {
+          "id": "metatile-0560",
+          "x": 0,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0561",
+          "x": 16,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0562",
+          "x": 32,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0563",
+          "x": 48,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0564",
+          "x": 64,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0565",
+          "x": 80,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0566",
+          "x": 96,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0566-base",
+          "x": 112,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0566-front",
+          "x": 128,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0567",
+          "x": 144,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0567-base",
+          "x": 160,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0567-front",
+          "x": 176,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0568",
+          "x": 192,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0569",
+          "x": 208,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0570",
+          "x": 224,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0570-base",
+          "x": 240,
+          "y": 48,
+          "animation": null
+        },
+        {
+          "id": "metatile-0570-front",
+          "x": 0,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0571",
+          "x": 16,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0572",
+          "x": 32,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0572-base",
+          "x": 48,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0572-front",
+          "x": 64,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0573",
+          "x": 80,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0574",
+          "x": 96,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0575",
+          "x": 112,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0576",
+          "x": 128,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0577",
+          "x": 144,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0578",
+          "x": 160,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0579",
+          "x": 176,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0580",
+          "x": 192,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0583",
+          "x": 208,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0584",
+          "x": 224,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0585",
+          "x": 240,
+          "y": 64,
+          "animation": null
+        },
+        {
+          "id": "metatile-0587",
+          "x": 0,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0591",
+          "x": 16,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0658",
+          "x": 32,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0658-base",
+          "x": 48,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0658-front",
+          "x": 64,
+          "y": 80,
+          "animation": null
+        },
+        {
+          "id": "metatile-0666",
+          "x": 80,
+          "y": 80,
+          "animation": null
+        }
+      ]
     }
   ],
   "maps": [
@@ -10866,6 +11389,1075 @@
           }
         }
       ]
+    },
+    {
+      "id": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
+      "name": "LittlerootTown_ProfessorBirchsLab",
+      "width": 13,
+      "height": 13,
+      "tileset": "legacy-building-lab-04210bbf2610",
+      "spawn": {
+        "x": 6,
+        "y": 6
+      },
+      "terrain": [
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "walk",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "blocked",
+        "walk",
+        "walk",
+        "blocked",
+        "blocked",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk"
+      ],
+      "layers": [
+        {
+          "id": "ground",
+          "foreground": false,
+          "tiles": [
+            "metatile-0528",
+            "metatile-0529",
+            "metatile-0520",
+            "metatile-0530",
+            "metatile-0531",
+            "metatile-0520",
+            "metatile-0520",
+            "metatile-0521",
+            "metatile-0521",
+            "metatile-0520",
+            "metatile-0520",
+            "metatile-0520",
+            "metatile-0520",
+            "metatile-0536",
+            "metatile-0537",
+            "metatile-0572-base",
+            "metatile-0538",
+            "metatile-0539",
+            "metatile-0522",
+            "metatile-0523",
+            "metatile-0524",
+            "metatile-0525",
+            "metatile-0526",
+            "metatile-0522",
+            "metatile-0522",
+            "metatile-0522",
+            "metatile-0544",
+            "metatile-0545",
+            "metatile-0580",
+            "metatile-0546",
+            "metatile-0547",
+            "metatile-0574",
+            "metatile-0546",
+            "metatile-0563",
+            "metatile-0546",
+            "metatile-0563",
+            "metatile-0574",
+            "metatile-0666",
+            "metatile-0666",
+            "metatile-0552",
+            "metatile-0514",
+            "metatile-0554",
+            "metatile-0554",
+            "metatile-0577",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0553-base",
+            "metatile-0570-base",
+            "metatile-0514",
+            "metatile-0562",
+            "metatile-0516",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0561",
+            "metatile-0578",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0548-base",
+            "metatile-0549-base",
+            "metatile-0566-base",
+            "metatile-0567-base",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0575",
+            "metatile-0575",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0556",
+            "metatile-0557",
+            "metatile-0556",
+            "metatile-0557",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0532",
+            "metatile-0533",
+            "metatile-0534-base",
+            "metatile-0564",
+            "metatile-0565",
+            "metatile-0564",
+            "metatile-0565",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0540",
+            "metatile-0541",
+            "metatile-0542",
+            "metatile-0573",
+            "metatile-0574",
+            "metatile-0574",
+            "metatile-0574",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0583",
+            "metatile-0575",
+            "metatile-0658-base",
+            "metatile-0516",
+            "metatile-0560",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0571",
+            "metatile-0558",
+            "metatile-0584",
+            "metatile-0568",
+            "metatile-0569",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0585",
+            "metatile-0579",
+            "metatile-0570-base",
+            "metatile-0584",
+            "metatile-0576",
+            "metatile-0514",
+            "metatile-0550-base",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0587",
+            "metatile-0578",
+            "metatile-0591",
+            "metatile-0575",
+            "metatile-0514",
+            "metatile-0558",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0518",
+            "metatile-0519",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0514",
+            "metatile-0575",
+            "metatile-0575"
+          ]
+        },
+        {
+          "id": "canopy",
+          "foreground": true,
+          "tiles": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0572-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0553-front",
+            "metatile-0570-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0548-front",
+            "metatile-0549-front",
+            "metatile-0566-front",
+            "metatile-0567-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0534-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0658-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "metatile-0570-front",
+            null,
+            null,
+            null,
+            "metatile-0550-front",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "campaignMusic": "MUS_BIRCH_LAB",
+      "campaignBase": "LittlerootTown_ProfessorBirchsLab",
+      "inheritedActors": [
+        {
+          "id": "LOCALID_BIRCHS_LAB_BIRCH",
+          "script": "LittlerootTown_ProfessorBirchsLab_EventScript_Birch",
+          "reason": "Unavailable event: KeyNotFoundException: The given key 'ProfBirch_EventScript_RatePokedexOrRegister' was not present in the dictionary."
+        },
+        {
+          "id": "LOCALID_BIRCHS_LAB_CYNDAQUIL_BALL",
+          "script": "LittlerootTown_ProfessorBirchsLab_EventScript_Cyndaquil",
+          "reason": "Unavailable event: FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
+        },
+        {
+          "id": "LOCALID_BIRCHS_LAB_TOTODILE_BALL",
+          "script": "LittlerootTown_ProfessorBirchsLab_EventScript_Totodile",
+          "reason": "Unavailable event: FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
+        },
+        {
+          "id": "LOCALID_BIRCHS_LAB_CHIKORITA_BALL",
+          "script": "LittlerootTown_ProfessorBirchsLab_EventScript_Chikorita",
+          "reason": "Unavailable event: FileNotFoundException: Source movement label 'Common_Movement_WalkInPlaceFasterRight' was not found."
+        }
+      ],
+      "elevations": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        3,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        3,
+        0,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "actors": [
+        {
+          "id": "LOCALID_BIRCHS_LAB_AIDE",
+          "at": {
+            "x": 9,
+            "y": 8
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "LittlerootTown_ProfessorBirchsLab_EventScript_Aide",
+          "campaignGraphics": "OBJ_EVENT_GFX_SCIENTIST_1",
+          "movement": {
+            "kind": "wanderAround",
+            "rangeX": 1,
+            "rangeY": 1
+          }
+        },
+        {
+          "id": "LOCALID_BIRCHS_LAB_RIVAL",
+          "at": {
+            "x": 7,
+            "y": 4
+          },
+          "facing": "down",
+          "tile": null,
+          "event": "LittlerootTown_ProfessorBirchsLab_EventScript_Rival",
+          "campaignGraphics": "OBJ_EVENT_GFX_VAR_0"
+        }
+      ],
+      "connections": [],
+      "warps": [],
+      "events": [
+        {
+          "id": "LittlerootTown_ProfessorBirchsLab_EventScript_Aide",
+          "actions": [],
+          "campaignScript": "LittlerootTown_ProfessorBirchsLab_EventScript_Aide"
+        },
+        {
+          "id": "LittlerootTown_ProfessorBirchsLab_EventScript_Rival",
+          "actions": [],
+          "campaignScript": "LittlerootTown_ProfessorBirchsLab_EventScript_Rival"
+        },
+        {
+          "id": "LittlerootTown_ProfessorBirchsLab_EventScript_SetPlayerPosForReceiveStarter",
+          "actions": [
+            {
+              "action": "face",
+              "actor": "PLAYER",
+              "direction": "up"
+            }
+          ],
+          "story": {
+            "flags": [],
+            "variables": [
+              "VAR_BIRCH_LAB_STATE"
+            ],
+            "activation": {
+              "phase": "warp",
+              "variable": "VAR_BIRCH_LAB_STATE",
+              "value": 2
+            }
+          }
+        },
+        {
+          "id": "LittlerootTown_ProfessorBirchsLab_EventScript_GiveStarterEvent",
+          "actions": [
+            {
+              "action": "campaignMessage",
+              "textId": "LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon",
+              "speciesReceipt": "campaign-route101:first-partner",
+              "recoverSoleMember": true
+            },
+            {
+              "action": "fanfare",
+              "track": "MUS_OBTAIN_ITEM"
+            },
+            {
+              "action": "waitFanfare"
+            },
+            {
+              "action": "choice",
+              "prompt": "",
+              "textId": "LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon",
+              "yesNo": true,
+              "cancelOption": "no",
+              "options": [
+                {
+                  "id": "yes",
+                  "text": "Yes",
+                  "actions": [
+                    {
+                      "action": "nicknamePokemon",
+                      "receipt": "campaign-route101:first-partner"
+                    }
+                  ]
+                },
+                {
+                  "id": "no",
+                  "text": "No",
+                  "actions": []
+                }
+              ]
+            },
+            {
+              "action": "choice",
+              "prompt": "",
+              "textId": "LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival",
+              "yesNo": true,
+              "cancelOption": "no",
+              "options": [
+                {
+                  "id": "yes",
+                  "text": "Yes",
+                  "actions": []
+                },
+                {
+                  "id": "no",
+                  "text": "No",
+                  "actions": []
+                }
+              ],
+              "repeatOption": "no",
+              "repeatTextId": "LittlerootTown_ProfessorBirchsLab_Text_DontBeThatWay"
+            },
+            {
+              "action": "campaignMessage",
+              "textId": "LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou"
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_HIDE_ROUTE_101_BOY",
+              "value": false
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_BIRCH_LAB_STATE",
+              "value": 3
+            }
+          ],
+          "story": {
+            "flags": [
+              "FLAG_HIDE_ROUTE_101_BOY"
+            ],
+            "variables": [
+              "VAR_BIRCH_LAB_STATE"
+            ],
+            "activation": {
+              "phase": "frame",
+              "variable": "VAR_BIRCH_LAB_STATE",
+              "value": 2
+            }
+          }
+        },
+        {
+          "id": "LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedexEvent",
+          "actions": [
+            {
+              "action": "move",
+              "actor": "PLAYER",
+              "path": [
+                {
+                  "direction": "up",
+                  "tiles": 7
+                }
+              ]
+            },
+            {
+              "action": "campaignMessage",
+              "textId": "LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex"
+            },
+            {
+              "action": "fanfare",
+              "track": "MUS_OBTAIN_ITEM"
+            },
+            {
+              "action": "campaignMessage",
+              "textId": "LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex"
+            },
+            {
+              "action": "waitFanfare"
+            },
+            {
+              "action": "unlockPokedex"
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+              "value": true
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_CABLE_CLUB_TUTORIAL_STATE",
+              "value": 1
+            },
+            {
+              "action": "campaignMessage",
+              "textId": "LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex"
+            },
+            {
+              "action": "closeDialogue"
+            },
+            {
+              "action": "move",
+              "actor": "LOCALID_BIRCHS_LAB_RIVAL",
+              "path": [
+                {
+                  "direction": "down",
+                  "tiles": 1
+                }
+              ],
+              "finishFacing": "left"
+            },
+            {
+              "action": "move",
+              "actor": "PLAYER",
+              "path": [],
+              "finishFacing": "right"
+            },
+            {
+              "action": "ifVariable",
+              "variable": "$playerGender",
+              "value": 0,
+              "then": [
+                {
+                  "action": "campaignMessage",
+                  "textId": "LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese"
+                },
+                {
+                  "action": "giveItem",
+                  "item": 1,
+                  "quantity": 5,
+                  "receipt": "birch-poke-balls",
+                  "ifFull": [
+                    {
+                      "action": "campaignMessage",
+                      "textId": "LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull"
+                    }
+                  ]
+                },
+                {
+                  "action": "campaignMessage",
+                  "textId": "LittlerootTown_ProfessorBirchsLab_Text_CatchCutePokemonWithPokeBalls"
+                },
+                {
+                  "action": "setVariable",
+                  "variable": "VAR_RESULT",
+                  "value": 0
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "campaignMessage",
+                  "textId": "LittlerootTown_ProfessorBirchsLab_Text_BrendanGotPokedexTooTakeThese"
+                },
+                {
+                  "action": "giveItem",
+                  "item": 1,
+                  "quantity": 5,
+                  "receipt": "birch-poke-balls",
+                  "ifFull": [
+                    {
+                      "action": "campaignMessage",
+                      "textId": "LittlerootTown_ProfessorBirchsLab_Text_HeyYourBagsFull"
+                    }
+                  ]
+                },
+                {
+                  "action": "campaignMessage",
+                  "textId": "LittlerootTown_ProfessorBirchsLab_Text_CatchCoolPokemonWithPokeBalls"
+                },
+                {
+                  "action": "setVariable",
+                  "variable": "VAR_RESULT",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_BIRCH_LAB_STATE",
+              "value": 5
+            },
+            {
+              "action": "setFlag",
+              "flag": "FLAG_ADVENTURE_STARTED",
+              "value": true
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_OLDALE_TOWN_STATE",
+              "value": 1
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_LITTLEROOT_RIVAL_STATE",
+              "value": 4
+            },
+            {
+              "action": "setVariable",
+              "variable": "VAR_LITTLEROOT_TOWN_STATE",
+              "value": 3
+            }
+          ],
+          "story": {
+            "flags": [
+              "FLAG_ADVENTURE_STARTED",
+              "FLAG_SYS_POKEDEX_GET",
+              "FLAG_RECEIVED_POKEDEX_FROM_BIRCH"
+            ],
+            "variables": [
+              "VAR_BIRCH_LAB_STATE",
+              "VAR_OLDALE_TOWN_STATE",
+              "VAR_LITTLEROOT_RIVAL_STATE",
+              "VAR_LITTLEROOT_TOWN_STATE",
+              "VAR_CABLE_CLUB_TUTORIAL_STATE",
+              "VAR_RESULT"
+            ],
+            "activation": {
+              "phase": "frame",
+              "variable": "VAR_BIRCH_LAB_STATE",
+              "value": 4
+            }
+          }
+        }
+      ],
+      "onTransition": {
+        "placements": [],
+        "variables": [],
+        "avatarGraphics": {
+          "actor": "LOCALID_BIRCHS_LAB_RIVAL",
+          "forBrendan": {
+            "id": 105,
+            "symbol": "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL"
+          },
+          "forMay": {
+            "id": 100,
+            "symbol": "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL"
+          }
+        }
+      }
     }
   ]
 }

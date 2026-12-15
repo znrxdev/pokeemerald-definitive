@@ -46,15 +46,8 @@ internal sealed partial class SourceSceneSpecials
             details.Pocket is not ("POCKET_ITEMS" or "POCKET_POKE_BALLS" or "POCKET_BERRIES"))
             throw new NotSupportedException("This pickup requires another reviewed pocket or item contract.");
         ushort amount=(ushort)Math.Max(1,(int)definition.MovementRangeX);
-        string name=details.Name;
-        if (amount>1)
-        {
-            if (SourceBerryItemCatalog002.TryGet(item,out var berry)) name=berry.Plural;
-            else if (item is ItemId.Potion or ItemId.PokeBall or ItemId.GreatBall or ItemId.PremierBall or
-                ItemId.SuperPotion or ItemId.Repel or ItemId.ParalyzeHeal || (ushort)item is 43 or 47)
-                name+="s"; // reviewed names have no gItemsInfo.pluralName override.
-            else throw new NotSupportedException("The source plural item name has not been projected for this quantity.");
-        }
+        string name = amount == 1 ? details.Name : Emerald.Content.GiftItemNames.Plural(item, details.Name) ??
+            throw new NotSupportedException("The source plural item name has not been projected for this quantity.");
         _=state.Inventory.CanAdd(item,amount); // validate projected pocket before locks, text or effects.
         _itemBall002=new(execution,selected.Map,selected.LocalId,definition.Flag,item,amount,name,details.Pocket,objects);
     }

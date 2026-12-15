@@ -16,6 +16,42 @@ internal sealed class MapLifecycleSession
         foreach(var map in maps)if(map.SourceSha256.Length!=64||map.Callbacks.Any(c=>string.IsNullOrWhiteSpace(c.Label))||map.Conditions.Any(c=>!c.Variable.StartsWith("VAR_",StringComparison.Ordinal)))throw new InvalidDataException("Invalid source lifecycle metadata.");
         _maps=maps.ToDictionary(m=>m.Map,StringComparer.Ordinal);
     }
+    // Keep the registered order: an automatic story replaces the condition with its ID in situ.
+    internal static IReadOnlyList<SourceMapScriptDefinition>? Bind(WorldMapCatalogue catalogue,
+        IReadOnlyList<SourceMapScriptDefinition>? scripts)
+    {
+        var authored = catalogue.Maps.Where(map => map.AuthoredLifecycle is not null)
+            .ToDictionary(map => map.Id, map => map.AuthoredLifecycle!, StringComparer.Ordinal);
+        if (authored.Count == 0) return scripts;
+
+        var result = new List<SourceMapScriptDefinition>();
+        foreach (var source in scripts ?? [])
+        {
+            if (!authored.Remove(source.Map, out var replacement))
+            {
+                result.Add(source);
+                continue;
+            }
+            var pending = replacement.Conditions.ToDictionary(condition => condition.Label, StringComparer.Ordinal);
+            var conditions = new List<SourceMapConditional>();
+            foreach (var condition in source.Conditions)
+            {
+                if (pending.Remove(condition.Label, out var updated))
+                    conditions.Add(updated);
+                else if (!replacement.Conditions.Any(item => item.Label == condition.Label))
+                    conditions.Add(condition);
+            }
+            conditions.AddRange(replacement.Conditions.Where(item => pending.ContainsKey(item.Label)));
+            foreach (var updated in replacement.Conditions)
+                if (conditions.Any(other => other.Label != updated.Label && other.Kind == updated.Kind &&
+                    other.Variable == updated.Variable && other.Value == updated.Value))
+                    throw new InvalidDataException($"{source.Map}: conflicting activation for {updated.Label}.");
+            result.Add(source with { Conditions = conditions.ToArray() });
+        }
+        result.AddRange(authored.Values);
+        return result;
+    }
+
     public void EnterMap()
     {
         _entry++;_entryCallbacks.Clear();_callback=_reason=null;

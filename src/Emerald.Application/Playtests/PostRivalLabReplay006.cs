@@ -3,7 +3,7 @@ using Emerald.World;
 namespace Emerald.Application;
 
 /// <summary>Directed test controller. Walks the existing connections and observes
-/// original source events; it never sets a location, flag, item, party or RNG.</summary>
+/// campaign events; it never sets a location, flag, item, party or RNG.</summary>
 public sealed class PostRivalLabReplay006
 {
     public bool Complete(TraversalSession session) => session.WorldSnapshot.Vars.GetValueOrDefault("VAR_BIRCH_LAB_STATE") == 5 &&
@@ -26,7 +26,7 @@ public sealed class PostRivalLabReplay006
             "MAP_ROUTE103" => new(p is { X: 10, Y: 21 } ? Facing.Down : StoryReplay066.Toward(s, 10, 21)),
             "MAP_OLDALE_TOWN" => new(p is { X: 10, Y: 19 } ? Facing.Down : StoryReplay066.Toward(s, 10, 19)),
             "MAP_ROUTE101" => new(p is { X: 10, Y: 19 } ? Facing.Down : StoryReplay066.Toward(s, 10, 19)),
-            "MAP_LITTLEROOT_TOWN" => OpeningAcceptanceReplay001.ToWarp(s, "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB"),
+            "MAP_LITTLEROOT_TOWN" => new(StoryReplay066.TowardWarp(s, "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB")),
             "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB" => new(),
             _ => throw new NotSupportedException("Post-rival walk reached an unexpected map: " + p.Map)
         };

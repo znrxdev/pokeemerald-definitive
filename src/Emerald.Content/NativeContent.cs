@@ -99,6 +99,9 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 [JsonDerivedType(typeof(IfTrainerDefeatedAction), "ifTrainerDefeated")]
 [JsonDerivedType(typeof(AwardBadgeAction), "awardBadge")]
 [JsonDerivedType(typeof(GiveItemAction), "giveItem")]
+[JsonDerivedType(typeof(UnlockPokedexAction), "unlockPokedex")]
+[JsonDerivedType(typeof(FanfareAction), "fanfare")]
+[JsonDerivedType(typeof(WaitFanfareAction), "waitFanfare")]
 [JsonDerivedType(typeof(HealPartyAction), "healParty")]
 public abstract record NativeAction;
 public sealed record StoryStep(NativePoint At, string Variable, ushort Value)
@@ -108,6 +111,10 @@ public sealed record StoryStep(NativePoint At, string Variable, ushort Value)
 
     public IEnumerable<NativePoint> Tiles() => (AdditionalTiles ?? []).Prepend(At);
 }
+public enum ActivationPhase { Warp, Frame }
+public sealed record StoryActivation([property: JsonRequired] ActivationPhase Phase, string Variable,
+    [property: JsonRequired] ushort Value);
+
 public sealed record StoryBindings(string[] Flags)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -115,6 +122,9 @@ public sealed record StoryBindings(string[] Flags)
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public StoryStep? Step { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public StoryActivation? Activation { get; init; }
 }
 public enum EmoteExpression { Exclamation }
 public sealed record EmoteAction(string Actor, EmoteExpression Expression = EmoteExpression.Exclamation,
@@ -134,7 +144,14 @@ public sealed record SceneMusicAction(string? Track = null) : NativeAction
     public bool Persist { get; init; }
 }
 public sealed record EndEventAction : NativeAction;
-public sealed record CampaignMessageAction(string TextId) : NativeAction;
+public sealed record CampaignMessageAction(string TextId) : NativeAction
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SpeciesReceipt { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RecoverSoleMember { get; init; }
+}
 public sealed record SayAction(string Text) : NativeAction
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
