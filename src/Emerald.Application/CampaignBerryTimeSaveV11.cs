@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace Emerald.Application;
@@ -16,7 +15,7 @@ internal static class CampaignBerryTimeCodec002
         using var document = JsonDocument.Parse(baseSave);
         var payload = new GameSaveStateV11BerryTime(document.RootElement, seconds);
         return JsonSerializer.SerializeToUtf8Bytes(
-            new GameSaveV11BerryTime(GameSaveJson.Format, 11, Compatibility, payload, Digest(payload)),
+            new GameSaveV11BerryTime(GameSaveJson.Format, 11, Compatibility, payload, GameSaveJson.Digest(payload)),
             GameSaveJson.Options);
     }
 
@@ -29,7 +28,7 @@ internal static class CampaignBerryTimeCodec002
         if (baseSave.GetProperty("schemaVersion").GetInt32() is < 6 or > 10)
             throw new InvalidDataException("V11 requires one V6–V10 campaign save.");
         var envelope = JsonSerializer.Deserialize<GameSaveV11BerryTime>(bytes, GameSaveJson.Options);
-        if (envelope?.State is not { } payload || envelope.IntegritySha256 != Digest(payload))
+        if (envelope?.State is not { } payload || envelope.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid V11 berry time payload.");
 
         var decoded = GameSaveIdentityCodec001.Decode(JsonSerializer.SerializeToUtf8Bytes(
@@ -39,7 +38,4 @@ internal static class CampaignBerryTimeCodec002
         WorldClock.ValidateBerryCursor002(campaign.Clock, payload.LastBerryUpdateSeconds);
         return decoded with { SchemaVersion = 11, LastBerryUpdateSeconds002 = payload.LastBerryUpdateSeconds };
     }
-
-    private static string Digest(GameSaveStateV11BerryTime payload) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload, GameSaveJson.Options)));
 }

@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Emerald.Core;
 using Emerald.World;
@@ -18,7 +17,7 @@ internal static class CampaignBerrySaveCodec002
     internal static byte[] Encode(TraversalSession session)
     {
         var payload=Capture(session);
-        return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV6Berries(GameSaveJson.Format,6,Compatibility,payload,Digest(payload)),GameSaveJson.Options);
+        return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV6Berries(GameSaveJson.Format,6,Compatibility,payload,GameSaveJson.Digest(payload)),GameSaveJson.Options);
     }
     internal static GameSaveStateV6Berries Capture(TraversalSession session)
     {
@@ -41,7 +40,7 @@ internal static class CampaignBerrySaveCodec002
         var state=root.GetProperty("state");
         ValidateShape(state);
         var value=JsonSerializer.Deserialize<GameSaveV6Berries>(bytes,GameSaveJson.Options);
-        if(value?.State is not {} payload || value.IntegritySha256!=Digest(payload))
+        if(value?.State is not {} payload || value.IntegritySha256!=GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid V6 berry/RTC payload.");
         Validate(payload);
         return new(payload.Domain,payload.PlayerIdentity,6,Services:payload.Services,Acquisition:payload.Acquisition)
@@ -107,7 +106,6 @@ internal static class CampaignBerrySaveCodec002
             new(state.Scene.FreshCampaign,state.Scene.DynamicWarp,state.Scene.Respawn,state.Scene.SourceGraphics,[],state.Scene.InitialBerryTimeOfDay,state.Scene.SavedMusic,state.Scene.SourceMetatiles),
             new(state.Clock.Configured,minute),state.PcItems,state.PartyOriginalTrainerIds),domain);
     }
-    private static string Digest(GameSaveStateV6Berries state)=>Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state,GameSaveJson.Options)));
 }
 
 public sealed partial class TraversalSession

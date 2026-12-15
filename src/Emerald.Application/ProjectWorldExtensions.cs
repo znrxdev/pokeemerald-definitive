@@ -27,7 +27,7 @@ public sealed record ProjectWorldExtensions(int Schema, ProjectMap[] Maps, Proje
             if (!maps.TryGetValue(map.Id, out var loaded) || loaded.Name != map.Name)
                 throw new InvalidDataException("Missing authored map: " + map.Name);
 
-        var links = Links.ToDictionary(link => (link.Source, ImportedWorldAdapter.Direction(link.Direction)));
+        var links = Links.ToDictionary(link => (link.Source, TerrainRules.ParseDirection(link.Direction)));
         foreach (var ((source, facing), link) in links)
         {
             if (!maps.TryGetValue(source, out var origin) || origin.Name != link.SourceName ||

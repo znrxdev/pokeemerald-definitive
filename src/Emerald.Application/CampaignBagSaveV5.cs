@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Emerald.Core;
 
@@ -27,7 +26,7 @@ internal static class CampaignBagSaveCodec008
             session.CaptureCampaignServices005(), owner.Acquisition006?.Capture(),
             session.GameState.Inventory.StackSnapshot().ToArray());
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV5Bag(GameSaveJson.Format, 5, Compatibility,
-            payload, Digest(payload)), GameSaveJson.Options);
+            payload, GameSaveJson.Digest(payload)), GameSaveJson.Options);
     }
 
     internal static DecodedGameSave001 Decode(byte[] bytes, JsonElement root)
@@ -50,7 +49,7 @@ internal static class CampaignBagSaveCodec008
             GameSaveJson.Shape(stack, "item quantity");
         var value = JsonSerializer.Deserialize<GameSaveV5Bag>(bytes, GameSaveJson.Options);
         if (value?.State is not { Domain: not null, PlayerIdentity: not null, Campaign: not null,
-            Services: not null, BagStacks: not null } payload || value.IntegritySha256 != Digest(payload))
+            Services: not null, BagStacks: not null } payload || value.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid physical BAG payload.");
         CampaignServicesSaveCodec.ValidateWalda(payload.Services, payload.PlayerIdentity);
         if (!payload.BagStacks.Select(stack => (ushort)stack.Item).Distinct().SequenceEqual(payload.Services.BagOrder))
@@ -64,7 +63,4 @@ internal static class CampaignBagSaveCodec008
         return new(payload.Domain, payload.PlayerIdentity, 5, payload.Campaign, payload.Services, payload.Acquisition)
         { BagStacks008 = payload.BagStacks };
     }
-
-    private static string Digest(GameSaveStateV5Bag payload) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload, GameSaveJson.Options)));
 }

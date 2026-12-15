@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Emerald.Core;
 
@@ -44,7 +43,7 @@ internal static class CampaignEasyChatSaveCodec002
             session.GameState.PokedexPreferences002, profile);
         Validate(payload);
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV8EasyChat(GameSaveJson.Format, 8,
-            Compatibility, payload, Digest(payload)), GameSaveJson.Options);
+            Compatibility, payload, GameSaveJson.Digest(payload)), GameSaveJson.Options);
     }
 
     internal static DecodedGameSave001 Decode(byte[] bytes, JsonElement root)
@@ -56,7 +55,7 @@ internal static class CampaignEasyChatSaveCodec002
         if (state.GetProperty("pokedexPreferences") is var preferences && preferences.ValueKind != JsonValueKind.Null)
             GameSaveJson.Shape(preferences, "mode order");
         var envelope = JsonSerializer.Deserialize<GameSaveV8EasyChat>(bytes, GameSaveJson.Options);
-        if (envelope?.State is not {} payload || envelope.IntegritySha256 != Digest(payload))
+        if (envelope?.State is not {} payload || envelope.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid V8 Easy Chat payload.");
         Validate(payload);
         var campaign = payload.Campaign;
@@ -82,7 +81,4 @@ internal static class CampaignEasyChatSaveCodec002
         if (payload.Campaign.Acquisition?.Pokedex is null)
             throw new InvalidDataException("Pokédex preferences require known discovery history.");
     }
-
-    private static string Digest(GameSaveStateV8EasyChat state) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state, GameSaveJson.Options)));
 }

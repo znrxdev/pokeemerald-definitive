@@ -1,4 +1,3 @@
-using System.Text.Json;
 
 namespace Emerald.Application;
 
@@ -35,9 +34,7 @@ public static class PokedexHabitat
 
     private static readonly Lazy<HabitatDocument> Original = new(() =>
     {
-        using var source = typeof(PokedexHabitat).Assembly.GetManifestResourceStream(
-            "Emerald.Core.Data.pokedex-habitat-002.json") ?? throw new InvalidDataException("Missing Pokédex habitat data.");
-        var document = JsonSerializer.Deserialize<HabitatDocument>(source);
+        var document = ApplicationData.Read<HabitatDocument>("pokedex-habitat.json");
         if (document is not { Schema: 1, AlteringVariants: > 0 } ||
             document.Grid.Length != 15 || document.Grid.Any(row => row.Length != 28) ||
             document.Sections.Values.Any(rect => rect.Length != 4))

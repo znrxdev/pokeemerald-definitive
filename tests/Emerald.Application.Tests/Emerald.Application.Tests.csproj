@@ -90,4 +90,7 @@
   <ItemGroup>
     <None Include="../../src/Emerald.Godot/Events/*.json" Link="HistoricalCampaign/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Emerald.MapImport/Emerald.MapImport.csproj" />
+  </ItemGroup>
 </Project>

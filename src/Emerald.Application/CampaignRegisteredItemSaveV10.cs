@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Emerald.Core;
 
@@ -21,7 +20,7 @@ internal static class CampaignRegisteredItemCodec002
         ValidateBase(baseSave.RootElement);
         var state=new GameSaveStateV10RegisteredItem(baseSave.RootElement.Clone(),(ushort)item);
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV10RegisteredItem(GameSaveJson.Format,10,
-            Compatibility,state,Digest(state)),GameSaveJson.Options);
+            Compatibility,state,GameSaveJson.Digest(state)),GameSaveJson.Options);
     }
 
     internal static DecodedGameSave001 Decode(byte[] bytes,JsonElement root)
@@ -30,7 +29,7 @@ internal static class CampaignRegisteredItemCodec002
         GameSaveJson.Shape(state,"baseSave registeredItem");
         ValidateBase(state.GetProperty("baseSave")); // Reject recursion before dispatching.
         var envelope=JsonSerializer.Deserialize<GameSaveV10RegisteredItem>(bytes,GameSaveJson.Options);
-        if(envelope?.State is not {} payload || envelope.IntegritySha256!=Digest(payload))
+        if(envelope?.State is not {} payload || envelope.IntegritySha256!=GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid V10 registered item payload.");
         var item=(ItemId)payload.RegisteredItem;
         ApplicationGameState.ValidateRegisteredKeyItem002(item);
@@ -46,7 +45,4 @@ internal static class CampaignRegisteredItemCodec002
         if(value.GetProperty("schemaVersion").GetInt32() is <6 or >9)
             throw new InvalidDataException("V10 requires one V6–V9 base; nested registration is invalid.");
     }
-
-    private static string Digest(GameSaveStateV10RegisteredItem state)=>Convert.ToHexString(
-        SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state,GameSaveJson.Options)));
 }

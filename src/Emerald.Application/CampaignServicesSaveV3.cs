@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Emerald.Core;
@@ -34,7 +33,7 @@ internal static class CampaignServicesSaveCodec
             session.CaptureCampaignServices005());
         return JsonSerializer.SerializeToUtf8Bytes(
             new GameSaveV3Campaign(GameSaveJson.Format, 3,
-                payload.Services.Walda is null ? Compatibility : WaldaCompatibility, payload, Digest(payload)),
+                payload.Services.Walda is null ? Compatibility : WaldaCompatibility, payload, GameSaveJson.Digest(payload)),
             GameSaveJson.Options);
     }
 
@@ -51,7 +50,7 @@ internal static class CampaignServicesSaveCodec
 
         var value = JsonSerializer.Deserialize<GameSaveV3Campaign>(bytes, GameSaveJson.Options);
         if (value?.State is not { PlayerIdentity: not null, Campaign: not null, Services: not null } payload ||
-            !string.Equals(value.IntegritySha256, Digest(payload), StringComparison.Ordinal))
+            !string.Equals(value.IntegritySha256, GameSaveJson.Digest(payload), StringComparison.Ordinal))
             throw new InvalidDataException("Missing or invalid campaign services payload.");
         ValidateWalda(payload.Services, payload.PlayerIdentity);
         CampaignSaveCodec.Validate(payload.Campaign, payload.Domain);
@@ -86,9 +85,6 @@ internal static class CampaignServicesSaveCodec
         if (origin.ValueKind == JsonValueKind.Null) return;
         GameSaveJson.Shape(origin, "trainerName trainerGender metLevel metLocationId metGameVersion ballId friendship markings ribbonCount isEgg shinyModifier");
     }
-
-    private static string Digest(GameSaveStateV3Campaign payload) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload, GameSaveJson.Options)));
 }
 
 public sealed partial class TraversalSession

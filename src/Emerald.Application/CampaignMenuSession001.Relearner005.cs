@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Emerald.Battle;
 using Emerald.Core;
 using Emerald.World;
@@ -229,9 +228,7 @@ internal static class RelearnerText005
     private static readonly Document Data=Load();
     private static Document Load()
     {
-        using var input=typeof(RelearnerText005).Assembly.GetManifestResourceStream("Emerald.Application.Data.move-relearner-ui-005.json")
-            ??throw new InvalidDataException("Move Relearner source text is absent.");
-        var data=JsonSerializer.Deserialize<Document>(input)??throw new InvalidDataException("Empty Move Relearner data.");
+        var data = ApplicationData.Read<Document>("move-relearner-ui.json");
         if(data.Schema!=1||!data.Flags["P_SUMMARY_MOVE_RELEARNER_FULL_PP"]||data.Flags.Any(p=>p.Key!="P_SUMMARY_MOVE_RELEARNER_FULL_PP"&&p.Value))
             throw new NotSupportedException("Unrepresented Move Relearner configuration.");
         return data;

@@ -24,11 +24,21 @@ public sealed partial class ApplicationGameState
 
     public static ApplicationGameState Empty(uint seed) => new(new(), new Sfc32Random(seed).Capture());
 
+    internal PartyPokemon[] CaptureOwnedMembers()
+    {
+        var members = Party.Slots.OfType<PartyPokemon>()
+            .Concat(CampaignServices005?.Storage.Snapshot().Members.Select(stored => stored.Member) ?? [])
+            .ToArray();
+        if (members.Select(member => member.Personality).Distinct().Count() != members.Length)
+            throw new InvalidDataException("Each Pokémon requires a unique identity across the party and PC.");
+        foreach (var member in members) member.Validate();
+        return members;
+    }
+
     internal BattleRollback CaptureBattleRollback() => new(
         Party.Slots.Select(p => p is null ? null : p with { Moves = p.Moves.ToArray() }).ToArray(),
-        Party.ActiveSlot, RandomState, Inventory.Snapshot().ToDictionary(p => p.Key, p => p.Value),
-        CampaignServices005?.Storage.Snapshot(), CampaignServices005?.Acquisition006?.Capture())
-        { Bag008 = Inventory.CaptureCheckpoint() };
+        Party.ActiveSlot, RandomState, Inventory.CaptureCheckpoint(),
+        CampaignServices005?.Storage.Snapshot(), CampaignServices005?.Acquisition006?.Capture());
 
     internal void RestoreBattleRollback(BattleRollback snapshot)
     {
@@ -36,8 +46,7 @@ public sealed partial class ApplicationGameState
         for (int slot = 0; slot < PartyState.MaxPartySize; slot++) Party.SetSlot(slot, null);
         for (int slot = 0; slot < snapshot.Party.Length; slot++) Party.SetSlot(slot, snapshot.Party[slot]);
         if (snapshot.ActiveSlot >= 0) Party.SelectActive(snapshot.ActiveSlot);
-        Inventory.RestoreCheckpointInPlace(snapshot.Bag008 ??
-            throw new InvalidOperationException("Battle recovery requires the exact BAG checkpoint."));
+        Inventory.RestoreCheckpointInPlace(snapshot.Bag);
         _random.Restore(snapshot.Random);
         if (snapshot.Storage is { } storage) CampaignServices005!.Storage.RestoreInPlace(storage);
         if (snapshot.Acquisition is { } acquisition) CampaignServices005!.Acquisition006!.RestoreInPlace(acquisition);
@@ -45,8 +54,5 @@ public sealed partial class ApplicationGameState
 }
 
 internal sealed record BattleRollback(PartyPokemon?[] Party, int ActiveSlot, Sfc32State Random,
-    Dictionary<ItemId, ushort> Items, PokemonStorageSnapshot? Storage,
-    CampaignAcquisitionCheckpoint006? Acquisition)
-{
-    public InventoryCheckpoint? Bag008 { get; init; }
-}
+    InventoryCheckpoint Bag, PokemonStorageSnapshot? Storage,
+    CampaignAcquisitionCheckpoint006? Acquisition);

@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Emerald.Core;
 
 namespace Emerald.Application;
@@ -68,11 +67,7 @@ public sealed class SourceFaintPresentation002
 
     private static Document Load()
     {
-        using var stream = typeof(SourceFaintPresentation002).Assembly.GetManifestResourceStream(
-            "Emerald.Application.Data.battle-faint-002.json")
-            ?? throw new InvalidDataException("Source faint coordinates are absent.");
-        var data = JsonSerializer.Deserialize<Document>(stream)
-            ?? throw new InvalidDataException("Empty source faint coordinates.");
+        var data = ApplicationData.Read<Document>("battle-faint.json");
         data = data with { Species = [..data.Species,
             ..SourceEvolutionResources105.ConsumerRows<SpeciesOffset>("FaintProfiles")] };
         if (data.Schema != 1 || data.PlayerBaseY != 80 || data.DisplayHeight != 160 || data.FrameHeight != 64 ||

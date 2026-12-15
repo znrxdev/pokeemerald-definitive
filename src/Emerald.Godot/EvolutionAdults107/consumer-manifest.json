@@ -678,8 +678,8 @@
   },
   "BaseEvolutionManifestSha256": "96f5b3d04aca1aeab80499427687caa5456db8b820c1eb7665e298afc327f1aa",
   "Catalogs": {
-    "battle-evolution-species-107.json": "dc971d339b02914d486dffed922d9bd1ceb25fa4411286382ce9336319e9ee5f",
-    "battle-evolution-appearance-107.json": "d0a65af2bb40eabf72be15f055418979fca2079e49e2d0494affa150ffddb198"
+    "battle-species.json": "8eb800e63e3c895816fe9f9d6ecba8b7ad15daab4dc1471b3a866c1e01304be6",
+    "battle-appearance.json": "a8ca06552f29a5b7c8cd9d88055a53fe3e869dcae8129b6278fd449c91f91cde"
   },
   "FaintProfiles": {
     "Schema": 1,

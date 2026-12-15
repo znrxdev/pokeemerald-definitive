@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Text.Json;
 using Emerald.Core;
 
 namespace Emerald.Application;
@@ -19,8 +18,7 @@ public static class SourceBattleSpecies002
     private sealed record Document(int Schema, SourceBattleSpeciesAsset002[] Species);
 
     public static IReadOnlyDictionary<ushort, SourceBattleSpeciesAsset002> Original { get; } = new ReadOnlyDictionary<ushort, SourceBattleSpeciesAsset002>(
-        Load("battle-species-002.json").Concat(Load("battle-water-species-002.json"))
-            .Concat(Load("battle-evolution-species-105.json")).Concat(Load("battle-evolution-species-107.json")).ToDictionary(s => s.Species));
+        Load().ToDictionary(s => s.Species));
 
     public sealed record OpponentArt(int NationalNumber, int FrontYOffset);
 
@@ -32,11 +30,9 @@ public static class SourceBattleSpecies002
             [SpeciesId.Nosepass] = new(299, 12),
         });
 
-    private static SourceBattleSpeciesAsset002[] Load(string file)
+    private static SourceBattleSpeciesAsset002[] Load()
     {
-        using var stream = typeof(SourceBattleSpecies002).Assembly.GetManifestResourceStream("Emerald.Application.Data." + file)
-            ?? throw new InvalidDataException("Source battle species resources are absent: " + file);
-        var data = JsonSerializer.Deserialize<Document>(stream) ?? throw new InvalidDataException("Empty species resources: " + file);
+        var data = ApplicationData.Read<Document>("battle-species.json");
         if (data.Schema != 1 || data.Species.Length == 0 || data.Species.Any(s => s.Species == 0
             || !s.Symbol.StartsWith("SPECIES_", StringComparison.Ordinal)
             || !Resource(s.FrontResource, s.FrontSha256) || !Resource(s.BackResource, s.BackSha256)
@@ -44,7 +40,7 @@ public static class SourceBattleSpecies002
             || (s.FemaleFrontResource, s.FemaleBackResource, s.FemaleFrontSha256, s.FemaleBackSha256)
                 is not (null, null, null, null)
                 && (!Resource(s.FemaleFrontResource, s.FemaleFrontSha256) || !Resource(s.FemaleBackResource, s.FemaleBackSha256))))
-            throw new InvalidDataException("Invalid source battle resources: " + file);
+            throw new InvalidDataException("Invalid source battle resources.");
         return data.Species;
     }
 

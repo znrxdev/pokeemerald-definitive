@@ -1,1 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><ProjectReference Include="../../src/Emerald.Application/Emerald.Application.csproj" /></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><ProjectReference Include="../../src/Emerald.Application/Emerald.Application.csproj" /></ItemGroup>  <ItemGroup>
+    <ProjectReference Include="../../src/Emerald.MapImport/Emerald.MapImport.csproj" />
+  </ItemGroup>
+</Project>

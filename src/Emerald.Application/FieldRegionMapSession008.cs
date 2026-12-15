@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Emerald.World;
 
 namespace Emerald.Application;
@@ -89,9 +88,7 @@ internal sealed class FieldRegionMapSession008
 
     private static SourceData Load()
     {
-        using var stream=typeof(FieldRegionMapSession008).Assembly.GetManifestResourceStream("Emerald.Application.Data.region-map-opening-008.json")
-            ??throw new InvalidDataException("Missing source Hoenn map projection.");
-        var data=JsonSerializer.Deserialize<SourceData>(stream)??throw new InvalidDataException("Empty source Hoenn map.");
+        var data = ApplicationData.Read<SourceData>("region-map-opening.json");
         if(data.Schema!=1||data.Grid.Length!=15||data.Grid.Any(row=>row.Length!=28)||data.Sources.Count!=14||
             data.Sources.Values.Any(hash=>hash.Length!=64)||data.Starts.Count==0||
             data.Grid.SelectMany(row=>row).Any(key=>key!="MAPSEC_NONE"&&!data.Names.ContainsKey(key))||

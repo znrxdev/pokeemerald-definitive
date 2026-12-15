@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Emerald.Core;
 
 namespace Emerald.Application;
@@ -13,9 +12,7 @@ public static class SourceStorageReleaseRules005
     private static readonly Profile Data=Load();
     private static Profile Load()
     {
-        using var stream=typeof(SourceStorageReleaseRules005).Assembly.GetManifestResourceStream("Emerald.Application.Data.storage-release-005.json")
-            ??throw new InvalidDataException("Storage release rules are absent.");
-        var p=JsonSerializer.Deserialize<Profile>(stream)??throw new InvalidDataException("Empty storage release rules.");
+        var p = ApplicationData.Read<Profile>("storage-release.json");
         if(p.Schema!=1||p.Generation!=9||p.MinimumOwned!=3||p.Mail.Length!=12||p.Restricted.Length!=6||
             p.ShrinkFrames!=120||p.ShrinkDelta!=-2||p.ReturnFrames!=15||p.ReturnInitial!=16||p.ReturnDelta!=16||!p.ReturnHeldItem)
             throw new InvalidDataException("Unrepresented release configuration.");

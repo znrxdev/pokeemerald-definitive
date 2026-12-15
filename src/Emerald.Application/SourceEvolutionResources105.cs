@@ -16,8 +16,8 @@ public sealed record EvolutionSpeciesArt105(ushort Species, string FrontAnimId, 
 /// <summary>Projected original assets shared by evolution and existing Pokémon consumers.</summary>
 public static class SourceEvolutionResources105
 {
-    private static readonly JsonDocument Scene = Read("evolution-scene-105.json");
-    private static readonly JsonDocument[] Consumers = [Read("evolution-consumers-105.json"), Read("evolution-consumers-107.json")];
+    private static readonly JsonDocument Scene = Read("evolution-scene.json");
+    private static readonly JsonDocument[] Consumers = [Read("evolution-consumers-cocoons.json"), Read("evolution-consumers-adults.json")];
     private static readonly IReadOnlyDictionary<ushort, EvolutionSpeciesArt105> Species =
         Scene.RootElement.GetProperty("Species").Deserialize<EvolutionSpeciesArt105[]>()!
             .ToDictionary(row => row.Species);
@@ -51,10 +51,7 @@ public static class SourceEvolutionResources105
 
     private static JsonDocument Read(string name)
     {
-        using var stream = typeof(SourceEvolutionResources105).Assembly
-            .GetManifestResourceStream("Emerald.Application.Data." + name)
-            ?? throw new InvalidDataException("Missing source evolution resources " + name);
-        var data = JsonDocument.Parse(stream);
+        var data = ApplicationData.Read<JsonDocument>(name);
         if (data.RootElement.GetProperty("Schema").GetInt32() != 1)
             throw new InvalidDataException("Unreviewed evolution resource schema.");
         return data;

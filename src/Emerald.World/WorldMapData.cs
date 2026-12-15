@@ -75,6 +75,15 @@ public sealed class WorldMapCatalogue : IWorldMapData
 /// <summary>Walking subset from event_object_movement.c and metatile_behavior.c. Unknown modes fail closed.</summary>
 public static class TerrainRules
 {
+    public static Facing ParseDirection(string direction) => direction.ToLowerInvariant() switch
+    {
+        "up" => Facing.Up,
+        "down" => Facing.Down,
+        "left" => Facing.Left,
+        "right" => Facing.Right,
+        _ => throw new InvalidDataException("Unknown direction " + direction)
+    };
+
     public const int BridgeDeckBehavior = 0x2B; // MB_REFLECTION_UNDER_BRIDGE
 
     public static bool ElevationsMeet(byte current,byte target) => current == 0 || target is 0 or 15 || current == target;

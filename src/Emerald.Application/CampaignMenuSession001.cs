@@ -38,16 +38,15 @@ public sealed record CampaignMenuItemView001(ItemId Id,string Name,ushort Quanti
 public sealed partial class CampaignMenuSession001(ApplicationGameState state,Func<bool> adventureStarted,PlayerAvatar avatar=PlayerAvatar.Brendan,Func<string,bool>? hasFlag=null,Func<string>? playerName=null,Func<PlayerAvatar>? currentAvatar=null,Func<string>? currentMap=null,Func<string,int>? worldVar=null)
 {
     private PlayerAvatar CurrentAvatar005 => currentAvatar?.Invoke() ?? avatar;
-    private string _page="Closed",_return="Pause",_origin="Pause",_transaction="",_notice="";
+    private string _page="Closed",_return="Pause",_origin="Pause",_notice="";
     private string? _pauseReturnEntry001;
     private string? _eventOwner;
     private bool _eventDone;
-    private int _selected,_pocket,_partySlot,_swapSlot=-1,_summaryPage,_quantity=1,_quantityMax=1;
+    private int _selected,_pocket,_partySlot,_swapSlot=-1,_summaryPage;
     private ItemId _item;
     private bool _givingFromParty;
     private bool IsBagList => _page is "Bag" or "GiveBag" or "StorageGiveBag" or "Deposit" or "Sell" or "MoveBag" or "BerryPlantBag002";
     private bool IsPartyPicker => _page is "Party" or "Swap" or "ItemTarget" or "GiveTarget" or "MoveHeld" or "MailboxGive002";
-    private int _pcSlot;
     private int _lastRightPartySlot;
     private readonly int[] _bagSelections=new int[5];
     private readonly int[] _bagScrolls=new int[5];
@@ -155,6 +154,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         bool returnToCommerce = page == _return && _page is "Quantity" or "Confirm" or "Notice" &&
             page is "Buy" or "Withdraw" or "TossPc";
         if (IsBagList) _bagSelections[_pocket] = _selected;
+        if (page is not ("Quantity" or "Confirm" or "Notice")) _transaction = null;
         _page = page;
         if(page=="Buy" && !returnToCommerce)_martScroll002=0;
         if (page is not ("Withdraw" or "TossPc")) _pcItemMoveFrom005=null;
@@ -174,6 +174,18 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
             state.QuitSourceShop002(_tvPurchases002,currentMap?.Invoke()??"",playerName?.Invoke()??"",hasFlag?.Invoke("FLAG_SYS_GAME_CLEAR")==true);
         _page="Closed";_revision++;if(_eventOwner is not null)_eventDone=true;
     }
+    private string[] FieldEntries002()
+    {
+        var entries = new List<string>(7);
+        if (PokedexHistory002?.Obtained == true || hasFlag?.Invoke("FLAG_SYS_POKEDEX_GET") == true)
+            entries.Add(PokedexEntry002);
+        if (state.Party.Count != 0) entries.Add("POKéMON");
+        entries.AddRange(["BAG", "SAVE", "OPTION"]);
+        if (DeveloperOptionsAvailable) entries.Add(DeveloperText.DevOptions);
+        entries.Add("EXIT");
+        return entries.ToArray();
+    }
+
     private string[] Entries=>_page switch
     {
         "Pause"=>FieldEntries002(),
@@ -226,8 +238,8 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
             var details=new List<string>();
             if(_page is "Notice" or "PartyNotice" or "ReplaceHeldIntro" or "ReplaceHeld" or "BagSortNotice" or "MailSend002" or "MailDiscard002")details.Add(VisibleNotice002());
             if(_page is "Mart" or "Buy" or "Sell" or "Quantity" or "Confirm")details.Add("MONEY $"+state.Wallet.Money);
-            if(_page=="Quantity")details.Add($"How many? x{_quantity} / {_quantityMax}");
-            if(_page=="Confirm")details.Add($"{_transaction.ToUpperInvariant()} x{_quantity} {Definition(_item).Name}?");
+            if(_page=="Quantity")details.Add($"How many? x{SelectedQuantity} / {Transaction.Maximum}");
+            if(_page=="Confirm")details.Add($"{Transaction.Action.ToString().ToUpperInvariant()} x{SelectedQuantity} {Definition(_item).Name}?");
             if(_page is "Bag" or "GiveBag" or "BagAction" or "Deposit" or "Sell" or "BerryPlantBag002")
             {
                 var item=_page=="BagAction"?_item:_selected<Bag.Length?Bag[_selected]:(ItemId)0;
@@ -245,7 +257,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                 else details.AddRange(mon.Moves.Select(m=>$"{MoveCatalog.Get((MoveId)m.MoveId).Name} {m.CurrentPp}/{m.MaxPp}"));
                 details.Add($"PAGE {_summaryPage+1}/4");
             }
-            return new(_page,title,Entries,_selected,details,"A: Confirm  B: Back",_revision,_pocket,_quantity)
+            return new(_page,title,Entries,_selected,details,"A: Confirm  B: Back",_revision,_pocket,SelectedQuantity)
             {
                 Avatar=CurrentAvatar005,Party=state.Party.Snapshot().Slots.OfType<PartyPokemonSnapshot>().ToArray(),
                 Items=BagStacks008.Select(stack=>new CampaignMenuItemView001(stack.Item,Definition(stack.Item).Name,stack.Quantity,Definition(stack.Item).Description)).ToArray(),
@@ -277,6 +289,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     {
         if(_eventOwner!=owner)return;
         CompletePremierBonus();
+        _transaction = null;
         EndRelearner005();
         EndMailUi002();
         BoxNameEditor005=null;
@@ -332,15 +345,13 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
             _revision++;
             return true;
         }
-        if(_page=="Quantity")
+        if (_page == "Quantity")
         {
-            if(command==CampaignMenuCommand001.Up)_quantity=_quantity==_quantityMax?1:_quantity+1;
-            else if(command==CampaignMenuCommand001.Down)_quantity=_quantity==1?_quantityMax:_quantity-1;
-            else if(command==CampaignMenuCommand001.Left)_quantity=Math.Max(1,_quantity-10);
-            else if(command==CampaignMenuCommand001.Right)_quantity=Math.Min(_quantityMax,_quantity+10);
-            else if(command==CampaignMenuCommand001.Cancel)Set(_return);
-            else if(command==CampaignMenuCommand001.Confirm)ConfirmQuantity005();
-            _revision++;return true;
+            if (command == CampaignMenuCommand001.Cancel) Set(_return);
+            else if (command == CampaignMenuCommand001.Confirm) ConfirmQuantity005();
+            else Transaction.Adjust(command);
+            _revision++;
+            return true;
         }
         if(IsBagList && command is CampaignMenuCommand001.Left or CampaignMenuCommand001.Right)
         {_bagSelections[_pocket]=_selected;_pocket=(_pocket+(command==CampaignMenuCommand001.Left?4:1))%5;_selected=Math.Min(_bagSelections[_pocket],Bag.Length);_revision++;return true;}
@@ -498,7 +509,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                     FieldItemNotice002((FieldItems002??throw new NotSupportedException("Field items require the World owner.")).RejectUnavailableFieldUse(_item));
                 else if(label=="USE" && Pockets[_pocket]=="POCKET_KEY_ITEMS") UseBagKeyItem002();
                 else if(label is "USE" or "GIVE"&&state.Party.Count==0)Notice("There is no\nPOKéMON.","Bag");
-                else if(label=="USE")Set("ItemTarget");else if(label=="GIVE")Set("GiveTarget");else if(label=="TOSS")Quantity("TossBag",SelectedBagQuantity008,"Bag");break;
+                else if(label=="USE")Set("ItemTarget");else if(label=="GIVE")Set("GiveTarget");else if(label=="TOSS")BeginTransaction(ItemAction.TossBag, SelectedBagQuantity008);break;
             case "ItemTarget":
                 _partySlot=Slots[_selected];if(BattleItemEffects.NeedsMoveTarget(_item))Set("PpTarget");else UseMedicine();break;
             case "PpTarget":UseMedicine(_selected);break;
@@ -523,47 +534,23 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                     PcNotice005("There are no items.","ItemStorage");
                 else if(_selected==0)Set("Withdraw");else if(_selected==1)Set("Deposit");else if(_selected==2)Set("TossPc");break;
             case "Withdraw":case "TossPc":
-                StartPcItemAction005(_page);break;
+                StartPcItemAction005();
+                break;
             case "Deposit":case "Sell":
-                SelectBagItem008();Quantity(_page,SelectedBagQuantity008,_page);
-                if(_page=="Quantity"&&_transaction=="Deposit"&&_quantityMax==1)CommitQuantity();
-                else if(_transaction=="Sell"&&_quantityMax==1)Set("Confirm");
+                SelectBagItem008();
+                BeginTransaction(_page == "Deposit" ? ItemAction.Deposit : ItemAction.Sell, SelectedBagQuantity008);
                 break;
             case "Mart":if(label=="BUY")Set("Buy");else if(label=="SELL")Set("Sell");else Close();break;
             case "Buy":
-                _item=CurrentStock002[_selected].Item;
-                if(_items.SoldOut(_item)){_commerceListSelection005=_selected;Notice("I'm sorry, but that item is sold out.","Buy");break;}
-                var definition=Definition(_item);
-                uint price=definition.Price;int max=(int)Math.Min(999,price==0?999:state.Wallet.Money/price);
-                if(max==0){_commerceListSelection005=_selected;Notice("You don't have enough money.","Buy");}
-                else
-                {
-                    Quantity("Buy",definition.Important?1:max,"Buy");
-                    if(definition.Important)Set("Confirm");
-                }
+                BeginPurchase();
                 break;
             case "Confirm":
-                if(label=="NO"){Set(_return);break;}CommitQuantity();break;
+                if (label == "NO") Set(_return);
+                else CommitQuantity();
+                break;
         }
     }
-    private void Quantity(string transaction,int maximum,string destination)
-    {_transaction=transaction;_return=destination;_commerceListSelection005=_selected;_quantity=1;_quantityMax=maximum;Set(transaction=="TossBag"&&maximum==1?"Confirm":"Quantity");}
-    private void CommitQuantity()
-    {
-        CampaignItemResult001 result=_transaction switch
-        {
-            "Withdraw"=>_items.Withdraw(_pcSlot,(ushort)_quantity),"Deposit"=>_items.Deposit(_item,(ushort)_quantity,_bagItemSlot008),
-            "TossPc"=>_items.Toss(_pcSlot,(ushort)_quantity,true),"Buy"=>_items.Buy(_martStock002!,_item,(ushort)_quantity),
-            "Sell"=>_items.Sell(_item,(ushort)_quantity,_bagItemSlot008),"TossBag"=>CampaignItemServices001.CanTransferLooseItem002(_item)&&state.Inventory.TryRemovePocketStack(Pockets[_pocket],_bagItemSlot008,(ushort)_quantity)?new(true,"Items discarded."):new(false,"This item cannot be discarded."),
-            _=>new(false,"Unreviewed transaction.")
-        };
-        if(result.Accepted&&_transaction=="Buy")
-            _tvPurchases002=TelevisionRules.RecordPurchase(_tvPurchases002,(ushort)_item,(ushort)_quantity);
-        if (result.Accepted && _transaction is "Buy" or "Sell")
-            SourceSounds005?.Play(_eventOwner ?? "mart", "SE_SHOP");
-        _pendingPremierBonus = result.PendingPremierBonus;
-        Notice(CommerceResult005(result),_return);
-    }
+
     private void UseMedicine(int move=-1)
     {
         if(state.Inventory.Count(_item)==0){Notice("The item is no longer in the BAG.","Bag");return;}

@@ -100,7 +100,7 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
         if (!state.PcItems001.CanAdd(item, quantity)) return Rejected("No room for items in the PC.");
         // All operations below are deterministic in this single-thread owner.
         if (!state.PcItems001.TryAdd(item, quantity)) throw new InvalidOperationException("PC changed after transaction preflight.");
-        if (!RemoveSelected008(item, quantity, pocketSlot)) throw new InvalidOperationException("BAG changed after transaction preflight.");
+        if (!state.Inventory.TryRemove(item, quantity)) throw new InvalidOperationException("BAG changed after transaction preflight.");
         return new(true, "Items deposited.");
     }
 
@@ -178,8 +178,16 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
     // Source SELL and PC DEPOSIT call RemoveBagItem by identity; their selected
     // row limits the quantity picker, but removal starts at the first matching
     // pile. Only TOSS calls RemoveBagItemFromSlot directly.
-    private bool RemoveSelected008(ItemId item, ushort quantity, int? slot) =>
-        state.Inventory.TryRemove(item, quantity);
+    internal CampaignItemResult001 TossBag(string pocket, int slot, ItemId item, ushort quantity)
+    {
+        if (quantity == 0 || !CanTransferLooseItem002(item) || Describe(item).Pocket != pocket ||
+            !SelectedStackFits008(item, quantity, slot) || !state.Inventory.TryRemovePocketStack(pocket, slot, quantity))
+            return Rejected("This item cannot be discarded.");
+        return new(true, "Items discarded.");
+    }
+
+    // include/constants/item.h ITEM_SELL_FACTOR=(GEN9?4:2), item.c958.
+    internal static uint SalePrice(CampaignItemDefinition001 item, int quantity) => item.Price / 4 * (uint)quantity;
 
     public CampaignItemResult001 Sell(ItemId item, ushort quantity, int? pocketSlot = null)
     {
@@ -187,9 +195,8 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
         var definition = Describe(item);
         if (definition.Price == 0 || state.Inventory.Count(item) < quantity ||
             !SelectedStackFits008(item, quantity, pocketSlot)) return Rejected("Invalid sale quantity or unsellable item.");
-        // include/constants/item.h ITEM_SELL_FACTOR=(GEN9?4:2), item.c958.
-        uint price = definition.Price / 4 * quantity;
-        if (!RemoveSelected008(item, quantity, pocketSlot)) throw new InvalidOperationException("BAG changed after transaction preflight.");
+        uint price = SalePrice(definition, quantity);
+        if (!state.Inventory.TryRemove(item, quantity)) throw new InvalidOperationException("BAG changed after transaction preflight.");
         uint before = state.Wallet.Money;
         state.Wallet.AddCapped(price);
         return new(true, "Thank you!", state.Wallet.Money - before);

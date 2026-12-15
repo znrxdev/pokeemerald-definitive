@@ -1,35 +1,91 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup><ProjectReference Include="../Emerald.Battle/Emerald.Battle.csproj" /><ProjectReference Include="../Emerald.Core/Emerald.Core.csproj" /><ProjectReference Include="../Emerald.World/Emerald.World.csproj" /><ProjectReference Include="../Emerald.MapImport/Emerald.MapImport.csproj" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/land-encounters-001.json" LogicalName="Emerald.Application.Data.land-encounters-001.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/water-encounters-002.json" LogicalName="Emerald.Application.Data.water-encounters-002.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/summary-metadata-005.json" LogicalName="Emerald.Application.Data.summary-metadata-005.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/move-relearner-ui-005.json" LogicalName="Emerald.Application.Data.move-relearner-ui-005.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/pc-ui-005.json" LogicalName="Emerald.Application.Data.pc-ui-005.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/storage-messages-005.json" LogicalName="Emerald.Application.Data.storage-messages-005.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/storage-release-005.json" LogicalName="Emerald.Application.Data.storage-release-005.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/region-map-opening-008.json" LogicalName="Emerald.Application.Data.region-map-opening-008.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/field-item-text-002.json" LogicalName="Emerald.Application.Data.field-item-text-002.json" /></ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="../../data/generated/battle-appearance-002.json" LogicalName="Emerald.Application.Data.battle-appearance-002.json" />
-    <EmbeddedResource Include="../../data/generated/battle-species-002.json" LogicalName="Emerald.Application.Data.battle-species-002.json" />
-    <EmbeddedResource Include="../../data/generated/battle-water-species-002.json" LogicalName="Emerald.Application.Data.battle-water-species-002.json" />
+    <ProjectReference Include="../Emerald.Battle/Emerald.Battle.csproj" />
+    <ProjectReference Include="../Emerald.Core/Emerald.Core.csproj" />
+    <ProjectReference Include="../Emerald.World/Emerald.World.csproj" />
   </ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/wally-presentation-002.json" LogicalName="Emerald.Application.Data.wally-presentation-002.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/battle-faint-002.json" LogicalName="Emerald.Application.Data.battle-faint-002.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/knockout-reactions-002.json" LogicalName="Emerald.Application.Data.knockout-reactions-002.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/front-frame-tracks-002.json" LogicalName="Emerald.Application.Data.front-frame-tracks-002.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/trainer-intro-002.json" LogicalName="Emerald.Application.Data.trainer-intro-002.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/send-out-002.json" LogicalName="Emerald.Application.Data.send-out-002.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/whiteout-rules-067.json" LogicalName="Emerald.Application.Data.whiteout-rules-067.json" /><EmbeddedResource Include="../../data/generated/whiteout-reset-067.json" LogicalName="Emerald.Application.Data.whiteout-reset-067.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/bounce-presentation-002.json" LogicalName="Emerald.Application.Data.bounce-presentation-002.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/water-intro-presentation-002.json" LogicalName="Emerald.Application.Data.water-intro-presentation-002.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/surf-attack-002.json" LogicalName="Emerald.Application.Data.surf-attack-002.json" /></ItemGroup>
+
   <ItemGroup>
-    <EmbeddedResource Include="../../data/generated/battle-evolution-species-105.json" LogicalName="Emerald.Application.Data.battle-evolution-species-105.json" />
-    <EmbeddedResource Include="../../data/generated/battle-evolution-appearance-105.json" LogicalName="Emerald.Application.Data.battle-evolution-appearance-105.json" />
-    <EmbeddedResource Include="../Emerald.Godot/EvolutionOriginal105/manifest.json" LogicalName="Emerald.Application.Data.evolution-scene-105.json" />
-    <EmbeddedResource Include="../Emerald.Godot/EvolutionOriginal105/consumer105/consumer-manifest.json" LogicalName="Emerald.Application.Data.evolution-consumers-105.json" />
+    <EmbeddedResource Include="../Emerald.Godot/AbilityOriginal106/manifest.json"
+                      Link="Data\ability-popup.json"
+                      LogicalName="Emerald.Application.Data.ability-popup.json" />
+    <EmbeddedResource Include="../../data/generated/battle-appearance.json"
+                      Link="Data\battle-appearance.json"
+                      LogicalName="Emerald.Application.Data.battle-appearance.json" />
+    <EmbeddedResource Include="../../data/generated/battle-faint.json"
+                      Link="Data\battle-faint.json"
+                      LogicalName="Emerald.Application.Data.battle-faint.json" />
+    <EmbeddedResource Include="../../data/generated/battle-species.json"
+                      Link="Data\battle-species.json"
+                      LogicalName="Emerald.Application.Data.battle-species.json" />
+    <EmbeddedResource Include="../../data/generated/bounce-presentation.json"
+                      Link="Data\bounce-presentation.json"
+                      LogicalName="Emerald.Application.Data.bounce-presentation.json" />
+    <EmbeddedResource Include="../Emerald.Godot/EvolutionAdults107/consumer-manifest.json"
+                      Link="Data\evolution-consumers-adults.json"
+                      LogicalName="Emerald.Application.Data.evolution-consumers-adults.json" />
+    <EmbeddedResource Include="../Emerald.Godot/EvolutionOriginal105/consumer105/consumer-manifest.json"
+                      Link="Data\evolution-consumers-cocoons.json"
+                      LogicalName="Emerald.Application.Data.evolution-consumers-cocoons.json" />
+    <EmbeddedResource Include="../Emerald.Godot/EvolutionOriginal105/manifest.json"
+                      Link="Data\evolution-scene.json"
+                      LogicalName="Emerald.Application.Data.evolution-scene.json" />
+    <EmbeddedResource Include="../../data/generated/field-item-text.json"
+                      Link="Data\field-item-text.json"
+                      LogicalName="Emerald.Application.Data.field-item-text.json" />
+    <EmbeddedResource Include="../../data/generated/front-frame-tracks.json"
+                      Link="Data\front-frame-tracks.json"
+                      LogicalName="Emerald.Application.Data.front-frame-tracks.json" />
+    <EmbeddedResource Include="../../data/generated/knockout-reactions.json"
+                      Link="Data\knockout-reactions.json"
+                      LogicalName="Emerald.Application.Data.knockout-reactions.json" />
+    <EmbeddedResource Include="../../data/generated/land-encounters.json"
+                      Link="Data\land-encounters.json"
+                      LogicalName="Emerald.Application.Data.land-encounters.json" />
+    <EmbeddedResource Include="../../data/generated/move-relearner-ui.json"
+                      Link="Data\move-relearner-ui.json"
+                      LogicalName="Emerald.Application.Data.move-relearner-ui.json" />
+    <EmbeddedResource Include="../../data/generated/pc-ui.json"
+                      Link="Data\pc-ui.json"
+                      LogicalName="Emerald.Application.Data.pc-ui.json" />
+    <EmbeddedResource Include="../../data/generated/pokedex-habitat.json"
+                      Link="Data\pokedex-habitat.json"
+                      LogicalName="Emerald.Application.Data.pokedex-habitat.json" />
+    <EmbeddedResource Include="../../data/generated/region-map-opening.json"
+                      Link="Data\region-map-opening.json"
+                      LogicalName="Emerald.Application.Data.region-map-opening.json" />
+    <EmbeddedResource Include="../../data/generated/send-out.json"
+                      Link="Data\send-out.json"
+                      LogicalName="Emerald.Application.Data.send-out.json" />
+    <EmbeddedResource Include="../../data/generated/storage-messages.json"
+                      Link="Data\storage-messages.json"
+                      LogicalName="Emerald.Application.Data.storage-messages.json" />
+    <EmbeddedResource Include="../../data/generated/storage-release.json"
+                      Link="Data\storage-release.json"
+                      LogicalName="Emerald.Application.Data.storage-release.json" />
+    <EmbeddedResource Include="../../data/generated/summary-metadata.json"
+                      Link="Data\summary-metadata.json"
+                      LogicalName="Emerald.Application.Data.summary-metadata.json" />
+    <EmbeddedResource Include="../../data/generated/surf-attack.json"
+                      Link="Data\surf-attack.json"
+                      LogicalName="Emerald.Application.Data.surf-attack.json" />
+    <EmbeddedResource Include="../../data/generated/trainer-intro.json"
+                      Link="Data\trainer-intro.json"
+                      LogicalName="Emerald.Application.Data.trainer-intro.json" />
+    <EmbeddedResource Include="../../data/generated/wally-presentation.json"
+                      Link="Data\wally-presentation.json"
+                      LogicalName="Emerald.Application.Data.wally-presentation.json" />
+    <EmbeddedResource Include="../../data/generated/water-encounters.json"
+                      Link="Data\water-encounters.json"
+                      LogicalName="Emerald.Application.Data.water-encounters.json" />
+    <EmbeddedResource Include="../../data/generated/water-intro-presentation.json"
+                      Link="Data\water-intro-presentation.json"
+                      LogicalName="Emerald.Application.Data.water-intro-presentation.json" />
+    <EmbeddedResource Include="../../data/generated/whiteout-reset.json"
+                      Link="Data\whiteout-reset.json"
+                      LogicalName="Emerald.Application.Data.whiteout-reset.json" />
+    <EmbeddedResource Include="../../data/generated/whiteout-rules.json"
+                      Link="Data\whiteout-rules.json"
+                      LogicalName="Emerald.Application.Data.whiteout-rules.json" />
   </ItemGroup>
-<ItemGroup><EmbeddedResource Include="../Emerald.Godot/AbilityOriginal106/manifest.json" LogicalName="Emerald.Application.Data.ability-popup-106.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../Emerald.Godot/EvolutionAdults107/consumer-manifest.json" LogicalName="Emerald.Application.Data.evolution-consumers-107.json" /><EmbeddedResource Include="../../data/generated/battle-evolution-species-107.json" LogicalName="Emerald.Application.Data.battle-evolution-species-107.json" /><EmbeddedResource Include="../../data/generated/battle-evolution-appearance-107.json" LogicalName="Emerald.Application.Data.battle-evolution-appearance-107.json" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/pokedex-habitat-002.json" LogicalName="Emerald.Core.Data.pokedex-habitat-002.json" /></ItemGroup>
 </Project>

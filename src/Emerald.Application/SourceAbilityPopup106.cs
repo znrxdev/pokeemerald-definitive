@@ -32,10 +32,7 @@ public static class SourceAbilityPopup106
 
     private static JsonDocument Load()
     {
-        using var stream = typeof(SourceAbilityPopup106).Assembly.GetManifestResourceStream(
-            "Emerald.Application.Data.ability-popup-106.json")
-            ?? throw new InvalidDataException("Missing source ability popup.");
-        var document = JsonDocument.Parse(stream);
+        var document = ApplicationData.Read<JsonDocument>("ability-popup.json");
         var root = document.RootElement;
         if (root.GetProperty("Schema").GetInt32() != 1 || root.GetProperty("Width").GetInt32() != 128 ||
             root.GetProperty("Height").GetInt32() != 32 || root.GetProperty("DestroyTick").GetInt32() != 115 ||

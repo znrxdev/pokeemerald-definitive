@@ -1,4 +1,3 @@
-using System.Text.Json;
 namespace Emerald.Application;
 
 public static partial class SourcePcUi005
@@ -8,9 +7,7 @@ public static partial class SourcePcUi005
     private static readonly StorageMessages NativeMessages005=LoadStorageMessages005();
     private static StorageMessages LoadStorageMessages005()
     {
-        using var input=typeof(SourcePcUi005).Assembly.GetManifestResourceStream("Emerald.Application.Data.storage-messages-005.json")
-            ??throw new InvalidDataException("Native storage messages absent.");
-        var data=JsonSerializer.Deserialize<StorageMessages>(input)??throw new InvalidDataException("Empty storage messages.");
+        var data = ApplicationData.Read<StorageMessages>("storage-messages.json");
         if(data.Schema!=1||data.Messages.Count!=31)throw new InvalidDataException("Unexpected native storage message table.");
         return data;
     }

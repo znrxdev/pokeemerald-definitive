@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Emerald.Core;
 
@@ -25,7 +24,7 @@ internal static class CampaignDailyCodec002
     {
         using var document=JsonDocument.Parse(baseSave);
         var payload=new GameSaveStateV13Daily(document.RootElement,SavedDailyState002.Capture(owner));
-        return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV13Daily(GameSaveJson.Format,13,Compatibility,payload,Digest(payload)),GameSaveJson.Options);
+        return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV13Daily(GameSaveJson.Format,13,Compatibility,payload,GameSaveJson.Digest(payload)),GameSaveJson.Options);
     }
     internal static DecodedGameSave001 Decode(byte[] bytes,JsonElement root)
     {
@@ -40,12 +39,11 @@ internal static class CampaignDailyCodec002
         foreach(var trend in daily.GetProperty("trends").EnumerateArray())
             GameSaveJson.Shape(trend,"trendiness maximum gaining randomValue firstWord secondWord");
         var envelope=JsonSerializer.Deserialize<GameSaveV13Daily>(bytes,GameSaveJson.Options);
-        if(envelope?.State is not {Daily:not null} payload||envelope.IntegritySha256!=Digest(payload))
+        if(envelope?.State is not {Daily:not null} payload||envelope.IntegritySha256!=GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid V13 daily-state payload.");
         var owner=payload.Daily.Restore();
         var decoded=GameSaveIdentityCodec001.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave,GameSaveJson.Options));
         if(decoded.CampaignBerries002 is null)throw new InvalidDataException("Daily state requires the existing campaign clock.");
         return decoded with{SchemaVersion=13,DailyState002=owner};
     }
-    private static string Digest(GameSaveStateV13Daily value)=>Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value,GameSaveJson.Options)));
 }

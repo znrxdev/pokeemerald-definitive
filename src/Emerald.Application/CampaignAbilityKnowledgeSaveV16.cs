@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Emerald.Core;
 
@@ -14,26 +13,26 @@ internal static class CampaignAbilityKnowledgeCodec107
 {
     internal const string Compatibility = "canonical-domain-v16-ability-knowledge-v1";
 
-    internal static IReadOnlyList<SavedAbilityKnowledge107> Capture(TraversalSession session)
-    {
-        var members = CampaignEvolutionCodec105.OwnedMembers(session).ToArray();
-        if (members.Select(member => member.Personality).Distinct().Count() != members.Length)
-            throw new InvalidDataException("Ability knowledge requires unique identities across Party and PC.");
-        foreach (var member in members) member.Validate();
-        return Array.AsReadOnly(members.Where(member => member.AbilitySlotMask107.HasValue)
-            .OrderBy(member => member.Personality)
-            .Select(member => new SavedAbilityKnowledge107(member.Personality, member.AbilitySlotMask107!.Value)).ToArray());
-    }
+    internal static IReadOnlyList<SavedAbilityKnowledge107> Capture(TraversalSession session) =>
+        Array.AsReadOnly(Capture(session.GameState.CaptureOwnedMembers()));
 
-    internal static byte[] Encode(byte[] baseSave, TraversalSession session)
+    private static SavedAbilityKnowledge107[] Capture(PartyPokemon[] members) =>
+        members.Where(member => member.AbilitySlotMask107.HasValue)
+            .OrderBy(member => member.Personality)
+            .Select(member => new SavedAbilityKnowledge107(member.Personality, member.AbilitySlotMask107!.Value)).ToArray();
+
+    internal static byte[] Encode(byte[] baseSave, TraversalSession session) =>
+        Encode(baseSave, session.GameState.CaptureOwnedMembers());
+
+    internal static byte[] Encode(byte[] baseSave, PartyPokemon[] owned)
     {
         using var document = JsonDocument.Parse(baseSave, new() { MaxDepth = GameSaveJson.Options.MaxDepth });
         ValidateBase(document.RootElement);
         var decoded = GameSaveIdentityCodec001.Decode(baseSave);
-        var rows = Capture(session).ToArray();
+        var rows = Capture(owned);
         var members = CampaignEvolutionCodec105.SavedOwnedMembers105(decoded);
         ValidateRows(rows, members);
-        foreach (var member in CampaignEvolutionCodec105.OwnedMembers(session).Where(member => member.AbilitySlotMask107.HasValue))
+        foreach (var member in owned.Where(member => member.AbilitySlotMask107.HasValue))
         {
             var saved = members[member.Personality];
             if (saved.Pokemon.Species != member.Pokemon.Species || saved.Pokemon.AbilityId != member.Pokemon.AbilityId ||
@@ -42,7 +41,7 @@ internal static class CampaignAbilityKnowledgeCodec107
         }
         var state = new GameSaveStateV16AbilityKnowledge(document.RootElement.Clone(), rows);
         var result = JsonSerializer.SerializeToUtf8Bytes(new GameSaveV16AbilityKnowledge(GameSaveJson.Format, 16,
-            Compatibility, state, Digest(state)), GameSaveJson.Options);
+            Compatibility, state, GameSaveJson.Digest(state)), GameSaveJson.Options);
         if (result.Length > GameSaveJson.MaximumBytes) throw new InvalidDataException("Save exceeds the supported size limit.");
         return result;
     }
@@ -62,7 +61,7 @@ internal static class CampaignAbilityKnowledgeCodec107
         if (rows.ValueKind != JsonValueKind.Array) throw new InvalidDataException("Missing ability knowledge rows.");
         foreach (var row in rows.EnumerateArray()) GameSaveJson.Shape(row, "personality mask");
         var envelope = JsonSerializer.Deserialize<GameSaveV16AbilityKnowledge>(bytes, GameSaveJson.Options);
-        if (envelope?.State is not { } payload || envelope.IntegritySha256 != Digest(payload))
+        if (envelope?.State is not { } payload || envelope.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid ability-knowledge integrity.");
         var decoded = GameSaveIdentityCodec001.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave, GameSaveJson.Options));
         ValidateRows(payload.AbilityKnowledge107, CampaignEvolutionCodec105.SavedOwnedMembers105(decoded));
@@ -75,10 +74,7 @@ internal static class CampaignAbilityKnowledgeCodec107
             .Where(entry => entry.Member is not null).ToArray();
         var storage = session.GameState.CampaignServices005?.Storage;
         var snapshot = storage?.Snapshot();
-        var owned = CampaignEvolutionCodec105.OwnedMembers(session).ToArray();
-        if (owned.Select(member => member.Personality).Distinct().Count() != owned.Length)
-            throw new InvalidDataException("Ability knowledge requires one restored identity per Pokémon.");
-        foreach (var member in owned) member.Validate();
+        var owned = session.GameState.CaptureOwnedMembers();
         var masks = ValidateRows(rows, owned.ToDictionary(member => member.Personality));
         foreach (var member in owned.Where(member => member.AbilitySlotMask107.HasValue && masks.ContainsKey(member.Personality)))
         {
@@ -123,7 +119,4 @@ internal static class CampaignAbilityKnowledgeCodec107
                 throw new InvalidDataException("Invalid, incompatible or duplicate ability knowledge row.");
         return result;
     }
-
-    private static string Digest(GameSaveStateV16AbilityKnowledge state) => Convert.ToHexString(
-        SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state, GameSaveJson.Options)));
 }

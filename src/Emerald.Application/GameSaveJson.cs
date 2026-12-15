@@ -12,9 +12,13 @@ internal static class GameSaveJson
     internal static readonly JsonSerializerOptions Options = new()
     { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, MaxDepth = 40 };
 
+    // Hash the typed payload with its original schema, never the outer envelope or the migrated state.
+    internal static string Digest<T>(T state) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state, Options)));
+
     internal static byte[] Encode(GameSaveStateV1 state)
     {
-        string digest = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state, Options)));
+        string digest = Digest(state);
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV1(Format, 1, Compatibility, state, digest), Options);
     }
 
@@ -30,7 +34,7 @@ internal static class GameSaveJson
             throw new InvalidDataException("Incompatible GameSave format or domain contract.");
         ValidateShape(root.GetProperty("state"));
         var envelope = JsonSerializer.Deserialize<GameSaveV1>(bytes, Options) ?? throw new InvalidDataException("Empty save.");
-        string expected = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(envelope.State, Options)));
+        string expected = Digest(envelope.State);
         if (!string.Equals(expected, envelope.IntegritySha256, StringComparison.Ordinal))
             throw new InvalidDataException("GameSave integrity mismatch.");
         return envelope.State;

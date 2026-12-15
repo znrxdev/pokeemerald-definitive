@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Emerald.Core;
 
 namespace Emerald.Application;
@@ -55,9 +54,7 @@ public sealed class SourceSendOut002
 
     private static Document Load()
     {
-        using var stream=typeof(SourceSendOut002).Assembly.GetManifestResourceStream("Emerald.Application.Data.send-out-002.json")
-            ??throw new InvalidDataException("Source send-out profile absent.");
-        var data=JsonSerializer.Deserialize<Document>(stream)??throw new InvalidDataException("Empty source send-out profile.");
+        var data = ApplicationData.Read<Document>("send-out.json");
         data = data with { Species = [..data.Species,
             ..SourceEvolutionResources105.ConsumerRows<SpeciesProfile>("SendOutProfiles")] };
         if(data.Schema!=1||!data.EnemyThrows||!data.PlayerThrowSound||!data.EnemyThrowSound||

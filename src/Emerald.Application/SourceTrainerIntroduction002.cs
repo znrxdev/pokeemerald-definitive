@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Emerald.Battle;
 
 namespace Emerald.Application;
@@ -24,11 +23,7 @@ public sealed record SourceTrainerIntroduction002(
 
     private static Document Load()
     {
-        using var stream = typeof(SourceTrainerIntroduction002).Assembly.GetManifestResourceStream(
-            "Emerald.Application.Data.trainer-intro-002.json")
-            ?? throw new InvalidDataException("Missing source trainer introduction.");
-        var data = JsonSerializer.Deserialize<Document>(stream)
-            ?? throw new InvalidDataException("Empty source trainer introduction.");
+        var data = ApplicationData.Read<Document>("trainer-intro.json");
         if (data.Schema != 1 || data.Trainers.Length == 0 ||
             data.Trainers.DistinctBy(row => row.Symbol).Count() != data.Trainers.Length ||
             !data.Text.ContainsKey("Challenge") || !data.Text.ContainsKey("SendOut"))

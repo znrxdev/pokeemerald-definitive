@@ -1,4 +1,3 @@
-using System.Text.Json;
 
 namespace Emerald.Application;
 
@@ -23,10 +22,7 @@ public static class SourceSurfAttack002
 
     private static Profile Load()
     {
-        using var stream = typeof(SourceSurfAttack002).Assembly
-            .GetManifestResourceStream("Emerald.Application.Data.surf-attack-002.json")
-            ?? throw new InvalidDataException("Source Surf presentation profile absent.");
-        var profile = JsonSerializer.Deserialize<Profile>(stream) ?? throw new InvalidDataException("Empty Surf profile.");
+        var profile = ApplicationData.Read<Profile>("surf-attack.json");
         if (profile.Schema != 1 || profile.Move != 57 || profile.Sound != "SE_M_SURF" || profile.SoundTick != 26 ||
             !profile.Frames.Keys.ToHashSet().SetEquals(new[] { "Player", "Opponent" }) ||
             profile.Frames.Values.Any(frames => frames.Length != Duration || frames[^1].Visible ||

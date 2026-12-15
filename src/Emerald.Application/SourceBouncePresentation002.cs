@@ -22,11 +22,7 @@ public static class SourceBouncePresentation002
     public static int ImpactTicks=>Data.ImpactTicks;
     private static Profile Load()
     {
-        using var stream=typeof(SourceBouncePresentation002).Assembly
-            .GetManifestResourceStream("Emerald.Application.Data.bounce-presentation-002.json")
-            ??throw new InvalidDataException("Bounce source presentation absent.");
-        var d=JsonSerializer.Deserialize<Profile>(stream)
-            ??throw new InvalidDataException("Empty Bounce source presentation.");
+        var d = ApplicationData.Read<Profile>("bounce-presentation.json");
         if(d.Schema!=1||d.Move!=340||d.ChargeFrames.Length!=25
             ||d.ChargeFrames.Any(f=>f.Length!=2||f.Any(v=>v==0))
             ||d.LandingStep!=10||d.InitialY!=-32||d.LandingClipTicks!=29

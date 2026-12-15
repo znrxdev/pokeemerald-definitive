@@ -1,9 +1,8 @@
-using Emerald.MapImport;
 using Emerald.Core;
 using Emerald.World;
 using System.Text.Json;
 
-namespace Emerald.Application;
+namespace Emerald.MapImport;
 
 public static class ImportedWorldAdapter
 {
@@ -31,7 +30,7 @@ public static class ImportedWorldAdapter
         }
         var header = map.Header;
         string id = header.GetProperty("id").GetString() ?? throw new InvalidDataException("Map ID absent.");
-        var connections = Items(header,"connections").Select(c => new WorldConnection(Str(c,"map"),Direction(Str(c,"direction")),c.GetProperty("offset").GetInt32())).ToArray();
+        var connections = Items(header,"connections").Select(c => new WorldConnection(Str(c,"map"),TerrainRules.ParseDirection(Str(c,"direction")),c.GetProperty("offset").GetInt32())).ToArray();
         if (connections.Select(c=>c.Direction).Distinct().Count()!=connections.Length)throw new InvalidDataException("Ambiguous connections.");
         var objects = Items(header,"object_events").Select((o,i)=>new WorldObject(o.TryGetProperty("local_id",out var local) ? local.GetString()! : $"LOCALID_{i+1}",
             Str(o,"graphics_id"),checked((ushort)Int(o,"x")),checked((ushort)Int(o,"y")),checked((byte)Int(o,"elevation")),Str(o,"movement_type"),Str(o,"flag"),o.GetRawText())
@@ -67,5 +66,4 @@ public static class ImportedWorldAdapter
     }
     private static int WarpId(JsonElement w) => w.GetProperty("dest_warp_id").ValueKind==JsonValueKind.String && w.GetProperty("dest_warp_id").GetString()=="WARP_ID_DYNAMIC" ? 0x7F : Int(w,"dest_warp_id");
     private static int Int(JsonElement e,string key) {var v=e.GetProperty(key);return v.ValueKind==JsonValueKind.Number ? v.GetInt32() : int.Parse(v.GetString()!,System.Globalization.CultureInfo.InvariantCulture);}
-    public static Facing Direction(string d) => d.ToLowerInvariant() switch {"up"=>Facing.Up,"down"=>Facing.Down,"left"=>Facing.Left,"right"=>Facing.Right,_=>throw new InvalidDataException("Unknown direction "+d)};
 }

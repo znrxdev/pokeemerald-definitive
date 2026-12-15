@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Emerald.Core;
 
@@ -35,7 +34,7 @@ internal static class CampaignQuestionnaireCodec002
         using var document = JsonDocument.Parse(baseSave);
         var payload = new GameSaveStateV12Questionnaire(document.RootElement,answer);
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV12Questionnaire(GameSaveJson.Format,12,
-            Compatibility,payload,Digest(payload)),GameSaveJson.Options);
+            Compatibility,payload,GameSaveJson.Digest(payload)),GameSaveJson.Options);
     }
     internal static DecodedGameSave001 Decode(byte[] bytes, JsonElement root)
     {
@@ -47,7 +46,7 @@ internal static class CampaignQuestionnaireCodec002
         if (baseSave.GetProperty("schemaVersion").GetInt32() is <6 or >11)
             throw new InvalidDataException("V12 requires one V6–V11 campaign save.");
         var envelope = JsonSerializer.Deserialize<GameSaveV12Questionnaire>(bytes,GameSaveJson.Options);
-        if (envelope?.State is not { Questionnaire:not null } payload || envelope.IntegritySha256 != Digest(payload))
+        if (envelope?.State is not { Questionnaire:not null } payload || envelope.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid V12 questionnaire payload.");
         payload.Questionnaire.Validate();
         var decoded = GameSaveIdentityCodec001.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave,GameSaveJson.Options));
@@ -55,6 +54,4 @@ internal static class CampaignQuestionnaireCodec002
             throw new InvalidDataException("The questionnaire requires its campaign services owner.");
         return decoded with { SchemaVersion=12, Questionnaire002=payload.Questionnaire };
     }
-    private static string Digest(GameSaveStateV12Questionnaire payload) => Convert.ToHexString(
-        SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload,GameSaveJson.Options)));
 }

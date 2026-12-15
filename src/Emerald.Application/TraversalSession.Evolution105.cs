@@ -2,18 +2,21 @@ namespace Emerald.Application;
 
 public sealed partial class TraversalSession
 {
-    private BattleEvolutionBatch105? _evolutionBatch105;
-    private Action? _afterEvolution105;
+    private sealed record EvolutionTransition(
+        BattleEvolutionBatch105 Batch, Action Resume, bool FromBattle, CampaignBattleSnapshot? WildResult);
+
+    private EvolutionTransition? _pendingEvolution;
     private IReadOnlyList<EvolutionDeferred107> _lastEvolutionDeferred107 = [];
     public EvolutionScene105? Evolution105 { get; private set; }
-    public bool EvolutionOwnsInput105 => _evolutionBatch105 is not null || _developerLevelUp is not null;
-    public bool BattleEvolutionOwnsInput105 { get; private set; }
-    public CampaignBattleSnapshot? WildEvolutionResult105 { get; private set; }
+    public bool EvolutionOwnsInput105 => _pendingEvolution is not null || _developerLevelUp is not null;
+    public bool BattleEvolutionOwnsInput105 => _pendingEvolution?.FromBattle == true;
+    public CampaignBattleSnapshot? WildEvolutionResult105 => _pendingEvolution?.WildResult;
     public string? EvolutionFailure105 => EvolutionDeferred107.LastOrDefault()?.Reason;
-    public IReadOnlyList<EvolutionDeferred107> EvolutionDeferred107 => _evolutionBatch105?.Deferred107
+    public IReadOnlyList<EvolutionDeferred107> EvolutionDeferred107 => _pendingEvolution?.Batch.Deferred107
         ?? _lastEvolutionDeferred107;
 
-    private bool QueueEvolution105(BattleEvolutionBatch105 batch, Action after, bool fromBattle = false)
+    private bool QueueEvolution105(BattleEvolutionBatch105 batch, Action after,
+        bool fromBattle = false, CampaignBattleSnapshot? wildResult = null)
     {
         if (EvolutionOwnsInput105)
             throw new InvalidOperationException("A postbattle evolution already owns World.");
@@ -22,9 +25,7 @@ public sealed partial class TraversalSession
             _lastEvolutionDeferred107 = batch.Deferred107;
             return false;
         }
-        _evolutionBatch105 = batch;
-        _afterEvolution105 = after;
-        BattleEvolutionOwnsInput105 = fromBattle;
+        _pendingEvolution = new(batch, after, fromBattle || wildResult is not null, wildResult);
         return true;
     }
 
@@ -36,13 +37,14 @@ public sealed partial class TraversalSession
             Evolution105 = new(GameState, levelUp.Learning, EffectiveOptions008, PlayerName, (PlayerAvatar)PlayerGender);
             return;
         }
-        if (_evolutionBatch105 is not { } batch) return;
+        if (_pendingEvolution is not { } transition) return;
+        var batch = transition.Batch;
         if (batch.Current is not null)
         {
             Evolution105 = new(GameState, batch, EffectiveOptions008, PlayerName, (PlayerAvatar)PlayerGender);
             return;
         }
-        FinishEvolutionQueue107(batch);
+        FinishEvolutionQueue107(transition);
     }
 
     public void TickEvolution105(EvolutionAudioFeedback105 audio, bool cancelHeld = false, bool otherHeld = false)
@@ -55,21 +57,19 @@ public sealed partial class TraversalSession
         StartEvolutionScene105();
     }
 
-    private void FinishEvolutionQueue107(BattleEvolutionBatch105 batch)
+    private void FinishEvolutionQueue107(EvolutionTransition transition)
     {
-        if (!batch.Complete || _afterEvolution105 is not { } resume)
+        if (!transition.Batch.Complete)
             throw new InvalidOperationException("The postbattle continuation is unsettled.");
-        _lastEvolutionDeferred107 = batch.Deferred107;
+        _lastEvolutionDeferred107 = transition.Batch.Deferred107;
+        // La continuación puede iniciar otra transición y debe encontrar la entrada libre.
         ReleaseEvolutionControl();
-        resume();
+        transition.Resume();
     }
 
     private void ReleaseEvolutionControl()
     {
-        _evolutionBatch105 = null;
-        _afterEvolution105 = null;
+        _pendingEvolution = null;
         Evolution105 = null;
-        BattleEvolutionOwnsInput105 = false;
-        WildEvolutionResult105 = null;
     }
 }

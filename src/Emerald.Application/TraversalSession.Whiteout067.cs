@@ -1,6 +1,5 @@
 using Emerald.World;
 using Emerald.Core;
-using System.Text.Json;
 namespace Emerald.Application;
 
 public sealed record WhiteoutSnapshot067(string Owner,string Phase,uint MoneyLost,string Destination,string? Failure=null);
@@ -11,8 +10,7 @@ public sealed partial class TraversalSession
     private static readonly ResetRules WhiteoutReset=ReadReset();
     private static ResetRules ReadReset()
     {
-        using var stream=typeof(TraversalSession).Assembly.GetManifestResourceStream("Emerald.Application.Data.whiteout-reset-067.json")??throw new InvalidDataException("Whiteout reset rules missing.");
-        var rules=JsonSerializer.Deserialize<ResetRules>(stream)??throw new InvalidDataException("Empty whiteout reset rules.");
+        var rules = ApplicationData.Read<ResetRules>("whiteout-reset.json");
         if(rules.Schema!=1)throw new InvalidDataException("Invalid whiteout reset schema.");return rules;
     }
     public WhiteoutSnapshot067? Whiteout {get;private set;}

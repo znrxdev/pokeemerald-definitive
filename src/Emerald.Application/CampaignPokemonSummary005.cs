@@ -106,10 +106,7 @@ public sealed class CampaignSummaryMetadata005
 
     private CampaignSummaryMetadata005()
     {
-        using var stream = typeof(CampaignSummaryMetadata005).Assembly.GetManifestResourceStream(
-            "Emerald.Application.Data.summary-metadata-005.json")
-            ?? throw new InvalidDataException("Original Summary metadata is absent.");
-        var data = JsonSerializer.Deserialize<Document>(stream) ?? throw new InvalidDataException("Empty Summary metadata.");
+        var data = ApplicationData.Read<Document>("summary-metadata.json");
         if (data.SchemaVersion != 1 || data.GameVersion != 3 || data.ShinyOdds != 8 ||
             data.Issues.Length != 0 || data.Natures.Length != 25 || data.Moves.Length != 839 ||
             data.Configuration.GetValueOrDefault("P_SUMMARY_SCREEN_IV_EV_INFO") != 0 ||

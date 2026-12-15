@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace Emerald.Application;
@@ -31,45 +30,35 @@ internal static class GameSaveIdentityCodec001
 
     internal static byte[] Encode(TraversalSession session)
     {
-        byte[] baseSave=EncodeWithoutDaily002(session);
-        if(session.GameState.DailyState002 is {} daily)
+        // Apply optional envelopes in schema order. Capture the base before reading the
+        // berry clock, because the base capture settles growth using a single time sample.
+        var state = session.GameState;
+        if (state.RegisteredKeyItem002 is not null && !session.IsCampaign)
+            throw new NotSupportedException("Registered Key Items require a campaign save.");
+        byte[] baseSave = state.RegisteredKeyItem002 is null
+            ? EncodeWithoutRegistration002(session) : CampaignRegisteredItemCodec002.Encode(session);
+        if (session.IsCampaign && session.Events?.ClockState.LastBerryUpdateSeconds002 is { } seconds)
+            baseSave = CampaignBerryTimeCodec002.Encode(baseSave, seconds);
+        if (state.CampaignServices005?.Questionnaire002 is { } answer)
         {
-            if(!session.IsCampaign)throw new NotSupportedException("Daily state requires a campaign save.");
-            baseSave=CampaignDailyCodec002.Encode(baseSave,daily);
+            if (!session.IsCampaign) throw new NotSupportedException("Questionnaire answers require a campaign save.");
+            baseSave = CampaignQuestionnaireCodec002.Encode(baseSave, answer);
         }
-        if (session.GameState.Television002 is {} television)
-            baseSave = CampaignTelevisionCodec002.Encode(baseSave,television);
-        if (CampaignEvolutionCodec105.Capture(session).Count > 0)
-            baseSave = CampaignEvolutionCodec105.Encode(baseSave, session);
-        if (CampaignAbilityKnowledgeCodec107.Capture(session).Count > 0)
-            baseSave = CampaignAbilityKnowledgeCodec107.Encode(baseSave, session);
+        if (state.DailyState002 is { } daily)
+        {
+            if (!session.IsCampaign) throw new NotSupportedException("Daily state requires a campaign save.");
+            baseSave = CampaignDailyCodec002.Encode(baseSave, daily);
+        }
+        if (state.Television002 is { } television)
+            baseSave = CampaignTelevisionCodec002.Encode(baseSave, television);
+
+        var owned = state.CaptureOwnedMembers();
+        if (owned.Any(member => member.AbilitySlot105.HasValue))
+            baseSave = CampaignEvolutionCodec105.Encode(baseSave, owned);
+        if (owned.Any(member => member.AbilitySlotMask107.HasValue))
+            baseSave = CampaignAbilityKnowledgeCodec107.Encode(baseSave, owned);
         return session.FollowerPersonality is { } follower
             ? FollowerSaveCodec.Encode(baseSave, follower) : baseSave;
-    }
-
-    private static byte[] EncodeWithoutDaily002(TraversalSession session)
-    {
-        byte[] baseSave = EncodeWithoutQuestionnaire002(session);
-        if (session.GameState.CampaignServices005?.Questionnaire002 is not null && !session.IsCampaign)
-            throw new NotSupportedException("Questionnaire answers require a campaign save.");
-        return session.GameState.CampaignServices005?.Questionnaire002 is { } answer
-            ? CampaignQuestionnaireCodec002.Encode(baseSave,answer) : baseSave;
-    }
-
-    private static byte[] EncodeWithoutQuestionnaire002(TraversalSession session)
-    {
-        // The base capture settles elapsed growth using its one clock sample.
-        byte[] baseSave = EncodeWithoutBerryTime002(session);
-        return session.IsCampaign && session.Events?.ClockState.LastBerryUpdateSeconds002 is { } seconds
-            ? CampaignBerryTimeCodec002.Encode(baseSave, seconds)
-            : baseSave;
-    }
-
-    private static byte[] EncodeWithoutBerryTime002(TraversalSession session)
-    {
-        if(session.GameState.RegisteredKeyItem002 is null)return EncodeWithoutRegistration002(session);
-        if(!session.IsCampaign)throw new NotSupportedException("Registered Key Items require a campaign save.");
-        return CampaignRegisteredItemCodec002.Encode(session);
     }
 
     internal static byte[] EncodeWithoutRegistration002(TraversalSession session)
@@ -87,10 +76,9 @@ internal static class GameSaveIdentityCodec001
         var domain = session.CaptureGameSave();
         if (session.GameState.CampaignServices005 is not null)
             return CampaignServicesSaveCodec.Encode(session, domain);
-        if(session.IsCampaign)return CampaignSaveCodec.Encode(session,domain);
         if (session.GameState.PlayerIdentity is not { } identity) return GameSaveJson.Encode(domain);
         var payload = new GameSaveStateV2Identity(domain, identity);
-        string digest = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload, GameSaveJson.Options)));
+        string digest = GameSaveJson.Digest(payload);
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV2Identity(GameSaveJson.Format, 2, V2Compatibility, payload, digest), GameSaveJson.Options);
     }
 
@@ -106,47 +94,31 @@ internal static class GameSaveIdentityCodec001
         if (schema == 17) return FollowerSaveCodec.Decode(bytes, root);
         if (schema == 16) return CampaignAbilityKnowledgeCodec107.Decode(bytes, root);
         if (schema == 15) return CampaignEvolutionCodec105.Decode(bytes, root);
-        if(schema==14 && root.GetProperty("format").GetString()==GameSaveJson.Format &&
-            root.GetProperty("compatibility").GetString()==CampaignTelevisionCodec002.Compatibility)
-            return CampaignTelevisionCodec002.Decode(bytes,root);
-        if(schema==13 && root.GetProperty("format").GetString()==GameSaveJson.Format &&
-            root.GetProperty("compatibility").GetString()==CampaignDailyCodec002.Compatibility)
-            return CampaignDailyCodec002.Decode(bytes,root);
-        if (schema == 12 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
-            root.GetProperty("compatibility").GetString() == CampaignQuestionnaireCodec002.Compatibility)
-            return CampaignQuestionnaireCodec002.Decode(bytes,root);
-        if (schema == 11 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
-            root.GetProperty("compatibility").GetString() == CampaignBerryTimeCodec002.Compatibility)
-            return CampaignBerryTimeCodec002.Decode(bytes, root);
-        if(schema==10 && root.GetProperty("format").GetString()==GameSaveJson.Format &&
-            root.GetProperty("compatibility").GetString()==CampaignRegisteredItemCodec002.Compatibility)
-            return CampaignRegisteredItemCodec002.Decode(bytes,root);
-        if (schema == 9 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
-            root.GetProperty("compatibility").GetString() == CampaignWrittenMailCodec002.Compatibility)
-            return CampaignWrittenMailCodec002.Decode(bytes, root);
-        if (schema == 8 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
-            root.GetProperty("compatibility").GetString() == CampaignEasyChatSaveCodec002.Compatibility)
-            return CampaignEasyChatSaveCodec002.Decode(bytes, root);
-        if (schema == 7 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
-            root.GetProperty("compatibility").GetString() == CampaignPokedexSaveCodec002.Compatibility)
-            return CampaignPokedexSaveCodec002.Decode(bytes, root);
-        if (schema == 6 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
-            root.GetProperty("compatibility").GetString() == CampaignBerrySaveCodec002.Compatibility)
-            return CampaignBerrySaveCodec002.Decode(bytes, root);
-        if (schema == 5 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
-            root.GetProperty("compatibility").GetString() == CampaignBagSaveCodec008.Compatibility)
-            return CampaignBagSaveCodec008.Decode(bytes, root);
-        if (schema == 4 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
-            root.GetProperty("compatibility").GetString() == CampaignAcquisitionSaveCodec006.Compatibility)
-            return CampaignAcquisitionSaveCodec006.Decode(bytes, root);
-        if (schema == 3 && root.GetProperty("format").GetString() == GameSaveJson.Format &&
-            root.GetProperty("compatibility").GetString() is CampaignServicesSaveCodec.Compatibility
-                or CampaignServicesSaveCodec.WaldaCompatibility)
-            return CampaignServicesSaveCodec.Decode(bytes, root);
-        if(schema==2&&root.GetProperty("format").GetString()==GameSaveJson.Format&&root.GetProperty("compatibility").GetString()==CampaignSaveCodec.Compatibility)return CampaignSaveCodec.Decode(bytes,root);
-        if (schema != 2 || root.GetProperty("format").GetString() != GameSaveJson.Format
-            || root.GetProperty("compatibility").GetString() != V2Compatibility)
-            throw new InvalidDataException("Unsupported GameSave schema version or identity compatibility contract.");
+        if (root.GetProperty("format").GetString() != GameSaveJson.Format)
+            throw new InvalidDataException("Incompatible GameSave format.");
+
+        return (schema, root.GetProperty("compatibility").GetString()) switch
+        {
+            (2, V2Compatibility) => DecodeIdentity(bytes, root),
+            (2, CampaignSaveCodec.Compatibility) => CampaignSaveCodec.Decode(bytes, root),
+            (3, CampaignServicesSaveCodec.Compatibility or CampaignServicesSaveCodec.WaldaCompatibility) => CampaignServicesSaveCodec.Decode(bytes, root),
+            (4, CampaignAcquisitionSaveCodec006.Compatibility) => CampaignAcquisitionSaveCodec006.Decode(bytes, root),
+            (5, CampaignBagSaveCodec008.Compatibility) => CampaignBagSaveCodec008.Decode(bytes, root),
+            (6, CampaignBerrySaveCodec002.Compatibility) => CampaignBerrySaveCodec002.Decode(bytes, root),
+            (7, CampaignPokedexSaveCodec002.Compatibility) => CampaignPokedexSaveCodec002.Decode(bytes, root),
+            (8, CampaignEasyChatSaveCodec002.Compatibility) => CampaignEasyChatSaveCodec002.Decode(bytes, root),
+            (9, CampaignWrittenMailCodec002.Compatibility) => CampaignWrittenMailCodec002.Decode(bytes, root),
+            (10, CampaignRegisteredItemCodec002.Compatibility) => CampaignRegisteredItemCodec002.Decode(bytes, root),
+            (11, CampaignBerryTimeCodec002.Compatibility) => CampaignBerryTimeCodec002.Decode(bytes, root),
+            (12, CampaignQuestionnaireCodec002.Compatibility) => CampaignQuestionnaireCodec002.Decode(bytes, root),
+            (13, CampaignDailyCodec002.Compatibility) => CampaignDailyCodec002.Decode(bytes, root),
+            (14, CampaignTelevisionCodec002.Compatibility) => CampaignTelevisionCodec002.Decode(bytes, root),
+            _ => throw new InvalidDataException("Unsupported GameSave schema version or identity compatibility contract.")
+        };
+    }
+
+    private static DecodedGameSave001 DecodeIdentity(byte[] bytes, JsonElement root)
+    {
         var state = root.GetProperty("state");
         GameSaveJson.Shape(state, "domain playerIdentity");
         GameSaveJson.Shape(state.GetProperty("playerIdentity"), "originalTrainerId");
@@ -154,7 +126,7 @@ internal static class GameSaveIdentityCodec001
         var value = JsonSerializer.Deserialize<GameSaveV2Identity>(bytes, GameSaveJson.Options)
             ?? throw new InvalidDataException("Missing V2 identity save.");
         if (value.State.PlayerIdentity is null) throw new InvalidDataException("V2 requires a player identity; absence belongs to V1.");
-        string digest = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value.State, GameSaveJson.Options)));
+        string digest = GameSaveJson.Digest(value.State);
         if (!string.Equals(value.IntegritySha256, digest, StringComparison.Ordinal)) throw new InvalidDataException("GameSave V2 integrity mismatch.");
         return new(value.State.Domain, value.State.PlayerIdentity, 2);
     }

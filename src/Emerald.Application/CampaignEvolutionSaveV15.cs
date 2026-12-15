@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Emerald.Core;
 
@@ -14,31 +13,31 @@ internal static class CampaignEvolutionCodec105
 {
     internal const string Compatibility = "canonical-domain-v15-explicit-ability-slots-v1";
 
-    internal static IReadOnlyList<SavedAbilitySlot105> Capture(TraversalSession session)
-    {
-        var members = OwnedMembers(session).ToArray();
-        if (members.Select(member => member.Personality).Distinct().Count() != members.Length)
-            throw new InvalidDataException("An ability slot requires one owned Pokémon identity across Party and PC.");
-        foreach (var member in members) member.Validate();
-        return Array.AsReadOnly(members.Where(member => member.AbilitySlot105.HasValue)
-            .OrderBy(member => member.Personality)
-            .Select(member => new SavedAbilitySlot105(member.Personality, member.AbilitySlot105!.Value)).ToArray());
-    }
+    internal static IReadOnlyList<SavedAbilitySlot105> Capture(TraversalSession session) =>
+        Array.AsReadOnly(Capture(session.GameState.CaptureOwnedMembers()));
 
-    internal static byte[] Encode(byte[] baseSave, TraversalSession session)
+    private static SavedAbilitySlot105[] Capture(PartyPokemon[] members) =>
+        members.Where(member => member.AbilitySlot105.HasValue)
+            .OrderBy(member => member.Personality)
+            .Select(member => new SavedAbilitySlot105(member.Personality, member.AbilitySlot105!.Value)).ToArray();
+
+    internal static byte[] Encode(byte[] baseSave, TraversalSession session) =>
+        Encode(baseSave, session.GameState.CaptureOwnedMembers());
+
+    internal static byte[] Encode(byte[] baseSave, PartyPokemon[] owned)
     {
         using var document = JsonDocument.Parse(baseSave, new() { MaxDepth = GameSaveJson.Options.MaxDepth });
         ValidateBase(document.RootElement);
         var decoded = GameSaveIdentityCodec001.Decode(baseSave);
-        var rows = Capture(session).ToArray();
+        var rows = Capture(owned);
         var savedMembers = ValidateRows(decoded, rows);
-        foreach (var member in OwnedMembers(session).Where(member => member.AbilitySlot105.HasValue))
+        foreach (var member in owned.Where(member => member.AbilitySlot105.HasValue))
             if (savedMembers[member.Personality].Species != member.Pokemon.Species ||
                 savedMembers[member.Personality].AbilityId != member.Pokemon.AbilityId)
                 throw new InvalidDataException("The base save and explicit ability slots describe different Pokémon.");
         var state = new GameSaveStateV15Evolution(document.RootElement.Clone(), rows);
         var encoded = JsonSerializer.SerializeToUtf8Bytes(new GameSaveV15Evolution(GameSaveJson.Format, 15,
-            Compatibility, state, Digest(state)), GameSaveJson.Options);
+            Compatibility, state, GameSaveJson.Digest(state)), GameSaveJson.Options);
         if (encoded.Length > GameSaveJson.MaximumBytes)
             throw new InvalidDataException("Save exceeds the supported size limit.");
         return encoded;
@@ -62,7 +61,7 @@ internal static class CampaignEvolutionCodec105
             throw new InvalidDataException("Missing explicit ability-slot records.");
         foreach (var row in slots.EnumerateArray()) GameSaveJson.Shape(row, "personality slot");
         var envelope = JsonSerializer.Deserialize<GameSaveV15Evolution>(bytes, GameSaveJson.Options);
-        if (envelope?.State is not { } payload || envelope.IntegritySha256 != Digest(payload))
+        if (envelope?.State is not { } payload || envelope.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid V15 ability-slot payload.");
         var decoded = GameSaveIdentityCodec001.Decode(
             JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave, GameSaveJson.Options));
@@ -109,11 +108,6 @@ internal static class CampaignEvolutionCodec105
         if (baseSave.GetProperty("schemaVersion").GetInt32() is < 1 or > 14)
             throw new InvalidDataException("V15 requires one V1–V14 base; recursive ability-slot envelopes are invalid.");
     }
-
-    internal static IEnumerable<PartyPokemon> OwnedMembers(TraversalSession session) =>
-        session.Party.Slots.OfType<PartyPokemon>().Concat(
-            session.GameState.CampaignServices005?.Storage.Snapshot().Members.Select(stored => stored.Member)
-                ?? Enumerable.Empty<PartyPokemon>());
 
     private static Dictionary<uint, PersistentPokemon> ValidateRows(DecodedGameSave001 decoded,
         IReadOnlyList<SavedAbilitySlot105> rows)
@@ -168,7 +162,4 @@ internal static class CampaignEvolutionCodec105
                 throw new InvalidDataException("Invalid, missing or duplicate Pokémon identity/ability-slot record.");
         return slots;
     }
-
-    private static string Digest(GameSaveStateV15Evolution state) => Convert.ToHexString(
-        SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state, GameSaveJson.Options)));
 }

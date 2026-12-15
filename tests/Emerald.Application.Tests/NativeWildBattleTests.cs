@@ -140,6 +140,8 @@ public sealed class NativeWildBattleTests
         }
 
         Assert.False(game.EvolutionOwnsInput105);
+        Assert.False(game.BattleEvolutionOwnsInput105);
+        Assert.Null(game.WildEvolutionResult105);
         Assert.Null(game.Evolution105);
         Assert.Null(game.WildBattle);
         game.Tick(null);

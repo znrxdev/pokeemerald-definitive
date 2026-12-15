@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Emerald.Core;
 
 namespace Emerald.Application;
@@ -93,11 +92,7 @@ public sealed class SourceKnockoutReaction002
 
     private static Document Load()
     {
-        using var stream = typeof(SourceKnockoutReaction002).Assembly.GetManifestResourceStream(
-            "Emerald.Application.Data.knockout-reactions-002.json")
-            ?? throw new InvalidDataException("Source KO families are absent.");
-        var data = JsonSerializer.Deserialize<Document>(stream)
-            ?? throw new InvalidDataException("Empty source KO families.");
+        var data = ApplicationData.Read<Document>("knockout-reactions.json");
         data = data with { Species = [..data.Species,
             ..SourceEvolutionResources105.ConsumerRows<SpeciesFamily>("KnockoutReactions")] };
         if (data.Schema != 1 || !data.AfterKo || data.Species.Any(row => row.Species == 0 ||

@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Emerald.Core;
 
@@ -36,7 +35,7 @@ internal static class CampaignWrittenMailCodec002
             session.GameState.PokedexPreferences002, owner.EasyChatProfile002, mail);
         Validate(payload);
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV9Mail(GameSaveJson.Format, 9, Compatibility,
-            payload, Digest(payload)), GameSaveJson.Options);
+            payload, GameSaveJson.Digest(payload)), GameSaveJson.Options);
     }
 
     internal static DecodedGameSave001 Decode(byte[] bytes, JsonElement root)
@@ -53,7 +52,7 @@ internal static class CampaignWrittenMailCodec002
         ValidateRows(mail.GetProperty("party"), PartyState.MaxPartySize);
         ValidateRows(mail.GetProperty("mailbox"), CampaignServicesStateOwner005.MailboxCapacity002);
         var envelope = JsonSerializer.Deserialize<GameSaveV9Mail>(bytes, GameSaveJson.Options);
-        if (envelope?.State is not { } payload || envelope.IntegritySha256 != Digest(payload))
+        if (envelope?.State is not { } payload || envelope.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid V9 written mail payload.");
         Validate(payload);
         var campaign = payload.Campaign;
@@ -111,7 +110,4 @@ internal static class CampaignWrittenMailCodec002
         foreach (var saved in mail.Mailbox)
             _ = saved?.ToLetter();
     }
-
-    private static string Digest(GameSaveStateV9Mail state) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state, GameSaveJson.Options)));
 }

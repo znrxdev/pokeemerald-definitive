@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace Emerald.Application;
@@ -21,7 +20,7 @@ internal static class CampaignAcquisitionSaveCodec006
             session.GameState.CampaignServices005!.Acquisition006!.Capture());
         ValidateAcquisition(payload.Acquisition, payload.Domain);
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV4Acquisition(GameSaveJson.Format, 4,
-            Compatibility, payload, Digest(payload)), GameSaveJson.Options);
+            Compatibility, payload, GameSaveJson.Digest(payload)), GameSaveJson.Options);
     }
 
     internal static DecodedGameSave001 Decode(byte[] bytes, JsonElement root)
@@ -40,7 +39,7 @@ internal static class CampaignAcquisitionSaveCodec006
 
         var value = JsonSerializer.Deserialize<GameSaveV4Acquisition>(bytes, GameSaveJson.Options);
         if (value?.State is not { Domain: not null, PlayerIdentity: not null, Campaign: not null,
-            Services: not null, Acquisition: not null } payload || value.IntegritySha256 != Digest(payload))
+            Services: not null, Acquisition: not null } payload || value.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid V4 acquisition payload.");
         CampaignServicesSaveCodec.ValidateWalda(payload.Services, payload.PlayerIdentity);
         CampaignSaveCodec.Validate(payload.Campaign, payload.Domain);
@@ -50,7 +49,4 @@ internal static class CampaignAcquisitionSaveCodec006
 
     private static void ValidateAcquisition(CampaignAcquisitionCheckpoint006 acquisition, GameSaveStateV1 domain)
         => _ = CampaignAcquisitionState006.FromCheckpoint(acquisition, domain.World.Flags.Contains("FLAG_SYS_POKEDEX_GET"));
-
-    private static string Digest(GameSaveStateV4Acquisition payload) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload, GameSaveJson.Options)));
 }

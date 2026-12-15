@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Emerald.Core;
 
@@ -18,7 +17,7 @@ internal static class CampaignTelevisionCodec002
         if(document.RootElement.GetProperty("schemaVersion").GetInt32()!=13)
             throw new InvalidDataException("Opening TV records require the explicit V13 daily owner.");
         var state=new GameSaveStateV14Tv(document.RootElement,new(TelevisionState.Contract,owner.Shows.ToArray()));
-        return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV14Tv(GameSaveJson.Format,14,Compatibility,state,Digest(state)),GameSaveJson.Options);
+        return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV14Tv(GameSaveJson.Format,14,Compatibility,state,GameSaveJson.Digest(state)),GameSaveJson.Options);
     }
     internal static DecodedGameSave001 Decode(byte[] bytes,JsonElement root)
     {
@@ -42,7 +41,7 @@ internal static class CampaignTelevisionCodec002
         }
         var envelope=JsonSerializer.Deserialize<GameSaveV14Tv>(bytes,GameSaveJson.Options);
         if(envelope?.State is not{Television:not null} payload||payload.Television.Contract!=TelevisionState.Contract||
-            envelope.IntegritySha256!=Digest(payload))throw new InvalidDataException("Missing or invalid V14 TV payload.");
+            envelope.IntegritySha256!=GameSaveJson.Digest(payload))throw new InvalidDataException("Missing or invalid V14 TV payload.");
         var owner=TelevisionState.Restore(payload.Television.Shows);
         var decoded=GameSaveIdentityCodec001.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave,GameSaveJson.Options));
         if(decoded.DailyState002 is null||decoded.Domain.World.Flags.Contains("FLAG_SYS_GAME_CLEAR")||
@@ -54,5 +53,4 @@ internal static class CampaignTelevisionCodec002
             throw new InvalidDataException("An unmixed opening TV record must retain the actual player's name and two ID bytes.");
         return decoded with{SchemaVersion=14,Television002=owner};
     }
-    private static string Digest(GameSaveStateV14Tv state)=>Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state,GameSaveJson.Options)));
 }

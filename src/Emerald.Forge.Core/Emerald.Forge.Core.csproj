@@ -4,4 +4,7 @@
     <ProjectReference Include="../Emerald.Application/Emerald.Application.csproj" />
     <EmbeddedResource Include="Resources/hoenn-authoring-v1.json" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Emerald.MapImport/Emerald.MapImport.csproj" />
+  </ItemGroup>
 </Project>

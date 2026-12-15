@@ -1,7 +1,6 @@
 using Emerald.Battle;
 using Emerald.Core;
 using Emerald.World;
-using System.Text.Json;
 namespace Emerald.Application;
 
 public enum WildStepStatus { Immunity,NoEncounter,Encountered,Unsupported }
@@ -41,8 +40,7 @@ public sealed class LandWildEncounter067
     public LandWildEncounter067(ApplicationGameState state) => _state=state;
     private static Document Load()
     {
-        using var stream=typeof(LandWildEncounter067).Assembly.GetManifestResourceStream("Emerald.Application.Data.land-encounters-001.json")??throw new InvalidDataException("Missing verified land encounter data.");
-        var data=JsonSerializer.Deserialize<Document>(stream)??throw new InvalidDataException("Empty land encounter data.");
+        var data = ApplicationData.Read<Document>("land-encounters.json");
         if (data.Schema != 3 || data.Maps.Length == 0 || data.Maps.Select(map => map.Map).Distinct().Count() != data.Maps.Length ||
             data.Maps.Any(map => map.EncounterRate is <= 0 or > 180 || map.Slots.Length != 12 || map.RegionMapSection == 0 ||
                 map.Slots.Any(slot => slot.MinLevel is 0 || slot.MaxLevel > 100 || slot.MinLevel > slot.MaxLevel)) ||
@@ -58,9 +56,7 @@ public sealed class LandWildEncounter067
 
     private static WaterDocument LoadWater()
     {
-        using var stream=typeof(LandWildEncounter067).Assembly.GetManifestResourceStream("Emerald.Application.Data.water-encounters-002.json")
-            ??throw new InvalidDataException("The source water encounter profile is missing.");
-        var water=JsonSerializer.Deserialize<WaterDocument>(stream)??throw new InvalidDataException("The source water encounter profile is empty.");
+        var water = ApplicationData.Read<WaterDocument>("water-encounters.json");
         if(water.Schema!=1 || water.Generation!=9 || water.Maps.Length!=3 ||
             water.Maps.Select(m=>m.Map).Distinct().Count()!=water.Maps.Length ||
             !water.SlotWeights.SequenceEqual(new[]{60,30,5,4,1}) || water.SourcePlanSha256.Length!=64 ||

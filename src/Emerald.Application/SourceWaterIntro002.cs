@@ -1,4 +1,3 @@
-using System.Text.Json;
 
 namespace Emerald.Application;
 
@@ -15,10 +14,7 @@ public static class SourceWaterIntro002
     public const int SpriteReleaseTick=33, NativeWildSlideTicks=120, LastTick=154;
     private static Profile Load()
     {
-        using var stream=typeof(SourceWaterIntro002).Assembly
-            .GetManifestResourceStream("Emerald.Application.Data.water-intro-presentation-002.json")
-            ??throw new InvalidDataException("Source water intro absent.");
-        var d=JsonSerializer.Deserialize<Profile>(stream)??throw new InvalidDataException("Empty water intro.");
+        var d = ApplicationData.Read<Profile>("water-intro-presentation.json");
         if(d.Schema!=1||!d.Frames.Keys.ToHashSet().SetEquals(new[]{"Pond","Water"})
             ||d.Frames.Values.Any(frames=>frames.Length!=155||!frames[33].SpritesReleased
                 ||frames[32].SpritesReleased||frames[^1].Bg1Visible)

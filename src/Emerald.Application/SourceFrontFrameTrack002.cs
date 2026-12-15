@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Emerald.Core;
 
 namespace Emerald.Application;
@@ -56,11 +55,7 @@ public sealed record SourceFrontFrameTrack002(ushort Species, string Family,
 
     private static IReadOnlyList<SourceFrontFrameTrack002> Load()
     {
-        using var stream = typeof(SourceFrontFrameTrack002).Assembly.GetManifestResourceStream(
-            "Emerald.Application.Data.front-frame-tracks-002.json")
-            ?? throw new InvalidDataException("Source front frame tracks are absent.");
-        var document = JsonSerializer.Deserialize<Document>(stream)
-            ?? throw new InvalidDataException("Empty source front frame tracks.");
+        var document = ApplicationData.Read<Document>("front-frame-tracks.json");
         document = document with { Species = [..document.Species,
             ..SourceEvolutionResources105.ConsumerRows<SourceFrontFrameTrack002>("FrontFrameTracks")] };
         if (document.Schema != 1 || document.Species.Length == 0 ||

@@ -16,8 +16,7 @@ public static class SourceWhiteoutRules067
     private static readonly Rules Data=Load();
     private static Rules Load()
     {
-        using var stream=typeof(SourceWhiteoutRules067).Assembly.GetManifestResourceStream("Emerald.Application.Data.whiteout-rules-067.json")??throw new InvalidDataException("Whiteout rules missing.");
-        var rules=JsonSerializer.Deserialize<Rules>(stream)??throw new InvalidDataException("Empty whiteout rules.");
+        var rules = ApplicationData.Read<Rules>("whiteout-rules.json");
         if(rules.Schema!=1||rules.MaxMoney!=WalletState.MaxMoney||rules.BadgeFlags.Length!=8||rules.BadgeCoefficients.Length!=9)throw new InvalidDataException("Unreviewed whiteout rules.");
         return rules;
     }

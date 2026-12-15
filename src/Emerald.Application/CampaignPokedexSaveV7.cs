@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace Emerald.Application;
@@ -19,7 +18,7 @@ internal static class CampaignPokedexSaveCodec002
         var payload=new GameSaveStateV7Pokedex(CampaignBerrySaveCodec002.Capture(session),preferences);
         Validate(payload);
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV7Pokedex(GameSaveJson.Format,7,
-            Compatibility,payload,Digest(payload)),GameSaveJson.Options);
+            Compatibility,payload,GameSaveJson.Digest(payload)),GameSaveJson.Options);
     }
     internal static DecodedGameSave001 Decode(byte[] bytes,JsonElement root)
     {
@@ -28,7 +27,7 @@ internal static class CampaignPokedexSaveCodec002
         CampaignBerrySaveCodec002.ValidateShape(state.GetProperty("campaign"));
         GameSaveJson.Shape(state.GetProperty("pokedexPreferences"),"mode order");
         var value=JsonSerializer.Deserialize<GameSaveV7Pokedex>(bytes,GameSaveJson.Options);
-        if(value?.State is not {} payload || value.IntegritySha256!=Digest(payload))
+        if(value?.State is not {} payload || value.IntegritySha256!=GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid V7 Pokédex preferences payload.");
         Validate(payload);
         var campaign=payload.Campaign;
@@ -46,6 +45,4 @@ internal static class CampaignPokedexSaveCodec002
         if(campaign.Acquisition?.Pokedex is null)
             throw new InvalidDataException("V7 preferences require a known source Pokédex history owner.");
     }
-    private static string Digest(GameSaveStateV7Pokedex state)
-        =>Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state,GameSaveJson.Options)));
 }

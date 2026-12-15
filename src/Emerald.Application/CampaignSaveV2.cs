@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Emerald.Core;
 using Emerald.World;
@@ -16,7 +15,7 @@ internal static class CampaignSaveCodec
     internal static byte[] Encode(TraversalSession session,GameSaveStateV1 domain)
     {
         var payload=new GameSaveStateV2Campaign(domain,session.GameState.PlayerIdentity??throw new InvalidDataException("Campaign requires OTID."),session.CaptureCampaignState()!);
-        string hash=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload,GameSaveJson.Options)));
+        string hash=GameSaveJson.Digest(payload);
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV2Campaign(GameSaveJson.Format,2,Compatibility,payload,hash),GameSaveJson.Options);
     }
     internal static DecodedGameSave001 Decode(byte[] bytes,JsonElement root)
@@ -26,7 +25,7 @@ internal static class CampaignSaveCodec
         ValidateCampaignShape(state.GetProperty("campaign"));
         var value=JsonSerializer.Deserialize<GameSaveV2Campaign>(bytes,GameSaveJson.Options)??throw new InvalidDataException("Empty campaign save.");
         if(value.State?.PlayerIdentity is null||value.State.Campaign is null)throw new InvalidDataException("Missing campaign identity/state.");
-        string hash=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value.State,GameSaveJson.Options)));
+        string hash=GameSaveJson.Digest(value.State);
         if(hash!=value.IntegritySha256)throw new InvalidDataException("Campaign save integrity mismatch.");
         Validate(value.State.Campaign,value.State.Domain);
         return new(value.State.Domain,value.State.PlayerIdentity,2,value.State.Campaign);
