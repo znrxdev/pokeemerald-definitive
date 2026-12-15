@@ -70,9 +70,9 @@
       "Sha256": "44206210c70eb2d84b1c168a99be28d46a6fe34e7d41a5fe88323071edc737f9",
       "Bytes": 736
     },
-    "easy-chat-catalog-002.json": {
-      "Sha256": "fbb1e9c59720cf2712199af52d43bf03095c02643d47947ec7f3f0fed6300793",
-      "Bytes": 493738
+    "easy-chat-catalog.json": {
+      "Sha256": "e4cb05b87fd14913cf1b3c9c64afc7130b8570ba6c38a9fc5c107af8a5859649",
+      "Bytes": 493734
     },
     "frame-green.png": {
       "Sha256": "c306f763a246a9b4a1d3c802356a12e31e1782b20e14d2585131e69bcd44648c",

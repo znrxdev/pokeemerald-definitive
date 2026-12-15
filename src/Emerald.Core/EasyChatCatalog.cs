@@ -20,7 +20,7 @@ public sealed record EasyChatUnlocks(IReadOnlySet<int> SeenNational, bool GameCl
 public sealed class EasyChatCatalog
 {
     public const ushort EmptyWord = ushort.MaxValue;
-    private const string Resource = "Emerald.Core.Data.easy-chat-catalog-002.json";
+    private const string Resource = "Emerald.Core.Data.easy-chat-catalog.json";
     private static readonly Lazy<EasyChatCatalog> Source = new(() =>
     {
         using var stream = typeof(EasyChatCatalog).Assembly.GetManifestResourceStream(Resource)

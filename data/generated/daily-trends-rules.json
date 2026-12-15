@@ -28,6 +28,6 @@
     "src/new_game.c": "b102f9b74714b8613e59f524508107e11f461ea703753b107568158b28701cea",
     "src/random.c": "2a8f7396c9d2479ba0b02c6b60b67557122d89679efd4491022de07bc5aac45f"
   },
-  "EasyChatSHA256": "fbb1e9c59720cf2712199af52d43bf03095c02643d47947ec7f3f0fed6300793",
+  "EasyChatSHA256": "e4cb05b87fd14913cf1b3c9c64afc7130b8570ba6c38a9fc5c107af8a5859649",
   "Scope": "Dewford initialization and daily sorting; not the whole NewGame or daily state"
 }

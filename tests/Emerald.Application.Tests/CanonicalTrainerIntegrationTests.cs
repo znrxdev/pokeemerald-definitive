@@ -180,7 +180,7 @@ public sealed class CanonicalTrainerIntegrationTests
         Assert.Equal(64u, SourceTrainerRewards098.GetNormalSingle("TRAINER_RICK").NormalSinglePayout);
         Assert.Contains("TRAINER_RICK", SourceTrainerParties099.Symbols);
         Assert.NotEmpty(typeof(BattleState).Assembly.GetManifestResourceNames());
-        Assert.Contains("Emerald.Core.Data.species-facts-065.json", typeof(PartyState).Assembly.GetManifestResourceNames());
+        Assert.Contains("Emerald.Core.Data.species-facts.json", typeof(PartyState).Assembly.GetManifestResourceNames());
     }
 
     [Fact]

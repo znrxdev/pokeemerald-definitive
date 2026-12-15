@@ -1,5 +1,6 @@
-using System.Text.Json;
 using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 
 namespace Emerald.Core;
 
@@ -7,66 +8,57 @@ namespace Emerald.Core;
 internal static class BagPocketRules
 {
     private sealed record Row(ushort Id, string Pocket);
-    private sealed record Profile(int Schema, ushort Maximum, Dictionary<string, int> Capacities, string[] SingleStackPockets, Row[] Items, Dictionary<string, string> SourceHashes);
-    private sealed record Extension(int Schema, string BaseSha256, Row[] Items, Dictionary<string, string> SourceHashes);
-    private sealed record BerryAlias(int Schema, string ParentFingerprint, Row[] Items, Dictionary<string, string> SourceHashes);
-    private static readonly byte[] Bytes = Read();
+    private sealed record Profile(int Schema, ushort Maximum, Dictionary<string, int> Capacities,
+        string[] SingleStackPockets, Row[] Items, Dictionary<string, string> SourceHashes);
+
+    // Wire identifiers are the SHA-256 sums of the original bytes, not the new JSON.
+    // Each profile added rows without changing existing pockets, capacities or limits.
+    private const string BaseFingerprint = "54079739468A444165C0C949067B0680740845415B7CABAE98D609AAB404AB80";
+    private const string CampaignFingerprint = "33CF600538A9D865733998345C912BDE9CCB30E8A06C9CCA814C95E4A5CCA030";
+    public const string Fingerprint = "CB73C9E35D6C77F34502BEF306622C78479AE7317FB38855007517A50130C58E";
+
     private static readonly Profile Data = Load();
-    private static readonly byte[] ExtensionBytes = Read("bag-pockets-campaign-002.json");
-    private static readonly Extension Additional = LoadExtension();
-    private static readonly string BaseFingerprint = Convert.ToHexString(SHA256.HashData(Bytes));
-    private static readonly string PreviousFingerprint = Convert.ToHexString(SHA256.HashData([.. Bytes, .. ExtensionBytes]));
-    private static readonly byte[] BerryBytes = Read("bag-berry-alias-002.json");
-    private static readonly BerryAlias BerryAdditional = LoadBerryAlias();
-    private static readonly IReadOnlyDictionary<ushort, string> Pockets = Data.Items.Concat(Additional.Items).Concat(BerryAdditional.Items).ToDictionary(r => r.Id, r => r.Pocket);
-    public static string Fingerprint { get; } = Convert.ToHexString(SHA256.HashData([.. Bytes, .. ExtensionBytes, .. BerryBytes]));
-    public static bool Accepts(InventoryCheckpoint checkpoint) =>
-        checkpoint.SourcePocketProfile133 == Fingerprint ||
-        checkpoint.SourcePocketProfile133 == PreviousFingerprint && checkpoint.Items is not null &&
-        checkpoint.Items.Keys.Concat(checkpoint.SourceStacks008?.Select(row => row.Item) ?? [])
-            .All(item => Data.Items.Concat(Additional.Items).Any(row => row.Id == (ushort)item)) ||
-        checkpoint.SourcePocketProfile133 == BaseFingerprint && checkpoint.Items is not null &&
-        checkpoint.Items.Keys.Concat(checkpoint.SourceStacks008?.Select(row => row.Item) ?? [])
-            .All(item => Data.Items.Any(row => row.Id == (ushort)item));
+    private static readonly Dictionary<ushort, int> Positions = Data.Items
+        .Select((row, index) => (row.Id, index)).ToDictionary(pair => pair.Id, pair => pair.index);
+
+    public static bool Accepts(InventoryCheckpoint checkpoint)
+    {
+        int limit = checkpoint.SourcePocketProfile133 switch
+        {
+            BaseFingerprint => 806,
+            CampaignFingerprint => 808,
+            Fingerprint => 809,
+            _ => 0
+        };
+        bool Allowed(ItemId id) => Positions.TryGetValue((ushort)id, out int index) && index < limit;
+        return limit > 0 && checkpoint.Items is not null && checkpoint.Items.Keys.All(Allowed) &&
+            (checkpoint.SourceStacks008 is null || checkpoint.SourceStacks008.All(row => row is not null && Allowed(row.Item)));
+    }
+
     public static ushort Maximum => Data.Maximum;
     public static int Capacity(string pocket) => Data.Capacities[pocket];
     public static bool SingleStack(string pocket) => Data.SingleStackPockets.Contains(pocket, StringComparer.Ordinal);
-    public static string Pocket(ItemId item) => Pockets.TryGetValue((ushort)item, out var pocket) ? pocket : throw new NotSupportedException("Source item pocket is not projected: " + (ushort)item);
-    private static byte[] Read(string name = "bag-pockets-133.json")
-    {
-        using var stream = typeof(InventoryState).Assembly.GetManifestResourceStream("Emerald.Core.Data." + name) ?? throw new InvalidDataException("Missing source bag profile.");
-        using var memory = new MemoryStream();
-        stream.CopyTo(memory);
-        return memory.ToArray();
-    }
-    private static Extension LoadExtension()
-    {
-        var extension = JsonSerializer.Deserialize<Extension>(ExtensionBytes) ?? throw new InvalidDataException("Missing campaign bag extension.");
-        if (extension.Schema != 1 || extension.BaseSha256 != Convert.ToHexString(SHA256.HashData(Bytes)) ||
-            extension.Items.Length != 2 || extension.Items.Any(row => Data.Items.Any(original => original.Id == row.Id)) ||
-            !extension.Items.SequenceEqual(new[] { new Row(120, "POCKET_KEY_ITEMS"), new Row(199, "POCKET_ITEMS") }) ||
-            extension.SourceHashes.Count != 4 || extension.SourceHashes.Values.Any(hash => hash.Length != 64))
-            throw new InvalidDataException("Unreviewed campaign bag extension.");
-        return extension;
-    }
-    private static BerryAlias LoadBerryAlias()
-    {
-        var alias = JsonSerializer.Deserialize<BerryAlias>(BerryBytes) ?? throw new InvalidDataException("Missing berry item alias contract.");
-        if (alias.Schema != 1 || alias.ParentFingerprint != PreviousFingerprint ||
-            !alias.Items.SequenceEqual(new[] { new Row(514, "POCKET_BERRIES") }) ||
-            alias.Items.Any(row => Data.Items.Concat(Additional.Items).Any(original => original.Id == row.Id)) ||
-            alias.SourceHashes.Count != 3 || alias.SourceHashes.Values.Any(h => h.Length != 64))
-            throw new InvalidDataException("Unreviewed berry alias compatibility.");
-        return alias;
-    }
+    public static string Pocket(ItemId item) => Positions.TryGetValue((ushort)item, out int index)
+        ? Data.Items[index].Pocket : throw new NotSupportedException("Source item pocket is not projected: " + (ushort)item);
+
     private static Profile Load()
     {
-        var p = JsonSerializer.Deserialize<Profile>(Bytes) ?? throw new InvalidDataException("Empty source bag profile.");
-        string[] names = ["POCKET_ITEMS", "POCKET_KEY_ITEMS", "POCKET_POKE_BALLS", "POCKET_TM_HM", "POCKET_BERRIES"];
-        if (p.Schema != 1 || p.Maximum != 999 || !p.Capacities.Keys.Order().SequenceEqual(names.Order()) || p.Capacities.Values.Any(c => c <= 0)
-            || !p.SingleStackPockets.Order().SequenceEqual(new[] { "POCKET_BERRIES", "POCKET_TM_HM" }) || p.SourceHashes.Count != 4 || p.SourceHashes.Values.Any(h => h.Length != 64)
-            || p.Items.Length == 0 || p.Items.Any(r => r.Id == 0 || !p.Capacities.ContainsKey(r.Pocket)) || p.Items.Select(r => r.Id).Distinct().Count() != p.Items.Length)
-            throw new InvalidDataException("Unreviewed source bag profile.");
+        using var stream = typeof(BagPocketRules).Assembly.GetManifestResourceStream("Emerald.Core.Data.bag-pockets.json")
+            ?? throw new InvalidDataException("Missing bag profile.");
+        var p = JsonSerializer.Deserialize<Profile>(stream) ?? throw new InvalidDataException("Empty bag profile.");
+        if (p.Schema != 2 || p.Maximum != 999 || p.Capacities.Count != 5 ||
+            p.Capacities.GetValueOrDefault("POCKET_ITEMS") != 30 || p.Capacities.GetValueOrDefault("POCKET_KEY_ITEMS") != 30 ||
+            p.Capacities.GetValueOrDefault("POCKET_POKE_BALLS") != 16 || p.Capacities.GetValueOrDefault("POCKET_TM_HM") != 64 ||
+            p.Capacities.GetValueOrDefault("POCKET_BERRIES") != 46 ||
+            !p.SingleStackPockets.Order().SequenceEqual(new[] { "POCKET_BERRIES", "POCKET_TM_HM" }) ||
+            p.SourceHashes.Count != 8 || p.SourceHashes.Values.Any(h => h.Length != 64 || !h.All(char.IsAsciiHexDigit)))
+            throw new InvalidDataException("Unreviewed bag profile.");
+
+        // Freeze the original identity ranges independently of formatting or provenance edits.
+        string rows = string.Concat(p.Items.Select(row => FormattableString.Invariant($"{row.Id}:{row.Pocket}\n")));
+        if (Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rows))) !=
+            "A60C4870E0D39F0C100E03BF320243D7E71337B4E2A7376B4C529B20D6B72841")
+            throw new InvalidDataException("Bag identities changed without a new save profile.");
         return p;
     }
 }

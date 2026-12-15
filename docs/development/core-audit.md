@@ -1,5 +1,7 @@
 # Auditoría de Emerald.Core
 
+Consulta la [consolidación posterior de recursos](core-data.md) para los nombres lógicos, perfiles compartidos y huellas de partidas vigentes.
+
 Base [599c11f61](https://github.com/znrxdev/pokeemerald-definitive/commit/599c11f61). La unidad de revisión es cada archivo C# de Core, incluidos los parciales, tipos auxiliares y miembros usados por los demás proyectos. No se cuentan las salidas de compilación. Los contratos mantenidos son los de contenido, datos generados y partida. Para compilar código externo hay que actualizar los nombres de C# y recompilarlo.
 
 ## Resultado

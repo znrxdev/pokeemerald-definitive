@@ -20,7 +20,7 @@ public static class BerryCatalog
     public const int PlotCount=128;
     private static Profile Load()
     {
-        using var stream=typeof(BerryCatalog).Assembly.GetManifestResourceStream("Emerald.Core.Data.berry-rules-002.json")
+        using var stream=typeof(BerryCatalog).Assembly.GetManifestResourceStream("Emerald.Core.Data.berry-rules.json")
             ??throw new InvalidDataException("Missing source berry catalogue.");
         var p=JsonSerializer.Deserialize<Profile>(stream)??throw new InvalidDataException("Empty source berry catalogue.");
         if(p.Schema!=1 || p.GrowthGeneration!=3 || p.YieldGeneration!=3 || p.PlotCount!=PlotCount ||

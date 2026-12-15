@@ -21999,7 +21999,7 @@
     "src/data/moves_info.h": "31c841954be8ca3f24b48c49dc447cd90678c9530045f7c43772dcaea95ade1f"
   },
   "ReusedInputs": {
-    "data\\generated\\pokedex-catalog-002.json": "8affdd72f033f955fab9e3ff8e3dba439d79dd279a9a7c98c5b41134997dff43",
+    "data\\generated\\pokedex-catalog.json": "8affdd72f033f955fab9e3ff8e3dba439d79dd279a9a7c98c5b41134997dff43",
     "data\\generated\\move-metadata-012d.json": "49ef6f03f58c931b51a1b099f94236f3830af35e9812c7e7e8913755489d1ca5"
   },
   "Scope": "Effective original vocabulary; original unlock rules belong to Core, never inferred by current campaign milestone."

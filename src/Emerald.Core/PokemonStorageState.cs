@@ -11,7 +11,7 @@ public static class PokemonStorageRules
     private static readonly Profile Data = Load();
     private static Profile Load()
     {
-        using var stream = typeof(PokemonStorageRules).Assembly.GetManifestResourceStream("Emerald.Core.Data.storage-rules-067.json")!;
+        using var stream = typeof(PokemonStorageRules).Assembly.GetManifestResourceStream("Emerald.Core.Data.storage-rules.json")!;
         var data = JsonSerializer.Deserialize<Profile>(stream)!;
         if (data.Schema != 1)
             throw new InvalidDataException("Unknown source storage profile.");

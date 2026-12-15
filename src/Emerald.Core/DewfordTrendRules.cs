@@ -17,7 +17,7 @@ public static class DewfordTrendRules
     private static Configuration Load()
     {
         using var stream = typeof(DewfordTrendRules).Assembly.GetManifestResourceStream(
-            "Emerald.Core.Data.daily-trends-rules-002.json")
+            "Emerald.Core.Data.daily-trends-rules.json")
             ?? throw new InvalidDataException("The source Dewford profile is absent.");
         var source = JsonSerializer.Deserialize<Configuration>(stream);
         if (source is not { Schema:1, Count:5, Groups.Count:3, SourceHashes.Count:10, EasyChatSHA256.Length:64 } ||

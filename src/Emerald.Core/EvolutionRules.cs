@@ -5,7 +5,7 @@ namespace Emerald.Core;
 /// <summary>Level evolution edges and the matching species data projected from Expansion.</summary>
 public static class EvolutionRules
 {
-    private const string Resource = "Emerald.Core.Data.early-evolution-105.json";
+    private const string Resource = "Emerald.Core.Data.evolution-rules.json";
     private const string Route104Resource = "Emerald.Core.Data.hoenn-route104-species.json";
     private const ItemId Everstone = (ItemId)245;
     private sealed record Document(int Schema, int Generation, string LearnsetSource,

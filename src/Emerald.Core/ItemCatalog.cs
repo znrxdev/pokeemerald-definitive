@@ -96,7 +96,7 @@ public sealed record ValidatedItemMetadata(
 /// production item-use services and are not inferred from imported metadata.</summary>
 public static class ItemCatalog
 {
-    private const string ResourceName = "Emerald.Core.Data.items-metadata-002a.json";
+    private const string ResourceName = "Emerald.Core.Data.items-metadata.json";
     private static readonly IReadOnlyDictionary<ushort, ValidatedItemMetadata> Entries = Load();
     public static IReadOnlyDictionary<ushort, ValidatedItemMetadata> ValidatedMetadata => Entries;
     public static bool TryGet(ushort id, out ValidatedItemMetadata metadata) => Entries.TryGetValue(id, out metadata!);

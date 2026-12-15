@@ -14,7 +14,7 @@ public static class BerryItemCatalog
 
     private static IReadOnlyDictionary<ushort,BerryItem> Load()
     {
-        using var stream=typeof(BerryItemCatalog).Assembly.GetManifestResourceStream("Emerald.Core.Data.berry-items-002.json")
+        using var stream=typeof(BerryItemCatalog).Assembly.GetManifestResourceStream("Emerald.Core.Data.berry-items.json")
             ?? throw new InvalidDataException("Source berry items missing.");
         var profile=JsonSerializer.Deserialize<Profile>(stream) ?? throw new InvalidDataException("Empty berry item profile.");
         var expected=BerryCatalog.Berries.Select(row=>row.ItemId).Append((ushort)ItemId.WailmerPail).Order();

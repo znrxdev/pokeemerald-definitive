@@ -105,7 +105,7 @@ public sealed class SourceEasyChatCatalog002Tests
     [InlineData("hash")]
     public void InvalidCatalogsAreRejectedBeforePublishingAUsableVocabulary(string defect)
     {
-        using var stream = typeof(EasyChatCatalog).Assembly.GetManifestResourceStream("Emerald.Core.Data.easy-chat-catalog-002.json")!;
+        using var stream = typeof(EasyChatCatalog).Assembly.GetManifestResourceStream("Emerald.Core.Data.easy-chat-catalog.json")!;
         using var reader = new StreamReader(stream);
         var root = JsonNode.Parse(reader.ReadToEnd())!;
         switch (defect)

@@ -28,7 +28,7 @@ public sealed record PokedexSpecies
 
 public sealed class PokedexCatalog
 {
-    public const string ResourceName = "Emerald.Core.Data.pokedex-catalog-002.json";
+    public const string ResourceName = "Emerald.Core.Data.pokedex-catalog.json";
     private static readonly Lazy<PokedexCatalog> Source = new(() =>
     {
         using var stream = typeof(PokedexCatalog).Assembly.GetManifestResourceStream(ResourceName)

@@ -23,7 +23,7 @@ public static class QuestionnaireRules
     private static Document Load()
     {
         using var stream = typeof(QuestionnaireRules).Assembly.GetManifestResourceStream(
-            "Emerald.Core.Data.questionnaire-rules-002.json")
+            "Emerald.Core.Data.questionnaire-rules.json")
             ?? throw new InvalidDataException("The source questionnaire projection is absent.");
         var data = JsonSerializer.Deserialize<Document>(stream);
         if (data is not { Schema:1, Purpose:20, Words:4, MysteryGiftPhrase.Length:4, Clerks.Count:12, Strings.Count:6,

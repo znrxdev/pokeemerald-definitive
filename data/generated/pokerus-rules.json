@@ -1,6 +1,15 @@
 {
   "Schema": 1,
   "DefaultEnabled": true,
+  "StorageBits": 8,
+  "DaysMask": 15,
+  "StrainMask": 240,
+  "StrainShift": 4,
+  "Query": "IsPokerusInParty",
+  "EverInfectedUsesRawByte": true,
+  "EffortMultiplier": 2,
+  "FreshCreationZerosStorage": true,
+  "FreshOwnershipPromoted": false,
   "InfectionOdds": 3,
   "SpreadOdds": 21846,
   "StrainWeights": [
@@ -41,7 +50,7 @@
     "PartySpreadPokerus();",
     "gSpecialVar_Result = gBattleOutcome;"
   ],
-  "Scope": "Default non-link postbattle acquisition then spread for explicitly owned non-egg party bytes; shared SFC32 upper16 sampling. Native callbacks run after evolution and before overworld result. No daily/calendar/save override/native trainer identity certification. Integration is explicit, not a legacy metadata inference.",
+  "Scope": "Default packed byte, daily expiry and effort bonus. Non-link postbattle infection and spread use STREAM1 upper 16 bits for explicitly owned party bytes. Missing ownership stays unknown.",
   "SourceHashes": {
     "src/pokerus.c": "d3df078530dc4cfc7f85905bfb350d4b19bdf4a727fe2393df8128a8ded14475",
     "src/pokemon.c": "238b9b33710afd09aa66d85119a57f9bbe1d45ea83fadf64254ccb3dffb92d09",

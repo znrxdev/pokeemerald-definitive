@@ -36,7 +36,7 @@ public static class TelevisionRules
     private static Document Load()
     {
         using var stream=typeof(TelevisionRules).Assembly.GetManifestResourceStream(
-            "Emerald.Core.Data.television-rules-002.json")??throw new InvalidDataException("TV source contract absent.");
+            "Emerald.Core.Data.television-rules.json")??throw new InvalidDataException("TV source contract absent.");
         var d=JsonSerializer.Deserialize<Document>(stream);
         if(d is not{Schema:1,Profile:TelevisionState.Contract,Slots:25,TemporarySlot:24,SourceHashes.Count:17}||
             !new[]{5,3,21,22,23,25,37}.SequenceEqual(new[]{"NUM_NORMAL_TVSHOW_SLOTS","SMARTSHOPPER_NUM_ITEMS",

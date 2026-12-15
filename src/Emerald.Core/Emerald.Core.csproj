@@ -1,28 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><AssemblyName>Emerald.Core</AssemblyName><RootNamespace>Emerald.Core</RootNamespace></PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="../../data/generated/questionnaire-rules-002.json" LogicalName="Emerald.Core.Data.questionnaire-rules-002.json" />
-    <EmbeddedResource Include="../../data/generated/daily-trends-rules-002.json" LogicalName="Emerald.Core.Data.daily-trends-rules-002.json" />
-    <EmbeddedResource Include="../../data/generated/daily-calendar-rules-002.json" LogicalName="Emerald.Core.Data.daily-calendar-rules-002.json" />
-    <EmbeddedResource Include="../../data/generated/television-rules-002.json" LogicalName="Emerald.Core.Data.television-rules-002.json" />
-    <EmbeddedResource Include="../../data/generated/campaign-shop-catalog.json" LogicalName="Emerald.Core.Data.campaign-shop-catalog.json" />
-    <EmbeddedResource Include="../../data/generated/easy-chat-catalog-002.json" LogicalName="Emerald.Core.Data.easy-chat-catalog-002.json" />
-    <EmbeddedResource Include="../../data/generated/berry-rules-002.json" LogicalName="Emerald.Core.Data.berry-rules-002.json" />
-    <EmbeddedResource Include="../../data/generated/berry-items-002.json" LogicalName="Emerald.Core.Data.berry-items-002.json" />
-    <EmbeddedResource Include="../../data/generated/bag-berry-alias-002.json" LogicalName="Emerald.Core.Data.bag-berry-alias-002.json" />
-    <EmbeddedResource Include="../../data/generated/pokedex-catalog-002.json" LogicalName="Emerald.Core.Data.pokedex-catalog-002.json" />
-    <EmbeddedResource Include="../../data/generated/bag-pockets-133.json" LogicalName="Emerald.Core.Data.bag-pockets-133.json" />
-    <EmbeddedResource Include="../../data/generated/bag-pockets-campaign-002.json" LogicalName="Emerald.Core.Data.bag-pockets-campaign-002.json" />
-    <EmbeddedResource Include="../../data/generated/storage-rules-067.json" LogicalName="Emerald.Core.Data.storage-rules-067.json" />
-    <EmbeddedResource Include="../../data/generated/species-metadata-013b.json" LogicalName="Emerald.Core.Data.species-metadata-013b.json" />
-    <EmbeddedResource Include="../../data/generated/wild-species-020b.json" LogicalName="Emerald.Core.Data.wild-species-020b.json" />
-    <EmbeddedResource Include="../../data/generated/water-species-002.json" LogicalName="Emerald.Core.Data.water-species-002.json" />
-    <EmbeddedResource Include="../../data/generated/items-metadata-002a.json" LogicalName="Emerald.Core.Data.items-metadata-002a.json" />
-    <EmbeddedResource Include="../../data/generated/species-metadata-002a.json" LogicalName="Emerald.Core.Data.species-metadata-002a.json" />
-    <EmbeddedResource Include="../../data/generated/species-facts-065.json" LogicalName="Emerald.Core.Data.species-facts-065.json" />
-    <EmbeddedResource Include="../../data/generated/early-evolution-105.json" LogicalName="Emerald.Core.Data.early-evolution-105.json" />
-    <EmbeddedResource Include="../../data/generated/hoenn-route104-species.json" LogicalName="Emerald.Core.Data.hoenn-route104-species.json" />
-    <EmbeddedResource Include="../../data/generated/pokerus-121.json" LogicalName="Emerald.Core.Data.pokerus-121.json" />
+    <EmbeddedResource Include="../../data/generated/bag-pockets.json" Link="Data\bag-pockets.json" LogicalName="Emerald.Core.Data.bag-pockets.json" />
+    <EmbeddedResource Include="../../data/generated/berry-items.json" Link="Data\berry-items.json" LogicalName="Emerald.Core.Data.berry-items.json" />
+    <EmbeddedResource Include="../../data/generated/berry-rules.json" Link="Data\berry-rules.json" LogicalName="Emerald.Core.Data.berry-rules.json" />
+    <EmbeddedResource Include="../../data/generated/campaign-shop-catalog.json" Link="Data\campaign-shop-catalog.json" LogicalName="Emerald.Core.Data.campaign-shop-catalog.json" />
+    <EmbeddedResource Include="../../data/generated/daily-calendar-rules.json" Link="Data\daily-calendar-rules.json" LogicalName="Emerald.Core.Data.daily-calendar-rules.json" />
+    <EmbeddedResource Include="../../data/generated/daily-trends-rules.json" Link="Data\daily-trends-rules.json" LogicalName="Emerald.Core.Data.daily-trends-rules.json" />
+    <EmbeddedResource Include="../../data/generated/easy-chat-catalog.json" Link="Data\easy-chat-catalog.json" LogicalName="Emerald.Core.Data.easy-chat-catalog.json" />
+    <EmbeddedResource Include="../../data/generated/evolution-rules.json" Link="Data\evolution-rules.json" LogicalName="Emerald.Core.Data.evolution-rules.json" />
+    <EmbeddedResource Include="../../data/generated/hoenn-route104-species.json" Link="Data\hoenn-route104-species.json" LogicalName="Emerald.Core.Data.hoenn-route104-species.json" />
+    <EmbeddedResource Include="../../data/generated/items-metadata.json" Link="Data\items-metadata.json" LogicalName="Emerald.Core.Data.items-metadata.json" />
+    <EmbeddedResource Include="../../data/generated/pokedex-catalog.json" Link="Data\pokedex-catalog.json" LogicalName="Emerald.Core.Data.pokedex-catalog.json" />
+    <EmbeddedResource Include="../../data/generated/pokerus-rules.json" Link="Data\pokerus-rules.json" LogicalName="Emerald.Core.Data.pokerus-rules.json" />
+    <EmbeddedResource Include="../../data/generated/questionnaire-rules.json" Link="Data\questionnaire-rules.json" LogicalName="Emerald.Core.Data.questionnaire-rules.json" />
+    <EmbeddedResource Include="../../data/generated/species-facts.json" Link="Data\species-facts.json" LogicalName="Emerald.Core.Data.species-facts.json" />
+    <EmbeddedResource Include="../../data/generated/species-metadata.json" Link="Data\species-metadata.json" LogicalName="Emerald.Core.Data.species-metadata.json" />
+    <EmbeddedResource Include="../../data/generated/storage-rules.json" Link="Data\storage-rules.json" LogicalName="Emerald.Core.Data.storage-rules.json" />
+    <EmbeddedResource Include="../../data/generated/television-rules.json" Link="Data\television-rules.json" LogicalName="Emerald.Core.Data.television-rules.json" />
+    <EmbeddedResource Include="../../data/generated/wild-species.json" Link="Data\wild-species.json" LogicalName="Emerald.Core.Data.wild-species.json" />
   </ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/generated/pokerus-exit-122.json" LogicalName="Emerald.Core.Data.pokerus-exit-122.json" /></ItemGroup>
 </Project>

@@ -40,6 +40,12 @@ Parte de la versión jugable existente y verifica los cambios desde la entrada n
 - Prueba cada edición representativa de Forge entre CLI, Studio y juego. Carga los paquetes en la presentación habitual, con guardados propios. Reutiliza recursos de juego integrados para las demostraciones y usa fixtures sintéticos para pruebas acotadas.
 - Ejecuta toda prueba gráfica automatizada en un escritorio Win32 privado e inactivo o en un entorno gráfico aislado equivalente. Usa audio Dummy, entradas dentro del motor, capturas del viewport y guardado y preferencias de prueba. Mantén el foco, el cursor, el teclado, el escritorio activo, el audio y las aplicaciones del propietario fuera de la automatización. La prueba headless cubre lógica y arranque. Si el entorno aislado no renderiza, registra qué aspecto visual queda pendiente.
 
+## Auditorías de arquitectura
+
+- En cada proyecto revisa juntos archivos C#, tipos, métodos, JSON, recursos embebidos, catálogos, perfiles, configuraciones y contratos serializados. Rastrea generadores, importadores, consumidores y dependencias. Comprueba la compatibilidad histórica antes de retirar datos o código.
+- Nombra implementaciones y recursos operativos por responsabilidad. Justifica las excepciones para identificadores persistentes, versiones de esquema, procedencia o compatibilidad. Evita los sufijos de antiguos incrementos.
+- En el Explorador de soluciones agrupa los JSON embebidos en `Data`. Para archivos externos usa `Link="Data\nombre.json"` en `EmbeddedResource`, conserva una sola copia física y verifica el `LogicalName` en el ensamblado y en los lectores. Añade subcarpetas solo si ayudan a navegar por el volumen de datos.
+
 ## Código y documentación
 
 - En cada funcionalidad o corrección, revisa la legibilidad del código afectado y déjalo más fácil de entender. Limita la limpieza al trabajo en curso para mantener el ritmo de desarrollo. Dedica commits independientes al formato y, cuando sea práctico, a los cambios mecánicos de mayor alcance.

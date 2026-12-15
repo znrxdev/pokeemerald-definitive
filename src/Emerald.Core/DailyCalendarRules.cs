@@ -14,7 +14,7 @@ public static class DailyCalendarRules
     private static Document Load()
     {
         using var stream=typeof(DailyCalendarRules).Assembly.GetManifestResourceStream(
-            "Emerald.Core.Data.daily-calendar-rules-002.json")??throw new InvalidDataException("Daily calendar source profile absent.");
+            "Emerald.Core.Data.daily-calendar-rules.json")??throw new InvalidDataException("Daily calendar source profile absent.");
         var data=JsonSerializer.Deserialize<Document>(stream);
         if(data is not {Schema:1,DailyFlagStart:0x920,DailyFlagEnd:0x95f,DailyFlags.Length:64,
             NumberOneThresholds.Count:7,SourceHashes.Count:12,DailySeedUsesVanilla:false,ApricornTrees:0} ||

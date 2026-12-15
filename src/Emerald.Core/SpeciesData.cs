@@ -60,17 +60,16 @@ public sealed record SpeciesData(
 
 public static class SpeciesCatalog
 {
-    // Loading one profile must not require or expand the coverage of another.
-    private static readonly Lazy<SpeciesMetadataTable> Selected = new(() => new("Emerald.Core.Data.species-metadata-013b.json"));
+    // Availability is explicit. A new catalogue entry alone never enables gameplay.
     private static readonly Lazy<SpeciesMetadataTable> Encounters = new(SpeciesMetadataTable.LoadEncounters);
 
-    public static IReadOnlyDictionary<ushort, ValidatedSpeciesMetadata> ValidatedMetadata => Selected.Value.Entries;
-    public static int ValidatedSpeciesCount => Selected.Value.SelectedSpecies;
-    public static int ValidatedLearnsetEntryCount => Selected.Value.LearnsetEntries;
+    public static IReadOnlyDictionary<ushort, ValidatedSpeciesMetadata> ValidatedMetadata => CompleteSpeciesCatalog.Table.Selection;
+    public static int ValidatedSpeciesCount => ValidatedMetadata.Count;
+    public static int ValidatedLearnsetEntryCount => ValidatedMetadata.Values.Sum(entry => entry.Learnset.Count);
 
     public static bool TryGetMetadata(ushort speciesId, out ValidatedSpeciesMetadata metadata)
         => Encounters.Value.Entries.TryGetValue(speciesId, out metadata!)
-            || Selected.Value.Entries.TryGetValue(speciesId, out metadata!)
+            || ValidatedMetadata.TryGetValue(speciesId, out metadata!)
             || EvolutionRules.TryGetMetadata(speciesId, out metadata!);
 
     public static SpeciesData Get(SpeciesId species)

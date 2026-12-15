@@ -8,7 +8,7 @@ namespace Emerald.Core;
 /// Pokédex remains metadata-only; no forms or learnsets are enabled by this supplement.</summary>
 public static class SourceSpeciesFacts
 {
- public const string ResourceName="Emerald.Core.Data.species-facts-065.json";
+ public const string ResourceName="Emerald.Core.Data.species-facts.json";
  public static IReadOnlyDictionary<SpeciesId,SpeciesData> Entries {get;}=Load();
  private static IReadOnlyDictionary<SpeciesId,SpeciesData> Load()
  {
