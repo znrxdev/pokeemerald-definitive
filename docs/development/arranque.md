@@ -8,7 +8,7 @@ Para seguir la película, el salto y la entrega del control al menú, consulta [
 
 1. `OverworldSessionOwner.ForTree` recupera el dueño de la sesión. `InitializeDeveloperAccess` lee la opción de lanzamiento una sola vez por proceso. El código introducido desde **OPTION** modifica el acceso que la sesión consulta en memoria.
 2. `GameLaunchStorage.Resolve` elige la ranura y los directorios de guardado y configuración. En `StartFrontend`, inspecciona `storage` y después `summary`. El resumen permite decidir si se ofrece **Continue** antes de construir la sesión de campo.
-3. `FrontendSession` dirige la introducción y el menú. `FrontendCanvas001` los dibuja. Prueba a pulsar una dirección en el menú principal con un punto de interrupción en `FrontendSession.Navigate`. Observa el cambio de `Snapshot.MenuSelection` al avanzar una línea. [FrontendSession.cs](../../src/Emerald.Application/FrontendSession.cs)
+3. `FrontendSession` dirige la introducción y el menú. `FrontendCanvas001` los dibuja. Prueba a pulsar una dirección en el menú principal con un punto de interrupción en `FrontendSession.Navigate`. Observa el cambio de `Snapshot.MenuSelection` al avanzar una línea. [FrontendSession.cs](../../src/Emerald.Application/Frontend/FrontendSession.cs)
 
 ## Seguir una tecla
 

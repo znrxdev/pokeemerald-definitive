@@ -7,7 +7,7 @@ Nombra el código nuevo por responsabilidad. Los números de una iteración de d
 Aplica el formato a la parte que vayas a revisar. Usa commits separados para formato, movimientos de archivos y cambios de lógica. Excluye las salidas generadas y utiliza los nombres e interoperaciones que ya ofrece el motor.
 
 ```powershell
-dotnet format whitespace PokemonEmeraldDefinitive.slnx --include src/Emerald.Application/TraversalSession.cs
+dotnet format whitespace PokemonEmeraldDefinitive.slnx --include src/Emerald.Application/Traversal/TraversalSession.cs
 ```
 
 ## Qué se ha revisado
@@ -23,6 +23,6 @@ La revisión inicial localizó archivos con varias instrucciones en una línea y
 | Sustituido y sin llamadas | Se retiraron `WorldState.WarpTo` y `WorldState.WarpToPosition`. Solo lanzaban excepciones y las rutas actuales pasan por el resolutor y `TryCommitWarp`. |
 | Sustituido | La traducción de teclas de combate se concentra en `BattleCommandFor`. Los recorridos de interiores, movimiento y eventos comparten `ReplayKeys`. |
 | Sustituido | [El arranque del campo](arranque.md) distingue qué sesión abrir, qué mapas y eventos cargar y cómo presentarlos. El host adapta cada mapa una sola vez. Los recorridos independientes preparan sus propios eventos. |
-| Requiere otra revisión | Quedan las fases de menús representadas por cadenas, nombres históricos como `StoryReplay066` y las herramientas de edición de Studio. |
+| Requiere otra revisión | Quedan las fases de menús representadas por cadenas, nombres históricos como `StoryReplay` y las herramientas de edición de Studio. |
 
 Para retirar código, comprueba referencias C#, recursos y escenas, nombres de argumentos, formatos serializados, herramientas y pruebas. Para separar una clase, busca primero un tramo con propósito y entradas claros. Mantén la posición en World, la coordinación en Application y la presentación en Godot.

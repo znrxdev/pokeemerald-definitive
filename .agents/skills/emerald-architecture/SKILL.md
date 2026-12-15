@@ -5,6 +5,8 @@ description: Diseña o refactoriza contratos C# entre dominio, sesiones y Godot.
 
 # Arquitectura y persistencia
 
+- La [auditoría de Application](../../../docs/development/application-audit.md) identifica los propietarios de cada transición. Si cambias el flujo posterior al combate, comprueba que completar y cancelar liberan la entrada y la vista de resultado juntas. Al renombrar una propiedad serializada verifica la clave JSON y las huellas de las versiones anteriores.
+
 - Separa posición representada, navegación y ocupación. Un NPC colocado por un evento en terreno local bloqueado conserva su dueño de escena y recupera ocupación al llegar a suelo válido. Verifica el rechazo de destinos y la recuperación al completar o cancelar. El jugador y los NPC ambientales conservan las reglas ordinarias.
 - Para una entrada nativa, compara el callback original con CompileEntry en ambos protagonistas. Comprueba por separado restauración estable, orden de eventos y conservación de las variables de campaña.
 - Distingue el evento nativo que conserva un ID de campaña de un guion enlazado. Comprueba que el montaje de la campaña pueda omitir los respaldos declarados en `fallbackForStory`. Durante una entrega, verifica la capacidad de la mochila, el recibo, las confirmaciones y la bandera final por separado.

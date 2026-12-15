@@ -5,7 +5,7 @@ Abre [PokemonEmeraldDefinitive.slnx](../../PokemonEmeraldDefinitive.slnx) en Vis
 | Qué quieres entender | Proyecto |
 | --- | --- |
 | Controles, ventana, cámara y animación | `Emerald.Godot` |
-| Quién tiene el control durante un paso, una conversación o un combate | `Emerald.Application` |
+| Quién tiene el control durante un paso, una conversación o un combate | [Emerald.Application](application-audit.md) |
 | Si se puede ocupar una casilla y qué hace un evento | `Emerald.World` |
 | En qué orden se ejecutan las acciones de combate y qué efecto tienen | `Emerald.Battle` |
 | Reglas de Pokémon, equipo, objetos y RNG | [Emerald.Core](core-audit.md) y [recursos de datos](core-data.md) |
@@ -13,7 +13,7 @@ Abre [PokemonEmeraldDefinitive.slnx](../../PokemonEmeraldDefinitive.slnx) en Vis
 | Edición de proyectos y construcción de paquetes | `Emerald.Forge.Core`, `Emerald.Forge.Studio` y `tools/Emerald.Forge.Cli` |
 | Lectura de mapas históricos | `Emerald.MapImport` |
 
-El juego llama a Application. Application coordina Battle y World, que usan modelos de Core. World consume el contrato de Content para incorporar mapas nativos. Forge Studio y la CLI comparten operaciones de Forge Core y el mismo contrato de Content. `tests/` contiene xUnit y arneses de consola. Las pruebas que necesitan un viewport o controles de Godot tienen su entrada en las carpetas `Playtests` de ambos hosts.
+El juego llama a Application. MapImport convierte los contratos históricos en mapas de World antes de entregarlos a Application. Application coordina Battle y World, que usan modelos de Core. World consume el contrato de Content para incorporar mapas nativos. Forge Studio y la CLI comparten operaciones de Forge Core y el mismo contrato de Content. `tests/` contiene xUnit y arneses de consola. Las pruebas que necesitan un viewport o controles de Godot tienen su entrada en las carpetas `Playtests` de ambos hosts.
 
 ## Depurar desde Visual Studio
 

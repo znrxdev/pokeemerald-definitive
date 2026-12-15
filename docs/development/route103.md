@@ -18,7 +18,7 @@ Por ejemplo, la rama de May contra un jugador con Treecko contiene esta acción.
 {"action":"campaignBattle","trainer":"TRAINER_MAY_ROUTE_103_TREECKO","defeat":"Route103_Text_MayDefeated"}
 ```
 
-El catálogo de entrenadores determina el equipo y las reglas originales. El nombre final del entrenador identifica al inicial del jugador. El motor utiliza la entrada sin introducción de combate porque el diálogo previo ya forma parte del evento. La derrota entrega el control a la recuperación habitual y evita ejecutar la salida de victoria. Para depurar, sigue `NativeWorldAdapter.Lower`, `TrainerCampaignSession098.Update` y `NativeMovementScheduler.AdvanceProgram`.
+El catálogo de entrenadores determina el equipo y las reglas originales. El nombre final del entrenador identifica al inicial del jugador. El motor utiliza la entrada sin introducción de combate porque el diálogo previo ya forma parte del evento. La derrota entrega el control a la recuperación habitual y evita ejecutar la salida de victoria. Para depurar, sigue `NativeWorldAdapter.Lower`, `TrainerCampaignSession.Update` y `NativeMovementScheduler.AdvanceProgram`.
 
 ## Retirada y progreso
 
